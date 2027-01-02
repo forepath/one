@@ -5,24 +5,27 @@ import {
   OUTPUT_LANGUAGE,
   type OutputLanguageApi,
 } from '@decabill/platform-api';
+import {
+  CUSTOMERS,
+  type CustomerRecord,
+  CustomerType,
+  type CustomersApi,
+  customerReferenceDisplayRows,
+} from '@decabill/profiles-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import type { CollectionCaseData } from '@forepath/decabill/backend/util-contributor-host';
-import { getTenantIdOrDefault, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
+import { type OutputLanguage, getTenantIdOrDefault, outputFormatter } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { PDFDocument } from 'pdf-lib';
 
-import { CustomerType } from '../../constants/customer-type.constants';
-import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import type { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from '../../services/invoice-pdf-template.service';
 import { InvoicePdfService } from '../../services/invoice-pdf.service';
 import { InvoiceService } from '../../services/invoice.service';
-import { customerReferenceDisplayRows } from '../../utils/customer-reference.utils';
 import { buildEpcQrDataUri } from '../../utils/epc-qr.util';
 import { formatPaymentReference } from '../../utils/payment-reference.util';
 import { DUNNING_FLAT_FEE_AMOUNT, DunningInterestRule } from '../constants/dunning.constants';
@@ -68,7 +71,7 @@ export class DunningDocumentsService {
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Inject(ISSUER_PROFILES) private readonly issuerConfig: IssuerProfilesApi,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly noticesRepository: DunningNoticesRepository,
     private readonly invoiceService: InvoiceService,
     private readonly invoicePdfService: InvoicePdfService,
@@ -263,7 +266,7 @@ export class DunningDocumentsService {
     dunningCase: DunningCaseEntity | null;
     notices: DunningNoticeEntity[];
     settlements: DocumentSettlementEntity[];
-    profile: CustomerProfileEntity | null;
+    profile: CustomerRecord | null;
     issuerView: { name: string; lines: string[]; vatId?: string; email?: string };
   }): CollectionCaseData {
     const { collectionCase, invoice, dunningCase, notices, settlements, profile, issuerView } = params;

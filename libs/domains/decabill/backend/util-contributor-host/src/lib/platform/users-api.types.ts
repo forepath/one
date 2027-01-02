@@ -2,6 +2,7 @@
 export interface UserRecord {
   readonly id: string;
   readonly email: string;
+  readonly role: string;
 }
 
 /** The accounts of the current tenant. */

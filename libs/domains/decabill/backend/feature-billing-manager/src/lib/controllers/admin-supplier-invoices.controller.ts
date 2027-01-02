@@ -29,8 +29,8 @@ import type { Response } from 'express';
 import { ReferenceDocumentOwner, referenceDocumentMaxBytes } from '../constants/customer-reference.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import type { PaginatedBillingAuditLogsResponseDto } from '../dto/admin-billing.dto';
-import type { SupplierContractResponseDto } from '../dto/admin-supplier-profile.dto';
 import { UploadReferenceDocumentDto, type ReferenceDocumentResponseDto } from '../dto/customer-reference.dto';
+import type { SupplierContractResponseDto } from '../dto/supplier-contract.dto';
 import {
   CreateSupplierInvoiceDto,
   IssueSupplierInvoiceDto,
@@ -51,8 +51,7 @@ import {
 } from '../services/supplier-invoices-admin.service';
 import { SpoolDownloadService } from '../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
-
-import { sendReferenceDocument } from './customer-references.controller';
+import { sendReferenceDocument } from '../utils/reference-download.utils';
 
 type AdminRequest = { user?: { id?: string } };
 

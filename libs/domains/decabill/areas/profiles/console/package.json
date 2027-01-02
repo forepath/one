@@ -1,0 +1,10 @@
+{
+  "name": "@decabill/profiles-console",
+  "version": "0.0.1",
+  "private": true,
+  "license": "BUSL-1.1",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@forepath/decabill/frontend/util-contributor-host": "0.0.1"
+  }
+}

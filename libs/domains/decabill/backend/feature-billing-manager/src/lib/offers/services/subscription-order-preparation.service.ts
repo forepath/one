@@ -1,3 +1,4 @@
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
 import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import {
   assertProviderAllowed,
@@ -38,7 +39,6 @@ import { AddonOrderingService } from '../../services/addon-ordering.service';
 import { AddonRuntimeGuardService } from '../../services/addon-runtime-guard.service';
 import { AddonService } from '../../services/addon.service';
 import { AvailabilityService } from '../../services/availability.service';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { IntegratedStackRegistryService } from '../../services/integrated-stack-registry.service';
 import { OsImageSelectionService } from '../../services/os-image-selection.service';
 import { PlanInfrastructurePriceService } from '../../services/plan-infrastructure-price.service';
@@ -155,7 +155,7 @@ export interface OfferStartPrices {
 @Injectable()
 export class SubscriptionOrderPreparationService {
   constructor(
-    private readonly customerProfilesService: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly serviceTypesRepository: ServiceTypesRepository,
     private readonly addonService: AddonService,
@@ -371,7 +371,7 @@ export class SubscriptionOrderPreparationService {
     options?: PrepareForUserOptions,
   ): Promise<PreparedPlanOrderContext> {
     const throwOnUnavailable = options?.throwOnUnavailable !== false;
-    const profile = await this.customerProfilesService.getByUserId(userId);
+    const profile = await this.customerProfilesService.findByUserId(userId);
 
     if (!this.customerProfilesService.isProfileComplete(profile)) {
       throw new BadRequestException(

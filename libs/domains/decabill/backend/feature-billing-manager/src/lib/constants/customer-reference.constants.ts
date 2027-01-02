@@ -1,29 +1,3 @@
-/**
- * Customer references ("your reference" on business documents): the customer's own identifiers for an order, carried
- * from the offer / checkout through the order confirmation, subscriptions, projects and invoices into the printed and
- * structured (EN 16931) documents.
- *
- * Kinds map to EN 16931 business terms:
- * - `order`: purchase order reference (BT-13), with the customer's order date (printed only)
- * - `contract`: contract reference (BT-12)
- * - `project`: project reference (BT-11)
- * - `buyer`: buyer reference (BT-10, e.g. Leitweg-ID); overrides the customer profile value per document
- */
-export enum CustomerReferenceKind {
-  ORDER = 'order',
-  CONTRACT = 'contract',
-  PROJECT = 'project',
-  BUYER = 'buyer',
-}
-
-export const CUSTOMER_REFERENCE_KINDS: readonly CustomerReferenceKind[] = Object.values(CustomerReferenceKind);
-
-/** Maximum length of a reference value (same as the profile buyer reference, BT-10). */
-export const CUSTOMER_REFERENCE_MAX_LENGTH = 64;
-
-/** Maximum length of the optional label of a registry entry. */
-export const CUSTOMER_REFERENCE_LABEL_MAX_LENGTH = 255;
-
 /** Owners of reference documents (uploaded files backing a reference). */
 export enum ReferenceDocumentOwner {
   /** A customer reference registry entry (e.g. the signed purchase order PDF). */
@@ -37,9 +11,6 @@ export const REFERENCE_DOCUMENT_DEFAULT_MAX_BYTES = 15 * 1024 * 1024;
 
 /** Maximum number of reference documents per owner. */
 export const REFERENCE_DOCUMENT_MAX_PER_OWNER = 10;
-
-/** Maximum number of registry entries of one customer (bounds what a customer account can store). */
-export const CUSTOMER_REFERENCE_MAX_PER_CUSTOMER = 1000;
 
 /** Maximum number of reference documents of one customer across all their references. */
 export const REFERENCE_DOCUMENT_MAX_PER_CUSTOMER = 200;

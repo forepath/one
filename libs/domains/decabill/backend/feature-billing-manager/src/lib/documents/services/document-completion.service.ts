@@ -2,14 +2,15 @@ import { createHash } from 'node:crypto';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
-import { SIGNING_API, type SignPdfInput, SigningKeyOwnerType, type SigningApi } from '@decabill/signing-api';
+import { CUSTOMERS, type CustomersApi, EMPLOYEES, type EmployeesApi } from '@decabill/profiles-api';
+import { SIGNING_API, type SignPdfInput, type SigningApi, SigningKeyOwnerType } from '@decabill/signing-api';
 import { UsersRepository } from '@forepath/identity/backend';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import {
   FALLBACK_OUTPUT_LANGUAGE,
+  type OutputLanguage,
   getTenantIdOrDefault,
   normalizeOutputLanguage,
-  type OutputLanguage,
 } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { BadRequestException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
@@ -18,8 +19,6 @@ import { PDFDocument } from 'pdf-lib';
 import { In, IsNull, LessThan, Repository } from 'typeorm';
 
 import { DeliverableDocumentType } from '../../constants/document-delivery.constants';
-import { CustomerProfileEntity } from '../../entities/customer-profile.entity';
-import { EmployeeProfileEntity } from '../../entities/employee-profile.entity';
 import { mapDocumentToSearchDocument } from '../../search/documents/documents-search-document.utils';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import {
@@ -123,11 +122,11 @@ export class DocumentCompletionService {
     @InjectRepository(DocumentBuildingBlockEntity)
     private readonly buildingBlocks?: Repository<DocumentBuildingBlockEntity>,
     @Optional()
-    @InjectRepository(CustomerProfileEntity)
-    private readonly customerProfiles?: Repository<CustomerProfileEntity>,
+    @Inject(CUSTOMERS)
+    private readonly customerProfiles?: CustomersApi,
     @Optional()
-    @InjectRepository(EmployeeProfileEntity)
-    private readonly employeeProfiles?: Repository<EmployeeProfileEntity>,
+    @Inject(EMPLOYEES)
+    private readonly employeeProfiles?: EmployeesApi,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
   ) {}
 
@@ -504,14 +503,11 @@ export class DocumentCompletionService {
     }
 
     if (party.kind === DocumentPartyKind.CUSTOMER && this.customerProfiles) {
-      return (await this.customerProfiles.findOne({ where: { userId: party.userId } }))?.customerNumber ?? null;
+      return (await this.customerProfiles.findByUserId(party.userId))?.customerNumber ?? null;
     }
 
     if (party.kind === DocumentPartyKind.EMPLOYEE && this.employeeProfiles) {
-      return (
-        (await this.employeeProfiles.findOne({ where: { tenantId: party.tenantId, userId: party.userId } }))
-          ?.employeeNumber ?? null
-      );
+      return (await this.employeeProfiles.findByUserId(party.userId))?.employeeNumber ?? null;
     }
 
     return null;

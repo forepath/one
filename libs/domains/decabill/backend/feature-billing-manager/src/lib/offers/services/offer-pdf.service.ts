@@ -1,15 +1,14 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
 import type { IssuerProfile } from '@decabill/platform-api';
+import { CUSTOMER_REFERENCES, type CustomerRecord, type CustomerReferencesApi } from '@decabill/profiles-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
-import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
-import { CustomerReferencesService } from '../../services/customer-references.service';
 import {
-  buildOfferDocumentOptions,
   type EInvoiceDocumentOptions,
+  buildOfferDocumentOptions,
   withCustomerReferenceDocumentOptions,
 } from '../../services/e-invoice-document-options';
 import { EInvoiceEmbedService } from '../../services/e-invoice-embed.service';
@@ -20,11 +19,11 @@ import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
 import { buildOfferPdfStorageKey } from '../utils/offer-pdf-storage.util';
 
-import { buildOfferPdfPresentation, type OfferPdfPresentationOptions } from './offer-pdf-presentation.util';
+import { type OfferPdfPresentationOptions, buildOfferPdfPresentation } from './offer-pdf-presentation.util';
 import {
+  OfferPdfTemplateService,
   mapOfferLinesToInvoiceLineItems,
   mapOfferToInvoiceDocument,
-  OfferPdfTemplateService,
 } from './offer-pdf-template.service';
 
 /** Another document rendered from the offer (order confirmation). */
@@ -43,7 +42,7 @@ export class OfferPdfService {
     private readonly invoicePdfHtmlRendererService: InvoicePdfHtmlRendererService,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
-    @Optional() private readonly customerReferences?: CustomerReferencesService,
+    @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferences?: CustomerReferencesApi,
     @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
@@ -60,7 +59,7 @@ export class OfferPdfService {
     offer: OfferEntity,
     lineItems: OfferLineItemEntity[],
     issuer: IssuerProfile,
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     variant?: OfferDocumentVariant,
   ): Promise<string> {
     const invoiceDocument = mapOfferToInvoiceDocument(offer);

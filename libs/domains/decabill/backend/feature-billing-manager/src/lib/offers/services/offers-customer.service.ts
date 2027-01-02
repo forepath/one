@@ -1,9 +1,15 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { CUSTOMERS, type CustomersApi, toCustomerReferencesPayload } from '@decabill/profiles-api';
+import {
+  Inject,
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 
 import { mapEffectiveDocumentTermsToResponse } from '../../dto/document-terms.dto';
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
-import { toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 import { documentTermsLayerFromFields } from '../../utils/document-terms.utils';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type {
@@ -32,7 +38,7 @@ export class OffersCustomerService {
     private readonly offerResponseService: OfferResponseService,
     private readonly offerConfirmationService: OfferConfirmationService,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
-    @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
+    @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
   ) {}
 
   async getSummary(userId: string): Promise<OffersSummaryResponseDto> {

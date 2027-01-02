@@ -1,10 +1,9 @@
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi, buildPostalRecipient } from '@decabill/profiles-api';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
-import { buildPostalRecipient } from '../postal-providers/postal-letter.service';
 import { PostalProviderFactory } from '../postal-providers/postal-provider.factory';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 
 import type { DocumentSendPayload } from './document-delivery.service';
 import { SpoolJobKind, SpoolOutputTarget } from './spooler.constants';
@@ -38,7 +37,7 @@ export class PreferredLetterService {
   private readonly logger = new Logger(PreferredLetterService.name);
 
   constructor(
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly postalProviders: PostalProviderFactory,
     private readonly spooler: SpoolerService,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,

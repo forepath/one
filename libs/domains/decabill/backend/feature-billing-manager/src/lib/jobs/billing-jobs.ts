@@ -36,7 +36,6 @@ import { subscriptionInstantCancelJob } from './subscription-instant-cancel.job'
 import { subscriptionItemUpdateJob } from './subscription-item-update.job';
 import { subscriptionProvisioningJob } from './subscription-provisioning.job';
 import { subscriptionWithdrawalJob } from './subscription-withdrawal.job';
-import { vatIdValidationJob } from './vat-id-validation.job';
 import { vehicleRemindersJob } from './vehicle-reminders.job';
 
 /** Every background job of the billing manager. Each one is described in its own file. */
@@ -79,6 +78,5 @@ export const BILLING_JOBS: readonly AnyJobDefinition[] = [
   subscriptionItemUpdateJob,
   subscriptionProvisioningJob,
   subscriptionWithdrawalJob,
-  vatIdValidationJob,
   vehicleRemindersJob,
 ];

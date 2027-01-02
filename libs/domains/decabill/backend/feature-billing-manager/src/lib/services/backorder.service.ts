@@ -1,3 +1,9 @@
+import {
+  CUSTOMER_CURRENCIES,
+  type CustomerCurrenciesApi,
+  type CustomerReferenceSnapshot,
+  pickCustomerReferences,
+} from '@decabill/profiles-api';
 import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import {
   assertProviderAllowed,
@@ -33,7 +39,6 @@ import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
 import { describeShortages } from '../shop/services/inventory-reservation.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { validateConfigSchema } from '../utils/config-validation.utils';
-import { type CustomerReferenceSnapshot, pickCustomerReferences } from '../utils/customer-reference.utils';
 import {
   applyIntegratedStackOrderHooks,
   canonicalizeOrderServiceInConfig,
@@ -72,7 +77,6 @@ import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-
 
 import { AvailabilityService } from './availability.service';
 import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
-import { CustomerCurrencyService } from './customer-currency.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { OsImageSelectionService } from './os-image-selection.service';
@@ -115,7 +119,7 @@ export class BackorderService {
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly planPrices: PlanInfrastructurePriceService,
-    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrencyService?: CustomerCurrenciesApi,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly notifications?: SubscriptionsEventsService,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,

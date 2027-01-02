@@ -1,7 +1,6 @@
+import type { CustomerRecord } from '@decabill/profiles-api';
 import { SHARED_NUMBER_SCOPE } from '@forepath/shared/backend';
 import { QueryFailedError } from 'typeorm';
-
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 
 import { DatevDebtorAccountService } from './datev-debtor-account.service';
 import type { DatevTenantExportConfig } from './datev-export-config.service';
@@ -88,7 +87,7 @@ describe('DatevDebtorAccountService', () => {
   });
 
   it('formats company name as display name', () => {
-    const profile = { company: 'Acme GmbH', userId: 'user-1' } as CustomerProfileEntity;
+    const profile = { company: 'Acme GmbH', userId: 'user-1' } as CustomerRecord;
 
     expect(service.formatDebtorDisplayName(profile)).toBe('Acme GmbH');
   });
@@ -99,12 +98,12 @@ describe('DatevDebtorAccountService', () => {
         firstName: 'Jane',
         lastName: 'Doe',
         userId: 'user-1',
-      } as CustomerProfileEntity),
+      } as CustomerRecord),
     ).toBe('Jane Doe');
-    expect(
-      service.formatDebtorDisplayName({ email: 'jane@example.com', userId: 'user-1' } as CustomerProfileEntity),
-    ).toBe('jane@example.com');
-    expect(service.formatDebtorDisplayName({ userId: 'user-1' } as CustomerProfileEntity)).toBe('user-1');
+    expect(service.formatDebtorDisplayName({ email: 'jane@example.com', userId: 'user-1' } as CustomerRecord)).toBe(
+      'jane@example.com',
+    );
+    expect(service.formatDebtorDisplayName({ userId: 'user-1' } as CustomerRecord)).toBe('user-1');
   });
 
   it('allocates first debtor number when scope has none', async () => {

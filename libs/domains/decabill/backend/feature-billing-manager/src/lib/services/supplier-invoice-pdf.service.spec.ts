@@ -1,7 +1,7 @@
 import type { IssuerProfile } from '@decabill/platform-api';
+import type { SupplierRecord } from '@decabill/profiles-api';
 
 import type { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
-import type { SupplierProfileEntity } from '../entities/supplier-profile.entity';
 
 import { InvoicePdfHtmlRendererService } from './invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from './invoice-pdf-template.service';
@@ -26,7 +26,7 @@ describe('SupplierInvoicePdfService', () => {
     postalCode: '80331',
     city: 'München',
     country: 'DE',
-  } as SupplierProfileEntity;
+  } as SupplierRecord;
   const invoice = {
     id: 'si-1',
     supplierId: 'sup-1',

@@ -1,10 +1,10 @@
+import type { SupplierRecord } from '@decabill/profiles-api';
+import { resolveNumberScopeKey } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 
-import type { SupplierProfileEntity } from '../entities/supplier-profile.entity';
 import { AccountingEventsService } from '../notifications/accounting/accounting-events.service';
 import { DatevCreditorAccountsRepository } from '../repositories/datev-creditor-accounts.repository';
-import { resolveNumberScopeKey } from '../utils/number-scope.utils';
 
 import type { DatevTenantExportConfig } from './datev-export-config.service';
 
@@ -79,7 +79,7 @@ export class DatevCreditorAccountService {
     throw new Error(`Failed to allocate creditor number for tenant ${tenantId}`);
   }
 
-  formatCreditorDisplayName(profile: SupplierProfileEntity): string {
+  formatCreditorDisplayName(profile: SupplierRecord): string {
     if (profile.company?.trim()) {
       return profile.company.trim();
     }

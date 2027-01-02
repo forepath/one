@@ -110,6 +110,7 @@ class DunningWorld {
     const notifications: any = {
       publish: (event: string) => this.events.push(event),
       publishDunningNoticeSent: () => this.events.push('dunning_notice.sent'),
+      publishCustomerBlocked: () => this.events.push('customer_profile.updated'),
     };
 
     this.service = new DunningService(
@@ -153,7 +154,6 @@ class DunningWorld {
           this.sent.push(id);
         },
       } as any,
-      notifications,
       notifications,
       { log: async () => undefined } as any,
       {

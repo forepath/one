@@ -1,21 +1,22 @@
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import {
+  CUSTOMER_REFERENCES,
+  type CustomerReferenceActor,
+  type CustomerReferencesApi,
+  customerReferencesFromPayload,
+  pickCustomerReferences,
+  toCustomerReferencesPayload,
+} from '@decabill/profiles-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import type { CustomerReferencesInputDto } from '../dto/customer-reference.dto';
-import { SubscriptionStatus, type SubscriptionEntity } from '../entities/subscription.entity';
+import { type SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
 import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { mapSubscriptionToSearchDocument } from '../search/subscriptions/subscriptions-search-document.utils';
-import {
-  customerReferencesFromPayload,
-  pickCustomerReferences,
-  toCustomerReferencesPayload,
-} from '../utils/customer-reference.utils';
-
-import { type CustomerReferenceActor, CustomerReferencesService } from './customer-references.service';
 
 /**
  * The customer's references of a subscription (e.g. a new purchase order per contract year): replaced as a whole and
@@ -29,7 +30,7 @@ export class SubscriptionReferencesService {
     private readonly billingNotificationPublisher: SubscriptionsEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
-    @Optional() private readonly customerReferences?: CustomerReferencesService,
+    @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferences?: CustomerReferencesApi,
   ) {}
 
   /**

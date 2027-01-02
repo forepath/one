@@ -5,7 +5,6 @@ import { DUNNING_EMAIL_ROUTING } from './dunning/dunning-emails.constants';
 import { INVOICES_EMAIL_ROUTING } from './invoices/invoices-emails.constants';
 import { OFFERS_EMAIL_ROUTING } from './offers/offers-emails.constants';
 import { PAYMENTS_EMAIL_ROUTING } from './payments/payments-emails.constants';
-import { PROFILES_EMAIL_ROUTING } from './profiles/profiles-emails.constants';
 import { SHIPPING_EMAIL_ROUTING } from './shipping/shipping-emails.constants';
 import { SUBSCRIPTIONS_EMAIL_ROUTING } from './subscriptions/subscriptions-emails.constants';
 
@@ -18,7 +17,6 @@ export const BILLING_EMAIL_ROUTING: Readonly<Record<string, string | null>> = {
   ...INVOICES_EMAIL_ROUTING,
   ...OFFERS_EMAIL_ROUTING,
   ...PAYMENTS_EMAIL_ROUTING,
-  ...PROFILES_EMAIL_ROUTING,
   ...SHIPPING_EMAIL_ROUTING,
   ...SUBSCRIPTIONS_EMAIL_ROUTING,
 };

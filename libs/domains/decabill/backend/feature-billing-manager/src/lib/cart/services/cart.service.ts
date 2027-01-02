@@ -1,17 +1,21 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  customerReferencesFromPayload,
+  CUSTOMERS,
+  type CustomersApi,
+  EMPTY_CUSTOMER_REFERENCES,
+} from '@decabill/profiles-api';
+import { Inject, BadRequestException, Injectable } from '@nestjs/common';
 
 import { PROMOTION_INVALID_CODE_MESSAGE } from '../../constants/promotion.constants';
 import { BillingIntervalType, type ServicePlanEntity } from '../../entities/service-plan.entity';
 import { SubscriptionOrderPreparationService } from '../../offers/services/subscription-order-preparation.service';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { PromotionValidationService } from '../../services/promotion-validation.service';
 import { ShopStockStatus } from '../../shop/constants/shop.constants';
 import { CustomerDeliveryAddressesRepository } from '../../shop/repositories/customer-delivery-addresses.repository';
 import { InventoryReservationService } from '../../shop/services/inventory-reservation.service';
 import { planGoodsBackorderable, planShipsGoods, ShopCatalogService } from '../../shop/services/shop-catalog.service';
 import { assertShopQuantity } from '../../shop/utils/shop-quantity.util';
-import { customerReferencesFromPayload, EMPTY_CUSTOMER_REFERENCES } from '../../utils/customer-reference.utils';
 import { CART_MAX_LINES, CART_MAX_PLAN_LINES, CartItemKind } from '../constants/cart.constants';
 import type {
   AddCartItemDto,
@@ -49,7 +53,7 @@ export class CartService {
     private readonly catalog: ShopCatalogService,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly orderPreparation: SubscriptionOrderPreparationService,
-    private readonly customerProfiles: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfiles: CustomersApi,
     private readonly deliveryAddresses: CustomerDeliveryAddressesRepository,
     private readonly promotionValidation: PromotionValidationService,
     private readonly reservations: InventoryReservationService,
@@ -364,7 +368,7 @@ export class CartService {
       throw new BadRequestException('The configuration is incomplete');
     }
 
-    if (this.customerProfiles.isProfileComplete(await this.customerProfiles.getByUserId(userId))) {
+    if (this.customerProfiles.isProfileComplete(await this.customerProfiles.findByUserId(userId))) {
       await this.orderPreparation.prepareForUser(
         userId,
         {

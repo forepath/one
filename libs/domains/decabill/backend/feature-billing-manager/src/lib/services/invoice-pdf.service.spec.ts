@@ -1,6 +1,6 @@
+import type { CustomerRecord } from '@decabill/profiles-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 
@@ -84,7 +84,7 @@ describe('InvoicePdfService', () => {
     postalCode: '10115',
     city: 'Berlin',
     country: 'DE',
-  } as CustomerProfileEntity;
+  } as CustomerRecord;
 
   beforeEach(() => {
     jest.clearAllMocks();

@@ -1,3 +1,4 @@
+import { CUSTOMERS, type CustomersApi, resolveCustomerNamesByUserId } from '@decabill/profiles-api';
 import { mergeUnconverted, type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { UsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, Injectable, NotFoundException, Optional, Inject } from '@nestjs/common';
@@ -10,13 +11,11 @@ import type {
 } from '../dto/admin-billing.dto';
 import type { SubscriptionResponseDto } from '../dto/subscription-response.dto';
 import { SubscriptionStatus, type SubscriptionEntity } from '../entities/subscription.entity';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { SubscriptionConfirmationService } from '../shop/services/subscription-confirmation.service';
-import { resolveCustomerNamesByUserId } from '../utils/customer-display-name.util';
 
 import { InvoiceCreationService } from './invoice-creation.service';
 import { SubscriptionService } from './subscription.service';
@@ -32,7 +31,7 @@ export class BillingAdminService {
     private readonly usersRepository: UsersRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
     @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
-    @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
+    @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
     @Optional() private readonly subscriptionConfirmations?: SubscriptionConfirmationService,
   ) {}
 

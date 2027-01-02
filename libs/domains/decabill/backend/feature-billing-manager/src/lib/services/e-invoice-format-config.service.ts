@@ -1,14 +1,14 @@
 import { ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
+import type { CustomerRecord } from '@decabill/profiles-api';
 import { createSettingsScopedCache } from '@forepath/shared/backend/util-settings-overrides';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
 import {
-  EINVOICE_FORMAT_VALUES,
   EINVOICE_FORMATS,
+  EINVOICE_FORMAT_VALUES,
   EInvoiceFormat,
   type EInvoiceFormatDefinition,
 } from '../constants/e-invoice-format.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 
 /** Issuer countries where Peppol BIS is the customary B2B default. */
 const PEPPOL_DEFAULT_COUNTRIES = new Set(['BE', 'NL', 'LU', 'NO', 'SE', 'DK', 'FI', 'IE']);
@@ -54,7 +54,7 @@ export class EInvoiceFormatConfigService implements OnModuleInit {
     return Object.values(EINVOICE_FORMATS);
   }
 
-  resolveForBuyer(profile: Pick<CustomerProfileEntity, 'einvoiceFormat'> | null | undefined): EInvoiceFormat {
+  resolveForBuyer(profile: Pick<CustomerRecord, 'einvoiceFormat'> | null | undefined): EInvoiceFormat {
     const override = profile?.einvoiceFormat?.trim().toLowerCase();
 
     return override && EINVOICE_FORMAT_VALUES.includes(override as EInvoiceFormat)

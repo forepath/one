@@ -1,4 +1,4 @@
-import { EMPTY_CUSTOMER_REFERENCES } from '../utils/customer-reference.utils';
+import { EMPTY_CUSTOMER_REFERENCES } from '@decabill/profiles-api';
 
 import { InvoiceCreationService } from './invoice-creation.service';
 import { ProviderCatalogUnavailableException } from './provider-server-types.service';

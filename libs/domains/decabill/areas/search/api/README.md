@@ -15,3 +15,4 @@ Finds pages and records of the whole console with one text.
 ## Special rules
 
 - `toSearchDocument` leaves out empty fields and always names the kind and the tenant.
+- An area adds its records to the index with `SEARCH_INDEX_SOURCES`, and to the quick search with `QUICK_SEARCH_SOURCES` of `@forepath/decabill/backend/util-contributor-host`.

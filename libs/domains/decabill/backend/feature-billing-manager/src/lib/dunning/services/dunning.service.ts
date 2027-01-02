@@ -1,4 +1,5 @@
 import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
+import { CUSTOMERS, CustomerType, type CustomersApi, TRUST_SCORES, type TrustScoresApi } from '@decabill/profiles-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { getTenantIdOrDefault } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
@@ -13,20 +14,16 @@ import {
 } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
-import { CustomerType } from '../../constants/customer-type.constants';
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../../constants/invoice-status.constants';
 import { SettlementDocumentType } from '../../constants/settlement.constants';
 import { InvoiceEntity } from '../../entities/invoice.entity';
 import { DunningEventsService } from '../../notifications/dunning/dunning-events.service';
-import { ProfilesEventsService } from '../../notifications/profiles/profiles-events.service';
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
 import { EurLimitService } from '../../services/eur-limit.service';
 import { ServiceSuspensionService } from '../../services/service-suspension.service';
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
-import { CustomerTrustScoreService } from '../../trust-score/customer-trust-score.service';
 import { roundMoney } from '../../utils/settlement-state.util';
 import {
   CollectionMode,
@@ -34,10 +31,10 @@ import {
   DUNNING_FLAT_FEE_AMOUNT,
   DUNNING_NOTE_MAX_LENGTH,
   DunningCloseReason,
+  type DunningLevelDefinition,
   DunningMode,
   DunningStatus,
   OPEN_DUNNING_STATUSES,
-  type DunningLevelDefinition,
 } from '../constants/dunning.constants';
 import { DUNNING_ENQUEUE, type DunningEnqueuePort } from '../dunning-enqueue.token';
 import { DunningCaseEntity } from '../entities/dunning-case.entity';
@@ -50,7 +47,7 @@ import {
 import { addDaysIso, isoDateOf } from '../utils/dunning-interest.util';
 
 import { DunningCaseStore, casePayload } from './dunning-case-store.service';
-import { DunningChargesService, type DunningChargesBreakdown } from './dunning-charges.service';
+import { type DunningChargesBreakdown, DunningChargesService } from './dunning-charges.service';
 import { closeReasonFor } from './dunning-close-reason.util';
 import { DunningConfigService } from './dunning-config.service';
 import { DunningDocumentsService } from './dunning-documents.service';
@@ -107,17 +104,16 @@ export class DunningService {
     private readonly notices: DunningNoticesRepository,
     private readonly numbers: DunningNumberSequencesRepository,
     private readonly invoicesRepository: InvoicesRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly settlements: DocumentSettlementService,
     private readonly documents: DunningDocumentsService,
     private readonly documentDelivery: DocumentDeliveryService,
     private readonly notifications: DunningEventsService,
-    private readonly profileEvents: ProfilesEventsService,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly suspension: ServiceSuspensionService,
     private readonly store: DunningCaseStore,
     @Optional() @Inject(DUNNING_ENQUEUE) private readonly enqueuer?: DunningEnqueuePort,
-    @Optional() private readonly trustScore?: CustomerTrustScoreService,
+    @Optional() @Inject(TRUST_SCORES) private readonly trustScore?: TrustScoresApi,
     @Optional() private readonly eurLimits?: EurLimitService,
     @Optional() @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage?: OutputLanguageApi,
   ) {}
@@ -695,7 +691,7 @@ export class DunningService {
       userId,
       context: { actorUserId, blocked },
     });
-    this.profileEvents.publish('customer_profile.updated', { userId, dunningBlocked: blocked }, userId);
+    this.notifications.publishCustomerBlocked(userId, blocked);
   }
 
   /** Current charges of a case (interest accrued until today). */

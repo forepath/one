@@ -5,7 +5,6 @@ describe('routes of the emails to customers', () => {
   const fixed = [
     'withdrawal.confirmation_requested',
     'collection_case.submitted',
-    'customer_profile.notification_routing_changed',
     'subscription.ssh_access_granted',
     'document.signing_code',
   ];

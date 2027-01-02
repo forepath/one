@@ -1,15 +1,16 @@
 import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi, hasCustomerReferences, pickCustomerReferences } from '@decabill/profiles-api';
 import {
-  TaxCategory,
   type LineItemInput,
-  type TaxCalculationApi,
   TAX_CALCULATION,
-  type TaxContextApi,
   TAX_CONTEXT,
+  type TaxCalculationApi,
+  TaxCategory,
+  type TaxContextApi,
 } from '@decabill/tax-currency-api';
-import { outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
+import { type OutputLanguage, outputFormatter } from '@forepath/shared/backend';
 import { formatCurrencyAmount, minBillableAmount } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, ConflictException, Injectable, Optional, Inject } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
@@ -18,28 +19,26 @@ import { InvoicesEmailsService } from '../../notifications/invoices/invoices-ema
 import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { EurLimitService } from '../../services/eur-limit.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
-import { hasCustomerReferences, pickCustomerReferences } from '../../utils/customer-reference.utils';
-import { customerLineLanguage, DEFAULT_LINE_LANGUAGE, lineText } from '../../utils/line-text.util';
+import { DEFAULT_LINE_LANGUAGE, customerLineLanguage, lineText } from '../../utils/line-text.util';
 import { mapManualInvoiceLineItemsToInputs } from '../../utils/map-manual-invoice-line-items.util';
 import type { BillProjectTimeDto, BillProjectTimeResponseDto, ProjectUnbilledTimeBoundsDto } from '../dto/project.dto';
 import type { ProjectTimeEntryEntity } from '../entities/project-time-entry.entity';
 import type { ProjectEntity } from '../entities/project.entity';
 import { ProjectPricingModel } from '../entities/project.enums';
 import { ProjectTimeEntriesRepository } from '../repositories/project-time-entries.repository';
-import { ProjectsRepository, type ProjectTravelTripRow } from '../repositories/projects.repository';
+import { type ProjectTravelTripRow, ProjectsRepository } from '../repositories/projects.repository';
 import { withProjectBillTimeLock } from '../utils/project-bill-time-lock.util';
 import { resolveProjectBillTimeRange } from '../utils/project-bill-time-range.utils';
 import { formatProjectEffortReportRange } from '../utils/project-effort-report-format.util';
 import {
+  type ProjectTimeCharge,
   computeProjectTimeCharge,
   projectChargesTravel,
   toProjectPricingTerms,
-  type ProjectTimeCharge,
 } from '../utils/project-pricing.utils';
 
 import { ProjectBillingTermsService, projectInBillingTerms } from './project-billing-terms.service';
@@ -57,7 +56,7 @@ export class ProjectBillingService {
     private readonly timeEntriesRepository: ProjectTimeEntriesRepository,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly invoicesRepository: InvoicesRepository,
-    private readonly customerProfilesService: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
     private readonly invoiceService: InvoiceService,
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
     private readonly billingEmailPublisher: InvoicesEmailsService,
@@ -113,7 +112,7 @@ export class ProjectBillingService {
   ): Promise<BillProjectTimeResponseDto> {
     const { from, to } = resolveProjectBillTimeRange(new Date(dto.from), new Date(dto.to));
     const project = await this.projectsRepository.findByIdOrThrow(projectId);
-    const profile = await this.customerProfilesService.getByUserId(project.userId);
+    const profile = await this.customerProfilesService.findByUserId(project.userId);
 
     if (!this.customerProfilesService.isProfileComplete(profile)) {
       throw new BadRequestException('Assigned customer profile is incomplete');

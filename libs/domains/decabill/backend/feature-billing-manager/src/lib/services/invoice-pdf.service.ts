@@ -1,30 +1,33 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
 import type { IssuerProfile } from '@decabill/platform-api';
+import {
+  CUSTOMER_REFERENCES,
+  type CustomerRecord,
+  type CustomerReferenceSnapshot,
+  type CustomerReferencesApi,
+} from '@decabill/profiles-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
-import { TaxCategory, vatAccountingCurrency, type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
-import { getTenantIdOrDefault, type OutputLanguage } from '@forepath/shared/backend';
+import { EXCHANGE_RATES, type ExchangeRatesApi, TaxCategory, vatAccountingCurrency } from '@decabill/tax-currency-api';
+import { type OutputLanguage, getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { type EntityManager } from 'typeorm';
+import type { EntityManager } from 'typeorm';
 
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
-import type { CustomerReferenceSnapshot } from '../utils/customer-reference.utils';
 import { buildInvoicePdfStorageKey } from '../utils/invoice-pdf-storage.util';
 
-import { CustomerReferencesService } from './customer-references.service';
 import {
+  type EInvoiceDocumentOptions,
+  type EInvoiceTaxCurrency,
   buildCreditNoteDocumentOptions,
   buildCreditNoteNumber,
   buildInvoiceDocumentOptions,
   buildPartialCreditNoteDocumentOptions,
   buildPartialCreditNoteNumber,
   buildZeroBalancePromotionalInvoiceDocumentOptions,
-  type EInvoiceDocumentOptions,
-  type EInvoiceTaxCurrency,
   withCustomerReferenceDocumentOptions,
 } from './e-invoice-document-options';
 import { EInvoiceEmbedService, type FacturXDocumentMetadata } from './e-invoice-embed.service';
@@ -75,7 +78,7 @@ export class InvoicePdfService {
     @Optional() private readonly einvoiceFormats?: EInvoiceFormatConfigService,
     @Optional() private readonly ublService?: EInvoiceUblService,
     @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
-    @Optional() private readonly customerReferences?: CustomerReferencesService,
+    @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferences?: CustomerReferencesApi,
     @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
@@ -141,7 +144,7 @@ export class InvoicePdfService {
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
     issuer: IssuerProfile,
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
   ): Promise<{ xml: string; format: string; fileName: string }> {
@@ -189,7 +192,7 @@ export class InvoicePdfService {
     return { xml, format: definition.format, fileName: `${base}-${definition.format}.xml` };
   }
 
-  private formatDefinition(invoice: InvoiceEntity, buyer: CustomerProfileEntity) {
+  private formatDefinition(invoice: InvoiceEntity, buyer: CustomerRecord) {
     return this.einvoiceFormats
       ? this.einvoiceFormats.definition(invoice.einvoiceFormat ?? this.einvoiceFormats.resolveForBuyer(buyer))
       : {
@@ -203,7 +206,7 @@ export class InvoicePdfService {
   }
 
   /** CII embedded in the hybrid PDF: Factur-X profiles and XRechnung CII embed their own guideline; UBL formats embed EN 16931. */
-  private embeddedCiiProfile(invoice: InvoiceEntity, buyer: CustomerProfileEntity) {
+  private embeddedCiiProfile(invoice: InvoiceEntity, buyer: CustomerRecord) {
     const definition = this.formatDefinition(invoice, buyer);
 
     if (definition.syntax === 'cii') {
@@ -225,7 +228,7 @@ export class InvoicePdfService {
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
     issuer: IssuerProfile,
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
   ): Promise<string> {
@@ -288,7 +291,7 @@ export class InvoicePdfService {
     voidedAt: Date,
     lineItems: InvoiceLineItemEntity[],
     issuer: IssuerProfile,
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
     note?: string | null,
@@ -356,7 +359,7 @@ export class InvoicePdfService {
     invoice: InvoiceEntity,
     issuedAt: Date,
     issuer: IssuerProfile,
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
     creditNet: number,
@@ -475,7 +478,7 @@ export class InvoicePdfService {
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
     issuer: IssuerProfile,
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     presentation = buildInvoicePdfPresentation(invoice),
     authenticityShortSha?: string,
   ): Promise<Uint8Array> {
@@ -499,14 +502,14 @@ export class InvoicePdfService {
  */
 export function applyDocumentCustomerReferences(
   document: Pick<InvoiceEntity, 'customerOrderReference' | 'buyerReference'>,
-  buyer: CustomerProfileEntity,
+  buyer: CustomerRecord,
   purchaseOrderReference: string,
-): { buyer: CustomerProfileEntity; purchaseOrderReference: string } {
+): { buyer: CustomerRecord; purchaseOrderReference: string } {
   const orderReference = document.customerOrderReference?.trim();
   const buyerReference = document.buyerReference?.trim();
 
   return {
-    buyer: buyerReference ? ({ ...buyer, buyerReference } as CustomerProfileEntity) : buyer,
+    buyer: buyerReference ? ({ ...buyer, buyerReference } as CustomerRecord) : buyer,
     purchaseOrderReference: orderReference || purchaseOrderReference,
   };
 }

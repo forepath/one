@@ -1,6 +1,6 @@
 import { FILE_LOCATIONS } from '@decabill/files-api';
 import { AUDIT_LOGS, ISSUER_PROFILES, PROFILE_LANGUAGES, TENANTS } from '@decabill/platform-api';
-import { BOOKS, BUYER_PROFILES, CURRENCY_USAGE, VAT_ID_JOBS } from '@decabill/tax-currency-api';
+import { BOOKS, CURRENCY_USAGE } from '@decabill/tax-currency-api';
 import {
   ADDON_CATALOG,
   ADDON_MODULES,
@@ -12,33 +12,32 @@ import {
   COLLECTION_SETTINGS,
   CURRENCY_RATES,
   CUSTOMER_DNS_ACCOUNTS,
-  CUSTOMER_LANGUAGES,
+  DNS_ZONES,
   DNS_ZONE_GRANTS,
   DNS_ZONE_HOSTING,
   DNS_ZONE_OFFERS,
-  DNS_ZONES,
   EVENTS,
   HOSTNAME_LEASES,
   HOSTNAME_RECORDS,
-  METRIC_SAMPLES,
   ISSUER,
+  METRIC_SAMPLES,
   NODE_AGENTS,
   NODE_EXECUTION,
   PLANS,
-  SERVICE_HOSTNAMES,
   PORT_CLAIMS,
-  QUICK_SEARCH_RECORDS,
-  PROVIDER_CREDENTIALS,
   PROVIDERS,
+  PROVIDER_CREDENTIALS,
+  QUICK_SEARCH_RECORDS,
   REGISTRARS,
+  SERVICES,
+  SERVICE_HOSTNAMES,
   SERVICE_LIFECYCLE,
   SERVICE_MEASUREMENTS,
-  SERVICES,
-  SUBSCRIPTION_ADDONS,
   SUBSCRIPTIONS,
-  USER_CONFIRMATION,
-  USERS,
+  SUBSCRIPTION_ADDONS,
   TENANT_VIEWS,
+  USERS,
+  USER_CONFIRMATION,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { UserEntity, UsersRepository } from '@forepath/identity/backend';
 import { SEARCH_SOURCES } from '@forepath/search-index-api';
@@ -60,9 +59,6 @@ import { DnsZonesService } from '../dns/services/dns-zones.service';
 import { LeasedHostnameDnsService } from '../dns/services/leased-hostname-dns.service';
 import { DunningConfigService } from '../dunning/services/dunning-config.service';
 import { AddonEntity } from '../entities/addon.entity';
-import { CustomerProfileEntity } from '../entities/customer-profile.entity';
-import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
-import { EmployeeProfileEntity } from '../entities/employee-profile.entity';
 import { ReservedHostnameEntity } from '../entities/reserved-hostname.entity';
 import { ScriptEntity } from '../entities/script.entity';
 import { ServicePlanEntity } from '../entities/service-plan.entity';
@@ -78,10 +74,7 @@ import { NodeAgentEntity } from '../node-agents/entities/node-agent.entity';
 import { NodeAgentMetricSamplesRepository } from '../node-agents/repositories/node-agent-misc.repositories';
 import { NodeAgentsRepository } from '../node-agents/repositories/node-agents.repository';
 import { DunningEmailsService } from '../notifications/dunning/dunning-emails.service';
-import { VatIdValidationEnqueueAdapter } from '../queue/vat-id-validation-enqueue.adapter';
 import { AddonsRepository } from '../repositories/addons.repository';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
-import { EmployeeProfilesRepository } from '../repositories/employee-profiles.repository';
 import { ReservedHostnamesRepository } from '../repositories/reserved-hostnames.repository';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -100,11 +93,9 @@ import { NodeExecutionService } from '../services/node-execution.service';
 
 import { AddressEmailsService } from './address-emails.service';
 import { BooksService } from './books.service';
-import { BuyerProfilesService } from './buyer-profiles.service';
 import { ContributorEventsService } from './contributor-events.service';
 import { CurrencyRatesService } from './currency-rates.service';
 import { CurrencyUsageService } from './currency-usage.service';
-import { CustomerLanguagesService } from './customer-languages.service';
 import { RegistrarsService } from './domain-registrars/registrars.service';
 import { FileLocationsService } from './file-locations/file-locations.service';
 import { NodeAgentsHostService } from './node-agents-host.service';
@@ -137,7 +128,6 @@ const PLATFORM = [
   forward(AUDIT_LOG, AUDIT_LOGS),
   offer(EVENTS, ContributorEventsService),
   offer(ADDRESS_EMAILS, AddressEmailsService),
-  offer(CUSTOMER_LANGUAGES, CustomerLanguagesService),
   offer(COLLECTION_EMAILS, DunningEmailsService),
   offer(COLLECTION_SETTINGS, DunningConfigService),
   offer(DNS_ZONES, DnsZonesRepository),
@@ -163,10 +153,8 @@ const PLATFORM = [
   forward(TENANT_VIEWS, TENANTS),
   forward(ISSUER, ISSUER_PROFILES),
   offer(FILE_LOCATIONS, FileLocationsService),
-  offer(BUYER_PROFILES, BuyerProfilesService),
   offer(BOOKS, BooksService),
   offer(CURRENCY_USAGE, CurrencyUsageService),
-  offer(VAT_ID_JOBS, VatIdValidationEnqueueAdapter),
   offer(SEARCH_SOURCES, SearchIndexSourcesService),
   offer(QUICK_SEARCH_RECORDS, QuickSearchRecordsService),
 ];
@@ -180,11 +168,8 @@ const PLATFORM = [
       AddonEntity,
       AddonMetricSampleEntity,
       CustomerDnsAccountEntity,
-      CustomerProfileEntity,
-      CustomerReferenceEntity,
       DnsZoneEntity,
       DnsZoneGrantEntity,
-      EmployeeProfileEntity,
       NodeAgentEntity,
       NodeAgentMetricSampleEntity,
       ReservedHostnameEntity,
@@ -205,19 +190,15 @@ const PLATFORM = [
     AddonsRepository,
     AddressEmailsService,
     BooksService,
-    BuyerProfilesService,
     ContributorEventsService,
     CurrencyRatesService,
     CustomerCloudCredentialsService,
     CurrencyUsageService,
     CustomerDnsAccountsService,
-    CustomerLanguagesService,
-    CustomerProfilesRepository,
     DnsZoneGrantsRepository,
     DnsZonesRepository,
     DnsZonesService,
     DunningConfigService,
-    EmployeeProfilesRepository,
     HostnameReservationService,
     LeasedHostnameDnsService,
     ReservedHostnamesRepository,
@@ -240,7 +221,6 @@ const PLATFORM = [
     SubscriptionsRepository,
     UserConfirmationService,
     UsersRepository,
-    VatIdValidationEnqueueAdapter,
     ...PLATFORM,
   ],
   exports: PLATFORM.map(({ provide }) => provide),

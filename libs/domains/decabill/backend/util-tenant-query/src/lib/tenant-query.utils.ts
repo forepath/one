@@ -1,8 +1,17 @@
-import { getTenantIdOrDefault } from '@forepath/shared/backend/util-http-context';
+import {
+  areTenantsNumbersShared,
+  getTenantIdOrDefault,
+  SHARED_NUMBER_SCOPE,
+} from '@forepath/shared/backend/util-http-context';
 import type { ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 
 export function getRequiredTenantId(): string {
   return getTenantIdOrDefault();
+}
+
+/** Whose numbers count together: those of all tenants, or only those of the current one. */
+export function resolveNumberScopeKey(): string {
+  return areTenantsNumbersShared() ? SHARED_NUMBER_SCOPE : getRequiredTenantId();
 }
 
 export function applyUserTenantFilter<T extends ObjectLiteral>(

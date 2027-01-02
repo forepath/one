@@ -1,5 +1,11 @@
 import { OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import {
+  customerReferenceGroupKey,
+  type CustomerReferenceSnapshot,
+  hasCustomerReferences,
+  pickCustomerReferences,
+} from '@decabill/profiles-api';
+import {
   type LineItemInput,
   type TaxCalculationApi,
   TAX_CALCULATION,
@@ -31,12 +37,6 @@ import { SubscriptionItemsRepository } from '../repositories/subscription-items.
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { UsageRecordsRepository } from '../repositories/usage-records.repository';
 import { SHIPPING_ADJUSTMENT_KIND, SHIPPING_LINE_KIND } from '../shipping/constants/shipping.constants';
-import {
-  type CustomerReferenceSnapshot,
-  customerReferenceGroupKey,
-  hasCustomerReferences,
-  pickCustomerReferences,
-} from '../utils/customer-reference.utils';
 import { addonRatedPrice, firstRateAdjustment, subscriptionFirstRate } from '../utils/first-rate.util';
 import { customerLineLanguage, DEFAULT_LINE_LANGUAGE, lineText } from '../utils/line-text.util';
 import {

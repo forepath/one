@@ -7,12 +7,12 @@ import { PaymentAttemptStatus } from '../entities/payment-attempt.entity';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 
 import { AutoBillingService } from './auto-billing.service';
-import { CustomerProfilesService } from './customer-profiles.service';
 
 describe('AutoBillingService', () => {
   const customerProfilesRepository = {
     findByUserId: jest.fn(),
-    update: jest.fn(),
+    updatePayment: jest.fn(),
+    isProfileComplete: jest.fn().mockReturnValue(true),
   };
   const invoicesRepository = {
     findById: jest.fn(),
@@ -39,9 +39,6 @@ describe('AutoBillingService', () => {
   const customerTrustScoreService = {
     triggerRecomputeForUser: jest.fn(),
   };
-  const customerProfilesService = {
-    isProfileComplete: jest.fn().mockReturnValue(true),
-  };
   let processor: jest.Mocked<PaymentProcessor>;
   let factory: PaymentProcessorFactory;
   let service: AutoBillingService;
@@ -62,7 +59,7 @@ describe('AutoBillingService', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    customerProfilesService.isProfileComplete.mockReturnValue(true);
+    customerProfilesRepository.isProfileComplete.mockReturnValue(true);
     processor = {
       getType: jest.fn().mockReturnValue('stripe'),
       getDisplayName: jest.fn().mockReturnValue('Stripe'),
@@ -80,7 +77,6 @@ describe('AutoBillingService', () => {
     factory.registerProcessor(processor);
     service = new AutoBillingService(
       customerProfilesRepository as never,
-      customerProfilesService as unknown as CustomerProfilesService,
       invoicesRepository as never,
       paymentAttemptsRepository as never,
       factory,
@@ -116,7 +112,7 @@ describe('AutoBillingService', () => {
       ...completeProfileBase,
       firstName: undefined,
     });
-    customerProfilesService.isProfileComplete.mockReturnValue(false);
+    customerProfilesRepository.isProfileComplete.mockReturnValue(false);
 
     await expect(service.enableForUser('u1')).rejects.toThrow(
       'Customer profile must be complete before using auto-billing',
@@ -128,7 +124,7 @@ describe('AutoBillingService', () => {
       ...completeProfileBase,
       city: undefined,
     });
-    customerProfilesService.isProfileComplete.mockReturnValue(false);
+    customerProfilesRepository.isProfileComplete.mockReturnValue(false);
 
     await expect(service.createSetupSessionForUser('u1')).rejects.toThrow(
       'Customer profile must be complete before using auto-billing',
@@ -145,7 +141,7 @@ describe('AutoBillingService', () => {
     customerProfilesRepository.findByUserId
       .mockResolvedValueOnce(completeProfileBase)
       .mockResolvedValue(enabledProfile);
-    customerProfilesRepository.update.mockResolvedValue(enabledProfile);
+    customerProfilesRepository.updatePayment.mockResolvedValue(enabledProfile);
     invoicesRepository.findOpenOverdueByUserId.mockResolvedValue([
       {
         id: 'inv-1',
@@ -159,7 +155,7 @@ describe('AutoBillingService', () => {
 
     await service.enableForUser('u1');
 
-    expect(customerProfilesRepository.update).toHaveBeenCalledWith('p1', { autoBillingEnabled: true });
+    expect(customerProfilesRepository.updatePayment).toHaveBeenCalledWith('p1', { autoBillingEnabled: true });
     expect(billingNotificationPublisher.publish).toHaveBeenCalledWith('auto_billing.enabled', expect.any(Object), 'u1');
     expect(invoicesRepository.update).toHaveBeenCalledWith(
       'inv-1',
@@ -172,7 +168,7 @@ describe('AutoBillingService', () => {
       ...completeProfileBase,
       autoBillingEnabled: true,
     });
-    customerProfilesService.isProfileComplete.mockReturnValue(false);
+    customerProfilesRepository.isProfileComplete.mockReturnValue(false);
 
     await service.scheduleIfEligible({
       id: 'inv-1',
@@ -187,7 +183,7 @@ describe('AutoBillingService', () => {
 
   it('disables auto-billing and cancels scheduled/retrying but not in-progress', async () => {
     customerProfilesRepository.findByUserId.mockResolvedValue({ id: 'p1', userId: 'u1' });
-    customerProfilesRepository.update.mockResolvedValue({ id: 'p1', userId: 'u1', autoBillingEnabled: false });
+    customerProfilesRepository.updatePayment.mockResolvedValue({ id: 'p1', userId: 'u1', autoBillingEnabled: false });
     invoicesRepository.findOpenOverdueByUserId.mockResolvedValue([
       { id: 'inv-1', autoPaymentStatus: AutoPaymentStatus.RETRYING },
       { id: 'inv-2', autoPaymentStatus: AutoPaymentStatus.IN_PROGRESS },
@@ -220,7 +216,6 @@ describe('AutoBillingService', () => {
     const resolve = jest.fn().mockResolvedValue('USD');
     const withCurrency = new AutoBillingService(
       customerProfilesRepository as never,
-      customerProfilesService as unknown as CustomerProfilesService,
       invoicesRepository as never,
       paymentAttemptsRepository as never,
       factory,
@@ -382,7 +377,7 @@ describe('AutoBillingService', () => {
       autoBillingEnabled: true,
       city: undefined,
     });
-    customerProfilesService.isProfileComplete.mockReturnValue(false);
+    customerProfilesRepository.isProfileComplete.mockReturnValue(false);
     invoicesRepository.update.mockResolvedValue({});
 
     await service.attemptAutoPayment('inv-1');

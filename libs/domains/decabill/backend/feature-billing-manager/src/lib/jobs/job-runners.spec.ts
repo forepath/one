@@ -45,7 +45,6 @@ import { SubscriptionInstantCancelFinder, SubscriptionInstantCancelRunner } from
 import { SubscriptionItemUpdateFinder, SubscriptionItemUpdateRunner } from './subscription-item-update.job';
 import { SubscriptionProvisioningFinder, SubscriptionProvisioningRunner } from './subscription-provisioning.job';
 import { SubscriptionWithdrawalFinder, SubscriptionWithdrawalRunner } from './subscription-withdrawal.job';
-import { VatIdValidationRunner } from './vat-id-validation.job';
 import { VehicleRemindersRunner } from './vehicle-reminders.job';
 
 type AnyClass = new (...args: never[]) => { find?: (...args: never[]) => unknown; run?: (...args: never[]) => unknown };
@@ -429,13 +428,7 @@ describe('jobs of the billing manager', () => {
     expect(spooler['process']).toHaveBeenCalledWith('s', { attemptsMade: 2, maxAttempts: 3 });
   });
 
-  it('checks a VAT id and reminds of vehicles', async () => {
-    const handler = service({ processUnit: undefined });
-    const unit = { profileId: 'p', userId: 'u', vatId: 'DE1' };
-
-    await new VatIdValidationRunner(handler as never).run({ ...unit, tenantId });
-    expect(handler['processUnit']).toHaveBeenCalledWith(unit);
-
+  it('reminds of vehicles', async () => {
     const reminders = service({ run: undefined });
 
     await new VehicleRemindersRunner(reminders as never).run({ tenantId });

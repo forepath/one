@@ -1,10 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { CUSTOMERS, type CustomersApi, resolveCustomerNamesByUserId } from '@decabill/profiles-api';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { OPEN_OVERDUE_INVOICE_STATUSES } from '../../constants/invoice-status.constants';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
-import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.util';
 import { roundMoney } from '../../utils/settlement-state.util';
 import { CollectionCaseStatus } from '../constants/collection.constants';
 import { DunningStatus } from '../constants/dunning.constants';
@@ -43,7 +42,7 @@ export class DunningViewService {
     private readonly notices: DunningNoticesRepository,
     private readonly collectionCases: CollectionCasesRepository,
     private readonly invoicesRepository: InvoicesRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
   ) {}
 
   /** Customer view of one of their invoices (ownership enforced). */

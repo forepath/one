@@ -1,4 +1,4 @@
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
+import type { CustomerRecord } from '@decabill/profiles-api';
 
 export interface CustomerPostalAddress {
   street: string;
@@ -8,7 +8,7 @@ export interface CustomerPostalAddress {
   country: string;
 }
 
-export function resolveCustomerPostalAddress(buyer: CustomerProfileEntity): CustomerPostalAddress | null {
+export function resolveCustomerPostalAddress(buyer: CustomerRecord): CustomerPostalAddress | null {
   const street = buyer.addressLine1?.trim();
   const postalCode = buyer.postalCode?.trim();
   const city = buyer.city?.trim();
@@ -29,7 +29,7 @@ export function resolveCustomerPostalAddress(buyer: CustomerProfileEntity): Cust
   };
 }
 
-export function assertCustomerPostalAddress(buyer: CustomerProfileEntity): asserts buyer is CustomerProfileEntity & {
+export function assertCustomerPostalAddress(buyer: CustomerRecord): asserts buyer is CustomerRecord & {
   addressLine1: string;
   postalCode: string;
   city: string;

@@ -5,7 +5,6 @@ import { getMetadataArgsStorage } from 'typeorm';
 
 import { DnsZoneGrantEntity } from '../dns/entities/dns-zone-grant.entity';
 import { DnsZoneEntity } from '../dns/entities/dns-zone.entity';
-import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionEntity } from '../entities/subscription.entity';
 
@@ -14,11 +13,11 @@ import { ContributorPlatformModule } from './contributor-platform.module';
 jest.mock('../contributors/billing-contributor-host.module', () => ({ BillingContributorHostModule: class {} }));
 
 describe('HOST_TABLES', () => {
-  it('are the tables of our entities', () => {
+  it('are the tables of our entities, and one of the area profiles', () => {
     const tableOf = (entity: object) => getMetadataArgsStorage().tables.find(({ target }) => target === entity)?.name;
 
     expect({
-      customerProfiles: tableOf(CustomerProfileEntity),
+      customerProfiles: 'billing_customer_profiles',
       subscriptions: tableOf(SubscriptionEntity),
       services: tableOf(SubscriptionItemEntity),
       dnsZones: tableOf(DnsZoneEntity),
@@ -76,7 +75,6 @@ describe('ContributorPlatformModule', () => {
         host.TENANT_VIEWS,
         host.ISSUER,
         host.ADDRESS_EMAILS,
-        host.CUSTOMER_LANGUAGES,
         host.SERVICE_MEASUREMENTS,
         host.PROVIDERS,
         host.NODE_AGENTS,

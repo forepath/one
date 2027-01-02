@@ -1,9 +1,20 @@
-import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import {
+  CUSTOMERS,
+  CUSTOMER_CURRENCIES,
+  type CustomerCurrenciesApi,
+  type CustomerReferenceSnapshot,
+  type CustomersApi,
+  TRUST_SCORES,
+  type TrustScoresApi,
+  pickCustomerReferences,
+  toCustomerReferencesPayload,
+} from '@decabill/profiles-api';
+import { TAX_CALCULATION, TAX_CONTEXT, type TaxCalculationApi, type TaxContextApi } from '@decabill/tax-currency-api';
+import {
+  OS_IMAGE_CONFIG_KEY,
   fallbackServerTypeOf,
   isCustomerCloudVariant,
   isDomainProvider,
-  OS_IMAGE_CONFIG_KEY,
   resolveItemProvider,
   resolveProvisioningOsImageConfig,
   serviceKindOf,
@@ -29,8 +40,8 @@ import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription
 import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
 import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import {
-  SubscriptionOrderPreparationService,
   type PreparedPlanOrderContext,
+  SubscriptionOrderPreparationService,
 } from '../offers/services/subscription-order-preparation.service';
 import { BackordersRepository } from '../repositories/backorders.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -42,14 +53,8 @@ import { mapSubscriptionToSearchDocument } from '../search/subscriptions/subscri
 import { type DeliveryAddressSnapshot, OrderHandling } from '../shop/constants/shop.constants';
 import { describeShortages } from '../shop/services/inventory-reservation.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
-import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { assertAddonConfigsValid } from '../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
-import {
-  type CustomerReferenceSnapshot,
-  pickCustomerReferences,
-  toCustomerReferencesPayload,
-} from '../utils/customer-reference.utils';
 import { subscriptionFirstRate } from '../utils/first-rate.util';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
@@ -72,8 +77,6 @@ import { AvailabilityService } from './availability.service';
 import { BackorderService } from './backorder.service';
 import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
 import { CancellationPolicyService } from './cancellation-policy.service';
-import { CustomerCurrencyService } from './customer-currency.service';
-import { CustomerProfilesService } from './customer-profiles.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { IntegratedScriptCatalogService } from './integrated-script-catalog.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
@@ -122,7 +125,7 @@ export class SubscriptionService {
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly hostnameReservationService: HostnameReservationService,
     private readonly serviceHostnameDnsService: ServiceHostnameDnsService,
-    private readonly customerProfilesService: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
     private readonly scriptService: ScriptService,
     private readonly addonService: AddonService,
     private readonly addonLifecycleService: AddonLifecycleService,
@@ -136,7 +139,7 @@ export class SubscriptionService {
     private readonly promotionRedemptionService: PromotionRedemptionService,
     private readonly billingNotificationPublisher: SubscriptionsEventsService,
     private readonly billingEmailPublisher: SubscriptionsEmailsService,
-    private readonly customerTrustScoreService: CustomerTrustScoreService,
+    @Inject(TRUST_SCORES) private readonly customerTrustScoreService: TrustScoresApi,
     private readonly subscriptionPeriodChargeService: SubscriptionPeriodChargeService,
     private readonly sshExecutor: SshExecutorService,
     private readonly meterBillingService: MeterBillingService,
@@ -144,7 +147,7 @@ export class SubscriptionService {
     private readonly scriptDispatchService: ScriptDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
-    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrencyService?: CustomerCurrenciesApi,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,

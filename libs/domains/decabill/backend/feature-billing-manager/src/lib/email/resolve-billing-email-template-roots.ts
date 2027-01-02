@@ -9,7 +9,6 @@ const AREA_FOLDERS = [
   'notifications/invoices/templates',
   'notifications/offers/templates',
   'notifications/payments/templates',
-  'notifications/profiles/templates',
   'notifications/shipping/templates',
   'notifications/subscriptions/templates',
 ];

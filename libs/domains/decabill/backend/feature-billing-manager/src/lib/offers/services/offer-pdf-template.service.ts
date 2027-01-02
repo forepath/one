@@ -5,12 +5,12 @@ import {
   type DocumentBrandingApi,
   type IssuerProfile,
 } from '@decabill/platform-api';
+import type { CustomerRecord } from '@decabill/profiles-api';
 import { localizeTaxNote } from '@decabill/tax-currency-api';
 import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
 import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
-import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
@@ -27,8 +27,7 @@ import type { OfferEntity } from '../entities/offer.entity';
 import { loadOfferPdfTemplate } from '../templates/offer-pdf-template.loader';
 import { describeOfferStartPrices } from '../utils/map-offer-line-items.util';
 
-import type { OfferPdfPresentationOptions } from './offer-pdf-presentation.util';
-import { buildOfferPdfPresentation } from './offer-pdf-presentation.util';
+import { type OfferPdfPresentationOptions, buildOfferPdfPresentation } from './offer-pdf-presentation.util';
 
 export interface OfferPdfViewModel {
   /** Output language of the document: read by the template's `{{t}}` labels (also `<html lang>`). */
@@ -96,7 +95,7 @@ export class OfferPdfTemplateService {
     offer: OfferEntity,
     lineItems: OfferLineItemEntity[],
     issuer: IssuerProfile,
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     presentation: OfferPdfPresentationOptions = buildOfferPdfPresentation(offer),
     authenticityShortSha?: string,
   ): string {
@@ -109,7 +108,7 @@ export class OfferPdfTemplateService {
     offer: OfferEntity,
     lineItems: OfferLineItemEntity[],
     issuer: IssuerProfile,
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     presentation: OfferPdfPresentationOptions = buildOfferPdfPresentation(offer),
     authenticityShortSha?: string,
   ): OfferPdfViewModel {
@@ -180,7 +179,7 @@ export class OfferPdfTemplateService {
   }
 
   private buildBuyerAddress(
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     offer: OfferEntity,
     language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
   ): OfferPdfViewModel['buyer'] {

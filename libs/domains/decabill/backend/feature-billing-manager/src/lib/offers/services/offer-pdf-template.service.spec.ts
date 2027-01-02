@@ -1,6 +1,6 @@
 import type { IssuerProfile } from '@decabill/platform-api';
+import type { CustomerRecord } from '@decabill/profiles-api';
 
-import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import { OfferInvoicingMode } from '../constants/offer-invoicing.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
@@ -49,7 +49,7 @@ describe('OfferPdfTemplateService', () => {
     postalCode: 'SW1A',
     city: 'London',
     country: 'GB',
-  } as CustomerProfileEntity;
+  } as CustomerRecord;
 
   it('prints the buyer address without a second line', () => {
     const viewModel = service.buildViewModel(offer, lineItems, issuer, buyer);
@@ -62,7 +62,7 @@ describe('OfferPdfTemplateService', () => {
     const viewModel = service.buildViewModel(offer, lineItems, { ...issuer, addressLine2: 'Building B' }, {
       ...buyer,
       addressLine2: 'Floor 3',
-    } as CustomerProfileEntity);
+    } as CustomerRecord);
 
     expect(viewModel.issuer.lines).toEqual(['Street 1', 'Building B', '10115 Berlin', 'Germany']);
     expect(viewModel.buyer.lines).toEqual(['42 Computing Lane', 'Floor 3', 'SW1A London', 'United Kingdom']);
@@ -72,11 +72,11 @@ describe('OfferPdfTemplateService', () => {
     const nullLine = service.buildViewModel(offer, lineItems, issuer, {
       ...buyer,
       addressLine2: null,
-    } as unknown as CustomerProfileEntity);
+    } as unknown as CustomerRecord);
     const blankLine = service.buildViewModel(offer, lineItems, issuer, {
       ...buyer,
       addressLine2: '   ',
-    } as CustomerProfileEntity);
+    } as CustomerRecord);
 
     expect(nullLine.buyer.lines).toEqual(['42 Computing Lane', 'SW1A London', 'United Kingdom']);
     expect(blankLine.buyer.lines).toEqual(['42 Computing Lane', 'SW1A London', 'United Kingdom']);
@@ -86,7 +86,7 @@ describe('OfferPdfTemplateService', () => {
     const html = service.buildHtml(offer, lineItems, issuer, {
       ...buyer,
       addressLine2: '<script>alert(1)</script>',
-    } as CustomerProfileEntity);
+    } as CustomerRecord);
 
     expect(html).not.toContain('<script>alert(1)</script>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');

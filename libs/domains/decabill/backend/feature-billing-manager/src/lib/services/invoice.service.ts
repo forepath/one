@@ -1,14 +1,23 @@
 import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import {
-  TaxCategory,
-  invoiceCountsTowardOssLedger,
+  CUSTOMERS,
+  type CustomerReferenceSnapshot,
+  type CustomersApi,
+  TRUST_SCORES,
+  type TrustScoresApi,
+  mergeCustomerReferences,
+  toCustomerReferencesPayload,
+} from '@decabill/profiles-api';
+import {
   type LineItemInput,
-  type TaxCalculationApi,
-  TAX_CALCULATION,
-  type TaxContextApi,
-  TAX_CONTEXT,
-  type OssThresholdApi,
   OSS_THRESHOLD,
+  type OssThresholdApi,
+  TAX_CALCULATION,
+  TAX_CONTEXT,
+  type TaxCalculationApi,
+  TaxCategory,
+  type TaxContextApi,
+  invoiceCountsTowardOssLedger,
 } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
@@ -32,7 +41,6 @@ import { assertInventoryArticlesExist } from '../inventory/utils/inventory-artic
 import { InvoicesEmailsService } from '../notifications/invoices/invoices-emails.service';
 import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { ProjectEffortReportService } from '../projects/services/project-effort-report.service';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
 import { InvoiceVoidDocumentsRepository } from '../repositories/invoice-void-documents.repository';
@@ -41,15 +49,9 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { mapInvoiceToSearchDocument } from '../search/invoices/invoices-search-document.utils';
 import { PreferredLetterService } from '../spooler/preferred-letter.service';
-import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
-import {
-  type CustomerReferenceSnapshot,
-  mergeCustomerReferences,
-  toCustomerReferencesPayload,
-} from '../utils/customer-reference.utils';
 import { normalizeDocumentNote } from '../utils/document-note.utils';
-import { renderLocalizedText, type LocalizedText } from '../utils/line-text.util';
+import { type LocalizedText, renderLocalizedText } from '../utils/line-text.util';
 import { resolveManualSentAt } from '../utils/manual-delivery.util';
 import { roundMoney } from '../utils/settlement-state.util';
 
@@ -92,7 +94,7 @@ export class InvoiceService {
   constructor(
     private readonly invoicesRepository: InvoicesRepository,
     private readonly invoiceLineItemsRepository: InvoiceLineItemsRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
     @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
@@ -106,7 +108,7 @@ export class InvoiceService {
     private readonly invoicePromotionApplicationsRepository: InvoicePromotionApplicationsRepository,
     private readonly promotionApplicationService: PromotionApplicationService,
     private readonly billingNotificationPublisher: InvoicesEventsService,
-    private readonly customerTrustScoreService: CustomerTrustScoreService,
+    @Inject(TRUST_SCORES) private readonly customerTrustScoreService: TrustScoresApi,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     @Inject(OSS_THRESHOLD) private readonly ossThresholdService: OssThresholdApi,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,

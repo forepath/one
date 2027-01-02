@@ -122,7 +122,7 @@ describe('SubscriptionOrderPreparationService.priceInCurrency', () => {
 
 describe('SubscriptionOrderPreparationService.prepareForUser plan activity', () => {
   const customerProfilesService = {
-    getByUserId: jest.fn().mockResolvedValue({ id: 'profile-1' }),
+    findByUserId: jest.fn().mockResolvedValue({ id: 'profile-1' }),
     isProfileComplete: jest.fn().mockReturnValue(true),
   };
   const servicePlansRepository = { findByIdOrThrow: jest.fn() };
@@ -195,7 +195,7 @@ describe('SubscriptionOrderPreparationService.prepareForUser plan activity', () 
 
 describe('SubscriptionOrderPreparationService.prepareForUser identity provider settings', () => {
   const customerProfilesService = {
-    getByUserId: jest.fn().mockResolvedValue({ id: 'profile-1' }),
+    findByUserId: jest.fn().mockResolvedValue({ id: 'profile-1' }),
     isProfileComplete: jest.fn().mockReturnValue(true),
   };
   const servicePlansRepository = { findByIdOrThrow: jest.fn() };
@@ -287,7 +287,7 @@ describe('SubscriptionOrderPreparationService.prepareForUser OS image selection'
   beforeAll(() => registerTestClouds());
 
   const customerProfilesService = {
-    getByUserId: jest.fn().mockResolvedValue({ id: 'profile-1' }),
+    findByUserId: jest.fn().mockResolvedValue({ id: 'profile-1' }),
     isProfileComplete: jest.fn().mockReturnValue(true),
   };
   const servicePlansRepository = { findByIdOrThrow: jest.fn() };

@@ -1,3 +1,4 @@
+import { CUSTOMER_CURRENCIES, type CustomerCurrenciesApi } from '@decabill/profiles-api';
 import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
@@ -7,7 +8,6 @@ import { type EntityManager } from 'typeorm';
 import { CatalogPriceTargetType, catalogPriceDecimals, roundToDecimals } from '../../constants/catalog-price.constants';
 import { CatalogPricesRepository } from '../../repositories/catalog-prices.repository';
 import { CurrencyPriceUnavailableException } from '../../services/currency-pricing.service';
-import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import type { ProjectEntity } from '../entities/project.entity';
 import { ProjectPricingModel } from '../entities/project.enums';
 
@@ -59,7 +59,7 @@ export class ProjectBillingTermsService {
   constructor(
     private readonly catalogPrices: CatalogPricesRepository,
     @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
-    private readonly customerCurrency: CustomerCurrencyService,
+    @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency: CustomerCurrenciesApi,
   ) {}
 
   /** Explicit rates of a project per rate target. */

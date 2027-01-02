@@ -1,10 +1,15 @@
-import { runWithTenantId } from '@forepath/shared/backend/util-http-context';
+import {
+  runWithTenantId,
+  SHARED_NUMBER_SCOPE,
+  TENANTS_SHARED_NUMBERS_ENV,
+} from '@forepath/shared/backend/util-http-context';
 
 import {
   applyProjectTenantFilter,
   applyServiceTypeTenantFilter,
   applyUserTenantFilter,
   getRequiredTenantId,
+  resolveNumberScopeKey,
 } from './tenant-query.utils';
 
 describe('tenant-query.utils', () => {
@@ -47,5 +52,29 @@ describe('tenant-query.utils', () => {
 
     expect(qb.innerJoin).toHaveBeenCalledWith('users', 'user', 'user.id = project.user_id');
     expect(qb.andWhere).toHaveBeenCalledWith('user.tenant_id = :tenantId', { tenantId: 'tenant-p' });
+  });
+
+  describe('resolveNumberScopeKey', () => {
+    const original = process.env[TENANTS_SHARED_NUMBERS_ENV];
+
+    afterEach(() => {
+      if (original === undefined) {
+        delete process.env[TENANTS_SHARED_NUMBERS_ENV];
+      } else {
+        process.env[TENANTS_SHARED_NUMBERS_ENV] = original;
+      }
+    });
+
+    it('returns shared scope by default', () => {
+      delete process.env[TENANTS_SHARED_NUMBERS_ENV];
+
+      expect(resolveNumberScopeKey()).toBe(SHARED_NUMBER_SCOPE);
+    });
+
+    it('returns current tenant when TENANTS_SHARED_NUMBERS is false', () => {
+      process.env[TENANTS_SHARED_NUMBERS_ENV] = 'false';
+
+      runWithTenantId('acme', () => expect(resolveNumberScopeKey()).toBe('acme'));
+    });
   });
 });

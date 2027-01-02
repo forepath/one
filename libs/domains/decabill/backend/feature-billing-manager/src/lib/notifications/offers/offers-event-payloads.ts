@@ -1,5 +1,6 @@
+import { toCustomerReferencesPayload } from '@decabill/profiles-api';
+
 import type { OfferEntity } from '../../offers/entities/offer.entity';
-import { toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 
 export function toOfferPayload(offer: OfferEntity): Record<string, unknown> {
   return {

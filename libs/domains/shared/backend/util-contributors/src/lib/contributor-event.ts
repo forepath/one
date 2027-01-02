@@ -22,8 +22,8 @@ export interface EventNotice {
 export interface EventEmail {
   /** Name of the template, for example `antivirus-threat-detected`. */
   readonly template: string;
-  /** Group of recipients. The application names them, for example `service`. */
-  readonly routing: string;
+  /** Group of recipients. The application names them, for example `service`. `null`: always to a fixed address. */
+  readonly routing: string | null;
   /** Handlebars sources. They use the layout of the application and the texts below. */
   readonly html: string;
   readonly text: string;

@@ -112,26 +112,6 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.invoiceVoided.originalAvailable':
       'The original invoice PDF remains available in your billing account for your records.',
 
-    // Notification routing
-    'email.notificationRoutingChanged.subject': 'Your notification routing was changed',
-    'email.notificationRoutingChanged.title': 'Notification routing changed',
-    'email.notificationRoutingChanged.intro':
-      'The recipients of the following notifications of your customer account were changed:',
-    'email.notificationRoutingChanged.introReference':
-      'The recipients of the following notifications of your customer account were changed for documents with the reference "{reference}":',
-    'email.notificationRoutingChanged.destinationReference':
-      'From now on these emails go to the addresses set on this reference.',
-    'email.notificationRoutingChanged.destinationProfile':
-      'From now on these emails go to the addresses set under "Custom notification routing" in your customer profile.',
-    'email.notificationRoutingChanged.notYou':
-      'If you did not make or request this change, please contact support immediately.',
-    'email.notificationRoutingChanged.group.invoicing': 'Invoices and credit notes',
-    'email.notificationRoutingChanged.group.payments': 'Payments and dunning notices',
-    'email.notificationRoutingChanged.group.sales': 'Offers and orders',
-    'email.notificationRoutingChanged.group.contracts': 'Contracts',
-    'email.notificationRoutingChanged.group.service': 'Service and technical notices',
-    'email.notificationRoutingChanged.group.documents': 'Documents and signatures',
-
     // Offers
     'email.offerAcceptedConfirmation.subject': 'Offer {offerNumber} accepted',
     'email.offerAcceptedConfirmation.title': 'Offer accepted',
@@ -400,26 +380,6 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'wir haben die Rechnung {invoiceNumber} storniert. Die beigefügte Stornorechnung {creditNoteNumber} bestätigt die Stornierung.',
     'email.invoiceVoided.originalAvailable':
       'Die ursprüngliche Rechnung bleibt für Ihre Unterlagen als PDF in Ihrem Kundenkonto verfügbar.',
-
-    // Notification routing
-    'email.notificationRoutingChanged.subject': 'Ihre Benachrichtigungsweiterleitung wurde geändert',
-    'email.notificationRoutingChanged.title': 'Benachrichtigungsweiterleitung geändert',
-    'email.notificationRoutingChanged.intro':
-      'die Empfänger der folgenden Benachrichtigungen Ihres Kundenkontos wurden geändert:',
-    'email.notificationRoutingChanged.introReference':
-      'die Empfänger der folgenden Benachrichtigungen Ihres Kundenkontos wurden für Dokumente mit der Referenz „{reference}“ geändert:',
-    'email.notificationRoutingChanged.destinationReference':
-      'Ab sofort gehen diese E-Mails an die Adressen, die bei dieser Referenz hinterlegt sind.',
-    'email.notificationRoutingChanged.destinationProfile':
-      'Ab sofort gehen diese E-Mails an die Adressen, die in Ihrem Kundenprofil unter „Individuelle Benachrichtigungsweiterleitung“ hinterlegt sind.',
-    'email.notificationRoutingChanged.notYou':
-      'Falls Sie diese Änderung weder vorgenommen noch veranlasst haben, wenden Sie sich bitte umgehend an unseren Support.',
-    'email.notificationRoutingChanged.group.invoicing': 'Rechnungen und Rechnungskorrekturen',
-    'email.notificationRoutingChanged.group.payments': 'Zahlungen und Mahnungen',
-    'email.notificationRoutingChanged.group.sales': 'Angebote und Bestellungen',
-    'email.notificationRoutingChanged.group.contracts': 'Verträge',
-    'email.notificationRoutingChanged.group.service': 'Service- und technische Hinweise',
-    'email.notificationRoutingChanged.group.documents': 'Dokumente und Signaturen',
 
     // Offers
     'email.offerAcceptedConfirmation.subject': 'Angebot {offerNumber} angenommen',

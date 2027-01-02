@@ -2,13 +2,14 @@ import { PassThrough } from 'stream';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { TENANTS, type TenantsApi } from '@decabill/platform-api';
-import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
+import { CUSTOMERS, type CustomersApi, SUPPLIERS, type SuppliersApi } from '@decabill/profiles-api';
+import { EXCHANGE_RATES, type ExchangeRatesApi } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { DEFAULT_TENANT, runWithTenantId } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { ZipArchive } from 'archiver';
-import { type EntityManager } from 'typeorm';
+import type { EntityManager } from 'typeorm';
 
 import { JournalLinkType } from '../accounting/constants/accounting.constants';
 import { AccountingDatevLedgerService } from '../accounting/exports/accounting-datev-ledger.service';
@@ -18,13 +19,11 @@ import { DatevExportScope, DatevExportStatus } from '../constants/datev-export.c
 import type { DatevExportEntity } from '../entities/datev-export.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { AccountingEventsService } from '../notifications/accounting/accounting-events.service';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { DatevExportRepository } from '../repositories/datev-export.repository';
 import { InvoiceCreditDocumentsRepository } from '../repositories/invoice-credit-documents.repository';
 import { InvoiceVoidDocumentsRepository } from '../repositories/invoice-void-documents.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
-import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
 import { recordDatevExport } from '../utils/billing-metrics.utils';
 import { buildDatevExportFileName, buildDatevStorageKey, formatDatevHeaderDate } from '../utils/datev-format.util';
 
@@ -34,8 +33,7 @@ import { DatevCreditorMapperService } from './datev-creditor-mapper.service';
 import { DatevDebtorAccountService } from './datev-debtor-account.service';
 import { DatevDebtorMapperService } from './datev-debtor-mapper.service';
 import { DatevDocumentArchiveService } from './datev-document-archive.service';
-import type { DatevTenantExportConfig } from './datev-export-config.service';
-import { DatevExportConfigService } from './datev-export-config.service';
+import { DatevExportConfigService, type DatevTenantExportConfig } from './datev-export-config.service';
 import { DatevExtfCsvService } from './datev-extf-csv.service';
 import { InvoicePdfService } from './invoice-pdf.service';
 
@@ -80,9 +78,9 @@ export class DatevExportService {
     private readonly configService: DatevExportConfigService,
     @Inject(TENANTS) private readonly billingTenantService: TenantsApi,
     private readonly invoicesRepository: InvoicesRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly supplierInvoicesRepository: SupplierInvoicesRepository,
-    private readonly supplierProfilesRepository: SupplierProfilesRepository,
+    @Inject(SUPPLIERS) private readonly supplierProfilesRepository: SuppliersApi,
     private readonly voidDocumentsRepository: InvoiceVoidDocumentsRepository,
     private readonly creditDocumentsRepository: InvoiceCreditDocumentsRepository,
     private readonly invoicePdfService: InvoicePdfService,
@@ -484,7 +482,7 @@ export class DatevExportService {
       const { invoice, tenantId: invoiceTenantId, isVoid } = tagged;
 
       await runWithTenantId(invoiceTenantId, async () => {
-        const profile = invoice.supplier ?? (await this.supplierProfilesRepository.findByIdOrThrow(invoice.supplierId));
+        const profile = invoice.supplier ?? (await this.supplierProfilesRepository.getById(invoice.supplierId));
         const tenantConfig =
           input.scope === DatevExportScope.UNIFIED
             ? (this.configService.resolveForTenant(invoiceTenantId, { consolidated: true }) ?? input.config)
@@ -724,7 +722,7 @@ export class DatevExportService {
                 consolidated: input.scope === DatevExportScope.UNIFIED,
               }) ?? input.config;
             const number = await this.creditorAccountService.resolveCreditorNumber(tenantId, supplierId, tenantConfig);
-            const profile = await this.supplierProfilesRepository.findByIdOrThrow(supplierId);
+            const profile = await this.supplierProfilesRepository.getById(supplierId);
 
             creditorNumbers.set(key, number);
             creditorRows.push(this.creditorMapper.mapCreditorRow(profile, number));

@@ -40,13 +40,7 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
 
   it('includes cross-application sync events', () => {
     expect(BILLING_NOTIFICATION_EVENTS).toEqual(
-      expect.arrayContaining([
-        'invoice.paid',
-        'customer_profile.created',
-        'customer_profile.updated',
-        'customer_profile.deleted',
-        'supplier_creditor.allocated',
-      ]),
+      expect.arrayContaining(['invoice.paid', 'supplier_creditor.allocated']),
     );
   });
 
@@ -79,7 +73,6 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
         'auto_billing.enabled',
         'auto_billing.disabled',
         'payment_method.attached',
-        'customer_trust.level_changed',
         'payment.auto_initiated',
         'payment.auto_retry_scheduled',
         'payment.auto_exhausted',

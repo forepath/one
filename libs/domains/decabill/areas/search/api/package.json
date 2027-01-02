@@ -12,5 +12,8 @@
       "default": "./src/index.js"
     }
   },
-  "dependencies": {}
+  "dependencies": {
+    "@forepath/search-index-api": "*",
+    "@forepath/shared/shared/util-contributor-contract": "*"
+  }
 }

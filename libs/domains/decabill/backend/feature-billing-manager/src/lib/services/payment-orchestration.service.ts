@@ -1,11 +1,12 @@
 import { createHash } from 'crypto';
 
 import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi, TRUST_SCORES, type TrustScoresApi } from '@decabill/profiles-api';
 import type { PaymentStatusUpdate, SetupStatusUpdate } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
 import { currencyMinorUnits } from '@forepath/shared/shared/util-currency';
-import { Inject, BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { AutoPaymentStatus, isAutoPaymentBlocking } from '../constants/auto-payment-status.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
@@ -18,16 +19,14 @@ import { InvoicesEventsService } from '../notifications/invoices/invoices-events
 import { PaymentsEmailsService } from '../notifications/payments/payments-emails.service';
 import { PaymentsEventsService } from '../notifications/payments/payments-events.service';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { PaymentAttemptsRepository } from '../repositories/payment-attempts.repository';
 import { PaymentWebhookEventsRepository } from '../repositories/payment-webhook-events.repository';
-import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { recordPaymentEvent } from '../utils/billing-metrics.utils';
 import { buildStripeCheckoutReturnUrl } from '../utils/stripe-checkout-return-url.utils';
 
 import { AutoBillingService } from './auto-billing.service';
-import { DocumentSettlementService, type ApplySettlementResult } from './document-settlement.service';
+import { type ApplySettlementResult, DocumentSettlementService } from './document-settlement.service';
 import { EurLimitService } from './eur-limit.service';
 
 /** Without the injected service (unit tests) limits compare unconverted amounts. */
@@ -41,7 +40,7 @@ export class PaymentOrchestrationService {
     private readonly invoicesRepository: InvoicesRepository,
     private readonly paymentAttemptsRepository: PaymentAttemptsRepository,
     private readonly paymentWebhookEventsRepository: PaymentWebhookEventsRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly paymentProcessorFactory: PaymentProcessorFactory,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Inject(TENANTS) private readonly tenants: TenantsApi,
@@ -49,7 +48,7 @@ export class PaymentOrchestrationService {
     private readonly invoiceEvents: InvoicesEventsService,
     private readonly billingEmailPublisher: PaymentsEmailsService,
     private readonly autoBillingService: AutoBillingService,
-    private readonly customerTrustScoreService: CustomerTrustScoreService,
+    @Inject(TRUST_SCORES) private readonly customerTrustScoreService: TrustScoresApi,
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() private readonly dunningAmountDue?: DunningAmountDueService,
     @Optional() private readonly eurLimits?: EurLimitService,

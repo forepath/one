@@ -6,14 +6,15 @@ import {
   OUTPUT_LANGUAGE,
   type OutputLanguageApi,
 } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
 import {
-  invoiceCountsTowardOssLedger,
-  type TaxCalculationApi,
-  TAX_CALCULATION,
-  type TaxContextApi,
-  TAX_CONTEXT,
-  type OssThresholdApi,
   OSS_THRESHOLD,
+  type OssThresholdApi,
+  TAX_CALCULATION,
+  TAX_CONTEXT,
+  type TaxCalculationApi,
+  type TaxContextApi,
+  invoiceCountsTowardOssLedger,
 } from '@decabill/tax-currency-api';
 import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
@@ -33,7 +34,6 @@ import type {
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import { InvoicesEmailsService } from '../notifications/invoices/invoices-emails.service';
 import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoiceCreditDocumentsRepository } from '../repositories/invoice-credit-documents.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
@@ -43,7 +43,7 @@ import {
   configChangeCarrySourceRef,
   configChangePrimarySourceRef,
 } from '../utils/config-change-billing-source-ref.util';
-import { creditedNetOf, creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
+import { creditFromInvoiceSnapshot, creditedNetOf } from '../utils/credit-snapshot.util';
 import { restorePriceChangeRates } from '../utils/first-rate.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
@@ -108,7 +108,7 @@ export class SubscriptionConfigChangeBillingService {
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly invoiceCreditDocumentsRepository: InvoiceCreditDocumentsRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly promotionApplicationService: PromotionApplicationService,

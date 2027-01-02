@@ -2,6 +2,13 @@ import { randomUUID } from 'crypto';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import {
+  CUSTOMER_REFERENCES,
+  type CustomerReferenceRecord,
+  type CustomerReferencesApi,
+  REFERENCE_LOOKUP,
+  type ReferenceLookupApi,
+} from '@decabill/profiles-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
@@ -23,13 +30,10 @@ import {
   referenceDocumentMaxBytes,
 } from '../constants/customer-reference.constants';
 import type { ReferenceDocumentResponseDto } from '../dto/customer-reference.dto';
-import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
 import { ReferenceDocumentEntity } from '../entities/reference-document.entity';
 import { DocumentsEventsService } from '../notifications/documents/documents-events.service';
-import { mapReferenceDocument } from '../utils/customer-reference.utils';
+import { mapReferenceDocument } from '../utils/reference-document.utils';
 import { sniffAttachmentType } from '../vehicles/services/vehicle-accidents.service';
-
-import { CustomerReferencesService } from './customer-references.service';
 
 /** Uploaded file (multer memory storage). */
 export interface UploadedReferenceDocumentFile {
@@ -106,7 +110,8 @@ export class ReferenceDocumentsService {
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
-    private readonly customerReferences: CustomerReferencesService,
+    @Inject(CUSTOMER_REFERENCES) private readonly customerReferences: CustomerReferencesApi,
+    @Inject(REFERENCE_LOOKUP) private readonly referenceLookup: ReferenceLookupApi,
     @Optional() private readonly publisher?: DocumentsEventsService,
   ) {}
 
@@ -293,14 +298,12 @@ export class ReferenceDocumentsService {
     ownerType: ReferenceDocumentOwner;
     ownerId: string;
     userId: string | null;
-    reference?: CustomerReferenceEntity;
+    reference?: CustomerReferenceRecord;
   }> {
     const tenantId = getRequiredTenantId();
 
     if (ownerType === ReferenceDocumentOwner.CUSTOMER_REFERENCE) {
-      const reference = await this.dataSource
-        .getRepository(CustomerReferenceEntity)
-        .findOne({ where: { id: ownerId, tenantId } });
+      const reference = await this.referenceLookup.findReference(ownerId);
 
       if (!reference || (!access.isAdmin && (!access.userId || reference.userId !== access.userId))) {
         throw new NotFoundException('Reference not found');
@@ -334,7 +337,7 @@ export class ReferenceDocumentsService {
   private async isOwnerLocked(owner: {
     ownerType: ReferenceDocumentOwner;
     ownerId: string;
-    reference?: CustomerReferenceEntity;
+    reference?: CustomerReferenceRecord;
   }): Promise<boolean> {
     if (owner.ownerType === ReferenceDocumentOwner.SUPPLIER_INVOICE) {
       const rows: Array<{ status: string }> = await this.dataSource.query(

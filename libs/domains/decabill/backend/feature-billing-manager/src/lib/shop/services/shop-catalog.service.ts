@@ -1,6 +1,7 @@
+import { CUSTOMER_CURRENCIES, type CustomerCurrenciesApi } from '@decabill/profiles-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
@@ -12,7 +13,6 @@ import { toNumberOrNull } from '../../inventory/utils/inventory-query.utils';
 import { CatalogPricesRepository } from '../../repositories/catalog-prices.repository';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { CurrencyPricingService } from '../../services/currency-pricing.service';
-import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { OrderHandling, ShopStockStatus } from '../constants/shop.constants';
 import type { ShopArticleResponseDto, ShopArticlesPageDto, ShopPlanArticlesResponseDto } from '../dto/shop.dto';
 
@@ -34,7 +34,7 @@ export class ShopCatalogService {
     private readonly images: InventoryArticleImagesService,
     private readonly catalogPrices: CatalogPricesRepository,
     private readonly currencyPricing: CurrencyPricingService,
-    @Optional() private readonly customerCurrency?: CustomerCurrencyService,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency?: CustomerCurrenciesApi,
   ) {}
 
   async list(

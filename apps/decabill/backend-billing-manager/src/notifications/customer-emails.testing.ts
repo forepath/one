@@ -20,7 +20,7 @@ export function createEmails(
   dispatcher: EmailDelivery,
   profiles: object,
   users: object,
-  references: object = { createQueryBuilder: () => ({}) },
+  references: object = { findRoute: async () => null },
   languages: object = LANGUAGES,
 ): CustomerEmailsApi<OutputLanguage> {
   const directory = new RecipientDirectoryService(

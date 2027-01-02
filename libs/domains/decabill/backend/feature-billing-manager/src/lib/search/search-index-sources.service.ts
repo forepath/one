@@ -1,12 +1,12 @@
+import { SEARCH_INDEX_SOURCES } from '@decabill/search-api';
 import type { SearchIndexSource, SearchSourcesApi } from '@forepath/search-index-api';
+import { Registrations } from '@forepath/shared/backend/util-contributors';
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { catalogIndexSources } from './catalog/catalog.search';
-import { customerIndexSources } from './customers/customers.search';
 import { datevIndexSources } from './datev/datev.search';
 import { documentIndexSources } from './documents/documents.search';
-import { employeeIndexSources } from './employees/employees.search';
 import { invoiceIndexSources } from './invoices/invoices.search';
 import { meterIndexSources } from './metering/metering.search';
 import { offerIndexSources } from './offers/offers.search';
@@ -22,18 +22,19 @@ const positionOf = ({ kind }: SearchIndexSource): number => {
   return position < 0 ? SEARCH_INDEX_ORDER.length : position;
 };
 
-/** All records that are in the search index. An area that becomes a library takes its file along. */
+/** All records that are in the search index. Areas that are libraries add theirs. */
 @Injectable()
 export class SearchIndexSourcesService implements SearchSourcesApi {
   private readonly sources: readonly SearchIndexSource[];
 
-  constructor(dataSource: DataSource) {
+  constructor(
+    dataSource: DataSource,
+    private readonly registrations: Registrations,
+  ) {
     this.sources = [
       catalogIndexSources,
-      customerIndexSources,
       datevIndexSources,
       documentIndexSources,
-      employeeIndexSources,
       invoiceIndexSources,
       meterIndexSources,
       offerIndexSources,
@@ -41,12 +42,13 @@ export class SearchIndexSourcesService implements SearchSourcesApi {
       promotionIndexSources,
       subscriptionIndexSources,
       userIndexSources,
-    ]
-      .flatMap((sourcesOf) => sourcesOf(dataSource))
-      .sort((a, b) => positionOf(a) - positionOf(b));
+    ].flatMap((sourcesOf) => sourcesOf(dataSource));
   }
 
   listSources(): readonly SearchIndexSource[] {
-    return this.sources;
+    return [
+      ...this.sources,
+      ...this.registrations.contributions(SEARCH_INDEX_SOURCES).flatMap(({ value }) => [...value.listSources()]),
+    ].sort((a, b) => positionOf(a) - positionOf(b));
   }
 }

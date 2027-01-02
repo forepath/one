@@ -25,7 +25,7 @@ describe('OfferConfirmationService', () => {
     releaseConfirmationSent: jest.fn(),
   };
   const offerLineItemsRepository = { findByOfferId: jest.fn() };
-  const customerProfilesService = { getByUserId: jest.fn() };
+  const customerProfilesService = { findByUserId: jest.fn() };
   const billingIssuerConfig = { assertConfigured: jest.fn(), getConfig: jest.fn(() => ({ name: 'Issuer' })) };
   const offerPdfService = { generateAndStore: jest.fn(), readPdf: jest.fn() };
   const billingEmailPublisher = { publishOfferAcceptedConfirmation: jest.fn() };
@@ -62,7 +62,7 @@ describe('OfferConfirmationService', () => {
       createdAt: new Date('2026-11-30T00:00:00.000Z'),
       confirmationSentAt: null,
     } as unknown as OfferEntity;
-    customerProfilesService.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ userId: 'user-1' });
     offerLineItemsRepository.findByOfferId.mockResolvedValue([standardLine]);
     offerPdfService.generateAndStore.mockResolvedValue('user-1/offer-1-confirmation.pdf');
     offersRepository.claimConfirmationSent.mockResolvedValue(true);

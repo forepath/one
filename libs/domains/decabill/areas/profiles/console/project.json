@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-profiles-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/profiles/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:frontend",
+    "type:area",
+    "area:profiles",
+    "license:busl"
+  ],
+  "targets": {}
+}

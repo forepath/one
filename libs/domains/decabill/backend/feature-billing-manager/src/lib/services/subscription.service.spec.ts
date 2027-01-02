@@ -1,3 +1,4 @@
+import type { CustomersApi } from '@decabill/profiles-api';
 import type { TaxCalculationApi } from '@decabill/tax-currency-api';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
@@ -19,7 +20,6 @@ import { AvailabilityService } from './availability.service';
 import { BackorderService } from './backorder.service';
 import { BillingScheduleService } from './billing-schedule.service';
 import { CancellationPolicyService } from './cancellation-policy.service';
-import { CustomerProfilesService } from './customer-profiles.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService } from './pricing.service';
@@ -137,9 +137,9 @@ describe('SubscriptionService', () => {
     country: 'DE',
   };
   const customerProfilesService = {
-    getByUserId: jest.fn().mockResolvedValue(completeProfile),
+    findByUserId: jest.fn().mockResolvedValue(completeProfile),
     isProfileComplete: jest.fn().mockReturnValue(true),
-  } as unknown as CustomerProfilesService;
+  } as unknown as CustomersApi;
   const scriptService = {
     findByIdForProvisioning: jest.fn(),
     resolveEnvironmentVariables: jest.fn(),
@@ -318,7 +318,7 @@ describe('SubscriptionService', () => {
 
       return 'agenstra-controller';
     });
-    (customerProfilesService.getByUserId as jest.Mock).mockResolvedValue(completeProfile);
+    (customerProfilesService.findByUserId as jest.Mock).mockResolvedValue(completeProfile);
     (customerProfilesService.isProfileComplete as jest.Mock).mockReturnValue(true);
     // createSubscription reloads after insert so the returned entity is fully hydrated.
     (subscriptionsRepository.findByIdOrThrow as jest.Mock).mockResolvedValue({
@@ -1434,7 +1434,7 @@ describe('SubscriptionService', () => {
   });
 
   it('throws BadRequestException when customer profile is null', async () => {
-    (customerProfilesService.getByUserId as jest.Mock).mockResolvedValue(null);
+    (customerProfilesService.findByUserId as jest.Mock).mockResolvedValue(null);
     (customerProfilesService.isProfileComplete as jest.Mock).mockReturnValue(false);
 
     await expect(service.createSubscription('user-1', 'plan-1')).rejects.toThrow(BadRequestException);
@@ -1445,7 +1445,7 @@ describe('SubscriptionService', () => {
   });
 
   it('throws BadRequestException when customer profile is incomplete', async () => {
-    (customerProfilesService.getByUserId as jest.Mock).mockResolvedValue({
+    (customerProfilesService.findByUserId as jest.Mock).mockResolvedValue({
       ...completeProfile,
       firstName: null,
     });

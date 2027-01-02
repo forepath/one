@@ -22,7 +22,7 @@ describe('InvoiceAdminService', () => {
   const auditLog = { log: jest.fn() };
   const usersRepository = { findByIdForTenant: jest.fn() };
   const customerTrustScoreService = { triggerRecomputeForUser: jest.fn() };
-  const customerProfilesRepository = { findByUserIds: jest.fn() };
+  const customerProfilesRepository = { listByUserIds: jest.fn() };
   const billingNotificationPublisher = { publishInvoice: jest.fn(), publish: jest.fn(), publishInvoiceSent: jest.fn() };
   const documentSettlementService = { apply: jest.fn(), listForDocument: jest.fn() };
   const service = new InvoiceAdminService(
@@ -65,13 +65,13 @@ describe('InvoiceAdminService', () => {
       items: [baseInvoice, { ...baseInvoice, id: 'inv-2', userId: 'user-2' }],
       total: 2,
     });
-    customerProfilesRepository.findByUserIds.mockResolvedValue([
+    customerProfilesRepository.listByUserIds.mockResolvedValue([
       { userId: 'user-1', company: 'Fischer GmbH', firstName: 'Anna', lastName: 'Fischer' },
     ]);
 
     const result = await service.listInvoices({ limit: 25, offset: 0 });
 
-    expect(customerProfilesRepository.findByUserIds).toHaveBeenCalledWith(['user-1', 'user-2']);
+    expect(customerProfilesRepository.listByUserIds).toHaveBeenCalledWith(['user-1', 'user-2']);
     expect(result.items[0]).toEqual(
       expect.objectContaining({ userId: 'user-1', userEmail: 'user@example.com', customerName: 'Fischer GmbH' }),
     );

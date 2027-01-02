@@ -68,12 +68,6 @@ describe('PaymentsEmailsService', () => {
 
   describe('custom notification routing', () => {
     const tenantRequired = () => 'tenant-a';
-    const queryBuilder = {
-      where: jest.fn().mockReturnThis(),
-      andWhere: jest.fn().mockReturnThis(),
-      getMany: jest.fn(),
-    };
-    const dataSource = { getRepository: jest.fn(() => ({ createQueryBuilder: () => queryBuilder })) };
     let routed: PaymentsEmailsService;
     const routedProfile = {
       email: 'main@example.com',
@@ -91,15 +85,9 @@ describe('PaymentsEmailsService', () => {
       jest
         .spyOn(jest.requireMock('@forepath/decabill/backend/util-tenant-query'), 'getRequiredTenantId')
         .mockImplementation(tenantRequired);
-      queryBuilder.getMany.mockResolvedValue([]);
       customerProfilesRepository.findByUserId.mockResolvedValue(routedProfile);
       routed = new PaymentsEmailsService(
-        createEmails(
-          emailDispatcher as never,
-          customerProfilesRepository as never,
-          usersRepository as never,
-          dataSource.getRepository() as never,
-        ),
+        createEmails(emailDispatcher as never, customerProfilesRepository as never, usersRepository as never),
       );
     });
 

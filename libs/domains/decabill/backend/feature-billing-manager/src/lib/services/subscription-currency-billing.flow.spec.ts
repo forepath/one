@@ -1,6 +1,7 @@
+import { EMPTY_CUSTOMER_REFERENCES } from '@decabill/profiles-api';
+
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
-import { EMPTY_CUSTOMER_REFERENCES } from '../utils/customer-reference.utils';
 import { BILLING_CURRENCY_PRICING_CONFIG_KEY } from '../utils/subscription-currency-pricing.util';
 
 import { BillingScheduleService } from './billing-schedule.service';

@@ -1,17 +1,14 @@
-import { runWithTenantId } from '@forepath/shared/backend';
 import { Logger } from '@nestjs/common';
 
 import { RecipientDirectoryService } from './recipient-directory.service';
 
 describe('RecipientDirectoryService', () => {
-  const profiles = { findByUserId: jest.fn() };
+  const customers = { findByUserId: jest.fn() };
   const users = { findByIdForTenant: jest.fn() };
-  const query = { where: jest.fn().mockReturnThis(), andWhere: jest.fn().mockReturnThis(), getMany: jest.fn() };
-  const references = { createQueryBuilder: jest.fn(() => query) };
-  const service = new RecipientDirectoryService(profiles as never, users as never, references as never);
-  const find = (document: object) => runWithTenantId('tenant-a', () => service.findReferenceRoute('user-1', document));
+  const references = { findReference: jest.fn(), findRoute: jest.fn() };
+  const service = new RecipientDirectoryService(customers as never, users as never, references);
 
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => jest.resetAllMocks());
 
   it('has no address for an account without one', async () => {
     users.findByIdForTenant.mockResolvedValueOnce({ email: ' ' }).mockResolvedValueOnce({ email: ' ada@example.com ' });
@@ -20,26 +17,23 @@ describe('RecipientDirectoryService', () => {
     await expect(service.findAccountEmail('user-1')).resolves.toBe('ada@example.com');
   });
 
-  it('prefers the order over the contract, regardless of case', async () => {
-    query.getMany.mockResolvedValue([
-      { kind: 'contract', value: 'C-1', notificationRoute: { email: 'contract@example.com', cc: [] } },
-      { kind: 'order', value: 'po-77', notificationRoute: { email: 'po@example.com', cc: [] } },
-    ]);
+  it('asks the area for the customer and for the route of a reference', async () => {
+    const route = { email: 'po@example.com', cc: [] };
 
-    await expect(find({ customerOrderReference: 'PO-77', customerContractReference: 'C-1' })).resolves.toEqual({
-      email: 'po@example.com',
-      cc: [],
-    });
+    customers.findByUserId.mockResolvedValue({ id: 'p1' });
+    references.findRoute.mockResolvedValue(route);
+
+    await expect(service.findProfile('user-1')).resolves.toEqual({ id: 'p1' });
+    await expect(service.findReferenceRoute('user-1', { customerOrderReference: 'PO-77' })).resolves.toBe(route);
+    expect(references.findRoute).toHaveBeenCalledWith('user-1', { customerOrderReference: 'PO-77' });
   });
 
-  it('asks nothing without a reference, and goes on when the lookup fails', async () => {
+  it('goes on when the lookup fails', async () => {
     const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
 
-    await expect(find({})).resolves.toBeNull();
-    expect(references.createQueryBuilder).not.toHaveBeenCalled();
+    references.findRoute.mockRejectedValue(new Error('no database'));
 
-    query.getMany.mockRejectedValue(new Error('no database'));
-    await expect(find({ customerOrderReference: 'PO-77' })).resolves.toBeNull();
+    await expect(service.findReferenceRoute('user-1', { customerOrderReference: 'PO-77' })).resolves.toBeNull();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('no database'));
   });
 });

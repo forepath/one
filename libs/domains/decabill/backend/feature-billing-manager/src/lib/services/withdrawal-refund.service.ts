@@ -6,15 +6,16 @@ import {
   OUTPUT_LANGUAGE,
   type OutputLanguageApi,
 } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
 import {
-  TaxCategory,
-  invoiceCountsTowardOssLedger,
-  type TaxCalculationApi,
-  TAX_CALCULATION,
-  type TaxContextApi,
-  TAX_CONTEXT,
-  type OssThresholdApi,
   OSS_THRESHOLD,
+  type OssThresholdApi,
+  TAX_CALCULATION,
+  TAX_CONTEXT,
+  type TaxCalculationApi,
+  TaxCategory,
+  type TaxContextApi,
+  invoiceCountsTowardOssLedger,
 } from '@decabill/tax-currency-api';
 import {
   DEFAULT_CURRENCY,
@@ -40,7 +41,6 @@ import { InvoicesEmailsService } from '../notifications/invoices/invoices-emails
 import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { PaymentsEventsService } from '../notifications/payments/payments-events.service';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoiceCreditDocumentsRepository } from '../repositories/invoice-credit-documents.repository';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
@@ -52,7 +52,7 @@ import { SubscriptionAddonsRepository } from '../repositories/subscription-addon
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
 import { chargedUnits, unusedPeriodAmount } from '../utils/billing-proration.util';
-import { creditedNetOf, creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
+import { creditFromInvoiceSnapshot, creditedNetOf } from '../utils/credit-snapshot.util';
 import { subscriptionStartedAt } from '../utils/first-billing-period.util';
 import { addonRatedPrice, firstRateAdjustment, subscriptionFirstRate } from '../utils/first-rate.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
@@ -105,7 +105,7 @@ export class WithdrawalRefundService {
     private readonly paymentAttemptsRepository: PaymentAttemptsRepository,
     private readonly paymentRefundsRepository: PaymentRefundsRepository,
     private readonly paymentProcessorFactory: PaymentProcessorFactory,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly invoicePdfService: InvoicePdfService,
     private readonly billingEmailPublisher: InvoicesEmailsService,

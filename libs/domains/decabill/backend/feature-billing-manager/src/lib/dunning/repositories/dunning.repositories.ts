@@ -1,9 +1,8 @@
-import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { getRequiredTenantId, resolveNumberScopeKey } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, type ObjectLiteral, Repository, type SelectQueryBuilder } from 'typeorm';
 
-import { resolveNumberScopeKey } from '../../utils/number-scope.utils';
 import { CollectionCaseStatus } from '../constants/collection.constants';
 import { DunningStatus } from '../constants/dunning.constants';
 import { CollectionCaseEventEntity } from '../entities/collection-case-event.entity';

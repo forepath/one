@@ -1,14 +1,15 @@
 import { TENANTS, type TenantsApi } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi, SUPPLIERS, type SuppliersApi } from '@decabill/profiles-api';
 import {
+  EXCHANGE_RATES,
+  type ExchangeRatesApi,
   type FxUnconverted,
   maxUnconverted,
   mergeUnconverted,
-  type ExchangeRatesApi,
-  EXCHANGE_RATES,
 } from '@decabill/tax-currency-api';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend';
-import { BadRequestException, ForbiddenException, Injectable, Optional, Inject } from '@nestjs/common';
-import { type EntityManager } from 'typeorm';
+import { BadRequestException, ForbiddenException, Inject, Injectable, Optional } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
 
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import type {
@@ -26,11 +27,9 @@ import { ProjectStatus, ProjectTicketStatus } from '../projects/entities/project
 import { ProjectTicketsRepository } from '../projects/repositories/project-tickets.repository';
 import { ProjectsRepository } from '../projects/repositories/projects.repository';
 import { ProjectStatisticsService } from '../projects/services/project-statistics.service';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
-import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
 import { ShipmentStatus } from '../shipments/constants/shipment.constants';
 import { ShipmentsRepository } from '../shipments/repositories/shipments.repository';
 import { ARTICLE_ORDER_AWAITING_DISPATCH_STATUSES, ArticleOrderStatus } from '../shop/constants/shop.constants';
@@ -152,8 +151,8 @@ export class AdminOverviewService {
     private readonly billingAdminService: BillingAdminService,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly subscriptionsRepository: SubscriptionsRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
-    private readonly supplierProfilesRepository: SupplierProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
+    @Inject(SUPPLIERS) private readonly supplierProfilesRepository: SuppliersApi,
     private readonly supplierInvoicesRepository: SupplierInvoicesRepository,
     private readonly offersRepository: OffersRepository,
     private readonly projectsRepository: ProjectsRepository,
@@ -302,8 +301,8 @@ export class AdminOverviewService {
       this.subscriptionsRepository.countByStatus(SubscriptionStatus.PENDING_BACKORDER),
       this.invoicesRepository.countByStatus(InvoiceStatus.OVERDUE),
       this.invoicesRepository.countPaidInPeriod(range.from, range.to),
-      this.customerProfilesRepository.findAll(1, 0),
-      this.supplierProfilesRepository.findAll(1, 0),
+      this.customerProfilesRepository.countAll(),
+      this.supplierProfilesRepository.countAll(),
       this.supplierInvoicesRepository.summaryStats(currency),
       this.offersRepository.countByStatus(OfferStatus.DRAFT),
       this.offersRepository.countByStatus(OfferStatus.ARCHIVED),
@@ -317,7 +316,7 @@ export class AdminOverviewService {
       this.shipmentsRepository.countDeliveredInPeriod(range.from, range.to),
     ]);
     const counts: AdminOverviewMetricsDto = {
-      customerCount: customers.total,
+      customerCount: customers,
       subscriptionCount: billingSummary.subscriptionsCount,
       activeSubscriptionCount: billingSummary.activeSubscriptionsCount,
       pendingBackorderSubscriptionCount,
@@ -327,7 +326,7 @@ export class AdminOverviewService {
       unbilledTotal: 0,
       revenueInPeriod: 0,
       paidInvoiceCountInPeriod,
-      supplierCount: suppliers.total,
+      supplierCount: suppliers,
       openPayableCount: payables.openCount,
       openPayableTotal: 0,
       expenseInPeriod: 0,

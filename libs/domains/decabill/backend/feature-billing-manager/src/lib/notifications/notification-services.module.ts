@@ -15,11 +15,8 @@ import { EmailAttachmentsService } from '../contributor-host/email-attachments.s
 import { NoticeTargetsService } from '../contributor-host/notice-targets.service';
 import { OutputLanguagesService } from '../contributor-host/output-languages.service';
 import { RecipientDirectoryService } from '../contributor-host/recipient-directory.service';
-import { CustomerProfileEntity } from '../entities/customer-profile.entity';
-import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
 import { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionEntity } from '../entities/subscription.entity';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 
@@ -45,8 +42,6 @@ import { OutputEventsService } from './output/output-events.service';
 import { PaymentsEmailsService } from './payments/payments-emails.service';
 import { PaymentsEventsService } from './payments/payments-events.service';
 import { PlatformEventsService } from './platform/platform-events.service';
-import { ProfilesEmailsService } from './profiles/profiles-emails.service';
-import { ProfilesEventsService } from './profiles/profiles-events.service';
 import { ProjectsEventsService } from './projects/projects-events.service';
 import { PromotionsEventsService } from './promotions/promotions-events.service';
 import { PurchasingEventsService } from './purchasing/purchasing-events.service';
@@ -82,8 +77,6 @@ const SERVICES = [
   PaymentsEventsService,
   PaymentsEmailsService,
   PlatformEventsService,
-  ProfilesEventsService,
-  ProfilesEmailsService,
   ProjectsEventsService,
   PromotionsEventsService,
   PurchasingEventsService,
@@ -107,17 +100,8 @@ const TOKENS = [
 
 @Global()
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([
-      CustomerProfileEntity,
-      CustomerReferenceEntity,
-      SubscriptionEntity,
-      SubscriptionItemEntity,
-      UserEntity,
-    ]),
-  ],
+  imports: [TypeOrmModule.forFeature([SubscriptionEntity, SubscriptionItemEntity, UserEntity])],
   providers: [
-    CustomerProfilesRepository,
     SubscriptionItemsRepository,
     SubscriptionsRepository,
     UsersRepository,

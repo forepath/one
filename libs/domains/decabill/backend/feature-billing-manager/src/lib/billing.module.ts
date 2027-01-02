@@ -11,14 +11,14 @@ import type {
 import {
   LiveGateway,
   RevokedUserTokenEntity,
+  RevokedUserTokensRepository,
   SocketAuthService,
   UserEntity,
   UserPersonalAccessTokenEntity,
   UsersRepository,
-  RevokedUserTokensRepository,
 } from '@forepath/identity/backend';
 import { EmailService } from '@forepath/shared/backend';
-import { RegistrationsModule, type RegistrationSet } from '@forepath/shared/backend/util-contributors';
+import { type RegistrationSet, RegistrationsModule } from '@forepath/shared/backend/util-contributors';
 import {
   DynamicProviderLoaderService,
   registerDynamicProviderMetadata,
@@ -111,6 +111,7 @@ import { PAYMENT_PROCESSOR_INIT } from './constants/payment-processor-init.token
 import { POSTAL_PROVIDER_INIT } from './constants/postal-provider-init.token';
 import { ContributorPlatformModule } from './contributor-host/contributor-platform.module';
 import { DECABILL_APPLICATION } from './contributor-host/decabill-application';
+import { ProfilesHostModule } from './contributor-host/profiles/profiles-host.module';
 import { BillingContributorHostModule } from './contributors/billing-contributor-host.module';
 import { AddonsController } from './controllers/addons.controller';
 import { AdminActionCenterController } from './controllers/admin-action-center.controller';
@@ -118,25 +119,20 @@ import { AdminBackordersController } from './controllers/admin-backorders.contro
 import { AdminBillingController } from './controllers/admin-billing.controller';
 import { AdminCatalogPricesController } from './controllers/admin-catalog-prices.controller';
 import { AdminCustomerAutoBillingController } from './controllers/admin-customer-auto-billing.controller';
-import { AdminCustomerProfilesController } from './controllers/admin-customer-profiles.controller';
-import { AdminCustomerReferencesController } from './controllers/admin-customer-references.controller';
+import { AdminCustomerReferenceDocumentsController } from './controllers/admin-customer-reference-documents.controller';
 import { AdminDatevExportsController } from './controllers/admin-datev-exports.controller';
-import { AdminEmployeeProfilesController } from './controllers/admin-employee-profiles.controller';
 import { AdminOverviewController } from './controllers/admin-overview.controller';
 import { AdminPromotionsController } from './controllers/admin-promotions.controller';
 import { AdminSubscriptionItemsController } from './controllers/admin-subscription-items.controller';
 import { AdminSubscriptionMetersController } from './controllers/admin-subscription-meters.controller';
 import { AdminSubscriptionReferencesController } from './controllers/admin-subscription-references.controller';
 import { AdminSupplierInvoicesController } from './controllers/admin-supplier-invoices.controller';
-import { AdminSupplierProfilesController } from './controllers/admin-supplier-profiles.controller';
 import { AdminUsageController } from './controllers/admin-usage.controller';
 import { AvailabilityController } from './controllers/availability.controller';
 import { BackordersController } from './controllers/backorders.controller';
 import { ContributorNavigationController } from './controllers/contributor-navigation.controller';
 import { CustomerAutoBillingController } from './controllers/customer-auto-billing.controller';
-import { CustomerProfilesController } from './controllers/customer-profiles.controller';
-import { CustomerReferencesController } from './controllers/customer-references.controller';
-import { EmployeeProfileController } from './controllers/employee-profile.controller';
+import { CustomerReferenceDocumentsController } from './controllers/customer-reference-documents.controller';
 import { IntegratedStacksController } from './controllers/integrated-stacks.controller';
 import { InvoicesController } from './controllers/invoices.controller';
 import { MetersController } from './controllers/meters.controller';
@@ -245,15 +241,10 @@ import { AvailabilitySnapshotEntity } from './entities/availability-snapshot.ent
 import { BackorderEntity } from './entities/backorder.entity';
 import { CatalogPriceEntity } from './entities/catalog-price.entity';
 import { ContributorJobRunEntity } from './entities/contributor-job-run.entity';
-import { CustomerNumberSequenceEntity } from './entities/customer-number-sequence.entity';
-import { CustomerProfileEntity } from './entities/customer-profile.entity';
-import { CustomerReferenceEntity } from './entities/customer-reference.entity';
 import { DatevCreditorAccountEntity } from './entities/datev-creditor-account.entity';
 import { DatevDebtorAccountEntity } from './entities/datev-debtor-account.entity';
 import { DatevExportEntity } from './entities/datev-export.entity';
 import { DocumentSettlementEntity } from './entities/document-settlement.entity';
-import { EmployeeNumberSequenceEntity } from './entities/employee-number-sequence.entity';
-import { EmployeeProfileEntity } from './entities/employee-profile.entity';
 import { InvoiceCreditDocumentEntity } from './entities/invoice-credit-document.entity';
 import { InvoiceLineItemEntity } from './entities/invoice-line-item.entity';
 import { InvoiceNumberSequenceEntity } from './entities/invoice-number-sequence.entity';
@@ -288,8 +279,6 @@ import { SupplierContractEntity } from './entities/supplier-contract.entity';
 import { SupplierInvoiceLineItemEntity } from './entities/supplier-invoice-line-item.entity';
 import { SupplierInvoiceNumberSequenceEntity } from './entities/supplier-invoice-number-sequence.entity';
 import { SupplierInvoiceEntity } from './entities/supplier-invoice.entity';
-import { SupplierNumberSequenceEntity } from './entities/supplier-number-sequence.entity';
-import { SupplierProfileEntity } from './entities/supplier-profile.entity';
 import { UsageRecordEntity } from './entities/usage-record.entity';
 import { BillingMeterRealtimeService } from './gateways/billing-meter-realtime.service';
 import { BillingStatusGateway } from './gateways/billing-status.gateway';
@@ -451,14 +440,9 @@ import { AvailabilitySnapshotsRepository } from './repositories/availability-sna
 import { BackordersRepository } from './repositories/backorders.repository';
 import { CatalogPricesRepository } from './repositories/catalog-prices.repository';
 import { ContributorJobRunsRepository } from './repositories/contributor-job-runs.repository';
-import { CustomerNumberSequencesRepository } from './repositories/customer-number-sequences.repository';
-import { CustomerProfilesRepository } from './repositories/customer-profiles.repository';
 import { DatevCreditorAccountsRepository } from './repositories/datev-creditor-accounts.repository';
 import { DatevDebtorAccountsRepository } from './repositories/datev-debtor-accounts.repository';
 import { DatevExportRepository } from './repositories/datev-export.repository';
-import { EmployeeActivityRepository } from './repositories/employee-activity.repository';
-import { EmployeeNumberSequencesRepository } from './repositories/employee-number-sequences.repository';
-import { EmployeeProfilesRepository } from './repositories/employee-profiles.repository';
 import { InvoiceCreditDocumentsRepository } from './repositories/invoice-credit-documents.repository';
 import { InvoiceLineItemsRepository } from './repositories/invoice-line-items.repository';
 import { InvoiceNumberSequencesRepository } from './repositories/invoice-number-sequences.repository';
@@ -471,7 +455,6 @@ import { PaymentAttemptsRepository } from './repositories/payment-attempts.repos
 import { PaymentRefundsRepository } from './repositories/payment-refunds.repository';
 import { PaymentWebhookEventsRepository } from './repositories/payment-webhook-events.repository';
 import { PostalLettersRepository } from './repositories/postal-letters.repository';
-import { ProfileOverviewRepository } from './repositories/profile-overview.repository';
 import { PromotionRedemptionsRepository } from './repositories/promotion-redemptions.repository';
 import { PromotionsRepository } from './repositories/promotions.repository';
 import { ProviderPriceSnapshotsRepository } from './repositories/provider-price-snapshots.repository';
@@ -493,8 +476,6 @@ import { SupplierContractsRepository } from './repositories/supplier-contracts.r
 import { SupplierInvoiceLineItemsRepository } from './repositories/supplier-invoice-line-items.repository';
 import { SupplierInvoiceNumberSequencesRepository } from './repositories/supplier-invoice-number-sequences.repository';
 import { SupplierInvoicesRepository } from './repositories/supplier-invoices.repository';
-import { SupplierNumberSequencesRepository } from './repositories/supplier-number-sequences.repository';
-import { SupplierProfilesRepository } from './repositories/supplier-profiles.repository';
 import { UsageRecordsRepository } from './repositories/usage-records.repository';
 import { UsersBillingDayRepository } from './repositories/users-billing-day.repository';
 import { SubscriptionSearchService } from './search/subscriptions/subscription-search.service';
@@ -524,10 +505,6 @@ import { ContributorMigrationService } from './services/contributor-migration.se
 import { CurrencyPricingService } from './services/currency-pricing.service';
 import { CustomerBillingLockService } from './services/customer-billing-lock.service';
 import { CustomerCatalogPricingService } from './services/customer-catalog-pricing.service';
-import { CustomerCurrencyService } from './services/customer-currency.service';
-import { CustomerProfilesAdminService } from './services/customer-profiles-admin.service';
-import { CustomerProfilesService } from './services/customer-profiles.service';
-import { CustomerReferencesService } from './services/customer-references.service';
 import { CustomerServicesService } from './services/customer-services.service';
 import { DatevBookingMapperService } from './services/datev-booking-mapper.service';
 import { DatevCreditorAccountService } from './services/datev-creditor-account.service';
@@ -546,8 +523,6 @@ import { EInvoiceFormatConfigService } from './services/e-invoice-format-config.
 import { EInvoiceInboundParseService } from './services/e-invoice-inbound-parse.service';
 import { EInvoiceUblService } from './services/e-invoice-ubl.service';
 import { EInvoiceXmlService } from './services/e-invoice-xml.service';
-import { EmployeeProfilesAdminService } from './services/employee-profiles-admin.service';
-import { EmployeeProfilesService } from './services/employee-profiles.service';
 import { EurLimitService } from './services/eur-limit.service';
 import { HostnameReservationService } from './services/hostname-reservation.service';
 import { IntegratedAddonCatalogService } from './services/integrated-addon-catalog.service';
@@ -576,7 +551,6 @@ import { PlanOsImageValidationService } from './services/plan-os-image-validatio
 import { PlanPricingPreviewService } from './services/plan-pricing-preview.service';
 import { PriceRecalcJobHandler } from './services/price-recalc.job-handler';
 import { PricingService } from './services/pricing.service';
-import { ProfileOverviewService } from './services/profile-overview.service';
 import { PromotionAdminService } from './services/promotion-admin.service';
 import { PromotionApplicationService } from './services/promotion-application.service';
 import { PromotionRedemptionService } from './services/promotion-redemption.service';
@@ -624,10 +598,7 @@ import { SubscriptionService } from './services/subscription.service';
 import { SupplierContractsService } from './services/supplier-contracts.service';
 import { SupplierInvoicePdfService } from './services/supplier-invoice-pdf.service';
 import { SupplierInvoicesAdminService } from './services/supplier-invoices-admin.service';
-import { SupplierProfilesAdminService } from './services/supplier-profiles-admin.service';
-import { SupplierProfilesService } from './services/supplier-profiles.service';
 import { UsageService } from './services/usage.service';
-import { VatIdValidationJobHandler } from './services/vat-id-validation.job-handler';
 import { WithdrawalPolicyService } from './services/withdrawal-policy.service';
 import { WithdrawalRefundService } from './services/withdrawal-refund.service';
 import { AdminShipmentsController, ShipmentsController } from './shipments/controllers/shipments.controllers';
@@ -678,15 +649,6 @@ import { SpoolPrintoutService } from './spooler/spool-printout.service';
 import { SPOOLER_ENQUEUE } from './spooler/spooler-enqueue.token';
 import { SPOOLER_INIT } from './spooler/spooler-init.token';
 import { SpoolerService } from './spooler/spooler.service';
-import { AccountSecurityTrustScoreProvider } from './trust-score/account-security-trust-score.provider';
-import { CustomerTrustScoreService } from './trust-score/customer-trust-score.service';
-import { EmployeeTrustScoreService } from './trust-score/employee-trust-score.service';
-import { InternalBillingTrustScoreProvider } from './trust-score/internal-billing-trust-score.provider';
-import { InternalEmployeeTrustScoreProvider } from './trust-score/internal-employee-trust-score.provider';
-import { InternalSupplierTrustScoreProvider } from './trust-score/internal-supplier-trust-score.provider';
-import { ProfileTrustRecomputeListener } from './trust-score/profile-trust-recompute.listener';
-import { SupplierTrustScoreService } from './trust-score/supplier-trust-score.service';
-import { TrustScoreProviderRegistry } from './trust-score/trust-score-provider.registry';
 import { resolveContributorNestImports } from './utils/contributor-nest-registration';
 import type { RegisteredContributorNestModule } from './utils/contributor-nest.types';
 import {
@@ -694,9 +656,9 @@ import {
   AdminVehicleFuelController,
   AdminVehicleGeoController,
   AdminVehicleMaintenanceController,
-  AdminVehiclesController,
   AdminVehicleTelematicsController,
   AdminVehicleTripsController,
+  AdminVehiclesController,
 } from './vehicles/controllers/admin-vehicles.controllers';
 import { ProjectTripsController } from './vehicles/controllers/project-trips.controller';
 import { VEHICLE_ENTITIES } from './vehicles/entities';
@@ -772,7 +734,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       InvoiceLineItemEntity,
       InvoiceNumberSequenceEntity,
       SubscriptionNumberSequenceEntity,
-      CustomerNumberSequenceEntity,
       PaymentAttemptEntity,
       PaymentRefundEntity,
       PaymentWebhookEventEntity,
@@ -788,16 +749,12 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       ProviderPriceSnapshotEntity,
       BackorderEntity,
       AvailabilitySnapshotEntity,
-      CustomerProfileEntity,
-      EmployeeProfileEntity,
-      EmployeeNumberSequenceEntity,
       UserEntity,
       RevokedUserTokenEntity,
       UserPersonalAccessTokenEntity,
       DatevExportEntity,
       DatevDebtorAccountEntity,
       DatevCreditorAccountEntity,
-      SupplierProfileEntity,
       SupplierContractEntity,
       SupplierInvoiceEntity,
       OfferEntity,
@@ -844,13 +801,11 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       ...SHIPPING_ENTITIES,
       CatalogPriceEntity,
       SupplierInvoiceLineItemEntity,
-      SupplierNumberSequenceEntity,
       SupplierInvoiceNumberSequenceEntity,
       ProjectEntity,
       ProjectMilestoneEntity,
       ProjectTicketEntity,
       ProjectTicketAttachmentEntity,
-      CustomerReferenceEntity,
       CustomerCloudAccountEntity,
       CustomerDnsAccountEntity,
       ServicePlanPriceVariantEntity,
@@ -934,11 +889,10 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminBillingController,
     AdminSubscriptionItemsController,
     AdminSubscriptionMetersController,
-    AdminCustomerProfilesController,
-    AdminSupplierProfilesController,
-    AdminEmployeeProfilesController,
     AdminSupplierInvoicesController,
     AdminCustomerAutoBillingController,
+    AdminCustomerReferenceDocumentsController,
+    CustomerReferenceDocumentsController,
     AdminDatevExportsController,
     AdminOverviewController,
     AdminCatalogPricesController,
@@ -952,16 +906,12 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminSpoolerController,
     AdminUsageController,
     UsageController,
-    CustomerProfilesController,
-    EmployeeProfileController,
     CustomerAutoBillingController,
     ProjectsController,
     AdminProjectsController,
     ProjectMilestonesController,
     ProjectTicketsController,
     ProjectTicketAttachmentsController,
-    CustomerReferencesController,
-    AdminCustomerReferencesController,
     CustomerCloudAccountsController,
     AdminCustomerCloudAccountsController,
     CustomerDnsAccountsController,
@@ -1062,7 +1012,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CatalogPricesService,
     CatalogPriceViewsService,
     CurrencyPricingService,
-    CustomerCurrencyService,
     CustomerCatalogPricingService,
     SubscriptionCurrencyPricingService,
     ProviderLocationsService,
@@ -1070,7 +1019,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     IntegratedAddonCatalogService,
     IntegratedScriptCatalogService,
     PlanOsImageValidationService,
-    VatIdValidationJobHandler,
     BillingDocumentTermsConfigService,
     ...DOCUMENT_PROVIDERS,
     AdminBillNowEnqueueAdapter,
@@ -1144,19 +1092,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     DynamicProviderLoaderService,
     PaymentOrchestrationService,
     AutoBillingService,
-    CustomerTrustScoreService,
-    SupplierTrustScoreService,
-    EmployeeTrustScoreService,
-    TrustScoreProviderRegistry,
-    InternalBillingTrustScoreProvider,
-    InternalSupplierTrustScoreProvider,
-    InternalEmployeeTrustScoreProvider,
-    AccountSecurityTrustScoreProvider,
-    ProfileTrustRecomputeListener,
-    ProfileOverviewService,
-    ProfileOverviewRepository,
     AccountSecurityRepository,
-    EmployeeActivityRepository,
     InvoiceAutoPaymentJobHandler,
     {
       provide: PAYMENT_PROCESSOR_INIT,
@@ -1319,12 +1255,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ServicePlanPriceRecalcService,
     PublicWithdrawalService,
     UsageService,
-    CustomerProfilesService,
-    CustomerProfilesAdminService,
-    EmployeeProfilesService,
-    EmployeeProfilesAdminService,
-    SupplierProfilesService,
-    SupplierProfilesAdminService,
     SupplierContractsService,
     SupplierInvoicesAdminService,
     OffersRepository,
@@ -1399,7 +1329,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProjectMilestonesService,
     ProjectTicketsService,
     ProjectTicketAttachmentsService,
-    CustomerReferencesService,
     CustomerCloudCredentialsService,
     CustomerCloudAccountsService,
     CustomerCloudAccountNoticesService,
@@ -1447,7 +1376,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     InvoiceCreditDocumentsRepository,
     InvoiceNumberSequencesRepository,
     SubscriptionNumberSequencesRepository,
-    CustomerNumberSequencesRepository,
     PaymentAttemptsRepository,
     PaymentRefundsRepository,
     PaymentWebhookEventsRepository,
@@ -1471,14 +1399,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     PublicWithdrawalRequestsRepository,
     MetersRepository,
     UsageRecordsRepository,
-    CustomerProfilesRepository,
-    EmployeeProfilesRepository,
-    EmployeeNumberSequencesRepository,
-    SupplierProfilesRepository,
     SupplierContractsRepository,
     SupplierInvoicesRepository,
     SupplierInvoiceLineItemsRepository,
-    SupplierNumberSequencesRepository,
     SupplierInvoiceNumberSequencesRepository,
     DatevExportRepository,
     DatevDebtorAccountsRepository,
@@ -1543,7 +1466,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CatalogPricesRepository,
     CatalogPricesService,
     CurrencyPricingService,
-    CustomerCurrencyService,
     CustomerCatalogPricingService,
     SubscriptionCurrencyPricingService,
     AccountingProcessorSyncService,
@@ -1576,11 +1498,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ServicePlanPriceRecalcService,
     PublicWithdrawalService,
     UsageService,
-    CustomerProfilesService,
-    EmployeeProfilesService,
-    CustomerTrustScoreService,
-    SupplierTrustScoreService,
-    EmployeeTrustScoreService,
     SubscriptionBillingJobHandler,
     SubscriptionExpirationJobHandler,
     SubscriptionWithdrawalJobHandler,
@@ -1615,12 +1532,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     SubscriptionsRepository,
     PublicWithdrawalRequestsRepository,
     UsageRecordsRepository,
-    CustomerProfilesRepository,
-    EmployeeProfilesRepository,
     ProjectsService,
     ProjectsRepository,
     DatevExportJobHandler,
-    VatIdValidationJobHandler,
     SpoolerService,
     PostalLetterService,
     DatevExportConfigService,
@@ -1646,6 +1560,7 @@ export class BillingModule implements OnModuleInit {
       BillingModule.registrationsModule = RegistrationsModule.forRoot(DECABILL_APPLICATION, registrations, [
         BillingContributorHostModule,
         ContributorPlatformModule,
+        ProfilesHostModule,
         RedisCacheModule,
       ]);
     }
@@ -1664,11 +1579,6 @@ export class BillingModule implements OnModuleInit {
     private readonly providerRegistry: ProviderRegistryService,
     private readonly providerModuleRegistry: ProviderModuleRegistryService,
     private readonly dynamicLoader: DynamicProviderLoaderService,
-    private readonly trustScoreProviderRegistry: TrustScoreProviderRegistry,
-    private readonly internalBillingTrustScoreProvider: InternalBillingTrustScoreProvider,
-    private readonly internalSupplierTrustScoreProvider: InternalSupplierTrustScoreProvider,
-    private readonly internalEmployeeTrustScoreProvider: InternalEmployeeTrustScoreProvider,
-    private readonly accountSecurityTrustScoreProvider: AccountSecurityTrustScoreProvider,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
     private readonly scriptModuleRegistry: ScriptModuleRegistryService,
@@ -1717,10 +1627,5 @@ export class BillingModule implements OnModuleInit {
     });
 
     this.contributorJobRegistry.rebuild();
-
-    this.trustScoreProviderRegistry.register(this.internalBillingTrustScoreProvider);
-    this.trustScoreProviderRegistry.register(this.internalSupplierTrustScoreProvider);
-    this.trustScoreProviderRegistry.register(this.internalEmployeeTrustScoreProvider);
-    this.trustScoreProviderRegistry.register(this.accountSecurityTrustScoreProvider);
   }
 }

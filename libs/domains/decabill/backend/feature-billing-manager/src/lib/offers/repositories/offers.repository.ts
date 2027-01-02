@@ -1,3 +1,4 @@
+import type { CustomerReferenceSnapshot } from '@decabill/profiles-api';
 import { type FxUnconverted, fxConvertSql, FX_TARGET_PARAM, toUnconverted } from '@decabill/tax-currency-api';
 import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UserEntity } from '@forepath/identity/backend';
@@ -8,7 +9,6 @@ import { In, IsNull, Repository } from 'typeorm';
 
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { OFFERS_SEARCH } from '../../search/offers/offers-search.constants';
-import type { CustomerReferenceSnapshot } from '../../utils/customer-reference.utils';
 import { OfferStatus, HISTORY_OFFER_STATUSES, PENDING_OFFER_STATUSES } from '../constants/offer-status.constants';
 import { OfferEntity } from '../entities/offer.entity';
 

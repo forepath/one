@@ -1,8 +1,15 @@
 import { randomUUID } from 'crypto';
 
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import {
+  CUSTOMERS,
+  type CustomersApi,
+  TRUST_SCORES,
+  type TrustScoresApi,
+  resolveCustomerNamesByUserId,
+} from '@decabill/profiles-api';
 import { UsersRepository } from '@forepath/identity/backend';
-import { Inject, BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Optional } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
@@ -18,11 +25,8 @@ import type {
 import { MarkDocumentSentDto, parseMarkSentAt, shouldNotify } from '../dto/document-delivery.dto';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../spooler/document-delivery.service';
-import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
-import { resolveCustomerNamesByUserId } from '../utils/customer-display-name.util';
 import { invoiceDeliveryFields, invoiceOfferHoldFields } from '../utils/invoice-delivery.util';
 import { resolvePaymentReceivedAt } from '../utils/resolve-payment-received-at.util';
 
@@ -38,9 +42,9 @@ export class InvoiceAdminService {
     private readonly invoiceService: InvoiceService,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly usersRepository: UsersRepository,
-    private readonly customerTrustScoreService: CustomerTrustScoreService,
+    @Inject(TRUST_SCORES) private readonly customerTrustScoreService: TrustScoresApi,
     private readonly documentSettlementService: DocumentSettlementService,
-    @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
+    @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
     @Optional() private readonly billingNotificationPublisher?: InvoicesEventsService,
     @Optional() private readonly documentDelivery?: DocumentDeliveryService,
   ) {}

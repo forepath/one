@@ -22,6 +22,7 @@ describe('AREAS', () => {
       'area search',
       'area signing',
       'area tax-currency',
+      'area profiles',
     ]);
   });
 
@@ -77,6 +78,7 @@ describe('AREAS', () => {
     expect(new Set(names).size).toBe(names.length);
     expect(names).toContain('stored-files.backfill');
     expect(names).toContain('accounting-fx-rates');
+    expect(names).toContain('vat-id-validation');
     expect(names).toContain('search-reindex');
     expect(names).toEqual(expect.arrayContaining(['email-deliver', 'webhook-deliver', 'webhook-delivery-retention']));
   });
@@ -104,6 +106,30 @@ describe('AREAS', () => {
       'vat_id.validation_pending',
       'vat_id.validation_unavailable',
       'oss.threshold_exceeded',
+      'customer_profile.created',
+      'customer_profile.updated',
+      'customer_profile.deleted',
+      'customer_profile.custom_data_added',
+      'customer_profile.custom_data_updated',
+      'customer_profile.custom_data_deleted',
+      'customer_trust.level_changed',
+      'supplier_profile.created',
+      'supplier_profile.updated',
+      'supplier_profile.deleted',
+      'supplier_profile.custom_data_added',
+      'supplier_profile.custom_data_updated',
+      'supplier_profile.custom_data_deleted',
+      'supplier_trust.level_changed',
+      'employee_profile.created',
+      'employee_profile.updated',
+      'employee_profile.deleted',
+      'employee_profile.custom_data_added',
+      'employee_profile.custom_data_updated',
+      'employee_profile.custom_data_deleted',
+      'employee_trust.level_changed',
+      'customer_reference.created',
+      'customer_reference.updated',
+      'customer_reference.deleted',
     ]);
     expect(events.filter((type) => !documented?.includes(`- ${type}\n`))).toEqual([]);
   });

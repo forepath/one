@@ -766,6 +766,15 @@
       ],
       "@decabill/backup-manager-console": [
         "libs/domains/decabill/contributors/backup-manager/console/src/index.ts"
+      ],
+      "@decabill/profiles": [
+        "libs/domains/decabill/areas/profiles/backend/src/index.ts"
+      ],
+      "@decabill/profiles-console": [
+        "libs/domains/decabill/areas/profiles/console/src/index.ts"
+      ],
+      "@decabill/profiles-api": [
+        "libs/domains/decabill/areas/profiles/api/src/index.ts"
       ]
     },
     "strict": false,

@@ -1,8 +1,8 @@
+import { customerReferenceDisplayRows } from '@decabill/profiles-api';
 import { type OutputLanguage, type Translate } from '@forepath/shared/backend';
 
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
 import { documentLanguageOf, formatDocumentDate } from '../../services/invoice-pdf-amount.util';
-import { customerReferenceDisplayRows } from '../../utils/customer-reference.utils';
 import { OfferInvoicingMode } from '../constants/offer-invoicing.constants';
 import type { OfferEntity } from '../entities/offer.entity';
 

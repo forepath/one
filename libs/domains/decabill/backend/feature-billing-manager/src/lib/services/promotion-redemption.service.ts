@@ -1,6 +1,7 @@
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { CUSTOMER_CURRENCIES, type CustomerCurrenciesApi } from '@decabill/profiles-api';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Inject, BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
 import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
@@ -33,10 +34,8 @@ import {
 } from '../utils/promotion-advantage.util';
 
 import { CurrencyPriceUnavailableException, CurrencyPricingService } from './currency-pricing.service';
-import { CustomerCurrencyService } from './customer-currency.service';
 import { PricingService } from './pricing.service';
-import { PromotionValidationService } from './promotion-validation.service';
-import type { ResolvedPromotionTarget } from './promotion-validation.service';
+import { PromotionValidationService, type ResolvedPromotionTarget } from './promotion-validation.service';
 import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
 
 @Injectable()
@@ -52,7 +51,7 @@ export class PromotionRedemptionService {
     private readonly subscriptionChargePeriodService: SubscriptionChargePeriodService,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() private readonly currencyPricing?: CurrencyPricingService,
-    @Optional() private readonly customerCurrency?: CustomerCurrencyService,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency?: CustomerCurrenciesApi,
     @Optional() private readonly notifications?: PromotionsEventsService,
   ) {}
 

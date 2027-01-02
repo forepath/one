@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { CustomerEmailsService, NotificationPublisherService, toEventMessage } from '@decabill/notifications';
 import { NOTIFICATION_ROUTING_SENSITIVE_GROUPS } from '@decabill/notifications-api';
+import { customerReferenceEntries } from '@decabill/profiles-api';
 import {
   AccountingEventsService,
   BILLING_EMAIL_EVENTS,
@@ -32,8 +33,6 @@ import {
   PaymentsEmailsService,
   PaymentsEventsService,
   PlatformEventsService,
-  ProfilesEmailsService,
-  ProfilesEventsService,
   ProjectsEventsService,
   PromotionsEventsService,
   PurchasingEventsService,
@@ -66,6 +65,11 @@ type Case = [method: string, args: unknown[]];
 type Methods = Record<string, (...args: unknown[]) => unknown>;
 
 const route = (group: string) => ({ email: `${group}@example.com`, cc: [`${group}-cc@example.com`] });
+/** Answers like the area for profiles: the reference of an order counts before the one of a contract. */
+const findRoute = (document: object): object | null =>
+  customerReferenceEntries(document)
+    .filter(({ value }) => /^invoice-customer(Order|Contract)Reference$/.test(value))
+    .map(({ kind }) => route(kind))[0] ?? null;
 const PROFILES: Record<string, { profile: object | null; account: string | null; reference: boolean }> = {
   routed: {
     profile: {
@@ -118,7 +122,6 @@ const EVENT_SERVICES = [
   OutputEventsService,
   PaymentsEventsService,
   PlatformEventsService,
-  ProfilesEventsService,
   ProjectsEventsService,
   PromotionsEventsService,
   PurchasingEventsService,
@@ -137,7 +140,6 @@ const EMAIL_SERVICES = [
   InvoicesEmailsService,
   OffersEmailsService,
   PaymentsEmailsService,
-  ProfilesEmailsService,
   ShippingEmailsService,
   SubscriptionsEmailsService,
 ];
@@ -146,12 +148,11 @@ const eventServices = (dispatcher: object): Methods[] => {
 
   return EVENT_SERVICES.map((Service) => new Service(events) as unknown as Methods);
 };
-const emailServices = (dispatcher: object, profile: object | null, account: string | null, references: object[]) => {
-  const query = { where: () => query, andWhere: () => query, getMany: async () => references };
+const emailServices = (dispatcher: object, profile: object | null, account: string | null, reference: boolean) => {
   const directory = new RecipientDirectoryService(
     { findByUserId: async () => profile } as never,
     { findByIdForTenant: async () => (account ? { email: account } : null) } as never,
-    { createQueryBuilder: () => query } as never,
+    { findRoute: async (_userId: string, document: object) => (reference ? findRoute(document) : null) } as never,
   );
   const languages = new OutputLanguagesService(LANGUAGES);
   const emails = new CustomerEmailsService(dispatcher as never, directory, languages);
@@ -205,12 +206,6 @@ describe('outputs of the notifications', () => {
 
   it.each(Object.keys(PROFILES))('sends the same emails to a customer that is %s', async (name) => {
     const { profile, account, reference } = PROFILES[name];
-    const rows = reference
-      ? [
-          { kind: 'order', value: 'invoice-customerOrderReference', notificationRoute: route('order') },
-          { kind: 'contract', value: 'invoice-customerContractReference', notificationRoute: route('contract') },
-        ]
-      : [];
     const renderer = new EmailTemplateRendererService();
     const roots = resolveBillingEmailTemplateRoots();
 
@@ -225,7 +220,7 @@ describe('outputs of the notifications', () => {
       const dispatcher = { publish: async (input: never) => void sent.push(input) };
       const result = await runWithTenantId('tenant-1', async () => {
         try {
-          return (await call(emailServices(dispatcher, profile, account, rows), entry)) ?? null;
+          return (await call(emailServices(dispatcher, profile, account, reference), entry)) ?? null;
         } catch (error) {
           return messageOf(error);
         }

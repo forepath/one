@@ -7,26 +7,26 @@ import {
   OUTPUT_LANGUAGE,
   type OutputLanguageApi,
 } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
 import {
-  localizeTaxNote,
-  type TaxCalculationApi,
   TAX_CALCULATION,
-  type TaxContextApi,
   TAX_CONTEXT,
+  type TaxCalculationApi,
+  type TaxContextApi,
+  localizeTaxNote,
 } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
-import { resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
+import { type OutputLanguage, resolveOutputLanguage } from '@forepath/shared/backend';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { parseMarkSentAt, shouldNotify, type MarkDocumentSentDto } from '../../dto/document-delivery.dto';
+import { type MarkDocumentSentDto, parseMarkSentAt, shouldNotify } from '../../dto/document-delivery.dto';
 import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
 import { documentTermsLayerFromFields, toDocumentTermsColumns } from '../../utils/document-terms.utils';
@@ -38,8 +38,7 @@ import type { OfferEntity } from '../entities/offer.entity';
 import { OfferLineItemsRepository } from '../repositories/offer-line-items.repository';
 import { OfferNumberSequencesRepository } from '../repositories/offer-number-sequences.repository';
 import { OffersRepository } from '../repositories/offers.repository';
-import { mapOfferLineItemToResponse } from '../utils/map-offer-line-items.util';
-import { offerStartPricesOf } from '../utils/map-offer-line-items.util';
+import { mapOfferLineItemToResponse, offerStartPricesOf } from '../utils/map-offer-line-items.util';
 import {
   assertOfferHasPdf,
   isOfferPastExpiry,
@@ -67,7 +66,7 @@ export class OfferArchiveService {
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
     @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
-    private readonly customerProfilesService: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
     @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly offerPdfService: OfferPdfService,
     private readonly billingEmailPublisher: OffersEmailsService,
@@ -102,7 +101,7 @@ export class OfferArchiveService {
 
     assertOfferDraftEditable(offer);
 
-    const profile = await this.customerProfilesService.getByUserId(offer.userId);
+    const profile = await this.customerProfilesService.findByUserId(offer.userId);
 
     if (!this.customerProfilesService.isProfileComplete(profile)) {
       throw new BadRequestException('Customer profile must be complete before archiving offer');
@@ -371,7 +370,7 @@ export class OfferArchiveService {
   }
 
   private async ensurePdfStored(offer: OfferEntity): Promise<string> {
-    const profile = await this.customerProfilesService.getByUserId(offer.userId);
+    const profile = await this.customerProfilesService.findByUserId(offer.userId);
 
     if (!profile) {
       throw new NotFoundException('Customer profile required for offer PDF');

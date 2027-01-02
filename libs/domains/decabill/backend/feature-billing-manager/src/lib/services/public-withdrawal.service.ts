@@ -1,10 +1,11 @@
 import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 
 import { ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
 import {
-  Inject,
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   Logger,
   Optional,
@@ -24,7 +25,6 @@ import type { RequestPublicWithdrawalDto } from '../dto/request-public-withdrawa
 import type { VerifyPublicWithdrawalCodeDto } from '../dto/verify-public-withdrawal-code.dto';
 import { PUBLIC_WITHDRAWAL_MAX_CODE_ATTEMPTS } from '../entities/public-withdrawal-request.entity';
 import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { PublicWithdrawalRequestsRepository } from '../repositories/public-withdrawal-requests.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
@@ -35,10 +35,10 @@ import {
   mapBillingIssuerToAddressee,
 } from '../utils/billing-issuer-addressee.utils';
 import {
+  PUBLIC_WITHDRAWAL_MATCH_ERROR,
   isValidSubscriptionNumber,
   matchesCustomerProfile,
   normalizeSubscriptionNumber,
-  PUBLIC_WITHDRAWAL_MATCH_ERROR,
 } from '../utils/customer-profile-match.utils';
 import { matchesSubscriptionDates, toUtcCalendarDate } from '../utils/subscription-date-match.utils';
 import {
@@ -85,7 +85,7 @@ export class PublicWithdrawalService {
     @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly billingEmailPublisher: SubscriptionsEmailsService,
     @Optional() private readonly articleOrdersRepository?: ArticleOrdersRepository,
-    @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
+    @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
     @Optional() private readonly articleOrderWithdrawal?: ArticleOrderWithdrawalService,
   ) {}
 

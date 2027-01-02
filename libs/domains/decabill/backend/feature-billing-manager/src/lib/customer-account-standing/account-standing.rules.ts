@@ -1,14 +1,12 @@
+import { type CustomerRecord, CustomerType, hasUsablePaymentMethod } from '@decabill/profiles-api';
 import { VatIdValidationStatus } from '@decabill/tax-currency-api';
 import { toDateString } from '@forepath/shared/backend';
 
 import { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
-import { CustomerType } from '../constants/customer-type.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { DunningStatus } from '../dunning/constants/dunning.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { AccountSecuritySummary } from '../repositories/account-security.repository';
-import { hasUsablePaymentMethod } from '../utils/payment-method.utils';
 
 import {
   ACCOUNT_CHECK_STATES,
@@ -20,7 +18,7 @@ import {
 
 export interface AccountStandingFacts {
   now: Date;
-  profile: CustomerProfileEntity | null;
+  profile: CustomerRecord | null;
   profileComplete: boolean;
   hasDeliveryAddress: boolean;
   account: AccountSecuritySummary | null;

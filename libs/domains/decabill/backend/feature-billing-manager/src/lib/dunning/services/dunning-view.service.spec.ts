@@ -67,7 +67,7 @@ describe('DunningViewService', () => {
     { findByCaseId: async () => [notice] } as never,
     collections as never,
     invoices as never,
-    { findByUserId: async () => ({ dunningBlocked: true }), findByUserIds: async () => [] } as never,
+    { findByUserId: async () => ({ dunningBlocked: true }), listByUserIds: async () => [] } as never,
   );
 
   beforeEach(() => {

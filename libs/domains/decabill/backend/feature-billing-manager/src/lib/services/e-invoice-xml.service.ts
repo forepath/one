@@ -1,10 +1,10 @@
 import type { IssuerProfile } from '@decabill/platform-api';
+import type { CustomerRecord } from '@decabill/profiles-api';
 import { localizeTaxNote } from '@decabill/tax-currency-api';
 import { Injectable } from '@nestjs/common';
 import { create } from 'xmlbuilder2';
 import type { XMLBuilder } from 'xmlbuilder2/lib/interfaces';
 
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { BILLING_MESSAGES } from '../i18n/billing-messages';
@@ -22,7 +22,7 @@ export class EInvoiceXmlService {
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
     issuer: IssuerProfile,
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
     documentOptions: EInvoiceDocumentOptions,

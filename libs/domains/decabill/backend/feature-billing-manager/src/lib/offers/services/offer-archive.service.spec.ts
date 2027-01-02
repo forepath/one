@@ -14,7 +14,7 @@ const invoicingConfig = new OfferInvoicingConfigService();
 describe('OfferArchiveService.getPdfBuffer', () => {
   const offersRepository = { update: jest.fn() };
   const offerLineItemsRepository = { findByOfferId: jest.fn() };
-  const customerProfilesService = { getByUserId: jest.fn() };
+  const customerProfilesService = { findByUserId: jest.fn() };
   const billingIssuerConfig = { assertConfigured: jest.fn(), getConfig: jest.fn(() => ({ name: 'Issuer' })) };
   const offerPdfService = { readPdf: jest.fn(), generateAndStore: jest.fn() };
   const service = new OfferArchiveService(
@@ -41,7 +41,7 @@ describe('OfferArchiveService.getPdfBuffer', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    customerProfilesService.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ userId: 'user-1' });
     offerLineItemsRepository.findByOfferId.mockResolvedValue([{ id: 'line-1' }]);
     offerPdfService.generateAndStore.mockResolvedValue('user-1/offer-1.pdf');
   });
@@ -80,7 +80,7 @@ describe('OfferArchiveService.getPdfBuffer', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(offerPdfService.readPdf).not.toHaveBeenCalled();
 
-    customerProfilesService.getByUserId.mockResolvedValue(null);
+    customerProfilesService.findByUserId.mockResolvedValue(null);
     await expect(service.getPdfBuffer(sent(null))).rejects.toBeInstanceOf(NotFoundException);
     expect(offerPdfService.generateAndStore).not.toHaveBeenCalled();
   });
@@ -116,7 +116,7 @@ describe('OfferArchiveService.archive', () => {
   const offerLineItemsRepository = { findByOfferId: jest.fn(), update: jest.fn() };
   const documentTermsConfig = new BillingDocumentTermsConfigService();
   const archiveProfiles = {
-    getByUserId: jest.fn().mockResolvedValue({ userId: 'user-1' }),
+    findByUserId: jest.fn().mockResolvedValue({ userId: 'user-1' }),
     isProfileComplete: jest.fn().mockReturnValue(true),
   };
   const archivePdf = { generateAndStore: jest.fn().mockResolvedValue('user-1/offer-1.pdf') };
@@ -195,7 +195,7 @@ describe('OfferArchiveService.archive', () => {
     documentTermsConfig.onModuleInit();
     offersRepository.findByIdOrThrow.mockResolvedValue(draft);
     offerLineItemsRepository.findByOfferId.mockResolvedValue(draft.lineItems);
-    archiveProfiles.getByUserId.mockResolvedValue({ userId: 'user-1', language: 'de' });
+    archiveProfiles.findByUserId.mockResolvedValue({ userId: 'user-1', language: 'de' });
 
     await service.archive('offer-1', 'admin-1');
 
@@ -206,7 +206,7 @@ describe('OfferArchiveService.archive', () => {
       expect.anything(),
       expect.anything(),
     );
-    archiveProfiles.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    archiveProfiles.findByUserId.mockResolvedValue({ userId: 'user-1' });
   });
 });
 
@@ -281,7 +281,7 @@ describe('OfferArchiveService finalize and send', () => {
       }),
     } as never,
     {
-      getByUserId: jest.fn().mockResolvedValue({ userId: 'user-1' }),
+      findByUserId: jest.fn().mockResolvedValue({ userId: 'user-1' }),
       isProfileComplete: jest.fn().mockReturnValue(true),
     } as never,
     { assertConfigured: jest.fn(), getConfig: jest.fn(() => ({ name: 'Issuer' })) } as never,

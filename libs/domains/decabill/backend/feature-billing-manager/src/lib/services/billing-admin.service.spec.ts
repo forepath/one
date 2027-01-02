@@ -20,7 +20,7 @@ describe('BillingAdminService', () => {
   };
   const usersRepository = { findByIdForTenant: jest.fn() };
   const servicePlansRepository = { findById: jest.fn() };
-  const customerProfilesRepository = { findByUserIds: jest.fn() };
+  const customerProfilesRepository = { listByUserIds: jest.fn() };
   const batch = { convert: jest.fn(), unconverted: jest.fn() };
   const fx = { functionalCurrency: jest.fn(), batch: jest.fn() };
   const service = new BillingAdminService(
@@ -37,7 +37,7 @@ describe('BillingAdminService', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    customerProfilesRepository.findByUserIds.mockResolvedValue([]);
+    customerProfilesRepository.listByUserIds.mockResolvedValue([]);
     subscriptionsRepository.countAll.mockResolvedValue(12);
     subscriptionsRepository.countByStatus.mockResolvedValue(5);
     invoicesRepository.findGlobalOpenOverdueSummary.mockResolvedValue({
@@ -135,7 +135,7 @@ describe('BillingAdminService', () => {
       billingIntervalType: 'month',
       billingIntervalValue: 1,
     });
-    customerProfilesRepository.findByUserIds.mockResolvedValue([{ userId: 'user-1', company: 'ACME GmbH' }]);
+    customerProfilesRepository.listByUserIds.mockResolvedValue([{ userId: 'user-1', company: 'ACME GmbH' }]);
 
     const result = await service.listSubscriptionsForAdmin({ limit: 10, offset: 0, search: 'promo' });
 

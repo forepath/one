@@ -58,7 +58,7 @@ describe('CartService', () => {
   let catalog: { sellableArticles: jest.Mock };
   let plans: { findById: jest.Mock };
   let preparation: { prepareForUser: jest.Mock };
-  let profiles: { isProfileComplete: jest.Mock; getByUserId: jest.Mock };
+  let profiles: { isProfileComplete: jest.Mock; findByUserId: jest.Mock };
   let addresses: { findOwnedOrThrow: jest.Mock };
   let promotions: { validateForCart: jest.Mock };
   let reservations: { positions: jest.Mock; stockStatus: jest.Mock; combinedStockStatus: jest.Mock };
@@ -96,7 +96,7 @@ describe('CartService', () => {
     };
     plans = { findById: jest.fn(async () => ({ id: 'plan-1', isActive: true, billingIntervalType: 'month' })) };
     preparation = { prepareForUser: jest.fn() };
-    profiles = { isProfileComplete: jest.fn(() => true), getByUserId: jest.fn() };
+    profiles = { isProfileComplete: jest.fn(() => true), findByUserId: jest.fn() };
     addresses = { findOwnedOrThrow: jest.fn() };
     promotions = { validateForCart: jest.fn() };
     reservations = {

@@ -1,7 +1,7 @@
+import type { CustomerRecord } from '@decabill/profiles-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 
 import { DeliveryTermsCode } from '../constants/document-terms.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 
@@ -62,7 +62,7 @@ describe('EInvoiceXmlService', () => {
     postalCode: '20095',
     city: 'Hamburg',
     country: 'DE',
-  } as CustomerProfileEntity;
+  } as CustomerRecord;
 
   it('builds EN 16931 XML with invoice and party data', () => {
     const xml = service.buildEn16931Xml(
@@ -249,7 +249,7 @@ describe('EInvoiceXmlService', () => {
       {
         ...buyer,
         company: 'Buyer AG',
-      } as CustomerProfileEntity,
+      } as CustomerRecord,
       purchaseOrderReference,
       invoicingPeriod,
       buildInvoiceDocumentOptions(invoice),
@@ -290,7 +290,7 @@ describe('EInvoiceXmlService', () => {
       {
         ...buyer,
         addressLine2: 'Floor 3',
-      } as CustomerProfileEntity,
+      } as CustomerRecord,
       purchaseOrderReference,
       invoicingPeriod,
       buildInvoiceDocumentOptions(invoice),
@@ -308,7 +308,7 @@ describe('EInvoiceXmlService', () => {
         {
           ...buyer,
           postalCode: undefined,
-        } as CustomerProfileEntity,
+        } as CustomerRecord,
         purchaseOrderReference,
         invoicingPeriod,
         buildInvoiceDocumentOptions(invoice),

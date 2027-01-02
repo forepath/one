@@ -18,10 +18,8 @@ import { NODE_AGENTS_SCOPES } from './scopes/node-agents.scopes';
 import { NOTIFICATIONS_SCOPES } from './scopes/notifications.scopes';
 import { OFFERS_SCOPES } from './scopes/offers.scopes';
 import { ORDERS_SCOPES } from './scopes/orders.scopes';
-import { PROFILES_SCOPES } from './scopes/profiles.scopes';
 import { PROJECTS_SCOPES } from './scopes/projects.scopes';
 import { PROMOTIONS_SCOPES } from './scopes/promotions.scopes';
-import { REFERENCES_SCOPES } from './scopes/references.scopes';
 import { SPOOLER_SCOPES } from './scopes/spooler.scopes';
 import { SUBSCRIPTIONS_SCOPES } from './scopes/subscriptions.scopes';
 import { SUPPLIER_INVOICES_SCOPES } from './scopes/supplier-invoices.scopes';
@@ -41,14 +39,12 @@ export const BILLING_PAT_SCOPES = [
   ...SUBSCRIPTIONS_SCOPES,
   ...ORDERS_SCOPES,
   ...INVOICES_SCOPES,
-  ...PROFILES_SCOPES,
   ...SUPPLIER_INVOICES_SCOPES,
   ...DNS_SCOPES,
   ...NODE_AGENTS_SCOPES,
   ...USAGE_SCOPES,
   ...PROMOTIONS_SCOPES,
   ...OFFERS_SCOPES,
-  ...REFERENCES_SCOPES,
   ...CLOUD_ACCOUNTS_SCOPES,
   ...DOCUMENTS_SCOPES,
   ...LETTERS_SCOPES,

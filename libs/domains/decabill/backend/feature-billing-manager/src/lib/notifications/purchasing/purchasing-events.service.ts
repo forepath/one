@@ -11,30 +11,6 @@ import type { SupplierInvoiceReferencePayload } from './purchasing-events.types'
 export class PurchasingEventsService {
   constructor(@Inject(NOTIFICATIONS_API) private readonly events: NotificationsApi) {}
 
-  publishSupplierProfileCreated(payload: { profileId: string; supplierNumber: string }): void {
-    this.events.publish('supplier_profile.created', payload);
-  }
-
-  publishSupplierProfileUpdated(payload: { profileId: string; supplierNumber: string }): void {
-    this.events.publish('supplier_profile.updated', payload);
-  }
-
-  publishSupplierProfileDeleted(payload: { profileId: string; supplierNumber: string }): void {
-    this.events.publish('supplier_profile.deleted', payload);
-  }
-
-  publishSupplierProfileCustomDataAdded(payload: { profileId: string; key: string }): void {
-    this.events.publish('supplier_profile.custom_data_added', payload);
-  }
-
-  publishSupplierProfileCustomDataUpdated(payload: { profileId: string; key: string }): void {
-    this.events.publish('supplier_profile.custom_data_updated', payload);
-  }
-
-  publishSupplierProfileCustomDataDeleted(payload: { profileId: string; key: string }): void {
-    this.events.publish('supplier_profile.custom_data_deleted', payload);
-  }
-
   publishSupplierInvoiceCreated(
     payload: { invoiceId: string; supplierId: string } & SupplierInvoiceReferencePayload,
   ): void {

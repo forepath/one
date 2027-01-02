@@ -1,7 +1,16 @@
 import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
+import {
+  CUSTOMERS,
+  CUSTOMER_CURRENCIES,
+  type CustomerCurrenciesApi,
+  type CustomerRecord,
+  type CustomersApi,
+  TRUST_SCORES,
+  type TrustScoresApi,
+} from '@decabill/profiles-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Inject, BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import {
   AUTO_PAYMENT_MAX_ATTEMPTS,
@@ -12,20 +21,15 @@ import {
 import { OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import { meetsStripeMinimumCharge } from '../constants/stripe-minimum-charge.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { PaymentAttemptStatus } from '../entities/payment-attempt.entity';
 import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { PaymentsEmailsService } from '../notifications/payments/payments-emails.service';
 import { PaymentsEventsService } from '../notifications/payments/payments-events.service';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { PaymentAttemptsRepository } from '../repositories/payment-attempts.repository';
-import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 
-import { CustomerCurrencyService } from './customer-currency.service';
-import { CustomerProfilesService } from './customer-profiles.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { EurLimitService } from './eur-limit.service';
 
@@ -42,8 +46,7 @@ export class AutoBillingService {
   private readonly batchSize = parseInt(process.env.INVOICE_AUTO_PAYMENT_SCHEDULER_BATCH_SIZE ?? '100', 10);
 
   constructor(
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
-    private readonly customerProfilesService: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly paymentAttemptsRepository: PaymentAttemptsRepository,
     private readonly paymentProcessorFactory: PaymentProcessorFactory,
@@ -52,10 +55,10 @@ export class AutoBillingService {
     private readonly billingNotificationPublisher: PaymentsEventsService,
     private readonly invoiceEvents: InvoicesEventsService,
     private readonly billingEmailPublisher: PaymentsEmailsService,
-    private readonly customerTrustScoreService: CustomerTrustScoreService,
+    @Inject(TRUST_SCORES) private readonly customerTrustScoreService: TrustScoresApi,
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() private readonly eurLimits?: EurLimitService,
-    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrencyService?: CustomerCurrenciesApi,
   ) {}
 
   /**
@@ -118,7 +121,7 @@ export class AutoBillingService {
     });
 
     if (session.stripeCustomerId && session.stripeCustomerId !== profile.stripeCustomerId) {
-      await this.customerProfilesRepository.update(profile.id, {
+      await this.customerProfilesRepository.updatePayment(profile.id, {
         stripeCustomerId: session.stripeCustomerId,
       });
     }
@@ -134,7 +137,7 @@ export class AutoBillingService {
     return { setupUrl: session.setupUrl };
   }
 
-  async enableForUser(userId: string): Promise<CustomerProfileEntity> {
+  async enableForUser(userId: string): Promise<CustomerRecord> {
     const processor = this.getDefaultProcessor();
 
     if (!processor.supportsAutoPayment()) {
@@ -147,7 +150,7 @@ export class AutoBillingService {
       throw new BadRequestException('A payment method must be on file before enabling auto-billing');
     }
 
-    const updated = await this.customerProfilesRepository.update(profile.id, {
+    const updated = await this.customerProfilesRepository.updatePayment(profile.id, {
       autoBillingEnabled: true,
     });
 
@@ -166,9 +169,9 @@ export class AutoBillingService {
     return updated;
   }
 
-  async disableForUser(userId: string): Promise<CustomerProfileEntity> {
+  async disableForUser(userId: string): Promise<CustomerRecord> {
     const profile = await this.requireProfile(userId);
-    const updated = await this.customerProfilesRepository.update(profile.id, {
+    const updated = await this.customerProfilesRepository.updatePayment(profile.id, {
       autoBillingEnabled: false,
     });
 
@@ -193,7 +196,7 @@ export class AutoBillingService {
     stripeCustomerId?: string;
   }): Promise<void> {
     const profile = await this.requireProfile(params.userId);
-    const patch: Partial<CustomerProfileEntity> = {
+    const patch: Partial<CustomerRecord> = {
       defaultPaymentMethodExternalId: params.paymentMethodExternalId,
     };
 
@@ -201,7 +204,7 @@ export class AutoBillingService {
       patch.stripeCustomerId = params.stripeCustomerId;
     }
 
-    await this.customerProfilesRepository.update(profile.id, patch);
+    await this.customerProfilesRepository.updatePayment(profile.id, patch);
 
     this.billingNotificationPublisher.publish(
       'payment_method.attached',
@@ -225,7 +228,7 @@ export class AutoBillingService {
       return;
     }
 
-    if (!this.customerProfilesService.isProfileComplete(profile)) {
+    if (!this.customerProfilesRepository.isProfileComplete(profile)) {
       this.logger.debug(`Skipping auto-payment schedule for invoice ${invoice.id}: customer profile incomplete`);
 
       return;
@@ -351,7 +354,7 @@ export class AutoBillingService {
       return;
     }
 
-    if (!this.customerProfilesService.isProfileComplete(profile)) {
+    if (!this.customerProfilesRepository.isProfileComplete(profile)) {
       const nextRetryAt = new Date(Date.now() + getAutoPaymentPendingSafetyDelayMs());
 
       this.logger.debug(
@@ -607,7 +610,7 @@ export class AutoBillingService {
     });
   }
 
-  private async requireProfile(userId: string): Promise<CustomerProfileEntity> {
+  private async requireProfile(userId: string): Promise<CustomerRecord> {
     const profile = await this.customerProfilesRepository.findByUserId(userId);
 
     if (!profile) {
@@ -617,10 +620,10 @@ export class AutoBillingService {
     return profile;
   }
 
-  private async requireCompleteProfile(userId: string): Promise<CustomerProfileEntity> {
+  private async requireCompleteProfile(userId: string): Promise<CustomerRecord> {
     const profile = await this.requireProfile(userId);
 
-    if (!this.customerProfilesService.isProfileComplete(profile)) {
+    if (!this.customerProfilesRepository.isProfileComplete(profile)) {
       throw new BadRequestException('Customer profile must be complete before using auto-billing');
     }
 

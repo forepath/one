@@ -36,7 +36,12 @@ export class SupplierInvoicesRepository {
       .innerJoin('billing_supplier_profiles', 'supplierFilter', 'supplierFilter.id = invoice.supplier_id')
       .leftJoinAndSelect('invoice.lineItems', 'lineItems')
       .leftJoinAndSelect('invoice.contract', 'contract')
-      .leftJoinAndSelect('invoice.supplier', 'supplier')
+      .leftJoinAndMapOne(
+        'invoice.supplier',
+        'billing_supplier_profiles',
+        'supplier',
+        'supplier.id = invoice.supplier_id',
+      )
       .where('invoice.id = :id', { id })
       .andWhere('supplierFilter.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
       .orderBy('lineItems.position', 'ASC')
@@ -59,7 +64,12 @@ export class SupplierInvoicesRepository {
     const qb = this.repository
       .createQueryBuilder('invoice')
       .innerJoin('billing_supplier_profiles', 'supplierFilter', 'supplierFilter.id = invoice.supplier_id')
-      .leftJoinAndSelect('invoice.supplier', 'supplier')
+      .leftJoinAndMapOne(
+        'invoice.supplier',
+        'billing_supplier_profiles',
+        'supplier',
+        'supplier.id = invoice.supplier_id',
+      )
       .leftJoinAndSelect('invoice.contract', 'contract')
       .andWhere('supplierFilter.tenant_id = :tenantId', { tenantId: getRequiredTenantId() });
 
@@ -206,7 +216,12 @@ export class SupplierInvoicesRepository {
       .createQueryBuilder('invoice')
       .innerJoin('billing_supplier_profiles', 'supplierFilter', 'supplierFilter.id = invoice.supplier_id')
       .leftJoinAndSelect('invoice.lineItems', 'lineItems')
-      .leftJoinAndSelect('invoice.supplier', 'supplier')
+      .leftJoinAndMapOne(
+        'invoice.supplier',
+        'billing_supplier_profiles',
+        'supplier',
+        'supplier.id = invoice.supplier_id',
+      )
       .andWhere('supplierFilter.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
       .andWhere('invoice.status IN (:...statuses)', {
         // Voided invoices keep their original booking; the cancellation is exported in the void period.
@@ -230,7 +245,12 @@ export class SupplierInvoicesRepository {
       .createQueryBuilder('invoice')
       .innerJoin('billing_supplier_profiles', 'supplierFilter', 'supplierFilter.id = invoice.supplier_id')
       .leftJoinAndSelect('invoice.lineItems', 'lineItems')
-      .leftJoinAndSelect('invoice.supplier', 'supplier')
+      .leftJoinAndMapOne(
+        'invoice.supplier',
+        'billing_supplier_profiles',
+        'supplier',
+        'supplier.id = invoice.supplier_id',
+      )
       .andWhere('supplierFilter.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
       .andWhere('invoice.status = :status', { status: InvoiceStatus.VOID })
       .andWhere('invoice.voided_at IS NOT NULL')

@@ -60,9 +60,9 @@ describe('AdminOverviewService', () => {
   };
   const subscriptionsRepository = { countByStatus: jest.fn(async () => 1) };
   const customerProfilesRepository = {
-    findAll: jest.fn(async () => ({ items: [], total: tenantFixture().customers })),
+    countAll: jest.fn(async () => tenantFixture().customers),
   };
-  const supplierProfilesRepository = { findAll: jest.fn(async () => ({ items: [], total: 2 })) };
+  const supplierProfilesRepository = { countAll: jest.fn(async () => 2) };
   const supplierInvoicesRepository = {
     summaryStats: jest.fn(async (currency: string) => ({
       openCount: 1,

@@ -1,3 +1,4 @@
+import { toCustomerReferencesPayload } from '@decabill/profiles-api';
 import {
   TaxCategory,
   type TaxCalculationApi,
@@ -37,7 +38,6 @@ import { InventoryReservationService } from '../../shop/services/inventory-reser
 import { ServicePlanImagesService } from '../../shop/services/service-plan-images.service';
 import { planGoodsBackorderable, planShipsGoods, ShopCatalogService } from '../../shop/services/shop-catalog.service';
 import { assertShopQuantity } from '../../shop/utils/shop-quantity.util';
-import { toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 import {
   buildAdvantageAmounts,
   buildAdvantageSummary,

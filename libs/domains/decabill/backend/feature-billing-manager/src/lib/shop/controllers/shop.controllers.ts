@@ -1,13 +1,24 @@
+import { CUSTOMER_REFERENCES, type CustomerReferencesApi, customerReferencesFromPayload } from '@decabill/profiles-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Req, Res, StreamableFile } from '@nestjs/common';
+import {
+  Inject,
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  Req,
+  Res,
+  StreamableFile,
+} from '@nestjs/common';
 import type { Response } from 'express';
 
 import { DunningOrderGateService } from '../../dunning/services/dunning-order-gate.service';
-import { CustomerReferencesService } from '../../services/customer-references.service';
 import { ShippingPreviewQueryDto, type ShippingPreviewDto } from '../../shipping/dto/shipping.dto';
 import { ShippingPreviewService } from '../../shipping/services/shipping-preview.service';
-import { customerReferencesFromPayload } from '../../utils/customer-reference.utils';
 import {
   CreateArticleOrderDto,
   DecideArticleOrderDto,
@@ -104,7 +115,7 @@ export class ArticleOrdersController {
     private readonly orders: ArticleOrdersService,
     private readonly dunningOrderGate: DunningOrderGateService,
     private readonly withdrawal: ArticleOrderWithdrawalService,
-    private readonly customerReferences: CustomerReferencesService,
+    @Inject(CUSTOMER_REFERENCES) private readonly customerReferences: CustomerReferencesApi,
   ) {}
 
   @RequireScopes('orders:write')

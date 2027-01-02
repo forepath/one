@@ -9,7 +9,8 @@ const OWN = "user_id\"? = 'aaaaaaaa-0000-4000-8000-000000000001'";
 describe('QuickSearchRecordsService', () => {
   const registry = { list: jest.fn() };
   const navigation = { resolveForUser: jest.fn() };
-  const service = new QuickSearchRecordsService(registry as never, navigation as never);
+  const registrations = { contributions: jest.fn(() => [] as { value: unknown }[]) };
+  const service = new QuickSearchRecordsService(registry as never, navigation as never, registrations as never);
   const sources: readonly HostQuickSearchSource[] = service.listSources();
   const inArea = (area: QuickSearchArea) => sources.filter((source) => source.area === area);
   let dataSource: DataSource;
@@ -25,8 +26,8 @@ describe('QuickSearchRecordsService', () => {
   it('has every kind of an area once', () => {
     const kinds = service.listSources().map(({ area, type }) => `${area} ${type}`);
 
-    expect(kinds).toHaveLength(43);
-    expect(new Set(kinds).size).toBe(43);
+    expect(kinds).toHaveLength(40);
+    expect(new Set(kinds).size).toBe(40);
   });
 
   it('limits everything to the tenant, and records of customers to their own', () => {
@@ -64,7 +65,6 @@ describe('QuickSearchRecordsService', () => {
 
     expect(sources.filter(({ scopes }) => scopes.length === 0)).toEqual([]);
     expect(scopesOf('backorders')?.scopes).toHaveLength(2);
-    expect(scopesOf('employee-profiles')?.adminOnly).toBe(true);
     expect(scopesOf('invoices')?.related?.scope).toBe('customer_profile:admin');
   });
 
@@ -91,5 +91,12 @@ describe('QuickSearchRecordsService', () => {
       admin: [],
     });
     expect(navigation.resolveForUser).toHaveBeenCalledWith({ userId: 'u-1', isAdmin: false });
+  });
+
+  it('adds the records of areas that are libraries', () => {
+    const ofArea = { type: 'of-area' };
+
+    registrations.contributions.mockReturnValueOnce([{ value: [ofArea] }]);
+    expect(service.listSources()).toEqual([...sources, ofArea]);
   });
 });

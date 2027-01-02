@@ -1,4 +1,5 @@
 import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
+import { TRUST_SCORES, type TrustScoresApi } from '@decabill/profiles-api';
 import {
   CollectionCaseOutcome,
   CollectionProviderError,
@@ -27,7 +28,6 @@ import { DunningEventsService } from '../../notifications/dunning/dunning-events
 import { InvoicesEventsService } from '../../notifications/invoices/invoices-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
-import { CustomerTrustScoreService } from '../../trust-score/customer-trust-score.service';
 import { roundMoney } from '../../utils/settlement-state.util';
 import { CollectionProviderFactory } from '../collection-providers/collection-provider.factory';
 import {
@@ -101,7 +101,7 @@ export class CollectionService implements OnModuleInit {
     private readonly invoiceEvents: InvoicesEventsService,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
-    @Optional() private readonly trustScore?: CustomerTrustScoreService,
+    @Optional() @Inject(TRUST_SCORES) private readonly trustScore?: TrustScoresApi,
     @Optional() @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage?: OutputLanguageApi,
   ) {}
 

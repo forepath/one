@@ -7,6 +7,9 @@ import type { SearchIndexSource } from '@forepath/search-index-api';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { DataSource, type EntityTarget, type ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 
+import { CustomerRow } from './customer-row.testing';
+import { SupplierRow } from './supplier-row.testing';
+
 const TENANT = 'tenant-a';
 const USER = 'aaaaaaaa-0000-4000-8000-000000000001';
 const listEntities = (dir: string): EntityTarget<ObjectLiteral>[] =>
@@ -24,7 +27,7 @@ const listEntities = (dir: string): EntityTarget<ObjectLiteral>[] =>
 
 /** Real SQL without a server: only the metadata of our tables is built. */
 export async function createSqlDataSource(): Promise<DataSource> {
-  const entities = [UserEntity, ...listEntities(join(__dirname, '../..'))] as never;
+  const entities = [UserEntity, CustomerRow, SupplierRow, ...listEntities(join(__dirname, '../..'))] as never;
   const dataSource = new DataSource({ type: 'postgres', entities });
 
   await (dataSource as unknown as { buildMetadatas(): Promise<void> }).buildMetadatas();

@@ -11,7 +11,6 @@ import { DatevExportEnqueueAdapter } from './datev-export-enqueue.adapter';
 import { DunningEnqueueAdapter } from './dunning-enqueue.adapter';
 import { PlanPriceMigrateEnqueueAdapter } from './plan-price-migrate-enqueue.adapter';
 import { SpoolerEnqueueAdapter } from './spooler-enqueue.adapter';
-import { VatIdValidationEnqueueAdapter } from './vat-id-validation-enqueue.adapter';
 
 describe('enqueue adapters', () => {
   const calls: Array<{ queue: string; name: string; id: string; delayMs?: number }> = [];
@@ -82,14 +81,5 @@ describe('enqueue adapters', () => {
 
     await new SpoolerEnqueueAdapter(jobs).enqueueUnit({ spoolJobId: 's1', tenantId });
     expect(last()).toEqual({ queue: 'output', name: 'spooler.unit', id: 'spooler.s1' });
-
-    await new VatIdValidationEnqueueAdapter(jobs).enqueueUnit({ profileId: 'p1', userId: 'u1', vatId: 'DE1' });
-    expect(last()).toEqual({
-      queue: 'accounting',
-      name: 'vat-id-validation.unit',
-      id: expect.stringMatching(/^vat-id-validation\.p1\.[0-9a-f]{24}$/),
-    });
-    // The Queues page shows the id, so the VAT id itself is not in it
-    expect(last().id).not.toContain('DE1');
   });
 });

@@ -1,3 +1,4 @@
+import { CustomerType } from '@decabill/profiles-api';
 import { decimalTransformer, nullableDecimalTransformer } from '@forepath/shared/backend/util-database';
 import {
   Column,
@@ -9,7 +10,6 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import type { CustomerType } from '../../constants/customer-type.constants';
 import { InvoiceEntity } from '../../entities/invoice.entity';
 import type { DunningCloseReason, DunningInterestRule, DunningStatus } from '../constants/dunning.constants';
 

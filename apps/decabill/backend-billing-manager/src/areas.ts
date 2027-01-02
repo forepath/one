@@ -2,7 +2,9 @@ import files from '@decabill/files';
 import notifications from '@decabill/notifications';
 import { IN_APP_NOTICE_SOURCE, IN_APP_RECIPIENT_SOURCE, IN_APP_VIEWER_SOURCE } from '@decabill/notifications-api';
 import platform from '@decabill/platform';
-import search, { SEARCH_INDEX_MAPPINGS, SearchNoticesService } from '@decabill/search';
+import profiles from '@decabill/profiles';
+import search from '@decabill/search';
+import { SEARCH_INDEX_MAPPINGS, SearchNoticesService } from '@decabill/search';
 import signing from '@decabill/signing';
 import taxCurrency from '@decabill/tax-currency';
 import { BILLING_NOTIFICATION_DELIVERY } from '@forepath/decabill/backend';
@@ -33,4 +35,5 @@ export const AREAS: readonly Registration[] = [
   search,
   signing,
   taxCurrency,
+  profiles,
 ];

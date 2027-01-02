@@ -4,10 +4,9 @@ import { BadRequestException, NotFoundException, UnauthorizedException } from '@
 
 import { DeliverableDocumentType } from '../constants/document-delivery.constants';
 import { canTransitionPostalLetter } from '../constants/postal-letter.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { PostalLetterEntity } from '../entities/postal-letter.entity';
 
-import { buildPostalRecipient, PostalLetterService, postalIdempotencyKey } from './postal-letter.service';
+import { PostalLetterService, postalIdempotencyKey } from './postal-letter.service';
 
 describe('canTransitionPostalLetter', () => {
   it('moves forward only and keeps terminal states', () => {
@@ -17,38 +16,6 @@ describe('canTransitionPostalLetter', () => {
     expect(canTransitionPostalLetter(PostalLetterStatus.DELIVERED, PostalLetterStatus.SENT)).toBe(false);
     expect(canTransitionPostalLetter(PostalLetterStatus.UNDELIVERABLE, PostalLetterStatus.DELIVERED)).toBe(false);
     expect(canTransitionPostalLetter(PostalLetterStatus.SENT, PostalLetterStatus.SENT)).toBe(false);
-  });
-});
-
-describe('buildPostalRecipient', () => {
-  const profile = {
-    company: 'Acme GmbH',
-    firstName: 'Jane',
-    lastName: 'Doe',
-    addressLine1: 'Hauptstr. 1',
-    addressLine2: 'Hinterhaus',
-    postalCode: '10115',
-    city: 'Berlin',
-    country: 'de',
-  } as CustomerProfileEntity;
-
-  it('builds company + contact, street lines and normalizes the country', () => {
-    expect(buildPostalRecipient(profile)).toEqual({
-      nameLines: ['Acme GmbH', 'Jane Doe'],
-      streetLines: ['Hauptstr. 1', 'Hinterhaus'],
-      postalCode: '10115',
-      city: 'Berlin',
-      country: 'DE',
-    });
-  });
-
-  it.each([
-    ['no name', { company: '', firstName: '', lastName: '' }],
-    ['no street', { addressLine1: ' ' }],
-    ['no city', { city: undefined }],
-    ['an invalid country', { country: 'Germany' }],
-  ])('is null with %s', (_label, patch) => {
-    expect(buildPostalRecipient({ ...profile, ...patch } as CustomerProfileEntity)).toBeNull();
   });
 });
 

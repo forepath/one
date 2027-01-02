@@ -30,6 +30,13 @@ describe('DunningEventsService', () => {
       publisher = new DunningEventsService(createEvents(dispatcher));
     });
 
+    it('tells about customers that are excluded from dunning', () => {
+      publisher.publishCustomerBlocked('user-1', true);
+
+      expect(last()).toEqual(expect.objectContaining({ type: 'customer_profile.updated', clientId: 'user-1' }));
+      expect(last().data).toEqual(expect.objectContaining({ userId: 'user-1', dunningBlocked: true }));
+    });
+
     it('publishes dunning levels without names or texts', () => {
       publisher.publishDunningLevelsUpdated({
         reset: false,

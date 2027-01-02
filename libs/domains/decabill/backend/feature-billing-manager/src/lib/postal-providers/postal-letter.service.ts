@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 
 import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi, buildPostalRecipient } from '@decabill/profiles-api';
 import {
   type PostalAddressPosition,
   type PostalLetterRecipient,
@@ -12,12 +13,12 @@ import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-quer
 import { runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import {
   FALLBACK_OUTPUT_LANGUAGE,
-  normalizeOutputLanguage,
   type OutputLanguage,
+  normalizeOutputLanguage,
 } from '@forepath/shared/backend/util-i18n';
 import {
-  Inject,
   BadRequestException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -29,16 +30,13 @@ import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/d
 import { canTransitionPostalLetter } from '../constants/postal-letter.constants';
 import { DocumentDeliveryClaimsService } from '../documents/services/document-delivery-claims.service';
 import { DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { PostalLetterEntity } from '../entities/postal-letter.entity';
 import { letterEventTypeForStatus } from '../notifications/output/output-event-payloads';
 import { OutputEventsService } from '../notifications/output/output-events.service';
 import { OffersRepository } from '../offers/repositories/offers.repository';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { PostalLettersRepository } from '../repositories/postal-letters.repository';
 import { recordPostalLetterSubmitted } from '../utils/billing-metrics.utils';
-import { formatCustomerDisplayName } from '../utils/customer-display-name.util';
 
 import { PostalLetterDocumentService } from './postal-letter-document.service';
 import { PostalProviderFactory } from './postal-provider.factory';
@@ -103,7 +101,7 @@ export class PostalLetterService {
     private readonly providers: PostalProviderFactory,
     private readonly documents: PostalLetterDocumentService,
     private readonly postalLettersRepository: PostalLettersRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly offersRepository: OffersRepository,
     @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
@@ -472,38 +470,6 @@ export function postalIdempotencyKey(documentType: string, documentId: string, c
 /** `BILLING_POSTAL_ADDRESS_POSITION` (`left` default, `right` for Swiss window envelopes). */
 export function resolveAddressPosition(): PostalAddressPosition {
   return process.env.BILLING_POSTAL_ADDRESS_POSITION?.trim().toLowerCase() === 'right' ? 'right' : 'left';
-}
-
-/**
- * Postal recipient from the billing profile: company and/or contact name, street lines, postal code, city, country.
- * `null` when anything a postal address needs is missing.
- */
-export function buildPostalRecipient(profile: CustomerProfileEntity): PostalLetterRecipient | null {
-  const company = profile.company?.trim();
-  const person = [profile.firstName?.trim(), profile.lastName?.trim()].filter(Boolean).join(' ');
-  const nameLines = company ? [company, ...(person ? [person] : [])] : person ? [person] : [];
-  const street = profile.addressLine1?.trim();
-  const postalCode = profile.postalCode?.trim();
-  const city = profile.city?.trim();
-  const country = profile.country?.trim().toUpperCase();
-
-  if (nameLines.length === 0 || !formatCustomerDisplayName(profile) || !street || !postalCode || !city) {
-    return null;
-  }
-
-  if (!country || !/^[A-Z]{2}$/.test(country)) {
-    return null;
-  }
-
-  const streetLine2 = profile.addressLine2?.trim();
-
-  return {
-    nameLines,
-    streetLines: streetLine2 ? [street, streetLine2] : [street],
-    postalCode,
-    city,
-    country,
-  };
 }
 
 function documentRefs(type: DeliverableDocumentType, documentId: string): { invoiceId?: string; offerId?: string } {

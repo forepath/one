@@ -5,6 +5,7 @@ import {
   type DocumentBrandingApi,
   type IssuerProfile,
 } from '@decabill/platform-api';
+import { type CustomerRecord, customerReferenceDisplayRows } from '@decabill/profiles-api';
 import { localizeTaxNote } from '@decabill/tax-currency-api';
 import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
 import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
@@ -12,12 +13,10 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import { AccountingConfigService } from '../accounting/services/accounting-config.service';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../i18n/billing-messages';
 import { loadInvoicePdfTemplate } from '../templates/invoice-pdf-template.loader';
-import { customerReferenceDisplayRows } from '../utils/customer-reference.utils';
 import { normalizeDocumentNote } from '../utils/document-note.utils';
 import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } from '../utils/document-terms.utils';
 import { buildEpcQrDataUri } from '../utils/epc-qr.util';
@@ -30,8 +29,7 @@ import {
   formatDocumentDate,
   formatServicePeriod,
 } from './invoice-pdf-amount.util';
-import type { InvoicePdfPresentationOptions } from './invoice-pdf-presentation.util';
-import { buildInvoicePdfPresentation } from './invoice-pdf-presentation.util';
+import { type InvoicePdfPresentationOptions, buildInvoicePdfPresentation } from './invoice-pdf-presentation.util';
 import type {
   InvoicePdfAddressView,
   InvoicePdfPaymentDetailsView,
@@ -51,7 +49,7 @@ export class InvoicePdfTemplateService {
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
     issuer: IssuerProfile,
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     presentation: InvoicePdfPresentationOptions = buildInvoicePdfPresentation(invoice),
     authenticityShortSha?: string,
   ): string {
@@ -64,7 +62,7 @@ export class InvoicePdfTemplateService {
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
     issuer: IssuerProfile,
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     presentation: InvoicePdfPresentationOptions = buildInvoicePdfPresentation(invoice),
     authenticityShortSha?: string,
   ): InvoicePdfViewModel {
@@ -175,7 +173,7 @@ export class InvoicePdfTemplateService {
   }
 
   buildBuyerAddress(
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     invoice?: InvoiceEntity,
     language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
   ): InvoicePdfAddressView {

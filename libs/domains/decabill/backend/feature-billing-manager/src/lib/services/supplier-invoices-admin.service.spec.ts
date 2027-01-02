@@ -18,8 +18,7 @@ describe('SupplierInvoicesAdminService', () => {
     createMany: jest.fn(),
     deleteByInvoiceId: jest.fn(),
   };
-  const supplierProfilesRepository = { findByIdOrThrow: jest.fn() };
-  const supplierProfilesService = { isProfileComplete: jest.fn() };
+  const supplierProfilesRepository = { getById: jest.fn() };
   const supplierContractsService = { getOrCreateByNumber: jest.fn() };
   const supplierInvoiceNumberSequencesRepository = { nextInvoiceNumber: jest.fn() };
   const taxCalculationService = {
@@ -66,7 +65,6 @@ describe('SupplierInvoicesAdminService', () => {
     supplierInvoicesRepository as never,
     supplierInvoiceLineItemsRepository as never,
     supplierProfilesRepository as never,
-    supplierProfilesService as never,
     supplierContractsService as never,
     supplierInvoiceNumberSequencesRepository as never,
     taxCalculationService as never,
@@ -98,7 +96,7 @@ describe('SupplierInvoicesAdminService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    supplierProfilesRepository.findByIdOrThrow.mockResolvedValue({ id: 'supplier-1', country: 'DE' });
+    supplierProfilesRepository.getById.mockResolvedValue({ id: 'supplier-1', country: 'DE' });
     supplierInvoicesRepository.findByIdOrThrow.mockImplementation(async () => ({
       ...draftInvoice,
       lineItems: [{ description: 'Line', lineGross: 119, position: 0 }],

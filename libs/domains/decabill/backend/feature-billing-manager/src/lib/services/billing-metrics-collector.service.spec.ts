@@ -22,12 +22,6 @@ jest.mock('../repositories/subscriptions.repository', () => ({
 jest.mock('../repositories/open-positions.repository', () => ({
   OpenPositionsRepository: class OpenPositionsRepository {},
 }));
-jest.mock('../repositories/customer-profiles.repository', () => ({
-  CustomerProfilesRepository: class CustomerProfilesRepository {},
-}));
-jest.mock('../repositories/supplier-profiles.repository', () => ({
-  SupplierProfilesRepository: class SupplierProfilesRepository {},
-}));
 jest.mock('../repositories/supplier-invoices.repository', () => ({
   SupplierInvoicesRepository: class SupplierInvoicesRepository {},
 }));

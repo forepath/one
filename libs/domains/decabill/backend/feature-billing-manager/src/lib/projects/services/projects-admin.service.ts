@@ -1,3 +1,13 @@
+import {
+  CUSTOMERS,
+  CUSTOMER_CURRENCIES,
+  CUSTOMER_REFERENCES,
+  type CustomerCurrenciesApi,
+  type CustomerReferencesApi,
+  type CustomersApi,
+  customerReferencesFromPayload,
+  resolveCustomerNamesByUserId,
+} from '@decabill/profiles-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
@@ -7,21 +17,16 @@ import { BadRequestException, Inject, Injectable, NotFoundException, Optional } 
 import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
 import type { CatalogPriceInputDto } from '../../dto/catalog-price.dto';
 import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { mapProjectToSearchDocument } from '../../search/projects/projects-search-document.utils';
 import { CatalogPricesService } from '../../services/catalog-prices.service';
-import { CustomerCurrencyService } from '../../services/customer-currency.service';
-import { CustomerReferencesService } from '../../services/customer-references.service';
-import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.util';
-import { customerReferencesFromPayload } from '../../utils/customer-reference.utils';
 import type {
   BillProjectTimeDto,
   BillProjectTimeResponseDto,
   CreateAdminProjectDto,
   PaginatedAdminProjectsResponseDto,
+  ProjectEffortReportRequestDto,
   ProjectResponseDto,
   ProjectSummaryResponseDto,
-  ProjectEffortReportRequestDto,
   ProjectUnbilledTimeBoundsDto,
   UpdateAdminProjectDto,
 } from '../dto/project.dto';
@@ -30,7 +35,7 @@ import { ProjectPricingModel } from '../entities/project.enums';
 import { ProjectsRepository } from '../repositories/projects.repository';
 import { PROJECT_PRICE_EPSILON, resolveProjectPricing } from '../utils/project-pricing.utils';
 
-import { ProjectBillingTermsService, emptyRatePrices, type ProjectRatePrices } from './project-billing-terms.service';
+import { ProjectBillingTermsService, type ProjectRatePrices, emptyRatePrices } from './project-billing-terms.service';
 import { ProjectBillingService } from './project-billing.service';
 import { ProjectEffortReportService } from './project-effort-report.service';
 import { ProjectsService } from './projects.service';
@@ -45,11 +50,11 @@ export class ProjectsAdminService {
     private readonly projectEffortReportService: ProjectEffortReportService,
     private readonly billingNotificationPublisher: ProjectsEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
-    @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
+    @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
     @Optional() private readonly catalogPrices?: CatalogPricesService,
     @Optional() private readonly billingTerms?: ProjectBillingTermsService,
-    @Optional() private readonly customerCurrency?: CustomerCurrencyService,
-    @Optional() private readonly customerReferences?: CustomerReferencesService,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency?: CustomerCurrenciesApi,
+    @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferences?: CustomerReferencesApi,
   ) {}
 
   /** Registry entries for the project's references (best effort; the project keeps its own values). */

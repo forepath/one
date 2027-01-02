@@ -1,4 +1,14 @@
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import {
+  CUSTOMERS,
+  CUSTOMER_REFERENCES,
+  type CustomerReferencesApi,
+  type CustomerReferencesPayload,
+  type CustomersApi,
+  customerReferencesFromPayload,
+  mergeCustomerReferences,
+  toCustomerReferencesPayload,
+} from '@decabill/profiles-api';
 import { CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
@@ -8,15 +18,7 @@ import { shouldNotify } from '../../dto/document-delivery.dto';
 import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
-import { CustomerReferencesService } from '../../services/customer-references.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
-import {
-  type CustomerReferencesPayload,
-  customerReferencesFromPayload,
-  mergeCustomerReferences,
-  toCustomerReferencesPayload,
-} from '../../utils/customer-reference.utils';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferEntity } from '../entities/offer.entity';
@@ -104,14 +106,14 @@ export class OfferResponseService {
 
   constructor(
     private readonly offersRepository: OffersRepository,
-    private readonly customerProfilesService: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
     private readonly offerFulfillmentService: OfferFulfillmentService,
     private readonly offerConfirmationService: OfferConfirmationService,
     private readonly billingEmailPublisher: OffersEmailsService,
     private readonly billingNotificationPublisher: OffersEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
-    @Optional() private readonly customerReferencesService?: CustomerReferencesService,
+    @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferencesService?: CustomerReferencesApi,
     @Optional() private readonly orderPreparation?: SubscriptionOrderPreparationService,
     @Optional() private readonly offerLineItemsRepository?: OfferLineItemsRepository,
   ) {}
@@ -125,7 +127,7 @@ export class OfferResponseService {
       throw new BadRequestException('Offer has expired');
     }
 
-    const profile = await this.customerProfilesService.getByUserId(offer.userId);
+    const profile = await this.customerProfilesService.findByUserId(offer.userId);
 
     if (!this.customerProfilesService.isProfileComplete(profile)) {
       throw new BadRequestException('Customer profile must be complete before accepting offer');

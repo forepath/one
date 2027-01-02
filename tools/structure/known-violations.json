@@ -58,12 +58,12 @@
   },
   "libs/domains/decabill/backend/feature-billing-manager": {
     "circle": 10,
-    "constant outside constants/": 215,
-    "enum": 107,
-    "environment variable": 134,
-    "file too long": 91,
-    "helper not named .utils.ts": 71,
-    "missing test": 217
+    "constant outside constants/": 209,
+    "enum": 105,
+    "environment variable": 132,
+    "file too long": 88,
+    "helper not named .utils.ts": 69,
+    "missing test": 202
   },
   "libs/domains/decabill/backend/feature-node-agent": {
     "constant outside constants/": 5,
@@ -78,7 +78,7 @@
     "constant outside constants/": 89,
     "file too long": 8,
     "helper not named .utils.ts": 5,
-    "missing test": 63
+    "missing test": 60
   },
   "libs/domains/decabill/frontend/data-access-portal": {
     "constant outside constants/": 1
@@ -87,7 +87,7 @@
     "constant outside constants/": 122,
     "file too long": 71,
     "helper not named .utils.ts": 41,
-    "missing test": 91,
+    "missing test": 83,
     "old @Input or @Output": 52
   },
   "libs/domains/decabill/frontend/feature-landingpage": {

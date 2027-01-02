@@ -1,3 +1,4 @@
+import { CUSTOMER_CURRENCIES } from '@decabill/profiles-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -22,7 +23,6 @@ import { CatalogPriceViewsService } from '../services/catalog-price-views.servic
 import { CatalogPricesService } from '../services/catalog-prices.service';
 import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
-import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
@@ -211,7 +211,7 @@ describe('ServicePlansController', () => {
         CustomerCatalogPricingService,
         { provide: DataSource, useValue: { query: jest.fn().mockResolvedValue([]) } },
         { provide: CurrencyPricingService, useValue: currencyPricingStub },
-        { provide: CustomerCurrencyService, useValue: customerCurrencyStub },
+        { provide: CUSTOMER_CURRENCIES, useValue: customerCurrencyStub },
         { provide: CatalogPriceViewsService, useValue: catalogPriceViewsStub },
         { provide: CatalogPricesService, useValue: catalogPricesStub },
         { provide: ServicePlanImagesService, useValue: planImagesStub },

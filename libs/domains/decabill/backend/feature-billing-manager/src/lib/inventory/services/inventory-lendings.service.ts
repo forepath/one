@@ -1,14 +1,18 @@
 import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
-import { isAdministrativeRole, UsersRepository } from '@forepath/identity/backend';
+import {
+  CUSTOMERS,
+  type CustomersApi,
+  EMPLOYEES,
+  type EmployeesApi,
+  employeeProfileDisplayName,
+} from '@decabill/profiles-api';
+import { UsersRepository, isAdministrativeRole } from '@forepath/identity/backend';
 import type { OutputLanguage } from '@forepath/shared/backend';
-import { Inject, BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
 import { toInventoryLendingWebhookPayload } from '../../notifications/inventory/inventory-event-payloads';
 import { InventoryEventsService } from '../../notifications/inventory/inventory-events.service';
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
-import { EmployeeProfilesRepository } from '../../repositories/employee-profiles.repository';
-import { employeeProfileDisplayName } from '../../services/employee-profiles.service';
 import { InventoryLendingStatus, InventoryMovementType } from '../constants/inventory.constants';
 import type {
   CreateInventoryLendingDto,
@@ -56,8 +60,8 @@ export class InventoryLendingsService {
     private readonly serialUnits: InventorySerialUnitsRepository,
     private readonly movementsService: InventoryMovementsService,
     private readonly usersRepository: UsersRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
-    private readonly employeeProfilesRepository: EmployeeProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
+    @Inject(EMPLOYEES) private readonly employeeProfilesRepository: EmployeesApi,
     private readonly realtime: InventoryRealtimeNotifier,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly notifications: InventoryEventsService,

@@ -1,4 +1,5 @@
 import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
+import { CUSTOMER_CURRENCIES, type CustomerCurrenciesApi } from '@decabill/profiles-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { openPositionCurrency } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
@@ -10,9 +11,8 @@ import type { SubscriptionEntity } from '../../entities/subscription.entity';
 import { InventoryArticleEntity } from '../../inventory/entities/inventory-article.entity';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { OpenPositionsRepository } from '../../repositories/open-positions.repository';
-import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { WithdrawalRefundService } from '../../services/withdrawal-refund.service';
-import { planShipsGoods, ShopCatalogService } from '../../shop/services/shop-catalog.service';
+import { ShopCatalogService, planShipsGoods } from '../../shop/services/shop-catalog.service';
 import { customerLineLanguage, lineText } from '../../utils/line-text.util';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
 import {
@@ -22,7 +22,7 @@ import {
 } from '../constants/shipping.constants';
 import { goodsWeightKg } from '../utils/shipping-split.util';
 
-import { ShippingQuoteService, type ShippingQuote } from './shipping-quote.service';
+import { type ShippingQuote, ShippingQuoteService } from './shipping-quote.service';
 
 type PlanGoods = Pick<ServicePlanEntity, 'inventoryArticles'>;
 
@@ -41,7 +41,7 @@ export class SubscriptionShippingService {
     private readonly catalog: ShopCatalogService,
     private readonly openPositions: OpenPositionsRepository,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
-    private readonly customerCurrency: CustomerCurrencyService,
+    @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency: CustomerCurrenciesApi,
     private readonly invoices: InvoicesRepository,
     @Optional() private readonly withdrawalRefund?: WithdrawalRefundService,
     @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,

@@ -1,8 +1,6 @@
 import { type HostQuickSearchSource, ofTenant } from '@forepath/decabill/backend/util-contributor-host';
 import { UserEntity } from '@forepath/identity/backend';
 
-import { CustomerProfileEntity } from '../../entities/customer-profile.entity';
-
 export const userQuickSearchSources = (): HostQuickSearchSource[] => [
   {
     type: 'users',
@@ -12,7 +10,7 @@ export const userQuickSearchSources = (): HostQuickSearchSource[] => [
       ofTenant(
         UserEntity,
         'account',
-      )(context).leftJoin(CustomerProfileEntity, 'profile', 'profile.user_id = account.id'),
+      )(context).leftJoin('billing_customer_profiles', 'profile', 'profile.user_id = account.id'),
     select: { id: 'account.id', title: 'account.email', subtitle: 'profile.customer_number', parentId: 'profile.id' },
     related: { scope: 'customer_profile:admin', fields: ['subtitle', 'parentId'] },
     columns: ['account.email'],

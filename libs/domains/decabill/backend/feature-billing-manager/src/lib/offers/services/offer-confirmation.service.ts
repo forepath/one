@@ -1,10 +1,10 @@
 import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
-import { Inject, BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { buildOrderConfirmationDocumentOptions } from '../../services/e-invoice-document-options';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { OfferLineType } from '../constants/offer-line-type.constants';
@@ -17,9 +17,9 @@ import { buildOrderConfirmationPdfStorageKey } from '../utils/offer-pdf-storage.
 
 import { OfferInvoicingConfigService } from './offer-invoicing-config.service';
 import {
+  type OrderConfirmationContext,
   buildOrderConfirmationNumber,
   buildOrderConfirmationPresentation,
-  type OrderConfirmationContext,
 } from './offer-pdf-presentation.util';
 import { OfferPdfService } from './offer-pdf.service';
 
@@ -42,7 +42,7 @@ export class OfferConfirmationService {
   constructor(
     private readonly offersRepository: OffersRepository,
     private readonly offerLineItemsRepository: OfferLineItemsRepository,
-    private readonly customerProfilesService: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
     @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly offerPdfService: OfferPdfService,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
@@ -208,7 +208,7 @@ export class OfferConfirmationService {
   }
 
   private async generate(offer: OfferEntity): Promise<string> {
-    const profile = await this.customerProfilesService.getByUserId(offer.userId);
+    const profile = await this.customerProfilesService.findByUserId(offer.userId);
 
     if (!profile) {
       throw new NotFoundException('Customer profile required for the order confirmation');

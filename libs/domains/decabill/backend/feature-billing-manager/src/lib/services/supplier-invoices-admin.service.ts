@@ -3,6 +3,12 @@ import { randomUUID } from 'crypto';
 import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import {
+  normalizeCustomerReference,
+  normalizeCustomerReferenceDate,
+  SUPPLIERS,
+  type SuppliersApi,
+} from '@decabill/profiles-api';
+import {
   TaxCategory,
   EinvoiceTaxCategoryCode,
   TaxMode,
@@ -39,8 +45,6 @@ import { PurchasingEventsService } from '../notifications/purchasing/purchasing-
 import { SupplierInvoiceLineItemsRepository } from '../repositories/supplier-invoice-line-items.repository';
 import { SupplierInvoiceNumberSequencesRepository } from '../repositories/supplier-invoice-number-sequences.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
-import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
-import { normalizeCustomerReference, normalizeCustomerReferenceDate } from '../utils/customer-reference.utils';
 import { mapSupplierInvoiceLineItemsToInputs } from '../utils/map-supplier-invoice-line-items.util';
 import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 import { resolvePaymentReceivedAt } from '../utils/resolve-payment-received-at.util';
@@ -51,7 +55,6 @@ import { DocumentSettlementService } from './document-settlement.service';
 import { ReferenceDocumentsService, sniffReferenceDocumentType } from './reference-documents.service';
 import { SupplierContractsService } from './supplier-contracts.service';
 import { SupplierInvoicePdfService } from './supplier-invoice-pdf.service';
-import { SupplierProfilesService } from './supplier-profiles.service';
 
 const MARK_PAID_ALLOWED: InvoiceStatus[] = [InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE];
 /** Supplier invoice documents: PDF (incl. hybrid ZUGFeRD / Factur-X) or e-invoice XML, detected from the content. */
@@ -73,8 +76,7 @@ export class SupplierInvoicesAdminService {
   constructor(
     private readonly supplierInvoicesRepository: SupplierInvoicesRepository,
     private readonly supplierInvoiceLineItemsRepository: SupplierInvoiceLineItemsRepository,
-    private readonly supplierProfilesRepository: SupplierProfilesRepository,
-    private readonly supplierProfilesService: SupplierProfilesService,
+    @Inject(SUPPLIERS) private readonly supplierProfilesRepository: SuppliersApi,
     private readonly supplierContractsService: SupplierContractsService,
     private readonly supplierInvoiceNumberSequencesRepository: SupplierInvoiceNumberSequencesRepository,
     @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
@@ -168,7 +170,7 @@ export class SupplierInvoicesAdminService {
     adminUserId: string,
     document?: UploadedSupplierDocument,
   ): Promise<SupplierInvoiceDetailResponseDto> {
-    const supplier = await this.supplierProfilesRepository.findByIdOrThrow(dto.supplierId);
+    const supplier = await this.supplierProfilesRepository.getById(dto.supplierId);
     const contractId = await this.resolveContractId(dto.supplierId, dto.contractNumber);
     const invoiceNumber = await this.resolveManualInvoiceNumber(dto.invoiceNumber, dto.supplierId);
     const totals = this.computeTotals(dto.lineItems, supplier.country);
@@ -222,7 +224,7 @@ export class SupplierInvoicesAdminService {
 
     assertSupplierInvoiceDraftEditable(invoice);
 
-    const supplier = await this.supplierProfilesRepository.findByIdOrThrow(invoice.supplierId);
+    const supplier = await this.supplierProfilesRepository.getById(invoice.supplierId);
     const contractId =
       dto.contractNumber === undefined
         ? invoice.contractId
@@ -319,7 +321,7 @@ export class SupplierInvoicesAdminService {
       throw new BadRequestException('Issue date, due date, and line items are required to issue');
     }
 
-    const supplier = await this.supplierProfilesRepository.findByIdOrThrow(invoice.supplierId);
+    const supplier = await this.supplierProfilesRepository.getById(invoice.supplierId);
     const invoiceNumber = await this.resolveIssueInvoiceNumber(invoice, dto, issueDate);
     const references = { ...supplierInvoiceReferences(invoice), ...supplierInvoiceReferences(dto ?? {}, true) };
     const issuedAt = new Date();
@@ -558,7 +560,7 @@ export class SupplierInvoicesAdminService {
     // Regenerated PDFs previously used lifecycle issuedAt as the printed issue date.
     // Rebuild generated documents on download so the calendar issueDate is shown.
     if (invoice.documentSource === SupplierDocumentSource.GENERATED && invoice.status !== InvoiceStatus.DRAFT) {
-      const supplier = await this.supplierProfilesRepository.findByIdOrThrow(invoice.supplierId);
+      const supplier = await this.supplierProfilesRepository.getById(invoice.supplierId);
 
       this.billingIssuerConfigService.assertConfigured();
       await this.supplierInvoicePdfService.generateAndStore(

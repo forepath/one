@@ -75,12 +75,7 @@ describe('emails to customers', () => {
 
   describe('custom notification routing', () => {
     const tenantRequired = () => 'tenant-a';
-    const queryBuilder = {
-      where: jest.fn().mockReturnThis(),
-      andWhere: jest.fn().mockReturnThis(),
-      getMany: jest.fn(),
-    };
-    const dataSource = { getRepository: jest.fn(() => ({ createQueryBuilder: () => queryBuilder })) };
+    const references = { findRoute: jest.fn() };
     let routed: ReturnType<typeof createServices>;
     const routedProfile = {
       email: 'main@example.com',
@@ -98,14 +93,14 @@ describe('emails to customers', () => {
       jest
         .spyOn(jest.requireMock('@forepath/decabill/backend/util-tenant-query'), 'getRequiredTenantId')
         .mockImplementation(tenantRequired);
-      queryBuilder.getMany.mockResolvedValue([]);
+      references.findRoute.mockResolvedValue(null);
       customerProfilesRepository.findByUserId.mockResolvedValue(routedProfile);
       routed = createServices(
         createEmails(
           emailDispatcher as never,
           customerProfilesRepository as never,
           usersRepository as never,
-          dataSource.getRepository() as never,
+          references,
         ),
       );
     });
@@ -154,15 +149,13 @@ describe('emails to customers', () => {
       expect(lastPublish()).not.toHaveProperty('cc');
     });
 
-    it('prefers the route of a reference on the invoice (order before contract) over the profile route', async () => {
-      queryBuilder.getMany.mockResolvedValue([
-        { kind: 'contract', value: 'C-1', notificationRoute: { email: 'contract@example.com', cc: [] } },
-        { kind: 'order', value: 'po-77', notificationRoute: { email: 'po@example.com', cc: ['buyer@example.com'] } },
-      ]);
+    it('prefers the route of a reference on the invoice over the profile route', async () => {
+      references.findRoute.mockResolvedValue({ email: 'po@example.com', cc: ['buyer@example.com'] });
       const referenced = { ...invoice, customerOrderReference: 'PO-77', customerContractReference: 'C-1' };
 
       await routed.invoices.publishInvoiceIssued(referenced as never, 'pdf-key');
       expect(lastPublish()).toEqual(expect.objectContaining({ to: 'po@example.com', cc: ['buyer@example.com'] }));
+      expect(references.findRoute).toHaveBeenCalledWith('user-1', expect.objectContaining(referenced));
 
       await routed.dunning.publishDunningNotice(
         { id: 'n1', userId: 'user-1', number: 'DUN-1', levelName: 'Reminder', totalDue: 1, currency: 'EUR' } as never,
@@ -173,9 +166,7 @@ describe('emails to customers', () => {
     });
 
     it('ignores reference routes for emails that are not invoice based, and on lookup errors', async () => {
-      queryBuilder.getMany.mockResolvedValue([
-        { kind: 'order', value: 'PO-77', notificationRoute: { email: 'po@example.com', cc: [] } },
-      ]);
+      references.findRoute.mockResolvedValue({ email: 'po@example.com', cc: [] });
       await routed.offers.publishOfferAcceptedConfirmation({
         id: 'o1',
         userId: 'user-1',
@@ -186,7 +177,7 @@ describe('emails to customers', () => {
       } as never);
       expect(lastPublish().to).toBe('purchasing@example.com');
 
-      queryBuilder.getMany.mockRejectedValue(new Error('db down'));
+      references.findRoute.mockRejectedValue(new Error('db down'));
       await routed.invoices.publishInvoiceIssued({ ...invoice, customerOrderReference: 'PO-77' } as never, 'pdf-key');
       expect(lastPublish().to).toBe('ap@example.com');
     });

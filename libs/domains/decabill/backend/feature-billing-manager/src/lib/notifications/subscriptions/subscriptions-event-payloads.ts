@@ -1,5 +1,6 @@
+import { toCustomerReferencesPayload } from '@decabill/profiles-api';
+
 import type { SubscriptionEntity } from '../../entities/subscription.entity';
-import { toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 
 import type { SubscriptionPlanBillingFields } from './subscriptions-events.types';
 

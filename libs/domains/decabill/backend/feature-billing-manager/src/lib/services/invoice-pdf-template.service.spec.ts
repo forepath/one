@@ -1,8 +1,8 @@
+import type { CustomerRecord } from '@decabill/profiles-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 
 import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { resetInvoicePdfTemplateCacheForTests } from '../templates/invoice-pdf-template.loader';
@@ -74,7 +74,7 @@ describe('InvoicePdfTemplateService', () => {
     postalCode: 'SW1A',
     city: 'London',
     country: 'GB',
-  } as CustomerProfileEntity;
+  } as CustomerRecord;
 
   it('buildViewModel maps invoice, issuer, buyer, and line items', () => {
     const viewModel = service.buildViewModel(invoice, lineItems, issuer, buyer);
@@ -162,7 +162,7 @@ describe('InvoicePdfTemplateService', () => {
     const viewModel = service.buildViewModel(invoice, lineItems, { ...issuer, addressLine2: 'Building B' }, {
       ...buyer,
       addressLine2: 'Floor 3',
-    } as CustomerProfileEntity);
+    } as CustomerRecord);
 
     expect(viewModel.issuer.lines).toEqual(['Street 1', 'Building B', '10115 Berlin', 'Germany']);
     expect(viewModel.buyer.lines).toEqual(['42 Computing Lane', 'Floor 3', 'SW1A London', 'United Kingdom']);
@@ -172,7 +172,7 @@ describe('InvoicePdfTemplateService', () => {
     const viewModel = service.buildViewModel(invoice, lineItems, { ...issuer, addressLine2: '  ' }, {
       ...buyer,
       addressLine2: null,
-    } as unknown as CustomerProfileEntity);
+    } as unknown as CustomerRecord);
 
     expect(viewModel.issuer.lines).toEqual(['Street 1', '10115 Berlin', 'Germany']);
     expect(viewModel.buyer.lines).toEqual(['42 Computing Lane', 'SW1A London', 'United Kingdom']);
@@ -182,7 +182,7 @@ describe('InvoicePdfTemplateService', () => {
     const html = service.buildHtml(invoice, lineItems, { ...issuer, addressLine2: '<img src=x onerror=alert(1)>' }, {
       ...buyer,
       addressLine2: '<script>alert(2)</script>',
-    } as CustomerProfileEntity);
+    } as CustomerRecord);
 
     expect(html).not.toContain('<img src=x onerror=alert(1)>');
     expect(html).not.toContain('<script>alert(2)</script>');
@@ -194,7 +194,7 @@ describe('InvoicePdfTemplateService', () => {
     const maliciousBuyer = {
       ...buyer,
       company: '<script>alert(1)</script>',
-    } as CustomerProfileEntity;
+    } as CustomerRecord;
     const html = service.buildHtml(invoice, lineItems, issuer, maliciousBuyer);
 
     expect(html).not.toContain('<script>alert(1)</script>');

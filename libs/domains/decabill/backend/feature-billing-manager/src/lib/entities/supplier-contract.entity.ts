@@ -1,6 +1,4 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique } from 'typeorm';
-
-import { SupplierProfileEntity } from './supplier-profile.entity';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
 
 @Entity('billing_supplier_contracts')
 @Unique('uq_billing_supplier_contracts_supplier_number', ['supplierId', 'contractNumber'])
@@ -10,10 +8,6 @@ export class SupplierContractEntity {
 
   @Column({ type: 'uuid', name: 'supplier_id' })
   supplierId!: string;
-
-  @ManyToOne(() => SupplierProfileEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'supplier_id' })
-  supplier?: SupplierProfileEntity;
 
   @Column({ type: 'varchar', length: 128, name: 'contract_number' })
   contractNumber!: string;

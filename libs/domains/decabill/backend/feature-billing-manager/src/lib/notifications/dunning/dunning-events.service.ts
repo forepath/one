@@ -15,6 +15,11 @@ export class DunningEventsService {
     this.events.publish(type, data, userId);
   }
 
+  /** The block belongs to the profile, so whoever watches the profile hears of it. */
+  publishCustomerBlocked(userId: string, dunningBlocked: boolean): void {
+    this.events.publish('customer_profile.updated', { userId, dunningBlocked }, userId);
+  }
+
   /** Tenant dunning levels replaced or reset; level names and notice texts stay out. */
   publishDunningLevelsUpdated(view: {
     reset: boolean;

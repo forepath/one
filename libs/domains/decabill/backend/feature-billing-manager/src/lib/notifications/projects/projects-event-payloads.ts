@@ -1,3 +1,5 @@
+import { toCustomerReferencesPayload } from '@decabill/profiles-api';
+
 import type { ProjectMilestoneResponseDto } from '../../projects/dto/project-milestone.dto';
 import type { ProjectTicketResponseDto, ProjectTicketCommentResponseDto } from '../../projects/dto/project-ticket.dto';
 import type { ProjectTimeEntryResponseDto } from '../../projects/dto/project-time-entry.dto';
@@ -6,7 +8,6 @@ import type { ProjectMilestoneEntity } from '../../projects/entities/project-mil
 import type { ProjectTicketEntity } from '../../projects/entities/project-ticket.entity';
 import type { ProjectTimeEntryEntity } from '../../projects/entities/project-time-entry.entity';
 import type { ProjectEntity } from '../../projects/entities/project.entity';
-import { toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 import { toIsoString } from '../utils/event-values.utils';
 
 import type {

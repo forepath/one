@@ -1,9 +1,8 @@
+import { CUSTOMERS, type CustomersApi, EMPLOYEES, type EmployeesApi } from '@decabill/profiles-api';
 import { UserRole, UsersRepository } from '@forepath/identity/backend';
 import { outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable } from '@nestjs/common';
 
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
-import { EmployeeProfilesRepository } from '../../repositories/employee-profiles.repository';
 import {
   DOCUMENT_MAX_PARTIES,
   DocumentPartyAction,
@@ -137,8 +136,8 @@ export function partySendErrors(fields: CollectedDocumentField[], parties: Party
 export class DocumentPartyResolver {
   constructor(
     private readonly users: UsersRepository,
-    private readonly customerProfiles: CustomerProfilesRepository,
-    private readonly employeeProfiles: EmployeeProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfiles: CustomersApi,
+    @Inject(EMPLOYEES) private readonly employeeProfiles: EmployeesApi,
   ) {}
 
   async resolveAll(

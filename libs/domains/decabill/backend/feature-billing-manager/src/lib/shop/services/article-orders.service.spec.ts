@@ -97,7 +97,7 @@ describe('ArticleOrdersService', () => {
     return { id };
   };
   const invoiceIssuance = { issueDraft: jest.fn(issueDraftDefault) };
-  const customerProfiles = { getByUserId: jest.fn(), isProfileComplete: jest.fn() };
+  const customerProfiles = { findByUserId: jest.fn(), isProfileComplete: jest.fn() };
   const numberSequences = {
     nextDocumentNumber: jest.fn().mockResolvedValue({ number: 'ORD-2026-00001', numberScope: '__shared__' }),
   };

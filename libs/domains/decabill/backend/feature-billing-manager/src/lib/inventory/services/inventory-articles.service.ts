@@ -1,13 +1,13 @@
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { SUPPLIERS, type SuppliersApi } from '@decabill/profiles-api';
 import { parseSerialNumberInput } from '@forepath/shared/shared/util-barcode';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Inject, BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
 import { toArticleWebhookPayload } from '../../notifications/inventory/inventory-event-payloads';
 import { InventoryEventsService } from '../../notifications/inventory/inventory-events.service';
-import { SupplierProfilesRepository } from '../../repositories/supplier-profiles.repository';
 import { CatalogPricesService } from '../../services/catalog-prices.service';
 import { InventoryReservationService } from '../../shop/services/inventory-reservation.service';
 import { INVENTORY_SERIALS_PER_MOVEMENT_MAX, InventoryMovementReason } from '../constants/inventory.constants';
@@ -45,7 +45,7 @@ export class InventoryArticlesService {
     private readonly warehousesRepository: InventoryWarehousesRepository,
     private readonly stockRepository: InventoryStockRepository,
     private readonly requestsRepository: InventoryWithdrawalRequestsRepository,
-    private readonly supplierProfilesRepository: SupplierProfilesRepository,
+    @Inject(SUPPLIERS) private readonly supplierProfilesRepository: SuppliersApi,
     private readonly movementsService: InventoryMovementsService,
     private readonly realtime: InventoryRealtimeNotifier,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
@@ -308,7 +308,7 @@ export class InventoryArticlesService {
   private async validateReferences(fields: ArticleFields, articleId?: string): Promise<void> {
     if (fields.supplierId) {
       // Tenant-scoped lookup: a foreign tenant's supplier is "not found".
-      await this.supplierProfilesRepository.findByIdOrThrow(fields.supplierId);
+      await this.supplierProfilesRepository.getById(fields.supplierId);
     }
 
     if (fields.ean) {

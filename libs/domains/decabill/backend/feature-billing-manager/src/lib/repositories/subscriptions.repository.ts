@@ -1,10 +1,10 @@
+import type { CustomerRecord } from '@decabill/profiles-api';
 import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Not, Repository } from 'typeorm';
 
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
 import type { PlanCommercialPricingSnapshot } from '../queue/plan-price-migrate.payload';
 import { SUBSCRIPTIONS_SEARCH } from '../search/subscriptions/subscriptions-search.constants';
@@ -22,7 +22,7 @@ export interface AdminSubscriptionListParams {
 
 export interface SubscriptionWithBillingProfile {
   subscription: SubscriptionEntity;
-  profile: CustomerProfileEntity;
+  profile: CustomerRecord;
 }
 
 @Injectable()
@@ -75,7 +75,7 @@ export class SubscriptionsRepository {
       return null;
     }
 
-    const profile = (row as SubscriptionEntity & { profile?: CustomerProfileEntity }).profile;
+    const profile = (row as SubscriptionEntity & { profile?: CustomerRecord }).profile;
 
     if (!profile) {
       return null;

@@ -1,5 +1,6 @@
+import { toCustomerReferencesPayload } from '@decabill/profiles-api';
+
 import type { InvoiceEntity } from '../../entities/invoice.entity';
-import { toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 
 export function toInvoicePayload(invoice: InvoiceEntity): Record<string, unknown> {
   return {

@@ -39,7 +39,6 @@ const PREVIOUS: Record<string, { queue: string; schedule?: number | string; find
   'datev-export': { queue: 'output', schedule: '0 0 1 * *', finder: true },
   'cost-center-catch-up': { queue: 'accounting', schedule: 300_000, finder: true },
   'cost-center-allocation': { queue: 'accounting', schedule: '30 3 5 * *', finder: true },
-  'vat-id-validation': { queue: 'accounting', finder: false },
   'meter-collect': { queue: 'metering', schedule: 60_000, finder: true },
   'addon-metrics-collect': { queue: 'metering', schedule: 300_000, finder: true },
   'contributor-collect': { queue: 'contributors', schedule: 30_000, finder: true },

@@ -41,7 +41,7 @@ describe('ManualInvoiceService', () => {
     }),
   };
   const customerProfilesService = {
-    getByUserId: jest.fn(),
+    findByUserId: jest.fn(),
     isProfileComplete: jest.fn(),
   };
   const auditLog = { log: jest.fn() };
@@ -168,7 +168,7 @@ describe('ManualInvoiceService', () => {
 
   it('issueDraft requires complete customer profile', async () => {
     invoicesRepository.findByIdOrThrow.mockResolvedValue(draftInvoice);
-    customerProfilesService.getByUserId.mockResolvedValue(null);
+    customerProfilesService.findByUserId.mockResolvedValue(null);
     customerProfilesService.isProfileComplete.mockReturnValue(false);
 
     await expect(service.issueDraft('inv-1', 'admin-1')).rejects.toThrow(BadRequestException);
@@ -260,7 +260,7 @@ describe('ManualInvoiceService', () => {
 
   it('issueDraft issues draft when profile is complete', async () => {
     invoicesRepository.findByIdOrThrow.mockResolvedValue(draftInvoice);
-    customerProfilesService.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ userId: 'user-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
 
     invoiceIssuanceService.issueDraft.mockResolvedValue({ id: 'inv-1', paymentDueDays: 7, deliveryTermsCode: 'DAP' });
@@ -290,7 +290,7 @@ describe('ManualInvoiceService', () => {
 
   it('issueDraft inherits terms when none are given', async () => {
     invoicesRepository.findByIdOrThrow.mockResolvedValue(draftInvoice);
-    customerProfilesService.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ userId: 'user-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     invoiceIssuanceService.issueDraft.mockResolvedValue({ id: 'inv-1', paymentDueDays: 14 });
 
@@ -304,7 +304,7 @@ describe('ManualInvoiceService', () => {
 
   it('issueDraft with notifyCustomer false issues without emailing the customer', async () => {
     invoicesRepository.findByIdOrThrow.mockResolvedValue(draftInvoice);
-    customerProfilesService.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ userId: 'user-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     invoiceIssuanceService.issueDraft.mockResolvedValue({ id: 'inv-1', paymentDueDays: null });
 
@@ -321,7 +321,7 @@ describe('ManualInvoiceService', () => {
 
   it('issueDraft rejects custom delivery terms without text before issuing', async () => {
     invoicesRepository.findByIdOrThrow.mockResolvedValue(draftInvoice);
-    customerProfilesService.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ userId: 'user-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
 
     await expect(

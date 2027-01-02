@@ -1,6 +1,7 @@
+import { CUSTOMER_CURRENCIES, type CustomerCurrenciesApi } from '@decabill/profiles-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { DEFAULT_CURRENCY, currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import {
@@ -17,7 +18,6 @@ import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import { canViewInternalPricing } from '../utils/internal-pricing-visibility.util';
 
 import { CurrencyPricingService } from './currency-pricing.service';
-import { CustomerCurrencyService } from './customer-currency.service';
 import { PricingService } from './pricing.service';
 
 /** Meter attachment priced in a customer currency (see `CustomerPricedAttachedMeterDto`). */
@@ -53,7 +53,7 @@ export class CustomerCatalogPricingService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly currencyPricing: CurrencyPricingService,
-    private readonly customerCurrency: CustomerCurrencyService,
+    @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency: CustomerCurrenciesApi,
     private readonly pricingService: PricingService,
   ) {}
 

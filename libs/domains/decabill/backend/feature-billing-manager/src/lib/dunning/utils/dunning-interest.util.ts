@@ -1,4 +1,5 @@
-import { CustomerType } from '../../constants/customer-type.constants';
+import { CustomerType } from '@decabill/profiles-api';
+
 import { roundMoney } from '../../utils/settlement-state.util';
 import {
   DE_BASE_RATES,

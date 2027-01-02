@@ -49,6 +49,7 @@ export * from './lib/search/quick-search-names.utils';
 export * from './lib/search/quick-search.source';
 export * from './lib/search/quick-search.types';
 export * from './lib/search/constants/quick-search.source.constants';
+export * from './lib/search/constants/search-contributions.constants';
 export * from './lib/servers/constants/customer-cloud.constants';
 export * from './lib/servers/os-image.dto';
 export * from './lib/servers/os-image-pattern.utils';

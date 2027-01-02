@@ -78,7 +78,7 @@ export class ContributorEventsService implements EventsApi {
     await this.emails.send({
       eventType: type,
       userId: 'subscription' in details ? details.subscription.userId : details.userId,
-      routing: email.routing as NotificationRoutingGroup,
+      routing: email.routing as NotificationRoutingGroup | null,
       templateKey: email.template,
       context: (format) => emailContext(details, format),
     });

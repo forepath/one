@@ -7,19 +7,18 @@ import {
   TENANTS,
   type TenantsApi,
 } from '@decabill/platform-api';
-import { SIGNING_API, type SignerKeyRecord, SigningKeyOwnerType, type SigningApi } from '@decabill/signing-api';
+import { CUSTOMERS, type CustomersApi, EMPLOYEES, type EmployeesApi } from '@decabill/profiles-api';
+import { SIGNING_API, type SignerKeyRecord, type SigningApi, SigningKeyOwnerType } from '@decabill/signing-api';
 import {
+  type OutputLanguage,
   getTenantIdOrDefault,
   normalizeOutputLanguage,
   outputFormatter,
-  type OutputLanguage,
 } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
-import { EmployeeProfilesRepository } from '../../repositories/employee-profiles.repository';
 import {
   DEFAULT_DOCUMENT_EXPIRY_DAYS,
   DocumentEventType,
@@ -50,19 +49,19 @@ import { DocumentCompletionService } from './document-completion.service';
 import { DocumentNotificationsService } from './document-notifications.service';
 import { DocumentSignerAuthService, type SigningRequestMeta } from './document-signer-auth.service';
 import {
-  activeSigningTier,
-  canPartyAct,
-  computeSignedHash,
-  consentVersion,
   DOCUMENT_SIGNING_CONSENT_TEXT_SETTING,
   DOCUMENT_SIGNING_LOCATION_MAX_LENGTH,
   DOCUMENT_SIGNING_NOT_ACTIONABLE_MESSAGE,
   DOCUMENT_SIGNING_TEXT_FIELD_MAX_LENGTH,
+  PAPER_SCAN_EXTENSIONS,
+  type PaperScanType,
+  activeSigningTier,
+  canPartyAct,
+  computeSignedHash,
+  consentVersion,
   generateSigningToken,
   hashSigningToken,
   isValidTimeZone,
-  PAPER_SCAN_EXTENSIONS,
-  type PaperScanType,
   sha256Hex,
   signingParties,
 } from './document-signing.utils';
@@ -127,8 +126,8 @@ export class DocumentSigningService {
     @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Inject(TENANTS) private readonly tenants: TenantsApi,
-    private readonly customerProfiles: CustomerProfilesRepository,
-    private readonly employeeProfiles: EmployeeProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfiles: CustomersApi,
+    @Inject(EMPLOYEES) private readonly employeeProfiles: EmployeesApi,
   ) {}
 
   // ---------------------------------------------------------------------------------------------------------------

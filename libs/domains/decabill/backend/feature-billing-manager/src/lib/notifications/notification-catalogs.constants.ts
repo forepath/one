@@ -17,7 +17,6 @@ import { OUTPUT_NOTICES } from './output/output-notices.constants';
 import { PAYMENTS_EMAIL_SUBJECTS } from './payments/payments-emails.constants';
 import { PAYMENTS_NOTICES } from './payments/payments-notices.constants';
 import { PLATFORM_NOTICES } from './platform/platform-notices.constants';
-import { PROFILES_EMAIL_SUBJECTS } from './profiles/profiles-emails.constants';
 import { SERVERS_NOTICES } from './servers/servers-notices.constants';
 import { SHIPPING_EMAIL_SUBJECTS } from './shipping/shipping-emails.constants';
 import { SUBSCRIPTIONS_EMAIL_SUBJECTS } from './subscriptions/subscriptions-emails.constants';
@@ -46,7 +45,6 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
   ...INVOICES_EMAIL_SUBJECTS,
   ...OFFERS_EMAIL_SUBJECTS,
   ...PAYMENTS_EMAIL_SUBJECTS,
-  ...PROFILES_EMAIL_SUBJECTS,
   ...SHIPPING_EMAIL_SUBJECTS,
   ...SUBSCRIPTIONS_EMAIL_SUBJECTS,
 };

@@ -1,6 +1,7 @@
+import { CUSTOMER_CURRENCIES, type CustomerCurrenciesApi } from '@decabill/profiles-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { DEFAULT_CURRENCY, isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import {
@@ -12,7 +13,6 @@ import type { CatalogCurrencyPriceDto, CatalogPriceDto, CatalogPriceInputDto } f
 
 import { CatalogPricesService } from './catalog-prices.service';
 import { CurrencyPricingService } from './currency-pricing.service';
-import { CustomerCurrencyService } from './customer-currency.service';
 
 /** Explicit prices and the effective price per currency of one catalog item (admin responses). */
 export interface CatalogPriceViews {
@@ -41,7 +41,7 @@ export class CatalogPriceViewsService {
     private readonly dataSource: DataSource,
     private readonly catalogPrices: CatalogPricesService,
     private readonly currencyPricing: CurrencyPricingService,
-    private readonly customerCurrency: CustomerCurrencyService,
+    @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency: CustomerCurrenciesApi,
   ) {}
 
   /** Non-EUR currencies used by the current tenant: default customer currency and customers' billing currencies. */

@@ -1,10 +1,18 @@
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
-  TaxCategory,
-  type TaxCalculationApi,
+  CUSTOMERS,
+  CUSTOMER_CURRENCIES,
+  type CustomerCurrenciesApi,
+  type CustomersApi,
+  customerReferencesFromPayload,
+  resolveCustomerNamesByUserId,
+} from '@decabill/profiles-api';
+import {
   TAX_CALCULATION,
-  type TaxContextApi,
   TAX_CONTEXT,
+  type TaxCalculationApi,
+  TaxCategory,
+  type TaxContextApi,
 } from '@decabill/tax-currency-api';
 import {
   CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
@@ -18,20 +26,16 @@ import { BadRequestException, Inject, Injectable, NotFoundException, Optional } 
 
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import type { PaginatedBillingAuditLogsResponseDto } from '../../dto/admin-billing.dto';
-import { shouldNotify, type MarkDocumentSentDto } from '../../dto/document-delivery.dto';
+import { type MarkDocumentSentDto, shouldNotify } from '../../dto/document-delivery.dto';
 import { InventoryArticlesRepository } from '../../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../../inventory/utils/inventory-article-references.util';
 import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
-import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
-import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.util';
-import { customerReferencesFromPayload } from '../../utils/customer-reference.utils';
 import { normalizeDocumentNote } from '../../utils/document-note.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
@@ -39,13 +43,13 @@ import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type {
   AcceptAdminOfferDto,
-  DeclineAdminOfferDto,
-  IssueHeldOfferInvoiceDto,
-  OfferArticleLineDto,
   AdminOfferDetailResponseDto,
   AdminOfferListItemDto,
   ArchiveAdminOfferDto,
   CreateAdminOfferDto,
+  DeclineAdminOfferDto,
+  IssueHeldOfferInvoiceDto,
+  OfferArticleLineDto,
   OfferLineInputDto,
   OfferPlanTemplateLineDto,
   OfferProjectTemplateLineDto,
@@ -77,8 +81,7 @@ import {
 import { assertOfferCurrencySupported } from '../utils/offer-currency.util';
 import { buildOfferDraftDocumentTerms, mapAdminOfferDocumentTerms } from '../utils/offer-document-terms.util';
 import { buildOfferDraftInvoicing, mapAdminOfferInvoicing, mapHeldOfferInvoice } from '../utils/offer-invoicing.util';
-import { assertOfferRevocable } from '../utils/offer-mutability.util';
-import { assertOfferDeletable, assertOfferDraftEditable } from '../utils/offer-mutability.util';
+import { assertOfferDeletable, assertOfferDraftEditable, assertOfferRevocable } from '../utils/offer-mutability.util';
 
 import { OfferArchiveService } from './offer-archive.service';
 import { OfferConfirmationService } from './offer-confirmation.service';
@@ -86,8 +89,8 @@ import { OfferInvoiceReleaseService } from './offer-invoice-release.service';
 import { OfferInvoicingConfigService } from './offer-invoicing-config.service';
 import { OfferResponseService } from './offer-response.service';
 import {
-  SubscriptionOrderPreparationService,
   type PreparedPlanOrderContext,
+  SubscriptionOrderPreparationService,
 } from './subscription-order-preparation.service';
 
 interface BuiltOfferLine {
@@ -112,11 +115,11 @@ export class OffersAdminService {
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
-    @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
+    @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
     @Optional() private readonly billingEmailPublisher?: OffersEmailsService,
     @Optional() private readonly offerResponseService?: OfferResponseService,
     @Optional() private readonly documentDelivery?: DocumentDeliveryService,
-    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrencyService?: CustomerCurrenciesApi,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly offerConfirmationService?: OfferConfirmationService,
     @Optional() private readonly offerInvoiceReleaseService?: OfferInvoiceReleaseService,

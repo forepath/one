@@ -157,7 +157,7 @@ Die Events werden nur gesendet, wenn sich eine gespeicherte Stufe ändert, nicht
 
 ## Erweiterbarkeit
 
-Die Bewertungslogik nutzt eine Provider-Registry. Derzeit registriert Decabill die eingebauten Provider `internal_billing` (Kunden), `internal_supplier` (Lieferanten), `internal_employee` (Mitarbeiter) und `account_security` (Kunden und Mitarbeiter). Weitere Provider lassen sich später ergänzen, etwa für externe Bonitätssysteme, entfernte Adressprüfung oder andere Risikosignale, ohne die Admin-API oder das Snapshot-Modell ersetzen zu müssen.
+Der Vertrauensscore wird im Bereich `profiles` berechnet. Jeder Fachbereich, der etwas über ein Profil weiß, trägt Faktoren bei (`PROFILE_CONTRIBUTIONS` aus `@decabill/profiles-api`), zum Beispiel Rechnungen, Abonnements, Lieferantenrechnungen, Fahrzeuge und die Sicherheit des Kontos. Weitere Risikosignale, etwa externe Bonitätssysteme, lassen sich genauso ergänzen, ohne die Admin-API zu ändern.
 
 ## Siehe auch
 

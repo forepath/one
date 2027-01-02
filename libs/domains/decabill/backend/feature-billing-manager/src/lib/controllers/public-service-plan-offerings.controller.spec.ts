@@ -1,3 +1,4 @@
+import { CUSTOMER_CURRENCIES } from '@decabill/profiles-api';
 import { TAX_CALCULATION, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import { registerProviderKind } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
@@ -10,7 +11,6 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
-import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
@@ -61,7 +61,7 @@ describe('PublicServicePlanOfferingsController', () => {
     CustomerCatalogPricingService,
     { provide: DataSource, useValue: { query: jest.fn() } },
     { provide: CurrencyPricingService, useValue: currencyPricing },
-    { provide: CustomerCurrencyService, useValue: customerCurrency },
+    { provide: CUSTOMER_CURRENCIES, useValue: customerCurrency },
   ];
 
   beforeEach(async () => {

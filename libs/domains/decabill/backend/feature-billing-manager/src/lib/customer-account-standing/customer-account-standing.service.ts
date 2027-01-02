@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
+import { Inject, Injectable } from '@nestjs/common';
 
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 import { AccountSecurityRepository } from '../repositories/account-security.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
-import { CustomerProfilesService } from '../services/customer-profiles.service';
 import { DeliveryAddressesService } from '../shop/services/delivery-addresses.service';
 
 import { accountStanding } from './account-standing.rules';
@@ -13,7 +13,7 @@ import type { AccountStanding } from './account-standing.types';
 @Injectable()
 export class CustomerAccountStandingService {
   constructor(
-    private readonly profiles: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly profiles: CustomersApi,
     private readonly addresses: DeliveryAddressesService,
     private readonly accounts: AccountSecurityRepository,
     private readonly invoices: InvoicesRepository,
@@ -22,7 +22,7 @@ export class CustomerAccountStandingService {
 
   async get(userId: string): Promise<AccountStanding> {
     const [profile, hasDeliveryAddress, account, unusedBackupCodes, openInvoices] = await Promise.all([
-      this.profiles.getByUserId(userId),
+      this.profiles.findByUserId(userId),
       this.addresses.isComplete(userId),
       this.accounts.findByUserId(userId),
       this.accounts.countUnusedBackupCodes(userId),

@@ -1,8 +1,8 @@
+import { CustomerReferenceKind, type CustomerReferenceRecord } from '@decabill/profiles-api';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { BadRequestException, ConflictException, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
 
-import { CustomerReferenceKind, ReferenceDocumentOwner } from '../constants/customer-reference.constants';
-import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
+import { ReferenceDocumentOwner } from '../constants/customer-reference.constants';
 import { ReferenceDocumentEntity } from '../entities/reference-document.entity';
 
 import {
@@ -14,7 +14,7 @@ import {
 const PDF = Buffer.from('%PDF-1.7\n%test');
 const XML = Buffer.from('\ufeff  <?xml version="1.0"?><Order/>', 'utf8');
 
-function reference(overrides: Partial<CustomerReferenceEntity> = {}): CustomerReferenceEntity {
+function reference(overrides: Partial<CustomerReferenceRecord> = {}): CustomerReferenceRecord {
   return {
     id: 'ref-1',
     tenantId: 'default',
@@ -25,7 +25,7 @@ function reference(overrides: Partial<CustomerReferenceEntity> = {}): CustomerRe
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
-  } as CustomerReferenceEntity;
+  } as CustomerReferenceRecord;
 }
 
 function document(overrides: Partial<ReferenceDocumentEntity> = {}): ReferenceDocumentEntity {
@@ -69,7 +69,7 @@ describe('sanitizeReferenceDocumentFileName', () => {
 });
 
 describe('ReferenceDocumentsService', () => {
-  let referenceRepo: { findOne: jest.Mock };
+  let referenceLookup: { findReference: jest.Mock };
   let documentRepo: { find: jest.Mock; findOne: jest.Mock; save: jest.Mock; delete: jest.Mock };
   let dataSource: { getRepository: jest.Mock; query: jest.Mock };
   let fileStorage: { writeFile: jest.Mock; readFile: jest.Mock };
@@ -80,7 +80,7 @@ describe('ReferenceDocumentsService', () => {
   let service: ReferenceDocumentsService;
 
   beforeEach(() => {
-    referenceRepo = { findOne: jest.fn().mockResolvedValue(reference()) };
+    referenceLookup = { findReference: jest.fn().mockResolvedValue(reference()) };
     documentRepo = {
       find: jest.fn().mockResolvedValue([]),
       findOne: jest.fn().mockResolvedValue(document()),
@@ -88,7 +88,7 @@ describe('ReferenceDocumentsService', () => {
       delete: jest.fn().mockResolvedValue(undefined),
     };
     dataSource = {
-      getRepository: jest.fn((entity) => (entity === CustomerReferenceEntity ? referenceRepo : documentRepo)),
+      getRepository: jest.fn(() => documentRepo),
       query: jest.fn().mockResolvedValue([{ count: 0 }]),
     };
     fileStorage = { writeFile: jest.fn(), readFile: jest.fn().mockResolvedValue(PDF) };
@@ -102,6 +102,7 @@ describe('ReferenceDocumentsService', () => {
       registry as never,
       auditLog as never,
       customerReferences as never,
+      referenceLookup as never,
       publisher as never,
     );
   });
@@ -191,7 +192,7 @@ describe('ReferenceDocumentsService', () => {
   });
 
   it("hides another customer's reference and documents", async () => {
-    referenceRepo.findOne.mockResolvedValue(reference({ userId: 'user-2' }));
+    referenceLookup.findReference.mockResolvedValue(reference({ userId: 'user-2' }));
 
     await expect(
       run(() =>

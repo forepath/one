@@ -1,4 +1,10 @@
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import {
+  CUSTOMER_CURRENCIES,
+  type CustomerCurrenciesApi,
+  pickCustomerReferences,
+  toCustomerReferencesPayload,
+} from '@decabill/profiles-api';
 import { DEFAULT_CURRENCY, normalizeCurrency, openPositionCurrency } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
@@ -10,11 +16,9 @@ import { ProjectPricingModel } from '../../projects/entities/project.enums';
 import { ProjectsAdminService } from '../../projects/services/projects-admin.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { OpenPositionsRepository } from '../../repositories/open-positions.repository';
-import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { SubscriptionService } from '../../services/subscription.service';
-import { pickCustomerReferences, toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 import { documentTermsLayerFromFields } from '../../utils/document-terms.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
 import { OfferInvoicingMode } from '../constants/offer-invoicing.constants';
@@ -58,7 +62,7 @@ export class OfferFulfillmentService {
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,
     private readonly invoicesRepository: InvoicesRepository,
-    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrencyService?: CustomerCurrenciesApi,
     @Optional() private readonly offerInvoicingConfig?: OfferInvoicingConfigService,
   ) {}
 

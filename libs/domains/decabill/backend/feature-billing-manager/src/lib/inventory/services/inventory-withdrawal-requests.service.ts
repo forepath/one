@@ -1,19 +1,19 @@
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
 import { UsersRepository } from '@forepath/identity/backend';
-import { Inject, BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import type { InvoiceLineItemEntity } from '../../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
-import { servicePlanArticleMode, type ServicePlanEntity } from '../../entities/service-plan.entity';
+import { type ServicePlanEntity, servicePlanArticleMode } from '../../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../../entities/subscription.entity';
 import { toWithdrawalRequestWebhookPayload } from '../../notifications/inventory/inventory-event-payloads';
 import { InventoryEventsService } from '../../notifications/inventory/inventory-events.service';
 import type { OfferLineItemEntity } from '../../offers/entities/offer-line-item.entity';
 import type { OfferEntity } from '../../offers/entities/offer.entity';
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { ShipmentsRepository } from '../../shipments/repositories/shipments.repository';
-import { ServicePlanArticleMode, type DeliveryAddressSnapshot } from '../../shop/constants/shop.constants';
+import { type DeliveryAddressSnapshot, ServicePlanArticleMode } from '../../shop/constants/shop.constants';
 import type { ArticleOrderLineEntity } from '../../shop/entities/article-order-line.entity';
 import type { ArticleOrderEntity } from '../../shop/entities/article-order.entity';
 import {
@@ -38,7 +38,7 @@ import { InventoryWithdrawalRequestsRepository } from '../repositories/inventory
 import { mapWithdrawalRequest } from '../utils/inventory-mappers';
 import { inventoryPage } from '../utils/inventory-query.utils';
 
-import { InventoryLendingsService, type Borrower } from './inventory-lendings.service';
+import { type Borrower, InventoryLendingsService } from './inventory-lendings.service';
 import { InventoryMovementsService } from './inventory-movements.service';
 import { InventoryRealtimeNotifier } from './inventory-realtime-notifier.service';
 
@@ -74,7 +74,7 @@ export class InventoryWithdrawalRequestsService {
     private readonly movementsRepository: InventoryMovementsRepository,
     private readonly movementsService: InventoryMovementsService,
     private readonly usersRepository: UsersRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly realtime: InventoryRealtimeNotifier,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly notifications: InventoryEventsService,
