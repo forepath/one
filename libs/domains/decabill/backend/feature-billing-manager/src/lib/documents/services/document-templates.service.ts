@@ -1,13 +1,13 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { getTenantIdOrDefault, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { mapDocumentTemplateToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { mapDocumentTemplateToSearchDocument } from '../../search/documents/documents-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { DocumentBlockType } from '../constants/document.constants';
@@ -88,7 +88,7 @@ export class DocumentTemplatesService {
     private readonly auditLog: BillingAuditLogService,
     private readonly notifications: BillingNotificationPublisher,
     @Optional() private readonly languages?: BillingOutputLanguageService,
-    @Optional() private readonly search?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly search?: SearchIndexApi,
   ) {}
 
   /** Keeps the search index in step (name / number lookups); archived entries leave it. */

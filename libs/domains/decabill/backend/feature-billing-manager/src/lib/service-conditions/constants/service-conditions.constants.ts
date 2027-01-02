@@ -52,15 +52,4 @@ export const SERVICE_CONDITIONS: readonly AddonServiceCondition[] = [
                 )
               GROUP BY p.subscription_item_id`,
   },
-  {
-    name: 'alerts_active',
-    severity: 'danger',
-    moduleKey: 'alert-manager',
-    scope: 'alerts:read',
-    staffOnly: true,
-    select: `SELECT i.subscription_item_id AS item_id, COUNT(*) AS count, MIN(i.started_at) AS at
-               FROM billing_alert_incidents i
-              WHERE i.tenant_id = $1 AND i.status = 'firing' AND i.severity = 'danger'
-              GROUP BY i.subscription_item_id`,
-  },
 ];

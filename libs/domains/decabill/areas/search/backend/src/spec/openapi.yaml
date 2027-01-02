@@ -1,0 +1,139 @@
+paths:
+  /quick-search:
+    get:
+      summary: Search services, customers, invoices, projects and other records by name or number
+      operationId: quickSearch
+      security:
+        - bearerAuth: ['search:read']
+      description: >-
+        Finds records across all kinds with one text and returns their ids for the detail operations. Results are
+        limited to what the caller may open in the area. The `customer` area holds the caller's own services (also by
+        hostname, domain name and IP address), subscriptions, invoices, offers, documents, projects, tickets,
+        milestones, orders of goods, shipments, open backorders, cloud and DNS accounts. The `admin` area (roles admin
+        and manager) holds the same kinds of every customer of the tenant, and customer profiles, suppliers, supplier
+        invoices, users, service plans, providers, add-ons, scripts, meters, promotions, document templates and
+        building blocks, inventory articles, warehouses, vehicles, DATEV exports (when enabled) and employee profiles
+        (role admin only). Both areas also hold the records of add-on modules whose pages the caller has: registered
+        domains, DNS zones and subdomains, private networks, Docker swarms, installed applications, backup plans and
+        targets, firewall and IDS / IPS presets, alert channels and presets. Access tokens need `search:read`, and
+        find a kind only with the scope of its list, for example `invoices:read` for own invoices and `invoices:admin`
+        for those of the tenant; names of related records (customer, project) are null without their scope. Over MCP,
+        areas an administrator switched off are left out too. No results can therefore also mean a missing scope or a
+        switched-off area. At most five hits per kind and area and 40 in total, best matches first (exact name or
+        number, then names that start with the text), without paging: use the list operations with `search` for more.
+        Drafts without a number are not found. At most 120 searches per minute.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: >-
+            Text to look for, for example a name, an alias, a number, a hostname, a domain or an IP address. 2 to 100 characters; shorter texts find
+            nothing, longer ones are cut. Every word has to match (the first six count); `%` and `_` are ordinary
+            characters.
+          schema: { type: string, minLength: 2, maxLength: 100 }
+        - name: area
+          in: query
+          required: false
+          description: >-
+            Search one area only: `customer` (the caller's own records) or `admin` (records of the tenant, for admins
+            and managers; empty for everyone else). Both when left out.
+          schema: { type: string, enum: [customer, admin] }
+      responses:
+        '200':
+          description: Hits, best matches first; an empty list when nothing the caller may open matches
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickSearchResponse'
+        '400':
+          description: Unknown area
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Access token without `search:read`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many searches
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    QuickSearchResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuickSearchHit'
+      required: [items]
+    QuickSearchHit:
+      type: object
+      description: Display fields of a record; plain text.
+      properties:
+        type:
+          type: string
+          description: >-
+            Kind of the record: `services`, `subscriptions`, `customer-profiles`, `invoices`, `offers`, `documents`,
+            `projects`, `tickets`, `milestones`, `article-orders`, `backorders`, `shipments`, `employee-profiles`,
+            `supplier-profiles`, `supplier-invoices`, `service-plans`, `service-types`, `addons`, `scripts`, `meters`,
+            `promotions`, `document-templates`, `document-building-blocks`, `datev-exports`, `users`,
+            `cloud-accounts`, `dns-accounts`, `inventory-articles`, `inventory-warehouses`, `vehicles`; records of
+            add-on modules as `<module key>.<kind>`, for example `domain-manager.domain`, `interconnect.network` or
+            `backup-manager.plan`. More kinds can be added.
+          example: services
+        area:
+          type: string
+          enum: [customer, admin]
+        id: { type: string, format: uuid }
+        title: { type: string }
+        subtitle: { type: string, nullable: true }
+        number: { type: string, nullable: true }
+        parentId:
+          type: string
+          format: uuid
+          nullable: true
+          description: >-
+            Subscription of a service or of a module's record, project of a ticket or milestone, customer profile of an
+            account
+        itemId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Service (subscription item) a module's record belongs to; its subscription is `parentId`
+        swarmId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Swarm of an application that runs in one; `parentId` and `itemId` are null then
+        section:
+          type: string
+          nullable: true
+          enum: [detail, open, history, null]
+          description: "`detail`: the service has its own page; `open` / `history`: tab of the customer's list"
+      required:
+        [
+          type,
+          area,
+          id,
+          title,
+          subtitle,
+          number,
+          parentId,
+          itemId,
+          swarmId,
+          section,
+        ]

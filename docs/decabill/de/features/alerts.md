@@ -8,8 +8,8 @@ Kunden öffnen **Alarmkanäle** und **Alarmvorlagen** im Tab **Module** des Dash
 
 Das Add-on Alarme ist ein **in sich geschlossener mitgelieferter Contributor**:
 
-- **Backend** (`contributors/alert-manager`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen, Jobs und der Definition des Add-on-Moduls.
-- **Konsole** (`contributors/alert-manager`): Service-Tab, die beiden Seiten, Bezeichnungen der Einstellungen und Benachrichtigungen.
+- **Backend** (`libs/domains/decabill/contributors/alert-manager/backend`): eine eigene Bibliothek mit Controllern, Services, Entities, Repositories, Einstellungen, Jobs, E-Mails und einer Stammdatei (`alert-manager.contributor.ts`), die alles nennt, was sie beiträgt.
+- **Konsole** (`libs/domains/decabill/contributors/alert-manager/console`): eine eigene Bibliothek mit der Stammdatei `alert-manager.contributor-ui.ts`, dem Service-Tab, den beiden Seiten, den Linien in den Diagrammen eines Service, NgRx-Store, Bezeichnungen der Einstellungen und Benachrichtigungen.
 
 ## Übersicht
 

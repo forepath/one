@@ -8,12 +8,7 @@
     [brandAlt]="productName"
   >
     @if (signedIn()) {
-      <framework-quick-search
-        [navigation]="quickSearchNavigation()"
-        [mode]="consoleMode()"
-        [canAccessAdministration]="actionCenterAvailable()"
-        [canAccessAdminOnly]="canAccessAdminOnlyAdministration()"
-      />
+      <ng-container *ngComponentOutlet="quickSearchComponent; inputs: quickSearchInputs()" />
     }
     @if (headerCustomerNumber(); as customerNumber) {
       <!-- Hover / focus shows the copy icon; click (or Enter / Space) copies, then a check mark shows for a moment. -->

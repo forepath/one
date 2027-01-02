@@ -184,22 +184,21 @@ describe('SubscriptionItemsRepository', () => {
     expect(await repository.findLiveProvisionedWithActiveModule('', 'interconnect')).toEqual([]);
   });
 
-  it('findAllLiveProvisionedWithActiveModule finds the servers of every customer of the tenant', async () => {
+  it('findAllRunningWithActiveModule returns running services of all customers of the tenant', async () => {
     const items = [{ id: 'item-1' }];
 
     mockGetMany.mockResolvedValue(items);
 
-    await expect(
-      runWithTenantId('acme', () => repository.findAllLiveProvisionedWithActiveModule('container-manager')),
-    ).resolves.toEqual(items);
-
+    await expect(runWithTenantId('acme', () => repository.findAllRunningWithActiveModule('example'))).resolves.toEqual(
+      items,
+    );
     expect(mockWhere).toHaveBeenCalledWith("item.provisioning_status = 'active'");
     expect(mockAndWhere).toHaveBeenCalledWith('item.suspended_at IS NULL');
     expect(mockAndWhere).toHaveBeenCalledWith(expect.stringContaining('addon.module_key = :moduleKey'), {
-      moduleKey: 'container-manager',
-      addonTenantId: 'acme',
+      moduleKey: 'example',
     });
     expect(mockAndWhere).toHaveBeenCalledWith('user.tenant_id = :tenantId', { tenantId: 'acme' });
+    expect(mockTake).not.toHaveBeenCalled();
   });
 
   it('findPendingProvisioningIds returns ids of all pending items on active subscriptions', async () => {

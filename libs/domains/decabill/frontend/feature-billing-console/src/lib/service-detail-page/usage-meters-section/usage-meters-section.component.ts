@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   createDefaultMeterHistoryFilters,
@@ -33,8 +33,8 @@ import {
 } from 'ng-apexcharts';
 import { of, switchMap } from 'rxjs';
 
-import { AlertThresholdsService } from '../alert-thresholds/alert-thresholds.service';
-import { maxWithLines, meterThresholdLines, thresholdAnnotations } from '../alert-thresholds/alert-thresholds.utils';
+import { chartLineAnnotations, maxWithLines, NO_CHART_LINES } from '../chart-lines/chart-lines.utils';
+import { ServiceChartLinesService } from '../chart-lines/service-chart-lines.service';
 
 import { USAGE_METER_RANGES, usageMeterFilters, usageMeterRangeOf, type UsageMeterRange } from './usage-meters-range';
 
@@ -61,13 +61,12 @@ import { USAGE_METER_RANGES, usageMeterFilters, usageMeterRangeOf, type UsageMet
 export class UsageMetersSectionComponent {
   readonly history = input.required<SubscriptionMeterHistory>();
   readonly adminMode = input(false);
-  /** Item whose alert thresholds are drawn; without it the charts have no lines. */
+  /** Service whose lines of contributors are drawn; without it the charts have none. */
   readonly itemId = input('');
 
   private readonly facade = inject(ServiceDetailFacade);
   private readonly datePipe = inject(DatePipe);
-  private readonly locale = inject(LOCALE_ID);
-  private readonly thresholdService = inject(AlertThresholdsService);
+  private readonly lineService = inject(ServiceChartLinesService);
   private readonly subscriptionId = computed(() => this.history().subscriptionId);
   private readonly service = computed(
     () => ({ subscriptionId: this.subscriptionId(), itemId: this.itemId(), adminMode: this.adminMode() }),
@@ -75,13 +74,13 @@ export class UsageMetersSectionComponent {
       equal: (a, b) => a.subscriptionId === b.subscriptionId && a.itemId === b.itemId && a.adminMode === b.adminMode,
     },
   );
-  private readonly thresholds = toSignal(
+  private readonly lines = toSignal(
     toObservable(this.service).pipe(
       switchMap(({ subscriptionId, itemId, adminMode }) =>
-        itemId ? this.thresholdService.thresholds(subscriptionId, itemId, adminMode) : of([]),
+        itemId ? this.lineService.lines(subscriptionId, itemId, adminMode) : of(NO_CHART_LINES),
       ),
     ),
-    { initialValue: [] },
+    { initialValue: NO_CHART_LINES },
   );
 
   readonly ranges = USAGE_METER_RANGES;
@@ -104,7 +103,7 @@ export class UsageMetersSectionComponent {
   private chartOf(meter: MeterHistorySeries, { from, to, groupBy }: SubscriptionMeterHistory) {
     const points = fillPeriodSeriesPoints(meter.series, from, to, groupBy, (period) => ({ period, value: 0 }));
     const dateFormat = groupBy === 'month' ? 'MMM y' : 'MMM d';
-    const lines = meterThresholdLines(this.thresholds(), meter, this.locale);
+    const lines = this.lines().listMeterLines(meter);
     const unitSuffix = meter.unitLabel ? ` ${meter.unitLabel}` : '';
 
     return {
@@ -126,7 +125,7 @@ export class UsageMetersSectionComponent {
         labels: { style: FPC_CHART_LABEL_STYLE, formatter: (value: number) => `${value}${unitSuffix}` },
       },
       grid: FPC_CHART_GRID,
-      annotations: thresholdAnnotations(lines),
+      annotations: chartLineAnnotations(lines),
       responsive: BILLING_CHART_RESPONSIVE,
     };
   }

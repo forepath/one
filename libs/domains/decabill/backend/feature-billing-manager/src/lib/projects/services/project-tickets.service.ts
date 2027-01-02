@@ -5,15 +5,15 @@ import {
 } from '@forepath/decabill/backend/util-billing-access';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { isAdministrativeRole, UsersRepository } from '@forepath/identity/backend';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import {
   buildDescendantCheckboxTaskTotalsByTicketId,
   countMarkdownCheckboxTasks,
 } from '@forepath/shared/shared/util-checkbox-tasks';
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Inject, Injectable } from '@nestjs/common';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { mapTicketToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { mapTicketToSearchDocument } from '../../search/projects/projects-search-document.utils';
 import type { ProjectTicketAttachmentResponseDto } from '../dto/project-ticket-attachment.dto';
 import type {
   CreateProjectTicketCommentDto,
@@ -60,7 +60,7 @@ export class ProjectTicketsService {
     private readonly projectBoardRealtime: ProjectBoardRealtimeService,
     private readonly projectBoardSummary: ProjectBoardSummaryService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly ticketAttachmentsService: ProjectTicketAttachmentsService,
   ) {}
 
@@ -173,7 +173,7 @@ export class ProjectTicketsService {
     const mapped = await this.findOne(projectId, saved.id, false, userInfo);
 
     this.billingNotificationPublisher.publishTicket('ticket.created', project.userId, mapped);
-    this.billingSearchIndexService.scheduleUpsert('tickets', mapTicketToSearchDocument(saved, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('tickets', mapTicketToSearchDocument(saved, getRequiredTenantId()));
     this.projectBoardRealtime.emitToProject(
       projectId,
       PROJECTS_BOARD_EVENTS.ticketUpsert,
@@ -219,7 +219,7 @@ export class ProjectTicketsService {
       const mapped = await this.findOne(projectId, ticketId, false, userInfo);
 
       this.billingNotificationPublisher.publishTicket('ticket.updated', project.userId, mapped);
-      this.billingSearchIndexService.scheduleUpsert(
+      this.searchIndex.scheduleUpsert(
         'tickets',
         mapTicketToSearchDocument({ ...ticket, locked: true }, getRequiredTenantId()),
       );
@@ -266,10 +266,7 @@ export class ProjectTicketsService {
     this.billingNotificationPublisher.publishTicket('ticket.updated', project.userId, mapped);
     const refreshed = await this.ticketsRepository.findByIdOrThrow(ticketId);
 
-    this.billingSearchIndexService.scheduleUpsert(
-      'tickets',
-      mapTicketToSearchDocument(refreshed, getRequiredTenantId()),
-    );
+    this.searchIndex.scheduleUpsert('tickets', mapTicketToSearchDocument(refreshed, getRequiredTenantId()));
     this.projectBoardRealtime.emitToProject(
       projectId,
       PROJECTS_BOARD_EVENTS.ticketUpsert,
@@ -307,7 +304,7 @@ export class ProjectTicketsService {
     await this.ticketsRepository.delete(ticketId);
 
     this.billingNotificationPublisher.publishTicket('ticket.deleted', project.userId, ticket);
-    this.billingSearchIndexService.scheduleDelete('tickets', ticketId);
+    this.searchIndex.scheduleDelete('tickets', ticketId);
     this.projectBoardRealtime.emitToProject(projectId, PROJECTS_BOARD_EVENTS.ticketRemoved, {
       id: ticketId,
       projectId,

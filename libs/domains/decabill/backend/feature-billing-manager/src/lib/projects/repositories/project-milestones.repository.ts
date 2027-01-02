@@ -1,11 +1,10 @@
 import { applyProjectTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
-import { hydrateEntitiesBySearchIds } from '../../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { MILESTONES_SEARCH } from '../../search/projects/projects-search.constants';
 import { ProjectMilestoneEntity } from '../entities/project-milestone.entity';
 
 @Injectable()
@@ -13,7 +12,7 @@ export class ProjectMilestonesRepository {
   constructor(
     @InjectRepository(ProjectMilestoneEntity)
     private readonly repository: Repository<ProjectMilestoneEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   private baseQuery(alias = 'milestone') {
@@ -39,12 +38,12 @@ export class ProjectMilestonesRepository {
   async findAllByProject(projectId: string, search?: string): Promise<ProjectMilestoneEntity[]> {
     const trimmedSearch = search?.trim();
 
-    if (trimmedSearch && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('milestones', trimmedSearch, {
+    if (trimmedSearch && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('milestones', trimmedSearch, {
         tenantId: getRequiredTenantId(),
         extraFilters: { projectId },
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated.items;
@@ -59,7 +58,7 @@ export class ProjectMilestonesRepository {
     applyProjectTenantFilter(qb, 'project');
 
     if (trimmedSearch) {
-      applyBillingSearchIlike(qb, 'milestones', 'milestone', trimmedSearch);
+      filterBySearchText(qb, MILESTONES_SEARCH, 'milestone', trimmedSearch);
     }
 
     return await qb.getMany();

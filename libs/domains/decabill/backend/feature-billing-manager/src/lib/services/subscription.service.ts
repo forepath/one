@@ -9,8 +9,9 @@ import {
   serviceKindOf,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, ConflictException, Injectable, Logger, Optional, Inject } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { CustomerCloudAccountsService } from '../cloud-accounts/services/customer-cloud-accounts.service';
 import {
@@ -37,8 +38,7 @@ import { ServiceTypesRepository } from '../repositories/service-types.repository
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionNumberSequencesRepository } from '../repositories/subscription-number-sequences.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { mapSubscriptionToSearchDocument } from '../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { mapSubscriptionToSearchDocument } from '../search/subscriptions/subscriptions-search-document.utils';
 import { type DeliveryAddressSnapshot, OrderHandling } from '../shop/constants/shop.constants';
 import { describeShortages } from '../shop/services/inventory-reservation.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
@@ -140,7 +140,7 @@ export class SubscriptionService {
     private readonly subscriptionPeriodChargeService: SubscriptionPeriodChargeService,
     private readonly sshExecutor: SshExecutorService,
     private readonly meterBillingService: MeterBillingService,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly scriptDispatchService: ScriptDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
@@ -1469,7 +1469,7 @@ export class SubscriptionService {
   }
 
   private indexSubscription(subscription: SubscriptionEntity, planName?: string): void {
-    this.billingSearchIndexService.scheduleUpsert(
+    this.searchIndex.scheduleUpsert(
       'subscriptions',
       mapSubscriptionToSearchDocument(subscription, getRequiredTenantId(), { planName }),
     );

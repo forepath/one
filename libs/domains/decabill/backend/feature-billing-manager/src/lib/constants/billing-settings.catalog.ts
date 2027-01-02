@@ -401,7 +401,6 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   batch('BILLING_METER_COLLECT_BATCH_SIZE', '500'),
   g('background_jobs', 'BILLING_CONTRIBUTOR_COLLECT_ENABLED', 'boolean', { defaultValue: 'true', ...restart }),
   interval('BILLING_CONTRIBUTOR_COLLECT_INTERVAL', '30000'),
-  interval('SEARCH_REINDEX_INTERVAL', '15m'),
   g('background_jobs', 'STATUS_POLL_INTERVAL', 'integer', { min: 1000, defaultValue: '15000', ...restart }),
   g('background_jobs', 'INVENTORY_REQUESTS_POLL_INTERVAL', 'integer', {
     min: 5000,

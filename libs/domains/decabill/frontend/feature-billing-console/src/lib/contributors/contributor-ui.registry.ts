@@ -19,6 +19,7 @@ import type {
   ContributorPageTab,
   ContributorUiModule,
   LazyDnsAccountSection,
+  LazyServiceChartLines,
   LazyServiceTab,
   OfferPlanFields,
   OrderPlanFields,
@@ -53,6 +54,11 @@ export function collectContributorLazyTabs(modules: readonly ContributorUiModule
 /** What the modules show on the page of an own DNS account, in their order. */
 export function collectDnsAccountSections(modules: readonly ContributorUiModule[]): readonly LazyDnsAccountSection[] {
   return modules.flatMap((module) => module.dnsAccountSections ?? []);
+}
+
+/** What the modules draw into the charts of a service. */
+export function collectServiceChartLines(modules: readonly ContributorUiModule[]): readonly LazyServiceChartLines[] {
+  return modules.flatMap((module) => module.serviceChartLines ?? []);
 }
 
 /** The page of a DNS zone in the administration (first module wins). */

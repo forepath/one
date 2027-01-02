@@ -1,9 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import {
-  ALERT_MANAGER_NEST_REGISTRATION,
-  AlertManagerContributorModule,
-} from './contributors/alert-manager/alert-manager.contributor.module';
+import { ApplicationStoreContributorModule } from './contributors/application-store/application-store.contributor.module';
 import { BackupManagerContributorModule } from './contributors/backup-manager/backup-manager.contributor.module';
 import { resolveContributorNestImports } from './utils/contributor-nest-registration';
 
@@ -14,9 +11,7 @@ describe('resolveContributorNestImports', () => {
   it('includes the built-in add-on modules', () => {
     const modules = resolveContributorNestImports([]);
 
-    expect(modules).toEqual(
-      expect.arrayContaining([BackupManagerContributorModule, ALERT_MANAGER_NEST_REGISTRATION.nestModule]),
-    );
+    expect(modules).toEqual([ApplicationStoreContributorModule, BackupManagerContributorModule]);
   });
 
   it('includes extra contributor nest modules', () => {
@@ -28,15 +23,15 @@ describe('resolveContributorNestImports', () => {
     const modules = resolveContributorNestImports([extra]);
 
     expect(modules).toContain(ExtraContributorNestModule);
-    expect(modules).toContain(AlertManagerContributorModule);
+    expect(modules).toContain(BackupManagerContributorModule);
   });
 
-  it('rejects a duplicate Alerts nestModule from extras', () => {
+  it('rejects a duplicate Backups nestModule from extras', () => {
     expect(() =>
       resolveContributorNestImports([
         {
           source: 'addon',
-          sourceKey: 'alert-manager',
+          sourceKey: 'backup-manager',
           nestModule: ExtraContributorNestModule,
         },
       ]),

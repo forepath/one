@@ -1,19 +1,18 @@
 import { applyPromotionTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 
 import { PromotionEntity } from '../entities/promotion.entity';
-import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { PROMOTIONS_SEARCH } from '../search/promotions/promotions-search.constants';
 
 @Injectable()
 export class PromotionsRepository {
   constructor(
     @InjectRepository(PromotionEntity)
     private readonly repository: Repository<PromotionEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   private resolveRepository(manager?: EntityManager): Repository<PromotionEntity> {
@@ -45,13 +44,13 @@ export class PromotionsRepository {
   }
 
   async findAll(limit = 10, offset = 0, search?: string): Promise<{ items: PromotionEntity[]; total: number }> {
-    if (search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('promotions', search.trim(), {
+    if (search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('promotions', search.trim(), {
         tenantId: getRequiredTenantId(),
         limit,
         offset,
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated;
@@ -67,7 +66,7 @@ export class PromotionsRepository {
     applyPromotionTenantFilter(qb, 'promotion');
 
     if (search?.trim()) {
-      applyBillingSearchIlike(qb, 'promotions', 'promotion', search);
+      filterBySearchText(qb, PROMOTIONS_SEARCH, 'promotion', search);
     }
 
     const [items, total] = await qb.getManyAndCount();

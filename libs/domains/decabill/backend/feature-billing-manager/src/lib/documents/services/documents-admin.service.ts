@@ -1,11 +1,11 @@
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { getTenantIdOrDefault, normalizeOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 
-import { mapDocumentToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { mapDocumentToSearchDocument } from '../../search/documents/documents-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import {
@@ -156,7 +156,7 @@ export class DocumentsAdminService {
     private readonly auditLog: BillingAuditLogService,
     private readonly fileStorage: FileStorageService,
     @InjectRepository(DocumentSignatureEntity) private readonly signatures: Repository<DocumentSignatureEntity>,
-    @Optional() private readonly search?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly search?: SearchIndexApi,
   ) {}
 
   // ---- Reads ----

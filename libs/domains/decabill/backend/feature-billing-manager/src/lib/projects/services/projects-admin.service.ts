@@ -1,14 +1,14 @@
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
 import type { CatalogPriceInputDto } from '../../dto/catalog-price.dto';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
-import { mapProjectToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { mapProjectToSearchDocument } from '../../search/projects/projects-search-document.utils';
 import { CatalogPricesService } from '../../services/catalog-prices.service';
 import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { CustomerReferencesService } from '../../services/customer-references.service';
@@ -44,7 +44,7 @@ export class ProjectsAdminService {
     private readonly projectBillingService: ProjectBillingService,
     private readonly projectEffortReportService: ProjectEffortReportService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
     @Optional() private readonly catalogPrices?: CatalogPricesService,
     @Optional() private readonly billingTerms?: ProjectBillingTermsService,
@@ -152,10 +152,7 @@ export class ProjectsAdminService {
     await this.saveRatePrices(project.id, currency, ratePrices);
 
     this.billingNotificationPublisher.publishProject('project.created', project);
-    this.billingSearchIndexService.scheduleUpsert(
-      'projects',
-      mapProjectToSearchDocument(project, getRequiredTenantId()),
-    );
+    this.searchIndex.scheduleUpsert('projects', mapProjectToSearchDocument(project, getRequiredTenantId()));
 
     return await this.mapResponse(project);
   }
@@ -248,10 +245,7 @@ export class ProjectsAdminService {
     await this.saveRatePrices(id, nextCurrency, ratePrices, normalizeCurrency(project.currency) !== nextCurrency);
 
     this.billingNotificationPublisher.publishProject('project.updated', updated);
-    this.billingSearchIndexService.scheduleUpsert(
-      'projects',
-      mapProjectToSearchDocument(updated, getRequiredTenantId()),
-    );
+    this.searchIndex.scheduleUpsert('projects', mapProjectToSearchDocument(updated, getRequiredTenantId()));
 
     return await this.mapResponse(updated);
   }
@@ -277,7 +271,7 @@ export class ProjectsAdminService {
     }
 
     this.billingNotificationPublisher.publishProject('project.deleted', project);
-    this.billingSearchIndexService.scheduleDelete('projects', id);
+    this.searchIndex.scheduleDelete('projects', id);
   }
 
   /** Bills the unbilled effort (time entries and billable trips) of a range. */

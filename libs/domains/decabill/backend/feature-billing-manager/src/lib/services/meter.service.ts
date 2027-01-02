@@ -3,7 +3,8 @@ import {
   type DeclaredMeterDefinition,
   resolveServiceTypeAllowedProviders,
 } from '@forepath/decabill/backend/util-contributor-host';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { BadRequestException, Inject, Injectable, Optional } from '@nestjs/common';
 
 import { CatalogPriceTargetType, CUSTOMER_CLOUD_CATALOG_TARGET } from '../constants/catalog-price.constants';
 import type { MeterAttachmentSource } from '../constants/meter-attachment.constants';
@@ -22,8 +23,7 @@ import { MetersRepository } from '../repositories/meters.repository';
 import { ServicePlanMetersRepository } from '../repositories/service-plan-meters.repository';
 import { ServiceTypeMetersRepository } from '../repositories/service-type-meters.repository';
 import { UsageRecordsRepository } from '../repositories/usage-records.repository';
-import { mapMeterToSearchDocument } from '../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { mapMeterToSearchDocument } from '../search/metering/metering-search-document.utils';
 import { resolveEffectiveIncludedUsage, resolveEffectiveUnitPriceNet } from '../utils/meter-aggregation.util';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
@@ -99,7 +99,7 @@ export class MeterService {
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly providerRegistry: ProviderRegistryService,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     @Optional() private readonly catalogPrices?: CatalogPricesService,
   ) {}
 
@@ -497,7 +497,7 @@ export class MeterService {
       defaultUnitPriceNet: Number(row.defaultUnitPriceNet),
       defaultIncludedUsage: Number(row.defaultIncludedUsage ?? 0),
     });
-    this.billingSearchIndexService.scheduleUpsert('meters', mapMeterToSearchDocument(row));
+    this.searchIndex.scheduleUpsert('meters', mapMeterToSearchDocument(row));
 
     return row;
   }
@@ -544,7 +544,7 @@ export class MeterService {
       defaultUnitPriceNet: Number(row.defaultUnitPriceNet),
       defaultIncludedUsage: Number(row.defaultIncludedUsage ?? 0),
     });
-    this.billingSearchIndexService.scheduleUpsert('meters', mapMeterToSearchDocument(row));
+    this.searchIndex.scheduleUpsert('meters', mapMeterToSearchDocument(row));
 
     return row;
   }
@@ -569,7 +569,7 @@ export class MeterService {
       meterId: row.id,
       key: row.key,
     });
-    this.billingSearchIndexService.scheduleDelete('meters', id);
+    this.searchIndex.scheduleDelete('meters', id);
   }
 
   async listPlanMeters(servicePlanId: string): Promise<AttachedMeterResponseDto[]> {

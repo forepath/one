@@ -1,0 +1,14 @@
+{
+  "name": "shared-area-search-index-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/areas/search-index/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:shared",
+    "scope:backend",
+    "type:area",
+    "area:search-index",
+    "license:agpl"
+  ],
+  "targets": {}
+}

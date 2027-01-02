@@ -7,8 +7,6 @@ import {
   webhookDeliveryRetentionJob,
 } from '@forepath/shared/backend';
 
-import { alertDeliveryJob } from '../contributors/alert-manager/jobs/alert-delivery.job';
-
 import { accountingCatchUpJob } from './accounting-catch-up.job';
 import { accountingProcessorSyncJob } from './accounting-processor-sync.job';
 import { addonMetricsCollectJob } from './addon-metrics-collect.job';
@@ -36,8 +34,6 @@ import { planPriceMigrateJob } from './plan-price-migrate.job';
 import { priceRecalcJob } from './price-recalc.job';
 import { renewalReminderJob } from './renewal-reminder.job';
 import { scriptPayloadCleanupJob } from './script-payload-cleanup.job';
-import { searchIndexSyncJob } from './search-index-sync.job';
-import { searchReindexJob } from './search-reindex.job';
 import { serverTeardownRetryJob } from './server-teardown-retry.job';
 import { spoolerJob } from './spooler.job';
 import { subscriptionBillingJob } from './subscription-billing.job';
@@ -57,7 +53,6 @@ export const BILLING_JOBS: readonly AnyJobDefinition[] = [
   webhookDeliveryRetentionJob,
   updateCheckJob,
   queueHistoryCleanupJob('maintenance'),
-  alertDeliveryJob,
   accountingCatchUpJob,
   accountingProcessorSyncJob,
   addonMetricsCollectJob,
@@ -85,8 +80,6 @@ export const BILLING_JOBS: readonly AnyJobDefinition[] = [
   priceRecalcJob,
   renewalReminderJob,
   scriptPayloadCleanupJob,
-  searchIndexSyncJob,
-  searchReindexJob,
   serverTeardownRetryJob,
   spoolerJob,
   subscriptionBillingJob,

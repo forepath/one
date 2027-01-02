@@ -61,6 +61,31 @@ export interface QuickSearchSource<
   domainNames?: boolean;
 }
 
+/** Source of the application or one of its areas. */
+export interface HostQuickSearchSource extends QuickSearchSource<string> {
+  /** Search index of the administration's lists; it only proposes ids. */
+  index?: { entityType: string; idColumn: string; fields: readonly string[] };
+  /** For records of a feature that can be switched off. */
+  isEnabled?: () => boolean;
+}
+
+export interface AddonQuickSearch {
+  /** Key of the add-on. The types of its sources start with it. */
+  key: string;
+  sources: readonly QuickSearchSource[];
+}
+
+/** What the quick search looks through. */
+export interface QuickSearchRecordsApi {
+  listSources(): readonly HostQuickSearchSource[];
+  listAddonSources(): readonly AddonQuickSearch[];
+  /** Pages of add-ons that the user has in the sidebar, per part of the console. */
+  listAddonPages(user: {
+    userId: string;
+    isAdmin: boolean;
+  }): Promise<Record<QuickSearchArea, readonly { id: string }[]>>;
+}
+
 /** An entity of the contributor, or one of the `HOST_TABLES`. */
 export type QuickSearchEntity = (new () => ObjectLiteral) | string;
 

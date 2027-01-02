@@ -1,5 +1,6 @@
 import { defineUiContributionType } from '@forepath/shared/frontend/util-contributor-ui';
 
+import type { ServiceChartLinesUi } from '../types/chart-lines.types';
 import type { ContributorOfferUi } from '../types/contributor-offer.types';
 import type { CustomerTaskPresenters } from '../types/customer-task.types';
 import type { DnsAccountSectionUi, DnsZonePageUi } from '../types/dns-pages.types';
@@ -15,6 +16,8 @@ export const customerTaskUi = defineUiContributionType<() => CustomerTaskPresent
 export const dnsAccountSectionUi = defineUiContributionType<DnsAccountSectionUi>('decabill.dns-account-section');
 /** The page of one DNS zone in the administration. Only the first one is used. */
 export const dnsZonePageUi = defineUiContributionType<DnsZonePageUi>('decabill.dns-zone-page');
+/** Lines in the charts of a service and of its usage. */
+export const serviceChartLinesUi = defineUiContributionType<ServiceChartLinesUi>('decabill.service-chart-lines');
 /** A tab on the detail page of another contributor. */
 export const pageTabUi = defineUiContributionType<PageTabUi>('decabill.page-tab');
 /** Something for other contributors. `offeredServiceUi` and `offeredDialogUi` build it. */

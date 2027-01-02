@@ -1,12 +1,12 @@
 import { CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { shouldNotify } from '../../dto/document-delivery.dto';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { mapOfferToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { CustomerReferencesService } from '../../services/customer-references.service';
@@ -109,7 +109,7 @@ export class OfferResponseService {
     private readonly offerConfirmationService: OfferConfirmationService,
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly customerReferencesService?: CustomerReferencesService,
     @Optional() private readonly orderPreparation?: SubscriptionOrderPreparationService,
@@ -197,7 +197,7 @@ export class OfferResponseService {
 
     this.billingNotificationPublisher.publishOffer('offer.accepted', accepted);
     recordOfferTransition(OfferStatus.ACCEPTED);
-    this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(accepted, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('offers', mapOfferToSearchDocument(accepted, getRequiredTenantId()));
 
     await this.offerFulfillmentService.fulfillAcceptedOffer(accepted.id, { skipInvoiceNotification: !notifyInvoices });
 
@@ -241,7 +241,7 @@ export class OfferResponseService {
 
     this.billingNotificationPublisher.publishOffer('offer.declined', declined);
     recordOfferTransition(OfferStatus.DECLINED);
-    this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(declined, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('offers', mapOfferToSearchDocument(declined, getRequiredTenantId()));
 
     return declined;
   }

@@ -1,6 +1,7 @@
 import { inject, LOCALE_ID } from '@angular/core';
 import { Route } from '@angular/router';
 import { createFilesRoutes } from '@decabill/files-console';
+import { loadQuickSearch } from '@decabill/search-console';
 import { createSigningKeysRoutes, createVerifyRoutes } from '@decabill/signing-console';
 import { createTaxCurrencyRoutes } from '@decabill/tax-currency-console';
 import { billingAdminGuard, createBillingConsoleRoutes } from '@forepath/decabill/frontend/feature-billing-console';
@@ -30,6 +31,7 @@ export function createAppRoutes({ parts, problems }: LoadedConsoleParts<Decabill
       ...createVerifyRoutes(),
     ],
     [...AREA_UIS, ...CONTRIBUTOR_UIS, ...parts],
+    loadQuickSearch,
   );
 }
 

@@ -12,7 +12,13 @@ describe('AREAS', () => {
 
   it('fit together with the contributors', () => {
     expect(set.leftOut).toEqual([]);
-    expect(AREAS.map(({ key, kind }) => `${kind} ${key}`)).toEqual(['area files', 'area signing', 'area tax-currency']);
+    expect(AREAS.map(({ key, kind }) => `${kind} ${key}`)).toEqual([
+      'area files',
+      'area search-index',
+      'area search',
+      'area signing',
+      'area tax-currency',
+    ]);
   });
 
   it('bring their tables along', () => {
@@ -27,6 +33,7 @@ describe('AREAS', () => {
       ),
     ).toEqual([
       'STORED_FILES_BACKFILL_INTERVAL background_jobs duration global 300000 true',
+      'SEARCH_REINDEX_INTERVAL background_jobs duration global 15m true',
       'DOCUMENT_PLATFORM_KEY_ROTATION_DAYS documents integer tenant 30 3650 365',
       'DOCUMENT_SIGNER_KEY_VALIDITY_DAYS documents integer tenant 30 3650 730',
       'BILLING_DEFAULT_CURRENCY documents enum tenant EUR',
@@ -47,6 +54,7 @@ describe('AREAS', () => {
     expect(new Set(names).size).toBe(names.length);
     expect(names).toContain('stored-files.backfill');
     expect(names).toContain('accounting-fx-rates');
+    expect(names).toContain('search-reindex');
   });
 
   it('name their webhook events in the API description', () => {
@@ -61,6 +69,10 @@ describe('AREAS', () => {
 
     expect(events).toEqual([
       'file.created',
+      'search.reindex.started',
+      'search.reindex.completed',
+      'search.reindex.failed',
+      'search.document.sync_failed',
       'vat_id.validation_succeeded',
       'vat_id.validation_failed',
       'vat_id.validation_pending',

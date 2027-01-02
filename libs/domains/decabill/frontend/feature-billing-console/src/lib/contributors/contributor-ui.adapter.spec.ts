@@ -11,6 +11,7 @@ import {
   pageTabUi,
   offerPlanFieldsUi,
   orderPlanFieldsUi,
+  serviceChartLinesUi,
   serviceTabUi,
 } from '@forepath/decabill/frontend/util-contributor-host';
 import { ContributorInjectorsService } from '@forepath/shared/frontend/util-contributor-ui';
@@ -29,6 +30,7 @@ class ZonePage {
 describe('toContributorUiModule', () => {
   const loadTab = jest.fn();
   const loadSection = jest.fn();
+  const loadLines = jest.fn();
   const loadPageTab = jest.fn();
   const findService = jest.fn();
   const loadFields = jest.fn();
@@ -52,6 +54,7 @@ describe('toContributorUiModule', () => {
       serviceTabUi({ id: 'sample', label: () => 'Sample tab', load: loadTab }),
       serviceTabUi({ id: 'plain', load: loadTab }),
       dnsAccountSectionUi({ load: loadSection }),
+      serviceChartLinesUi({ load: loadLines }),
       pageTabUi({ pageId: 'swarms', id: 'samples', label: () => 'Samples', load: loadPageTab }),
       offeredServiceUi(consoleOffer('sample', 'console'), findService),
       dnsZonePageUi({ load: async () => ZonePage }),
@@ -79,6 +82,11 @@ describe('toContributorUiModule', () => {
     expect(module.orderPlanFields).toEqual({ domain: { ui, load: loadFields, stepLabel: 'Sample step' } });
     expect(module.offerPlanFields).toEqual({ domain: { ui, load: loadFields } });
     expect(loadFields).not.toHaveBeenCalled();
+  });
+
+  it('keeps the lines for charts unloaded', () => {
+    expect(module.serviceChartLines).toEqual([{ ui, load: loadLines }]);
+    expect(loadLines).not.toHaveBeenCalled();
   });
 
   it('offers one page per area', () => {

@@ -67,16 +67,6 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.backupOverdue.last': 'Last completed backup: {lastSuccessAt}',
     'email.backupOverdue.never': 'This plan has no completed backup yet.',
     'email.backupOverdue.action': 'Open the Backups tab of the service to check the plan and its target.',
-    'email.alertMessage.subject': '{title}',
-    'email.alertMessage.test': 'This is a test. Alerts of your services arrive at this address.',
-    'email.alertMessage.resolved': 'The value is back to normal. There is nothing left to do.',
-    'email.alertMessage.action': 'Open the Alerts tab of the service to see the details.',
-    'email.alertMessage.hint': 'You receive this email because this address is an alert channel of your account.',
-    'email.alertChannelCode.subject': 'Confirm this address for alerts',
-    'email.alertChannelCode.title': 'Confirm this address',
-    'email.alertChannelCode.intro': 'Enter this code in the console, so that alerts can be sent to this address:',
-    'email.alertChannelCode.hint':
-      'The code is valid for {minutes} minutes. If you did not request it, you can ignore this email.',
     'email.customerCloudAccountLocked.subject': 'Your cloud account {accountName} was locked',
     'email.customerCloudAccountLocked.title': 'Cloud account locked',
     'email.customerCloudAccountLocked.body':
@@ -387,17 +377,6 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.backupOverdue.last': 'Letztes abgeschlossenes Backup: {lastSuccessAt}',
     'email.backupOverdue.never': 'Für diesen Plan gibt es noch kein abgeschlossenes Backup.',
     'email.backupOverdue.action': 'Prüfen Sie im Tab Backups des Dienstes den Plan und sein Ziel.',
-    'email.alertMessage.subject': '{title}',
-    'email.alertMessage.test': 'Dies ist ein Test. Alarme Ihrer Dienste kommen an dieser Adresse an.',
-    'email.alertMessage.resolved': 'Der Wert ist wieder normal. Es ist nichts weiter zu tun.',
-    'email.alertMessage.action': 'Im Tab Alarme des Dienstes finden Sie die Einzelheiten.',
-    'email.alertMessage.hint': 'Sie erhalten diese E-Mail, weil diese Adresse ein Alarmkanal Ihres Kontos ist.',
-    'email.alertChannelCode.subject': 'Bestätigen Sie diese Adresse für Alarme',
-    'email.alertChannelCode.title': 'Adresse bestätigen',
-    'email.alertChannelCode.intro':
-      'Geben Sie diesen Code in der Konsole ein, damit Alarme an diese Adresse gesendet werden können:',
-    'email.alertChannelCode.hint':
-      'Der Code ist {minutes} Minuten gültig. Wenn Sie ihn nicht angefordert haben, können Sie diese E-Mail ignorieren.',
     'email.customerCloudAccountLocked.subject': 'Ihr Cloud-Konto {accountName} wurde gesperrt',
     'email.customerCloudAccountLocked.title': 'Cloud-Konto gesperrt',
     'email.customerCloudAccountLocked.body':

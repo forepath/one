@@ -1,6 +1,7 @@
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { normalizeNotificationRouting } from '../constants/notification-routing.constants';
@@ -20,8 +21,7 @@ import { CustomerProfilesRepository } from '../repositories/customer-profiles.re
 import { DatevDebtorAccountsRepository } from '../repositories/datev-debtor-accounts.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { mapCustomerProfileToSearchDocument } from '../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { mapCustomerProfileToSearchDocument } from '../search/customers/customers-search-document.utils';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { buildCustomerCurrencyInfo } from '../utils/customer-currency-info.util';
 
@@ -42,7 +42,7 @@ export class CustomerProfilesAdminService {
     private readonly customerTrustScoreService: CustomerTrustScoreService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly datevDebtorAccountsRepository: DatevDebtorAccountsRepository,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly offerProfileSummaryService: OfferProfileSummaryService,
     private readonly customerCurrencyService: CustomerCurrencyService,
   ) {}
@@ -146,7 +146,7 @@ export class CustomerProfilesAdminService {
     const { userId, ...profileFields } = dto;
     const profile = await this.customerProfilesService.upsert(userId, profileFields);
 
-    this.billingSearchIndexService.scheduleUpsert(
+    this.searchIndex.scheduleUpsert(
       'customer-profiles',
       mapCustomerProfileToSearchDocument(profile, getRequiredTenantId()),
     );
@@ -158,7 +158,7 @@ export class CustomerProfilesAdminService {
     const existing = await this.customerProfilesRepository.findByIdOrThrow(id);
     const updated = await this.customerProfilesService.upsert(existing.userId, this.sanitizeUpdate(dto));
 
-    this.billingSearchIndexService.scheduleUpsert(
+    this.searchIndex.scheduleUpsert(
       'customer-profiles',
       mapCustomerProfileToSearchDocument(updated, getRequiredTenantId()),
     );
@@ -181,7 +181,7 @@ export class CustomerProfilesAdminService {
     }
 
     await this.customerProfilesRepository.delete(id);
-    this.billingSearchIndexService.scheduleDelete('customer-profiles', id);
+    this.searchIndex.scheduleDelete('customer-profiles', id);
     this.billingNotificationPublisher.publishCustomerProfile('customer_profile.deleted', profile);
   }
 

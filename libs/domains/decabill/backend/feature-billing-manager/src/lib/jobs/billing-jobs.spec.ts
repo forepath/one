@@ -43,9 +43,6 @@ const PREVIOUS: Record<string, { queue: string; schedule?: number | string; find
   'meter-collect': { queue: 'metering', schedule: 60_000, finder: true },
   'addon-metrics-collect': { queue: 'metering', schedule: 300_000, finder: true },
   'contributor-collect': { queue: 'contributors', schedule: 30_000, finder: true },
-  'search-index-sync': { queue: 'maintenance', finder: false },
-  'search-reindex': { queue: 'maintenance', schedule: 900_000, finder: true },
-  'alert-delivery': { queue: 'alerts', finder: false },
 };
 /** Jobs that do their work under the name of the schedule. */
 const DIRECT: Record<string, { queue: string; schedule?: number | string }> = {
@@ -134,8 +131,6 @@ describe('billing jobs', () => {
     expect(job('admin-bill-now')?.priority).toBeUndefined();
     expect(job('admin-bill-now')?.coordinatorQueue).toBe('billing');
     expect(job('price-recalc')?.priority).toBeGreaterThan(0);
-    expect(job('search-index-sync')?.priority).toBeUndefined();
-    expect(job('search-reindex')?.priority).toBeGreaterThan(0);
   });
 
   it('never charges the same customer or changes the same subscription twice at once', () => {

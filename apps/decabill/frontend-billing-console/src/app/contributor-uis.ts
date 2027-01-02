@@ -1,3 +1,4 @@
+import alertManager from '@decabill/alert-manager-console';
 import antivirus from '@decabill/antivirus-console';
 import containerManager from '@decabill/container-manager-console';
 import dnsManager from '@decabill/dns-manager-console';
@@ -16,4 +17,5 @@ export const CONTRIBUTOR_UIS: readonly DecabillUi[] = [
   interconnect,
   networkManager,
   updateManager,
+  alertManager,
 ];

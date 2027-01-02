@@ -11,6 +11,7 @@ describe('AREA_UIS', () => {
   it('name themselves', () => {
     expect(AREA_UIS.map(({ key, displayName }) => [key, displayName?.()])).toEqual([
       ['files', expect.stringMatching(/\S/)],
+      ['search', expect.stringMatching(/\S/)],
       ['signing', expect.stringMatching(/\S/)],
       ['tax-currency', expect.stringMatching(/\S/)],
     ]);

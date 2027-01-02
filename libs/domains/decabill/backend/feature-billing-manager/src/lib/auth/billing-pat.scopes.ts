@@ -55,11 +55,6 @@ export const BILLING_PAT_SCOPES = [
   'backups:read',
   'backups:write',
   'backups:admin',
-  // Alerts: read = alerts, channels (addresses shortened, never their secrets), presets and history, write = change
-  // them and send test messages, admin = alerts of every customer and presets for everyone
-  'alerts:read',
-  'alerts:write',
-  'alerts:admin',
   'usage:read',
   'usage:admin',
   // Promotions; write: redeem; admin: manage promotions
@@ -121,8 +116,6 @@ export const BILLING_PAT_SCOPES = [
   // remove and clear
   'notifications:read',
   'notifications:write',
-  // Quick search over all kinds of records; finds only kinds whose list scope the token also has
-  'search:read',
   'datev:admin',
   // Inventory: warehouses, compartments, articles, stock movements and withdrawal requests (admin-only)
   'inventory:admin',

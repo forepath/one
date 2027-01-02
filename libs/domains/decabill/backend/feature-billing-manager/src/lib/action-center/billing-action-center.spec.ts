@@ -233,23 +233,6 @@ describe('Decabill action center sources', () => {
     expect(captured.find((entry) => entry.sql.includes(marker))?.sql).toContain("ad.module_key = 'backup-manager'");
   });
 
-  it('lists services with critical alerts only', async () => {
-    const row = { id: 'item-7', subscription_id: 'sub-7', number: 'SUB-7', label: 'web-2', customer: 'ACME' };
-    const { runner, captured } = recordingRunner((sql) =>
-      sql.includes('FROM billing_alert_incidents')
-        ? [{ ...row, count: '2', at: new Date('2026-12-28T09:00:00Z'), total: '1' }]
-        : [],
-    );
-    const groups = await new BillingServicesActionSource(runner as never).collect(context);
-    const sql = captured.find((entry) => entry.sql.includes('FROM billing_alert_incidents'))?.sql;
-
-    expect(groups.map((group) => [group.type, group.severity])).toEqual([
-      ['decabill.services.alerts_active', 'danger'],
-    ]);
-    expect(sql).toContain("i.status = 'firing' AND i.severity = 'danger'");
-    expect(sql).toContain("ad.module_key = 'alert-manager'");
-  });
-
   it('lists failed spool jobs and letters that need attention', async () => {
     const { runner } = recordingRunner((sql) =>
       sql.includes('billing_spool_jobs')

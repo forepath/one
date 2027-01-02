@@ -175,7 +175,9 @@ describe('CustomerServiceTasksSource', () => {
     'backups:read': ['service.backups_failed', 'service.backups_overdue', 'service.backups_no_target'],
     'alerts:read': ['alert-manager.firing'],
   };
-  const moduleKeys = [...new Set(listServiceConditions(ACME_REGISTRATIONS).map(({ moduleKey }) => moduleKey))];
+  const moduleKeys = [
+    ...new Set([...listServiceConditions(ACME_REGISTRATIONS).map(({ moduleKey }) => moduleKey), 'alert-manager']),
+  ];
   const typesFor = async (mayRead: CustomerTaskContext['mayRead']) => {
     query.mockImplementation(async (sql: string) =>
       sql.includes('AS module_keys') ? services(...moduleKeys) : [{ item_id: 'item-1', count: null, at: now }],

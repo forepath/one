@@ -263,12 +263,6 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
     (ctx) => `Document expired: ${asString(ctx.documentTitle)} (${asString(ctx.documentNumber)})`,
     documentParams,
   ),
-  'alert-message': subject(
-    'email.alertMessage.subject',
-    (ctx) => asString(ctx.title),
-    (ctx) => ({ title: asString(ctx.title) }),
-  ),
-  'alert-channel-code': subject('email.alertChannelCode.subject', () => 'Confirm this address for alerts'),
   'notification-routing-changed': subject(
     'email.notificationRoutingChanged.subject',
     () => 'Your notification routing was changed',
@@ -310,8 +304,6 @@ export const BILLING_EMAIL_EVENTS = [
   'app_installation.failed',
   'backup.failed',
   'backup.overdue',
-  'alert.channel_message',
-  'alert.channel_code_requested',
   'customer_dns_account.verification_failed',
   'customer_dns_account.locked',
   'customer_dns_account.unlocked',

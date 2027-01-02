@@ -7,15 +7,15 @@ import {
 } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
-import { BadRequestException, Injectable, NotFoundException, Optional, Inject } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { parseMarkSentAt, shouldNotify, type MarkDocumentSentDto } from '../../dto/document-delivery.dto';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { mapOfferToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
@@ -69,7 +69,7 @@ export class OfferArchiveService {
     private readonly offerPdfService: OfferPdfService,
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly auditLog: BillingAuditLogService,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
@@ -213,7 +213,7 @@ export class OfferArchiveService {
 
     this.billingNotificationPublisher.publishOffer('offer.archived', archived);
     recordOfferTransition(OfferStatus.ARCHIVED);
-    this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(archived, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('offers', mapOfferToSearchDocument(archived, getRequiredTenantId()));
 
     return await this.mapDetail(id);
   }
@@ -268,7 +268,7 @@ export class OfferArchiveService {
   async afterDelivery(id: string): Promise<AdminOfferDetailResponseDto> {
     const sent = await this.offersRepository.findByIdOrThrow(id);
 
-    this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(sent, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('offers', mapOfferToSearchDocument(sent, getRequiredTenantId()));
 
     return await this.mapDetail(id);
   }

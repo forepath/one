@@ -40,7 +40,7 @@ export class ContainerManagerCollectJob {
   private async collect(): Promise<void> {
     const eligible: ServiceRecord[] = [];
 
-    for (const item of await this.services.findAllLiveProvisionedWithActiveModule(CONTAINER_MANAGER_MODULE_KEY)) {
+    for (const item of await this.services.findAllRunningWithActiveModule(CONTAINER_MANAGER_MODULE_KEY)) {
       if (await this.nodeExecution.canExecute(item)) eligible.push(item);
     }
 

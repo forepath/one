@@ -1,15 +1,19 @@
 import { areaToken } from '@forepath/shared/shared/util-contributor-contract';
 
+import type { QuickSearchRecordsApi } from '../search/quick-search.types';
+
 import type { NodeExecutionApi } from './node-execution.types';
 import type {
   AddonCatalogApi,
   AddonModulesApi,
   AddonOffersApi,
   AddonReadinessApi,
+  AddressEmailsApi,
   AuditLogApi,
   CollectionEmailsApi,
   CollectionSettingsApi,
   CurrencyRatesApi,
+  CustomerLanguagesApi,
   EventsApi,
   MetricSamplesApi,
   IssuerApi,
@@ -38,6 +42,8 @@ export const NODE_EXECUTION = areaToken<NodeExecutionApi>('decabill', 'node-exec
 export const AUDIT_LOG = areaToken<AuditLogApi>('decabill', 'audit-log');
 export const EVENTS = areaToken<EventsApi>('decabill', 'events');
 export const NOTICES = areaToken<NoticesApi>('decabill', 'notices');
+export const ADDRESS_EMAILS = areaToken<AddressEmailsApi>('decabill', 'address-emails');
+export const CUSTOMER_LANGUAGES = areaToken<CustomerLanguagesApi>('decabill', 'customer-languages');
 export const COLLECTION_EMAILS = areaToken<CollectionEmailsApi>('decabill', 'collection-emails');
 export const COLLECTION_SETTINGS = areaToken<CollectionSettingsApi>('decabill', 'collection-settings');
 export const PORT_CLAIMS = areaToken<PortClaimsApi>('decabill', 'port-claims');
@@ -48,3 +54,4 @@ export const PROVIDER_CREDENTIALS = areaToken<ProviderCredentialsApi>('decabill'
 export const REGISTRARS = areaToken<RegistrarsApi>('decabill', 'registrars');
 export const SERVICE_LIFECYCLE = areaToken<ServiceLifecycleApi>('decabill', 'service-lifecycle');
 export const ISSUER = areaToken<IssuerApi>('decabill', 'issuer');
+export const QUICK_SEARCH_RECORDS = areaToken<QuickSearchRecordsApi>('decabill', 'quick-search-records');

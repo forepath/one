@@ -1,9 +1,5 @@
 import { IDENTITY_NOTIFICATION_EVENTS } from '@forepath/identity/backend';
-import {
-  ACTION_CENTER_NOTIFICATION_EVENTS,
-  APPLICATION_NOTIFICATION_EVENTS,
-  SEARCH_NOTIFICATION_EVENTS,
-} from '@forepath/shared/backend';
+import { ACTION_CENTER_NOTIFICATION_EVENTS, APPLICATION_NOTIFICATION_EVENTS } from '@forepath/shared/backend';
 
 /**
  * Decabill webhook event catalog. Names follow the shared convention (`WEBHOOK_EVENT_TYPE_PATTERN`,
@@ -115,9 +111,6 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'backup_restore.completed',
   'backup_restore.failed',
   'backup_target.missing',
-  // Alerts (ids, names, numbers and codes only, never addresses of channels).
-  'alert.triggered',
-  'alert.resolved',
   // Node agents (ids and hostname only, never keys, tokens or script content). node_action.failed: durable actions only.
   'node_agent.enrolled',
   'node_agent.online',
@@ -186,7 +179,6 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'supplier_creditor.allocated',
   ...APPLICATION_NOTIFICATION_EVENTS,
   ...ACTION_CENTER_NOTIFICATION_EVENTS,
-  ...SEARCH_NOTIFICATION_EVENTS,
   'offer.created',
   'offer.updated',
   'offer.archived',

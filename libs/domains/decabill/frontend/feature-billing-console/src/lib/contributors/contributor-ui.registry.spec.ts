@@ -11,6 +11,7 @@ import {
   contributorPageNavItems,
   collectDnsAccountSections,
   collectDnsZoneRoutes,
+  collectServiceChartLines,
 } from './contributor-ui.registry';
 import type { ContributorUiModule } from './contributor-ui.types';
 
@@ -234,6 +235,12 @@ describe('contributor UI registry merge', () => {
 
     expect(collectDnsAccountSections(modules)).toEqual([section]);
     expect(collectDnsZoneRoutes(modules)).toEqual([{ path: 'first' }]);
+  });
+
+  it('collects what modules draw into the charts of a service', () => {
+    const lines = { ui: { key: 'x' }, load: jest.fn() };
+
+    expect(collectServiceChartLines([{}, { serviceChartLines: [lines] }])).toEqual([lines]);
   });
 
   it('collects the tabs modules add to pages of others (first wins per id)', () => {

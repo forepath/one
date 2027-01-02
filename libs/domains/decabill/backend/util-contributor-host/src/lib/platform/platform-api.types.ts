@@ -33,8 +33,8 @@ export interface ServicesApi {
   findServicesByIds(userId: string, ids: string[]): Promise<ServiceRecord[]>;
   /** Services of a customer that have a server and the add-on, with subscription and plan. */
   findLiveProvisionedWithActiveModule(userId: string, moduleKey: string, limit?: number): Promise<ServiceRecord[]>;
-  /** All services that have a server and the add-on, however the server is reached (node agent or SSH). */
-  findAllLiveProvisionedWithActiveModule(moduleKey: string): Promise<ServiceRecord[]>;
+  /** The same for all customers, without suspended services. Ordered by id. */
+  findAllRunningWithActiveModule(moduleKey: string): Promise<ServiceRecord[]>;
   /** All services that have a server and can be reached over SSH. */
   findLiveProvisionedWithSshKey(): Promise<ServiceRecord[]>;
   /** A suspended service blocks changes of customers to the whole subscription. */
@@ -156,6 +156,30 @@ export interface EventsApi {
     userId?: string,
     email?: EventEmailDetails | CustomerEventEmailDetails,
   ): void;
+}
+
+export interface AddressEmail {
+  /** The email goes to exactly this address, whatever the customer has set for emails. */
+  to: string;
+  language: EmailLanguage;
+  /** Identifies what the email is about in the logs. */
+  correlationId: string;
+  /** Values for the template. */
+  context: Record<string, unknown>;
+}
+
+/** Emails to addresses that a contributor keeps itself. */
+export interface AddressEmailsApi {
+  /** Sends the email that the event declares. Throws when it cannot be queued. */
+  send(eventType: string, email: AddressEmail): Promise<void>;
+}
+
+export type EmailLanguage = 'en' | 'de';
+
+/** The language in which customers get emails. */
+export interface CustomerLanguagesApi {
+  /** Without a choice of the customer it is the default of the installation. */
+  getLanguage(userId: string): Promise<EmailLanguage>;
 }
 
 /** Emails about unpaid claims that somebody else takes over. */

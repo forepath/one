@@ -1,9 +1,9 @@
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import type { OutputLanguage } from '@forepath/shared/backend';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { mapDocumentBuildingBlockToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { mapDocumentBuildingBlockToSearchDocument } from '../../search/documents/documents-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import type {
@@ -51,7 +51,7 @@ export class DocumentBuildingBlocksService {
     private readonly auditLog: BillingAuditLogService,
     private readonly notifications: BillingNotificationPublisher,
     @Optional() private readonly languages?: BillingOutputLanguageService,
-    @Optional() private readonly search?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly search?: SearchIndexApi,
   ) {}
 
   /** Keeps the search index in step (name / number lookups); archived entries leave it. */

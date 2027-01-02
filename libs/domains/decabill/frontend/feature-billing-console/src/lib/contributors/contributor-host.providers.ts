@@ -1,11 +1,12 @@
 import type { Provider } from '@angular/core';
 import { type Environment, ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import {
+  CONSOLE_CAPABILITIES,
+  CUSTOMER_SELECT,
+  QUICK_SEARCH_HOST,
   CODE_EDITOR,
   type CodeEditorLoader,
-  CONSOLE_CAPABILITIES,
   CONTRIBUTOR_OFFERS,
-  CUSTOMER_SELECT,
   PAGE_TABS,
   type PageTabsApi,
   COUNTRIES,
@@ -16,6 +17,7 @@ import { API_URL, CLIPBOARD, ContributorInjectorsService, NOTIFY } from '@forepa
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { BILLING_COUNTRY_OPTIONS } from '../billing-country-options';
+import { ServiceChartLinesService } from '../service-detail-page/chart-lines/service-chart-lines.service';
 
 import { ConsoleCapabilitiesService } from './console-capabilities.service';
 import { ContributorOffersService } from './contributor-offers.service';
@@ -30,9 +32,12 @@ const pageTabs = (tabs: Record<string, readonly ContributorPageTab[]>): PageTabs
   view: ContributorPageTabComponent,
 });
 
+import { QuickSearchHostService } from './quick-search-host.service';
+
 /** Everything that contributor libraries may use from this console. */
 export const CONTRIBUTOR_HOST_PROVIDERS: readonly Provider[] = [
   ContributorInjectorsService,
+  ServiceChartLinesService,
   { provide: API_URL, useFactory: ({ billing }: Environment) => billing.urls.restApi, deps: [ENVIRONMENT] },
   { provide: NOTIFY, useExisting: NotifyService },
   { provide: CLIPBOARD, useExisting: ClipboardService },
@@ -41,6 +46,8 @@ export const CONTRIBUTOR_HOST_PROVIDERS: readonly Provider[] = [
   { provide: SECOND_FACTOR, useValue: CONTRIBUTOR_SECOND_FACTOR },
   ConsoleCapabilitiesService,
   { provide: CONSOLE_CAPABILITIES, useExisting: ConsoleCapabilitiesService },
+  QuickSearchHostService,
+  { provide: QUICK_SEARCH_HOST, useExisting: QuickSearchHostService },
   { provide: CODE_EDITOR, useValue: loadCodeEditor },
   { provide: PAGE_TABS, useFactory: pageTabs, deps: [CONTRIBUTOR_PAGE_TABS] },
   ContributorOffersService,

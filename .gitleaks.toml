@@ -62,3 +62,10 @@ regexTarget = 'secret'
 regexes = [
   '''^dns/getZoneDetails$''',
 ]
+
+[[allowlists]]
+description = 'Made-up keys and tokens of unit tests, in helper files next to the specs that use them'
+paths = [
+  '''(^|/)contributors/container-manager/backend/src/testing/swarm-world\.testing\.ts$''',
+  '''(^|/)contributors/interconnect/backend/src/testing/interconnect-desired-state\.testing\.ts$''',
+]

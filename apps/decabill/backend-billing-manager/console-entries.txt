@@ -1,9 +1,14 @@
+page alert-manager /addons/alert-channels
+page alert-manager /addons/alert-presets
+page alert-manager /administration/extensions/alert-channels
+page alert-manager /administration/extensions/alert-presets
 page interconnect /addons/networks
 page interconnect /administration/extensions/networks
 page network-manager /addons/firewall-presets
 page network-manager /addons/ips-presets
 page network-manager /administration/extensions/firewall-presets
 page network-manager /administration/extensions/ips-presets
+tab alert-manager alert-manager
 tab antivirus antivirus
 tab container-manager container-manager
 tab dns-manager dns-manager

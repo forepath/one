@@ -54,9 +54,6 @@ export const NON_ROUTABLE_EMAIL_EVENTS = [
   'subscription.ssh_access_granted',
   // Confirmation code of a signature: part of the signer's identity check, always to the party's own address.
   'document.signing_code',
-  // Alert channels are the routing of alerts: always exactly to the address of the channel.
-  'alert.channel_message',
-  'alert.channel_code_requested',
 ] as const satisfies readonly BillingEmailEventType[];
 
 export type NonRoutableEmailEventType = (typeof NON_ROUTABLE_EMAIL_EVENTS)[number];

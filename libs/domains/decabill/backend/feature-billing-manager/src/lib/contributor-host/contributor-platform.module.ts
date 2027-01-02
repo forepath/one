@@ -5,11 +5,13 @@ import {
   ADDON_MODULES,
   ADDON_OFFERS,
   ADDON_READINESS,
+  ADDRESS_EMAILS,
   AUDIT_LOG,
   COLLECTION_EMAILS,
   COLLECTION_SETTINGS,
   CURRENCY_RATES,
   CUSTOMER_DNS_ACCOUNTS,
+  CUSTOMER_LANGUAGES,
   DNS_ZONE_GRANTS,
   DNS_ZONE_HOSTING,
   DNS_ZONE_OFFERS,
@@ -17,14 +19,18 @@ import {
   EVENTS,
   METRIC_SAMPLES,
   ISSUER,
+  NODE_AGENTS,
   NODE_EXECUTION,
   NOTICES,
   PLANS,
   SERVICE_HOSTNAMES,
   PORT_CLAIMS,
+  QUICK_SEARCH_RECORDS,
   PROVIDER_CREDENTIALS,
+  PROVIDERS,
   REGISTRARS,
   SERVICE_LIFECYCLE,
+  SERVICE_MEASUREMENTS,
   SERVICES,
   SUBSCRIPTION_ADDONS,
   SUBSCRIPTIONS,
@@ -33,6 +39,7 @@ import {
   TENANT_VIEWS,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { UserEntity, UsersRepository } from '@forepath/identity/backend';
+import { SEARCH_SOURCES } from '@forepath/search-index-api';
 import type { AreaToken } from '@forepath/shared/shared/util-contributor-contract';
 import { type ExistingProvider, Global, Module, type Type } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -64,6 +71,10 @@ import { ServiceLifecycleEventsService } from '../lifecycle/services/service-lif
 import { AddonMetricSampleEntity } from '../metrics/addon-metric-sample.entity';
 import { AddonMetricSamplesRepository } from '../metrics/addon-metric-samples.repository';
 import { MetricSamplesService } from '../metrics/metric-samples.service';
+import { NodeAgentMetricSampleEntity } from '../node-agents/entities/node-agent-metric-sample.entity';
+import { NodeAgentEntity } from '../node-agents/entities/node-agent.entity';
+import { NodeAgentMetricSamplesRepository } from '../node-agents/repositories/node-agent-misc.repositories';
+import { NodeAgentsRepository } from '../node-agents/repositories/node-agents.repository';
 import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { VatIdValidationEnqueueAdapter } from '../queue/vat-id-validation-enqueue.adapter';
 import { AddonsRepository } from '../repositories/addons.repository';
@@ -75,8 +86,11 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { QuickSearchRecordsService } from '../search/quick-search-records.service';
+import { SearchIndexSourcesService } from '../search/search-index-sources.service';
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
+import { AddonNavigationService } from '../services/addon-navigation.service';
 import { AddonOfferingService } from '../services/addon-offering.service';
 import { AddonRuntimeGuardService } from '../services/addon-runtime-guard.service';
 import { BillingAuditLogService } from '../services/billing-audit-log.service';
@@ -84,15 +98,20 @@ import { BillingIssuerConfigService } from '../services/billing-issuer-config.se
 import { NodeExecutionService } from '../services/node-execution.service';
 import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
 
+import { AddressEmailsService } from './address-emails.service';
 import { BooksService } from './books.service';
 import { BuyerProfilesService } from './buyer-profiles.service';
 import { ContributorEventsService } from './contributor-events.service';
 import { CurrencyRatesService } from './currency-rates.service';
 import { CurrencyUsageService } from './currency-usage.service';
+import { CustomerLanguagesService } from './customer-languages.service';
 import { RegistrarsService } from './domain-registrars/registrars.service';
 import { FileLocationsService } from './file-locations/file-locations.service';
 import { IssuerService } from './issuer.service';
+import { NodeAgentsHostService } from './node-agents-host.service';
 import { PortClaimsService } from './port-claims.service';
+import { ProvidersService } from './providers.service';
+import { ServiceMeasurementsService } from './service-measurements.service';
 import { TenantViewsService } from './tenant-views.service';
 import { UserConfirmationService } from './user-confirmation.service';
 
@@ -114,6 +133,8 @@ const PLATFORM = [
   offer(AUDIT_LOG, BillingAuditLogService),
   offer(EVENTS, ContributorEventsService),
   offer(NOTICES, BillingNotificationSinkService),
+  offer(ADDRESS_EMAILS, AddressEmailsService),
+  offer(CUSTOMER_LANGUAGES, CustomerLanguagesService),
   offer(COLLECTION_EMAILS, BillingEmailPublisher),
   offer(COLLECTION_SETTINGS, DunningConfigService),
   offer(DNS_ZONES, DnsZonesRepository),
@@ -130,6 +151,9 @@ const PLATFORM = [
   offer(SERVICE_LIFECYCLE, ServiceLifecycleEventsService),
   offer(PORT_CLAIMS, PortClaimsService),
   offer(METRIC_SAMPLES, MetricSamplesService),
+  offer(SERVICE_MEASUREMENTS, ServiceMeasurementsService),
+  offer(PROVIDERS, ProvidersService),
+  offer(NODE_AGENTS, NodeAgentsHostService),
   offer(TENANT_VIEWS, TenantViewsService),
   offer(ISSUER, IssuerService),
   offer(FILE_LOCATIONS, FileLocationsService),
@@ -137,6 +161,8 @@ const PLATFORM = [
   offer(BOOKS, BooksService),
   offer(CURRENCY_USAGE, CurrencyUsageService),
   offer(VAT_ID_JOBS, VatIdValidationEnqueueAdapter),
+  offer(SEARCH_SOURCES, SearchIndexSourcesService),
+  offer(QUICK_SEARCH_RECORDS, QuickSearchRecordsService),
 ];
 
 /** The side of the host API that contributors inject. They only see the tokens, never the classes behind them. */
@@ -153,6 +179,8 @@ const PLATFORM = [
       CustomerReferenceEntity,
       DnsZoneEntity,
       DnsZoneGrantEntity,
+      NodeAgentEntity,
+      NodeAgentMetricSampleEntity,
       ReservedHostnameEntity,
       ScriptEntity,
       ServicePlanDnsZoneEntity,
@@ -166,8 +194,10 @@ const PLATFORM = [
   providers: [
     AddonChildrenService,
     AddonMetricSamplesRepository,
+    AddonNavigationService,
     AddonOfferingService,
     AddonsRepository,
+    AddressEmailsService,
     BillingAuditLogService,
     BillingAuditLogsRepository,
     BillingEmailPublisher,
@@ -179,6 +209,7 @@ const PLATFORM = [
     CustomerCloudCredentialsService,
     CurrencyUsageService,
     CustomerDnsAccountsService,
+    CustomerLanguagesService,
     CustomerProfilesRepository,
     DnsZoneGrantsRepository,
     DnsZonesRepository,
@@ -186,10 +217,17 @@ const PLATFORM = [
     DunningConfigService,
     ReservedHostnamesRepository,
     MetricSamplesService,
+    NodeAgentMetricSamplesRepository,
+    NodeAgentsHostService,
+    NodeAgentsRepository,
+    ProvidersService,
     RegistrarsService,
     FileLocationsService,
     IssuerService,
+    QuickSearchRecordsService,
+    SearchIndexSourcesService,
     ScriptsRepository,
+    ServiceMeasurementsService,
     ServicePlanDnsZonesRepository,
     ServicePlansRepository,
     SubscriptionAddonsRepository,

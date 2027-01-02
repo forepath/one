@@ -1,9 +1,8 @@
+import { getExchangedPatUserId, getInternalMcpUserId } from '@forepath/shared/backend/util-access';
 import { isMcpRequestPath } from '@forepath/shared/backend/util-http-context';
 import { recordSharedCounter } from '@forepath/shared/backend/util-otel/metrics';
 import { ExecutionContext, Injectable } from '@nestjs/common';
 import { ThrottlerGuard, type ThrottlerLimitDetail } from '@nestjs/throttler';
-
-import { getExchangedPatUserId, getInternalMcpUserId } from './internal-mcp-request';
 
 /**
  * Drop-in replacement for `ThrottlerGuard` that counts rejected requests as

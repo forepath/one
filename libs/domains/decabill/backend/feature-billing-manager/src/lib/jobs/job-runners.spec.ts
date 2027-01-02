@@ -36,8 +36,6 @@ import { PlanPriceMigrateRunner } from './plan-price-migrate.job';
 import { PriceRecalcFinder, PriceRecalcRunner, resolvePriceRecalcRunDate } from './price-recalc.job';
 import { RenewalReminderFinder, RenewalReminderRunner } from './renewal-reminder.job';
 import { ScriptPayloadCleanupRunner } from './script-payload-cleanup.job';
-import { SearchIndexSyncRunner } from './search-index-sync.job';
-import { SearchReindexFinder, searchReindexJob, SearchReindexRunner } from './search-reindex.job';
 import { ServerTeardownRetryFinder, ServerTeardownRetryRunner } from './server-teardown-retry.job';
 import { SpoolerFinder, SpoolerRunner } from './spooler.job';
 import { SubscriptionBillingFinder, SubscriptionBillingRunner } from './subscription-billing.job';
@@ -419,38 +417,6 @@ describe('jobs of the billing manager', () => {
     process.env.BILLING_METER_COLLECT_ENABLED = 'false';
     await new MeterCollectRunner(handler as never).run({ tenantId });
     expect(handler['processTenant']).toHaveBeenCalledTimes(1);
-  });
-
-  it('writes the search again page by page and announces it', async () => {
-    const handler = service({
-      listEntityTypes: ['invoice'],
-      publishReindexStarted: undefined,
-      publishReindexCompleted: undefined,
-      publishReindexFailed: undefined,
-      processReindexUnit: jest
-        .fn()
-        .mockResolvedValueOnce({ hasMore: true, nextOffset: 50 })
-        .mockResolvedValue({ hasMore: false }),
-      processSyncUnit: undefined,
-    });
-    const unit = { tenantId, entityType: 'invoice' as never, offset: 0 };
-    const finder = new SearchReindexFinder(handler as never, enqueuer);
-
-    await runWithTenantId(tenantId, () => finder.find());
-    expect(jobs.enqueue).toHaveBeenLastCalledWith(searchReindexJob, unit);
-    expect(handler['publishReindexCompleted']).toHaveBeenCalledWith(tenantId, 1);
-
-    await new SearchReindexRunner(handler as never, enqueuer).run(unit);
-    expect(jobs.enqueue).toHaveBeenLastCalledWith(searchReindexJob, { ...unit, offset: 50 });
-    await new SearchReindexRunner(handler as never, enqueuer).run({ ...unit, offset: 50 });
-    expect(jobs.enqueue).toHaveBeenCalledTimes(2);
-
-    jobs.enqueue.mockRejectedValueOnce(new Error('queue is down'));
-    await expect(runWithTenantId(tenantId, () => finder.find())).rejects.toThrow('queue is down');
-    expect(handler['publishReindexFailed']).toHaveBeenCalledWith(tenantId, 'queue is down');
-
-    await new SearchIndexSyncRunner(handler as never).run(unit as never);
-    expect(handler['processSyncUnit']).toHaveBeenCalledWith(unit);
   });
 
   it('tells the spooler which attempt it is', async () => {

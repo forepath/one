@@ -10,6 +10,7 @@ import {
   OSS_THRESHOLD,
 } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
@@ -37,8 +38,7 @@ import { InvoiceVoidDocumentsRepository } from '../repositories/invoice-void-doc
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { mapInvoiceToSearchDocument } from '../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { mapInvoiceToSearchDocument } from '../search/invoices/invoices-search-document.utils';
 import { PreferredLetterService } from '../spooler/preferred-letter.service';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
@@ -110,7 +110,7 @@ export class InvoiceService {
     private readonly customerTrustScoreService: CustomerTrustScoreService,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     @Inject(OSS_THRESHOLD) private readonly ossThresholdService: OssThresholdApi,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
@@ -226,10 +226,7 @@ export class InvoiceService {
     });
 
     this.billingNotificationPublisher.publishInvoice('invoice.created', invoice);
-    this.billingSearchIndexService.scheduleUpsert(
-      'invoices',
-      mapInvoiceToSearchDocument(invoice, getRequiredTenantId()),
-    );
+    this.searchIndex.scheduleUpsert('invoices', mapInvoiceToSearchDocument(invoice, getRequiredTenantId()));
 
     return invoice;
   }

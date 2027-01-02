@@ -11,8 +11,9 @@ import {
 } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, NotFoundException, Optional, Inject } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import type { PaginatedBillingAuditLogsResponseDto } from '../../dto/admin-billing.dto';
@@ -22,8 +23,7 @@ import { InventoryArticlesRepository } from '../../inventory/repositories/invent
 import { assertInventoryArticlesExist } from '../../inventory/utils/inventory-article-references.util';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
-import { mapOfferToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
 import { CustomerCurrencyService } from '../../services/customer-currency.service';
@@ -108,7 +108,7 @@ export class OffersAdminService {
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
     private readonly offerArchiveService: OfferArchiveService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
@@ -187,7 +187,7 @@ export class OffersAdminService {
       'offer.created',
       await this.offersRepository.findByIdOrThrow(offer.id),
     );
-    this.billingSearchIndexService.scheduleUpsert(
+    this.searchIndex.scheduleUpsert(
       'offers',
       mapOfferToSearchDocument(await this.offersRepository.findByIdOrThrow(offer.id), getRequiredTenantId()),
     );
@@ -260,7 +260,7 @@ export class OffersAdminService {
 
     this.billingNotificationPublisher.publishOffer('offer.revoked', revoked);
     recordOfferTransition(OfferStatus.REVOKED);
-    this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(revoked, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('offers', mapOfferToSearchDocument(revoked, getRequiredTenantId()));
 
     return await this.get(id);
   }
@@ -413,7 +413,7 @@ export class OffersAdminService {
 
     this.billingNotificationPublisher.publishOffer('offer.expired', expired);
     recordOfferTransition(OfferStatus.EXPIRED);
-    this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(expired, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('offers', mapOfferToSearchDocument(expired, getRequiredTenantId()));
   }
 
   async update(id: string, dto: UpdateAdminOfferDto, adminUserId?: string): Promise<AdminOfferDetailResponseDto> {

@@ -1,7 +1,7 @@
 import { ContainerManagerCollectJob } from './container-manager-collect.job';
 
 describe('ContainerManagerCollectJob', () => {
-  const servicesRepository = { findAllLiveProvisionedWithActiveModule: jest.fn() };
+  const servicesRepository = { findAllRunningWithActiveModule: jest.fn() };
   const nodeExecution = { canExecute: jest.fn() };
   const samplesRepository = {
     insertSample: jest.fn().mockResolvedValue(undefined),
@@ -36,7 +36,7 @@ describe('ContainerManagerCollectJob', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    servicesRepository.findAllLiveProvisionedWithActiveModule.mockResolvedValue([eligibleItem]);
+    servicesRepository.findAllRunningWithActiveModule.mockResolvedValue([eligibleItem]);
     nodeExecution.canExecute.mockResolvedValue(true);
   });
 
@@ -67,7 +67,7 @@ describe('ContainerManagerCollectJob', () => {
 
     await job.run(ctx);
 
-    expect(servicesRepository.findAllLiveProvisionedWithActiveModule).toHaveBeenCalledWith('container-manager');
+    expect(servicesRepository.findAllRunningWithActiveModule).toHaveBeenCalledWith('container-manager');
     expect(samplesRepository.insertSample).toHaveBeenCalledWith(
       expect.objectContaining({
         subscriptionId: 'sub-1',
@@ -92,7 +92,7 @@ describe('ContainerManagerCollectJob', () => {
   });
 
   it('collects from servers that are only reachable through the node agent', async () => {
-    servicesRepository.findAllLiveProvisionedWithActiveModule.mockResolvedValue([
+    servicesRepository.findAllRunningWithActiveModule.mockResolvedValue([
       { ...eligibleItem, sshPrivateKey: null, serverInfoSnapshot: null },
     ]);
     containers.collectLiveContainersForItem.mockResolvedValue({

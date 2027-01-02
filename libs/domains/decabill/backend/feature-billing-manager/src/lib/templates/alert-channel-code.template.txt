@@ -1,7 +1,0 @@
-{{{t "email.alertChannelCode.title"}}}
-
-{{{t "email.alertChannelCode.intro"}}}
-
-{{code}}
-
-{{{t "email.alertChannelCode.hint" minutes=minutes}}}

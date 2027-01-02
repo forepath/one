@@ -25,15 +25,13 @@ describe('notification routing constants', () => {
     expect(routed.length + fixed.length).toBe(BILLING_EMAIL_EVENTS.length);
   });
 
-  it('keeps withdrawal codes, collection case files, security notices and alert channels on their fixed recipients', () => {
+  it('keeps withdrawal codes, collection case files and security notices on their fixed recipients', () => {
     expect(NON_ROUTABLE_EMAIL_EVENTS).toEqual([
       'withdrawal.confirmation_requested',
       'collection_case.submitted',
       'customer_profile.notification_routing_changed',
       'subscription.ssh_access_granted',
       'document.signing_code',
-      'alert.channel_message',
-      'alert.channel_code_requested',
     ]);
   });
 

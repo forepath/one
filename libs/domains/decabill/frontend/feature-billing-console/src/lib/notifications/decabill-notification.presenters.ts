@@ -401,10 +401,6 @@ export function decabillNotificationPresenters(
         $localize`:@@decabillNotifications-spoolJobFailedMessage:A spooler job (${notificationParam(event, 'kind')}:kind:) failed after ${notificationNumberParam(event, 'attempts')}:attempts: attempts.`,
       link: () => link(['/administration/spooler']),
     },
-    'search.reindex.failed': {
-      title: $localize`:@@decabillNotifications-searchReindexFailedTitle:Search index rebuild failed`,
-      message: $localize`:@@decabillNotifications-searchReindexFailedMessage:The search index could not be rebuilt. Search results may be incomplete.`,
-    },
     'application.dependency_health_changed': {
       title: $localize`:@@decabillNotifications-dependencyHealthTitle:Platform status changed`,
       message: (event) =>

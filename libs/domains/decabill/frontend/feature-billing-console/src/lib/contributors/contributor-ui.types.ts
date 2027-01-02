@@ -8,6 +8,7 @@ import type {
   PageTabComponent,
   OfferPlanFieldsComponent,
   OrderPlanFieldsComponent,
+  ServiceChartLinesApi,
   ServiceTabComponent,
 } from '@forepath/decabill/frontend/util-contributor-host';
 import type { SettingLabel } from '@forepath/shared/frontend/feature-settings';
@@ -31,6 +32,9 @@ export interface LazyContributorComponent<T extends Type<unknown> = Type<unknown
 
 export type LazyServiceTab = LazyContributorComponent<ServiceTabComponent>;
 export type LazyDnsAccountSection = LazyContributorComponent<DnsAccountSectionComponent>;
+
+/** Service for lines in charts, loaded with the state of its contributor. */
+export type LazyServiceChartLines = LazyContributorComponent<Type<ServiceChartLinesApi>>;
 
 export interface ContributorNavItem {
   activePaths: string[];
@@ -87,6 +91,12 @@ export const DNS_ACCOUNT_SECTIONS = new InjectionToken<readonly LazyDnsAccountSe
   factory: () => [],
 });
 
+/** What contributors draw into the charts of a service. */
+export const SERVICE_CHART_LINES = new InjectionToken<readonly LazyServiceChartLines[]>('SERVICE_CHART_LINES', {
+  providedIn: 'root',
+  factory: () => [],
+});
+
 export interface ContributorNgrxRegistration {
   facades: Type<unknown>[];
   states: Array<{ name: string; reducer: ActionReducer<unknown> }>;
@@ -110,6 +120,8 @@ export interface ContributorUiModule {
   lazyTabs?: Record<string, LazyServiceTab>;
   /** What the module shows on the page of an own DNS account. */
   dnsAccountSections?: readonly LazyDnsAccountSection[];
+  /** What the module draws into the charts of a service. */
+  serviceChartLines?: readonly LazyServiceChartLines[];
   /** Routes below the page of a DNS zone in the administration (the first module that has some). */
   dnsZoneRoutes?: readonly Route[];
   /** Localized service tab names, keyed by tab id (without one the backend's label is shown). */

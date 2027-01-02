@@ -332,29 +332,28 @@ export class SubscriptionItemsRepository {
     return await qb.orderBy('sub.number', 'ASC').addOrderBy('item.created_at', 'ASC').take(limit).getMany();
   }
 
-  /**
-   * Running servers of the tenant whose subscription has an active add-on of the module `moduleKey`, however they are
-   * reached (node agent or SSH).
-   */
-  async findAllLiveProvisionedWithActiveModule(moduleKey: string): Promise<SubscriptionItemEntity[]> {
+  /** Live, provisioned, not suspended services of every customer with the active add-on (with subscription and plan). */
+  async findAllRunningWithActiveModule(moduleKey: string): Promise<SubscriptionItemEntity[]> {
     const qb = this.repository
       .createQueryBuilder('item')
       .innerJoinAndSelect('item.subscription', 'sub')
+      .leftJoinAndSelect('sub.plan', 'plan')
+      .leftJoinAndSelect('item.serviceType', 'st')
       .innerJoin('users', 'user', 'user.id = sub.user_id')
       .where("item.provisioning_status = 'active'")
       .andWhere("COALESCE(TRIM(item.provider_reference), '') <> ''")
       .andWhere('item.suspended_at IS NULL')
-      .andWhere('sub.status IN (:...liveStatuses)', { liveStatuses: [...LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES] })
+      .andWhere('sub.status IN (:...statuses)', { statuses: [...LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES] })
       .andWhere(
         `EXISTS (SELECT 1 FROM billing_subscription_addons sa INNER JOIN billing_addons addon ON addon.id = sa.addon_id
           WHERE sa.subscription_id = sub.id AND sa.status = 'active' AND addon.implementation_type = 'module'
-          AND addon.module_key = :moduleKey AND addon.tenant_id = :addonTenantId)`,
-        { moduleKey, addonTenantId: getRequiredTenantId() },
+          AND addon.module_key = :moduleKey AND addon.tenant_id = :tenantId)`,
+        { moduleKey },
       );
 
     applyUserTenantFilter(qb, 'user');
 
-    return await qb.getMany();
+    return await qb.orderBy('item.id', 'ASC').getMany();
   }
 
   /** Whether any item of the subscription is suspended (blocks customer actions on the whole subscription). */

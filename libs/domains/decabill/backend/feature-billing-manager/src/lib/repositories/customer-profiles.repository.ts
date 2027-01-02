@@ -1,20 +1,19 @@
 import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UserEntity } from '@forepath/identity/backend';
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
-import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { CUSTOMER_PROFILES_SEARCH } from '../search/customers/customers-search.constants';
 
 @Injectable()
 export class CustomerProfilesRepository {
   constructor(
     @InjectRepository(CustomerProfileEntity)
     private readonly repository: Repository<CustomerProfileEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   async findByUserId(userId: string): Promise<CustomerProfileEntity | null> {
@@ -69,13 +68,13 @@ export class CustomerProfilesRepository {
     offset: number,
     search?: string,
   ): Promise<{ items: CustomerProfileEntity[]; total: number }> {
-    if (search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('customer-profiles', search.trim(), {
+    if (search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('customer-profiles', search.trim(), {
         tenantId: getRequiredTenantId(),
         limit,
         offset,
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated;
@@ -121,7 +120,7 @@ export class CustomerProfilesRepository {
     applyUserTenantFilter(qb, 'user');
 
     if (search?.trim()) {
-      applyBillingSearchIlike(qb, 'customer-profiles', 'profile', search);
+      filterBySearchText(qb, CUSTOMER_PROFILES_SEARCH, 'profile', search);
     }
 
     const total = await qb.getCount();

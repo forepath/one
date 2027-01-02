@@ -5,9 +5,12 @@ import type { ConsoleCapabilitiesApi } from '../types/console-capabilities.types
 import type { ContributorOffersApi } from '../types/contributor-offer.types';
 import type { CountryOption } from '../types/country.types';
 import type { PageTabsApi } from '../types/page-tab.types';
+import type { QuickSearchHostApi } from '../types/quick-search-host.types';
 import type { SecondFactorApi } from '../types/second-factor.types';
 
 export const CONSOLE_CAPABILITIES = new InjectionToken<ConsoleCapabilitiesApi>('DECABILL_CONSOLE_CAPABILITIES');
+export const QUICK_SEARCH_HOST = new InjectionToken<QuickSearchHostApi>('DECABILL_QUICK_SEARCH_HOST');
+
 export const CODE_EDITOR = new InjectionToken<CodeEditorLoader>('DECABILL_CODE_EDITOR');
 export const PAGE_TABS = new InjectionToken<PageTabsApi>('DECABILL_PAGE_TABS');
 export const CONTRIBUTOR_OFFERS = new InjectionToken<ContributorOffersApi>('DECABILL_CONTRIBUTOR_OFFERS');

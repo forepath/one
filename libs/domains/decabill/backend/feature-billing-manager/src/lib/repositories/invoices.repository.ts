@@ -1,7 +1,13 @@
 import { type FxUnconverted, fxConvertSql, FX_TARGET_PARAM, toUnconverted } from '@decabill/tax-currency-api';
 import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UserEntity } from '@forepath/identity/backend';
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import {
+  filterBySearchText,
+  SEARCH_INDEX,
+  type SearchIdsLookup,
+  type SearchIndexApi,
+} from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, IsNull, Repository, SelectQueryBuilder } from 'typeorm';
 
@@ -16,9 +22,7 @@ import {
 } from '../constants/invoice-status.constants';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { OpenPositionEntity } from '../entities/open-position.entity';
-import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
-import type { BillingSearchIdsLookup } from '../search/billing-search.types';
+import { INVOICES_SEARCH } from '../search/invoices/invoices-search.constants';
 
 import { SETUP_FEE_ADJUSTMENT_KIND } from './open-positions.repository';
 
@@ -79,7 +83,7 @@ export class InvoicesRepository {
   constructor(
     @InjectRepository(InvoiceEntity)
     private readonly repository: Repository<InvoiceEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   async findBySubscription(userId: string, subscriptionId: string): Promise<InvoiceEntity[]> {
@@ -489,8 +493,8 @@ export class InvoicesRepository {
     const offset = options?.offset ?? 0;
     const search = options?.search?.trim();
 
-    if (search && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('invoices', search, {
+    if (search && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('invoices', search, {
         tenantId: getRequiredTenantId(),
         limit,
         offset,
@@ -514,7 +518,7 @@ export class InvoicesRepository {
     applyUserTenantFilter(qb, 'user');
 
     if (search) {
-      applyBillingSearchIlike(qb, 'invoices', 'inv', search, {
+      filterBySearchText(qb, INVOICES_SEARCH, 'inv', search, {
         subscriptionNumber: 'subscription.number',
         userEmail: 'user.email',
       });
@@ -535,8 +539,8 @@ export class InvoicesRepository {
     const offset = options?.offset ?? 0;
     const search = options?.search?.trim();
 
-    if (search && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('invoices', search, {
+    if (search && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('invoices', search, {
         tenantId: getRequiredTenantId(),
         limit,
         offset,
@@ -560,7 +564,7 @@ export class InvoicesRepository {
     applyUserTenantFilter(qb, 'user');
 
     if (search) {
-      applyBillingSearchIlike(qb, 'invoices', 'inv', search, {
+      filterBySearchText(qb, INVOICES_SEARCH, 'inv', search, {
         subscriptionNumber: 'subscription.number',
         userEmail: 'user.email',
       });
@@ -654,8 +658,8 @@ export class InvoicesRepository {
   }
 
   async findAllForAdmin(params: AdminInvoiceListParams): Promise<{ items: InvoiceEntity[]; total: number }> {
-    if (params.search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('invoices', params.search.trim(), {
+    if (params.search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('invoices', params.search.trim(), {
         tenantId: getRequiredTenantId(),
         limit: params.limit,
         offset: params.offset,
@@ -680,7 +684,7 @@ export class InvoicesRepository {
     }
 
     if (params.search?.trim()) {
-      applyBillingSearchIlike(qb, 'invoices', 'inv', params.search, {
+      filterBySearchText(qb, INVOICES_SEARCH, 'inv', params.search, {
         subscriptionNumber: 'subscription.number',
         userEmail: 'user.email',
       });
@@ -980,7 +984,7 @@ export class InvoicesRepository {
     return await qb.getMany();
   }
 
-  private async hydrateInvoicesBySearchIds(lookup: BillingSearchIdsLookup): Promise<InvoiceEntity[] | null> {
+  private async hydrateInvoicesBySearchIds(lookup: SearchIdsLookup): Promise<InvoiceEntity[] | null> {
     if (!lookup) {
       return null;
     }

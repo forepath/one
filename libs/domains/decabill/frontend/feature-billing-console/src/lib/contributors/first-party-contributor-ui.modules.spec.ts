@@ -14,7 +14,7 @@ const tabsOf = () => collectContributorTabComponents(FIRST_PARTY_CONTRIBUTOR_UI_
 
 describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
   it('includes first-party stack UI modules without extra routes', () => {
-    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(17);
+    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(16);
     const routes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
     expect(routes.customer).toEqual([]);
@@ -24,22 +24,13 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
   it('registers the pages of both areas', () => {
     const pages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
-    expect(Object.keys(pages.customer)).toEqual([
-      'application-store',
-      'applications',
-      'backups',
-      'backup-targets',
-      'alert-channels',
-      'alert-presets',
-    ]);
+    expect(Object.keys(pages.customer)).toEqual(['application-store', 'applications', 'backups', 'backup-targets']);
     expect(Object.keys(pages.admin)).toEqual([
       'application-store',
       'applications',
       'template-repositories',
       'backups',
       'backup-targets',
-      'alert-channels',
-      'alert-presets',
     ]);
   });
 

@@ -10,6 +10,7 @@ import {
   pageTabUi,
   offerPlanFieldsUi,
   orderPlanFieldsUi,
+  serviceChartLinesUi,
   serviceTabUi,
 } from '@forepath/decabill/frontend/util-contributor-host';
 import {
@@ -71,6 +72,7 @@ export function toContributorUiModule(ui: DecabillUi): ContributorUiModule {
     lazyTabs: Object.fromEntries(tabs.map(({ id, load }) => [id, { ui, load }])),
     tabLabels: () => Object.fromEntries(tabs.flatMap(({ id, label }) => (label ? [[id, label()]] : []))),
     dnsAccountSections: listContributions(ui, dnsAccountSectionUi).map(({ load }) => ({ ui, load })),
+    serviceChartLines: listContributions(ui, serviceChartLinesUi).map(({ load }) => ({ ui, load })),
     dnsZoneRoutes: listContributions(ui, dnsZonePageUi).map(({ load }) =>
       toLazyRoute(ui, async () => [{ path: '', component: await load() }]),
     ),

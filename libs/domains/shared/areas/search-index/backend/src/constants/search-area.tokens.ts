@@ -1,0 +1,2 @@
+export const SEARCH_AREA_OPTIONS = Symbol('SEARCH_AREA_OPTIONS');
+export const SEARCH_NOTICES = Symbol('SEARCH_NOTICES');

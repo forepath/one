@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template" target-language="de">
+    <body>
+      <trans-unit id="search-areaAdministration" datatype="html">
+        <source>Administration</source>
+        <target>Administration</target>
+      </trans-unit>
+      <trans-unit id="search-areaAuthentication" datatype="html">
+        <source>Authentication</source>
+        <target>Authentifizierung</target>
+      </trans-unit>
+      <trans-unit id="search-areaCustomer" datatype="html">
+        <source>Customer area</source>
+        <target>Kundenbereich</target>
+      </trans-unit>
+      <trans-unit id="search-failed" datatype="html">
+        <source>Records could not be searched. Try again.</source>
+        <target>Einträge konnten nicht durchsucht werden. Versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="search-found" datatype="html">
+        <source>Results: <x id="count" equiv-text="count"/></source>
+        <target>Ergebnisse: <x id="count" equiv-text="count"/></target>
+      </trans-unit>
+      <trans-unit id="search-limited" datatype="html">
+        <source>Too many searches in a short time. Try again in a minute.</source>
+        <target>Zu viele Suchen in kurzer Zeit. Versuchen Sie es in einer Minute erneut.</target>
+      </trans-unit>
+      <trans-unit id="search-noResults" datatype="html">
+        <source>Nothing found.</source>
+        <target>Nichts gefunden.</target>
+      </trans-unit>
+      <trans-unit id="search-notice-reindexFailedMessage" datatype="html">
+        <source>The search index could not be rebuilt. Search results may be incomplete.</source>
+        <target>Der Suchindex konnte nicht neu aufgebaut werden. Suchergebnisse können unvollständig sein.</target>
+      </trans-unit>
+      <trans-unit id="search-notice-reindexFailedTitle" datatype="html">
+        <source>Search index rebuild failed</source>
+        <target>Neuaufbau des Suchindex fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="search-pages" datatype="html">
+        <source>Pages</source>
+        <target>Seiten</target>
+      </trans-unit>
+      <trans-unit id="search-placeholder" datatype="html">
+        <source>Search pages and records</source>
+        <target>Seiten und Einträge suchen</target>
+      </trans-unit>
+      <trans-unit id="search-searching" datatype="html">
+        <source>Searching…</source>
+        <target>Suche läuft …</target>
+      </trans-unit>
+      <trans-unit id="search-setting-description-SEARCH_REINDEX_INTERVAL" datatype="html">
+        <source>Interval of the periodic search index rebuild (e.g. 15m).</source>
+        <target>Intervall der periodischen Neuindizierung der Suche (z. B. 15m).</target>
+      </trans-unit>
+      <trans-unit id="search-setting-title-SEARCH_REINDEX_INTERVAL" datatype="html">
+        <source>Search reindex interval</source>
+        <target>Intervall der Suchindizierung</target>
+      </trans-unit>
+      <trans-unit id="search-title" datatype="html">
+        <source>Search</source>
+        <target>Suche</target>
+      </trans-unit>
+      <trans-unit id="search-triggerTitle" datatype="html">
+        <source>Search pages and records (Ctrl / ⌘ + K)</source>
+        <target>Seiten und Einträge suchen (Strg / ⌘ + K)</target>
+      </trans-unit>
+      <trans-unit id="search-typeToSearch" datatype="html">
+        <source>Type to find pages, services, invoices and more.</source>
+        <target>Tippen, um Seiten, Dienste, Rechnungen und mehr zu finden.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

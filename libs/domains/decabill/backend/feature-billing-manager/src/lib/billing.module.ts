@@ -119,7 +119,6 @@ import { PAYMENT_PROCESSOR_INIT } from './constants/payment-processor-init.token
 import { POSTAL_PROVIDER_INIT } from './constants/postal-provider-init.token';
 import { ContributorPlatformModule } from './contributor-host/contributor-platform.module';
 import { DECABILL_APPLICATION } from './contributor-host/decabill-application';
-import { AlertManagerContributorModule } from './contributors/alert-manager/alert-manager.contributor.module';
 import { BillingContributorHostModule } from './contributors/billing-contributor-host.module';
 import { AddonsController } from './controllers/addons.controller';
 import { AdminActionCenterController } from './controllers/admin-action-center.controller';
@@ -461,8 +460,6 @@ import { DunningEnqueueAdapter } from './queue/dunning-enqueue.adapter';
 import { PlanPriceMigrateEnqueueAdapter } from './queue/plan-price-migrate-enqueue.adapter';
 import { PLAN_PRICE_MIGRATE_ENQUEUE } from './queue/plan-price-migrate-enqueue.token';
 import { SpoolerEnqueueAdapter } from './queue/spooler-enqueue.adapter';
-import { QuickSearchController } from './quick-search/quick-search.controller';
-import { QuickSearchService } from './quick-search/quick-search.service';
 import { AccountSecurityRepository } from './repositories/account-security.repository';
 import { AddonMetersRepository } from './repositories/addon-meters.repository';
 import { AddonsRepository } from './repositories/addons.repository';
@@ -518,8 +515,7 @@ import { SupplierNumberSequencesRepository } from './repositories/supplier-numbe
 import { SupplierProfilesRepository } from './repositories/supplier-profiles.repository';
 import { UsageRecordsRepository } from './repositories/usage-records.repository';
 import { UsersBillingDayRepository } from './repositories/users-billing-day.repository';
-import { BillingSearchModule } from './search/billing-search.module';
-import { SearchReindexJobHandler } from './search/search-reindex.job-handler';
+import { SubscriptionSearchService } from './search/subscriptions/subscription-search.service';
 import { AddonChildrenService } from './services/addon-children.service';
 import { AddonLifecycleService } from './services/addon-lifecycle.service';
 import { AddonModuleRegistryService } from './services/addon-module-registry.service';
@@ -756,7 +752,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     billingInAppNotificationsModule,
     billingLiveModule,
     BillingInAppRecipientsModule,
-    BillingSearchModule,
     TypeOrmModule.forFeature([
       UserNotificationPreferenceEntity,
       AddonMetricSampleEntity,
@@ -942,7 +937,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     PricingController,
     CustomerAccountStandingController,
     CustomerTasksController,
-    QuickSearchController,
     InvoicesController,
     PromotionsController,
     AdminPromotionsController,
@@ -1051,7 +1045,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProvisioningDispatchService,
     ProviderCatalogDispatchService,
     MeterCollectJobHandler,
-    SearchReindexJobHandler,
     HostnameReservationService,
     DnsZonesRepository,
     DnsZoneGrantsRepository,
@@ -1374,7 +1367,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CustomerServiceTasksSource,
     CustomerTaskChecksRepository,
     CustomerTasksService,
-    QuickSearchService,
+    SubscriptionSearchService,
     PricingService,
     PlanPricingPreviewService,
     PublicDomainEndingsService,
@@ -1702,8 +1695,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     PostalLetterService,
     DatevExportConfigService,
     BillingContributorHostModule,
-    SearchReindexJobHandler,
-    BillingSearchModule,
     BillingIdentityEmailBridgeModule,
     BillingIdentityNotificationBridgeModule,
     BillingUpdatesModule,
@@ -1733,7 +1724,7 @@ export class BillingModule implements OnModuleInit {
     return {
       module: BillingModule,
       imports: [...nestModules, ...(registrationsModule ? [registrationsModule] : [])],
-      exports: [...(registrationsModule ? [registrationsModule] : []), AlertManagerContributorModule],
+      exports: [...(registrationsModule ? [registrationsModule] : [])],
     };
   }
 

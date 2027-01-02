@@ -90,6 +90,8 @@ export function parseBooleanEnv(envKey: string, fallback: boolean): boolean {
   return fallback;
 }
 
+export const isDatevExportEnabled = (): boolean => parseBooleanEnv('BILLING_DATEV_EXPORT_ENABLED', true);
+
 export function parseCsvTenantIds(envKey: string, fallback: readonly string[]): readonly string[] {
   const raw = process.env[envKey];
 

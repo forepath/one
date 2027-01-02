@@ -1,4 +1,4 @@
-import { inject } from '@angular/core';
+import { inject, type Type } from '@angular/core';
 import { Route, Router } from '@angular/router';
 import {
   AccountingFacade,
@@ -498,12 +498,13 @@ import {
   collectContributorPageTabs,
   collectContributorRoutes,
   collectDnsAccountSections,
+  collectServiceChartLines,
   collectDnsZoneRoutes,
   type ContributorPagesByArea,
   withContributorSettingLabels,
 } from './contributors/contributor-ui.registry';
 import { CONTRIBUTOR_UI_MODULES } from './contributors/contributor-ui.tokens';
-import { CONTRIBUTOR_PAGE_TABS, DNS_ACCOUNT_SECTIONS } from './contributors/contributor-ui.types';
+import { CONTRIBUTOR_PAGE_TABS, DNS_ACCOUNT_SECTIONS, SERVICE_CHART_LINES } from './contributors/contributor-ui.types';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './contributors/first-party-contributor-ui.modules';
 import {
   ADMIN_DOCUMENTS_SECTION_KEY,
@@ -559,7 +560,11 @@ const INVENTORY_STATE_PROVIDERS = [
 /**
  * The pages of the console. The application adds its areas and contributors, because this library may not know them.
  */
-export function createBillingConsoleRoutes(areaRoutes: Route[], contributorUis: readonly DecabillUi[]): Route[] {
+export function createBillingConsoleRoutes(
+  areaRoutes: Route[],
+  contributorUis: readonly DecabillUi[],
+  loadQuickSearch: () => Promise<Type<unknown>>,
+): Route[] {
   const contributors = [...FIRST_PARTY_CONTRIBUTOR_UI_MODULES, ...contributorUis.map(toContributorUiModule)];
   const contributorNgrx = collectContributorNgrx(contributors);
   const contributorRoutes = collectContributorRoutes(contributors);
@@ -569,6 +574,8 @@ export function createBillingConsoleRoutes(areaRoutes: Route[], contributorUis: 
     {
       path: '',
       loadComponent: () => import('./container/container.component').then((m) => m.BillingConsoleContainerComponent),
+      // Here and not in the component, so that the top bar is complete when it is drawn.
+      resolve: { quickSearch: loadQuickSearch },
       children: [
         {
           // Home of the highest console mode: admin overview (admins, managers) or the customer overview.
@@ -1511,6 +1518,7 @@ export function createBillingConsoleRoutes(areaRoutes: Route[], contributorUis: 
         ...INVENTORY_STATE_PROVIDERS,
         { provide: CONTRIBUTOR_PAGE_TABS, useValue: collectContributorPageTabs(contributors) },
         { provide: DNS_ACCOUNT_SECTIONS, useValue: collectDnsAccountSections(contributors) },
+        { provide: SERVICE_CHART_LINES, useValue: collectServiceChartLines(contributors) },
         {
           provide: SETTINGS_ADMIN_LABELS,
           useValue: withContributorSettingLabels(BILLING_SETTINGS_LABELS, contributors),

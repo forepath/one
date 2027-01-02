@@ -1,0 +1,99 @@
+<fpc-modal [closable]="!busy()" [(open)]="open" [title]="channel() ? t.editTitle : t.create" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="alert-channel-form">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    <fpc-item-card [title]="t.channel">
+      <div class="d-flex flex-column gap-3">
+        @if (adminMode() && !channel()) {
+          <fpc-form-field forId="alertChannelCustomer" [label]="t.customer" required>
+            <ng-container
+              decabillCustomerSelect
+              inputId="alertChannelCustomer"
+              [selectedUserId]="form.userId"
+              (selectedUserIdChange)="form.userId = $event || ''"
+            />
+          </fpc-form-field>
+        }
+        @if (channel()?.kind === 'login_email') {
+          <p class="mb-0">{{ t.loginEmailText }}</p>
+        } @else {
+          <fpc-form-field forId="alertChannelKind" [label]="t.kind">
+            <fpc-form-control
+              controlType="select"
+              controlId="alertChannelKind"
+              name="alertChannelKind"
+              [disabled]="!!channel()"
+              [(ngModel)]="form.kind"
+              data-testid="alert-channel-kind"
+            >
+              @for (option of kindOptions; track option[0]) {
+                <option [value]="option[0]">{{ option[1] }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+          <fpc-form-field forId="alertChannelName" [label]="t.name" required>
+            <fpc-form-control
+              controlId="alertChannelName"
+              name="alertChannelName"
+              [(ngModel)]="form.name"
+              data-testid="alert-channel-name"
+            />
+          </fpc-form-field>
+          @if (form.kind === 'email') {
+            <fpc-form-field forId="alertChannelEmail" [label]="t.email" [hint]="t.emailHint" required>
+              <fpc-form-control
+                controlId="alertChannelEmail"
+                name="alertChannelEmail"
+                inputType="email"
+                autocomplete="off"
+                [(ngModel)]="form.email"
+                data-testid="alert-channel-email"
+              />
+            </fpc-form-field>
+          } @else {
+            <fpc-form-field
+              forId="alertChannelUrl"
+              [label]="t.url"
+              [hint]="form.kind === 'webhook' ? t.urlHintWebhook : t.urlHintChat"
+              [required]="!channel()"
+            >
+              <fpc-form-control
+                controlId="alertChannelUrl"
+                name="alertChannelUrl"
+                autocomplete="off"
+                [placeholder]="channel() ? t.urlStored : 'https://'"
+                [(ngModel)]="form.url"
+                data-testid="alert-channel-url"
+              />
+            </fpc-form-field>
+          }
+        }
+        @if (channel()) {
+          <fpc-form-switch
+            switchId="alertChannelEnabled"
+            [label]="t.enabled"
+            [checked]="form.enabled"
+            (checkedChange)="form.enabled = $event"
+          />
+        }
+        <fpc-form-switch
+          switchId="alertChannelResolved"
+          [label]="t.sendResolved"
+          [checked]="form.sendResolved"
+          (checkedChange)="form.sendResolved = $event"
+        />
+      </div>
+    </fpc-item-card>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="!canSave()"
+      (clicked)="save()"
+      data-testid="alert-channel-save"
+      >{{ t.save }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

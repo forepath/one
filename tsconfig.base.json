@@ -703,6 +703,27 @@
       ],
       "@decabill/tax-currency-api": [
         "libs/domains/decabill/areas/tax-currency/api/src/index.ts"
+      ],
+      "@forepath/search-index-api": [
+        "libs/domains/shared/areas/search-index/api/src/index.ts"
+      ],
+      "@forepath/search-index": [
+        "libs/domains/shared/areas/search-index/backend/src/index.ts"
+      ],
+      "@decabill/search": [
+        "libs/domains/decabill/areas/search/backend/src/index.ts"
+      ],
+      "@decabill/search-console": [
+        "libs/domains/decabill/areas/search/console/src/index.ts"
+      ],
+      "@decabill/search-api": [
+        "libs/domains/decabill/areas/search/api/src/index.ts"
+      ],
+      "@decabill/alert-manager": [
+        "libs/domains/decabill/contributors/alert-manager/backend/src/index.ts"
+      ],
+      "@decabill/alert-manager-console": [
+        "libs/domains/decabill/contributors/alert-manager/console/src/index.ts"
       ]
     },
     "strict": false,

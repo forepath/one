@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { getTenantIdOrDefault, normalizeOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
@@ -14,8 +15,7 @@ import {
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
-import { mapDocumentToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { mapDocumentToSearchDocument } from '../../search/documents/documents-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import {
@@ -141,7 +141,7 @@ export class DocumentSendService {
     private readonly fileStorage: FileStorageService,
     private readonly auditLog: BillingAuditLogService,
     private readonly outputLanguage: BillingOutputLanguageService,
-    @Optional() private readonly search?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly search?: SearchIndexApi,
   ) {}
 
   languageOf(document: Pick<DocumentEntity, 'language'>): OutputLanguage {

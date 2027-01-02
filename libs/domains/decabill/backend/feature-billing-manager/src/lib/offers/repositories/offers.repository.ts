@@ -1,14 +1,13 @@
 import { type FxUnconverted, fxConvertSql, FX_TARGET_PARAM, toUnconverted } from '@decabill/tax-currency-api';
 import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UserEntity } from '@forepath/identity/backend';
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Repository } from 'typeorm';
+import { In, IsNull, Repository } from 'typeorm';
 
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { hydrateEntitiesBySearchIds } from '../../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { OFFERS_SEARCH } from '../../search/offers/offers-search.constants';
 import type { CustomerReferenceSnapshot } from '../../utils/customer-reference.utils';
 import { OfferStatus, HISTORY_OFFER_STATUSES, PENDING_OFFER_STATUSES } from '../constants/offer-status.constants';
 import { OfferEntity } from '../entities/offer.entity';
@@ -39,7 +38,7 @@ export class OffersRepository {
   constructor(
     @InjectRepository(OfferEntity)
     private readonly repository: Repository<OfferEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   async findByIdOrThrow(id: string, withLines = false): Promise<OfferEntity> {
@@ -185,14 +184,14 @@ export class OffersRepository {
   }
 
   async findAllForAdmin(params: AdminOfferListParams): Promise<{ items: OfferEntity[]; total: number }> {
-    if (params.search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('offers', params.search.trim(), {
+    if (params.search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('offers', params.search.trim(), {
         tenantId: getRequiredTenantId(),
         limit: params.limit,
         offset: params.offset,
         extraFilters: params.userId ? { userId: params.userId } : undefined,
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated;
@@ -208,7 +207,7 @@ export class OffersRepository {
     }
 
     if (params.search?.trim()) {
-      applyBillingSearchIlike(qb, 'offers', 'offer', params.search, {
+      filterBySearchText(qb, OFFERS_SEARCH, 'offer', params.search, {
         userEmail: 'user.email',
       });
     }
@@ -250,9 +249,9 @@ export class OffersRepository {
       return { items: await qb.getMany(), total };
     };
 
-    if (trimmedSearch && this.billingSearchIndexService) {
+    if (trimmedSearch && this.searchIndex) {
       // The index matches the text; the page (and the expiry rule) is applied in SQL on the matching ids.
-      const lookup = await this.billingSearchIndexService.searchIds('offers', trimmedSearch, {
+      const lookup = await this.searchIndex.searchIds('offers', trimmedSearch, {
         tenantId: getRequiredTenantId(),
         limit: CUSTOMER_OFFER_SEARCH_ID_CAP,
         offset: 0,
@@ -286,7 +285,7 @@ export class OffersRepository {
     extra?.(qb);
 
     if (trimmedSearch) {
-      applyBillingSearchIlike(qb, 'offers', 'offer', trimmedSearch);
+      filterBySearchText(qb, OFFERS_SEARCH, 'offer', trimmedSearch);
     }
 
     return await page(qb);

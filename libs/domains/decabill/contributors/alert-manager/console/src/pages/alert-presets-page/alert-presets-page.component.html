@@ -1,0 +1,100 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="alert-presets-page">
+  <fpc-page-header [title]="t.title">
+    @if (!adminMode) {
+      <a
+        fpcPageHeaderBreadcrumbs
+        routerLink="/dashboard"
+        [queryParams]="{ tab: 'modules' }"
+        class="small text-decoration-none d-inline-flex align-items-center"
+      >
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+        <span>{{ t.backToDashboard }}</span>
+      </a>
+    }
+  </fpc-page-header>
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="t.title"
+    [columns]="columns"
+    [rows]="rows()"
+    paging="client"
+    persistKey="decabill-alert-presets"
+    [(query)]="searchQuery"
+    [searchPlaceholder]="t.search"
+    [showFilterButton]="adminMode"
+    [(filtersOpen)]="filtersOpen"
+    [filtersActive]="userId() ? 1 : 0"
+    (filtersApplied)="filtersOpen.set(false)"
+    (filtersCleared)="filterCustomer('')"
+    [loading]="loading()"
+    refreshable
+    (refresh)="reload()"
+    [error]="error()"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    (rowActivate)="openForm($event)"
+    emptyIcon="ui-checks"
+    data-testid="alert-presets"
+  >
+    @if (adminMode) {
+      <fpc-form-field fpcDataTableFilters forId="alertPresetsCustomer" [label]="t.customer">
+        <ng-container
+          decabillCustomerSelect
+          inputId="alertPresetsCustomer"
+          [selectedUserId]="userId()"
+          (selectedUserIdChange)="filterCustomer($event || '')"
+        />
+      </fpc-form-field>
+    }
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [title]="t.create"
+      [ariaLabel]="t.create"
+      (clicked)="openForm(null)"
+      data-testid="alert-preset-create"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+    <span fpcDataTableEmpty>
+      <fpc-empty-state size="sm" icon="ui-checks" [message]="t.empty" />
+    </span>
+  </fpc-data-table>
+</div>
+
+<decabill-alert-preset-modal
+  [(open)]="formOpen"
+  [preset]="selected()"
+  [adminMode]="adminMode"
+  [defaultUserId]="userId()"
+  (saved)="reload()"
+/>
+<decabill-alert-preset-services-modal
+  [(open)]="servicesOpen"
+  [preset]="selected()"
+  [adminMode]="adminMode"
+  (changed)="reload()"
+/>
+@if (selected()?.services?.length) {
+  <fpc-confirm-dialog
+    [(open)]="deleteOpen"
+    [title]="t.delete"
+    [message]="t.deleteText"
+    [confirmLabel]="t.keep"
+    [alternativeLabel]="t.discard"
+    (confirmed)="confirmDelete(true)"
+    (alternative)="confirmDelete(false)"
+    (cancelled)="deleteOpen.set(false)"
+  />
+} @else {
+  <fpc-confirm-dialog
+    [(open)]="deleteOpen"
+    [title]="t.delete"
+    [message]="t.deleteUnusedText"
+    [confirmLabel]="t.delete"
+    danger
+    (confirmed)="confirmDelete(true)"
+    (cancelled)="deleteOpen.set(false)"
+  />
+}

@@ -1143,9 +1143,5 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       title: $localize`:@@featureBillingSettings-title-BILLING_VEHICLE_REMINDERS_CRON:Fleet reminders: schedule`,
       description: $localize`:@@featureBillingSettings-description-BILLING_VEHICLE_REMINDERS_CRON:Cron schedule of the daily check for due maintenance, licence checks and incomplete trips.`,
     },
-    SEARCH_REINDEX_INTERVAL: {
-      title: $localize`:@@featureBillingSettings-title-SEARCH_REINDEX_INTERVAL:Search reindex interval`,
-      description: $localize`:@@featureBillingSettings-description-SEARCH_REINDEX_INTERVAL:Interval of the periodic search index rebuild (e.g. 15m).`,
-    },
   },
 };

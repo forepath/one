@@ -64,6 +64,12 @@ describe('ContributorPlatformModule', () => {
         host.SERVICE_LIFECYCLE,
         host.TENANT_VIEWS,
         host.ISSUER,
+        host.ADDRESS_EMAILS,
+        host.CUSTOMER_LANGUAGES,
+        host.SERVICE_MEASUREMENTS,
+        host.PROVIDERS,
+        host.NODE_AGENTS,
+        host.CURRENCY_RATES,
       ]),
     );
     expect(new Set(exported).size).toBe(exported.length);

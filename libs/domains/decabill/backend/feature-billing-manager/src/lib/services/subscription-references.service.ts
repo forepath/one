@@ -1,13 +1,13 @@
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import type { CustomerReferencesInputDto } from '../dto/customer-reference.dto';
 import { SubscriptionStatus, type SubscriptionEntity } from '../entities/subscription.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { mapSubscriptionToSearchDocument } from '../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { mapSubscriptionToSearchDocument } from '../search/subscriptions/subscriptions-search-document.utils';
 import {
   customerReferencesFromPayload,
   pickCustomerReferences,
@@ -27,7 +27,7 @@ export class SubscriptionReferencesService {
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly customerReferences?: CustomerReferencesService,
   ) {}
@@ -79,7 +79,7 @@ export class SubscriptionReferencesService {
     const plan = await this.servicePlansRepository.findById(updated.planId);
 
     this.billingNotificationPublisher.publishSubscription('subscription.updated', updated, plan ?? undefined);
-    this.billingSearchIndexService.scheduleUpsert(
+    this.searchIndex.scheduleUpsert(
       'subscriptions',
       mapSubscriptionToSearchDocument(updated, getRequiredTenantId(), { planName: plan?.name }),
     );

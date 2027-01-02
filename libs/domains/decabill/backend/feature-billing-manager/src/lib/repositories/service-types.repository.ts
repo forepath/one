@@ -1,19 +1,18 @@
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { ServiceTypeEntity } from '../entities/service-type.entity';
-import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { SERVICE_TYPES_SEARCH } from '../search/catalog/catalog-search.constants';
 
 @Injectable()
 export class ServiceTypesRepository {
   constructor(
     @InjectRepository(ServiceTypeEntity)
     private readonly repository: Repository<ServiceTypeEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   async findByIdOrThrow(id: string): Promise<ServiceTypeEntity> {
@@ -35,13 +34,13 @@ export class ServiceTypesRepository {
   }
 
   async findAll(limit = 10, offset = 0, search?: string): Promise<ServiceTypeEntity[]> {
-    if (search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('service-types', search.trim(), {
+    if (search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('service-types', search.trim(), {
         tenantId: getRequiredTenantId(),
         limit,
         offset,
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated.items;
@@ -56,7 +55,7 @@ export class ServiceTypesRepository {
       .skip(offset);
 
     if (search?.trim()) {
-      applyBillingSearchIlike(qb, 'service-types', 'serviceType', search);
+      filterBySearchText(qb, SERVICE_TYPES_SEARCH, 'serviceType', search);
     }
 
     return await qb.getMany();

@@ -1,20 +1,19 @@
 import { applyServicePlanTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { isNoneServiceTypeId } from '../constants/service-type-id.constants';
 import { ServicePlanEntity } from '../entities/service-plan.entity';
-import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { SERVICE_PLANS_SEARCH } from '../search/catalog/catalog-search.constants';
 
 @Injectable()
 export class ServicePlansRepository {
   constructor(
     @InjectRepository(ServicePlanEntity)
     private readonly repository: Repository<ServicePlanEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   async findByIdOrThrow(id: string): Promise<ServicePlanEntity> {
@@ -53,13 +52,13 @@ export class ServicePlansRepository {
   ): Promise<ServicePlanEntity[]> {
     const activeOnly = options?.activeOnly === true;
 
-    if (search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('service-plans', search.trim(), {
+    if (search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('service-plans', search.trim(), {
         tenantId: getRequiredTenantId(),
         limit,
         offset,
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return activeOnly ? hydrated.items.filter((plan) => plan.isActive) : hydrated.items;
@@ -80,7 +79,7 @@ export class ServicePlansRepository {
     }
 
     if (search?.trim()) {
-      applyBillingSearchIlike(qb, 'service-plans', 'plan', search);
+      filterBySearchText(qb, SERVICE_PLANS_SEARCH, 'plan', search);
     }
 
     return await qb.getMany();

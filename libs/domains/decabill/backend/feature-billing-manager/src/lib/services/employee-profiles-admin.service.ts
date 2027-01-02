@@ -1,7 +1,15 @@
 import { isAdministrativeRole, UsersRepository, type UserEntity } from '@forepath/identity/backend';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { normalizeOutputLanguage } from '@forepath/shared/backend/util-i18n';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 
 import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import type {
@@ -21,8 +29,7 @@ import {
 } from '../projects/services/project-cost-valuation.service';
 import { EmployeeNumberSequencesRepository } from '../repositories/employee-number-sequences.repository';
 import { EmployeeProfilesRepository } from '../repositories/employee-profiles.repository';
-import { mapEmployeeProfileToSearchDocument } from '../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { mapEmployeeProfileToSearchDocument } from '../search/employees/employees-search-document.utils';
 import { EmployeeTrustScoreService } from '../trust-score/employee-trust-score.service';
 
 import { CatalogPricesService } from './catalog-prices.service';
@@ -59,7 +66,7 @@ export class EmployeeProfilesAdminService {
     private readonly employeeProfilesService: EmployeeProfilesService,
     private readonly usersRepository: UsersRepository,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     @Optional() private readonly catalogPrices?: CatalogPricesService,
     @Optional() private readonly costValuation?: ProjectCostValuationService,
     @Optional() private readonly employeeTrustScoreService?: EmployeeTrustScoreService,
@@ -127,7 +134,7 @@ export class EmployeeProfilesAdminService {
     }
 
     await this.saveRatePrices(created.id, rate);
-    this.billingSearchIndexService.scheduleUpsert('employee-profiles', mapEmployeeProfileToSearchDocument(created));
+    this.searchIndex.scheduleUpsert('employee-profiles', mapEmployeeProfileToSearchDocument(created));
     this.billingNotificationPublisher.publishEmployeeProfile('employee_profile.created', created);
     await this.valueHours(created.tenantId, rate.touched);
 
@@ -156,7 +163,7 @@ export class EmployeeProfilesAdminService {
     const updated = await this.employeeProfilesRepository.update(id, { ...patch, ...rate.columns });
 
     await this.saveRatePrices(id, rate);
-    this.billingSearchIndexService.scheduleUpsert('employee-profiles', mapEmployeeProfileToSearchDocument(updated));
+    this.searchIndex.scheduleUpsert('employee-profiles', mapEmployeeProfileToSearchDocument(updated));
 
     if (changed.length > 0) {
       this.billingNotificationPublisher.publishEmployeeProfile('employee_profile.updated', updated, changed);
@@ -190,7 +197,7 @@ export class EmployeeProfilesAdminService {
 
     await this.employeeProfilesRepository.delete(id);
     await this.catalogPrices?.deleteForTarget(CatalogPriceTargetType.EMPLOYEE_HOURLY_RATE, id);
-    this.billingSearchIndexService.scheduleDelete('employee-profiles', id);
+    this.searchIndex.scheduleDelete('employee-profiles', id);
     this.billingNotificationPublisher.publishEmployeeProfile('employee_profile.deleted', profile);
   }
 

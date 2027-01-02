@@ -1,0 +1,133 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="alert-channels-page">
+  <fpc-page-header [title]="t.title">
+    @if (!adminMode) {
+      <a
+        fpcPageHeaderBreadcrumbs
+        routerLink="/dashboard"
+        [queryParams]="{ tab: 'modules' }"
+        class="small text-decoration-none d-inline-flex align-items-center"
+      >
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+        <span>{{ t.backToDashboard }}</span>
+      </a>
+    }
+  </fpc-page-header>
+  <fpc-tab-group
+    class="flex-shrink-0"
+    [activeId]="view()"
+    (activeIdChange)="view.set($event === 'history' ? 'history' : 'channels')"
+  >
+    <fpc-tab id="channels" [label]="t.channels" />
+    <fpc-tab id="history" [label]="t.history" />
+  </fpc-tab-group>
+  @if (view() === 'history') {
+    <decabill-alert-history [adminMode]="adminMode" [(userId)]="userId" />
+  } @else {
+    <fpc-data-table
+      class="flex-grow-1 min-h-0"
+      [ariaLabel]="t.title"
+      [columns]="columns"
+      [rows]="rows()"
+      paging="client"
+      persistKey="decabill-alert-channels"
+      [(query)]="searchQuery"
+      [searchPlaceholder]="t.search"
+      [showFilterButton]="adminMode"
+      [(filtersOpen)]="filtersOpen"
+      [filtersActive]="userId() ? 1 : 0"
+      (filtersApplied)="filtersOpen.set(false)"
+      (filtersCleared)="filterCustomer('')"
+      [loading]="loading()"
+      refreshable
+      (refresh)="reload()"
+      [error]="error()"
+      [rowMenu]="rowMenu"
+      (rowAction)="onRowAction($event.row, $event.item.id)"
+      (rowActivate)="openForm($event)"
+      emptyIcon="bell"
+      data-testid="alert-channels"
+    >
+      @if (adminMode) {
+        <fpc-form-field fpcDataTableFilters forId="alertChannelsCustomer" [label]="t.customer">
+          <ng-container
+            decabillCustomerSelect
+            inputId="alertChannelsCustomer"
+            [selectedUserId]="userId()"
+            (selectedUserIdChange)="filterCustomer($event || '')"
+          />
+        </fpc-form-field>
+      }
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [title]="t.create"
+        [ariaLabel]="t.create"
+        (clicked)="openForm(null)"
+        data-testid="alert-channel-create"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+      <ng-template fpcTableCell="name" let-row>
+        <span class="fw-medium">{{ channelName(row) }}</span>
+        @if (row.isDefault) {
+          <fpc-badge size="sm" tone="primary" class="ms-1" data-testid="alert-channel-default">{{
+            t.default
+          }}</fpc-badge>
+        }
+      </ng-template>
+      <span fpcDataTableEmpty>
+        <fpc-empty-state size="sm" icon="bell" [message]="t.empty" />
+      </span>
+    </fpc-data-table>
+  }
+</div>
+
+<decabill-alert-channel-modal
+  [(open)]="formOpen"
+  [channel]="selected()"
+  [adminMode]="adminMode"
+  [defaultUserId]="userId()"
+  (saved)="continueWith($event)"
+/>
+<decabill-alert-channel-code-modal
+  [(open)]="codeOpen"
+  [channel]="selected()"
+  [adminMode]="adminMode"
+  (confirmed)="reload()"
+/>
+
+<fpc-modal [open]="secretOpen()" (openChange)="closeSecret()" [title]="t.secretTitle">
+  <div class="d-flex flex-column gap-3">
+    <p class="mb-0">{{ t.secretText }}</p>
+    <code
+      class="d-block p-2 bg-body-tertiary rounded user-select-all text-break"
+      data-testid="alert-channel-signing-secret"
+      >{{ secret() }}</code
+    >
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button variant="secondary" (clicked)="copySecret()">
+      <i class="bi bi-clipboard me-1" aria-hidden="true"></i>{{ t.copy }}
+    </fpc-button>
+  </ng-container>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="rotateOpen"
+  [title]="t.rotate"
+  [message]="t.rotateText"
+  [confirmLabel]="t.rotate"
+  warning
+  (confirmed)="rotateSecret()"
+  (cancelled)="rotateOpen.set(false)"
+/>
+<fpc-confirm-dialog
+  [(open)]="deleteOpen"
+  [title]="t.delete"
+  [message]="t.deleteText"
+  [confirmLabel]="t.delete"
+  danger
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleteOpen.set(false)"
+/>

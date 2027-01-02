@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { SIGNING_API, type SignPdfInput, SigningKeyOwnerType, type SigningApi } from '@decabill/signing-api';
 import { UsersRepository } from '@forepath/identity/backend';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import {
   FALLBACK_OUTPUT_LANGUAGE,
   getTenantIdOrDefault,
@@ -18,8 +19,7 @@ import { In, IsNull, LessThan, Repository } from 'typeorm';
 import { DeliverableDocumentType } from '../../constants/document-delivery.constants';
 import { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import { EmployeeProfileEntity } from '../../entities/employee-profile.entity';
-import { mapDocumentToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import { mapDocumentToSearchDocument } from '../../search/documents/documents-search-document.utils';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import {
@@ -110,7 +110,7 @@ export class DocumentCompletionService {
     @Inject(SIGNING_API) private readonly signing: SigningApi<Buffer>,
     private readonly notifications: DocumentNotificationsService,
     private readonly auditLog: BillingAuditLogService,
-    @Optional() private readonly search?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly search?: SearchIndexApi,
     @Optional() private readonly users?: UsersRepository,
     @Optional()
     @InjectRepository(DocumentTemplateEntity)

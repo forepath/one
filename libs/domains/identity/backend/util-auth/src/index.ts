@@ -40,7 +40,13 @@ export * from './lib/notification.interface';
 export * from './lib/user-deletion-guard.interface';
 export * from './lib/identity-notification.events';
 export * from './lib/identity-pat.scopes';
-export * from './lib/internal-mcp-request';
+export {
+  getExchangedPatUserId,
+  getInternalMcpBlockedAreas,
+  getInternalMcpUserId,
+  markExchangedPat,
+  markInternalMcpConnection,
+} from '@forepath/shared/backend/util-access';
 export * from './lib/socket-scope.utils';
 export * from './lib/email-dispatcher.interface';
 

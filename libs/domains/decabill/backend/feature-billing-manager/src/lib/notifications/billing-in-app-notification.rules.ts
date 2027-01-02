@@ -76,7 +76,6 @@ export const BILLING_RESOLVE_KEYS = {
   nodeAgentOffline: keyed('node_agent.offline', 'nodeAgentId'),
   appInstallationFailed: keyed('app_installation.failed', 'installationId'),
   backupProblem: keyed('backup.problem', 'planId'),
-  alert: keyed('alert', 'alertId'),
   appRepositorySyncFailed: keyed('app_repository.sync_failed', 'repositoryId'),
   customerDnsAccountInvalid: keyed('customer_dns_account.verification_failed', 'customerDnsAccountId'),
   customerCloudAccountInvalid: keyed('customer_cloud_account.verification_failed', 'customerCloudAccountId'),
@@ -98,17 +97,6 @@ const BACKUP_RESTORE: readonly BillingInAppParamSpec[] = [
   'backupId',
   'serviceName',
   'scope',
-];
-const ALERT: readonly BillingInAppParamSpec[] = [
-  ...SERVICE_ITEM,
-  'serviceName',
-  'alertId',
-  'ruleId',
-  'ruleName',
-  'ruleNameDe',
-  'value',
-  'threshold',
-  'unit',
 ];
 const APP_INSTALLATION: readonly BillingInAppParamSpec[] = [
   ...SERVICE_ITEM,
@@ -217,19 +205,6 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   'backup_restore.completed': { audience: 'customer', severity: 'success', params: BACKUP_RESTORE },
   'backup_restore.failed': { audience: 'customer', severity: 'danger', params: [...BACKUP_RESTORE, 'errorCode'] },
   'backup_target.missing': { audience: 'customer', severity: 'warning', params: [...SERVICE_ITEM, 'serviceName'] },
-  // Alerts on a notice of an add-on stay quiet: the notice itself already shows.
-  'alert.triggered': {
-    audience: 'customer',
-    severity: (data) => (data['noticeCode'] ? null : (data['severity'] as InAppNotificationSeverity)),
-    params: ALERT,
-    resolveKey: BILLING_RESOLVE_KEYS.alert,
-  },
-  'alert.resolved': {
-    audience: 'customer',
-    severity: (data) => (!data['noticeCode'] && data['reason'] === 'recovered' ? 'success' : null),
-    params: ALERT,
-    resolves: BILLING_RESOLVE_KEYS.alert,
-  },
   // Domains of customers (name only); adding, changing and deleting is confirmed by the console itself.
   'dns_zone.activated': { audience: 'customer', severity: 'success', params: [['zoneId', 'id'], 'name'] },
   // Own DNS accounts of customers, like the cloud accounts: names and codes only, never credentials.
@@ -430,8 +405,6 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
     severity: 'danger',
     params: ['spoolJobId', 'kind', 'outputTarget', 'documentType', 'documentId', 'attempts', 'errorCode'],
   },
-  // `search.reindex.completed` is not relayed: the scheduled reindex (every 15 minutes) would toast every run.
-  'search.reindex.failed': { audience: 'staff', severity: 'danger', params: [] },
   'datev.debtor_range_exhausted': { audience: 'staff', severity: 'danger', params: DATEV_RANGE },
   'datev.creditor_range_exhausted': { audience: 'staff', severity: 'danger', params: DATEV_RANGE },
   'application.dependency_health_changed': {

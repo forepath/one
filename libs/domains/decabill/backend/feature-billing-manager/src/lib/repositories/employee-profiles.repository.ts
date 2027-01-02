@@ -1,12 +1,11 @@
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { EmployeeProfileEntity } from '../entities/employee-profile.entity';
-import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { EMPLOYEE_PROFILES_SEARCH } from '../search/employees/employees-search.constants';
 
 /** Employee profiles of the current tenant (tenant column on the profile, so former employees stay reachable). */
 @Injectable()
@@ -14,7 +13,7 @@ export class EmployeeProfilesRepository {
   constructor(
     @InjectRepository(EmployeeProfileEntity)
     private readonly repository: Repository<EmployeeProfileEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   async findByUserId(userId: string): Promise<EmployeeProfileEntity | null> {
@@ -59,13 +58,13 @@ export class EmployeeProfilesRepository {
   ): Promise<{ items: EmployeeProfileEntity[]; total: number }> {
     const tenantId = getRequiredTenantId();
 
-    if (search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('employee-profiles', search.trim(), {
+    if (search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('employee-profiles', search.trim(), {
         tenantId,
         limit,
         offset,
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         // Defense in depth: hydration loads by id only; never return another tenant's rows.
@@ -107,7 +106,7 @@ export class EmployeeProfilesRepository {
       .orderBy('profile.updatedAt', 'DESC');
 
     if (search?.trim()) {
-      applyBillingSearchIlike(qb, 'employee-profiles', 'profile', search);
+      filterBySearchText(qb, EMPLOYEE_PROFILES_SEARCH, 'profile', search);
     }
 
     const total = await qb.getCount();

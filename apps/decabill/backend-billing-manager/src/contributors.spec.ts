@@ -142,6 +142,14 @@ describe('CONTRIBUTORS', () => {
       'Interconnect: BILLING_INTERCONNECT_RECONCILE_INTERVAL (integer) default 300000',
       'Interconnect: BILLING_INTERCONNECT_HANDSHAKE_STALE_SECONDS (integer) default 180',
       'Interconnect: BILLING_INTERCONNECT_CHANGE_RETENTION_DAYS (integer) default 90',
+      'Alerts: BILLING_ALERTS_MAX_CHANNELS (integer) default 20',
+      'Alerts: BILLING_ALERTS_MAX_PRESETS (integer) default 20',
+      'Alerts: BILLING_ALERTS_MAX_RULES (integer) default 50',
+      'Alerts: BILLING_ALERTS_MESSAGES_PER_HOUR (integer) default 60',
+      'Alerts: BILLING_ALERTS_CUSTOMER_MESSAGES_PER_HOUR (integer) default 200',
+      'Alerts: BILLING_ALERTS_HISTORY_DAYS (integer) default 90',
+      'Alerts: BILLING_ALERTS_CONCURRENCY (integer) default 4',
+      'Alerts: BILLING_ALERTS_PROVIDER_CALLS (integer) default 30',
     ]);
     expect([...new Set(set.settings.map(({ category, scope }) => `${category} (${scope})`))]).toEqual([
       'providers_provisioning (global)',
@@ -155,6 +163,7 @@ describe('CONTRIBUTORS', () => {
       'addons_update-manager (tenant)',
       'addons_network-manager (tenant)',
       'addons_interconnect (tenant)',
+      'addons_alert-manager (tenant)',
     ]);
   });
 
@@ -210,6 +219,7 @@ describe('CONTRIBUTORS', () => {
       'reboot_required warning',
       'security_updates_pending warning',
       'interconnect_link_down warning',
+      'alerts_active danger',
     ]);
   });
 });

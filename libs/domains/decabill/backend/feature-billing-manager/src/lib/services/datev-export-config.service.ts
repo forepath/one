@@ -6,7 +6,7 @@ import {
 } from '@forepath/shared/backend/util-settings-overrides';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
-import { parseBooleanEnv } from '../utils/datev-format.util';
+import { isDatevExportEnabled, parseBooleanEnv } from '../utils/datev-format.util';
 
 import { TenantsGlobalViewsConfigService } from './tenants-global-views-config.service';
 
@@ -93,7 +93,7 @@ export class DatevExportConfigService implements OnModuleInit {
   }
 
   isEnabled(): boolean {
-    return parseBooleanEnv('BILLING_DATEV_EXPORT_ENABLED', true);
+    return isDatevExportEnabled();
   }
 
   isUnifiedExportEnabled(): boolean {

@@ -45,7 +45,7 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { SubscriptionSearchService } from '../search/subscriptions/subscription-search.service';
 import { ProvisioningServiceType } from '../utils/scripts/integrated-provisioning-service';
 import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
 import {
@@ -93,7 +93,7 @@ export class SubscriptionItemServerService {
     @Optional() private readonly notificationSink?: BillingNotificationSinkService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
     @Optional() private readonly auditLog?: BillingAuditLogService,
-    @Optional() private readonly searchIndex?: BillingSearchIndexService,
+    @Optional() private readonly subscriptionSearch?: SubscriptionSearchService,
   ) {}
 
   /** Stack lookup for item responses; display names follow the tenant's integrated script names. */
@@ -525,7 +525,7 @@ export class SubscriptionItemServerService {
         displayName: normalized,
       },
     });
-    this.searchIndex?.scheduleSubscriptionRefresh(subscriptionId);
+    this.subscriptionSearch?.scheduleSubscriptionRefresh(subscriptionId);
 
     const refreshed = await this.subscriptionItemsRepository.findByIdAndSubscriptionId(itemId, subscriptionId);
 

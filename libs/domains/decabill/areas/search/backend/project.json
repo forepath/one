@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-search-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/search/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:area",
+    "area:search",
+    "license:agpl"
+  ],
+  "targets": {}
+}

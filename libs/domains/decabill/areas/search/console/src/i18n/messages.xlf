@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="search-areaAdministration" datatype="html">
+        <source>Administration</source>
+      </trans-unit>
+      <trans-unit id="search-areaAuthentication" datatype="html">
+        <source>Authentication</source>
+      </trans-unit>
+      <trans-unit id="search-areaCustomer" datatype="html">
+        <source>Customer area</source>
+      </trans-unit>
+      <trans-unit id="search-failed" datatype="html">
+        <source>Records could not be searched. Try again.</source>
+      </trans-unit>
+      <trans-unit id="search-found" datatype="html">
+        <source>Results: <x id="count" equiv-text="count"/></source>
+      </trans-unit>
+      <trans-unit id="search-limited" datatype="html">
+        <source>Too many searches in a short time. Try again in a minute.</source>
+      </trans-unit>
+      <trans-unit id="search-noResults" datatype="html">
+        <source>Nothing found.</source>
+      </trans-unit>
+      <trans-unit id="search-notice-reindexFailedMessage" datatype="html">
+        <source>The search index could not be rebuilt. Search results may be incomplete.</source>
+        </trans-unit>
+      <trans-unit id="search-notice-reindexFailedTitle" datatype="html">
+        <source>Search index rebuild failed</source>
+        </trans-unit>
+      <trans-unit id="search-pages" datatype="html">
+        <source>Pages</source>
+      </trans-unit>
+      <trans-unit id="search-placeholder" datatype="html">
+        <source>Search pages and records</source>
+      </trans-unit>
+      <trans-unit id="search-searching" datatype="html">
+        <source>Searching…</source>
+      </trans-unit>
+      <trans-unit id="search-setting-description-SEARCH_REINDEX_INTERVAL" datatype="html">
+        <source>Interval of the periodic search index rebuild (e.g. 15m).</source>
+        </trans-unit>
+      <trans-unit id="search-setting-title-SEARCH_REINDEX_INTERVAL" datatype="html">
+        <source>Search reindex interval</source>
+        </trans-unit>
+      <trans-unit id="search-title" datatype="html">
+        <source>Search</source>
+      </trans-unit>
+      <trans-unit id="search-triggerTitle" datatype="html">
+        <source>Search pages and records (Ctrl / ⌘ + K)</source>
+      </trans-unit>
+      <trans-unit id="search-typeToSearch" datatype="html">
+        <source>Type to find pages, services, invoices and more.</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>
