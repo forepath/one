@@ -1,6 +1,8 @@
 import { NotFoundException } from '@nestjs/common';
 import axios from 'axios';
 
+import { AgentManagerClient } from '../clients/agent-manager.client';
+
 import { ClientAgentMembershipService } from './client-agent-membership.service';
 import { ClientAgentProxyService } from './client-agent-proxy.service';
 
@@ -36,15 +38,17 @@ describe('ClientAgentProxyService workspace membership', () => {
     } as never);
     credentials = { saveCredentials: jest.fn(), deleteCredentials: jest.fn() };
     service = new ClientAgentProxyService(
-      { getAccessToken: jest.fn() } as never,
-      {
-        findByIdOrThrow: jest.fn().mockResolvedValue({
-          id: clientId,
-          endpoint: 'http://manager:3000',
-          authenticationType: 'api_key',
-          apiKey: 'key',
-        }),
-      } as never,
+      new AgentManagerClient(
+        {
+          findByIdOrThrow: jest.fn().mockResolvedValue({
+            id: clientId,
+            endpoint: 'http://manager:3000',
+            authenticationType: 'api_key',
+            apiKey: 'key',
+          }),
+        } as never,
+        { getAccessToken: jest.fn() } as never,
+      ),
       credentials as never,
       {
         recordEntityCreated: jest.fn().mockResolvedValue(undefined),

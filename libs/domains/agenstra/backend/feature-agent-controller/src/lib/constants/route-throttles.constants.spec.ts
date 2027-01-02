@@ -1,7 +1,7 @@
 import { AttachmentsController } from '../controllers/attachments.controller';
 import { ClientDeploymentsController } from '../controllers/client-deployments.controller';
+import { ClientProvisioningController } from '../controllers/client-provisioning.controller';
 import { ClientsWorkspaceSearchController } from '../controllers/clients-workspace-search.controller';
-import { ClientsController } from '../controllers/clients.controller';
 import { ContextImportController } from '../controllers/context-import.controller';
 import { KnowledgeTreeController } from '../controllers/knowledge-tree.controller';
 import { OpenAiCompatibleController } from '../controllers/openai-compatible.controller';
@@ -20,7 +20,7 @@ const limitOf = (handler: unknown): number | undefined =>
 
 describe('route throttles', () => {
   it.each([
-    [ClientsController.prototype.provisionServer, PROVISIONING_THROTTLE],
+    [ClientProvisioningController.prototype.provisionServer, PROVISIONING_THROTTLE],
     [OpenAiCompatibleController.prototype.createChatCompletion, COMPLETIONS_THROTTLE],
     [OpenAiCompatibleController.prototype.createResponse, COMPLETIONS_THROTTLE],
     [ContextImportController.prototype.testConnection, CONTEXT_IMPORT_THROTTLE],

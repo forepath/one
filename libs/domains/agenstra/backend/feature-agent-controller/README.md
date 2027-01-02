@@ -54,7 +54,8 @@ The library follows Domain-Driven Design (DDD) principles with clear separation 
   - `UpdateClientDto` - Input validation for updating clients
   - `ClientResponseDto` - Safe API responses (excludes sensitive data, includes proxied config with agent types from remote agent-manager)
   - `CreateClientResponseDto` - Response when creating client (includes API key if applicable)
-- **Controllers**: `ClientsController` - HTTP endpoints for client and proxied agent management (protected by the configured authentication method)
+- **Controllers**: `ClientsController` - HTTP endpoints for clients, with one controller per topic next to it, such as `ClientAgentsController`, `ClientAgentFilesController` or `ClientProvisioningController` (protected by the configured authentication method)
+- **Clients**: `AgentManagerClient` - all HTTP calls to the agent manager of a client, used by the proxy services. Its options describe in what the callers differ
 - **Gateways**: `ClientsGateway` - WebSocket gateway for forwarding events to remote agent-manager WebSocket endpoints
 - **Modules**: `ClientsModule` - NestJS module wiring all dependencies
 

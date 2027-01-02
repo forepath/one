@@ -19,6 +19,7 @@ import axios, { AxiosError } from 'axios';
 // Test-only PKI builder of the identity domain.
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { createTestPki } from '../../../../../../identity/backend/util-auth/src/lib/mtls/testing/mtls-test-pki';
+import { AgentManagerClient } from '../clients/agent-manager.client';
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
@@ -95,6 +96,7 @@ describe('ClientAgentProxyService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        AgentManagerClient,
         ClientAgentProxyService,
         {
           provide: OidcClientCredentialsService,

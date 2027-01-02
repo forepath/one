@@ -54,7 +54,7 @@ if (authMethod !== 'api-key' && authMethod !== 'oidc' && authMethod !== 'mtls') 
   ],
 })
 export class AppModule {
-  /** `registrations` are the checked contributors of the application. */
+  /** `registrations` are the checked areas and contributors of the application. */
   static register(registrations: RegistrationSet = createRegistrations()): DynamicModule {
     // Tables of packages are only known after the packages were loaded
     const entities = [...new Set([...(typeormConfig.entities as Type<unknown>[]), ...registrations.entities])];

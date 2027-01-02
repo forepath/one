@@ -14,7 +14,7 @@ This document provides a detailed breakdown of all system components, their resp
 
 **Key Components** (via `ClientsModule` and related providers from `@forepath/agenstra/backend`):
 
-- `ClientsController` - HTTP REST API for clients, proxy paths, tickets, statistics, egress status/evaluation, provisioning
+- `ClientsController` - HTTP REST API for clients. Agents, files, chats, environment variables, provisioning and other topics have controllers of their own, such as `ClientAgentsController`
 - `ClientsService` - Business logic for clients with permission checks
 - `ClientUsersService` - Manages client-user relationships and per-client roles
 - `ClientsGateway` - WebSocket `socket/clients` namespace (manager proxy, ticket hints for chat)

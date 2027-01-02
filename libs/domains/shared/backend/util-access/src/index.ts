@@ -7,6 +7,7 @@ export * from './lib/access.decorators';
 export * from './lib/access.types';
 export * from './lib/internal-mcp-request.utils';
 export * from './lib/pat-scopes.utils';
+export * from './lib/route-overlaps.utils';
 export * from './lib/constants/pat-scopes.constants';
 export * from './lib/user-role.types';
 export * from './lib/user-role.utils';

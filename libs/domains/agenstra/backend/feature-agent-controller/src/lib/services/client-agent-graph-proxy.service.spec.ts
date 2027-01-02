@@ -1,13 +1,13 @@
 import { AGENT_GRAPH_LIMITS } from '@forepath/agenstra/shared/util-opencode-config';
-import { AuthenticationType, ClientEntity } from '@forepath/identity/backend';
+import { AuthenticationType, ClientEntity, OidcClientCredentialsService } from '@forepath/identity/backend';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios from 'axios';
 
+import { AgentManagerClient } from '../clients/agent-manager.client';
 import { ClientsRepository } from '../repositories/clients.repository';
 
 import { ClientAgentGraphProxyService } from './client-agent-graph-proxy.service';
-import { ClientsService } from './clients.service';
 
 jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -26,14 +26,15 @@ describe('ClientAgentGraphProxyService', () => {
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
   };
-  const mockClientsService = { getAccessToken: jest.fn() };
+  const mockOidcClientCredentials = { getAccessToken: jest.fn() };
   const mockClientsRepository = { findByIdOrThrow: jest.fn() };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        AgentManagerClient,
         ClientAgentGraphProxyService,
-        { provide: ClientsService, useValue: mockClientsService },
+        { provide: OidcClientCredentialsService, useValue: mockOidcClientCredentials },
         { provide: ClientsRepository, useValue: mockClientsRepository },
       ],
     }).compile();
@@ -76,9 +77,12 @@ describe('ClientAgentGraphProxyService', () => {
       mockClientsRepository.findByIdOrThrow.mockResolvedValue({
         ...clientEntity,
         authenticationType: AuthenticationType.OIDC,
+        oidcIssuer: 'https://auth.example.com',
+        oidcClientId: 'oidc-client-id',
+        oidcClientSecret: 'oidc-client-secret',
         apiKey: undefined,
       });
-      mockClientsService.getAccessToken.mockResolvedValue('oidc-token');
+      mockOidcClientCredentials.getAccessToken.mockResolvedValue('oidc-token');
 
       await service.getDigest(clientId, agentId);
 

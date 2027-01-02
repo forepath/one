@@ -1,13 +1,13 @@
 import { CreateFileDto, FileNodeDto, MoveFileDto } from '@forepath/agenstra/backend/feature-agent-manager';
-import { AuthenticationType, ClientEntity } from '@forepath/identity/backend';
+import { AuthenticationType, ClientEntity, OidcClientCredentialsService } from '@forepath/identity/backend';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios, { AxiosError } from 'axios';
 
+import { AgentManagerClient } from '../clients/agent-manager.client';
 import { ClientsRepository } from '../repositories/clients.repository';
 
 import { ClientAgentFileSystemProxyService } from './client-agent-file-system-proxy.service';
-import { ClientsService } from './clients.service';
 
 // Mock axios
 jest.mock('axios');
@@ -15,7 +15,7 @@ const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 describe('ClientAgentFileSystemProxyService', () => {
   let service: ClientAgentFileSystemProxyService;
-  let clientsService: jest.Mocked<ClientsService>;
+  let oidcClientCredentials: jest.Mocked<OidcClientCredentialsService>;
   let clientsRepository: jest.Mocked<ClientsRepository>;
   const mockClientId = 'test-client-uuid';
   const mockAgentId = 'test-agent-uuid';
@@ -46,7 +46,7 @@ describe('ClientAgentFileSystemProxyService', () => {
       path: 'dir1',
     },
   ];
-  const mockClientsService = {
+  const mockOidcClientCredentials = {
     getAccessToken: jest.fn(),
   };
   const mockClientsRepository = {
@@ -56,10 +56,11 @@ describe('ClientAgentFileSystemProxyService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        AgentManagerClient,
         ClientAgentFileSystemProxyService,
         {
-          provide: ClientsService,
-          useValue: mockClientsService,
+          provide: OidcClientCredentialsService,
+          useValue: mockOidcClientCredentials,
         },
         {
           provide: ClientsRepository,
@@ -69,7 +70,7 @@ describe('ClientAgentFileSystemProxyService', () => {
     }).compile();
 
     service = module.get<ClientAgentFileSystemProxyService>(ClientAgentFileSystemProxyService);
-    clientsService = module.get(ClientsService);
+    oidcClientCredentials = module.get(OidcClientCredentialsService);
     clientsRepository = module.get(ClientsRepository);
 
     jest.clearAllMocks();
@@ -230,11 +231,14 @@ describe('ClientAgentFileSystemProxyService', () => {
       const oidcClient = {
         ...mockClientEntity,
         authenticationType: AuthenticationType.OIDC,
+        oidcIssuer: 'https://auth.example.com',
+        oidcClientId: 'oidc-client-id',
+        oidcClientSecret: 'oidc-client-secret',
         apiKey: undefined,
       };
 
       clientsRepository.findByIdOrThrow.mockResolvedValue(oidcClient);
-      clientsService.getAccessToken.mockResolvedValue('oidc-access-token');
+      oidcClientCredentials.getAccessToken.mockResolvedValue('oidc-access-token');
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: mockFileBuffer,
@@ -247,7 +251,9 @@ describe('ClientAgentFileSystemProxyService', () => {
       const result = await service.readFile(mockClientId, mockAgentId, mockFilePath);
 
       expect(result.buffer.toString('utf-8')).toBe('Hello, World!');
-      expect(clientsService.getAccessToken).toHaveBeenCalledWith(mockClientId);
+      expect(oidcClientCredentials.getAccessToken).toHaveBeenCalledWith(
+        expect.objectContaining({ clientId: 'oidc-client-id' }),
+      );
       expect(mockedAxios.request).toHaveBeenCalledWith(
         expect.objectContaining({
           headers: expect.objectContaining({
@@ -493,11 +499,14 @@ describe('ClientAgentFileSystemProxyService', () => {
       const oidcClient = {
         ...mockClientEntity,
         authenticationType: AuthenticationType.OIDC,
+        oidcIssuer: 'https://auth.example.com',
+        oidcClientId: 'oidc-client-id',
+        oidcClientSecret: 'oidc-client-secret',
         apiKey: undefined,
       };
 
       clientsRepository.findByIdOrThrow.mockResolvedValue(oidcClient);
-      clientsService.getAccessToken.mockResolvedValue('oidc-access-token');
+      oidcClientCredentials.getAccessToken.mockResolvedValue('oidc-access-token');
       mockedAxios.request.mockResolvedValue({
         status: 204,
         data: undefined,
@@ -505,7 +514,9 @@ describe('ClientAgentFileSystemProxyService', () => {
 
       await service.moveFileOrDirectory(mockClientId, mockAgentId, mockFilePath, moveDto);
 
-      expect(clientsService.getAccessToken).toHaveBeenCalledWith(mockClientId);
+      expect(oidcClientCredentials.getAccessToken).toHaveBeenCalledWith(
+        expect.objectContaining({ clientId: 'oidc-client-id' }),
+      );
       expect(mockedAxios.request).toHaveBeenCalledWith(
         expect.objectContaining({
           method: 'PATCH',

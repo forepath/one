@@ -2,6 +2,7 @@ import { AuthenticationType } from '@forepath/identity/backend';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import axios from 'axios';
 
+import { AgentManagerClient } from '../clients/agent-manager.client';
 import { validateClientEndpointWithDnsOrThrow } from '../utils/client-endpoint-security';
 
 import { AgentManagerRequestsService } from './agent-manager-requests.service';
@@ -21,8 +22,10 @@ describe('AgentManagerRequestsService', () => {
     apiKey: 'key' as string | undefined,
   };
   const clients = { findByIdOrThrow: jest.fn(async () => client) };
-  const clientsService = { getAccessToken: jest.fn(async () => 'token') };
-  const service = new AgentManagerRequestsService(clientsService as never, clients as never);
+  const oidcClientCredentials = { getAccessToken: jest.fn(async () => 'token') };
+  const service = new AgentManagerRequestsService(
+    new AgentManagerClient(clients as never, oidcClientCredentials as never),
+  );
   const request = { method: 'GET', path: 'acme/config', label: 'Acme config proxy' } as const;
 
   beforeEach(() => {
@@ -53,10 +56,16 @@ describe('AgentManagerRequestsService', () => {
   });
 
   it('signs in with a token', async () => {
-    clients.findByIdOrThrow.mockResolvedValueOnce({ ...client, authenticationType: AuthenticationType.OIDC });
+    clients.findByIdOrThrow.mockResolvedValueOnce({
+      ...client,
+      authenticationType: AuthenticationType.OIDC,
+      oidcIssuer: 'https://auth.example.com',
+      oidcClientId: 'id',
+      oidcClientSecret: 'secret',
+    } as never);
     await service.requestForAgent('c', 'a', request);
 
-    expect(clientsService.getAccessToken).toHaveBeenCalledWith('c');
+    expect(oidcClientCredentials.getAccessToken).toHaveBeenCalledWith(expect.objectContaining({ clientId: 'id' }));
     expect(send.mock.calls[0][0].headers).toEqual(expect.objectContaining({ Authorization: 'Bearer token' }));
   });
 

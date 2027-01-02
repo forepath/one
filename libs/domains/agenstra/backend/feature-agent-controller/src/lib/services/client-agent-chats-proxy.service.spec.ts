@@ -3,23 +3,23 @@ import {
   CreateChatSessionDto,
   UpdateChatSessionDto,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import { AuthenticationType, ClientEntity } from '@forepath/identity/backend';
+import { AuthenticationType, ClientEntity, OidcClientCredentialsService } from '@forepath/identity/backend';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios, { AxiosError } from 'axios';
 
+import { AgentManagerClient } from '../clients/agent-manager.client';
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 
 import { ClientAgentChatsProxyService } from './client-agent-chats-proxy.service';
-import { ClientsService } from './clients.service';
 
 jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 describe('ClientAgentChatsProxyService', () => {
   let service: ClientAgentChatsProxyService;
-  let clientsService: jest.Mocked<ClientsService>;
+  let oidcClientCredentials: jest.Mocked<OidcClientCredentialsService>;
   let clientsRepository: jest.Mocked<ClientsRepository>;
   const mockClientId = 'test-client-uuid';
   const mockAgentId = 'test-agent-uuid';
@@ -43,7 +43,7 @@ describe('ClientAgentChatsProxyService', () => {
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
   };
-  const mockClientsService = {
+  const mockOidcClientCredentials = {
     getAccessToken: jest.fn(),
   };
   const mockClientsRepository = {
@@ -56,10 +56,11 @@ describe('ClientAgentChatsProxyService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        AgentManagerClient,
         ClientAgentChatsProxyService,
         {
-          provide: ClientsService,
-          useValue: mockClientsService,
+          provide: OidcClientCredentialsService,
+          useValue: mockOidcClientCredentials,
         },
         {
           provide: ClientsRepository,
@@ -73,7 +74,7 @@ describe('ClientAgentChatsProxyService', () => {
     }).compile();
 
     service = module.get<ClientAgentChatsProxyService>(ClientAgentChatsProxyService);
-    clientsService = module.get(ClientsService);
+    oidcClientCredentials = module.get(OidcClientCredentialsService);
     clientsRepository = module.get(ClientsRepository);
 
     jest.clearAllMocks();
@@ -319,10 +320,13 @@ describe('ClientAgentChatsProxyService', () => {
       const oidcClient: ClientEntity = {
         ...mockClientEntity,
         authenticationType: AuthenticationType.OIDC,
+        oidcIssuer: 'https://auth.example.com',
+        oidcClientId: 'oidc-client-id',
+        oidcClientSecret: 'oidc-client-secret',
       };
 
       clientsRepository.findByIdOrThrow.mockResolvedValue(oidcClient);
-      clientsService.getAccessToken.mockResolvedValue('oidc-token');
+      oidcClientCredentials.getAccessToken.mockResolvedValue('oidc-token');
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: [],
@@ -330,7 +334,9 @@ describe('ClientAgentChatsProxyService', () => {
 
       await service.list(mockClientId, mockAgentId);
 
-      expect(clientsService.getAccessToken).toHaveBeenCalledWith(mockClientId);
+      expect(oidcClientCredentials.getAccessToken).toHaveBeenCalledWith(
+        expect.objectContaining({ clientId: 'oidc-client-id' }),
+      );
       expect(mockedAxios.request).toHaveBeenCalledWith(
         expect.objectContaining({
           headers: expect.objectContaining({

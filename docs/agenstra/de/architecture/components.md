@@ -14,7 +14,7 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 
 **Wichtige Komponenten** (über `ClientsModule` und zugehörige Provider aus `@forepath/agenstra/backend`):
 
-- `ClientsController` - HTTP-REST-API für Clients, Proxy-Pfade, Tickets, Statistiken, Egress-Status/-Auswertung, Bereitstellung
+- `ClientsController` - HTTP-REST-API für Clients. Agents, Dateien, Chats, Umgebungsvariablen, Bereitstellung und weitere Themen haben eigene Controller, zum Beispiel `ClientAgentsController`
 - `ClientsService` - Geschäftslogik für Clients mit Berechtigungsprüfungen
 - `ClientUsersService` - Verwaltet die Beziehungen zwischen Clients und Benutzern sowie die Rollen pro Client
 - `ClientsGateway` - WebSocket-Namespace `socket/clients` (Manager-Proxy, Ticket-Hinweise für den Chat)

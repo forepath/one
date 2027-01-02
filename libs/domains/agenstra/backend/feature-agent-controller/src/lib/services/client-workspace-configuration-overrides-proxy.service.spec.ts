@@ -1,11 +1,11 @@
-import { AuthenticationType } from '@forepath/identity/backend';
+import { AuthenticationType, OidcClientCredentialsService } from '@forepath/identity/backend';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios from 'axios';
 
+import { AgentManagerClient } from '../clients/agent-manager.client';
 import { ClientsRepository } from '../repositories/clients.repository';
 
 import { ClientWorkspaceConfigurationOverridesProxyService } from './client-workspace-configuration-overrides-proxy.service';
-import { ClientsService } from './clients.service';
 
 jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -25,6 +25,7 @@ describe('ClientWorkspaceConfigurationOverridesProxyService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        AgentManagerClient,
         ClientWorkspaceConfigurationOverridesProxyService,
         {
           provide: ClientsRepository,
@@ -38,7 +39,7 @@ describe('ClientWorkspaceConfigurationOverridesProxyService', () => {
           },
         },
         {
-          provide: ClientsService,
+          provide: OidcClientCredentialsService,
           useValue: { getAccessToken: jest.fn().mockResolvedValue('token') },
         },
       ],

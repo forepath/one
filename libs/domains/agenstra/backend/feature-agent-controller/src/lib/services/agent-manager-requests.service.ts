@@ -1,84 +1,36 @@
-import { Agent } from 'node:https';
-
 import type { AgentManagerApi, AgentManagerRequest } from '@forepath/agenstra/backend/util-contributor-host';
-import { AuthenticationType, type ClientEntity } from '@forepath/identity/backend';
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import axios, { type AxiosResponse } from 'axios';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
-import { getClientEndpointTlsPolicy, validateClientEndpointWithDnsOrThrow } from '../utils/client-endpoint-security';
-import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-authorization';
-import { buildClientProxyRequestHeaders } from '../utils/client-proxy-request-headers';
-
-import { ClientsService } from './clients.service';
+import { AgentManagerClient } from '../clients/agent-manager.client';
 
 /** Requests of contributors to the agent manager of a workspace. */
 @Injectable()
 export class AgentManagerRequestsService implements AgentManagerApi {
   private readonly logger = new Logger(AgentManagerRequestsService.name);
 
-  constructor(
-    private readonly clientsService: ClientsService,
-    private readonly clientsRepository: ClientsRepository,
-  ) {}
+  constructor(private readonly manager: AgentManagerClient) {}
 
-  async requestForAgent<T>(clientId: string, agentId: string, request: AgentManagerRequest): Promise<T> {
-    const client = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    await validateClientEndpointWithDnsOrThrow(client.endpoint);
-
-    const response = await this.send<T>(client, agentId, request, await this.buildAuthorization(client));
-
-    if (response.status < 400) return response.data;
-
-    const message = (response.data as { message?: string } | undefined)?.message || 'Request failed';
-
-    if (response.status === 404) throw new NotFoundException(message);
-
-    // The agent manager is busy with the environment: try again later.
-    if (response.status === 409) throw new ConflictException(message);
-
-    throw new BadRequestException(message);
-  }
-
-  private async send<T>(
-    client: ClientEntity,
+  async requestForAgent<T>(
+    clientId: string,
     agentId: string,
     { method, path, data, label }: AgentManagerRequest,
-    authorization: string,
-  ): Promise<AxiosResponse<T>> {
-    const url = `${client.endpoint.replace(/\/$/, '')}/api/agents/${agentId}/${path}`;
-    const { rejectUnauthorized } = getClientEndpointTlsPolicy(this.logger);
+  ): Promise<T> {
+    return await this.manager.request<T>(
+      clientId,
+      { method, path: `/agents/${agentId}/${path}`, ...(data === undefined ? {} : { data }) },
+      {
+        logger: this.logger,
+        refusalSubject: null,
+        plainMessages: true,
+        // The agent manager is busy with the environment: try again later.
+        passConflict: true,
+        onFailure: (error) => {
+          const message = error.message || `${label} request failed`;
 
-    try {
-      return await axios.request<T>({
-        method,
-        url,
-        ...(data === undefined ? {} : { data }),
-        headers: buildClientProxyRequestHeaders(undefined, authorization),
-        validateStatus: (status) => status < 500,
-        httpsAgent: url.startsWith('https://') ? new Agent({ rejectUnauthorized }) : undefined,
-      });
-    } catch (error) {
-      const message = (error as Error).message || `${label} request failed`;
-
-      this.logger.error(`${label} failed for agent ${agentId}: ${message}`);
-      throw new BadRequestException(message);
-    }
-  }
-
-  private async buildAuthorization(client: ClientEntity): Promise<string> {
-    switch (client.authenticationType) {
-      case AuthenticationType.API_KEY:
-        if (!client.apiKey) throw new BadRequestException('API key is not configured for this client');
-
-        return `Bearer ${client.apiKey}`;
-      case AuthenticationType.OIDC:
-        return `Bearer ${await this.clientsService.getAccessToken(client.id)}`;
-      case AuthenticationType.MTLS:
-        return createClientMtlsAuthorizationHeader(client);
-      default:
-        throw new BadRequestException(`Unsupported authentication type: ${client.authenticationType}`);
-    }
+          this.logger.error(`${label} failed for agent ${agentId}: ${message}`);
+          throw new BadRequestException(message);
+        },
+      },
+    );
   }
 }

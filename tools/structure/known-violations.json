@@ -3,8 +3,8 @@
     "circle": 5,
     "constant outside constants/": 80,
     "enum": 24,
-    "environment variable": 71,
-    "file too long": 32,
+    "environment variable": 67,
+    "file too long": 31,
     "helper not named .utils.ts": 3,
     "missing test": 44
   },
@@ -36,7 +36,7 @@
   },
   "libs/domains/agenstra/frontend/feature-agent-console": {
     "constant outside constants/": 39,
-    "file too long": 32,
+    "file too long": 31,
     "helper not named .utils.ts": 8,
     "missing test": 20,
     "old @Input or @Output": 23

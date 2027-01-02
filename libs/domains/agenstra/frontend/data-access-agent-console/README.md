@@ -8,7 +8,7 @@ State for **ticket automation** (per-ticket config, runs, approve, cancel) lives
 
 **Client agent autonomy** (per client + agent limits and allowlists) uses the `clientAgentAutonomy` feature key and `ClientAgentAutonomyFacade`, backed by `ClientsService` (`PUT/GET /clients/:id/agents/:agentId/autonomy`).
 
-Facades, reducers, effects, and selectors are registered in `feature-agent-console` route providers (`agent-console.routes.ts`) alongside existing agent-console state.
+Facades, reducers, effects, and selectors are registered in `feature-agent-console` route providers (`agent-console.routes.ts` and one file per topic in `parts/`) alongside existing agent-console state.
 
 See `docs/ticket-automation-state.mmd` for a high-level diagram.
 

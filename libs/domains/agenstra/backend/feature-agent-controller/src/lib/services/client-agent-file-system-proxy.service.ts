@@ -5,23 +5,11 @@ import {
   type AgentFileManagerContext,
   type AgentFileType,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import { AuthenticationType } from '@forepath/identity/backend';
-import { BadRequestException, forwardRef, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import axios, {
-  AxiosError,
-  AxiosRequestConfig,
-  AxiosResponse,
-  AxiosResponseHeaders,
-  RawAxiosResponseHeaders,
-} from 'axios';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import type { AxiosResponse, AxiosResponseHeaders, RawAxiosResponseHeaders } from 'axios';
 
-import { ClientsRepository } from '../repositories/clients.repository';
-import { getClientEndpointTlsPolicy, validateClientEndpointWithDnsOrThrow } from '../utils/client-endpoint-security';
-import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-authorization';
-import { buildClientProxyRequestHeaders } from '../utils/client-proxy-request-headers';
-import { describeUpstreamFailure } from '../utils/upstream-error-log.utils';
-
-import { ClientsService } from './clients.service';
+import { AgentManagerClient } from '../clients/agent-manager.client';
+import type { RelativeAgentManagerCall } from '../types/agent-manager-call.types';
 
 /**
  * Proxied binary file read result from a client's agent-manager.
@@ -134,95 +122,24 @@ function parseJsonErrorMessage(data: unknown): string | undefined {
 export class ClientAgentFileSystemProxyService {
   private readonly logger = new Logger(ClientAgentFileSystemProxyService.name);
 
-  constructor(
-    @Inject(forwardRef(() => ClientsService))
-    private readonly clientsService: ClientsService,
-    private readonly clientsRepository: ClientsRepository,
-  ) {}
-
-  /**
-   * Get authentication header for a client.
-   * @param clientId - The UUID of the client
-   * @returns Authorization header value
-   * @throws BadRequestException if client authentication is not properly configured
-   */
-  private async getAuthHeader(clientId: string): Promise<string> {
-    const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    if (clientEntity.authenticationType === AuthenticationType.API_KEY) {
-      if (!clientEntity.apiKey) {
-        throw new BadRequestException('API key is not configured for this client');
-      }
-
-      return `Bearer ${clientEntity.apiKey}`;
-    } else if (clientEntity.authenticationType === AuthenticationType.OIDC) {
-      const token = await this.clientsService.getAccessToken(clientId);
-
-      return `Bearer ${token}`;
-    } else if (clientEntity.authenticationType === AuthenticationType.MTLS) {
-      return createClientMtlsAuthorizationHeader(clientEntity);
-    } else {
-      throw new BadRequestException(`Unsupported authentication type: ${clientEntity.authenticationType}`);
-    }
-  }
-
-  /**
-   * Build the base URL for agent file system API requests.
-   * @param endpoint - The client's endpoint URL
-   * @param api - `files` (workspace-confined) or `system-files` (trusted internal writers)
-   * @returns The base URL for agent file system API requests
-   */
-  private buildAgentFilesApiUrl(endpoint: string, agentId: string, api: AgentFilesApi = 'files'): string {
-    // Remove trailing slash if present
-    const baseUrl = endpoint.replace(/\/$/, '');
-
-    // Ensure /api/agents/{agentId}/{files|system-files} path
-    return `${baseUrl}/api/agents/${agentId}/${api}`;
-  }
-
-  private buildAgentWorkspaceIndexApiUrl(endpoint: string, agentId: string): string {
-    const baseUrl = endpoint.replace(/\/$/, '');
-
-    return `${baseUrl}/api/agents/${agentId}/workspace-index`;
-  }
+  constructor(private readonly manager: AgentManagerClient) {}
 
   /**
    * Ask the agent-manager to emit a workspace index rebuild signal (and ensure watcher).
    */
   async signalWorkspaceIndexRebuild(clientId: string, agentId: string, _req?: unknown): Promise<void> {
-    const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    await validateClientEndpointWithDnsOrThrow(clientEntity.endpoint);
-    const authHeader = await this.getAuthHeader(clientId);
-    const baseUrl = this.buildAgentWorkspaceIndexApiUrl(clientEntity.endpoint, agentId);
-    const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
-
-    try {
-      const response = await axios.request({
-        method: 'POST',
-        url: `${baseUrl}/rebuild-signal`,
-        headers: buildClientProxyRequestHeaders({}, authHeader),
-        validateStatus: (status) => status < 500,
-        httpsAgent: baseUrl.startsWith('https://')
-          ? new (require('https').Agent)({
-              rejectUnauthorized: tlsPolicy.rejectUnauthorized,
-            })
-          : undefined,
-      });
-
-      if (response.status >= 400) {
-        const errorMessage = this.extractErrorMessage(response.data, response.headers);
-
-        this.throwForStatus(response.status, errorMessage);
-      }
-    } catch (error) {
-      if (error instanceof NotFoundException || error instanceof BadRequestException) {
-        throw error;
-      }
-
-      this.logger.warn(`Workspace rebuild signal failed for agent ${agentId}: ${(error as Error).message}`);
-      // Controller can still rebuild by walking files without the manager signal.
-    }
+    await this.manager.request<void>(
+      clientId,
+      { method: 'POST', path: `/agents/${agentId}/workspace-index/rebuild-signal` },
+      {
+        logger: this.logger,
+        refusalSubject: null,
+        readMessage: (response) => this.extractErrorMessage(response.data, response.headers),
+        // Controller can still rebuild by walking files without the manager signal.
+        onFailure: ({ message }) =>
+          this.logger.warn(`Workspace rebuild signal failed for agent ${agentId}: ${message}`),
+      },
+    );
   }
 
   private extractErrorMessage(
@@ -243,157 +160,42 @@ export class ClientAgentFileSystemProxyService {
     return parseJsonErrorMessage(data) || 'Request failed';
   }
 
-  private throwForStatus(status: number, errorMessage: string): never {
-    if (status === 404) {
-      throw new NotFoundException(errorMessage);
-    } else if (status === 400) {
-      throw new BadRequestException(errorMessage);
-    } else {
-      throw new BadRequestException(`Request failed: ${errorMessage}`);
-    }
-  }
-
-  /**
-   * Make an HTTP request to the client's agent-manager service for JSON file operations.
-   * @param clientId - The UUID of the client
-   * @param agentId - The UUID of the agent
-   * @param config - Axios request configuration
-   * @returns The response data
-   * @throws NotFoundException if client or agent is not found
-   * @throws BadRequestException if request fails
-   */
   private async makeRequest<T>(
     clientId: string,
     agentId: string,
-    config: AxiosRequestConfig,
+    { url = '', ...call }: RelativeAgentManagerCall,
     api: AgentFilesApi = 'files',
   ): Promise<T> {
-    const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    await validateClientEndpointWithDnsOrThrow(clientEntity.endpoint);
-    const authHeader = await this.getAuthHeader(clientId);
-    const baseUrl = this.buildAgentFilesApiUrl(clientEntity.endpoint, agentId, api);
-    const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
-
-    try {
-      this.logger.debug(
-        `Proxying file system request to ${baseUrl}${config.url || ''} for client ${clientId}, agent ${agentId}`,
-      );
-
-      const response = await axios.request<T>({
-        ...config,
-        url: config.url ? `${baseUrl}${config.url}` : baseUrl,
-        headers: buildClientProxyRequestHeaders(config.headers, authHeader),
-        validateStatus: (status) => status < 500, // Don't throw on 4xx errors
-        httpsAgent: baseUrl.startsWith('https://')
-          ? new (require('https').Agent)({
-              rejectUnauthorized: tlsPolicy.rejectUnauthorized,
-            })
-          : undefined,
-      });
-
-      // Handle error responses
-      if (response.status >= 400) {
-        const errorMessage = this.extractErrorMessage(response.data, response.headers);
-
-        this.logger.error(
-          `Request to ${baseUrl}${config.url || ''} failed with status ${response.status}: ${errorMessage}`,
-        );
-        this.throwForStatus(response.status, errorMessage);
-      }
-
-      return response.data;
-    } catch (error) {
-      if (error instanceof NotFoundException || error instanceof BadRequestException) {
-        throw error;
-      }
-
-      const axiosError = error as AxiosError;
-
-      if (axiosError.response) {
-        const errorMessage = this.extractErrorMessage(axiosError.response.data, axiosError.response.headers);
-
-        this.logger.error(
-          describeUpstreamFailure(`${baseUrl}${config.url || ''}`, axiosError.response.status, errorMessage),
-        );
-        this.throwForStatus(axiosError.response.status, errorMessage);
-      } else if (axiosError.request) {
-        this.logger.error(`No response received from ${baseUrl}${config.url || ''}: ${axiosError.message}`);
-        throw new BadRequestException(`Failed to connect to client endpoint: ${axiosError.message}`);
-      } else {
-        this.logger.error(`Error setting up request to ${baseUrl}${config.url || ''}: ${axiosError.message}`);
-        throw new BadRequestException(`Request setup failed: ${axiosError.message}`);
-      }
-    }
+    return await this.manager.request<T>(
+      clientId,
+      { ...call, path: `/agents/${agentId}/${api}${url}` },
+      {
+        logger: this.logger,
+        announce: { subject: 'file system request', agentId },
+        readMessage: (response) => this.extractErrorMessage(response.data, response.headers),
+      },
+    );
   }
 
-  /**
-   * Make a binary HTTP request to the client's agent-manager (arraybuffer response).
-   * Returns the full Axios response so callers can forward status and headers.
-   */
+  /** Bytes instead of JSON. The whole answer is returned, because callers pass on its status and headers. */
   private async makeBinaryRequest(
     clientId: string,
     agentId: string,
-    config: AxiosRequestConfig,
+    { url = '', ...call }: RelativeAgentManagerCall,
     contentType = 'application/octet-stream',
     api: AgentFilesApi = 'files',
   ): Promise<AxiosResponse<ArrayBuffer>> {
-    const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    await validateClientEndpointWithDnsOrThrow(clientEntity.endpoint);
-    const authHeader = await this.getAuthHeader(clientId);
-    const baseUrl = this.buildAgentFilesApiUrl(clientEntity.endpoint, agentId, api);
-    const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
-
-    try {
-      this.logger.debug(
-        `Proxying binary file request to ${baseUrl}${config.url || ''} for client ${clientId}, agent ${agentId}`,
-      );
-
-      const response = await axios.request<ArrayBuffer>({
-        ...config,
-        url: config.url ? `${baseUrl}${config.url}` : baseUrl,
-        responseType: 'arraybuffer',
-        headers: buildClientProxyRequestHeaders(config.headers, authHeader, contentType),
-        validateStatus: (status) => status < 500,
-        httpsAgent: baseUrl.startsWith('https://')
-          ? new (require('https').Agent)({
-              rejectUnauthorized: tlsPolicy.rejectUnauthorized,
-            })
-          : undefined,
-      });
-
-      // 416 is a valid Range outcome (e.g. empty files) and must be forwarded to the client.
-      if (response.status >= 400 && response.status !== 416) {
-        const errorMessage = this.extractErrorMessage(response.data, response.headers);
-
-        this.logger.error(
-          `Request to ${baseUrl}${config.url || ''} failed with status ${response.status}: ${errorMessage}`,
-        );
-        this.throwForStatus(response.status, errorMessage);
-      }
-
-      return response;
-    } catch (error) {
-      if (error instanceof NotFoundException || error instanceof BadRequestException) {
-        throw error;
-      }
-
-      const axiosError = error as AxiosError;
-
-      if (axiosError.response) {
-        const errorMessage = this.extractErrorMessage(axiosError.response.data, axiosError.response.headers);
-
-        this.logger.error(`Request to ${baseUrl}${config.url || ''} failed: ${errorMessage}`);
-        this.throwForStatus(axiosError.response.status, errorMessage);
-      } else if (axiosError.request) {
-        this.logger.error(`No response received from ${baseUrl}${config.url || ''}: ${axiosError.message}`);
-        throw new BadRequestException(`Failed to connect to client endpoint: ${axiosError.message}`);
-      } else {
-        this.logger.error(`Error setting up request to ${baseUrl}${config.url || ''}: ${axiosError.message}`);
-        throw new BadRequestException(`Request setup failed: ${axiosError.message}`);
-      }
-    }
+    return await this.manager.requestResponse<ArrayBuffer>(
+      clientId,
+      { ...call, path: `/agents/${agentId}/${api}${url}`, responseType: 'arraybuffer', contentType },
+      {
+        logger: this.logger,
+        announce: { subject: 'binary file request', agentId },
+        // A valid answer to a Range, for example for empty files.
+        acceptedStatuses: [416],
+        readMessage: (response) => this.extractErrorMessage(response.data, response.headers),
+      },
+    );
   }
 
   /**

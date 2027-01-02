@@ -1,13 +1,13 @@
 import { LatestAgentMessageDto } from '@forepath/agenstra/backend/feature-agent-manager';
-import { AuthenticationType, ClientEntity } from '@forepath/identity/backend';
+import { AuthenticationType, ClientEntity, OidcClientCredentialsService } from '@forepath/identity/backend';
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios from 'axios';
 
+import { AgentManagerClient } from '../clients/agent-manager.client';
 import { ClientsRepository } from '../repositories/clients.repository';
 
 import { ClientAgentMessagesProxyService } from './client-agent-messages-proxy.service';
-import { ClientsService } from './clients.service';
 
 jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -26,14 +26,15 @@ describe('ClientAgentMessagesProxyService', () => {
     createdAt: new Date(),
     updatedAt: new Date(),
   };
-  const mockClientsService = { getAccessToken: jest.fn() };
+  const mockOidcClientCredentials = { getAccessToken: jest.fn() };
   const mockClientsRepository = { findByIdOrThrow: jest.fn() };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        AgentManagerClient,
         ClientAgentMessagesProxyService,
-        { provide: ClientsService, useValue: mockClientsService },
+        { provide: OidcClientCredentialsService, useValue: mockOidcClientCredentials },
         { provide: ClientsRepository, useValue: mockClientsRepository },
       ],
     }).compile();

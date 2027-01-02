@@ -1,12 +1,12 @@
 import { checkClientAccess, REQUIRE_SCOPES_KEY, UserRole } from '@forepath/identity/backend';
 
-import { ClientsController } from '../controllers/clients.controller';
+import { ClientAgentVncController } from '../controllers/client-agent-vnc.controller';
 
 import { VncGateway } from './vnc.gateway';
 
 describe('VNC websocket for machine tokens', () => {
   it('requires the VNC websocket scope to mint a session ticket', () => {
-    const handler = ClientsController.prototype.createClientAgentVncSession;
+    const handler = ClientAgentVncController.prototype.createClientAgentVncSession;
 
     expect(Reflect.getMetadata(REQUIRE_SCOPES_KEY, handler)).toEqual(['agent_vnc:write', 'websocket:vnc:write']);
   });

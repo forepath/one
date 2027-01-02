@@ -14,6 +14,7 @@ import { createQueuesRoutes } from '@forepath/queues-console';
 import { createSettingsRoutes } from '@forepath/settings-console';
 import { loadConsoleParts, type LoadedConsoleParts } from '@forepath/shared/frontend/util-contributor-loader';
 
+import { AREA_UIS } from './area-uis';
 import { CONTRIBUTOR_UIS } from './contributor-uis';
 
 let installedParts: Promise<LoadedConsoleParts> | undefined;
@@ -34,7 +35,7 @@ export function createAppRoutes({ parts, problems }: LoadedConsoleParts): Route[
       ...createQueuesRoutes([authGuard, adminOnlyGuard]),
       ...createSettingsRoutes([authGuard, adminOnlyGuard], 'system-settings'),
     ],
-    [...CONTRIBUTOR_UIS, ...parts],
+    [...AREA_UIS, ...CONTRIBUTOR_UIS, ...parts],
   );
 }
 

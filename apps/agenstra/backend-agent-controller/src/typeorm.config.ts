@@ -1,5 +1,4 @@
 import {
-  ControllerSettingsOverrideEntity,
   EgressEventIngestCursorEntity,
   ClientIsolationSnapshotEntity,
   WorkspaceGraphSnapshotEntity,
@@ -65,6 +64,7 @@ import { ActionCenterSilenceEntity } from '@forepath/shared/backend';
 import { CorrelationAwareTypeOrmLogger } from '@forepath/shared/backend/util-http-context';
 import { DataSource, DataSourceOptions } from 'typeorm';
 
+import { AREAS } from './areas';
 import { CONTRIBUTORS } from './contributors';
 
 function parseTypeOrmLogLevelsFromEnv(
@@ -154,8 +154,8 @@ export const typeormConfig: DataSourceOptions = {
     KnowledgeRelationEntity,
     UserChatSessionReadStateEntity,
     UserEnvironmentReadStateEntity,
-    ControllerSettingsOverrideEntity,
     ActionCenterSilenceEntity,
+    ...AREAS.flatMap(({ entities = [] }) => entities),
     ...CONTRIBUTORS.flatMap(({ entities = [] }) => entities),
   ],
   migrations: [

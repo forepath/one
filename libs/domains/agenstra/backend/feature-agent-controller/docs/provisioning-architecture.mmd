@@ -1,6 +1,6 @@
 graph TB
     subgraph "Client Controller"
-        CC[ClientsController]
+        CC[ClientProvisioningController]
         CC --> |GET /provisioning/providers| PPF[ProvisioningProviderFactory]
         CC --> |GET /provisioning/providers/:type/server-types| PPF
         CC --> |POST /provisioning/provision| PS[ProvisioningService]

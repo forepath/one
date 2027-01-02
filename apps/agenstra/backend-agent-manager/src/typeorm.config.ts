@@ -13,6 +13,8 @@ import {
 import { CorrelationAwareTypeOrmLogger } from '@forepath/shared/backend/util-http-context';
 import { DataSource, DataSourceOptions } from 'typeorm';
 
+import { AREAS } from './areas';
+
 function parseTypeOrmLogLevelsFromEnv(
   raw: string | undefined,
 ): ('query' | 'schema' | 'error' | 'warn' | 'info' | 'log' | 'migration')[] {
@@ -52,6 +54,7 @@ export const typeormConfig: DataSourceOptions = {
     AgentMessageEntity,
     AgentMessageEventEntity,
     WorkspaceConfigurationOverrideEntity,
+    ...AREAS.flatMap(({ entities = [] }) => entities),
   ],
   // Migration paths:
   // - In development with TypeScript: use path from workspace root
