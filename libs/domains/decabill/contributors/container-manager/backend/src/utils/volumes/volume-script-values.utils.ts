@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 
+import { base64 } from '@forepath/decabill/backend/util-addon-scripts';
+
 import { VOLUME_ID_PATTERN } from '../../constants/swarm-volume-scripts.constants';
 import type { SwarmVolumeMeta } from '../../types/swarm-volumes.types';
-import { base64 } from '../shell.utils';
 
 import { volumeDirectory } from './volume-names.utils';
 

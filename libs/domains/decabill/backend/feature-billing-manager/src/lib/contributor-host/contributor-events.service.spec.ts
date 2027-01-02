@@ -1,5 +1,5 @@
 import { defineDecabillContributor } from '@forepath/decabill/backend/util-contributor-host';
-import { event, RegistrationSet } from '@forepath/shared/backend/util-contributors';
+import { event, eventKey, RegistrationSet } from '@forepath/shared/backend/util-contributors';
 import { Logger } from '@nestjs/common';
 import { IsString } from 'class-validator';
 
@@ -11,21 +11,34 @@ class FoundPayload {
 }
 
 const FOUND = event('acme_scan.found', { payload: FoundPayload, scope: 'acme:read', webhook: true });
+const LOST = event('acme_scan.lost', {
+  payload: FoundPayload,
+  scope: 'acme:read',
+  webhook: true,
+  notice: {
+    audience: 'customer',
+    severity: 'warning',
+    params: ['itemId'],
+    resolveKey: eventKey('acme_scan.lost', 'itemId'),
+  },
+});
 const ACME = defineDecabillContributor({
   key: 'acme',
   family: 'addon',
   displayName: 'Acme',
   apiVersion: 1,
-  events: [FOUND],
+  events: [FOUND, LOST],
 });
 
 describe('ContributorEventsService', () => {
   const publisher = { publish: jest.fn() };
   const emails = { publishDeclaredEvent: jest.fn() };
+  const relay = { resolve: jest.fn() };
   const service = new ContributorEventsService(
     new RegistrationSet([ACME], { accepts: [] }),
     publisher as never,
     emails as never,
+    relay as never,
   );
   const email = { subscription: { userId: 'u1', number: 'S-1' }, planName: 'Plan', context: {} };
 
@@ -65,5 +78,17 @@ describe('ContributorEventsService', () => {
   it('passes events of Decabill on as they are', () => {
     service.publish('offer.archived', { id: 'o1' });
     expect(publisher.publish).toHaveBeenCalledWith('offer.archived', { id: 'o1' }, undefined);
+  });
+
+  it('ends the messages about a problem without an event', async () => {
+    await service.resolve('acme_scan.lost', { itemId: 'i1' });
+    expect(relay.resolve).toHaveBeenCalledWith('default', 'acme_scan.lost:i1');
+    expect(publisher.publish).not.toHaveBeenCalled();
+  });
+
+  it('has nothing to end for events without a problem or an id', async () => {
+    await service.resolve('acme_scan.found', { itemId: 'i1' });
+    await service.resolve('acme_scan.lost', {});
+    expect(relay.resolve).not.toHaveBeenCalled();
   });
 });

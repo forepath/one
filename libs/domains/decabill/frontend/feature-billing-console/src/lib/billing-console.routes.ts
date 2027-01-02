@@ -488,7 +488,6 @@ import {
   decabillActionCenterPresenters,
 } from './action-center/decabill-action-center.presenters';
 import { CONSOLE_MODE_HOME } from './container/console-mode';
-import { ApplicationStoreService } from './contributors/application-store/application-store.service';
 import { CONTRIBUTOR_HOST_PROVIDERS } from './contributors/contributor-host.providers';
 import { toContributorUiModule } from './contributors/contributor-ui.adapter';
 import {
@@ -1508,7 +1507,6 @@ export function createBillingConsoleRoutes(
         provideDecabillNotificationPresenters(),
         ...CONTRIBUTOR_HOST_PROVIDERS,
         // Uses the host interface above, which the root injector does not have.
-        ApplicationStoreService,
         { provide: CONTRIBUTOR_UI_MODULES, useValue: contributors },
         ...settingsAdminProviders,
         // Fleet and inventory state: registered once here. Route-level provideEffects run once per route injector and

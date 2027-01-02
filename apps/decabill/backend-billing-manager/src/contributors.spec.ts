@@ -5,6 +5,7 @@ import { checkDecabillRegistrations } from '@forepath/decabill/backend';
 import {
   integratedStack,
   navigationEntry,
+  quickSearch,
   serviceConditions,
   serviceTab,
 } from '@forepath/decabill/backend/util-contributor-host';
@@ -28,13 +29,26 @@ describe('CONTRIBUTORS', () => {
     expect(set.contributors.map(({ key }) => key)).toEqual(CONTRIBUTORS.map(({ key }) => key));
   });
 
-  // The console checks that it has a tab or page for each of them, see `contributor-uis.spec.ts` there.
-  it('announce the tabs and pages in console-entries.txt', () => {
+  it('report problems of services within the tenant only', () => {
+    const conditions = set.contributions(serviceConditions).flatMap(({ value }) => value);
+
+    expect(conditions.length).toBeGreaterThan(5);
+
+    for (const { name, select } of conditions) {
+      expect([name, select]).toEqual([name, expect.stringMatching(/tenant_id = \$1/)]);
+    }
+  });
+
+  // The console checks that it has something for each of them, see `contributor-uis.spec.ts` there.
+  it('announce tabs, pages and quick search records in console-entries.txt', () => {
     const entries = [
       ...set.contributions(serviceTab).map(({ registration, value }) => `tab ${registration.key} ${value.id}`),
       ...set.contributions(navigationEntry).map(({ registration, value: { area, id } }) => {
         return `page ${registration.key} ${area === 'admin' ? '/administration/extensions' : '/addons'}/${id}`;
       }),
+      ...new Set(
+        set.contributions(quickSearch).map(({ registration, value }) => `record ${registration.key} ${value.type}`),
+      ),
     ].sort();
 
     if (process.env.UPDATE_CONSOLE_ENTRIES === 'true' && !process.env.CI) {
@@ -142,6 +156,20 @@ describe('CONTRIBUTORS', () => {
       'Interconnect: BILLING_INTERCONNECT_RECONCILE_INTERVAL (integer) default 300000',
       'Interconnect: BILLING_INTERCONNECT_HANDSHAKE_STALE_SECONDS (integer) default 180',
       'Interconnect: BILLING_INTERCONNECT_CHANGE_RETENTION_DAYS (integer) default 90',
+      'Application Store: BILLING_APP_STORE_REPOSITORY_URL (string) up to 512 default https://github.com/forepath/application-templates.git',
+      'Application Store: BILLING_APP_STORE_REPOSITORY_REF (string) up to 128 default main',
+      'Application Store: BILLING_APP_STORE_PUBLIC_KEYS (text) up to 8192 default -----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAeKZjtieqkLJsU8D6CmcEQHCrRXq27pMrT4S+2Y4kiM4=\n-----END PUBLIC KEY-----',
+      'Application Store: BILLING_APP_STORE_REFRESH_MINUTES (integer) default 360',
+      'Application Store: BILLING_APP_STORE_RECONCILE_INTERVAL (integer) default 30000',
+      'Application Store: BILLING_APP_STORE_COLLECT_INTERVAL (integer) default 300000',
+      'Application Store: BILLING_APP_STORE_MAX_INSTALLATIONS_PER_SERVICE (integer) default 25',
+      'Application Store: BILLING_APP_STORE_ALLOW_INSECURE_SOURCES (boolean) default false',
+      'Backups: BILLING_BACKUPS_INTERVAL (integer) default 30000',
+      'Backups: BILLING_BACKUPS_CONCURRENCY (integer) default 5',
+      'Backups: BILLING_BACKUPS_TIMEZONE (string) up to 64 default Europe/Berlin',
+      'Backups: BILLING_BACKUPS_MAX_HOURS (integer) default 24',
+      'Backups: BILLING_BACKUPS_HISTORY_DAYS (integer) default 90',
+      'Backups: BILLING_BACKUPS_SAFETY_DAYS (integer) default 14',
       'Alerts: BILLING_ALERTS_MAX_CHANNELS (integer) default 20',
       'Alerts: BILLING_ALERTS_MAX_PRESETS (integer) default 20',
       'Alerts: BILLING_ALERTS_MAX_RULES (integer) default 50',
@@ -163,6 +191,8 @@ describe('CONTRIBUTORS', () => {
       'addons_update-manager (tenant)',
       'addons_network-manager (tenant)',
       'addons_interconnect (tenant)',
+      'addons_application-store (tenant)',
+      'addons_backup-manager (tenant)',
       'addons_alert-manager (tenant)',
     ]);
   });
@@ -177,6 +207,9 @@ describe('CONTRIBUTORS', () => {
       'BILLING_NETWORK_MANAGER_COLLECT_INTERVAL',
       'BILLING_INTERCONNECT_COLLECT_INTERVAL',
       'BILLING_INTERCONNECT_RECONCILE_INTERVAL',
+      'BILLING_APP_STORE_RECONCILE_INTERVAL',
+      'BILLING_APP_STORE_COLLECT_INTERVAL',
+      'BILLING_BACKUPS_INTERVAL',
     ]);
   });
 
@@ -219,6 +252,10 @@ describe('CONTRIBUTORS', () => {
       'reboot_required warning',
       'security_updates_pending warning',
       'interconnect_link_down warning',
+      'app_installations_failing warning',
+      'backups_failed danger',
+      'backups_overdue warning',
+      'backups_no_target warning',
       'alerts_active danger',
     ]);
   });

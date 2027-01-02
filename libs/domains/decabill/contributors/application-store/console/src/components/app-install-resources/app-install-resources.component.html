@@ -1,0 +1,11 @@
+@if (limitRows().length > 0) {
+  <fpc-item-card class="d-block" [title]="t.resources" data-testid="app-install-resources">
+    <p class="small text-body-secondary">{{ withoutLimits() ? t.resourcesNone : t.resourcesHint }}</p>
+    <decabill-resource-limits-fields
+      idPrefix="appLimits"
+      [rows]="limitRows()"
+      [host]="hostResources()"
+      (changed)="changed.emit()"
+    />
+  </fpc-item-card>
+}

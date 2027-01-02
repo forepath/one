@@ -1703,6 +1703,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
 export class BillingModule implements OnModuleInit {
   private static extraContributorModules: RegisteredContributorNestModule[] = [];
   private static registrationsModule: DynamicModule | undefined;
+  private static registered: RegistrationSet['registrations'] = [];
 
   /** `registrations` are the areas and contributors with a root file, `extra` comes from the older `DYNAMIC_*` variables. */
   static withContributors(extra?: RegisteredContributorNestModule[], registrations?: RegistrationSet): DynamicModule {
@@ -1711,6 +1712,7 @@ export class BillingModule implements OnModuleInit {
     }
 
     if (registrations) {
+      BillingModule.registered = registrations.registrations;
       BillingModule.registrationsModule = RegistrationsModule.forRoot(DECABILL_APPLICATION, registrations, [
         BillingContributorHostModule,
         ContributorPlatformModule,
@@ -1719,7 +1721,7 @@ export class BillingModule implements OnModuleInit {
     }
 
     const { registrationsModule } = BillingModule;
-    const nestModules = resolveContributorNestImports(BillingModule.extraContributorModules);
+    const nestModules = resolveContributorNestImports(BillingModule.extraContributorModules, BillingModule.registered);
 
     return {
       module: BillingModule,

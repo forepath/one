@@ -1,0 +1,1331 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template" target-language="de">
+    <body>
+      <trans-unit id="backup-manager-accessKeyId" datatype="html">
+        <source>Access key</source>
+        <target>Zugriffsschlüssel</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-addExclude" datatype="html">
+        <source>Add entry</source>
+        <target>Eintrag hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-addFolder" datatype="html">
+        <source>Add folder</source>
+        <target>Ordner hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-added" datatype="html">
+        <source>New data stored</source>
+        <target>Neu gespeicherte Daten</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-address" datatype="html">
+        <source>Address</source>
+        <target>Adresse</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-apiBackupInUse" datatype="html">
+        <source>A restore is using this backup.</source>
+        <target>Eine Wiederherstellung verwendet dieses Backup.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-apiBackupRunning" datatype="html">
+        <source>A backup is running. Wait for it or cancel it first.</source>
+        <target>Es läuft ein Backup. Warten Sie darauf oder brechen Sie es zuerst ab.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-apiCredentialsRequired" datatype="html">
+        <source>Enter the login data again when the address of the target changes.</source>
+        <target>Geben Sie die Zugangsdaten erneut ein, wenn sich die Adresse des Ziels ändert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-apiFolderNotAllowed" datatype="html">
+        <source>This folder is not allowed. Choose another one.</source>
+        <target>Dieser Ordner ist nicht erlaubt. Wählen Sie einen anderen.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-apiNoServer" datatype="html">
+        <source>None of your services with backups can reach the target. You can remove the entry only and delete the data on the target yourself.</source>
+        <target>Keiner Ihrer Services mit Backups kann das Ziel erreichen. Sie können nur den Eintrag entfernen und die Daten auf dem Ziel selbst löschen.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-apiRestoreRunning" datatype="html">
+        <source>A restore to this service is already running.</source>
+        <target>Für diesen Service läuft bereits eine Wiederherstellung.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-apiRestoreStarted" datatype="html">
+        <source>The restore has already started and cannot be canceled.</source>
+        <target>Die Wiederherstellung hat bereits begonnen und kann nicht mehr abgebrochen werden.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-apiSystemFolder" datatype="html">
+        <source>System folders cannot be restored to their original place. Choose another folder.</source>
+        <target>Systemordner können nicht an ihrem ursprünglichen Ort wiederhergestellt werden. Wählen Sie einen anderen Ordner.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-apiTargetBusy" datatype="html">
+        <source>A backup or restore is using this target.</source>
+        <target>Ein Backup oder eine Wiederherstellung verwendet dieses Ziel gerade.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-apiTargetInUse" datatype="html">
+        <source>Backup plans use this target. Choose another target for them first.</source>
+        <target>Backup-Pläne verwenden dieses Ziel. Wählen Sie für diese zuerst ein anderes Ziel.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-applications" datatype="html">
+        <source>Applications</source>
+        <target>Anwendungen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+        <target>Zurück zum Dashboard</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-backupCanceled" datatype="html">
+        <source>The backup was canceled.</source>
+        <target>Das Backup wurde abgebrochen.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-backupDeleted" datatype="html">
+        <source>The backup is being deleted.</source>
+        <target>Das Backup wird gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-backupDetails" datatype="html">
+        <source>Backup</source>
+        <target>Backup</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-backupStarted" datatype="html">
+        <source>The backup has started. The Backups list shows its progress.</source>
+        <target>Das Backup wurde gestartet. Die Liste der Backups zeigt den Fortschritt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-bucket" datatype="html">
+        <source>Bucket</source>
+        <target>Bucket</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-cancelBackup" datatype="html">
+        <source>Cancel backup</source>
+        <target>Backup abbrechen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-cancelRestore" datatype="html">
+        <source>Cancel restore</source>
+        <target>Wiederherstellung abbrechen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-confirmAccount" datatype="html">
+        <source>Confirm it is you</source>
+        <target>Identität bestätigen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-confirmServer" datatype="html">
+        <source>Yes, replace everything on this server</source>
+        <target>Ja, alles auf diesem Server ersetzen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-connection" datatype="html">
+        <source>Connection</source>
+        <target>Verbindung</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-containers" datatype="html">
+        <source>Containers during the copy</source>
+        <target>Container während der Kopie</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-containersPause" datatype="html">
+        <source>Pause containers for a consistent copy</source>
+        <target>Container für eine konsistente Kopie anhalten</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-containersPauseHint" datatype="html">
+        <source>Containers stand still for a moment, usually seconds. The copy is like the state after a power cut; the database exports remain the main backup of databases. Needs free disk space for a second copy of the data.</source>
+        <target>Container stehen einen Moment still, meist Sekunden. Die Kopie entspricht dem Zustand nach einem Stromausfall; für Datenbanken bleiben die Datenbankexporte das wichtigste Backup. Benötigt freien Speicherplatz für eine zweite Kopie der Daten.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-containersRun" datatype="html">
+        <source>Keep running</source>
+        <target>Weiterlaufen lassen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-containersRunHint" datatype="html">
+        <source>Databases are exported while they run. Other files that change during the copy may not match each other.</source>
+        <target>Datenbanken werden im laufenden Betrieb exportiert. Andere Dateien, die sich während der Kopie ändern, passen möglicherweise nicht zueinander.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-containersStop" datatype="html">
+        <source>Stop until everything is uploaded</source>
+        <target>Beenden, bis alles hochgeladen ist</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-containersStopHint" datatype="html">
+        <source>Containers are not available until the backup is uploaded. Services of a Docker swarm keep running.</source>
+        <target>Container sind nicht verfügbar, bis das Backup hochgeladen ist. Dienste eines Docker-Swarms laufen weiter.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-contents" datatype="html">
+        <source>Contents</source>
+        <target>Inhalt</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-countApps" datatype="html">
+        <source><x id="count" equiv-text="applications.length"/> applications</source>
+        <target><x id="count" equiv-text="applications.length"/> Anwendungen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-countFolders" datatype="html">
+        <source><x id="count" equiv-text="paths.length"/> folders</source>
+        <target><x id="count" equiv-text="paths.length"/> Ordner</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-countOneApp" datatype="html">
+        <source>1 application</source>
+        <target>1 Anwendung</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-countOneFolder" datatype="html">
+        <source>1 folder</source>
+        <target>1 Ordner</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-countOneProject" datatype="html">
+        <source>1 project</source>
+        <target>1 Projekt</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-countOneVolume" datatype="html">
+        <source>1 volume</source>
+        <target>1 Volume</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-countProjects" datatype="html">
+        <source><x id="count" equiv-text="projects.length"/> projects</source>
+        <target><x id="count" equiv-text="projects.length"/> Projekte</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-countVolumes" datatype="html">
+        <source><x id="count" equiv-text="volumes.length"/> volumes</source>
+        <target><x id="count" equiv-text="volumes.length"/> Volumes</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-createPlan" datatype="html">
+        <source>Add backup plan</source>
+        <target>Backup-Plan hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-createTarget" datatype="html">
+        <source>Add backup target</source>
+        <target>Backup-Ziel hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-currentPassword" datatype="html">
+        <source>Current password</source>
+        <target>Aktuelles Passwort</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-customer" datatype="html">
+        <source>Customer</source>
+        <target>Kunde</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-daily" datatype="html">
+        <source>Daily</source>
+        <target>Täglich</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-databases" datatype="html">
+        <source>Database exports</source>
+        <target>Datenbankexporte</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-date" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-dayOfMonth" datatype="html">
+        <source>Day of the month</source>
+        <target>Tag des Monats</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-default" datatype="html">
+        <source>Default</source>
+        <target>Standard</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-defaultSet" datatype="html">
+        <source>The default target was changed.</source>
+        <target>Das Standardziel wurde geändert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-defaultTarget" datatype="html">
+        <source>Default target</source>
+        <target>Standardziel</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-deleteBackup" datatype="html">
+        <source>Delete backup</source>
+        <target>Backup löschen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-deleteBackupText" datatype="html">
+        <source>The backup and its data on the target are deleted. This cannot be undone.</source>
+        <target>Das Backup und seine Daten auf dem Ziel werden gelöscht. Das kann nicht rückgängig gemacht werden.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-deletePlan" datatype="html">
+        <source>Delete plan</source>
+        <target>Plan löschen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-deletePlanText" datatype="html">
+        <source>Backups made with this plan are kept and can still be restored. No new ones are made.</source>
+        <target>Mit diesem Plan erstellte Backups bleiben erhalten und können weiterhin wiederhergestellt werden. Neue werden nicht mehr erstellt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-deleteTarget" datatype="html">
+        <source>Delete target</source>
+        <target>Ziel löschen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-deleteTargetText" datatype="html">
+        <source>The target and the list of its backups are removed here, so they can no longer be restored from the console. The data on the target itself stays.</source>
+        <target>Das Ziel und die Liste seiner Backups werden hier entfernt, sodass sie nicht mehr über die Konsole wiederhergestellt werden können. Die Daten auf dem Ziel selbst bleiben erhalten.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-deleting" datatype="html">
+        <source>Being deleted</source>
+        <target>Wird gelöscht</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-destination" datatype="html">
+        <source>Service</source>
+        <target>Service</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-details" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-download" datatype="html">
+        <source>Download</source>
+        <target>Herunterladen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-edit" datatype="html">
+        <source>Edit</source>
+        <target>Bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-editPlan" datatype="html">
+        <source>Edit backup plan</source>
+        <target>Backup-Plan bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-editTarget" datatype="html">
+        <source>Edit backup target</source>
+        <target>Backup-Ziel bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-emptyFolder" datatype="html">
+        <source>This folder is empty.</source>
+        <target>Dieser Ordner ist leer.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-endpoint" datatype="html">
+        <source>Endpoint (empty for AWS)</source>
+        <target>Endpunkt (leer für AWS)</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errBackupFailed" datatype="html">
+        <source>The backup did not complete. The log shows the details.</source>
+        <target>Das Backup wurde nicht abgeschlossen. Das Protokoll zeigt die Details.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errCheck" datatype="html">
+        <source>The check of the backup data on the target found errors. The next backup starts a new complete copy.</source>
+        <target>Die Prüfung der Backup-Daten auf dem Ziel hat Fehler gefunden. Das nächste Backup beginnt eine neue komplette Kopie.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errDatabaseClosed" datatype="html">
+        <source>A database could not be imported, and its earlier data could not be put back. It stays closed. Scale the service to 0 and restore its volume again.</source>
+        <target>Eine Datenbank konnte nicht eingespielt und ihre vorherigen Daten konnten nicht zurückgeholt werden. Sie bleibt geschlossen. Skalieren Sie den Dienst auf 0 und stellen Sie sein Volume erneut wieder her.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errDockerMissing" datatype="html">
+        <source>Docker does not run on the server.</source>
+        <target>Docker läuft nicht auf dem Server.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errInterrupted" datatype="html">
+        <source>The task was interrupted, for example by a restart of the server.</source>
+        <target>Der Vorgang wurde unterbrochen, zum Beispiel durch einen Neustart des Servers.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errNoSpace" datatype="html">
+        <source>There is not enough free space.</source>
+        <target>Es ist nicht genügend freier Speicherplatz vorhanden.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errNothing" datatype="html">
+        <source>Nothing of the selection exists on the server.</source>
+        <target>Von der Auswahl ist nichts auf dem Server vorhanden.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errOsMismatch" datatype="html">
+        <source>The destination runs another operating system version than the backup.</source>
+        <target>Auf dem Ziel läuft eine andere Betriebssystemversion als im Backup.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errProjectExists" datatype="html">
+        <source>A project or volume with this name already exists on the destination. Allow replacing it to continue.</source>
+        <target>Auf dem Ziel gibt es bereits ein Projekt oder Volume mit diesem Namen. Erlauben Sie das Ersetzen, um fortzufahren.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errRestoreFailed" datatype="html">
+        <source>The restore did not complete. The log shows the details.</source>
+        <target>Die Wiederherstellung wurde nicht abgeschlossen. Das Protokoll zeigt die Details.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errSafetyBackup" datatype="html">
+        <source>The backup before the restore failed. Nothing was changed.</source>
+        <target>Das Backup vor der Wiederherstellung ist fehlgeschlagen. Es wurde nichts verändert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errServerBusy" datatype="html">
+        <source>Another backup or restore is running on the server.</source>
+        <target>Auf dem Server läuft bereits ein anderes Backup oder eine Wiederherstellung.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errServerUnreachable" datatype="html">
+        <source>The server cannot be reached.</source>
+        <target>Der Server ist nicht erreichbar.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errSetMissing" datatype="html">
+        <source>The backup data was not found on the target.</source>
+        <target>Die Backup-Daten wurden auf dem Ziel nicht gefunden.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errSwarmMember" datatype="html">
+        <source>The destination is a member of a Docker swarm. Remove it from the swarm and restore again.</source>
+        <target>Das Ziel ist Mitglied eines Docker-Swarms. Entfernen Sie es aus dem Swarm und starten Sie die Wiederherstellung erneut.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errSwarmTaskRunning" datatype="html">
+        <source>Running swarm tasks use this data. Scale their services to 0 and restore again.</source>
+        <target>Laufende Swarm-Tasks verwenden diese Daten. Skalieren Sie ihre Dienste auf 0 und starten Sie die Wiederherstellung erneut.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errTargetCertificate" datatype="html">
+        <source>The certificate of the target is not valid.</source>
+        <target>Das Zertifikat des Ziels ist ungültig.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errTargetHostKey" datatype="html">
+        <source>The target identified itself with another host key than the stored one.</source>
+        <target>Das Ziel hat sich mit einem anderen als dem gespeicherten Host-Schlüssel ausgewiesen.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errTargetLogin" datatype="html">
+        <source>The target did not accept the login data.</source>
+        <target>Das Ziel hat die Zugangsdaten nicht akzeptiert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errTargetMissing" datatype="html">
+        <source>There is no backup target.</source>
+        <target>Es gibt kein Backup-Ziel.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errTargetNotWritable" datatype="html">
+        <source>The target cannot be written to.</source>
+        <target>Auf das Ziel kann nicht geschrieben werden.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errTargetUnreachable" datatype="html">
+        <source>The target cannot be reached.</source>
+        <target>Das Ziel ist nicht erreichbar.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errTimeout" datatype="html">
+        <source>The task took too long and was stopped.</source>
+        <target>Der Vorgang hat zu lange gedauert und wurde gestoppt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errToolsMissing" datatype="html">
+        <source>The backup tools are not installed on the server yet.</source>
+        <target>Die Backup-Werkzeuge sind noch nicht auf dem Server installiert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errVolumeConflict" datatype="html">
+        <source>The destination has another volume with the name of a locked swarm volume. Remove it and restore again.</source>
+        <target>Auf dem Ziel gibt es ein anderes Volume mit dem Namen eines gesperrten Swarm-Volumes. Entfernen Sie es und starten Sie die Wiederherstellung erneut.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errVolumeIncomplete" datatype="html">
+        <source>The files belong to a swarm volume that is missing or blocked on the destination. Restore the entire volume.</source>
+        <target>Die Dateien gehören zu einem Swarm-Volume, das auf dem Ziel fehlt oder gesperrt ist. Stellen Sie das gesamte Volume wieder her.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-errWrongPassword" datatype="html">
+        <source>The backup data on the target cannot be decrypted.</source>
+        <target>Die Backup-Daten auf dem Ziel können nicht entschlüsselt werden.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-everyHours" datatype="html">
+        <source>Hours between backups</source>
+        <target>Stunden zwischen den Backups</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-excludes" datatype="html">
+        <source>Leave out</source>
+        <target>Auslassen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-files" datatype="html">
+        <source>Files</source>
+        <target>Dateien</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-fingerprints" datatype="html">
+        <source>Stored host keys</source>
+        <target>Gespeicherte Host-Schlüssel</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-finished" datatype="html">
+        <source>Finished</source>
+        <target>Beendet</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-folderUp" datatype="html">
+        <source>Parent folder</source>
+        <target>Übergeordneter Ordner</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-folders" datatype="html">
+        <source>Folders</source>
+        <target>Ordner</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-frequency" datatype="html">
+        <source>Frequency</source>
+        <target>Häufigkeit</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-ftpWarning" datatype="html">
+        <source>FTP sends the login data unencrypted. The backups themselves are always encrypted. Use SFTP or FTPS if the provider offers it.</source>
+        <target>FTP überträgt die Zugangsdaten unverschlüsselt. Die Backups selbst sind immer verschlüsselt. Verwenden Sie SFTP oder FTPS, wenn der Anbieter es unterstützt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-full" datatype="html">
+        <source>Full (every backup is a complete, independent copy)</source>
+        <target>Vollständig (jedes Backup ist eine komplette, unabhängige Kopie)</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-fullInterval" datatype="html">
+        <source>New complete copy</source>
+        <target>Neue komplette Kopie</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-fullMonthly" datatype="html">
+        <source>Every month</source>
+        <target>Jeden Monat</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-fullNever" datatype="html">
+        <source>Never</source>
+        <target>Nie</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-fullQuarterly" datatype="html">
+        <source>Every three months</source>
+        <target>Alle drei Monate</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-fullWeekly" datatype="html">
+        <source>Every week</source>
+        <target>Jede Woche</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-general" datatype="html">
+        <source>General</source>
+        <target>Allgemein</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-genericError" datatype="html">
+        <source>The request failed. Please try again.</source>
+        <target>Die Anfrage ist fehlgeschlagen. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-host" datatype="html">
+        <source>Server</source>
+        <target>Server</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-hostKeys" datatype="html">
+        <source>Host keys</source>
+        <target>Host-Schlüssel</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-hostKeysHint" datatype="html">
+        <source>Leave empty to store the key of the server at the first connection. From then on only this key is accepted.</source>
+        <target>Leer lassen, um den Schlüssel des Servers bei der ersten Verbindung zu speichern. Danach wird nur noch dieser Schlüssel akzeptiert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-hourly" datatype="html">
+        <source>Every few hours</source>
+        <target>Alle paar Stunden</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-httpWarning" datatype="html">
+        <source>This address is not encrypted (http). The login data can be read on the way. The backups themselves are always encrypted.</source>
+        <target>Diese Adresse ist nicht verschlüsselt (http). Die Zugangsdaten können unterwegs mitgelesen werden. Die Backups selbst sind immer verschlüsselt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-implicitTls" datatype="html">
+        <source>Encrypted from the start (implicit TLS, usually port 990)</source>
+        <target>Von Beginn an verschlüsselt (implizites TLS, meist Port 990)</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-importDatabases" datatype="html">
+        <source>Import the database exports</source>
+        <target>Datenbankexporte einspielen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-importDatabasesHint" datatype="html">
+        <source>Recommended. Otherwise the copied database files are used as they are.</source>
+        <target>Empfohlen. Andernfalls werden die kopierten Datenbankdateien unverändert verwendet.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-incremental" datatype="html">
+        <source>Incremental (only changes, less storage)</source>
+        <target>Inkrementell (nur Änderungen, weniger Speicherplatz)</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-keepDaily" datatype="html">
+        <source>Daily backups to keep</source>
+        <target>Tägliche Backups behalten</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-keepData" datatype="html">
+        <source>Only remove the entry here and leave the data on the target</source>
+        <target>Nur den Eintrag hier entfernen und die Daten auf dem Ziel belassen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-keepMonthly" datatype="html">
+        <source>Monthly backups to keep</source>
+        <target>Monatliche Backups behalten</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-keepSecret" datatype="html">
+        <source>Stored, leave empty to keep it</source>
+        <target>Gespeichert, zum Beibehalten leer lassen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-keepWeekly" datatype="html">
+        <source>Weekly backups to keep</source>
+        <target>Wöchentliche Backups behalten</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-kitAddress" datatype="html">
+        <source>Address</source>
+        <target>Adresse</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-kitEmpty" datatype="html">
+        <source>There are no backups yet. Download the kit after the first one.</source>
+        <target>Es gibt noch keine Backups. Laden Sie das Paket nach dem ersten Backup herunter.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-kitIntro" datatype="html">
+        <source>With this file and the login data of the target you can open the backups without this console. Keep it in a safe place: whoever has both can read your data.</source>
+        <target>Mit dieser Datei und den Zugangsdaten des Ziels können Sie die Backups ohne diese Konsole öffnen. Bewahren Sie sie sicher auf: Wer beides hat, kann Ihre Daten lesen.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-kitList" datatype="html">
+        <source>2. List the backups: restic -r "rclone:backup:&lt;folder&gt;" snapshots</source>
+        <target>2. Backups auflisten: restic -r "rclone:backup:&lt;Ordner&gt;" snapshots</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-kitPassword" datatype="html">
+        <source>Encryption password</source>
+        <target>Verschlüsselungspasswort</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-kitRclone" datatype="html">
+        <source>1. Create a remote named "backup" for the target with: rclone config</source>
+        <target>1. Mit rclone config ein Remote mit dem Namen "backup" für das Ziel anlegen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-kitRestore" datatype="html">
+        <source>3. Restore one: restic -r "rclone:backup:&lt;folder&gt;" restore &lt;snapshot&gt; --target &lt;directory&gt;</source>
+        <target>3. Eines wiederherstellen: restic -r "rclone:backup:&lt;Ordner&gt;" restore &lt;Snapshot&gt; --target &lt;Verzeichnis&gt;</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-kitSince" datatype="html">
+        <source>Backups since</source>
+        <target>Backups seit</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-kitTitle" datatype="html">
+        <source>Recovery kit for the backups of <x id="name" equiv-text="kit.serviceName"/></source>
+        <target>Wiederherstellungspaket für die Backups von <x id="name" equiv-text="kit.serviceName"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-kitTools" datatype="html">
+        <source>The backups are encrypted restic repositories (made with restic <x id="version" equiv-text="kit.resticVersion"/>). SFTP, FTPS, FTP and WebDAV targets are reached through rclone.</source>
+        <target>Die Backups sind verschlüsselte restic-Repositories (erstellt mit restic <x id="version" equiv-text="kit.resticVersion"/>). SFTP-, FTPS-, FTP- und WebDAV-Ziele werden über rclone erreicht.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-lastSuccess" datatype="html">
+        <source>Last backup</source>
+        <target>Letztes Backup</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-log" datatype="html">
+        <source>Log</source>
+        <target>Protokoll</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-login" datatype="html">
+        <source>Login</source>
+        <target>Anmeldung</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-loginMethod" datatype="html">
+        <source>Sign in with</source>
+        <target>Anmelden mit</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-makeDefault" datatype="html">
+        <source>Use as default</source>
+        <target>Als Standard verwenden</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-maxPause" datatype="html">
+        <source>Longest pause (seconds)</source>
+        <target>Längste Pause (Sekunden)</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-method" datatype="html">
+        <source>Method and retention</source>
+        <target>Verfahren und Aufbewahrung</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-mode" datatype="html">
+        <source>Method</source>
+        <target>Verfahren</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-modeFull" datatype="html">
+        <source>Full</source>
+        <target>Vollständig</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-modeIncremental" datatype="html">
+        <source>Incremental</source>
+        <target>Inkrementell</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-monthly" datatype="html">
+        <source>Monthly</source>
+        <target>Monatlich</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-name" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-navAdminBackupsTitle" datatype="html">
+        <source>Backups and restores of all customers</source>
+        <target>Backups und Wiederherstellungen aller Kunden</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-navAdminTargetsTitle" datatype="html">
+        <source>Backup targets of all customers</source>
+        <target>Backup-Ziele aller Kunden</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-navBackups" datatype="html">
+        <source>Backups</source>
+        <target>Backups</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-navBackupsTitle" datatype="html">
+        <source>Backups and restores of your services</source>
+        <target>Backups und Wiederherstellungen Ihrer Services</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-navTargets" datatype="html">
+        <source>Backup targets</source>
+        <target>Backup-Ziele</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-navTargetsTitle" datatype="html">
+        <source>Where your backups are stored</source>
+        <target>Wo Ihre Backups gespeichert werden</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-nextRun" datatype="html">
+        <source>Next backup</source>
+        <target>Nächstes Backup</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-noApplications" datatype="html">
+        <source>No applications installed.</source>
+        <target>Keine Anwendungen installiert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-noBackups" datatype="html">
+        <source>No backups yet.</source>
+        <target>Noch keine Backups.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-noDestination" datatype="html">
+        <source>No service with active backups is available. Enable Backups on a service first.</source>
+        <target>Es ist kein Service mit aktiven Backups vorhanden. Aktivieren Sie Backups zuerst für einen Service.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-noExcludes" datatype="html">
+        <source>Nothing is left out.</source>
+        <target>Es wird nichts ausgelassen.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-noFolders" datatype="html">
+        <source>No folders selected.</source>
+        <target>Keine Ordner ausgewählt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-noPlans" datatype="html">
+        <source>No backup plans. This service is not being backed up.</source>
+        <target>Keine Backup-Pläne. Dieser Service wird nicht gesichert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-noProjects" datatype="html">
+        <source>No Compose projects on this server.</source>
+        <target>Keine Compose-Projekte auf diesem Server.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-noRestores" datatype="html">
+        <source>No restores yet.</source>
+        <target>Noch keine Wiederherstellungen.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-noServices" datatype="html">
+        <source>There is no service with Backups to test from yet.</source>
+        <target>Es gibt noch keinen Service mit Backups, von dem aus getestet werden kann.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-noTargetWarning" datatype="html">
+        <source>There is no backup target yet, so nothing is being backed up. Backups start on their own once a target exists.</source>
+        <target>Es gibt noch kein Backup-Ziel, daher wird nichts gesichert. Die Backups starten von selbst, sobald ein Ziel vorhanden ist.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-noTargets" datatype="html">
+        <source>No backup targets yet. Backups start once there is one.</source>
+        <target>Noch keine Backup-Ziele. Backups starten, sobald es eines gibt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-noVolumes" datatype="html">
+        <source>No Docker volumes on this server.</source>
+        <target>Keine Docker-Volumes auf diesem Server.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notes" datatype="html">
+        <source>Notes</source>
+        <target>Hinweise</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notice-CompletedMessage" datatype="html">
+        <source>A backup of a service finished.</source>
+        <target>Ein Backup eines Service wurde abgeschlossen.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notice-CompletedTitle" datatype="html">
+        <source>Backup completed</source>
+        <target>Backup abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notice-FailedMessage" datatype="html">
+        <source>A backup did not complete. The Backups tab of the service shows why.</source>
+        <target>Ein Backup wurde nicht abgeschlossen. Der Tab Backups des Service zeigt den Grund.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notice-FailedTitle" datatype="html">
+        <source>Backup failed</source>
+        <target>Backup fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notice-OverdueMessage" datatype="html">
+        <source>A backup plan has not completed a backup for longer than planned.</source>
+        <target>Ein Backup-Plan hat länger als vorgesehen kein Backup abgeschlossen.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notice-OverdueTitle" datatype="html">
+        <source>Backup overdue</source>
+        <target>Backup überfällig</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notice-RestoreFailedMessage" datatype="html">
+        <source>A restore did not complete. The Backups tab of the service shows why.</source>
+        <target>Eine Wiederherstellung wurde nicht abgeschlossen. Der Tab Backups des Service zeigt den Grund.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notice-RestoreFailedTitle" datatype="html">
+        <source>Restore failed</source>
+        <target>Wiederherstellung fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notice-RestoredMessage" datatype="html">
+        <source>A backup was restored to a service.</source>
+        <target>Ein Backup wurde auf einem Service wiederhergestellt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notice-RestoredTitle" datatype="html">
+        <source>Restore completed</source>
+        <target>Wiederherstellung abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notice-TargetMissingMessage" datatype="html">
+        <source>Backups of a service wait for a target. Add one to start them.</source>
+        <target>Backups eines Service warten auf ein Ziel. Fügen Sie eines hinzu, um sie zu starten.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-notice-TargetMissingTitle" datatype="html">
+        <source>Backup target missing</source>
+        <target>Backup-Ziel fehlt</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-openFolder" datatype="html">
+        <source>Open folder</source>
+        <target>Ordner öffnen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-openTargets" datatype="html">
+        <source>Set up a backup target</source>
+        <target>Backup-Ziel einrichten</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-options" datatype="html">
+        <source>Options</source>
+        <target>Optionen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-optionsUnavailable" datatype="html">
+        <source>Projects and volumes cannot be read from the server right now.</source>
+        <target>Projekte und Volumes können gerade nicht vom Server gelesen werden.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-overview" datatype="html">
+        <source>Overview</source>
+        <target>Übersicht</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-overwrite" datatype="html">
+        <source>Replace projects and volumes that already exist</source>
+        <target>Bereits vorhandene Projekte und Volumes ersetzen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-passphrase" datatype="html">
+        <source>Passphrase of the key</source>
+        <target>Passphrase des Schlüssels</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-password" datatype="html">
+        <source>Password</source>
+        <target>Passwort</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-pathStyle" datatype="html">
+        <source>Bucket name in the path instead of the host name</source>
+        <target>Bucket-Name im Pfad statt im Hostnamen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-paused" datatype="html">
+        <source>Containers paused</source>
+        <target>Container angehalten</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-place" datatype="html">
+        <source>Place</source>
+        <target>Ort</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-placeFolder" datatype="html">
+        <source>Another folder</source>
+        <target>Anderer Ordner</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-placeOriginal" datatype="html">
+        <source>Original place (existing files are replaced)</source>
+        <target>Ursprünglicher Ort (vorhandene Dateien werden ersetzt)</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-plan" datatype="html">
+        <source>Plan</source>
+        <target>Plan</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-planDeleted" datatype="html">
+        <source>The backup plan was deleted.</source>
+        <target>Der Backup-Plan wurde gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-planEnabled" datatype="html">
+        <source>Back up automatically</source>
+        <target>Automatisch sichern</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-planSaved" datatype="html">
+        <source>The backup plan was saved.</source>
+        <target>Der Backup-Plan wurde gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-plans" datatype="html">
+        <source>Plans</source>
+        <target>Pläne</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-port" datatype="html">
+        <source>Port</source>
+        <target>Port</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-privateKey" datatype="html">
+        <source>Private key</source>
+        <target>Privater Schlüssel</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-projects" datatype="html">
+        <source>Compose projects</source>
+        <target>Compose-Projekte</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-recoveryKit" datatype="html">
+        <source>Recovery kit</source>
+        <target>Wiederherstellungspaket</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-recoveryKitIntro" datatype="html">
+        <source>The file contains the folders and encryption passwords of this service's backups. Together with the login data of the target it opens them without this console. Keep it in a safe place.</source>
+        <target>Die Datei enthält die Ordner und Verschlüsselungspasswörter der Backups dieses Service. Zusammen mit den Zugangsdaten des Ziels lassen sie sich damit ohne diese Konsole öffnen. Bewahren Sie die Datei sicher auf.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-region" datatype="html">
+        <source>Region</source>
+        <target>Region</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-restoreAction" datatype="html">
+        <source>Restore</source>
+        <target>Wiederherstellen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-restoreCanceled" datatype="html">
+        <source>The restore was canceled.</source>
+        <target>Die Wiederherstellung wurde abgebrochen.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-restoreDetails" datatype="html">
+        <source>Restore</source>
+        <target>Wiederherstellung</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-restoreFolder" datatype="html">
+        <source>Folder</source>
+        <target>Ordner</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-restoreStarted" datatype="html">
+        <source>The restore has started. The Restores list shows its progress.</source>
+        <target>Die Wiederherstellung wurde gestartet. Die Liste der Wiederherstellungen zeigt den Fortschritt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-restoreTitle" datatype="html">
+        <source>Restore backup</source>
+        <target>Backup wiederherstellen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-restoreWhat" datatype="html">
+        <source>What to restore</source>
+        <target>Was wiederhergestellt wird</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-restoreWhere" datatype="html">
+        <source>Where to restore it</source>
+        <target>Wohin wiederhergestellt wird</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-restoredTo" datatype="html">
+        <source>Restored to</source>
+        <target>Wiederhergestellt auf</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-restores" datatype="html">
+        <source>Restores</source>
+        <target>Wiederherstellungen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-retry" datatype="html">
+        <source>Try again</source>
+        <target>Erneut versuchen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-runNow" datatype="html">
+        <source>Back up now</source>
+        <target>Jetzt sichern</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-safety" datatype="html">
+        <source>Before a restore</source>
+        <target>Vor einer Wiederherstellung</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-safetyBackup" datatype="html">
+        <source>Back up what gets replaced first</source>
+        <target>Vorher sichern, was ersetzt wird</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-sameService" datatype="html">
+        <source>backed-up service</source>
+        <target>gesicherter Service</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-save" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-schedule" datatype="html">
+        <source>Schedule</source>
+        <target>Zeitplan</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-scheduleDaily" datatype="html">
+        <source>Daily, <x id="time" equiv-text="time"/></source>
+        <target>Täglich, <x id="time" equiv-text="time"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-scheduleHourly" datatype="html">
+        <source>Every <x id="hours" equiv-text="hours"/> hours</source>
+        <target>Alle <x id="hours" equiv-text="hours"/> Stunden</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-scheduleMonthly" datatype="html">
+        <source>Monthly on day <x id="day" equiv-text="day"/>, <x id="time" equiv-text="time"/></source>
+        <target>Monatlich am <x id="day" equiv-text="day"/>., <x id="time" equiv-text="time"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-scheduleWeekly" datatype="html">
+        <source><x id="day" equiv-text="day"/>, <x id="time" equiv-text="time"/></source>
+        <target><x id="day" equiv-text="day"/>, <x id="time" equiv-text="time"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-scopeDump" datatype="html">
+        <source>Database exports as files</source>
+        <target>Datenbankexporte als Dateien</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-scopeFiles" datatype="html">
+        <source>Files and folders</source>
+        <target>Dateien und Ordner</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-scopeProjects" datatype="html">
+        <source>Compose projects and applications</source>
+        <target>Compose-Projekte und Anwendungen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-scopeServer" datatype="html">
+        <source>Entire server</source>
+        <target>Gesamter Server</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-scopeVolumes" datatype="html">
+        <source>Docker volumes</source>
+        <target>Docker-Volumes</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-search" datatype="html">
+        <source>Search</source>
+        <target>Suche</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-seconds" datatype="html">
+        <source><x id="count" equiv-text="${seconds}"/> s</source>
+        <target><x id="count" equiv-text="${seconds}"/> s</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-secretAccessKey" datatype="html">
+        <source>Secret key</source>
+        <target>Geheimer Schlüssel</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-selectedPaths" datatype="html">
+        <source>Selected</source>
+        <target>Ausgewählt</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-selection" datatype="html">
+        <source>Selected contents</source>
+        <target>Ausgewählte Inhalte</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-serverWarning" datatype="html">
+        <source>The entire server is replaced with the state of this backup and restarts at the end. Applications are not available meanwhile. Network, boot and SSH settings of the server stay as they are. The destination needs the same operating system version.</source>
+        <target>Der gesamte Server wird durch den Stand dieses Backups ersetzt und startet am Ende neu. Anwendungen sind währenddessen nicht erreichbar. Netzwerk-, Boot- und SSH-Einstellungen des Servers bleiben unverändert. Das Ziel benötigt dieselbe Betriebssystemversion.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-service" datatype="html">
+        <source>Service</source>
+        <target>Service</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-setting-description-BILLING_BACKUPS_CONCURRENCY" datatype="html">
+        <source>Servers contacted in parallel.</source>
+        <target>Anzahl der gleichzeitig kontaktierten Server.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-setting-description-BILLING_BACKUPS_HISTORY_DAYS" datatype="html">
+        <source>Failed and canceled runs older than this leave the history.</source>
+        <target>Ältere fehlgeschlagene und abgebrochene Läufe werden aus dem Verlauf entfernt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-setting-description-BILLING_BACKUPS_INTERVAL" datatype="html">
+        <source>How often due backups are started and running ones are checked.</source>
+        <target>Wie oft fällige Backups gestartet und laufende geprüft werden.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-setting-description-BILLING_BACKUPS_MAX_HOURS" datatype="html">
+        <source>Backups and restores that take longer are stopped.</source>
+        <target>Backups und Wiederherstellungen, die länger dauern, werden gestoppt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-setting-description-BILLING_BACKUPS_SAFETY_DAYS" datatype="html">
+        <source>How long the backup made before a restore stays on the target.</source>
+        <target>Wie lange das vor einer Wiederherstellung erstellte Backup auf dem Ziel bleibt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-setting-description-BILLING_BACKUPS_TIMEZONE" datatype="html">
+        <source>IANA time zone of the nightly plan every service starts with.</source>
+        <target>IANA-Zeitzone des nächtlichen Plans, mit dem jeder Service beginnt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-setting-title-BILLING_BACKUPS_CONCURRENCY" datatype="html">
+        <source>Backup worker concurrency</source>
+        <target>Parallelität des Backup-Workers</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-setting-title-BILLING_BACKUPS_HISTORY_DAYS" datatype="html">
+        <source>Failed runs: retention (days)</source>
+        <target>Fehlgeschlagene Läufe: Aufbewahrung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-setting-title-BILLING_BACKUPS_INTERVAL" datatype="html">
+        <source>Backup worker interval (ms)</source>
+        <target>Intervall des Backup-Workers (ms)</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-setting-title-BILLING_BACKUPS_MAX_HOURS" datatype="html">
+        <source>Longest run (hours)</source>
+        <target>Längste Laufzeit (Stunden)</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-setting-title-BILLING_BACKUPS_SAFETY_DAYS" datatype="html">
+        <source>Safety backups: retention (days)</source>
+        <target>Sicherheits-Backups: Aufbewahrung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-setting-title-BILLING_BACKUPS_TIMEZONE" datatype="html">
+        <source>Time zone of automatic plans</source>
+        <target>Zeitzone automatischer Pläne</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-size" datatype="html">
+        <source>Size</source>
+        <target>Größe</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-sourceService" datatype="html">
+        <source>Backup of</source>
+        <target>Backup von</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-startRestore" datatype="html">
+        <source>Start restore</source>
+        <target>Wiederherstellung starten</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-started" datatype="html">
+        <source>Started</source>
+        <target>Gestartet</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-stateDisabled" datatype="html">
+        <source>Paused</source>
+        <target>Pausiert</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-stateFailed" datatype="html">
+        <source>Failed</source>
+        <target>Fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-stateNeverRun" datatype="html">
+        <source>First backup pending</source>
+        <target>Erstes Backup ausstehend</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-stateOk" datatype="html">
+        <source>Up to date</source>
+        <target>Aktuell</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-stateOverdue" datatype="html">
+        <source>Overdue</source>
+        <target>Überfällig</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-stateRunning" datatype="html">
+        <source>Running</source>
+        <target>Läuft</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-stateWaitingTarget" datatype="html">
+        <source>Waiting for a target</source>
+        <target>Wartet auf ein Ziel</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-status" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-statusCanceled" datatype="html">
+        <source>Canceled</source>
+        <target>Abgebrochen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-statusFailed" datatype="html">
+        <source>Failed</source>
+        <target>Fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-statusFinishing" datatype="html">
+        <source>Server restarting</source>
+        <target>Server startet neu</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-statusQueued" datatype="html">
+        <source>Queued</source>
+        <target>In Warteschlange</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-statusRunning" datatype="html">
+        <source>Running</source>
+        <target>Läuft</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-statusSucceeded" datatype="html">
+        <source>Completed</source>
+        <target>Abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-statusWaiting" datatype="html">
+        <source>Safety backup running</source>
+        <target>Sicherheits-Backup läuft</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-statusWarning" datatype="html">
+        <source>Completed with notes</source>
+        <target>Mit Hinweisen abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-suspended" datatype="html">
+        <source>The service is suspended. Backups are paused until it is active again.</source>
+        <target>Der Service ist gesperrt. Backups pausieren, bis er wieder aktiv ist.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-system" datatype="html">
+        <source>Operating system</source>
+        <target>Betriebssystem</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-target" datatype="html">
+        <source>Target</source>
+        <target>Ziel</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-targetDeleted" datatype="html">
+        <source>The backup target was deleted.</source>
+        <target>Das Backup-Ziel wurde gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-targetSaved" datatype="html">
+        <source>The backup target was saved.</source>
+        <target>Das Backup-Ziel wurde gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-targetUnverified" datatype="html">
+        <source>Not tested yet</source>
+        <target>Noch nicht getestet</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-targetVerified" datatype="html">
+        <source>Works</source>
+        <target>Funktioniert</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-testIntro" datatype="html">
+        <source>The server of the service writes a small file to the target, reads it back and deletes it.</source>
+        <target>Der Server des Service schreibt eine kleine Datei auf das Ziel, liest sie zurück und löscht sie.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-testOk" datatype="html">
+        <source>The connection works.</source>
+        <target>Die Verbindung funktioniert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-testTarget" datatype="html">
+        <source>Test connection</source>
+        <target>Verbindung testen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-testVia" datatype="html">
+        <source>Test from this service</source>
+        <target>Von diesem Service aus testen</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-time" datatype="html">
+        <source>Time</source>
+        <target>Uhrzeit</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-timezone" datatype="html">
+        <source>Time zone</source>
+        <target>Zeitzone</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-toolsFailed" datatype="html">
+        <source>The backup tools could not be installed on the server. Backups cannot run until this succeeds.</source>
+        <target>Die Backup-Werkzeuge konnten nicht auf dem Server installiert werden. Bis das gelingt, sind keine Backups möglich.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-toolsInstalling" datatype="html">
+        <source>The backup tools are being installed on the server.</source>
+        <target>Die Backup-Werkzeuge werden auf dem Server installiert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-toolsRetried" datatype="html">
+        <source>The installation has started again.</source>
+        <target>Die Installation wurde erneut gestartet.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-truncated" datatype="html">
+        <source>Only the first 1000 entries are shown.</source>
+        <target>Es werden nur die ersten 1000 Einträge angezeigt.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-type" datatype="html">
+        <source>Type</source>
+        <target>Typ</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-typeFtp" datatype="html">
+        <source>FTP (unencrypted)</source>
+        <target>FTP (unverschlüsselt)</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-typeS3" datatype="html">
+        <source>S3 storage</source>
+        <target>S3-Speicher</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-typeUnencrypted" datatype="html">
+        <source><x id="type" equiv-text="label"/> (unencrypted)</source>
+        <target><x id="type" equiv-text="label"/> (unverschlüsselt)</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-useAsDefault" datatype="html">
+        <source>Default for new and unassigned plans</source>
+        <target>Standard für neue und nicht zugeordnete Pläne</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-username" datatype="html">
+        <source>User name</source>
+        <target>Benutzername</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-volumes" datatype="html">
+        <source>Docker volumes</source>
+        <target>Docker-Volumes</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnContainerNotStarted" datatype="html">
+        <source>Container did not start again: <x id="name" equiv-text="detail"/></source>
+        <target>Container ist nicht wieder gestartet: <x id="name" equiv-text="detail"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnContainerNotStopped" datatype="html">
+        <source>Container could not be stopped: <x id="name" equiv-text="detail"/></source>
+        <target>Container konnte nicht angehalten werden: <x id="name" equiv-text="detail"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnDockerNotRunning" datatype="html">
+        <source>Docker did not start after the restart.</source>
+        <target>Docker ist nach dem Neustart nicht gestartet.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnDumpFailed" datatype="html">
+        <source>The databases of <x id="name" equiv-text="detail"/> could not be exported. Their files are part of the backup.</source>
+        <target>Die Datenbanken von <x id="name" equiv-text="detail"/> konnten nicht exportiert werden. Ihre Dateien sind Teil des Backups.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnFilesNotRestored" datatype="html">
+        <source>Files that could not be restored: <x id="count" equiv-text="detail"/></source>
+        <target>Dateien, die nicht wiederhergestellt werden konnten: <x id="count" equiv-text="detail"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnFilesUnreadable" datatype="html">
+        <source>Files that could not be read: <x id="count" equiv-text="detail"/></source>
+        <target>Dateien, die nicht gelesen werden konnten: <x id="count" equiv-text="detail"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnImportFailed" datatype="html">
+        <source>The database export of <x id="name" equiv-text="detail"/> could not be imported. The copied database files were kept.</source>
+        <target>Der Datenbankexport von <x id="name" equiv-text="detail"/> konnte nicht eingespielt werden. Die kopierten Datenbankdateien wurden beibehalten.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnLoginLeft" datatype="html">
+        <source>The temporary database login of a restore could not be removed: <x id="name" equiv-text="detail"/>. Remove the user decabill_restore from the database.</source>
+        <target>Die temporäre Datenbankanmeldung einer Wiederherstellung konnte nicht entfernt werden: <x id="name" equiv-text="detail"/>. Entfernen Sie den Benutzer decabill_restore aus der Datenbank.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnMountsNotRestored" datatype="html">
+        <source>Files of attached disks were left out. Restore this folder separately: <x id="name" equiv-text="detail"/></source>
+        <target>Dateien zusätzlicher Datenträger wurden ausgelassen. Dieser Ordner lässt sich einzeln wiederherstellen: <x id="name" equiv-text="detail"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnPathMissing" datatype="html">
+        <source>Folder not found: <x id="name" equiv-text="detail"/></source>
+        <target>Ordner nicht gefunden: <x id="name" equiv-text="detail"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnPathNoAnswer" datatype="html">
+        <source>Left out, because the network drive does not answer: <x id="name" equiv-text="detail"/></source>
+        <target>Ausgelassen, weil das Netzlaufwerk nicht antwortet: <x id="name" equiv-text="detail"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnPathThroughLink" datatype="html">
+        <source>Not part of this backup, because a link in a folder that containers can write to leads there. Choose the folder it leads to if you need it: <x id="name" equiv-text="detail"/></source>
+        <target>Nicht Teil dieses Backups, weil ein Link in einem Ordner dorthin führt, in den Container schreiben können. Wählen Sie bei Bedarf den Ordner aus, zu dem er führt: <x id="name" equiv-text="detail"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnPauseFailed" datatype="html">
+        <source>The copy is not consistent: pausing the containers or copying their data did not work. The log shows the details.</source>
+        <target>Die Kopie ist nicht konsistent: Das Anhalten der Container oder das Kopieren ihrer Daten hat nicht funktioniert. Das Protokoll zeigt die Details.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnPauseInterrupted" datatype="html">
+        <source>The copy is not consistent: <x id="name" equiv-text="${detail}"/> did not stay paused, for example because it was updated or replaced.</source>
+        <target>Die Kopie ist nicht konsistent: <x id="name" equiv-text="${detail}"/> blieb nicht angehalten, zum Beispiel wegen einer Aktualisierung oder Ersetzung.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnPauseNoSpace" datatype="html">
+        <source>The copy is not consistent: the containers were not paused, because <x id="size" equiv-text="${detail}"/> MiB of free disk space are missing for a second copy of the data.</source>
+        <target>Die Kopie ist nicht konsistent: Die Container wurden nicht angehalten, weil für eine zweite Kopie der Daten <x id="size" equiv-text="${detail}"/> MiB Speicherplatz fehlen.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnPauseNotCovered" datatype="html">
+        <source>The copy is not consistent for this folder; it was read while containers could write to it: <x id="name" equiv-text="${detail}"/></source>
+        <target>Für diesen Ordner ist die Kopie nicht konsistent; er wurde gelesen, während Container hineinschreiben konnten: <x id="name" equiv-text="${detail}"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnPauseTimeout" datatype="html">
+        <source>The copy is not consistent: it was not complete after <x id="seconds" equiv-text="${detail}"/> s, and the containers had to go on. Allow a longer pause.</source>
+        <target>Die Kopie ist nicht konsistent: Sie war nach <x id="seconds" equiv-text="${detail}"/> s nicht fertig, und die Container mussten weiterlaufen. Erlauben Sie eine längere Pause.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnProjectMissing" datatype="html">
+        <source>Project not found: <x id="name" equiv-text="detail"/></source>
+        <target>Projekt nicht gefunden: <x id="name" equiv-text="detail"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnProjectNotStarted" datatype="html">
+        <source>Project did not start: <x id="name" equiv-text="detail"/></source>
+        <target>Projekt ist nicht gestartet: <x id="name" equiv-text="detail"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnProjectStopped" datatype="html">
+        <source>The project <x id="name" equiv-text="detail"/> is stopped, because its files were restored only partly. Restore it again, or start it in Containers as it is.</source>
+        <target>Das Projekt <x id="name" equiv-text="detail"/> ist gestoppt, weil seine Dateien nur teilweise wiederhergestellt wurden. Stellen Sie es erneut wieder her, oder starten Sie es unter Container so, wie es ist.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnSwarmDatabaseClosed" datatype="html">
+        <source>The database of the swarm service <x id="name" equiv-text="detail"/> stays closed: neither the export nor its earlier data could be imported. Scale the service to 0 and restore its volume again. Both exports are in /var/lib/decabill/backup-manager/exports.</source>
+        <target>Die Datenbank des Swarm-Dienstes <x id="name" equiv-text="detail"/> bleibt geschlossen: Weder der Export noch ihre vorherigen Daten konnten eingespielt werden. Skalieren Sie den Dienst auf 0 und stellen Sie sein Volume erneut wieder her. Beide Exporte liegen in /var/lib/decabill/backup-manager/exports.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnSwarmHealthCheck" datatype="html">
+        <source>The database export of the swarm service <x id="name" equiv-text="detail"/> was not imported, because its health check logs in to the database, which is closed meanwhile: the swarm would replace the container. The database holds its earlier data. To use the backup, scale the service to 0 and restore its volume. The export is in /var/lib/decabill/backup-manager/exports.</source>
+        <target>Der Datenbankexport des Swarm-Dienstes <x id="name" equiv-text="detail"/> wurde nicht eingespielt, weil sich seine Zustandsprüfung an der Datenbank anmeldet, die währenddessen geschlossen ist: Der Swarm würde den Container ersetzen. Die Datenbank enthält ihre vorherigen Daten. Um das Backup zu verwenden, skalieren Sie den Dienst auf 0 und stellen Sie sein Volume wieder her. Der Export liegt in /var/lib/decabill/backup-manager/exports.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnSwarmHostNetwork" datatype="html">
+        <source>The database export of the swarm service <x id="name" equiv-text="detail"/> was not imported, because the service uses the network of the server and other connections cannot be kept out. The export is in /var/lib/decabill/backup-manager/exports.</source>
+        <target>Der Datenbankexport des Swarm-Dienstes <x id="name" equiv-text="detail"/> wurde nicht eingespielt, weil der Dienst das Netzwerk des Servers verwendet und andere Verbindungen nicht ferngehalten werden können. Der Export liegt in /var/lib/decabill/backup-manager/exports.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnSwarmImport" datatype="html">
+        <source>The database export of the swarm service <x id="name" equiv-text="detail"/> was not imported. The database holds its earlier data. The export and, if the import had begun, a copy of the earlier data are in /var/lib/decabill/backup-manager/exports.</source>
+        <target>Der Datenbankexport des Swarm-Dienstes <x id="name" equiv-text="detail"/> wurde nicht eingespielt. Die Datenbank enthält ihre vorherigen Daten. Der Export und, falls das Einspielen begonnen hatte, eine Kopie der vorherigen Daten liegen in /var/lib/decabill/backup-manager/exports.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnSwarmNoSpace" datatype="html">
+        <source>The database export of the swarm service <x id="name" equiv-text="detail"/> was not imported, because the server has too little disk space for a copy of the earlier data. The database holds its earlier data. Free up space and restore again. The export is in /var/lib/decabill/backup-manager/exports.</source>
+        <target>Der Datenbankexport des Swarm-Dienstes <x id="name" equiv-text="detail"/> wurde nicht eingespielt, weil auf dem Server zu wenig Speicherplatz für eine Kopie der vorherigen Daten frei ist. Die Datenbank enthält ihre vorherigen Daten. Schaffen Sie Platz und stellen Sie erneut wieder her. Der Export liegt in /var/lib/decabill/backup-manager/exports.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnSwarmNoTask" datatype="html">
+        <source>The database export of the swarm service <x id="name" equiv-text="detail"/> was not imported, because none of its tasks runs on this server. It is in /var/lib/decabill/backup-manager/exports.</source>
+        <target>Der Datenbankexport des Swarm-Dienstes <x id="name" equiv-text="detail"/> wurde nicht eingespielt, weil keiner seiner Tasks auf diesem Server läuft. Er liegt in /var/lib/decabill/backup-manager/exports.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnSwarmNotStopped" datatype="html">
+        <source>Swarm service <x id="name" equiv-text="detail"/>: its tasks were not stopped and were copied while running.</source>
+        <target>Swarm-Dienst <x id="name" equiv-text="detail"/>: Seine Tasks wurden nicht angehalten und im laufenden Betrieb kopiert.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnSwarmPassword" datatype="html">
+        <source>The database export of the swarm service <x id="name" equiv-text="detail"/> was imported. The passwords in the database are now those of the backup, and the one in the settings of the service no longer works. Change one of them so that they match.</source>
+        <target>Der Datenbankexport des Swarm-Dienstes <x id="name" equiv-text="detail"/> wurde eingespielt. In der Datenbank gelten jetzt die Passwörter aus dem Backup, und das Passwort in den Einstellungen des Dienstes funktioniert nicht mehr. Ändern Sie eines davon, damit beide übereinstimmen.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnSwarmRunning" datatype="html">
+        <source>Swarm service that uses this data: <x id="name" equiv-text="detail"/></source>
+        <target>Swarm-Dienst, der diese Daten verwendet: <x id="name" equiv-text="detail"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnVolumeBlocked" datatype="html">
+        <source>Volume <x id="name" equiv-text="${detail}"/> is blocked on this server, for example because its data is outdated. It was copied as it is.</source>
+        <target>Volume <x id="name" equiv-text="${detail}"/> ist auf diesem Server gesperrt, zum Beispiel weil seine Daten veraltet sind. Es wurde so kopiert, wie es ist.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnVolumeEmpty" datatype="html">
+        <source>Volume <x id="name" equiv-text="${detail}"/> was used, but its folder is empty now. It is not part of this backup; restore it from an earlier one.</source>
+        <target>Volume <x id="name" equiv-text="${detail}"/> war in Gebrauch, sein Ordner ist jetzt aber leer. Es ist nicht Teil dieses Backups; stellen Sie es aus einem früheren wieder her.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnVolumeMissing" datatype="html">
+        <source>Volume not found: <x id="name" equiv-text="detail"/></source>
+        <target>Volume nicht gefunden: <x id="name" equiv-text="detail"/></target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnVolumeNotMounted" datatype="html">
+        <source>Volume <x id="name" equiv-text="${detail}"/> is on a disk that is only attached while a container uses it. It is not part of this backup.</source>
+        <target>Volume <x id="name" equiv-text="${detail}"/> liegt auf einem Datenträger, der nur eingebunden ist, solange ein Container es verwendet. Es ist nicht Teil dieses Backups.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-warnVolumeNotRestored" datatype="html">
+        <source>Volume <x id="name" equiv-text="${detail}"/> could not be restored and stays blocked. Restore it on its own.</source>
+        <target>Volume <x id="name" equiv-text="${detail}"/> konnte nicht wiederhergestellt werden und bleibt gesperrt. Stellen Sie es einzeln wieder her.</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-weekday" datatype="html">
+        <source>Weekday</source>
+        <target>Wochentag</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-weekly" datatype="html">
+        <source>Weekly</source>
+        <target>Wöchentlich</target>
+      </trans-unit>
+      <trans-unit id="backup-manager-what" datatype="html">
+        <source>What to back up</source>
+        <target>Was gesichert wird</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

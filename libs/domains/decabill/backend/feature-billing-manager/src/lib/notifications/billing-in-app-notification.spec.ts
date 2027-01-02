@@ -68,28 +68,6 @@ describe('Decabill in-app notification rules', () => {
     });
   });
 
-  it('tells in which swarm an application is, and leaves it out for servers', () => {
-    const data = {
-      installationId: 'i-1',
-      subscriptionId: null,
-      itemId: null,
-      swarmId: 's-1',
-      app: 'blog',
-      name: 'one',
-    };
-
-    for (const event of ['installed', 'updated', 'uninstalled', 'failed', 'taken_down'] as const) {
-      expect(resolveBillingInAppNotification(`app_installation.${event}`, data)?.params).toMatchObject({
-        swarmId: 's-1',
-        installationId: 'i-1',
-      });
-    }
-
-    const { swarmId: _, ...onServer } = { ...data, subscriptionId: 'sub-1', itemId: 'item-1' };
-
-    expect(resolveBillingInAppNotification('app_installation.failed', onServer)?.params).not.toHaveProperty('swarmId');
-  });
-
   it('derives severities from the payload and skips events without a live notification', () => {
     expect(resolveBillingInAppNotification('invoice.created', { id: 'i' })).toBeNull();
     expect(

@@ -98,6 +98,7 @@ export interface DnsZonesApi {
   findAll(): Promise<DnsZoneRecord[]>;
   findById(id: string): Promise<DnsZoneRecord | null>;
   findByIdOrThrow(id: string): Promise<DnsZoneRecord>;
+  findByIds(ids: string[]): Promise<DnsZoneRecord[]>;
   findByName(name: string): Promise<DnsZoneRecord | null>;
   /** Domains of a customer, by name. */
   findByOwner(userId: string): Promise<DnsZoneRecord[]>;
@@ -191,4 +192,42 @@ export interface CustomerDnsAccountsApi {
 /** The host names that services have. */
 export interface ServiceHostnamesApi {
   existsByHostname(hostname: string): Promise<boolean>;
+}
+
+/** Who leased a label: the key of the contributor and its own reference, for example the id of an installation. */
+export interface HostnameLeaseOwner {
+  module: string;
+  ref: string;
+}
+
+/** A random label of the host name zone that a contributor leased for a service, and where its record is. */
+export interface HostnameLeaseRecord {
+  readonly id: string;
+  /** The label, without the zone. */
+  readonly hostname: string;
+  /** Empty until the record was published. */
+  readonly dnsZoneId: string | null;
+  readonly dnsRecordRef: string | null;
+}
+
+/** Random labels for contributors, as unique as the host names of services. Publishing them is a step of its own. */
+export interface HostnameLeasesApi {
+  leaseLabel(serviceId: string, owner: HostnameLeaseOwner): Promise<string>;
+  listLeases(serviceId: string, owner: HostnameLeaseOwner): Promise<HostnameLeaseRecord[]>;
+  recordLeaseDns(leaseId: string, dnsZoneId: string | null, dnsRecordRef: string | null): Promise<void>;
+  /** Hands it over to another service of the same customer. Its record has to be published again. */
+  moveLease(leaseId: string, serviceId: string): Promise<void>;
+  /** Remove its record first. */
+  releaseLease(leaseId: string): Promise<void>;
+}
+
+/** The address records of leased labels. */
+export interface HostnameRecordsApi {
+  /** `null` while there is no usable host name zone. */
+  fqdnOf(label: string): Promise<string | null>;
+  /** Replaces a record of the same name with another address. Fails without a usable zone. */
+  publish(label: string, ip: string): Promise<{ dnsZoneId: string | null; dnsRecordRef: string }>;
+  unpublish(lease: Pick<HostnameLeaseRecord, 'hostname' | 'dnsZoneId' | 'dnsRecordRef'>): Promise<void>;
+  /** Domain of host names that belong to no zone. */
+  defaultBaseDomain(): string;
 }

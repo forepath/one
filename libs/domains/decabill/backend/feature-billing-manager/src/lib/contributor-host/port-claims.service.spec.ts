@@ -15,11 +15,11 @@ describe('PortClaimsService', () => {
       sourceOf((id) => [{ protocol: 'udp', from: 51820, to: 51820, label: `Interconnect ${id}` }]),
     );
     service.register(
-      'application-store',
+      'demo',
       sourceOf(() => [{ protocol: 'tcp', from: 25, to: 25, label: 'mail' }]),
     );
 
-    expect(await service.listClaimsOfOthers('application-store', 'item-1')).toEqual([
+    expect(await service.listClaimsOfOthers('demo', 'item-1')).toEqual([
       { protocol: 'udp', from: 51820, to: 51820, label: 'Interconnect item-1' },
     ]);
     expect(await service.listClaimsOfOthers('backup-manager', 'item-1')).toHaveLength(2);

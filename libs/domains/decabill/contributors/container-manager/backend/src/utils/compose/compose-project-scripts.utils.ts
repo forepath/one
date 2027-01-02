@@ -1,8 +1,9 @@
+import { base64, shellQuote } from '@forepath/decabill/backend/util-addon-scripts';
+
 import { COMPOSE_FILE_MAX_BYTES } from '../../constants/compose-files.constants';
 import { COMPOSE_INVALID_EXIT_CODE, ENV_FILE_MAX_BYTES } from '../../constants/compose-projects.constants';
 import { CONTAINER_FOREIGN_EXIT_CODE, CONTAINER_OWNER_LABEL } from '../../constants/container-manager.constants';
 import type { ComposeDeployOptions, ComposeGuard, ComposeLocation } from '../../types/compose-projects.types';
-import { base64, shellQuote } from '../shell.utils';
 
 import { asRecord } from './compose-labels.utils';
 import { composeCommand, managedComposeDirectory } from './compose-projects.utils';

@@ -15,6 +15,7 @@
   "dependencies": {
     "@decabill/container-manager-api": "*",
     "@decabill/interconnect-api": "*",
+    "@forepath/decabill/backend/util-addon-scripts": "*",
     "@forepath/decabill/backend/util-billing-access": "*",
     "@forepath/decabill/backend/util-contributor-host": "*",
     "@forepath/decabill/backend/util-tenant-query": "*",

@@ -1,5 +1,0 @@
-{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
-
-{{#if hasProblem}}{{{t "email.appInstallationFailed.bodyProblem" installationName=installationName serviceName=serviceName}}}{{else}}{{{t "email.appInstallationFailed.body" operation=operation appTitle=appTitle installationName=installationName serviceName=serviceName}}}{{/if}}
-
-{{#if hasProblem}}{{{t "email.appInstallationFailed.actionProblem"}}}{{else if inSwarm}}{{{t "email.appInstallationFailed.actionSwarm"}}}{{else}}{{{t "email.appInstallationFailed.action"}}}{{/if}}

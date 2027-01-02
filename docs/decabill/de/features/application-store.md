@@ -8,9 +8,10 @@ Kunden öffnen die Bereiche **Application Store** und **Anwendungen** im Tab **M
 
 Der Application Store ist ein **eigenständiger mitgelieferter Contributor**:
 
-- **Backend** (`contributors/application-store`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen und der Add-on-Moduldefinition. Bereitstellungen laufen über die interne Modul-API des Add-ons [Container](./container-manager.md#verwaltete-projekte), Hostnamen über das Add-on [DNS](./dns-manager.md) und Firewall-Freigaben über das Add-on [Netzwerk](./network-manager.md).
+- **Backend** (`libs/domains/decabill/contributors/application-store/backend`): eine eigene Bibliothek mit Controllern, Services, Entities, Repositories, Einstellungen, Jobs und einer Stammdatei (`application-store.contributor.ts`), die alles angibt, was sie beisteuert. Bereitstellungen laufen über die interne Modul-API des Add-ons [Container](./container-manager.md#verwaltete-projekte), Hostnamen über das Add-on [DNS](./dns-manager.md) und Firewall-Freigaben über das Add-on [Netzwerk](./network-manager.md).
 - **Gemeinsame Formatbibliothek** (`libs/domains/decabill/shared/util-app-store`): Manifest-Schema, Wertausdrücke, `.env`-Erzeugung, Richtlinienprüfung und Compose-Renderer (browsertauglich, vom Billing Manager und von der Konsole genutzt).
-- **Konsole** (`contributors/application-store`): Service-Tab, Store, Seiten für Installationen und Repositories, Installationsassistent, Beschriftungen der Einstellungen und Benachrichtigungen. Der erweiterte Modus übergibt Entwürfe an den Konsolenteil des Add-ons Container (`CONTAINER_MANAGER_CONSOLE`); außerhalb des Ordners kennt niemand den Store.
+- **API** (`libs/domains/decabill/contributors/application-store/api`): die Schnittstelle `ApplicationStoreApi` hinter dem Token `APPLICATION_STORE_API`, die andere Add-ons nutzen.
+- **Konsole** (`libs/domains/decabill/contributors/application-store/console`): eine eigene Bibliothek mit der Stammdatei `application-store.contributor-ui.ts`, Service-Tab, Store, Seiten für Installationen und Repositories, Installationsassistent, Beschriftungen der Einstellungen und Benachrichtigungen. Der erweiterte Modus übergibt Entwürfe an den Konsolenteil des Add-ons Container (`CONTAINER_MANAGER_CONSOLE`); außerhalb der Bibliothek kennt niemand den Store.
 
 ## Überblick
 

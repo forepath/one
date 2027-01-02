@@ -16,6 +16,8 @@ interface SettingOptionsBase {
   pattern?: string;
   maxLength?: number;
   httpsOnly?: boolean;
+  /** An empty value is an answer of its own (for example "none") and not replaced by the default. */
+  emptyCounts?: true;
   /** Default as shown to people, if the value itself is not readable. */
   defaultLabel?: string;
 }
@@ -115,7 +117,8 @@ function readNumber(raw: string, options: NumberOptions): number | undefined {
 }
 
 function readValue(options: SettingOptions): unknown {
-  const raw = resolveSettingValue(options.env)?.trim() || undefined;
+  const text = resolveSettingValue(options.env)?.trim();
+  const raw = options.emptyCounts ? text : text || undefined;
 
   if ('parse' in options) {
     return options.parse(raw ?? options.default);
@@ -148,7 +151,16 @@ function defaultLabel(options: SettingOptions): string | undefined {
 }
 
 function toDefinition(options: SettingOptions & { category: string }): SettingDefinition {
-  const { env, type, category, scope = 'global', default: _default, defaultLabel: _label, ...others } = options;
+  const {
+    env,
+    type,
+    category,
+    scope = 'global',
+    default: _default,
+    defaultLabel: _label,
+    emptyCounts: _empty,
+    ...others
+  } = options;
   const { parse: _parse, ...shown } = others as typeof others & Partial<ParsedOptions>;
   const defaultValue = defaultLabel(options);
 

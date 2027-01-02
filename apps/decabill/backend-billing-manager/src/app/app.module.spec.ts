@@ -1,8 +1,10 @@
-import { BillingModule, resolveContributorNestImports } from '@forepath/decabill/backend';
+import { BillingModule } from '@forepath/decabill/backend';
 
 import { BillingQueueModule } from '../queue/billing-queue.module';
 
 import { AppModule } from './app.module';
+
+class PackageModule {}
 
 function findBillingDynamicModule(
   imports: unknown[] | undefined,
@@ -37,17 +39,12 @@ describe('AppModule.register', () => {
     BillingModule.withContributors([]);
   });
 
-  it('includes first-party provider and add-on modules for API and worker registrations', () => {
-    const addons = resolveContributorNestImports();
-    const app = AppModule.register([]);
-    const billing = findBillingDynamicModule(app.imports);
-
-    expect(addons.length).toBeGreaterThan(0);
-    expect(billing?.imports).toEqual(expect.arrayContaining(addons));
-
+  it('includes modules of packages for API and worker registrations', () => {
+    const app = AppModule.register([{ source: 'addon', sourceKey: 'acme', nestModule: PackageModule }]);
     const queue = BillingQueueModule.register();
-    const queueBilling = findBillingDynamicModule(queue.imports);
 
-    expect(queueBilling?.imports).toEqual(expect.arrayContaining(addons));
+    for (const { imports } of [app, queue]) {
+      expect(findBillingDynamicModule(imports)?.imports).toEqual(expect.arrayContaining([PackageModule]));
+    }
   });
 });

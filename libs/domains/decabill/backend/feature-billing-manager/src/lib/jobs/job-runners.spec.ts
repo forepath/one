@@ -387,7 +387,7 @@ describe('jobs of the billing manager', () => {
   });
 
   it('runs the jobs of one contributor, and none when they are switched off', async () => {
-    const owner = { source: 'addon' as const, sourceKey: 'backup-manager' };
+    const owner = { source: 'addon' as const, sourceKey: 'acme' };
     const handler = service({ process: undefined });
     const finder = new ContributorCollectFinder({ owners: () => [owner] } as never);
 

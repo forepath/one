@@ -1,7 +1,8 @@
+import { shellQuote } from '@forepath/decabill/backend/util-addon-scripts';
+
 import { SWARM_VOLUMES_DIR } from '../../constants/container-swarm-volumes.constants';
 import { MAX_SWARM_VOLUME_SEARCHES, RELABEL, VOLUME_ID_PATTERN } from '../../constants/swarm-volume-scripts.constants';
 import type { SwarmVolumeSearch } from '../../types/swarm-volumes.types';
-import { shellQuote } from '../shell.utils';
 
 import { volumeDockerName } from './volume-names.utils';
 import { directory, volumeFingerprint } from './volume-script-values.utils';

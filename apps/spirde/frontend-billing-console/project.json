@@ -15,6 +15,8 @@
         "libs/domains/decabill/areas/tax-currency/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/contributors/alert-manager/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/contributors/antivirus/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/application-store/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/backup-manager/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/contributors/container-manager/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/contributors/dns-manager/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/contributors/domain-manager/console/src/i18n/messages.de.xlf",

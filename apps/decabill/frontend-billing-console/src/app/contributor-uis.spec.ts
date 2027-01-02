@@ -29,4 +29,12 @@ describe('CONTRIBUTOR_UIS', () => {
 
     expect(missing).toEqual([]);
   });
+
+  it('name and link exactly the records that the backend finds', () => {
+    const records = CONTRIBUTOR_UIS.flatMap(({ key, quickSearch }) =>
+      Object.keys(quickSearch?.() ?? {}).map((type) => `record ${key} ${type}`),
+    ).sort();
+
+    expect(records).toEqual(announced.filter((line) => line.startsWith('record ')));
+  });
 });

@@ -1,0 +1,12 @@
+@if (choice.missingModules().length > 0) {
+  <fpc-alert
+    class="d-block mb-3"
+    variant="warning"
+    [message]="choice.inSwarm() ? t.missingModuleSwarm : t.missingModule"
+    data-testid="app-install-missing-modules"
+  >
+    @for (module of choice.missingModules(); track module) {
+      <fpc-badge size="sm" tone="warning" class="me-1">{{ modules[module] ?? module }}</fpc-badge>
+    }
+  </fpc-alert>
+}

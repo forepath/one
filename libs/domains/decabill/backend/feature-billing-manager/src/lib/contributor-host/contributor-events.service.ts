@@ -3,8 +3,9 @@ import type {
   EventEmailDetails,
   EventsApi,
 } from '@forepath/decabill/backend/util-contributor-host';
+import { getTenantIdOrDefault, InAppNotificationRelayService } from '@forepath/shared/backend';
 import { checkEventData, RegistrationSet } from '@forepath/shared/backend/util-contributors';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { type BillingNotificationEventType } from '../notifications/billing-notification.events';
@@ -19,6 +20,7 @@ export class ContributorEventsService implements EventsApi {
     private readonly registrations: RegistrationSet,
     private readonly publisher: BillingNotificationPublisher,
     private readonly emails: BillingEmailPublisher,
+    @Optional() private readonly relay?: InAppNotificationRelayService,
   ) {}
 
   publish(
@@ -39,5 +41,10 @@ export class ContributorEventsService implements EventsApi {
         .publishDeclaredEvent(definition, email)
         .catch((error: Error) => this.logger.warn(`The email of ${type} was not sent: ${error.message}`));
     }
+  }
+  async resolve(type: string, data: Record<string, unknown>): Promise<void> {
+    const key = this.registrations.event(type)?.notice?.resolveKey?.(data);
+
+    if (key) await this.relay?.resolve(getTenantIdOrDefault(), key);
   }
 }

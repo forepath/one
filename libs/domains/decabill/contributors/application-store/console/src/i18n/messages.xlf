@@ -1,0 +1,1165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="application-store-addRepository" datatype="html">
+        <source>Add repository</source>
+      </trans-unit>
+      <trans-unit id="application-store-addressInterconnect" datatype="html">
+        <source>Interconnect</source>
+      </trans-unit>
+      <trans-unit id="application-store-addressMissing" datatype="html">
+        <source>not found on the server</source>
+      </trans-unit>
+      <trans-unit id="application-store-addressPrivate" datatype="html">
+        <source>private</source>
+      </trans-unit>
+      <trans-unit id="application-store-addressPublic" datatype="html">
+        <source>public</source>
+      </trans-unit>
+      <trans-unit id="application-store-addressesLoading" datatype="html">
+        <source>Reading the addresses of the server...</source>
+      </trans-unit>
+      <trans-unit id="application-store-addressesUnavailable" datatype="html">
+        <source>The addresses of the server could not be read (Network add-on). Try again later.</source>
+      </trans-unit>
+      <trans-unit id="application-store-advanced" datatype="html">
+        <source>Customize in Containers</source>
+      </trans-unit>
+      <trans-unit id="application-store-advancedHint" datatype="html">
+        <source>Opens the Containers add-on's editor with the compose file and .env of these choices. The project is then yours to edit; the store does not manage or update it.</source>
+      </trans-unit>
+      <trans-unit id="application-store-allCategories" datatype="html">
+        <source>All categories</source>
+      </trans-unit>
+      <trans-unit id="application-store-allTargets" datatype="html">
+        <source>Servers and swarms</source>
+      </trans-unit>
+      <trans-unit id="application-store-application" datatype="html">
+        <source>Application</source>
+      </trans-unit>
+      <trans-unit id="application-store-back" datatype="html">
+        <source>Back</source>
+      </trans-unit>
+      <trans-unit id="application-store-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+      </trans-unit>
+      <trans-unit id="application-store-beta" datatype="html">
+        <source>beta</source>
+      </trans-unit>
+      <trans-unit id="application-store-blockerDissolving" datatype="html">
+        <source>The swarm is being dissolved.</source>
+      </trans-unit>
+      <trans-unit id="application-store-blockerStoreMissing" datatype="html">
+        <source>No server of the swarm has the Application Store. Add it to one of them to install or change applications.</source>
+      </trans-unit>
+      <trans-unit id="application-store-blockerSuspended" datatype="html">
+        <source>The services with the Application Store are suspended. Applications keep running, but cannot be installed or changed.</source>
+      </trans-unit>
+      <trans-unit id="application-store-bothTargets" datatype="html">
+        <source>Server and swarm</source>
+      </trans-unit>
+      <trans-unit id="application-store-catalogAdminTitle" datatype="html">
+        <source>Application Store (templates)</source>
+      </trans-unit>
+      <trans-unit id="application-store-catalogTitle" datatype="html">
+        <source>Application Store</source>
+      </trans-unit>
+      <trans-unit id="application-store-category" datatype="html">
+        <source>Category</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryAi" datatype="html">
+        <source>AI</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryAnalytics" datatype="html">
+        <source>Analytics</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryAutomation" datatype="html">
+        <source>Automation</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryBilling" datatype="html">
+        <source>Billing</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryBusiness" datatype="html">
+        <source>Business</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryCache" datatype="html">
+        <source>Cache</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryCms" datatype="html">
+        <source>Content management</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryCrm" datatype="html">
+        <source>Customer relations</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryDatabase" datatype="html">
+        <source>Databases</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryDeveloperTools" datatype="html">
+        <source>Developer tools</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryECommerce" datatype="html">
+        <source>Online shops</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryEducation" datatype="html">
+        <source>Learning</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryFramework" datatype="html">
+        <source>Frameworks</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryIdentity" datatype="html">
+        <source>Identity</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryIot" datatype="html">
+        <source>IoT</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryItManagement" datatype="html">
+        <source>IT management</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryKnowledge" datatype="html">
+        <source>Knowledge</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryMarketing" datatype="html">
+        <source>Marketing</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryMedia" datatype="html">
+        <source>Media</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryMessaging" datatype="html">
+        <source>Messaging</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryMonitoring" datatype="html">
+        <source>Monitoring</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryNetworking" datatype="html">
+        <source>Networking</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryProductivity" datatype="html">
+        <source>Productivity</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryProjectManagement" datatype="html">
+        <source>Project management</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryRuntime" datatype="html">
+        <source>Programming languages</source>
+      </trans-unit>
+      <trans-unit id="application-store-categorySearch" datatype="html">
+        <source>Search</source>
+      </trans-unit>
+      <trans-unit id="application-store-categorySecurity" datatype="html">
+        <source>Security</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryStorage" datatype="html">
+        <source>Storage</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryTelephony" datatype="html">
+        <source>Telephony</source>
+      </trans-unit>
+      <trans-unit id="application-store-categoryWebsite" datatype="html">
+        <source>Websites</source>
+      </trans-unit>
+      <trans-unit id="application-store-chooseAddress" datatype="html">
+        <source>Choose an address</source>
+      </trans-unit>
+      <trans-unit id="application-store-chooseApp" datatype="html">
+        <source>Choose an application</source>
+      </trans-unit>
+      <trans-unit id="application-store-chooseService" datatype="html">
+        <source>Choose a service</source>
+      </trans-unit>
+      <trans-unit id="application-store-chooseTarget" datatype="html">
+        <source>Choose a server or a swarm</source>
+      </trans-unit>
+      <trans-unit id="application-store-colAddress" datatype="html">
+        <source>Web address</source>
+      </trans-unit>
+      <trans-unit id="application-store-colApp" datatype="html">
+        <source>Application</source>
+      </trans-unit>
+      <trans-unit id="application-store-colApps" datatype="html">
+        <source>Applications</source>
+      </trans-unit>
+      <trans-unit id="application-store-colCategories" datatype="html">
+        <source>Categories</source>
+      </trans-unit>
+      <trans-unit id="application-store-colCommit" datatype="html">
+        <source>Commit</source>
+      </trans-unit>
+      <trans-unit id="application-store-colLatest" datatype="html">
+        <source>Latest version</source>
+      </trans-unit>
+      <trans-unit id="application-store-colName" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="application-store-colStatus" datatype="html">
+        <source>Status</source>
+      </trans-unit>
+      <trans-unit id="application-store-colSynced" datatype="html">
+        <source>Last fetched</source>
+      </trans-unit>
+      <trans-unit id="application-store-colUrl" datatype="html">
+        <source>Repository</source>
+      </trans-unit>
+      <trans-unit id="application-store-colVersion" datatype="html">
+        <source>Version</source>
+      </trans-unit>
+      <trans-unit id="application-store-containers" datatype="html">
+        <source>Containers running</source>
+      </trans-unit>
+      <trans-unit id="application-store-customHostname" datatype="html">
+        <source>Hostname</source>
+      </trans-unit>
+      <trans-unit id="application-store-customHostnameHint" datatype="html">
+        <source>Point its A record to the server.</source>
+      </trans-unit>
+      <trans-unit id="application-store-customHostnameHintEntry" datatype="html">
+        <source>Point its A record to <x id="address" equiv-text="address"/> (entry server).</source>
+      </trans-unit>
+      <trans-unit id="application-store-customHostnameHintSwarm" datatype="html">
+        <source>Point its A record to the entry server.</source>
+      </trans-unit>
+      <trans-unit id="application-store-defaultFromSettings" datatype="html">
+        <source>URL and branch of the default repository are set in the settings (Application Store).</source>
+      </trans-unit>
+      <trans-unit id="application-store-defaultRepository" datatype="html">
+        <source>Default</source>
+      </trans-unit>
+      <trans-unit id="application-store-deleteData" datatype="html">
+        <source>Delete its data (volumes) as well</source>
+      </trans-unit>
+      <trans-unit id="application-store-deleteDataWarning" datatype="html">
+        <source>The data cannot be restored afterwards.</source>
+      </trans-unit>
+      <trans-unit id="application-store-deleteDataWarningSwarm" datatype="html">
+        <source>The data cannot be restored afterwards. If a server does not answer, the removal fails and can be repeated later.</source>
+      </trans-unit>
+      <trans-unit id="application-store-deleteRepository" datatype="html">
+        <source>Remove repository</source>
+      </trans-unit>
+      <trans-unit id="application-store-deleteRepositoryText" datatype="html">
+        <source>Its templates leave the store. Installations from it must be removed first.</source>
+      </trans-unit>
+      <trans-unit id="application-store-depBundled" datatype="html">
+        <source>Included in this application</source>
+      </trans-unit>
+      <trans-unit id="application-store-depInstallation" datatype="html">
+        <source>Application</source>
+      </trans-unit>
+      <trans-unit id="application-store-depInstalled" datatype="html">
+        <source>An installed application of this service</source>
+      </trans-unit>
+      <trans-unit id="application-store-depInstalledSwarm" datatype="html">
+        <source>An installed application of this swarm</source>
+      </trans-unit>
+      <trans-unit id="application-store-depNoneInstalled" datatype="html">
+        <source>No matching application is installed on this service.</source>
+      </trans-unit>
+      <trans-unit id="application-store-depNoneInstalledSwarm" datatype="html">
+        <source>No matching application is installed in this swarm.</source>
+      </trans-unit>
+      <trans-unit id="application-store-details" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="application-store-domain" datatype="html">
+        <source>Domain</source>
+      </trans-unit>
+      <trans-unit id="application-store-editRepository" datatype="html">
+        <source>Edit repository</source>
+      </trans-unit>
+      <trans-unit id="application-store-enterPasswords" datatype="html">
+        <source>Enter passwords</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryAddresses" datatype="html">
+        <source>Web addresses</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryChangeCustom" datatype="html">
+        <source>Not reachable until you point its DNS record to the new server.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryChangeDns" datatype="html">
+        <source>Stays the same. Its DNS record is changed automatically.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryChangeService" datatype="html">
+        <source>Changes to the hostname of the new server.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryChoose" datatype="html">
+        <source>Choose a server</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryChooseOther" datatype="html">
+        <source>Choose an entry server</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryCurrent" datatype="html">
+        <source>Web addresses of this swarm lead to <x id="server" equiv-text="server"/>.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryDomainMissing" datatype="html">
+        <source>the domain is not available on the new server (DNS add-on)</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryDrained" datatype="html">
+        <source>takes no containers</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryFailed" datatype="html">
+        <source>could not be set up</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryLeftSwarm" datatype="html">
+        <source>not in the swarm any more</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryModalText" datatype="html">
+        <source>Web addresses of this swarm lead to one server, which passes the requests on to the applications. While it is down, they are not reachable.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryNameInUse" datatype="html">
+        <source>already used by an application of the new server</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryNameNoAddress" datatype="html">
+        <source>the new server has no public IPv4 address</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryNeeded" datatype="html">
+        <source>needs an entry server</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryNoAddress" datatype="html">
+        <source>without a public IPv4 address</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryNoAddresses" datatype="html">
+        <source>No web address leads to it yet.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryNoHostname" datatype="html">
+        <source>the new server has no hostname</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryNoServers" datatype="html">
+        <source>None of the servers can be the entry server. It needs the Application Store and a public IPv4 address.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryNone" datatype="html">
+        <source>No entry server</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryPending" datatype="html">
+        <source>The entry server is being set up.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryProblem" datatype="html">
+        <source>Web addresses may not be reachable. Entry server <x id="server" equiv-text="server"/>: <x id="reason" equiv-text="reason"/>.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryReady" datatype="html">
+        <source>Ready</source>
+      </trans-unit>
+      <trans-unit id="application-store-entrySave" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="application-store-entrySaved" datatype="html">
+        <source>The entry server was changed.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryServer" datatype="html">
+        <source>Entry server</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryServerGone" datatype="html">
+        <source>the server no longer exists</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryServerHint" datatype="html">
+        <source>Needs the Application Store and a public IPv4 address.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entrySettingUp" datatype="html">
+        <source>Being set up</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryStateUnreachable" datatype="html">
+        <source>Unreachable</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryStoreMissing" datatype="html">
+        <source>without the Application Store</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryText" datatype="html">
+        <source>Web addresses of this swarm lead to one server, which passes the requests on to the applications. Choose it once; you can change it later on the page of the swarm.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryUnreachable" datatype="html">
+        <source>switched off or not connected</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryUnreachableText" datatype="html">
+        <source>The web addresses of this swarm are not reachable: the entry server <x id="server" equiv-text="server"/> is switched off or not connected. Start it again, or choose another entry server.</source>
+      </trans-unit>
+      <trans-unit id="application-store-entryUse" datatype="html">
+        <source>Use this server</source>
+      </trans-unit>
+      <trans-unit id="application-store-errorBusy" datatype="html">
+        <source>An application is being changed right now. Try again once that is finished.</source>
+      </trans-unit>
+      <trans-unit id="application-store-errorEntryInvalid" datatype="html">
+        <source>This server cannot be the entry server.</source>
+      </trans-unit>
+      <trans-unit id="application-store-errorEntryMissing" datatype="html">
+        <source>The swarm has no entry server for web addresses yet. Choose one first.</source>
+      </trans-unit>
+      <trans-unit id="application-store-errorEntryNames" datatype="html">
+        <source>These web addresses cannot move to the new server:</source>
+      </trans-unit>
+      <trans-unit id="application-store-errorTarget" datatype="html">
+        <source>This version of the application cannot run there.</source>
+      </trans-unit>
+      <trans-unit id="application-store-filterCustomer" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="application-store-findings" datatype="html">
+        <source>Policy check</source>
+      </trans-unit>
+      <trans-unit id="application-store-generatedHint" datatype="html">
+        <source>Leave empty to generate a random value.</source>
+      </trans-unit>
+      <trans-unit id="application-store-generatedKept" datatype="html">
+        <source>Generated. Leave empty to keep it.</source>
+      </trans-unit>
+      <trans-unit id="application-store-genericError" datatype="html">
+        <source>The request failed. Please try again.</source>
+      </trans-unit>
+      <trans-unit id="application-store-hintDissolving" datatype="html">
+        <source>being dissolved</source>
+      </trans-unit>
+      <trans-unit id="application-store-hintStoreMissing" datatype="html">
+        <source>no server with the Application Store</source>
+      </trans-unit>
+      <trans-unit id="application-store-hintSuspended" datatype="html">
+        <source>suspended</source>
+      </trans-unit>
+      <trans-unit id="application-store-history" datatype="html">
+        <source>History</source>
+      </trans-unit>
+      <trans-unit id="application-store-homepage" datatype="html">
+        <source>Website</source>
+      </trans-unit>
+      <trans-unit id="application-store-hostPort" datatype="html">
+        <source>Port on the server</source>
+      </trans-unit>
+      <trans-unit id="application-store-hostPortSwarm" datatype="html">
+        <source>Port on the servers</source>
+      </trans-unit>
+      <trans-unit id="application-store-hostnameKind" datatype="html">
+        <source>Hostname</source>
+      </trans-unit>
+      <trans-unit id="application-store-httpEnabled" datatype="html">
+        <source>Publish over HTTPS</source>
+      </trans-unit>
+      <trans-unit id="application-store-imageNotice" datatype="html">
+        <source>Applications run from container images. The distributor of each image is responsible for its content and security.</source>
+      </trans-unit>
+      <trans-unit id="application-store-incompatible" datatype="html">
+        <source>not supported</source>
+      </trans-unit>
+      <trans-unit id="application-store-ingress" datatype="html">
+        <source>Shared ingress</source>
+      </trans-unit>
+      <trans-unit id="application-store-install" datatype="html">
+        <source>Install</source>
+      </trans-unit>
+      <trans-unit id="application-store-installAnyway" datatype="html">
+        <source>Install anyway</source>
+      </trans-unit>
+      <trans-unit id="application-store-installApp" datatype="html">
+        <source>Install an application</source>
+      </trans-unit>
+      <trans-unit id="application-store-installOn" datatype="html">
+        <source>Install on</source>
+      </trans-unit>
+      <trans-unit id="application-store-installStarted" datatype="html">
+        <source>The installation started. The Applications tab shows its progress.</source>
+      </trans-unit>
+      <trans-unit id="application-store-installTitle" datatype="html">
+        <source>Install an application</source>
+      </trans-unit>
+      <trans-unit id="application-store-installWaiting" datatype="html">
+        <source>The installation is saved. It starts as soon as the swarm runs.</source>
+      </trans-unit>
+      <trans-unit id="application-store-installWaits" datatype="html">
+        <source>The swarm has not started yet. The installation is saved now and starts together with the swarm.</source>
+      </trans-unit>
+      <trans-unit id="application-store-installationsAdminTitle" datatype="html">
+        <source>Applications</source>
+      </trans-unit>
+      <trans-unit id="application-store-installationsTitle" datatype="html">
+        <source>My applications</source>
+      </trans-unit>
+      <trans-unit id="application-store-invalidName" datatype="html">
+        <source>Use lower-case letters, digits and - (starting with a letter).</source>
+      </trans-unit>
+      <trans-unit id="application-store-keptDataHint" datatype="html">
+        <source>Empty fields get new random values. The earlier data may still expect the previous ones, and the application may then fail to start. Enter the previous values if you have them.</source>
+      </trans-unit>
+      <trans-unit id="application-store-keptDataText" datatype="html">
+        <source>The swarm still has the data of an earlier installation with this name. You left these fields empty:</source>
+      </trans-unit>
+      <trans-unit id="application-store-keptDataTitle" datatype="html">
+        <source>The application continues with its earlier data</source>
+      </trans-unit>
+      <trans-unit id="application-store-keysFromSettings" datatype="html">
+        <source>The keys of the default repository are set in the settings (Application Store).</source>
+      </trans-unit>
+      <trans-unit id="application-store-kindCustom" datatype="html">
+        <source>My own hostname</source>
+      </trans-unit>
+      <trans-unit id="application-store-kindDns" datatype="html">
+        <source>A domain of the DNS add-on</source>
+      </trans-unit>
+      <trans-unit id="application-store-kindRandom" datatype="html">
+        <source>A random address</source>
+      </trans-unit>
+      <trans-unit id="application-store-kindService" datatype="html">
+        <source>The service's hostname</source>
+      </trans-unit>
+      <trans-unit id="application-store-kindServiceSwarm" datatype="html">
+        <source>The hostname of the entry server</source>
+      </trans-unit>
+      <trans-unit id="application-store-license" datatype="html">
+        <source>Licence</source>
+      </trans-unit>
+      <trans-unit id="application-store-limitReached" datatype="html">
+        <source>This service has reached the maximum number of applications.</source>
+      </trans-unit>
+      <trans-unit id="application-store-limitReachedSwarm" datatype="html">
+        <source>This swarm has reached the maximum number of applications.</source>
+      </trans-unit>
+      <trans-unit id="application-store-managedHint" datatype="html">
+        <source>The store manages this project: it is read-only in the Containers add-on and its DNS records and firewall openings are read-only in the DNS and Network add-ons.</source>
+      </trans-unit>
+      <trans-unit id="application-store-managedHintSwarm" datatype="html">
+        <source>The store manages this stack: it is read-only on the page of the swarm, and its DNS records are read-only in the DNS add-on.</source>
+      </trans-unit>
+      <trans-unit id="application-store-missingModule" datatype="html">
+        <source>This application needs add-ons the service does not have.</source>
+      </trans-unit>
+      <trans-unit id="application-store-missingModuleSwarm" datatype="html">
+        <source>This application needs add-ons the swarm does not have: DNS on the entry server, others on every server.</source>
+      </trans-unit>
+      <trans-unit id="application-store-moduleDnsManager" datatype="html">
+        <source>DNS</source>
+      </trans-unit>
+      <trans-unit id="application-store-moduleInterconnect" datatype="html">
+        <source>Interconnect</source>
+      </trans-unit>
+      <trans-unit id="application-store-moduleNetworkManager" datatype="html">
+        <source>Network</source>
+      </trans-unit>
+      <trans-unit id="application-store-myApplications" datatype="html">
+        <source>My applications</source>
+      </trans-unit>
+      <trans-unit id="application-store-name" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="application-store-nameHint" datatype="html">
+        <source>Lower-case letters, digits and -. Unique on the service.</source>
+      </trans-unit>
+      <trans-unit id="application-store-nameHintSwarm" datatype="html">
+        <source>Lower-case letters, digits and -. Unique in the swarm.</source>
+      </trans-unit>
+      <trans-unit id="application-store-navAdminApplications" datatype="html">
+        <source>Applications</source>
+      </trans-unit>
+      <trans-unit id="application-store-navAdminApplicationsTitle" datatype="html">
+        <source>Applications of all customers</source>
+      </trans-unit>
+      <trans-unit id="application-store-navAdminStore" datatype="html">
+        <source>Application Store</source>
+      </trans-unit>
+      <trans-unit id="application-store-navAdminStoreTitle" datatype="html">
+        <source>Templates of the Application Store and their policy check</source>
+      </trans-unit>
+      <trans-unit id="application-store-navApplications" datatype="html">
+        <source>Applications</source>
+      </trans-unit>
+      <trans-unit id="application-store-navApplicationsTitle" datatype="html">
+        <source>Applications installed on your services</source>
+      </trans-unit>
+      <trans-unit id="application-store-navRepositories" datatype="html">
+        <source>Template repositories</source>
+      </trans-unit>
+      <trans-unit id="application-store-navRepositoriesTitle" datatype="html">
+        <source>Signed template repositories of the Application Store</source>
+      </trans-unit>
+      <trans-unit id="application-store-navStore" datatype="html">
+        <source>Application Store</source>
+      </trans-unit>
+      <trans-unit id="application-store-navStoreTitle" datatype="html">
+        <source>Ready-made applications for your services</source>
+      </trans-unit>
+      <trans-unit id="application-store-networkInternal" datatype="html">
+        <source>internal</source>
+      </trans-unit>
+      <trans-unit id="application-store-networkMissing" datatype="html">
+        <source>Not found on the server</source>
+      </trans-unit>
+      <trans-unit id="application-store-networkMissingSwarm" datatype="html">
+        <source>Not found in the swarm</source>
+      </trans-unit>
+      <trans-unit id="application-store-networkProject" datatype="html">
+        <source>Project</source>
+      </trans-unit>
+      <trans-unit id="application-store-networksLabel" datatype="html">
+        <source>Join existing networks</source>
+      </trans-unit>
+      <trans-unit id="application-store-networksLoading" datatype="html">
+        <source>Reading the networks of the server...</source>
+      </trans-unit>
+      <trans-unit id="application-store-networksSearch" datatype="html">
+        <source>Search networks</source>
+      </trans-unit>
+      <trans-unit id="application-store-networksUnavailable" datatype="html">
+        <source>The networks of the server could not be read (Containers add-on). Try again later.</source>
+      </trans-unit>
+      <trans-unit id="application-store-next" datatype="html">
+        <source>Next</source>
+      </trans-unit>
+      <trans-unit id="application-store-noAddresses" datatype="html">
+        <source>The server has no address this port can be published on. Public addresses are only offered for ports the application allows publicly.</source>
+      </trans-unit>
+      <trans-unit id="application-store-noApps" datatype="html">
+        <source>No applications available yet.</source>
+      </trans-unit>
+      <trans-unit id="application-store-noAppsFound" datatype="html">
+        <source>No application matches the search.</source>
+      </trans-unit>
+      <trans-unit id="application-store-noFindings" datatype="html">
+        <source>No findings: every version can be installed.</source>
+      </trans-unit>
+      <trans-unit id="application-store-noHistory" datatype="html">
+        <source>No changes yet.</source>
+      </trans-unit>
+      <trans-unit id="application-store-noInstallations" datatype="html">
+        <source>No applications installed yet.</source>
+      </trans-unit>
+      <trans-unit id="application-store-noNetworks" datatype="html">
+        <source>The server has no networks applications can join.</source>
+      </trans-unit>
+      <trans-unit id="application-store-noRepositories" datatype="html">
+        <source>No repositories yet.</source>
+      </trans-unit>
+      <trans-unit id="application-store-noServices" datatype="html">
+        <source>None of your services has the Application Store. Add the add-on to a service first.</source>
+      </trans-unit>
+      <trans-unit id="application-store-noSettings" datatype="html">
+        <source>This application needs no settings: everything is set automatically.</source>
+      </trans-unit>
+      <trans-unit id="application-store-notInstallable" datatype="html">
+        <source>This version did not pass the policy check and cannot be installed.</source>
+      </trans-unit>
+      <trans-unit id="application-store-notInstallableShort" datatype="html">
+        <source>Not installable</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appFailedMessage" datatype="html">
+        <source>A change of an application failed or it no longer runs. The Applications tab shows why.</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appFailedSwarmMessage" datatype="html">
+        <source>A change of an application in the swarm failed, or it no longer runs as it should. The Applications tab of the swarm shows why.</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appFailedTitle" datatype="html">
+        <source>Application needs attention</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appInstalledMessage" datatype="html">
+        <source>An application of the Application Store is installed and running.</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appInstalledTitle" datatype="html">
+        <source>Application installed</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appRepositoryFailedMessage" datatype="html">
+        <source>A template repository of the Application Store could not be fetched or verified.</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appRepositoryFailedTitle" datatype="html">
+        <source>Template repository not fetched</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appRepositorySyncedMessage" datatype="html">
+        <source>A template repository of the Application Store was fetched and verified again.</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appRepositorySyncedTitle" datatype="html">
+        <source>Template repository fetched</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appTakenDownMessage" datatype="html">
+        <source>The publisher withdrew the installed version of an application. Update or remove it.</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appTakenDownTitle" datatype="html">
+        <source>Application version withdrawn</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appUninstalledMessage" datatype="html">
+        <source>An application was removed from the service.</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appUninstalledSwarmMessage" datatype="html">
+        <source>An application was removed from the swarm.</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appUninstalledTitle" datatype="html">
+        <source>Application removed</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appUpdatedMessage" datatype="html">
+        <source>The change of an application was applied.</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-appUpdatedTitle" datatype="html">
+        <source>Application updated</source>
+      </trans-unit>
+      <trans-unit id="application-store-notice-source" datatype="html">
+        <source>Application Store</source>
+      </trans-unit>
+      <trans-unit id="application-store-official" datatype="html">
+        <source>Official</source>
+      </trans-unit>
+      <trans-unit id="application-store-opFailed" datatype="html">
+        <source>Failed</source>
+      </trans-unit>
+      <trans-unit id="application-store-opInstall" datatype="html">
+        <source>Installation</source>
+      </trans-unit>
+      <trans-unit id="application-store-opQueued" datatype="html">
+        <source>Queued</source>
+      </trans-unit>
+      <trans-unit id="application-store-opReconfigure" datatype="html">
+        <source>Settings change</source>
+      </trans-unit>
+      <trans-unit id="application-store-opRedeploy" datatype="html">
+        <source>Redeployment</source>
+      </trans-unit>
+      <trans-unit id="application-store-opRunning" datatype="html">
+        <source>Running</source>
+      </trans-unit>
+      <trans-unit id="application-store-opSucceeded" datatype="html">
+        <source>Done</source>
+      </trans-unit>
+      <trans-unit id="application-store-opUninstall" datatype="html">
+        <source>Removal</source>
+      </trans-unit>
+      <trans-unit id="application-store-opUpdate" datatype="html">
+        <source>Update</source>
+      </trans-unit>
+      <trans-unit id="application-store-openService" datatype="html">
+        <source>Open service</source>
+      </trans-unit>
+      <trans-unit id="application-store-openStore" datatype="html">
+        <source>Open the Application Store</source>
+      </trans-unit>
+      <trans-unit id="application-store-openSwarm" datatype="html">
+        <source>Open swarm</source>
+      </trans-unit>
+      <trans-unit id="application-store-openVolume" datatype="html">
+        <source>Decide about a volume</source>
+      </trans-unit>
+      <trans-unit id="application-store-openVolumes" datatype="html">
+        <source>Decide about <x id="count" equiv-text="count"/> volumes</source>
+      </trans-unit>
+      <trans-unit id="application-store-operationStarted" datatype="html">
+        <source>The change started. This tab shows its progress.</source>
+      </trans-unit>
+      <trans-unit id="application-store-outputs" datatype="html">
+        <source>Connection details</source>
+      </trans-unit>
+      <trans-unit id="application-store-overview" datatype="html">
+        <source>Overview</source>
+      </trans-unit>
+      <trans-unit id="application-store-portAddress" datatype="html">
+        <source>One address of the server (e.g. a private network)</source>
+      </trans-unit>
+      <trans-unit id="application-store-portAddressLabel" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="application-store-portLocalhost" datatype="html">
+        <source>This server only (127.0.0.1)</source>
+      </trans-unit>
+      <trans-unit id="application-store-portMode" datatype="html">
+        <source>Reachable from</source>
+      </trans-unit>
+      <trans-unit id="application-store-portPrivate" datatype="html">
+        <source>Private (only other containers of the app)</source>
+      </trans-unit>
+      <trans-unit id="application-store-portPublic" datatype="html">
+        <source>Public (every address of the server)</source>
+      </trans-unit>
+      <trans-unit id="application-store-portSwarmPrivate" datatype="html">
+        <source>Private (not published)</source>
+      </trans-unit>
+      <trans-unit id="application-store-portSwarmPublic" datatype="html">
+        <source>Public (every server of the swarm)</source>
+      </trans-unit>
+      <trans-unit id="application-store-project" datatype="html">
+        <source>Compose project</source>
+      </trans-unit>
+      <trans-unit id="application-store-publicAll" datatype="html">
+        <source>List every application</source>
+      </trans-unit>
+      <trans-unit id="application-store-publicApps" datatype="html">
+        <source>Listed applications</source>
+      </trans-unit>
+      <trans-unit id="application-store-publicBadge" datatype="html">
+        <source>Public</source>
+      </trans-unit>
+      <trans-unit id="application-store-publicList" datatype="html">
+        <source>Public list</source>
+      </trans-unit>
+      <trans-unit id="application-store-publicListing" datatype="html">
+        <source>List the applications publicly, for example on a website</source>
+      </trans-unit>
+      <trans-unit id="application-store-randomAddressSummary" datatype="html">
+        <source>a random address (assigned on install)</source>
+      </trans-unit>
+      <trans-unit id="application-store-randomHint" datatype="html">
+        <source>A generated address like calm-otter-7jrxg under the platform's domain, with its DNS record. It is assigned when the application is installed.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonDataNotDeleted" datatype="html">
+        <source>Was removed, but its data could not be deleted. Remove it again.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonDeployFailed" datatype="html">
+        <source>Could not be deployed.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonEntryMissing" datatype="html">
+        <source>Runs, but its web address is not reachable: the swarm has no entry server.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonEntryProblem" datatype="html">
+        <source>Runs, but its web address may not be reachable: the entry server has a problem.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonFailed" datatype="html">
+        <source>The change failed.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonReplaced" datatype="html">
+        <source>Was replaced by a newer change before it was finished.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonRollbackFailed" datatype="html">
+        <source>The update failed, and the previous version could not be restored.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonRolledBack" datatype="html">
+        <source>The update failed. The previous version runs again.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonServicesDown" datatype="html">
+        <source>No container runs.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonServicesMissing" datatype="html">
+        <source>Only <x id="running" equiv-text="running"/> of <x id="wanted" equiv-text="wanted"/> containers run.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonStepFailed" datatype="html">
+        <source>A step of the change failed.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonWaitingDeploy" datatype="html">
+        <source>Is about to be deployed.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonWaitingServer" datatype="html">
+        <source>Waits for the server that has its data.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonWaitingStore" datatype="html">
+        <source>Waits for a server with the Application Store.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonWaitingSuspended" datatype="html">
+        <source>Waits because the servers with the Application Store are suspended.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonWaitingSwarm" datatype="html">
+        <source>Waits until the swarm runs.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonWaitingVolumes" datatype="html">
+        <source>Waits for your decision about a volume.</source>
+      </trans-unit>
+      <trans-unit id="application-store-reasonWaitingVolumesServers" datatype="html">
+        <source>Waits for your decision about a volume, because <x id="servers"/> could not be searched for earlier data. Start the server, or decide without it.</source>
+      </trans-unit>
+      <trans-unit id="application-store-recordName" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="application-store-recordNameHint" datatype="html">
+        <source>Leave empty to use the domain itself.</source>
+      </trans-unit>
+      <trans-unit id="application-store-redeployAction" datatype="html">
+        <source>Redeploy</source>
+      </trans-unit>
+      <trans-unit id="application-store-redeployText" datatype="html">
+        <source>Pulls the images again and recreates the containers. Data in volumes is kept.</source>
+      </trans-unit>
+      <trans-unit id="application-store-redeployTitle" datatype="html">
+        <source>Redeploy the application</source>
+      </trans-unit>
+      <trans-unit id="application-store-regenerate" datatype="html">
+        <source>Generate a new value on save</source>
+      </trans-unit>
+      <trans-unit id="application-store-removeAction" datatype="html">
+        <source>Remove</source>
+      </trans-unit>
+      <trans-unit id="application-store-removeConfirm" datatype="html">
+        <source>Type <x id="name" equiv-text="name"/> to confirm</source>
+      </trans-unit>
+      <trans-unit id="application-store-removeStarted" datatype="html">
+        <source>The application is being removed.</source>
+      </trans-unit>
+      <trans-unit id="application-store-removeText" datatype="html">
+        <source><x id="name" equiv-text="name"/> is stopped and removed from the server, with its DNS records and firewall openings. Its data is kept unless you delete it.</source>
+      </trans-unit>
+      <trans-unit id="application-store-removeTextSwarm" datatype="html">
+        <source><x id="name" equiv-text="name"/> is stopped and removed from the swarm, with its DNS records and web addresses. Its data stays on the servers unless you delete it. An application installed later under the same name continues with it; for that, note down its passwords first.</source>
+      </trans-unit>
+      <trans-unit id="application-store-removeTitle" datatype="html">
+        <source>Remove the application</source>
+      </trans-unit>
+      <trans-unit id="application-store-repoDisabled" datatype="html">
+        <source>Disabled</source>
+      </trans-unit>
+      <trans-unit id="application-store-repoError" datatype="html">
+        <source>Fetch failed</source>
+      </trans-unit>
+      <trans-unit id="application-store-repoOk" datatype="html">
+        <source>Verified</source>
+      </trans-unit>
+      <trans-unit id="application-store-repoPending" datatype="html">
+        <source>Not fetched yet</source>
+      </trans-unit>
+      <trans-unit id="application-store-repoUntrusted" datatype="html">
+        <source>No signing key</source>
+      </trans-unit>
+      <trans-unit id="application-store-repositoriesTitle" datatype="html">
+        <source>Template repositories</source>
+      </trans-unit>
+      <trans-unit id="application-store-repository" datatype="html">
+        <source>Repository</source>
+      </trans-unit>
+      <trans-unit id="application-store-repositoryDetails" datatype="html">
+        <source>Repository</source>
+      </trans-unit>
+      <trans-unit id="application-store-repositoryEnabled" datatype="html">
+        <source>Enabled</source>
+      </trans-unit>
+      <trans-unit id="application-store-repositoryKeys" datatype="html">
+        <source>Signing keys (Ed25519, PEM)</source>
+      </trans-unit>
+      <trans-unit id="application-store-repositoryKeysHint" datatype="html">
+        <source>The repository's index.yaml must be signed with one of these keys; unsigned or differently signed repositories are not fetched.</source>
+      </trans-unit>
+      <trans-unit id="application-store-repositoryRef" datatype="html">
+        <source>Branch or tag</source>
+      </trans-unit>
+      <trans-unit id="application-store-repositorySaved" datatype="html">
+        <source>The repository was saved.</source>
+      </trans-unit>
+      <trans-unit id="application-store-repositorySynced" datatype="html">
+        <source>The repository was fetched.</source>
+      </trans-unit>
+      <trans-unit id="application-store-repositoryUrl" datatype="html">
+        <source>Git URL</source>
+      </trans-unit>
+      <trans-unit id="application-store-repositoryUrlHint" datatype="html">
+        <source>https or SSH (git@host:path). SSH needs the SSH key of the environment.</source>
+      </trans-unit>
+      <trans-unit id="application-store-resourcesHint" datatype="html">
+        <source>Suggested by the template. An application that needs more memory than its limit is restarted.</source>
+      </trans-unit>
+      <trans-unit id="application-store-resourcesNone" datatype="html">
+        <source>This application was installed without limits. It keeps running without until you set some.</source>
+      </trans-unit>
+      <trans-unit id="application-store-retryAction" datatype="html">
+        <source>Retry</source>
+      </trans-unit>
+      <trans-unit id="application-store-reveal" datatype="html">
+        <source>Show secrets</source>
+      </trans-unit>
+      <trans-unit id="application-store-runsOn" datatype="html">
+        <source>Runs on</source>
+      </trans-unit>
+      <trans-unit id="application-store-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="application-store-saveRedeploy" datatype="html">
+        <source>Save and redeploy</source>
+      </trans-unit>
+      <trans-unit id="application-store-search" datatype="html">
+        <source>Search</source>
+      </trans-unit>
+      <trans-unit id="application-store-searchApps" datatype="html">
+        <source>Search applications</source>
+      </trans-unit>
+      <trans-unit id="application-store-sectionAdvanced" datatype="html">
+        <source>Advanced settings</source>
+      </trans-unit>
+      <trans-unit id="application-store-sectionDependencies" datatype="html">
+        <source>Uses</source>
+      </trans-unit>
+      <trans-unit id="application-store-sectionHostnames" datatype="html">
+        <source>Web address</source>
+      </trans-unit>
+      <trans-unit id="application-store-sectionNetworks" datatype="html">
+        <source>Docker networks</source>
+      </trans-unit>
+      <trans-unit id="application-store-sectionPorts" datatype="html">
+        <source>Ports</source>
+      </trans-unit>
+      <trans-unit id="application-store-sectionResources" datatype="html">
+        <source>Resource limits</source>
+      </trans-unit>
+      <trans-unit id="application-store-sectionSettings" datatype="html">
+        <source>Settings</source>
+      </trans-unit>
+      <trans-unit id="application-store-service" datatype="html">
+        <source>Service</source>
+      </trans-unit>
+      <trans-unit id="application-store-serviceHostnameTaken" datatype="html">
+        <source>The service's hostname is used by another application.</source>
+      </trans-unit>
+      <trans-unit id="application-store-serviceHostnameTakenSwarm" datatype="html">
+        <source>The hostname of the entry server is used by another application.</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-description-BILLING_APP_STORE_ALLOW_INSECURE_SOURCES" datatype="html">
+        <source>Allows http and private-network repository URLs. Only for local development: repositories are fetched without TLS.</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-description-BILLING_APP_STORE_COLLECT_INTERVAL" datatype="html">
+        <source>How often the status of installed applications is checked.</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-description-BILLING_APP_STORE_MAX_INSTALLATIONS_PER_SERVICE" datatype="html">
+        <source>Most applications on one service (the shared ingress included).</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-description-BILLING_APP_STORE_PUBLIC_KEYS" datatype="html">
+        <source>Ed25519 public keys (PEM) the index of the official templates must be signed with. Without a key the repository is not fetched.</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-description-BILLING_APP_STORE_RECONCILE_INTERVAL" datatype="html">
+        <source>How often queued installs, updates and removals are picked up when no request started them.</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-description-BILLING_APP_STORE_REFRESH_MINUTES" datatype="html">
+        <source>How often template repositories are fetched.</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-description-BILLING_APP_STORE_REPOSITORY_REF" datatype="html">
+        <source>Branch or tag of the official templates.</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-description-BILLING_APP_STORE_REPOSITORY_URL" datatype="html">
+        <source>Git repository of the official templates (https or SSH). With an SSH key configured it is cloned over SSH first, otherwise (or when SSH fails) over https.</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-title-BILLING_APP_STORE_ALLOW_INSECURE_SOURCES" datatype="html">
+        <source>Allow insecure repositories (development)</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-title-BILLING_APP_STORE_COLLECT_INTERVAL" datatype="html">
+        <source>Installation status interval (ms)</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-title-BILLING_APP_STORE_MAX_INSTALLATIONS_PER_SERVICE" datatype="html">
+        <source>Installations per service</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-title-BILLING_APP_STORE_PUBLIC_KEYS" datatype="html">
+        <source>Template signing keys</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-title-BILLING_APP_STORE_RECONCILE_INTERVAL" datatype="html">
+        <source>Installation queue interval (ms)</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-title-BILLING_APP_STORE_REFRESH_MINUTES" datatype="html">
+        <source>Repository refresh (minutes)</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-title-BILLING_APP_STORE_REPOSITORY_REF" datatype="html">
+        <source>Template repository branch or tag</source>
+      </trans-unit>
+      <trans-unit id="application-store-setting-title-BILLING_APP_STORE_REPOSITORY_URL" datatype="html">
+        <source>Template repository</source>
+      </trans-unit>
+      <trans-unit id="application-store-settingsAction" datatype="html">
+        <source>Change settings</source>
+      </trans-unit>
+      <trans-unit id="application-store-settingsTitle" datatype="html">
+        <source>Change settings</source>
+      </trans-unit>
+      <trans-unit id="application-store-settlingChange" datatype="html">
+        <source>The application is still starting. This change ends the running attempt and starts a new one.</source>
+      </trans-unit>
+      <trans-unit id="application-store-settlingEntry" datatype="html">
+        <source>Still starting: <x id="names" equiv-text="names"/>. Changing the entry server ends the running attempt and starts a new one.</source>
+      </trans-unit>
+      <trans-unit id="application-store-settlingRemove" datatype="html">
+        <source>The application is still starting. Removing it ends the running attempt.</source>
+      </trans-unit>
+      <trans-unit id="application-store-settlingUpdate" datatype="html">
+        <source>The update is still running and waits for its containers. Saving ends this attempt and starts the update again with the new settings.</source>
+      </trans-unit>
+      <trans-unit id="application-store-source" datatype="html">
+        <source>Source code</source>
+      </trans-unit>
+      <trans-unit id="application-store-stack" datatype="html">
+        <source>Stack</source>
+      </trans-unit>
+      <trans-unit id="application-store-statusDegraded" datatype="html">
+        <source>Needs attention</source>
+      </trans-unit>
+      <trans-unit id="application-store-statusFailed" datatype="html">
+        <source>Failed</source>
+      </trans-unit>
+      <trans-unit id="application-store-statusInstalling" datatype="html">
+        <source>Installing</source>
+      </trans-unit>
+      <trans-unit id="application-store-statusQueued" datatype="html">
+        <source>Queued</source>
+      </trans-unit>
+      <trans-unit id="application-store-statusRemoving" datatype="html">
+        <source>Removing</source>
+      </trans-unit>
+      <trans-unit id="application-store-statusRunning" datatype="html">
+        <source>Running</source>
+      </trans-unit>
+      <trans-unit id="application-store-statusStopped" datatype="html">
+        <source>Stopped</source>
+      </trans-unit>
+      <trans-unit id="application-store-statusUpdating" datatype="html">
+        <source>Updating</source>
+      </trans-unit>
+      <trans-unit id="application-store-statusWaiting" datatype="html">
+        <source>Waiting</source>
+      </trans-unit>
+      <trans-unit id="application-store-stepAccess" datatype="html">
+        <source>Access</source>
+      </trans-unit>
+      <trans-unit id="application-store-stepApp" datatype="html">
+        <source>Application</source>
+      </trans-unit>
+      <trans-unit id="application-store-stepReview" datatype="html">
+        <source>Review</source>
+      </trans-unit>
+      <trans-unit id="application-store-stepSettings" datatype="html">
+        <source>Settings</source>
+      </trans-unit>
+      <trans-unit id="application-store-summary" datatype="html">
+        <source>Summary</source>
+      </trans-unit>
+      <trans-unit id="application-store-swarmWaits" datatype="html">
+        <source>The swarm has not started yet. Applications you install now start together with it.</source>
+      </trans-unit>
+      <trans-unit id="application-store-syncRepository" datatype="html">
+        <source>Fetch now</source>
+      </trans-unit>
+      <trans-unit id="application-store-system" datatype="html">
+        <source>System</source>
+      </trans-unit>
+      <trans-unit id="application-store-tabTitle" datatype="html">
+        <source>Applications</source>
+      </trans-unit>
+      <trans-unit id="application-store-takenDown" datatype="html">
+        <source>Withdrawn by the publisher</source>
+      </trans-unit>
+      <trans-unit id="application-store-targetPlanned" datatype="html">
+        <source>not started yet</source>
+      </trans-unit>
+      <trans-unit id="application-store-targetServer" datatype="html">
+        <source>Server</source>
+      </trans-unit>
+      <trans-unit id="application-store-targetServers" datatype="html">
+        <source>Servers</source>
+      </trans-unit>
+      <trans-unit id="application-store-targetSwarm" datatype="html">
+        <source>Swarm</source>
+      </trans-unit>
+      <trans-unit id="application-store-targetSwarms" datatype="html">
+        <source>Swarms</source>
+      </trans-unit>
+      <trans-unit id="application-store-trusted" datatype="html">
+        <source>Trusted</source>
+      </trans-unit>
+      <trans-unit id="application-store-updateAction" datatype="html">
+        <source>Update</source>
+      </trans-unit>
+      <trans-unit id="application-store-updateAvailable" datatype="html">
+        <source>Update available</source>
+      </trans-unit>
+      <trans-unit id="application-store-updateText" datatype="html">
+        <source><x id="name" equiv-text="row.name"/> is updated from <x id="from" equiv-text="row.version"/> to <x id="to" equiv-text="row.updateAvailable"/>. If the update fails, the current version is restored.</source>
+      </trans-unit>
+      <trans-unit id="application-store-updateTitle" datatype="html">
+        <source>Update the application</source>
+      </trans-unit>
+      <trans-unit id="application-store-values" datatype="html">
+        <source>Settings</source>
+      </trans-unit>
+      <trans-unit id="application-store-version" datatype="html">
+        <source>Version</source>
+      </trans-unit>
+      <trans-unit id="application-store-webAddress" datatype="html">
+        <source>Web address</source>
+      </trans-unit>
+      <trans-unit id="application-store-zoneCustomer" datatype="html">
+        <source>own domain</source>
+      </trans-unit>
+      <trans-unit id="application-store-zonePending" datatype="html">
+        <source>not delegated yet</source>
+      </trans-unit>
+      <trans-unit id="application-store-zonePlatform" datatype="html">
+        <source>platform domain</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

@@ -46,6 +46,28 @@ describe('defineSettings', () => {
     resetSettingsOverridesRegistryForTests();
   });
 
+  it('keeps an empty value only where it is an answer', () => {
+    const signing = defineSettings('x', {
+      signers: {
+        env: 'TEST_OFFER_SIGNERS',
+        type: 'text',
+        default: 'ours',
+        emptyCounts: true,
+        category: 'x',
+        description: 'Signers',
+      },
+    });
+
+    expect(signing.values.signers).toBe('ours');
+    set('SIGNERS', ' ');
+    set('MODE', ' ');
+    expect(signing.values.signers).toBe('');
+    expect(values.mode).toBe('fast');
+    expect(signing.definitions[0]).toMatchObject({ key: 'TEST_OFFER_SIGNERS', defaultValue: 'ours' });
+    expect(signing.definitions[0]).not.toHaveProperty('emptyCounts');
+    delete process.env['TEST_OFFER_SIGNERS'];
+  });
+
   it('uses the defaults for missing and empty values', () => {
     set('VALID_DAYS', ' ');
     expect({ ...values }).toEqual({

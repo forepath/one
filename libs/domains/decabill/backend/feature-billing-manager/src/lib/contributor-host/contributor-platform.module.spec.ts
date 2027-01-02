@@ -56,6 +56,8 @@ describe('ContributorPlatformModule', () => {
         host.DNS_ZONE_HOSTING,
         host.CUSTOMER_DNS_ACCOUNTS,
         host.SERVICE_HOSTNAMES,
+        host.HOSTNAME_LEASES,
+        host.HOSTNAME_RECORDS,
         host.USERS,
         host.USER_CONFIRMATION,
         host.CURRENCY_RATES,

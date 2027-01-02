@@ -1,6 +1,5 @@
 import type { SwarmServiceRuntime } from '@decabill/container-manager-api';
-
-import { shellQuote } from '../shell.utils';
+import { shellQuote } from '@forepath/decabill/backend/util-addon-scripts';
 
 import { stackName } from './swarm-script-values.utils';
 

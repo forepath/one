@@ -17,6 +17,8 @@ import {
   DNS_ZONE_OFFERS,
   DNS_ZONES,
   EVENTS,
+  HOSTNAME_LEASES,
+  HOSTNAME_RECORDS,
   METRIC_SAMPLES,
   ISSUER,
   NODE_AGENTS,
@@ -55,6 +57,7 @@ import { DnsZonesRepository } from '../dns/repositories/dns-zones.repository';
 import { ServicePlanDnsZonesRepository } from '../dns/repositories/service-plan-dns-zones.repository';
 import { CustomerDnsAccountsService } from '../dns/services/customer-dns-accounts.service';
 import { DnsZonesService } from '../dns/services/dns-zones.service';
+import { LeasedHostnameDnsService } from '../dns/services/leased-hostname-dns.service';
 import { DunningConfigService } from '../dunning/services/dunning-config.service';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { AddonEntity } from '../entities/addon.entity';
@@ -95,6 +98,7 @@ import { AddonOfferingService } from '../services/addon-offering.service';
 import { AddonRuntimeGuardService } from '../services/addon-runtime-guard.service';
 import { BillingAuditLogService } from '../services/billing-audit-log.service';
 import { BillingIssuerConfigService } from '../services/billing-issuer-config.service';
+import { HostnameReservationService } from '../services/hostname-reservation.service';
 import { NodeExecutionService } from '../services/node-execution.service';
 import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
 
@@ -143,6 +147,8 @@ const PLATFORM = [
   offer(DNS_ZONE_HOSTING, DnsZonesService),
   offer(CUSTOMER_DNS_ACCOUNTS, CustomerDnsAccountsService),
   offer(SERVICE_HOSTNAMES, ReservedHostnamesRepository),
+  offer(HOSTNAME_LEASES, HostnameReservationService),
+  offer(HOSTNAME_RECORDS, LeasedHostnameDnsService),
   offer(USERS, UsersRepository),
   offer(USER_CONFIRMATION, UserConfirmationService),
   offer(CURRENCY_RATES, CurrencyRatesService),
@@ -215,6 +221,8 @@ const PLATFORM = [
     DnsZonesRepository,
     DnsZonesService,
     DunningConfigService,
+    HostnameReservationService,
+    LeasedHostnameDnsService,
     ReservedHostnamesRepository,
     MetricSamplesService,
     NodeAgentMetricSamplesRepository,

@@ -1,20 +1,16 @@
 import type { HostQuickSearchSource, QuickSearchArea } from '@forepath/decabill/backend/util-contributor-host';
 import type { DataSource } from 'typeorm';
 
-import { APP_STORE_QUICK_SEARCH } from '../contributors/application-store/application-store.quick-search';
-import { BACKUP_QUICK_SEARCH } from '../contributors/backup-manager/backup-manager.quick-search';
-
 import { QuickSearchRecordsService } from './quick-search-records.service';
 import { createSqlDataSource, readQuickSearchSql } from './testing/search-sql.testing';
 
-const OF_ADDONS = [...APP_STORE_QUICK_SEARCH, ...BACKUP_QUICK_SEARCH];
 const OWN = "user_id\"? = 'aaaaaaaa-0000-4000-8000-000000000001'";
 
 describe('QuickSearchRecordsService', () => {
   const registry = { list: jest.fn() };
   const navigation = { resolveForUser: jest.fn() };
   const service = new QuickSearchRecordsService(registry as never, navigation as never);
-  const sources: readonly HostQuickSearchSource[] = [...service.listSources(), ...OF_ADDONS];
+  const sources: readonly HostQuickSearchSource[] = service.listSources();
   const inArea = (area: QuickSearchArea) => sources.filter((source) => source.area === area);
   let dataSource: DataSource;
 
@@ -53,8 +49,7 @@ describe('QuickSearchRecordsService', () => {
 
   it('reads no email address and no internal text for customers', () => {
     for (const { sql, looksIn } of Object.values(readQuickSearchSql(dataSource, inArea('customer')))) {
-      // The login address channel is left out by its kind.
-      expect(`${sql} ${looksIn}`.replace("'login_email'", '')).not.toMatch(
+      expect(`${sql} ${looksIn}`).not.toMatch(
         /email|description|content|failure_reason|config_snapshot|credentials|auth_code|user_values/i,
       );
     }
@@ -82,11 +77,13 @@ describe('QuickSearchRecordsService', () => {
   });
 
   it('passes the kinds and pages of add-ons on', async () => {
-    registry.list.mockReturnValue([{ key: 'backup-manager', quickSearch: BACKUP_QUICK_SEARCH }, { key: 'without' }]);
+    const ofAddon = [sources[0]];
+
+    registry.list.mockReturnValue([{ key: 'acme', quickSearch: ofAddon }, { key: 'without' }]);
     navigation.resolveForUser.mockResolvedValue({ customer: [], admin: [] });
 
     expect(service.listAddonSources()).toEqual([
-      { key: 'backup-manager', sources: BACKUP_QUICK_SEARCH },
+      { key: 'acme', sources: ofAddon },
       { key: 'without', sources: [] },
     ]);
     await expect(service.listAddonPages({ userId: 'u-1', isAdmin: false })).resolves.toEqual({

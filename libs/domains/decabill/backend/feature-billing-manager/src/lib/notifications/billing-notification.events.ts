@@ -96,21 +96,6 @@ export const BILLING_NOTIFICATION_EVENTS = [
   // A customer's domain was delegated for the first time.
   'dns_zone.activated',
   // Host management add-ons (ids, counts and names only, never scan output, package logs or rule details beyond ids).
-  // Application Store (ids, names, versions and statuses only, never values, secrets or outputs).
-  'app_installation.installed',
-  'app_installation.updated',
-  'app_installation.uninstalled',
-  'app_installation.failed',
-  'app_installation.taken_down',
-  'app_repository.synced',
-  'app_repository.sync_failed',
-  // Backups (ids, names, sizes, statuses and error codes only, never credentials, paths or server output).
-  'backup.completed',
-  'backup.failed',
-  'backup.overdue',
-  'backup_restore.completed',
-  'backup_restore.failed',
-  'backup_target.missing',
   // Node agents (ids and hostname only, never keys, tokens or script content). node_action.failed: durable actions only.
   'node_agent.enrolled',
   'node_agent.online',

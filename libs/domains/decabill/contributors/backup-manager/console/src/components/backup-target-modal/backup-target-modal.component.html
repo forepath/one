@@ -1,0 +1,77 @@
+<fpc-modal
+  [closable]="!busy()"
+  size="lg"
+  [(open)]="open"
+  [title]="target() ? t.editTitle : t.create"
+  [guardClose]="busy()"
+>
+  <div class="d-flex flex-column gap-3" data-testid="backup-target-form">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    <fpc-item-card [title]="t.general">
+      <div class="row g-3">
+        @if (adminMode() && !target()) {
+          <div class="col-12">
+            <fpc-form-field forId="btCustomer" [label]="t.customer" required>
+              <ng-container
+                decabillCustomerSelect
+                inputId="btCustomer"
+                [selectedUserId]="form.userId"
+                (selectedUserIdChange)="form.userId = $event || ''"
+              />
+            </fpc-form-field>
+          </div>
+        }
+        <div class="col-md-6">
+          <fpc-form-field forId="btName" [label]="t.colName" required>
+            <fpc-form-control controlId="btName" name="btName" [(ngModel)]="form.name" data-testid="btName" />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field forId="btType" [label]="t.colType">
+            <fpc-form-control
+              controlType="select"
+              controlId="btType"
+              name="btType"
+              [disabled]="!!target()"
+              [(ngModel)]="form.type"
+              data-testid="btType"
+            >
+              @for (option of typeOptions; track option[0]) {
+                <option [value]="option[0]">{{ option[1] }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        @if (!target()) {
+          <div class="col-12">
+            <fpc-form-switch
+              switchId="btDefault"
+              [label]="t.isDefault"
+              [checked]="form.isDefault"
+              (checkedChange)="form.isDefault = $event"
+            />
+          </div>
+        }
+      </div>
+    </fpc-item-card>
+    @if (form.type === 'ftp') {
+      <fpc-alert flush variant="warning" [message]="t.ftpWarning" data-testid="backup-target-ftp-warning" />
+    } @else if (isPlainHttp(form)) {
+      <fpc-alert flush variant="warning" [message]="t.httpWarning" />
+    }
+    <decabill-backup-target-connection [form]="form" [target]="target()" />
+    <decabill-backup-target-login [form]="form" [stored]="target()?.storedCredentials ?? []" />
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="!canSave()"
+      (clicked)="save()"
+      data-testid="backup-target-save"
+      >{{ t.save }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

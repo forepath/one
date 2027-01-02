@@ -9,6 +9,7 @@ import {
   type SwarmInfo,
   type SwarmServiceRuntime,
 } from '@decabill/container-manager-api';
+import { shellQuote } from '@forepath/decabill/backend/util-addon-scripts';
 import type { NodeExecResult } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 
@@ -25,7 +26,6 @@ import type { ContainerSwarmEntity } from '../../entities/container-swarm.entity
 import { ContainerSwarmNodesRepository } from '../../repositories/container-swarm-nodes.repository';
 import { ContainerSwarmStacksRepository } from '../../repositories/container-swarm-stacks.repository';
 import { ContainerSwarmsRepository } from '../../repositories/container-swarms.repository';
-import { shellQuote } from '../../utils/shell.utils';
 import { ownedStackHash } from '../../utils/swarms/owned-stack-hash.utils';
 import { swarmNetworkRemoveScript, swarmTaskContainerScript } from '../../utils/swarms/owned-stack-scripts.utils';
 import { runOnServer } from '../../utils/swarms/run-on-server.utils';

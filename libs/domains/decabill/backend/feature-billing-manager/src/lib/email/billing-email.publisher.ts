@@ -24,8 +24,6 @@ import {
   REFERENCE_ROUTED_EMAIL_EVENTS,
   type RoutableEmailEventType,
 } from '../constants/notification-routing.constants';
-import { BACKUP_ERROR_LABELS } from '../contributors/backup-manager/constants/backup-error-labels.constants';
-import type { BackupErrorCode } from '../contributors/backup-manager/constants/backup-manager.constants';
 import type { DunningNoticeEntity } from '../dunning/entities/dunning-notice.entity';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
@@ -830,89 +828,6 @@ export class BillingEmailPublisher {
   }
 
   /**
-   * Application Store add-on: an install, update or change of an application failed (SERVICE routing group).
-   * Application, installation and service names only; never values, secrets or host output.
-   */
-  async publishAppInstallationFailed(
-    userId: string,
-    details: {
-      appTitle: string;
-      /** Several ones separated by commas, when they have a problem together. */
-      installationName: string;
-      /** Name of the swarm for applications in one. */
-      serviceName: string;
-      operation: string;
-      inSwarm?: boolean;
-    },
-  ): Promise<void> {
-    const eventType = 'app_installation.failed';
-    const profile = await this.customerProfilesRepository.findByUserId(userId);
-    const recipient = await this.resolveRecipient(eventType, userId, profile);
-
-    if (!recipient) {
-      this.logger.warn(`No billing email for user ${userId}, skipping ${eventType} email`);
-
-      return;
-    }
-
-    const language = this.profileLanguage(profile);
-
-    await this.emailDispatcher.publish({
-      eventType,
-      scopeKey: getTenantIdOrDefault(),
-      ...recipient,
-      templateKey: 'app-installation-failed',
-      language,
-      templateContext: {
-        ...this.greeting(profile, language),
-        appTitle: details.appTitle,
-        installationName: details.installationName,
-        serviceName: details.serviceName,
-        operation: appOperationLabel(details.operation, language),
-        inSwarm: details.inSwarm === true,
-        // Nothing was changed: what ran has a problem.
-        hasProblem: details.operation === 'status',
-      },
-    });
-  }
-
-  /**
-   * Backups add-on: a backup failed or none was made for too long (SERVICE routing group). Names, a reason and the time
-   * of the last backup only; never credentials, addresses of targets or server output.
-   */
-  async publishBackupProblem(
-    eventType: 'backup.failed' | 'backup.overdue',
-    userId: string,
-    details: { serviceName: string; planName: string; errorCode: BackupErrorCode | null; lastSuccessAt?: Date | null },
-  ): Promise<void> {
-    const profile = await this.customerProfilesRepository.findByUserId(userId);
-    const recipient = await this.resolveRecipient(eventType, userId, profile);
-
-    if (!recipient) {
-      this.logger.warn(`No billing email for user ${userId}, skipping ${eventType} email`);
-
-      return;
-    }
-
-    const language = this.profileLanguage(profile);
-    const lastSuccessAt = this.formatDate(details.lastSuccessAt, language);
-
-    await this.emailDispatcher.publish({
-      eventType,
-      scopeKey: getTenantIdOrDefault(),
-      ...recipient,
-      templateKey: eventType === 'backup.failed' ? 'backup-failed' : 'backup-overdue',
-      language,
-      templateContext: {
-        ...this.greeting(profile, language),
-        serviceName: details.serviceName,
-        planName: details.planName,
-        ...(details.errorCode ? { reason: backupErrorLabel(details.errorCode, language) } : {}),
-        ...(lastSuccessAt ? { lastSuccessAt } : {}),
-      },
-    });
-  }
-
   /** An own DNS account's credentials were rejected (`customer_dns_account.verification_failed`, SERVICE). */
   async publishCustomerDnsAccountInvalid(
     userId: string,
@@ -1674,25 +1589,4 @@ function customerReferenceContext(document: CustomerReferenceSnapshot): { custom
 /** Number and title of a document email. */
 function documentContext(document: DocumentEmailInput['document']): { documentNumber: string; documentTitle: string } {
   return { documentNumber: document.number, documentTitle: document.title };
-}
-
-const APP_OPERATION_LABELS: Record<string, { en: string; de: string }> = {
-  install: { en: 'installation', de: 'Installation' },
-  update: { en: 'update', de: 'Aktualisierung' },
-  reconfigure: { en: 'settings change', de: 'Änderung der Einstellungen' },
-  redeploy: { en: 'redeployment', de: 'Neubereitstellung' },
-  uninstall: { en: 'removal', de: 'Entfernung' },
-};
-
-/** Localized name of an Application Store operation for emails. */
-function appOperationLabel(operation: string, language: string): string {
-  const label = APP_OPERATION_LABELS[operation] ?? APP_OPERATION_LABELS['install']!;
-
-  return language.toLowerCase().startsWith('de') ? label.de : label.en;
-}
-
-function backupErrorLabel(code: BackupErrorCode, language: string): string {
-  const label = BACKUP_ERROR_LABELS[code] ?? BACKUP_ERROR_LABELS.backup_failed;
-
-  return language.toLowerCase().startsWith('de') ? label.de : label.en;
 }

@@ -18,3 +18,5 @@ export const CONTRIBUTOR_OFFERS = new InjectionToken<ContributorOffersApi>('DECA
 /** Countries of addresses, sorted by name. */
 export const COUNTRIES = new InjectionToken<readonly CountryOption[]>('DECABILL_COUNTRIES');
 export const SECOND_FACTOR = new InjectionToken<SecondFactorApi>('DECABILL_SECOND_FACTOR');
+/** People sign in with a password of this console and can confirm it. Accounts of a sign-in service have none. */
+export const HAS_ACCOUNT_PASSWORD = new InjectionToken<boolean>('DECABILL_HAS_ACCOUNT_PASSWORD');

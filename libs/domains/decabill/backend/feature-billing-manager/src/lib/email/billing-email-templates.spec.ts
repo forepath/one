@@ -184,35 +184,6 @@ describe('billing email templates', () => {
     expect(text).toContain('Ihr Abonnement „Pro“ wurde beendet und der Zugang entfernt.');
   });
 
-  it('names the swarm of an application, and tells a failed change from one that stopped working', () => {
-    const text = (language: (typeof OUTPUT_LANGUAGES)[number], more: object) =>
-      renderer.render(
-        roots,
-        'app-installation-failed',
-        {
-          ...FULL_CONTEXT,
-          appTitle: 'Blog',
-          installationName: 'blog, shop',
-          serviceName: 'web',
-          operation: 'update',
-          ...more,
-        },
-        { messages: BILLING_MESSAGES, language },
-      ).text;
-
-    expect(text('en', {})).toContain('Applications tab of the service');
-    expect(text('en', { inSwarm: true })).toContain('The update of Blog (blog, shop) on web did not complete.');
-    expect(text('en', { inSwarm: true })).toContain('Applications tab of the swarm');
-    expect(text('de', { inSwarm: true })).toContain('Im Tab Anwendungen des Swarms');
-
-    for (const language of OUTPUT_LANGUAGES) {
-      const problem = text(language, { inSwarm: true, hasProblem: true });
-
-      expect(problem).toMatch(/swarm web ha.*: blog, shop/i);
-      expect(problem).not.toMatch(/update|Dienst|service/i);
-    }
-  });
-
   it('escapes values inside translated HTML texts', () => {
     const { html } = renderer.render(
       roots,

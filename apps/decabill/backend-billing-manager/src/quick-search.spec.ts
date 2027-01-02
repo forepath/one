@@ -13,7 +13,6 @@ describe('the quick search of contributors', () => {
   const set = checkDecabillRegistrations(CONTRIBUTORS);
   const sources = set.contributions(quickSearch).map(({ value }) => value);
   let dataSource: DataSource;
-
   /** The query with its parameters in place. Only the metadata of the tables is built, there is no server. */
   const readSql = ({ scoped }: QuickSearchSource): string => {
     const [sql, parameters] = runWithTenantId('tenant-a', () => scoped({ dataSource, userId: USER }))

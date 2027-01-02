@@ -156,6 +156,11 @@ export interface EventsApi {
     userId?: string,
     email?: EventEmailDetails | CustomerEventEmailDetails,
   ): void;
+  /**
+   * The problem that an event reported is over, and no other event says so: its open messages turn resolved. `data` needs
+   * the fields of the `resolveKey` of the event.
+   */
+  resolve(type: string, data: Record<string, unknown>): Promise<void>;
 }
 
 export interface AddressEmail {

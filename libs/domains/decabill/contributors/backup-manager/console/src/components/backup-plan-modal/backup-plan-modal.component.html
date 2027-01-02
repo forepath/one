@@ -1,0 +1,128 @@
+<fpc-modal [closable]="!busy()" size="lg" [(open)]="open" [title]="plan() ? t.edit : t.create" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="backup-plan-form">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    <fpc-item-card [title]="t.general">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <fpc-form-field forId="backupPlanName" [label]="t.name" required>
+            <fpc-form-control
+              controlId="backupPlanName"
+              name="backupPlanName"
+              [(ngModel)]="form.name"
+              data-testid="backup-plan-name"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field forId="backupPlanTarget" [label]="t.target">
+            <fpc-form-control
+              controlType="select"
+              controlId="backupPlanTarget"
+              name="backupPlanTarget"
+              [(ngModel)]="form.targetId"
+              data-testid="backup-plan-target"
+            >
+              <option value="">{{ defaultTargetLabel() }}</option>
+              @for (target of targets(); track target.id) {
+                <option [value]="target.id" [selected]="target.id === form.targetId">{{ target.name }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-12">
+          <fpc-form-switch
+            switchId="backupPlanEnabled"
+            [label]="t.enabled"
+            [checked]="form.enabled"
+            (checkedChange)="form.enabled = $event"
+          />
+        </div>
+      </div>
+    </fpc-item-card>
+
+    <decabill-backup-plan-schedule [form]="form" />
+    <decabill-backup-plan-contents [form]="form" [overview]="overview()" [options]="options()" />
+    <fpc-item-card [title]="t.method">
+      <div class="row g-3">
+        <div [class]="form.mode === 'incremental' ? 'col-md-8' : 'col-12'">
+          <fpc-form-field forId="backupPlanMode" [label]="t.mode">
+            <fpc-form-control
+              controlType="select"
+              controlId="backupPlanMode"
+              name="backupPlanMode"
+              [(ngModel)]="form.mode"
+              data-testid="backup-plan-mode"
+            >
+              <option value="incremental">{{ t.incremental }}</option>
+              <option value="full">{{ t.full }}</option>
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        @if (form.mode === 'incremental') {
+          <div class="col-md-4">
+            <fpc-form-field forId="backupPlanFull" [label]="t.fullInterval">
+              <fpc-form-control
+                controlType="select"
+                controlId="backupPlanFull"
+                name="backupPlanFull"
+                [(ngModel)]="form.fullInterval"
+              >
+                @for (interval of intervals; track interval.value) {
+                  <option [value]="interval.value">{{ interval.label }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+        }
+        <div class="col-md-4">
+          <fpc-form-field forId="backupPlanDaily" [label]="t.keepDaily">
+            <fpc-form-control
+              controlId="backupPlanDaily"
+              name="backupPlanDaily"
+              inputType="number"
+              [min]="0"
+              [max]="365"
+              [(ngModel)]="form.daily"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-4">
+          <fpc-form-field forId="backupPlanWeekly" [label]="t.keepWeekly">
+            <fpc-form-control
+              controlId="backupPlanWeekly"
+              name="backupPlanWeekly"
+              inputType="number"
+              [min]="0"
+              [max]="260"
+              [(ngModel)]="form.weekly"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-4">
+          <fpc-form-field forId="backupPlanMonthly" [label]="t.keepMonthly">
+            <fpc-form-control
+              controlId="backupPlanMonthly"
+              name="backupPlanMonthly"
+              inputType="number"
+              [min]="0"
+              [max]="120"
+              [(ngModel)]="form.monthly"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+    </fpc-item-card>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="!form.name.trim() || !form.time"
+      (clicked)="save()"
+      data-testid="backup-plan-save"
+      >{{ t.save }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

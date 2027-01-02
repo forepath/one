@@ -111,8 +111,8 @@ describe('CustomerServiceTasksSource', () => {
   });
 
   it('checks only conditions of active add-ons, for own services only', async () => {
-    query.mockResolvedValueOnce(services('backup-manager')).mockImplementation(async (sql: string) =>
-      sql.includes('billing_backup_targets')
+    query.mockResolvedValueOnce(services('acme')).mockImplementation(async (sql: string) =>
+      sql.includes('FROM acme_checks')
         ? [
             { item_id: 'item-1', count: null, at: now },
             { item_id: 'foreign', count: null, at: now },
@@ -122,14 +122,14 @@ describe('CustomerServiceTasksSource', () => {
 
     expect(await create().collect(context())).toEqual([
       {
-        type: 'service.backups_no_target',
+        type: 'service.acme_broken',
         itemId: 'item-1',
-        severity: 'warning',
+        severity: 'danger',
         occurredAt: now.toISOString(),
         params: { subscriptionId: 'sub-1', serviceItemId: 'item-1', name: 'web' },
       },
     ]);
-    expect(query).toHaveBeenCalledTimes(4);
+    expect(query).toHaveBeenCalledTimes(2);
     expect(query.mock.calls[1][0]).toContain('WHERE x.item_id = ANY($2::uuid[])');
     expect(query.mock.calls[1][1]).toEqual(['acme', ['item-1'], 20]);
   });
@@ -171,8 +171,6 @@ describe('CustomerServiceTasksSource', () => {
 
   const byScope = {
     'acme:read': ['service.acme_broken'],
-    'applications:read': ['service.app_installations_failing'],
-    'backups:read': ['service.backups_failed', 'service.backups_overdue', 'service.backups_no_target'],
     'alerts:read': ['alert-manager.firing'],
   };
   const moduleKeys = [

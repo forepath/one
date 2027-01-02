@@ -1,0 +1,71 @@
+<fpc-modal
+  [(open)]="open"
+  [title]="t.title"
+  [closable]="!busy()"
+  [guardClose]="busy()"
+  data-testid="app-web-entry-modal"
+>
+  <div class="d-flex flex-column gap-3">
+    @if (error(); as message) {
+      <fpc-alert
+        class="mb-0 app-web-entry__error"
+        variant="danger"
+        [message]="message"
+        data-testid="app-web-entry-error"
+      />
+    }
+    @if (entryDown(); as text) {
+      <fpc-alert class="mb-0" variant="danger" [message]="text" data-testid="app-web-entry-down" />
+    }
+    <p class="mb-0">{{ t.text }}</p>
+    <fpc-item-card class="d-block" [title]="t.title">
+      @if (state(); as current) {
+        <fpc-badge
+          fpcItemCardActions
+          iconOnly
+          [tone]="current.tone"
+          [icon]="current.icon"
+          [label]="current.label"
+          data-testid="app-web-entry-state"
+        />
+      }
+      <decabill-app-entry-server-select
+        controlId="appWebEntryServer"
+        [options]="options()"
+        [(selected)]="selected"
+        [allowNone]="hostnames().length === 0"
+        [disabled]="busy()"
+      />
+    </fpc-item-card>
+    @if (changes() && settling(); as text) {
+      <fpc-alert class="mb-0" variant="info" [message]="text" data-testid="app-web-entry-settling" />
+    }
+    <fpc-item-card class="d-block" [title]="t.addresses">
+      <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+        @for (hostname of hostnames(); track hostname.installationId + hostname.endpoint) {
+          <li data-testid="app-web-entry-hostname">
+            <span class="fw-medium text-break">{{ hostname.fqdn }}</span>
+            <small class="text-body-secondary ms-1">({{ hostname.installationName }})</small>
+            @if (changes()) {
+              <small class="d-block" [class.text-warning-emphasis]="hostname.kind === 'custom'">{{
+                changeText(hostname)
+              }}</small>
+            }
+          </li>
+        } @empty {
+          <li class="small text-body-secondary">{{ t.noAddresses }}</li>
+        }
+      </ul>
+    </fpc-item-card>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [disabled]="!changes() || busy()"
+      [loading]="busy()"
+      (clicked)="save()"
+      data-testid="app-web-entry-save"
+      >{{ t.save }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

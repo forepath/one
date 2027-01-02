@@ -1,5 +1,7 @@
 import alertManager from '@decabill/alert-manager';
 import antivirus from '@decabill/antivirus';
+import applicationStore from '@decabill/application-store';
+import backupManager from '@decabill/backup-manager';
 import containerManager from '@decabill/container-manager';
 import dnsManager from '@decabill/dns-manager';
 import domainManager from '@decabill/domain-manager';
@@ -17,5 +19,7 @@ export const INCLUDED_ADDONS: readonly Registration[] = [
   updateManager,
   networkManager,
   interconnect,
+  applicationStore,
+  backupManager,
   alertManager,
 ];

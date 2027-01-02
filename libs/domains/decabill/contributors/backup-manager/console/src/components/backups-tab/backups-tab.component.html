@@ -1,0 +1,121 @@
+<!-- Title bar: separates the tabs of the service from the tabs below. -->
+<fpc-lane-header class="flex-shrink-0 border-bottom" flush data-testid="backups-tab-header">
+  <span fpcLaneHeaderTitle>{{ t.backups }}</span>
+</fpc-lane-header>
+@if (error(); as message) {
+  <fpc-alert flush variant="danger" [message]="message" data-testid="backups-tab-error" />
+}
+@if (overview(); as service) {
+  @if (service.suspended) {
+    <fpc-alert flush variant="info" [message]="t.suspended" />
+  }
+  @if (!service.hasTarget) {
+    <fpc-alert flush variant="warning" data-testid="backups-no-target">
+      {{ t.noTarget }}
+      <a class="alert-link" [routerLink]="targetsLink()">{{ t.addTarget }}</a>
+    </fpc-alert>
+  }
+  @if (service.toolsStatus === 'installing') {
+    <fpc-alert flush variant="info" [message]="t.installing" data-testid="backups-tools-installing" />
+  } @else if (service.toolsStatus === 'failed') {
+    <fpc-alert flush variant="danger" data-testid="backups-tools-failed">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <span>{{ t.toolsFailed }}</span>
+        <fpc-button size="sm" variant="secondary" [loading]="retrying()" (clicked)="retrySetup()">{{
+          t.retry
+        }}</fpc-button>
+      </div>
+    </fpc-alert>
+  }
+}
+
+<fpc-tab-group class="flex-shrink-0" [activeId]="view()" (activeIdChange)="setView($event ?? view())">
+  <fpc-tab id="plans" [label]="t.plans" />
+  <fpc-tab id="backups" [label]="t.backups" />
+  <fpc-tab id="restores" [label]="t.restores" />
+</fpc-tab-group>
+
+@switch (view()) {
+  @case ('plans') {
+    <fpc-data-table
+      class="flex-grow-1 min-h-0"
+      [ariaLabel]="t.plans"
+      [columns]="columns"
+      [rows]="plans()"
+      paging="client"
+      persistKey="decabill-backup-plans"
+      [(query)]="searchQuery"
+      [searchPlaceholder]="t.search"
+      [loading]="loading() && !overview()"
+      refreshable
+      (refresh)="reload()"
+      [rowMenu]="rowMenu"
+      (rowAction)="onRowAction($event.row, $event.item.id)"
+      (rowActivate)="openPlan($event)"
+      emptyIcon="cloud-arrow-up"
+      data-testid="backup-plans"
+    >
+      @if (!adminMode()) {
+        <fpc-button
+          fpcDataTableToolbar
+          variant="dark"
+          iconOnly
+          [title]="t.recoveryKit"
+          [ariaLabel]="t.recoveryKit"
+          (clicked)="kitOpen.set(true)"
+          data-testid="backup-recovery-kit-open"
+        >
+          <i class="bi bi-key" aria-hidden="true"></i>
+        </fpc-button>
+      }
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [title]="t.create"
+        [ariaLabel]="t.create"
+        [disabled]="!overview()"
+        (clicked)="openPlan(null)"
+        data-testid="backup-plan-create"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+      <ng-template fpcTableCell="target" let-row>
+        {{ row.effectiveTargetName }}
+        @if (!row.targetId && row.effectiveTargetName) {
+          <fpc-badge size="sm" tone="neutral" class="ms-1">{{ t.defaultTarget }}</fpc-badge>
+        }
+      </ng-template>
+      <span fpcDataTableEmpty>
+        <fpc-empty-state size="sm" icon="cloud-arrow-up" [message]="t.noPlans" />
+      </span>
+    </fpc-data-table>
+  }
+  @case ('backups') {
+    <decabill-backup-history [itemId]="itemId()" [adminMode]="adminMode()" (restoreStarted)="setView('restores')" />
+  }
+  @case ('restores') {
+    <decabill-backup-restores [itemId]="itemId()" [adminMode]="adminMode()" />
+  }
+}
+
+@if (overview(); as service) {
+  <decabill-backup-plan-modal
+    [(open)]="planOpen"
+    [overview]="service"
+    [targets]="targets()"
+    [plan]="selected()"
+    [adminMode]="adminMode()"
+    (saved)="reload()"
+  />
+}
+<decabill-backup-recovery-kit-modal [(open)]="kitOpen" [subscriptionId]="subscriptionId()" [itemId]="itemId()" />
+<fpc-confirm-dialog
+  [(open)]="deleteOpen"
+  [title]="t.delete"
+  [message]="t.deleteText"
+  [confirmLabel]="t.delete"
+  danger
+  (confirmed)="confirmDelete()"
+  (cancelled)="deleteOpen.set(false)"
+/>

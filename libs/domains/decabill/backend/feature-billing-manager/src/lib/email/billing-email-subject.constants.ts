@@ -178,21 +178,6 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
     (ctx) => `DNS account credentials rejected: ${asString(ctx.accountName)}`,
     (ctx) => ({ accountName: asString(ctx.accountName) }),
   ),
-  'app-installation-failed': subject(
-    'email.appInstallationFailed.subject',
-    (ctx) => `Application problem: ${asString(ctx.installationName)}`,
-    (ctx) => ({ installationName: asString(ctx.installationName) }),
-  ),
-  'backup-failed': subject(
-    'email.backupFailed.subject',
-    (ctx) => `Backup failed: ${asString(ctx.serviceName)}`,
-    (ctx) => ({ serviceName: asString(ctx.serviceName) }),
-  ),
-  'backup-overdue': subject(
-    'email.backupOverdue.subject',
-    (ctx) => `Backup overdue: ${asString(ctx.serviceName)}`,
-    (ctx) => ({ serviceName: asString(ctx.serviceName) }),
-  ),
   'addon-provision-failed': subject(
     'email.addonProvisionFailed.subject',
     (ctx) => `Addon provisioning failed: ${asString(ctx.addonName)}`,
@@ -301,9 +286,6 @@ export const BILLING_EMAIL_EVENTS = [
   'customer_cloud_account.locked',
   'customer_cloud_account.unlocked',
   'subscription.service.left_in_customer_cloud',
-  'app_installation.failed',
-  'backup.failed',
-  'backup.overdue',
   'customer_dns_account.verification_failed',
   'customer_dns_account.locked',
   'customer_dns_account.unlocked',

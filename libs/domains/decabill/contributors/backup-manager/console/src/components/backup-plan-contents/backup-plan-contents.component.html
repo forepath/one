@@ -1,0 +1,140 @@
+<fpc-item-card [title]="t.contents">
+  <div class="d-flex flex-column gap-3">
+    <fpc-form-field forId="backupPlanWhat" [label]="t.whatLabel">
+      <fpc-form-control
+        controlType="select"
+        controlId="backupPlanWhat"
+        name="backupPlanWhat"
+        [(ngModel)]="form().entireServer"
+        data-testid="backup-plan-what"
+      >
+        <option value="true">{{ t.entireServer }}</option>
+        <option value="false">{{ t.selection }}</option>
+      </fpc-form-control>
+    </fpc-form-field>
+    @if (form().entireServer === 'false') {
+      <fpc-list-editor
+        layout="rows"
+        [label]="t.paths"
+        [addLabel]="t.addPath"
+        [emptyText]="t.noPaths"
+        emptyIcon="folder"
+        [itemLabel]="rowLabel"
+        [max]="64"
+        [newItem]="newRow"
+        [(items)]="form().paths"
+        data-testid="backup-plan-paths"
+      >
+        <ng-template fpcListEditorItem [fpcListEditorItemOf]="form().paths" let-row let-index="index">
+          <fpc-form-control
+            [controlId]="'backupPlanPath' + index"
+            [name]="'backupPlanPath' + index"
+            [ariaLabel]="t.paths"
+            [(ngModel)]="row.value"
+            placeholder="/srv/data"
+          />
+        </ng-template>
+      </fpc-list-editor>
+      @if (overview().applicationStore && options()?.applications) {
+        <div>
+          <fpc-label forId="backupPlanApps">{{ t.applications }}</fpc-label>
+          <fpc-check-picker
+            idPrefix="backupPlanApps"
+            maxHeight="14rem"
+            [items]="applicationItems()"
+            [selected]="form().applications"
+            (selectedChange)="form().applications = $event"
+            [emptyText]="t.noApplications"
+            emptyIcon="grid-3x3-gap"
+            data-testid="backup-plan-applications"
+          />
+        </div>
+      }
+      @if (overview().containerManager && options(); as available) {
+        @if (available.projects === null) {
+          <fpc-alert flush variant="warning" [message]="t.optionsUnavailable" />
+        }
+        <div>
+          <fpc-label forId="backupPlanProjects">{{ t.projects }}</fpc-label>
+          <fpc-check-picker
+            idPrefix="backupPlanProjects"
+            maxHeight="14rem"
+            [items]="projectItems()"
+            [selected]="form().projects"
+            (selectedChange)="form().projects = $event"
+            [emptyText]="t.noProjects"
+            emptyIcon="boxes"
+            data-testid="backup-plan-projects"
+          />
+        </div>
+        <div>
+          <fpc-label forId="backupPlanVolumes">{{ t.volumes }}</fpc-label>
+          <fpc-check-picker
+            idPrefix="backupPlanVolumes"
+            maxHeight="14rem"
+            [items]="volumeItems()"
+            [selected]="form().volumes"
+            (selectedChange)="form().volumes = $event"
+            [emptyText]="t.noVolumes"
+            emptyIcon="device-hdd"
+            data-testid="backup-plan-volumes"
+          />
+        </div>
+      }
+    }
+    <fpc-list-editor
+      layout="rows"
+      [label]="t.excludes"
+      [addLabel]="t.addExclude"
+      [emptyText]="t.noExcludes"
+      emptyIcon="slash-circle"
+      [itemLabel]="rowLabel"
+      [max]="64"
+      [newItem]="newRow"
+      [(items)]="form().excludes"
+      data-testid="backup-plan-excludes"
+    >
+      <ng-template fpcListEditorItem [fpcListEditorItemOf]="form().excludes" let-row let-index="index">
+        <fpc-form-control
+          [controlId]="'backupPlanExclude' + index"
+          [name]="'backupPlanExclude' + index"
+          [ariaLabel]="t.excludes"
+          [(ngModel)]="row.value"
+          placeholder="*.tmp"
+        />
+      </ng-template>
+    </fpc-list-editor>
+    <div class="row g-3">
+      <div [class]="form().containers === 'pause' ? 'col-md-8' : 'col-12'">
+        <fpc-form-field forId="backupPlanContainers" [label]="t.containers" [hint]="containerHints[form().containers]">
+          <fpc-form-control
+            controlType="select"
+            controlId="backupPlanContainers"
+            name="backupPlanContainers"
+            [(ngModel)]="form().containers"
+            data-testid="backup-plan-containers"
+          >
+            <option value="run">{{ t.containersRun }}</option>
+            <option value="pause">{{ t.containersPause }}</option>
+            <option value="stop">{{ t.containersStop }}</option>
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      @if (form().containers === 'pause') {
+        <div class="col-md-4">
+          <fpc-form-field forId="backupPlanMaxPause" [label]="t.maxPause" required>
+            <fpc-form-control
+              controlId="backupPlanMaxPause"
+              name="backupPlanMaxPause"
+              inputType="number"
+              [min]="5"
+              [max]="300"
+              [(ngModel)]="form().maxPause"
+              data-testid="backup-plan-max-pause"
+            />
+          </fpc-form-field>
+        </div>
+      }
+    </div>
+  </div>
+</fpc-item-card>

@@ -6,6 +6,8 @@ import type {
   DnsZoneHostingApi,
   DnsZoneOffersApi,
   DnsZonesApi,
+  HostnameLeasesApi,
+  HostnameRecordsApi,
   ServiceHostnamesApi,
 } from './dns-api.types';
 
@@ -15,3 +17,5 @@ export const DNS_ZONE_OFFERS = areaToken<DnsZoneOffersApi>('decabill', 'dns-zone
 export const DNS_ZONE_HOSTING = areaToken<DnsZoneHostingApi>('decabill', 'dns-zone-hosting');
 export const CUSTOMER_DNS_ACCOUNTS = areaToken<CustomerDnsAccountsApi>('decabill', 'customer-dns-accounts');
 export const SERVICE_HOSTNAMES = areaToken<ServiceHostnamesApi>('decabill', 'service-hostnames');
+export const HOSTNAME_LEASES = areaToken<HostnameLeasesApi>('decabill', 'hostname-leases');
+export const HOSTNAME_RECORDS = areaToken<HostnameRecordsApi>('decabill', 'hostname-records');

@@ -410,6 +410,9 @@
       "@forepath/decabill/backend/list-included-addons": [
         "libs/domains/decabill/backend/list-included-addons/src/index.ts"
       ],
+      "@forepath/decabill/backend/util-addon-scripts": [
+        "libs/domains/decabill/backend/util-addon-scripts/src/index.ts"
+      ],
       "@forepath/decabill/backend/util-billing-access": [
         "libs/domains/decabill/backend/util-billing-access/src/index.ts"
       ],
@@ -704,6 +707,15 @@
       "@decabill/tax-currency-api": [
         "libs/domains/decabill/areas/tax-currency/api/src/index.ts"
       ],
+      "@decabill/application-store": [
+        "libs/domains/decabill/contributors/application-store/backend/src/index.ts"
+      ],
+      "@decabill/application-store-console": [
+        "libs/domains/decabill/contributors/application-store/console/src/index.ts"
+      ],
+      "@decabill/application-store-api": [
+        "libs/domains/decabill/contributors/application-store/api/src/index.ts"
+      ],
       "@forepath/search-index-api": [
         "libs/domains/shared/areas/search-index/api/src/index.ts"
       ],
@@ -724,6 +736,12 @@
       ],
       "@decabill/alert-manager-console": [
         "libs/domains/decabill/contributors/alert-manager/console/src/index.ts"
+      ],
+      "@decabill/backup-manager": [
+        "libs/domains/decabill/contributors/backup-manager/backend/src/index.ts"
+      ],
+      "@decabill/backup-manager-console": [
+        "libs/domains/decabill/contributors/backup-manager/console/src/index.ts"
       ]
     },
     "strict": false,

@@ -1,4 +1,4 @@
-import { collectContributorTabComponents, collectContributorTabLabels } from '../contributors/contributor-ui.registry';
+import { collectContributorTabLabels } from '../contributors/contributor-ui.registry';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 
 import { DETAILS_TAB_ID, resolveServiceDetailTabLabel } from './service-detail-tabs';
@@ -9,10 +9,6 @@ jest.mock('../billing-country-options', () => ({
 }));
 
 describe('service detail contributor UI host merge', () => {
-  it('registers Backups from first-party contributor modules', () => {
-    expect(collectContributorTabComponents(FIRST_PARTY_CONTRIBUTOR_UI_MODULES)['backups']).toBeDefined();
-  });
-
   it('uses localized contributor names and falls back to the API label', () => {
     expect(resolveServiceDetailTabLabel({ id: DETAILS_TAB_ID, label: 'Details from API' }, 'Details')).toBe('Details');
     expect(resolveServiceDetailTabLabel({ id: 'container-manager', label: 'Containers' }, 'Details')).toBe(

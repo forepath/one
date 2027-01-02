@@ -1,6 +1,12 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { CODE_EDITOR, CONTRIBUTOR_OFFERS, PAGE_TABS } from '@forepath/decabill/frontend/util-contributor-host';
+import {
+  CODE_EDITOR,
+  CONTRIBUTOR_OFFERS,
+  HAS_ACCOUNT_PASSWORD,
+  PAGE_TABS,
+} from '@forepath/decabill/frontend/util-contributor-host';
+import { IDENTITY_AUTH_ENVIRONMENT } from '@forepath/identity/frontend';
 
 jest.mock('../billing-country-options', () => ({
   BILLING_COUNTRY_OPTIONS: [],
@@ -47,5 +53,15 @@ describe('CONTRIBUTOR_HOST_PROVIDERS', () => {
 
   it('gives what contributors offer to each other', () => {
     expect(TestBed.inject(CONTRIBUTOR_OFFERS)).toBe(TestBed.inject(ContributorOffersService));
+  });
+
+  it.each([
+    ['users', true],
+    ['keycloak', false],
+    ['api-key', false],
+  ])('knows whether accounts have a password of their own (%s)', (type, expected) => {
+    TestBed.overrideProvider(IDENTITY_AUTH_ENVIRONMENT, { useValue: { authentication: { type } } });
+
+    expect(TestBed.inject(HAS_ACCOUNT_PASSWORD)).toBe(expected);
   });
 });

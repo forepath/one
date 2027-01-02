@@ -9,6 +9,8 @@
   "dependencies": {
     "@decabill/alert-manager": "*",
     "@decabill/antivirus": "*",
+    "@decabill/application-store": "*",
+    "@decabill/backup-manager": "*",
     "@decabill/container-manager": "*",
     "@decabill/dns-manager": "*",
     "@decabill/domain-manager": "*",

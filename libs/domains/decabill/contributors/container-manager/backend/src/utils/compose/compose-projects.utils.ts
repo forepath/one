@@ -1,3 +1,5 @@
+import { shellQuote } from '@forepath/decabill/backend/util-addon-scripts';
+
 import { COMPOSE_FILE_MAX_BYTES } from '../../constants/compose-files.constants';
 import {
   COMPOSE_BASE_DIRECTORY,
@@ -5,7 +7,6 @@ import {
   ENV_FILE_MAX_BYTES,
 } from '../../constants/compose-projects.constants';
 import type { ComposeLocation } from '../../types/compose-projects.types';
-import { shellQuote } from '../shell.utils';
 
 import { ComposeTooLargeError } from './compose-too-large-error.utils';
 

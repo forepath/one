@@ -8,8 +8,8 @@ Customers open **Backups** and **Backup targets** in the **Modules** tab of the 
 
 The Backups add-on is a **self-contained first-party contributor**:
 
-- **Backend** (`contributors/backup-manager`): Nest module with its controllers, services, entities, repositories, settings, worker job and the add-on module definition. Containers and applications are read through the internal module APIs of the [Containers](./container-manager.md) and Application Store add-ons.
-- **Console** (`contributors/backup-manager`): service tab, the two pages, setting labels and notifications.
+- **Backend** (`libs/domains/decabill/contributors/backup-manager/backend`): a library of its own with controllers, services, entities, repositories, settings, the worker job, emails, the scripts for the servers and one root file (`backup-manager.contributor.ts`) that declares everything it adds. Containers and applications are read through interfaces that the [Containers](./container-manager.md) and Application Store add-ons fulfil; Backups also works without them.
+- **Console** (`libs/domains/decabill/contributors/backup-manager/console`): a library of its own with the root file `backup-manager.contributor-ui.ts`, the service tab, the two pages, its NgRx store, setting labels and notifications.
 
 ## Overview
 

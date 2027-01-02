@@ -1,0 +1,28 @@
+{
+  "name": "decabill-contributor-application-store-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/application-store/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:contributor",
+    "contributor:application-store",
+    "license:busl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/application-store/backend",
+        "main": "libs/domains/decabill/contributors/application-store/backend/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/application-store/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/application-store/backend/*.md",
+          "libs/domains/decabill/contributors/application-store/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

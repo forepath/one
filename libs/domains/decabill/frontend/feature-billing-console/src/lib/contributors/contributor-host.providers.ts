@@ -7,11 +7,13 @@ import {
   CODE_EDITOR,
   type CodeEditorLoader,
   CONTRIBUTOR_OFFERS,
+  HAS_ACCOUNT_PASSWORD,
   PAGE_TABS,
   type PageTabsApi,
   COUNTRIES,
   SECOND_FACTOR,
 } from '@forepath/decabill/frontend/util-contributor-host';
+import { IDENTITY_AUTH_ENVIRONMENT, type IdentityAuthEnvironment } from '@forepath/identity/frontend';
 import { ClipboardService, NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { API_URL, CLIPBOARD, ContributorInjectorsService, NOTIFY } from '@forepath/shared/frontend/util-contributor-ui';
 
@@ -24,6 +26,7 @@ import { ContributorOffersService } from './contributor-offers.service';
 import { ContributorPageTabComponent } from './contributor-page-tab/contributor-page-tab.component';
 import { CONTRIBUTOR_SECOND_FACTOR } from './contributor-second-factor';
 import { CONTRIBUTOR_PAGE_TABS, type ContributorPageTab } from './contributor-ui.types';
+import { QuickSearchHostService } from './quick-search-host.service';
 
 const loadCodeEditor: CodeEditorLoader = () =>
   import('../monaco-editor-wrapper/monaco-editor-wrapper.component').then((m) => m.MonacoEditorWrapperComponent);
@@ -31,8 +34,6 @@ const pageTabs = (tabs: Record<string, readonly ContributorPageTab[]>): PageTabs
   list: (pageId) => tabs[pageId] ?? [],
   view: ContributorPageTabComponent,
 });
-
-import { QuickSearchHostService } from './quick-search-host.service';
 
 /** Everything that contributor libraries may use from this console. */
 export const CONTRIBUTOR_HOST_PROVIDERS: readonly Provider[] = [
@@ -43,6 +44,11 @@ export const CONTRIBUTOR_HOST_PROVIDERS: readonly Provider[] = [
   { provide: CLIPBOARD, useExisting: ClipboardService },
   { provide: CUSTOMER_SELECT, useValue: BillingAdminUserSelectComponent },
   { provide: COUNTRIES, useValue: BILLING_COUNTRY_OPTIONS },
+  {
+    provide: HAS_ACCOUNT_PASSWORD,
+    useFactory: ({ authentication }: IdentityAuthEnvironment) => authentication.type === 'users',
+    deps: [IDENTITY_AUTH_ENVIRONMENT],
+  },
   { provide: SECOND_FACTOR, useValue: CONTRIBUTOR_SECOND_FACTOR },
   ConsoleCapabilitiesService,
   { provide: CONSOLE_CAPABILITIES, useExisting: ConsoleCapabilitiesService },

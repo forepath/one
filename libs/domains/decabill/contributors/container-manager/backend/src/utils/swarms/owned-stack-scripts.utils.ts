@@ -1,3 +1,5 @@
+import { base64, shellQuote } from '@forepath/decabill/backend/util-addon-scripts';
+
 import { CONTAINER_OWNER_LABEL, CONTAINER_OWNER_REF_LABEL } from '../../constants/container-manager.constants';
 import { SWARM_MODULE_NETWORK_PATTERN } from '../../constants/container-swarm.constants';
 import { NO_NEW_PRIVILEGES_HELPER } from '../../constants/no-new-privileges-helper.constants';
@@ -7,7 +9,6 @@ import {
 } from '../../constants/swarm-exit-codes.constants';
 import { SWARM_MTU_OPTION } from '../../constants/swarm-tasks.constants';
 import type { OwnedStackFile, OwnedStackOptions, StackServiceVolumes } from '../../types/swarm-stacks.types';
-import { base64, shellQuote } from '../shell.utils';
 
 import { stackName } from './swarm-script-values.utils';
 import { stackDeployScript, stackOwnerLines } from './swarm-stack-scripts.utils';

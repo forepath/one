@@ -1,0 +1,101 @@
+@let groups = fields();
+<div class="d-flex flex-column gap-3" data-testid="app-install-settings">
+  @if (groups.store.length === 0 && groups.advanced.length === 0) {
+    <fpc-alert class="mb-0" variant="info" [message]="t.noSettings" />
+  }
+
+  @if (groups.store.length > 0) {
+    <fpc-item-card [title]="t.settings">
+      <div class="row g-3">
+        @for (field of groups.store; track field.key) {
+          <div class="col-12" [class.col-md-6]="field.type !== 'text'">
+            <ng-container *ngTemplateOutlet="envField; context: { $implicit: field }"></ng-container>
+          </div>
+        }
+      </div>
+    </fpc-item-card>
+  }
+
+  @if (groups.advanced.length > 0) {
+    <fpc-collapsible-card
+      [title]="t.advanced"
+      collapseId="appInstallAdvanced"
+      [forceOpen]="openAdvanced()"
+      data-testid="app-install-advanced"
+    >
+      <div class="row g-3">
+        @for (field of groups.advanced; track field.key) {
+          <div class="col-12">
+            <ng-container *ngTemplateOutlet="envField; context: { $implicit: field }"></ng-container>
+            @if (field.generated && installation()) {
+              <fpc-form-switch
+                class="d-block mt-2"
+                [switchId]="'appRegen-' + field.key"
+                [label]="t.regenerate"
+                [checked]="isRegenerating(field.key)"
+                (checkedChange)="toggleRegenerate(field.key, $event)"
+                [attr.data-testid]="'app-install-regenerate-' + field.key"
+              />
+            }
+          </div>
+        }
+      </div>
+    </fpc-collapsible-card>
+  }
+</div>
+
+<ng-template #envField let-field>
+  <fpc-form-field
+    [forId]="'appEnv-' + field.key"
+    [label]="text(field.label, field.key)"
+    [hint]="text(field.description) || null"
+    [required]="field.required && !field.generated"
+  >
+    @if (field.type === 'enum') {
+      <fpc-form-control
+        controlType="select"
+        [controlId]="'appEnv-' + field.key"
+        [name]="'appEnv-' + field.key"
+        [(ngModel)]="values()[field.key]"
+        (ngModelChange)="changed.emit()"
+        [attr.data-testid]="'app-install-env-' + field.key"
+      >
+        @if (!field.required) {
+          <option value=""></option>
+        }
+        @for (option of field.options; track option.value) {
+          <option [value]="option.value">{{ text(option.label, option.value) }}</option>
+        }
+      </fpc-form-control>
+    } @else if (field.type === 'boolean') {
+      <fpc-form-switch
+        [switchId]="'appEnv-' + field.key"
+        [checked]="(values()[field.key] ?? field.defaultValue) === 'true'"
+        (checkedChange)="values()[field.key] = $event ? 'true' : 'false'; changed.emit()"
+        [attr.data-testid]="'app-install-env-' + field.key"
+      />
+    } @else if (field.type === 'text') {
+      <fpc-form-control
+        controlType="textarea"
+        [controlId]="'appEnv-' + field.key"
+        [name]="'appEnv-' + field.key"
+        [(ngModel)]="values()[field.key]"
+        (ngModelChange)="changed.emit()"
+        [placeholder]="placeholder(field)"
+        [attr.data-testid]="'app-install-env-' + field.key"
+      />
+    } @else {
+      <fpc-form-control
+        [inputType]="inputType(field)"
+        [controlId]="'appEnv-' + field.key"
+        [name]="'appEnv-' + field.key"
+        [(ngModel)]="values()[field.key]"
+        (ngModelChange)="changed.emit()"
+        [placeholder]="placeholder(field)"
+        [maxLength]="field.maxLength"
+        autocomplete="off"
+        [attr.data-testid]="'app-install-env-' + field.key"
+      />
+    }
+  </fpc-form-field>
+</ng-template>

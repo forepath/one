@@ -1,3 +1,5 @@
+import { base64, shellQuote } from '@forepath/decabill/backend/util-addon-scripts';
+
 import { CONTAINER_OWNER_LABEL, CONTAINER_OWNER_REF_LABEL } from '../../constants/container-manager.constants';
 import { SWARM_VOLUMES_DIR } from '../../constants/container-swarm-volumes.constants';
 import {
@@ -9,7 +11,6 @@ import {
 } from '../../constants/swarm-exit-codes.constants';
 import { LIVE_TASK_STATES } from '../../constants/swarm-tasks.constants';
 import type { OwnedStackDeploy, StackServiceVolumes } from '../../types/swarm-stacks.types';
-import { base64, shellQuote } from '../shell.utils';
 
 import { gaveUpLines } from './swarm-guard-scripts.utils';
 import { integer, stackName } from './swarm-script-values.utils';

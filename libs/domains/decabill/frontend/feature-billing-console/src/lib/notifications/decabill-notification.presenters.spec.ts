@@ -67,6 +67,13 @@ function text(value: NotificationPresenter['title'], evt: ServerNotificationEven
 
 /** A module with notices of its own, so that the test does not depend on a real add-on. */
 const EXAMPLE_MODULE: ContributorUiModule = {
+  notificationPresenters: (context) => ({
+    'example.failed': {
+      title: 'Example failed',
+      message: 'The example did not complete.',
+      link: (evt) => context.serviceLink(evt, 'example'),
+    },
+  }),
   noticePresenters: (context) => {
     const link: NotificationPresenter['link'] = (evt) => context.serviceLink(evt, 'example');
 
@@ -120,14 +127,14 @@ describe('decabillNotificationPresenters', () => {
   });
 
   it('links service events to the viewer console', () => {
-    const evt = event('backup.failed', { subscriptionId: 's-1', itemId: 'i-1' });
+    const evt = event('example.failed', { subscriptionId: 's-1', itemId: 'i-1' });
 
-    expect(set.types['backup.failed'].link?.(evt)).toEqual({
-      commands: ['/subscriptions', 's-1', 'services', 'i-1', 'backups'],
+    expect(set.types['example.failed'].link?.(evt)).toEqual({
+      commands: ['/subscriptions', 's-1', 'services', 'i-1', 'example'],
     });
     staff = true;
-    expect(set.types['backup.failed'].link?.(evt)).toEqual({
-      commands: ['/administration/subscriptions', 's-1', 'services', 'i-1', 'backups'],
+    expect(set.types['example.failed'].link?.(evt)).toEqual({
+      commands: ['/administration/subscriptions', 's-1', 'services', 'i-1', 'example'],
     });
   });
 

@@ -1,8 +1,9 @@
+import { shellQuote } from '@forepath/decabill/backend/util-addon-scripts';
+
 import type { SwarmVolumeKind, SwarmVolumeReason } from '../../constants/container-swarm-volumes.constants';
 import { SWARM_OBJECT_ID_PATTERN } from '../../constants/container-swarm.constants';
 import { RELABEL, SWARM_VOLUME_STATUS_SCRIPT } from '../../constants/swarm-volume-scripts.constants';
 import type { SwarmVolumeMeta } from '../../types/swarm-volumes.types';
-import { shellQuote } from '../shell.utils';
 
 import { swarmVolumeGuardLines } from './volume-guard.utils';
 import { volumeDockerName, volumeNodeLabel } from './volume-names.utils';

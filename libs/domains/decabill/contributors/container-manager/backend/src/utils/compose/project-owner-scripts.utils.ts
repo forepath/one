@@ -1,4 +1,5 @@
 import type { ContainerProjectOwner } from '@decabill/container-manager-api';
+import { shellQuote } from '@forepath/decabill/backend/util-addon-scripts';
 
 import {
   CONTAINER_FOREIGN_EXIT_CODE,
@@ -9,7 +10,6 @@ import {
   CONTAINER_OWNER_REF_PATTERN,
   CONTAINER_TASK_EXIT_CODE,
 } from '../../constants/container-manager.constants';
-import { shellQuote } from '../shell.utils';
 
 const OWNERS_FORMAT = `{{.Label "${CONTAINER_OWNER_LABEL}"}}/{{.Label "${CONTAINER_OWNER_REF_LABEL}"}}`;
 

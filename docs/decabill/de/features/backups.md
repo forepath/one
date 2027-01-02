@@ -8,8 +8,8 @@ Kunden öffnen **Backups** und **Backup-Ziele** im Tab **Module** des Dashboards
 
 Das Add-on Backups ist ein **in sich geschlossener mitgelieferter Contributor**:
 
-- **Backend** (`contributors/backup-manager`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen, Worker-Job und der Definition des Add-on-Moduls. Container und Anwendungen werden über die internen Modul-APIs der Add-ons [Container](./container-manager.md) und Application Store gelesen.
-- **Konsole** (`contributors/backup-manager`): Service-Tab, die beiden Seiten, Bezeichnungen der Einstellungen und Benachrichtigungen.
+- **Backend** (`libs/domains/decabill/contributors/backup-manager/backend`): eine eigene Bibliothek mit Controllern, Services, Entities, Repositories, Einstellungen, dem Worker-Job, E-Mails, den Skripten für die Server und einer Stammdatei (`backup-manager.contributor.ts`), die alles deklariert, was das Add-on beiträgt. Container und Anwendungen werden über Schnittstellen gelesen, die die Add-ons [Container](./container-manager.md) und Application Store erfüllen; Backups funktioniert auch ohne sie.
+- **Konsole** (`libs/domains/decabill/contributors/backup-manager/console`): eine eigene Bibliothek mit der Stammdatei `backup-manager.contributor-ui.ts`, dem Service-Tab, den beiden Seiten, ihrem NgRx-Store, den Bezeichnungen der Einstellungen und den Benachrichtigungen.
 
 ## Übersicht
 

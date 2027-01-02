@@ -1,0 +1,22 @@
+{
+  "name": "decabill-backend-util-addon-scripts",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/backend/util-addon-scripts/src",
+  "projectType": "library",
+  "tags": ["domain:decabill", "scope:backend", "type:util", "license:busl"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/backend/util-addon-scripts",
+        "main": "libs/domains/decabill/backend/util-addon-scripts/src/index.ts",
+        "tsConfig": "libs/domains/decabill/backend/util-addon-scripts/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/backend/util-addon-scripts/*.md",
+          "libs/domains/decabill/backend/util-addon-scripts/LICENSE"
+        ]
+      }
+    }
+  }
+}

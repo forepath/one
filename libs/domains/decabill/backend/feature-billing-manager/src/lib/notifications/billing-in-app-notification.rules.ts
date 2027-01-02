@@ -74,9 +74,6 @@ export const BILLING_RESOLVE_KEYS = {
   paymentFailed: keyed('payment.failed', 'id'),
   serverDeletionFailed: keyed('subscription.service.deletion_failed', 'itemId'),
   nodeAgentOffline: keyed('node_agent.offline', 'nodeAgentId'),
-  appInstallationFailed: keyed('app_installation.failed', 'installationId'),
-  backupProblem: keyed('backup.problem', 'planId'),
-  appRepositorySyncFailed: keyed('app_repository.sync_failed', 'repositoryId'),
   customerDnsAccountInvalid: keyed('customer_dns_account.verification_failed', 'customerDnsAccountId'),
   customerCloudAccountInvalid: keyed('customer_cloud_account.verification_failed', 'customerCloudAccountId'),
   customerDnsAccountLocked: keyed('customer_dns_account.locked', 'customerDnsAccountId'),
@@ -89,23 +86,6 @@ const SERVER_DELETION: readonly BillingInAppParamSpec[] = [
   'subscriptionNumber',
   'providerId',
   'providerReference',
-];
-const BACKUP: readonly BillingInAppParamSpec[] = [...SERVICE_ITEM, 'backupId', 'serviceName', 'planId', 'planName'];
-const BACKUP_RESTORE: readonly BillingInAppParamSpec[] = [
-  ...SERVICE_ITEM,
-  'restoreId',
-  'backupId',
-  'serviceName',
-  'scope',
-];
-const APP_INSTALLATION: readonly BillingInAppParamSpec[] = [
-  ...SERVICE_ITEM,
-  // Instead of a service, for applications in swarms.
-  'swarmId',
-  'installationId',
-  'app',
-  'name',
-  'version',
 ];
 const SUBSCRIPTION: readonly BillingInAppParamSpec[] = [
   ['subscriptionId', 'id'],
@@ -162,49 +142,6 @@ function dependencyHealthSeverity(data: Readonly<Record<string, unknown>>): InAp
 export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   Record<BillingNotificationEventType, BillingInAppNotificationRule>
 > = {
-  // Application Store (values, secrets and outputs are never in the payload).
-  'app_installation.installed': {
-    audience: 'customer',
-    severity: 'success',
-    params: APP_INSTALLATION,
-    resolves: BILLING_RESOLVE_KEYS.appInstallationFailed,
-  },
-  'app_installation.updated': {
-    audience: 'customer',
-    severity: 'success',
-    params: [...APP_INSTALLATION, 'previousVersion'],
-    resolves: BILLING_RESOLVE_KEYS.appInstallationFailed,
-  },
-  'app_installation.uninstalled': { audience: 'customer', severity: 'info', params: APP_INSTALLATION },
-  'app_installation.failed': {
-    audience: 'customer',
-    severity: 'danger',
-    params: [...APP_INSTALLATION, 'operation'],
-    resolveKey: BILLING_RESOLVE_KEYS.appInstallationFailed,
-  },
-  'app_installation.taken_down': { audience: 'customer', severity: 'warning', params: APP_INSTALLATION },
-  // Backups: nightly successes stay quiet (they end an open problem); a completed manual one is seen in the console.
-  'backup.completed': {
-    audience: 'customer',
-    severity: () => null,
-    params: BACKUP,
-    resolves: BILLING_RESOLVE_KEYS.backupProblem,
-  },
-  'backup.failed': {
-    audience: 'customer',
-    severity: 'danger',
-    params: [...BACKUP, 'errorCode'],
-    resolveKey: BILLING_RESOLVE_KEYS.backupProblem,
-  },
-  'backup.overdue': {
-    audience: 'customer',
-    severity: 'warning',
-    params: [...SERVICE_ITEM, 'serviceName', 'planId', 'planName', 'lastSuccessAt'],
-    resolveKey: BILLING_RESOLVE_KEYS.backupProblem,
-  },
-  'backup_restore.completed': { audience: 'customer', severity: 'success', params: BACKUP_RESTORE },
-  'backup_restore.failed': { audience: 'customer', severity: 'danger', params: [...BACKUP_RESTORE, 'errorCode'] },
-  'backup_target.missing': { audience: 'customer', severity: 'warning', params: [...SERVICE_ITEM, 'serviceName'] },
   // Domains of customers (name only); adding, changing and deleting is confirmed by the console itself.
   'dns_zone.activated': { audience: 'customer', severity: 'success', params: [['zoneId', 'id'], 'name'] },
   // Own DNS accounts of customers, like the cloud accounts: names and codes only, never credentials.
@@ -232,19 +169,6 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
     severity: () => null,
     params: ['customerDnsAccountId', 'name', 'providerType'],
     resolves: BILLING_RESOLVE_KEYS.customerDnsAccountInvalid,
-  },
-  'app_repository.synced': {
-    audience: 'staff',
-    // Routine refreshes stay quiet; a sync after a failure ends the failure.
-    severity: () => null,
-    params: ['repositoryId', 'name'],
-    resolves: BILLING_RESOLVE_KEYS.appRepositorySyncFailed,
-  },
-  'app_repository.sync_failed': {
-    audience: 'staff',
-    severity: 'warning',
-    params: ['repositoryId', 'name'],
-    resolveKey: BILLING_RESOLVE_KEYS.appRepositorySyncFailed,
   },
   // Add-on lifecycle.
   'addon.activated': {

@@ -1,7 +1,6 @@
 import type { QuickSearchedRecord } from '@forepath/decabill/frontend/util-contributor-host';
 
 import { consoleModeOfUrl } from '../container/console-mode';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 
 import type { ModuleQuickSearchKinds } from './quick-search-kinds.types';
 import { QUICK_SEARCH_PARTS } from './quick-search-parts';
@@ -87,41 +86,5 @@ describe('texts of pages in the quick search', () => {
     for (const path of QUICK_SEARCH_PARTS.flatMap(({ parameterPages = [] }) => parameterPages)) {
       expect(all[path]?.label).toEqual(expect.any(String));
     }
-  });
-});
-
-describe('quick search kinds of the modules', () => {
-  const kinds: Kinds = Object.assign(
-    {},
-    ...FIRST_PARTY_CONTRIBUTOR_UI_MODULES.map((module) => module.quickSearchKinds?.() ?? {}),
-  );
-  const moduleUrl = (type: string, area: 'customer' | 'admin', extra: Partial<QuickSearchedRecord> = {}): string =>
-    url(kinds, record(type, area, { itemId: 'item-1', ...extra }));
-
-  it('names every kind the backend modules answer with', () => {
-    expect(Object.keys(kinds).sort()).toEqual([
-      'application-store.installation',
-      'backup-manager.plan',
-      'backup-manager.target',
-    ]);
-  });
-
-  it('stays in the area of the record', () => {
-    for (const type of Object.keys(kinds)) {
-      expect(consoleModeOfUrl(moduleUrl(type, 'admin'))).toBe('admin');
-      expect(consoleModeOfUrl(moduleUrl(type, 'customer'))).toBe('user');
-    }
-  });
-
-  it.each([
-    ['backup-manager.plan', 'admin', '/administration/subscriptions/parent-1/services/item-1/backups'],
-    ['backup-manager.target', 'customer', '/addons/backup-targets'],
-    ['application-store.installation', 'customer', '/subscriptions/parent-1/services/item-1/application-store'],
-  ] as const)('%s (%s)', (type, area, expected) => {
-    expect(moduleUrl(type, area)).toBe(expected);
-  });
-
-  it('opens the list when the service of a record is unknown', () => {
-    expect(moduleUrl('backup-manager.plan', 'customer', { itemId: null })).toBe('/addons/backups');
   });
 });

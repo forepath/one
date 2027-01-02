@@ -44,29 +44,6 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.addonProvisionFailed.title': 'Addon provisioning failed',
     'email.addonProvisionFailed.body':
       'We could not activate the addon "{addonName}" on your subscription {subscription}.',
-    'email.appInstallationFailed.subject': 'Application problem: {installationName}',
-    'email.appInstallationFailed.title': 'An application needs your attention',
-    'email.appInstallationFailed.body':
-      'The {operation} of {appTitle} ({installationName}) on {serviceName} did not complete. A failed update keeps the previous version running.',
-    'email.appInstallationFailed.action':
-      'Open the Applications tab of the service to see what went wrong, then retry or change the settings.',
-    'email.appInstallationFailed.actionSwarm':
-      'Open the Applications tab of the swarm to see what went wrong, then retry or change the settings.',
-    'email.appInstallationFailed.bodyProblem':
-      'Applications in the swarm {serviceName} have a problem at the moment: {installationName}',
-    'email.appInstallationFailed.actionProblem':
-      'The Applications tab of the swarm shows the reason. The applications continue on their own once it is resolved, for example when a server is back.',
-    'email.backupFailed.subject': 'Backup failed: {serviceName}',
-    'email.backupFailed.title': 'A backup needs your attention',
-    'email.backupFailed.body': 'The backup "{planName}" of {serviceName} failed. {reason}',
-    'email.backupFailed.action':
-      'Open the Backups tab of the service to see the details. The next backup starts at its regular time; earlier backups are not affected.',
-    'email.backupOverdue.subject': 'Backup overdue: {serviceName}',
-    'email.backupOverdue.title': 'No recent backup',
-    'email.backupOverdue.body': 'The backup "{planName}" of {serviceName} has not completed for longer than planned.',
-    'email.backupOverdue.last': 'Last completed backup: {lastSuccessAt}',
-    'email.backupOverdue.never': 'This plan has no completed backup yet.',
-    'email.backupOverdue.action': 'Open the Backups tab of the service to check the plan and its target.',
     'email.customerCloudAccountLocked.subject': 'Your cloud account {accountName} was locked',
     'email.customerCloudAccountLocked.title': 'Cloud account locked',
     'email.customerCloudAccountLocked.body':
@@ -353,30 +330,6 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.addonProvisionFailed.title': 'Bereitstellung des Add-ons fehlgeschlagen',
     'email.addonProvisionFailed.body':
       'wir konnten das Add-on „{addonName}“ für Ihr Abonnement {subscription} nicht aktivieren.',
-    'email.appInstallationFailed.subject': 'Problem mit einer Anwendung: {installationName}',
-    'email.appInstallationFailed.title': 'Eine Anwendung braucht Ihre Aufmerksamkeit',
-    'email.appInstallationFailed.body':
-      'Der Vorgang {operation} von {appTitle} ({installationName}) auf {serviceName} wurde nicht abgeschlossen. Nach einem fehlgeschlagenen Update läuft die vorherige Version weiter.',
-    'email.appInstallationFailed.action':
-      'Im Tab Anwendungen des Dienstes sehen Sie, was nicht geklappt hat. Wiederholen Sie den Vorgang oder ändern Sie die Einstellungen.',
-    'email.appInstallationFailed.actionSwarm':
-      'Im Tab Anwendungen des Swarms sehen Sie, was nicht geklappt hat. Wiederholen Sie den Vorgang oder ändern Sie die Einstellungen.',
-    'email.appInstallationFailed.bodyProblem':
-      'Anwendungen im Swarm {serviceName} haben zurzeit ein Problem: {installationName}',
-    'email.appInstallationFailed.actionProblem':
-      'Den Grund sehen Sie im Tab Anwendungen des Swarms. Ist er behoben, zum Beispiel weil ein Server wieder da ist, laufen die Anwendungen von selbst weiter.',
-    'email.backupFailed.subject': 'Backup fehlgeschlagen: {serviceName}',
-    'email.backupFailed.title': 'Ein Backup braucht Ihre Aufmerksamkeit',
-    'email.backupFailed.body': 'das Backup „{planName}“ von {serviceName} ist fehlgeschlagen. {reason}',
-    'email.backupFailed.action':
-      'Im Tab Backups des Dienstes finden Sie die Einzelheiten. Das nächste Backup startet zur geplanten Zeit, frühere Backups sind nicht betroffen.',
-    'email.backupOverdue.subject': 'Backup überfällig: {serviceName}',
-    'email.backupOverdue.title': 'Kein aktuelles Backup',
-    'email.backupOverdue.body':
-      'das Backup „{planName}“ von {serviceName} wurde länger als geplant nicht abgeschlossen.',
-    'email.backupOverdue.last': 'Letztes abgeschlossenes Backup: {lastSuccessAt}',
-    'email.backupOverdue.never': 'Für diesen Plan gibt es noch kein abgeschlossenes Backup.',
-    'email.backupOverdue.action': 'Prüfen Sie im Tab Backups des Dienstes den Plan und sein Ziel.',
     'email.customerCloudAccountLocked.subject': 'Ihr Cloud-Konto {accountName} wurde gesperrt',
     'email.customerCloudAccountLocked.title': 'Cloud-Konto gesperrt',
     'email.customerCloudAccountLocked.body':
