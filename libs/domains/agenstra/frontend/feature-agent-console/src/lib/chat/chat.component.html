@@ -3121,38 +3121,13 @@
   </fpc-item-card>
 </fpc-modal>
 <!-- Agent configuration modal (workspace or environment layer) -->
-<fpc-modal
-  [(open)]="opencodeConfigModalOpen"
-  [title]="opencodeConfigScope() === 'agent' ? agentConfigEnvironmentTitle : agentConfigWorkspaceTitle"
-  size="xl"
-  (closed)="onCloseOpencodeConfigModal()"
->
-  @if (opencodeConfigClientId(); as clientId) {
-    <agenstra-agent-config-editor
-      [layer]="opencodeConfigScope() === 'agent' ? 'agent' : 'workspace'"
-      [clientId]="clientId"
-      [agentId]="opencodeConfigAgentId()"
-      presentation="modal"
-      (cancelled)="onCloseOpencodeConfigModal()"
-      (editPathFile)="onEditOpencodeConfigPathFile($event)"
-    />
-  }
-</fpc-modal>
-@if (layerFileEditorOpen() && layerFileEditorPath(); as layerPath) {
-  <fpc-modal
-    [(open)]="layerFileEditorOpen"
-    i18n-title="@@featureAgentConfig-layerFileEditorTitle"
-    title="Edit layer file"
-    size="xl"
-    (closed)="onCloseLayerFileEditor()"
-  >
-    <framework-layer-file-ide
-      [scope]="layerFileEditorScope()"
-      [clientId]="layerFileEditorClientId()"
-      [path]="layerPath"
-      (cancelled)="onCloseLayerFileEditor()"
-    />
-  </fpc-modal>
+@if (assistantConfigurationTarget(); as target) {
+  <framework-assistant-configuration
+    [clientId]="target.clientId"
+    [agentId]="target.agentId"
+    (closed)="closeAssistantConfiguration()"
+    (fileOpened)="openConfigurationFile($event)"
+  />
 }
 <!-- Environment Variables Modal -->
 <fpc-modal

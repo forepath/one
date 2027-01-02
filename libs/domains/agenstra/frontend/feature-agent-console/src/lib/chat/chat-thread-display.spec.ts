@@ -1,5 +1,8 @@
 import type { TicketAutomationRunChatEventPayload } from '@forepath/agenstra/frontend/data-access-agent-console';
 
+import { createSampleAssistant } from '../contributors/testing/sample-assistant.testing';
+import { registerToolCallUis } from '../contributors/tool-calls.registry';
+
 import {
   buildAgentTurnView,
   buildChatDisplayThread,
@@ -25,6 +28,10 @@ function chatMsg(from: 'user' | 'agent', response: unknown, ts: number): ChatMes
     } as ChatMessageWithFilter['payload'],
   };
 }
+
+beforeAll(() => registerToolCallUis([createSampleAssistant()]));
+
+afterAll(() => registerToolCallUis([]));
 
 describe('buildChatDisplayThread', () => {
   it('groups consecutive agent messages into one agent turn', () => {

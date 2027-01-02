@@ -1,0 +1,55 @@
+<div class="layer-file-ide d-flex flex-column gap-2">
+  <div class="small text-body-secondary text-truncate">
+    <span i18n="@@opencode-layerFilePathLabel">Path</span>:
+    <code>{{ displayPath() }}</code>
+  </div>
+
+  @if (store.error(); as err) {
+    <fpc-alert flush variant="danger">{{ err }}</fpc-alert>
+  }
+
+  <div class="layer-file-ide__body d-flex border rounded overflow-hidden">
+    <aside class="layer-file-ide__tree border-end">
+      @if (store.starting()) {
+        <div class="d-flex justify-content-center py-3">
+          <fpc-spinner />
+        </div>
+      } @else {
+        <opencode-layer-file-tree
+          class="h-100"
+          [scope]="scope()"
+          [clientId]="clientId()"
+          [treeRoot]="store.treeRoot()"
+          [openPath]="store.selectedPath()"
+          (fileSelect)="store.open($event)"
+          (treeError)="store.error.set($event)"
+          (openPathRemoved)="store.closeRemoved($event)"
+        />
+      }
+    </aside>
+    <section class="layer-file-ide__editor flex-grow-1 min-w-0 d-flex flex-column">
+      @if (store.loading()) {
+        <div class="d-flex justify-content-center py-4">
+          <fpc-spinner />
+        </div>
+      } @else if (store.selectedPath(); as path) {
+        <opencode-code-editor-host
+          class="flex-grow-1 min-h-0"
+          [filePath]="path"
+          [text]="store.content()"
+          [isDirty]="store.dirty()"
+          [saving]="store.saving()"
+          [(autosaveEnabled)]="store.autosaveEnabled"
+          (contentChange)="store.changeText($event)"
+          (saveRequest)="store.save()"
+        />
+      } @else {
+        <fpc-empty-state
+          icon="file-earmark"
+          message="Select a file or create one in this folder"
+          i18n-message="@@opencode-layerFilePickFile"
+        />
+      }
+    </section>
+  </div>
+</div>

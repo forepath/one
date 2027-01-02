@@ -8,10 +8,6 @@ import { DeploymentRunPollRunner } from './deployment-run-poll.job';
 import { EgressEventsIngestFinder, EgressEventsIngestRunner } from './egress-events-ingest.job';
 import { IsolationCapabilitiesFinder, IsolationCapabilitiesRunner } from './isolation-capabilities.job';
 import { KnowledgeEmbeddingFinder, KnowledgeEmbeddingRunner } from './knowledge-embedding.job';
-import { OpencodeConfigSyncFinder, OpencodeConfigSyncRunner } from './opencode-config-sync.job';
-import { OpencodeLayerFilesSyncFinder, OpencodeLayerFilesSyncRunner } from './opencode-layer-files-sync.job';
-import { OpencodeMcpServersRefreshRunner } from './opencode-mcp-servers-refresh.job';
-import { OpencodeProvidersRefreshRunner } from './opencode-providers-refresh.job';
 import { SearchIndexSyncRunner } from './search-index-sync.job';
 import { SearchReindexFinder, searchReindexJob, SearchReindexRunner } from './search-reindex.job';
 import { WorkspaceGraphSnapshotRunner } from './workspace-graph-snapshot.job';
@@ -38,14 +34,6 @@ describe('jobs of the agent controller', () => {
   it.each([
     [EgressEventsIngestFinder, EgressEventsIngestRunner, 'findClientIdsDue', 'ingestClient', 'clientId', 10],
     [IsolationCapabilitiesFinder, IsolationCapabilitiesRunner, 'findClientIdsDue', 'refresh', 'clientId', 25],
-    [
-      OpencodeLayerFilesSyncFinder,
-      OpencodeLayerFilesSyncRunner,
-      'findPendingTargetIds',
-      'processTargetById',
-      'targetId',
-      20,
-    ],
   ] as Array<[AnyClass, AnyClass, string, string, string, number]>)(
     '%p hands out one job each, as many as the setting allows',
     async (finder, runner, find, run, field, size) => {
@@ -60,27 +48,6 @@ describe('jobs of the agent controller', () => {
       expect(service[run]).toHaveBeenCalledWith('a');
     },
   );
-
-  it('lets waiting agents go ahead of those with an old configuration', async () => {
-    const service = {
-      findPendingTargetIds: jest.fn(async () => ['p1']),
-      reconcileOutdatedSyncedTargets: jest.fn(async () => ['p1', 'o1', 'o2']),
-      processTargetById: jest.fn(),
-    };
-
-    process.env.OPENCODE_CONFIG_SYNC_BATCH_SIZE = '2';
-    await expect(new OpencodeConfigSyncFinder(service as never).find()).resolves.toEqual([
-      { targetId: 'p1' },
-      { targetId: 'o1' },
-    ]);
-    expect(service.reconcileOutdatedSyncedTargets).toHaveBeenCalledWith(1);
-
-    process.env.OPENCODE_CONFIG_SYNC_BATCH_SIZE = '1';
-    await new OpencodeConfigSyncFinder(service as never).find();
-    expect(service.reconcileOutdatedSyncedTargets).toHaveBeenCalledTimes(1);
-    await new OpencodeConfigSyncRunner(service as never).run({ targetId: 'p1' });
-    expect(service.processTargetById).toHaveBeenCalledWith('p1');
-  });
 
   it('enqueues tasks in the transaction that claims them, after it has closed lost runs', async () => {
     const occurrence = { taskId: 't', scheduledFor: '2027-01-01T00:00:00.000Z', trigger: 'schedule' as const };
@@ -178,18 +145,10 @@ describe('jobs of the agent controller', () => {
     const service = {
       pollActiveRuns: jest.fn(),
       syncHistory: jest.fn(),
-      refreshFromModelsDev: jest.fn(),
-      refreshFromOfficialRegistry: jest.fn(),
       runDirtyRebuild: jest.fn(),
     };
 
-    for (const runner of [
-      DeploymentRunPollRunner,
-      DeploymentHistorySyncRunner,
-      OpencodeProvidersRefreshRunner,
-      OpencodeMcpServersRefreshRunner,
-      WorkspaceGraphSnapshotRunner,
-    ]) {
+    for (const runner of [DeploymentRunPollRunner, DeploymentHistorySyncRunner, WorkspaceGraphSnapshotRunner]) {
       await create<Runner>(runner, service).run({ clientId: 'c' });
     }
 
@@ -201,6 +160,8 @@ describe('jobs of the agent controller', () => {
   describe('search', () => {
     const searchIndex = {
       isEnabled: jest.fn(() => true),
+      listEntityTypes: jest.fn(() => ['clients', 'tickets']),
+      knowsEntityType: jest.fn((entityType: string) => entityType !== 'unknown'),
       reindexBatch: jest.fn(async () => ({ hasMore: false })),
       upsert: jest.fn(async (..._args: unknown[]) => undefined),
       delete: jest.fn(async () => undefined),

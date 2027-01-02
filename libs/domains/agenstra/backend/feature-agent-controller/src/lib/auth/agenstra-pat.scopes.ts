@@ -7,10 +7,10 @@ import { IDENTITY_PAT_SCOPES } from '@forepath/identity/backend';
  * Pattern: `<resource>:read` | `<resource>:write` (implies read) | `<resource>:admin` (implies write, admin-only).
  */
 export const AGENSTRA_PAT_SCOPES = [
-  // Workspaces: clients, members, provisioning, isolation/egress, workspace + agent OpenCode config, catalogs
+  // Workspaces: clients, members, provisioning, isolation/egress, workspace + agent configuration, catalogs
   'clients:read',
   'clients:write',
-  // Instance-wide OpenCode configuration (admin console)
+  // Instance-wide configuration of the assistants (admin console)
   'clients:admin',
   // Agents: CRUD, models, permission/question replies, autonomy, lifecycle (start/stop/restart)
   'agents:read',

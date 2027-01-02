@@ -38,13 +38,42 @@ export default defineContributor({
 
 What packages can add:
 
-| Function        | Adds                                                                                               | Application      |
-| --------------- | -------------------------------------------------------------------------------------------------- | ---------------- |
-| `cloudProvider` | A cloud for workspaces. The same package also works in Decabill                                    | Agent controller |
-| `aiAssistant`   | An AI assistant that works in the environments: turns, models, questions, terminals, configuration | Agent manager    |
-| `chatFilter`    | A filter that every chat message passes through                                                    | Agent manager    |
+| Function                 | Adds                                                                                               | Application      |
+| ------------------------ | -------------------------------------------------------------------------------------------------- | ---------------- |
+| `cloudProvider`          | A cloud for workspaces. The same package also works in Decabill                                    | Agent controller |
+| `aiAssistant`            | An AI assistant that works in the environments: turns, models, questions, terminals, configuration | Agent manager    |
+| `chatFilter`             | A filter that every chat message passes through                                                    | Agent manager    |
+| `assistantConfiguration` | The configuration of an assistant: what environments get of it, and what other areas ask about it  | Agent controller |
+| `searchRecords`          | Records of the package that the search finds                                                       | Agent controller |
+| `browserPage`            | An address outside `/api` that answers with a page, for example after a sign-in                    | Agent controller |
 
 `aiAssistant` and `chatFilter` come from `@forepath/agenstra/backend/util-contributor-host`. The type of a filter is the key of the contributor or starts with it. Use `defineAgenstraContributor` from the same library to get these checks while you write. List such a package in `AGENSTRA_CONTRIBUTORS` of the agent manager.
+
+## Pages in the console
+
+A package can bring pages, texts and notices for the console. They are a library of their own, with one description as its default export:
+
+```ts
+import { defineAgenstraContributorUi, toolCallUi } from '@forepath/agenstra/frontend/util-contributor-host';
+
+export default defineAgenstraContributorUi({
+  key: 'acme',
+  displayName: () => $localize`:@@acme-name:Acme`,
+  contributes: [toolCallUi(ACME_TOOL_CALLS)],
+});
+```
+
+`routes` names the pages, with their place in the navigation. What a package can add with `contributes`:
+
+| Function                   | Adds                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| `assistantConfigurationUi` | The dialog with the configuration of an assistant for a workspace or an environment |
+| `slashCommandsUi`          | Commands that the chat suggests                                                     |
+| `toolCallUi`               | Names, icons and views for the tools of an assistant in the chat                    |
+
+- The console gives its own copies of Angular, NgRx, RxJS, the component library and the host interfaces to the package, so they exist only once. Everything else is part of the package.
+- Build it with the same major and minor version of Angular as the console. Otherwise its pages are left out, and the Packages page says so.
+- Texts are English in the code. Translations are in `src/i18n/messages.<language>.xlf`. If the language of the console is missing, English is used.
 
 ## Rules
 

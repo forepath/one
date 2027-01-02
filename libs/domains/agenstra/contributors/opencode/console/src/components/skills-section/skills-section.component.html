@@ -1,0 +1,40 @@
+<h3
+  class="agent-config-editor__section-heading agent-config-editor__section-heading--with-lock"
+  opencodeLockHeading="/skills"
+>
+  <span i18n="@@opencode-skillsHeading">Skills</span>
+</h3>
+<opencode-configuration-path-list
+  [entries]="skillEntries()"
+  [disabled]="draft.isLocked('/skills')"
+  emptyLabel="No skills yet."
+  i18n-emptyLabel="@@opencode-skillsEmpty"
+  addLabel="Skill path or URL"
+  i18n-addLabel="@@opencode-addSkillLabel"
+  ariaLabel="Skills"
+  (add)="lists.addPathListEntry('skills', $event)"
+  (entryChange)="lists.updatePathListEntry('skills', $event.index, $event.value)"
+  (remove)="lists.removePathListEntry('skills', $event)"
+  (editFile)="context.editPathFile($event)"
+  (openUrl)="context.openExternalUrl($event)"
+/>
+<h3
+  class="agent-config-editor__section-heading agent-config-editor__section-heading--with-lock"
+  opencodeLockHeading="/instructions"
+>
+  <span i18n="@@opencode-instructionsHeading">Instructions</span>
+</h3>
+<opencode-configuration-path-list
+  [entries]="instructionEntries()"
+  [disabled]="draft.isLocked('/instructions')"
+  emptyLabel="No instructions yet."
+  i18n-emptyLabel="@@opencode-instructionsEmpty"
+  addLabel="Instruction path or URL"
+  i18n-addLabel="@@opencode-addInstructionLabel"
+  ariaLabel="Instructions"
+  (add)="lists.addPathListEntry('instructions', $event)"
+  (entryChange)="lists.updatePathListEntry('instructions', $event.index, $event.value)"
+  (remove)="lists.removePathListEntry('instructions', $event)"
+  (editFile)="context.editPathFile($event)"
+  (openUrl)="context.openExternalUrl($event)"
+/>

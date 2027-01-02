@@ -22,8 +22,7 @@ import {
   UsersAuthModule,
 } from '@forepath/identity/backend';
 import { McpModule } from '@forepath/identity/backend/feature-mcp';
-import { MonitoringModule } from '@forepath/shared/backend';
-import { getTypeOrmOptionsForQueueRole } from '@forepath/shared/backend';
+import { getTypeOrmOptionsForQueueRole, MonitoringModule } from '@forepath/shared/backend';
 import { AccessCheckModule } from '@forepath/shared/backend/util-access';
 import { type RegistrationSet, RegistrationsModule } from '@forepath/shared/backend/util-contributors';
 import { RedisCacheModule } from '@forepath/shared/backend/util-redis-cache';
@@ -48,7 +47,6 @@ const patAuthOptions = {
 
 @Module({
   imports: [
-    ControllerQueueModule,
     AccessCheckModule,
     VersionsModule,
     ThrottlerModule.forRoot(getRateLimitConfig()),
@@ -82,6 +80,7 @@ export class AppModule {
     return {
       module: AppModule,
       imports: [
+        ControllerQueueModule.register(registrations),
         TypeOrmModule.forRoot({ ...options, entities }),
         RegistrationsModule.forRoot(AGENSTRA_CONTROLLER_APPLICATION, registrations, [
           ClientsModule,

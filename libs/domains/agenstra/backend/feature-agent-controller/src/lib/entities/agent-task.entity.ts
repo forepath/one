@@ -49,7 +49,7 @@ export class AgentTaskEntity {
   @Column({ type: 'varchar', length: 64, name: 'timezone', default: 'UTC' })
   timezone!: string;
 
-  /** OpenCode `provider/model` (OpenCode has no auto model). */
+  /** `provider/model` (there is no auto model). */
   @Column({ type: 'varchar', length: 256, name: 'model' })
   model!: string;
 

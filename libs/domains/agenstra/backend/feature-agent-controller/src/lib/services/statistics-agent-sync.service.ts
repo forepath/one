@@ -1,3 +1,4 @@
+import { DEFAULT_ASSISTANT_TYPE } from '@forepath/agenstra/backend/feature-agent-manager';
 import { AuthenticationType } from '@forepath/identity/backend';
 import { Injectable, Logger } from '@nestjs/common';
 
@@ -65,7 +66,7 @@ export class StatisticsAgentSyncService {
 
       for (const agent of batch) {
         await this.statisticsRepository.upsertStatisticsAgent(agent.id, statisticsClientId, {
-          agentType: agent.agentType ?? 'opencode',
+          agentType: agent.agentType ?? DEFAULT_ASSISTANT_TYPE,
           name: agent.name,
           description: agent.description,
         });

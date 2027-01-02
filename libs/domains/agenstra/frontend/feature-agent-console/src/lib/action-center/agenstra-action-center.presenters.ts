@@ -39,8 +39,11 @@ const ticketItem: Pick<ActionCenterPresenter, 'itemTitle' | 'itemLink'> = {
       : link(['/tickets']),
 };
 
-/** Presenters of the Agenstra item types (see `AGENSTRA_ACTION_TYPES` in the agent controller). */
-export function agenstraActionCenterPresenters(): ActionCenterPresenterSet {
+/**
+ * Presenters of the Agenstra item types (see `AGENSTRA_ACTION_TYPES` in the agent controller). The configuration of the
+ * agents is on a page of their assistant.
+ */
+export function agenstraActionCenterPresenters(configurationPage = '/overview'): ActionCenterPresenterSet {
   return {
     categories: {
       workspaces: $localize`:@@featureAgentActionCenter-categoryWorkspaces:Workspaces`,
@@ -70,13 +73,13 @@ export function agenstraActionCenterPresenters(): ActionCenterPresenterSet {
         icon: 'arrow-repeat',
         title: $localize`:@@featureAgentActionCenter-configSyncFailedTitle:Configuration not applied`,
         description: $localize`:@@featureAgentActionCenter-configSyncFailedDescription:Agent configuration or layer files could not be synced to environments.`,
-        link: () => link(['/agent-config']),
+        link: () => link([configurationPage]),
         itemTitle: (item) => workspaceMeta(item) ?? paramText(item.params, 'agentId'),
         itemMeta: (item) => paramText(item.params, 'error') || null,
         itemLink: (item) =>
           paramText(item.params, 'clientId') && paramText(item.params, 'agentId')
             ? link(['/clients', paramText(item.params, 'clientId'), 'agents', paramText(item.params, 'agentId')])
-            : link(['/agent-config']),
+            : link([configurationPage]),
       },
       'agenstra.workspaces.graph_failed': {
         icon: 'diagram-3',

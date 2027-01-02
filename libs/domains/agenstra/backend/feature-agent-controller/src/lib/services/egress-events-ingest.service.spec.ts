@@ -33,7 +33,7 @@ describe('EgressEventsIngestService', () => {
   let proxy: Record<string, jest.Mock>;
   let statistics: Record<string, jest.Mock>;
   let publisher: Record<string, jest.Mock>;
-  let syncTargets: Record<string, jest.Mock>;
+  let assistantConfigurations: Record<string, jest.Mock>;
   let service: EgressEventsIngestService;
 
   beforeEach(() => {
@@ -51,14 +51,14 @@ describe('EgressEventsIngestService', () => {
       ),
     };
     publisher = { publishEgressDecision: jest.fn(), publishEgressGuardFailed: jest.fn() };
-    syncTargets = { markAgentPending: jest.fn().mockResolvedValue(undefined) };
+    assistantConfigurations = { markPending: jest.fn().mockResolvedValue(undefined) };
     service = new EgressEventsIngestService(
       cursors as never,
       clients as never,
       proxy as never,
       statistics as never,
       publisher as never,
-      syncTargets as never,
+      assistantConfigurations as never,
     );
   });
 
@@ -138,8 +138,8 @@ describe('EgressEventsIngestService', () => {
     await service.ingestClient('c1');
 
     expect(publisher.publishEgressGuardFailed).toHaveBeenCalledTimes(2);
-    expect(syncTargets.markAgentPending).toHaveBeenCalledTimes(1);
-    expect(syncTargets.markAgentPending).toHaveBeenCalledWith('c1', 'agent-1');
+    expect(assistantConfigurations.markPending).toHaveBeenCalledTimes(1);
+    expect(assistantConfigurations.markPending).toHaveBeenCalledWith('c1', 'agent-1');
   });
 
   it('records errors on the cursor (older managers without the feed)', async () => {

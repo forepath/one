@@ -56,6 +56,9 @@ import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading
 import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import { combineLatest, distinctUntilChanged, filter, map, pairwise, startWith } from 'rxjs';
 
+import { createContributorNavItems, listContributorAdminPaths } from '../contributors/contributor-pages';
+import { CONTRIBUTOR_UIS } from '../contributors/contributor-uis.token';
+
 import {
   CONSOLE_MODE_HOME,
   isMainSidebarUrl,
@@ -115,6 +118,8 @@ export class AgentConsoleContainerComponent implements OnInit {
   protected readonly themeService = inject(ThemeService);
   protected readonly localeService = inject(LocaleService);
   private readonly authEnvironment = inject(IDENTITY_AUTH_ENVIRONMENT);
+  private readonly contributorNavItems = createContributorNavItems(inject(CONTRIBUTOR_UIS));
+  private readonly contributorPaths = listContributorAdminPaths(inject(CONTRIBUTOR_UIS));
 
   constructor() {
     // Show overlay before the first paint of Workspaces/Environments on tool-window pop-outs.
@@ -315,13 +320,7 @@ export class AgentConsoleContainerComponent implements OnInit {
       title: $localize`:@@featureContainer-adminOverviewTitle:Overview`,
       label: $localize`:@@featureContainer-adminOverview:Overview`,
     },
-    {
-      routerLink: ['/agent-config'],
-      activePaths: ['/agent-config', '/opencode-config'],
-      icon: 'bi-cpu',
-      title: $localize`:@@featureContainer-agentConfigTitle:Agent configuration`,
-      label: $localize`:@@featureContainer-agentConfig:Agent config`,
-    },
+    ...this.contributorNavItems,
     {
       routerLink: ['/connections'],
       activePaths: ['/connections'],
@@ -411,14 +410,24 @@ export class AgentConsoleContainerComponent implements OnInit {
           icon: 'bi-robot',
           title: $localize`:@@featureContainer-navGroupAgentsTitle:Agents: agent configuration and connections`,
           label: $localize`:@@featureContainer-navGroupAgents:Agents`,
-          items: pick('/agent-config', '/connections'),
+          items: pick(...this.contributorPathsOf('agents'), '/connections'),
         },
         {
           key: 'system',
           icon: 'bi-gear',
           title: $localize`:@@featureContainer-navGroupSystemTitle:System: users, apps, webhooks, queues, updates and settings`,
           label: $localize`:@@featureContainer-navGroupSystem:System`,
-          items: pick('/users', '/apps', '/mcp', '/webhooks', '/queues', '/packages', '/updates', '/system-settings'),
+          items: pick(
+            '/users',
+            '/apps',
+            '/mcp',
+            '/webhooks',
+            '/queues',
+            '/packages',
+            '/updates',
+            '/system-settings',
+            ...this.contributorPathsOf('system'),
+          ),
         },
       ]);
     }),
@@ -493,9 +502,13 @@ export class AgentConsoleContainerComponent implements OnInit {
     return $localize`:@@featureContainer-ariaLabelRole:Role ${role}:role:`;
   }
 
+  private contributorPathsOf(group: string): string[] {
+    return this.contributorNavItems.filter((item) => item.group === group).map((item) => item.routerLink.join('/'));
+  }
+
   /** Main nav routes that keep the app sidebar (excludes agent editor/vnc). */
   private shouldShowMainSidebar(url: string): boolean {
-    return isMainSidebarUrl(url);
+    return isMainSidebarUrl(url, this.contributorPaths);
   }
 
   private isToolWindowUrl(url: string): boolean {
@@ -604,7 +617,15 @@ export class AgentConsoleContainerComponent implements OnInit {
     ])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(([canAccessAdmin, url]) => {
-        this.consoleMode.set(nextConsoleMode({ url, canAccessAdmin, hadAdminAccess, current: this.consoleMode() }));
+        this.consoleMode.set(
+          nextConsoleMode({
+            url,
+            canAccessAdmin,
+            hadAdminAccess,
+            current: this.consoleMode(),
+            contributorPaths: this.contributorPaths,
+          }),
+        );
         hadAdminAccess = canAccessAdmin;
       });
 

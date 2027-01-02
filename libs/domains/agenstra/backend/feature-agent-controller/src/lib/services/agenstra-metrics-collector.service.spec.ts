@@ -3,6 +3,7 @@ const clearGauge = jest.fn();
 const shouldCollectOtelDbMetrics = jest.fn(() => true);
 
 jest.mock('@forepath/shared/backend/util-otel', () => ({
+  ...jest.requireActual('@forepath/shared/backend/util-otel'),
   clearGauge,
   setGauge,
   shouldCollectOtelDbMetrics,

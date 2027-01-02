@@ -1,0 +1,93 @@
+<h3
+  class="agent-config-editor__section-heading agent-config-editor__section-heading--with-lock"
+  opencodeLockHeading="/plugins"
+>
+  <span i18n="@@opencode-pluginsHeading">Plugins</span>
+</h3>
+<div class="agent-config-editor__section-toolbar">
+  <fpc-button
+    variant="secondary"
+    iconOnly
+    (clicked)="plugins.addPlugin()"
+    ariaLabel="Add plugin"
+    i18n-ariaLabel="@@opencode-addPlugin"
+  >
+    <i class="bi bi-plus" aria-hidden="true"></i>
+  </fpc-button>
+</div>
+@if (plugins.pluginEntries().length === 0) {
+  <div class="agent-config-editor__empty">
+    <fpc-empty-state size="sm" message="No plugins yet." i18n-message="@@opencode-pluginsEmpty" />
+  </div>
+} @else {
+  <fpc-list [flush]="true" ariaLabel="Plugins">
+    @for (plugin of plugins.pluginEntries(); track plugin.index) {
+      <fpc-list-item variant="condensed" [dirty]="plugin.dirty">
+        <span fpcListItemTitle>
+          {{ plugin.packageName || 'plugin' }}
+          @if (plugin.inherited) {
+            <fpc-badge color="secondary" class="ms-2" i18n="@@opencode-inheritedBadge">Inherited</fpc-badge>
+          }
+          @if (plugin.deleted) {
+            <fpc-badge color="warning" class="ms-2" i18n="@@opencode-removedBadge">Removed</fpc-badge>
+          }
+        </span>
+        <div fpcListItemActions>
+          <fpc-button
+            variant="danger"
+            iconOnly
+            [disabled]="plugin.inherited || plugin.deleted"
+            (clicked)="plugins.removePlugin(plugin.index)"
+            ariaLabel="Remove"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </fpc-button>
+        </div>
+        @if (!plugin.deleted) {
+          <div class="w-100">
+            <opencode-settings-row
+              title="Package"
+              description="npm package name or local path"
+              [dirty]="plugins.isPluginPackageDirty(plugin.index)"
+            >
+              <div class="d-flex gap-2 align-items-start w-100">
+                <fpc-form-control
+                  class="flex-grow-1"
+                  [ngModel]="plugin.packageName"
+                  (ngModelChange)="plugins.updatePluginPackage(plugin.index, $event)"
+                  [disabled]="plugin.inherited"
+                />
+                @if (isLocalEditorPath(plugin.packageName)) {
+                  <fpc-button
+                    variant="secondary"
+                    iconOnly
+                    [disabled]="plugin.inherited"
+                    (clicked)="context.editPathFile(plugin.packageName)"
+                    i18n-ariaLabel="@@opencode-openPath"
+                    ariaLabel="Open"
+                    title="Open"
+                  >
+                    <i class="bi bi-folder2-open" aria-hidden="true"></i>
+                  </fpc-button>
+                }
+              </div>
+            </opencode-settings-row>
+            <opencode-settings-row
+              title="Options"
+              description="Optional JSON object"
+              [dirty]="plugins.isPluginOptionsDirty(plugin.index)"
+            >
+              <fpc-form-control
+                controlType="textarea"
+                [rows]="3"
+                [ngModel]="plugin.optionsJson"
+                (ngModelChange)="plugins.updatePluginOptions(plugin.index, $event)"
+                [disabled]="plugin.inherited"
+              />
+            </opencode-settings-row>
+          </div>
+        }
+      </fpc-list-item>
+    }
+  </fpc-list>
+}

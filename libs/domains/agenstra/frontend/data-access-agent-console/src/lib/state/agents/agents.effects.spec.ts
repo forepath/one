@@ -7,7 +7,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { firstValueFrom, of, Subject, throwError, toArray } from 'rxjs';
 
 import { AgentsService } from '../../services/agents.service';
-import { OpencodeConfigService, type OpencodeCommandsListDto } from '../../services/opencode-config.service';
 import { refreshClientIsolation } from '../clients/clients.actions';
 import {
   forwardedEventReceived,
@@ -67,15 +66,20 @@ import {
   stopClientAgent$,
   updateClientAgent$,
 } from './agents.effects';
-import { initialAgentsState } from './agents.reducer';
 import { agentsReducer, initialAgentsState } from './agents.reducer';
 import { selectAgentsEntities, selectAgentsState } from './agents.selectors';
-import type { AgentResponseDto, CreateAgentDto, CreateAgentResponseDto, UpdateAgentDto } from './agents.types';
+import type {
+  AgentResponseDto,
+  AgentSlashCommand,
+  CreateAgentDto,
+  CreateAgentResponseDto,
+  UpdateAgentDto,
+} from './agents.types';
 
 describe('AgentsEffects', () => {
   let actions$: Actions;
   let agentsService: jest.Mocked<AgentsService>;
-  let opencodeConfigService: jest.Mocked<OpencodeConfigService>;
+  const appliedEvents = ['configurationApplied'];
   let store: jest.Mocked<Store>;
   const clientId = 'client-1';
   const mockAgent: AgentResponseDto = {
@@ -111,11 +115,6 @@ describe('AgentsEffects', () => {
       restartClientAgent: jest.fn(),
     } as any;
 
-    opencodeConfigService = {
-      getAgent: jest.fn(),
-      listAgentCommands: jest.fn(),
-    } as any;
-
     store = {
       select: jest.fn().mockReturnValue(
         of({
@@ -140,10 +139,6 @@ describe('AgentsEffects', () => {
         {
           provide: AgentsService,
           useValue: agentsService,
-        },
-        {
-          provide: OpencodeConfigService,
-          useValue: opencodeConfigService,
         },
         {
           provide: Store,
@@ -175,12 +170,14 @@ describe('AgentsEffects', () => {
     it('reloads the affected catalogs after config-only or recreating syncs', async () => {
       actions$ = of(
         forwardedEventReceived({
-          event: 'opencodeConfigSynced',
+          event: 'configurationApplied',
           payload: { success: true, data: { agentId: 'agent-1' }, timestamp: '2024-01-01' },
         }),
       );
 
-      expect(await firstValueFrom(refreshAgentCatalogsOnConfigSynced$(actions$, store).pipe(toArray()))).toEqual([
+      expect(
+        await firstValueFrom(refreshAgentCatalogsOnConfigSynced$(actions$, store, appliedEvents).pipe(toArray())),
+      ).toEqual([
         loadClientAgentModels({ clientId, agentId: 'agent-1' }),
         loadClientAgentCommands({ clientId, agentId: 'agent-1' }),
       ]);
@@ -191,7 +188,9 @@ describe('AgentsEffects', () => {
       async (action) => {
         actions$ = of(action);
 
-        expect(await firstValueFrom(refreshAgentCatalogsOnConfigSynced$(actions$, store).pipe(toArray()))).toEqual([
+        expect(
+          await firstValueFrom(refreshAgentCatalogsOnConfigSynced$(actions$, store, appliedEvents).pipe(toArray())),
+        ).toEqual([
           loadClientAgentModels({ clientId, agentId: 'agent-1' }),
           loadClientAgentCommands({ clientId, agentId: 'agent-1' }),
           loadClientAgentModels({ clientId, agentId: 'agent-2' }),
@@ -202,15 +201,17 @@ describe('AgentsEffects', () => {
     it('ignores unrelated, failed, malformed and uncached notifications', async () => {
       actions$ = of(
         forwardedEventReceived({ event: 'other', payload: {} }),
-        forwardedEventReceived({ event: 'opencodeConfigSynced', payload: { success: false } }),
-        forwardedEventReceived({ event: 'opencodeConfigSynced', payload: { success: true, data: {} } }),
+        forwardedEventReceived({ event: 'configurationApplied', payload: { success: false } }),
+        forwardedEventReceived({ event: 'configurationApplied', payload: { success: true, data: {} } }),
         forwardedEventReceived({
-          event: 'opencodeConfigSynced',
+          event: 'configurationApplied',
           payload: { success: true, data: { agentId: 'uncached-agent' } },
         }),
       );
 
-      expect(await firstValueFrom(refreshAgentCatalogsOnConfigSynced$(actions$, store).pipe(toArray()))).toEqual([]);
+      expect(
+        await firstValueFrom(refreshAgentCatalogsOnConfigSynced$(actions$, store, appliedEvents).pipe(toArray())),
+      ).toEqual([]);
     });
 
     it('ignores notifications without a selected workspace', async () => {
@@ -219,12 +220,14 @@ describe('AgentsEffects', () => {
       );
       actions$ = of(
         forwardedEventReceived({
-          event: 'opencodeConfigSynced',
+          event: 'configurationApplied',
           payload: { success: true, data: { agentId: 'agent-1' } },
         }),
       );
 
-      expect(await firstValueFrom(refreshAgentCatalogsOnConfigSynced$(actions$, store).pipe(toArray()))).toEqual([]);
+      expect(
+        await firstValueFrom(refreshAgentCatalogsOnConfigSynced$(actions$, store, appliedEvents).pipe(toArray())),
+      ).toEqual([]);
     });
 
     it('retries a previously failed model catalog after sync', async () => {
@@ -240,14 +243,14 @@ describe('AgentsEffects', () => {
       );
       actions$ = of(
         forwardedEventReceived({
-          event: 'opencodeConfigSynced',
+          event: 'configurationApplied',
           payload: { success: true, data: { agentId: 'agent-1' } },
         }),
       );
 
-      expect(await firstValueFrom(refreshAgentCatalogsOnConfigSynced$(actions$, store).pipe(toArray()))).toEqual([
-        loadClientAgentModels({ clientId, agentId: 'agent-1' }),
-      ]);
+      expect(
+        await firstValueFrom(refreshAgentCatalogsOnConfigSynced$(actions$, store, appliedEvents).pipe(toArray())),
+      ).toEqual([loadClientAgentModels({ clientId, agentId: 'agent-1' })]);
     });
   });
 
@@ -841,150 +844,50 @@ describe('AgentsEffects', () => {
 
   describe('loadClientAgentCommandsFromConfig$', () => {
     const agentId = 'agent-1';
+    const commands: AgentSlashCommand[] = [{ name: '/ship', description: 'Ship it', source: 'command' }];
 
     it('keeps command refreshes independent across environments', () => {
       const requests = new Subject<ReturnType<typeof loadClientAgentCommands>>();
-      const first = new Subject<OpencodeCommandsListDto>();
-      const second = new Subject<OpencodeCommandsListDto>();
-
-      opencodeConfigService.listAgentCommands.mockReturnValueOnce(first).mockReturnValueOnce(second);
+      const first = new Subject<AgentSlashCommand[]>();
+      const second = new Subject<AgentSlashCommand[]>();
+      const listCommands = jest.fn().mockReturnValueOnce(first).mockReturnValueOnce(second);
       const results: unknown[] = [];
-      const subscription = loadClientAgentCommandsFromConfig$(requests, opencodeConfigService).subscribe((action) =>
+      const subscription = loadClientAgentCommandsFromConfig$(requests, listCommands).subscribe((action) =>
         results.push(action),
       );
 
       requests.next(loadClientAgentCommands({ clientId, agentId }));
       requests.next(loadClientAgentCommands({ clientId, agentId: 'agent-2' }));
-      first.next({ commands: [{ name: 'custom', description: 'Custom', source: 'command' }] });
-      second.next({ commands: [{ name: 'other', description: 'Other', source: 'command' }] });
+      first.next(commands);
+      second.next([]);
 
+      expect(listCommands.mock.calls).toEqual([
+        [clientId, agentId],
+        [clientId, 'agent-2'],
+      ]);
       expect(results).toEqual([
-        loadClientAgentCommandsSuccess({
-          clientId,
-          agentId,
-          commands: [{ name: '/custom', description: 'Custom', source: 'command' }],
-        }),
-        loadClientAgentCommandsSuccess({
-          clientId,
-          agentId: 'agent-2',
-          commands: [{ name: '/other', description: 'Other', source: 'command' }],
-        }),
+        loadClientAgentCommandsSuccess({ clientId, agentId, commands }),
+        loadClientAgentCommandsSuccess({ clientId, agentId: 'agent-2', commands: [] }),
       ]);
       subscription.unsubscribe();
     });
 
-    it('should load slash commands from the OpenCode worker command list', (done) => {
-      const action = loadClientAgentCommands({ clientId, agentId });
-      const outcome = loadClientAgentCommandsSuccess({
-        clientId,
-        agentId,
-        commands: [
-          { name: '/review', description: 'Review', source: 'command' },
-          { name: '/ship', description: 'Ship it', source: 'command' },
-          { name: '/typescript', description: 'TS patterns', source: 'skill' },
-        ],
-      });
+    it('reports a failure and goes on', () => {
+      const requests = new Subject<ReturnType<typeof loadClientAgentCommands>>();
+      const listCommands = jest
+        .fn()
+        .mockReturnValueOnce(throwError(() => new Error('offline')))
+        .mockReturnValueOnce(of(commands));
+      const results: unknown[] = [];
 
-      opencodeConfigService.listAgentCommands = jest.fn().mockReturnValue(
-        of({
-          commands: [
-            { name: 'ship', description: 'Ship it', source: 'command' },
-            { name: 'review', description: 'Review', source: 'command' },
-            { name: 'typescript', description: 'TS patterns', source: 'skill' },
-          ],
-        }),
-      );
-      actions$ = of(action);
+      loadClientAgentCommandsFromConfig$(requests, listCommands).subscribe((action) => results.push(action));
+      requests.next(loadClientAgentCommands({ clientId, agentId }));
+      requests.next(loadClientAgentCommands({ clientId, agentId }));
 
-      TestBed.runInInjectionContext(() => {
-        loadClientAgentCommandsFromConfig$(actions$).subscribe((result) => {
-          expect(result).toEqual(outcome);
-          done();
-        });
-      });
-    });
-
-    it('should include inherited additive command keys from higher layers', (done) => {
-      const action = loadClientAgentCommands({ clientId, agentId });
-      const outcome = loadClientAgentCommandsSuccess({
-        clientId,
-        agentId,
-        commands: [
-          { name: '/global-cmd' },
-          { name: '/init', description: 'guided AGENTS.md setup' },
-          { name: '/local-cmd' },
-          { name: '/review', description: 'review changes [commit|branch|pr], defaults to uncommitted' },
-          { name: '/workspace-cmd' },
-        ],
-      });
-
-      opencodeConfigService.listAgentCommands = jest.fn().mockReturnValue(of({ commands: [] }));
-      opencodeConfigService.getAgent.mockReturnValue(
-        of({
-          config: { commands: { 'local-cmd': { template: 'Local' } } },
-          secretKeys: [],
-          effective: {
-            commands: {
-              'local-cmd': { template: 'Local' },
-              'workspace-cmd': { template: 'Workspace' },
-            },
-          },
-          inheritedAdditive: [{ path: '/commands', keys: ['global-cmd', 'workspace-cmd'] }],
-        }),
-      );
-      actions$ = of(action);
-
-      TestBed.runInInjectionContext(() => {
-        loadClientAgentCommandsFromConfig$(actions$).subscribe((result) => {
-          expect(result).toEqual(outcome);
-          done();
-        });
-      });
-    });
-
-    it('should fall back to overlay config commands when effective is absent', (done) => {
-      const action = loadClientAgentCommands({ clientId, agentId });
-      const outcome = loadClientAgentCommandsSuccess({
-        clientId,
-        agentId,
-        commands: [
-          { name: '/init', description: 'guided AGENTS.md setup' },
-          { name: '/review', description: 'review changes [commit|branch|pr], defaults to uncommitted' },
-          { name: '/ship' },
-        ],
-      });
-
-      opencodeConfigService.listAgentCommands = jest.fn().mockReturnValue(throwError(() => new Error('offline')));
-      opencodeConfigService.getAgent.mockReturnValue(
-        of({
-          config: { commands: { ship: { template: 'Ship' } } },
-          secretKeys: [],
-        }),
-      );
-      actions$ = of(action);
-
-      TestBed.runInInjectionContext(() => {
-        loadClientAgentCommandsFromConfig$(actions$).subscribe((result) => {
-          expect(result).toEqual(outcome);
-          done();
-        });
-      });
-    });
-
-    it('should return loadClientAgentCommandsFailure on error', (done) => {
-      const action = loadClientAgentCommands({ clientId, agentId });
-      const outcome = loadClientAgentCommandsFailure({ clientId, agentId });
-
-      opencodeConfigService.listAgentCommands = jest.fn().mockReturnValue(of({ commands: [] }));
-      opencodeConfigService.getAgent.mockReturnValue(throwError(() => new Error('Config failed')));
-      actions$ = of(action);
-
-      TestBed.runInInjectionContext(() => {
-        loadClientAgentCommandsFromConfig$(actions$).subscribe((result) => {
-          expect(result).toEqual(outcome);
-          done();
-        });
-      });
+      expect(results).toEqual([
+        loadClientAgentCommandsFailure({ clientId, agentId }),
+        loadClientAgentCommandsSuccess({ clientId, agentId, commands }),
+      ]);
     });
   });
 });

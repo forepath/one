@@ -27,6 +27,7 @@ function recordingRunner(rows: (sql: string) => unknown[] = () => []) {
 }
 
 const maxPlaceholder = (sql: string) => Math.max(0, ...[...sql.matchAll(/\$(\d+)/g)].map((match) => Number(match[1])));
+const assistants = { listSyncTables: () => ['acme_sync_targets', 'acme_file_targets'] };
 const context = { scopeKey: 'instance', itemLimit: 200, now: new Date('2026-11-24T10:00:00Z') };
 
 describe('Agenstra action center sources', () => {
@@ -34,7 +35,7 @@ describe('Agenstra action center sources', () => {
     const { captured, runner } = recordingRunner();
 
     for (const source of [
-      new AgenstraWorkspacesActionSource(runner as never),
+      new AgenstraWorkspacesActionSource(runner as never, assistants as never),
       new PlatformWebhooksActionSource(runner),
       new PlatformEmailDeliveryActionSource(runner),
     ]) {
@@ -51,8 +52,40 @@ describe('Agenstra action center sources', () => {
     }
   });
 
+  it('looks for failed configurations in the tables of the assistants', async () => {
+    const isSync = (sql: string) => sql.includes("sync_status = 'failed'");
+    const { captured, runner } = recordingRunner((sql) =>
+      isSync(sql)
+        ? [
+            {
+              id: 'c-1:a-1',
+              client_id: 'c-1',
+              client_name: 'Shop',
+              agent_id: 'a-1',
+              error: 'down',
+              at: null,
+              total: '1',
+            },
+          ]
+        : [{ count: '1' }].filter(() => sql.includes('AS count FROM clients')),
+    );
+    const groups = await new AgenstraWorkspacesActionSource(runner as never, assistants as never).collect(context);
+
+    expect(groups.map(({ type }) => type)).toEqual([AGENSTRA_ACTION_TYPES.configSyncFailed]);
+    expect(captured.find(({ sql }) => isSync(sql))?.sql).toMatch(
+      /FROM acme_sync_targets WHERE .* UNION ALL SELECT .* FROM acme_file_targets WHERE/,
+    );
+
+    const none = recordingRunner();
+
+    await new AgenstraWorkspacesActionSource(none.runner as never, { listSyncTables: () => [] } as never).collect(
+      context,
+    );
+    expect(none.captured.some(({ sql }) => isSync(sql))).toBe(false);
+  });
+
   it('declares the whole Agenstra catalog', () => {
-    expect([...new AgenstraWorkspacesActionSource({} as never).types].sort()).toEqual(
+    expect([...new AgenstraWorkspacesActionSource({} as never, assistants as never).types].sort()).toEqual(
       [...Object.values(AGENSTRA_ACTION_TYPES)].sort(),
     );
   });
@@ -77,7 +110,7 @@ describe('Agenstra action center sources', () => {
           ]
         : [];
     });
-    const groups = await new AgenstraWorkspacesActionSource(runner as never).collect(context);
+    const groups = await new AgenstraWorkspacesActionSource(runner as never, assistants as never).collect(context);
 
     expect(groups.map((group) => group.type)).toEqual([
       AGENSTRA_ACTION_TYPES.setupFirstWorkspace,

@@ -29,7 +29,7 @@ import { ComponentReuseStrategy } from './strategies/component-reuse.strategy';
 // The real routes load the whole console; a marker proves that the lazy route imports the right file and export.
 const mockFeatureRoutes = [{ path: 'feature-agent-console-marker' }];
 
-jest.mock('./app.routes', () => ({ appRoutes: mockFeatureRoutes }));
+jest.mock('./app.routes', () => ({ loadAppRoutes: async () => mockFeatureRoutes }));
 
 describe('appConfig (agent console)', () => {
   const restApi = environment.console.urls.restApi;
@@ -202,7 +202,9 @@ describe('appConfig (agent console)', () => {
       const routes = TestBed.inject(Router).config;
 
       expect(routes.map((route) => route.path)).toEqual(['']);
-      await expect((routes[0].loadChildren as () => Promise<Route[]>)()).resolves.toBe(mockFeatureRoutes);
+      await expect(TestBed.runInInjectionContext(routes[0].loadChildren as () => Promise<Route[]>)).resolves.toBe(
+        mockFeatureRoutes,
+      );
     });
 
     it('inherits route params into child routes', () => {

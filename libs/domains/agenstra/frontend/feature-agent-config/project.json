@@ -1,9 +1,0 @@
-{
-  "name": "agenstra-frontend-feature-agent-config",
-  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/domains/agenstra/frontend/feature-agent-config/src",
-  "prefix": "agenstra",
-  "projectType": "library",
-  "tags": ["domain:agenstra", "scope:frontend", "type:feature", "license:busl"],
-  "targets": {}
-}

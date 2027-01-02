@@ -1,0 +1,22 @@
+{
+  "name": "@agenstra/opencode-console",
+  "version": "0.0.1",
+  "private": true,
+  "license": "BUSL-1.1",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@angular/common": "22.2.7",
+    "@angular/core": "22.2.7",
+    "@angular/forms": "22.2.7",
+    "@forepath/agenstra/frontend/ui-reference-combobox": "*",
+    "@forepath/agenstra/frontend/util-contributor-host": "*",
+    "@forepath/agenstra/frontend/util-file-tree": "*",
+    "@forepath/agenstra/shared/util-opencode-config": "*",
+    "@forepath/agenstra/shared/util-opencode-mcp-servers": "*",
+    "@forepath/agenstra/shared/util-opencode-providers": "*",
+    "@forepath/shared/frontend/ui-components": "*",
+    "@forepath/shared/frontend/util-contributor-ui": "*",
+    "@forepath/shared/frontend/util-modal-flow": "*",
+    "rxjs": "7.8.2"
+  }
+}

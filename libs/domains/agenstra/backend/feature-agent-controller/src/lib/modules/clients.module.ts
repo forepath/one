@@ -29,8 +29,6 @@ import { AgenstraActionCenterGateway } from '../action-center/agenstra-action-ce
 import { AgenstraActionCenterRegistrar } from '../action-center/agenstra-action-center.registrar';
 import { AgenstraWorkspacesActionSource } from '../action-center/agenstra-workspaces.action-source';
 import { AdminActionCenterController } from '../controllers/admin-action-center.controller';
-import { AdminOpencodeConfigController } from '../controllers/admin-opencode-config.controller';
-import { AdminOpencodeLayerFilesController } from '../controllers/admin-opencode-layer-files.controller';
 import { AdminOverviewController } from '../controllers/admin-overview.controller';
 import { AgentTasksController } from '../controllers/agent-tasks.controller';
 import { AttachmentsController } from '../controllers/attachments.controller';
@@ -40,8 +38,6 @@ import { ClientAgentAutonomyController } from '../controllers/client-agent-auton
 import { ClientAgentEgressController } from '../controllers/client-agent-egress.controller';
 import { ClientDeploymentsController } from '../controllers/client-deployments.controller';
 import { ClientIsolationController } from '../controllers/client-isolation.controller';
-import { ClientOpencodeConfigController } from '../controllers/client-opencode-config.controller';
-import { ClientOpencodeLayerFilesController } from '../controllers/client-opencode-layer-files.controller';
 import { ClientStatisticsController } from '../controllers/client-statistics.controller';
 import { ClientsAgentAutomationProxyController } from '../controllers/clients-agent-automation-proxy.controller';
 import { ClientsConfigurationOverridesController } from '../controllers/clients-configuration-overrides.controller';
@@ -52,10 +48,7 @@ import { ClientsController } from '../controllers/clients.controller';
 import { DeploymentConnectionsController } from '../controllers/deployment-connections.controller';
 import { InAppNotificationsController } from '../controllers/in-app-notifications.controller';
 import { KnowledgeTreeController } from '../controllers/knowledge-tree.controller';
-import { McpOAuthCallbackController } from '../controllers/mcp-oauth-callback.controller';
 import { OpenAiCompatibleController } from '../controllers/openai-compatible.controller';
-import { OpencodeMcpServersController } from '../controllers/opencode-mcp-servers.controller';
-import { OpencodeProvidersController } from '../controllers/opencode-providers.controller';
 import { StatisticsController } from '../controllers/statistics.controller';
 import { TicketAutomationController } from '../controllers/ticket-automation.controller';
 import { TicketsController } from '../controllers/tickets.controller';
@@ -67,22 +60,14 @@ import { ChatPlanActivityEntity } from '../entities/chat-plan-activity.entity';
 import { ChatPlanEntity } from '../entities/chat-plan.entity';
 import { ClientAgentAutonomyEntity } from '../entities/client-agent-autonomy.entity';
 import { ClientIsolationSnapshotEntity } from '../entities/client-isolation-snapshot.entity';
-import { ClientOpencodeConfigEntity } from '../entities/client-opencode-config.entity';
 import { DeploymentConnectionEntity } from '../entities/deployment-connection.entity';
 import { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { EgressEventIngestCursorEntity } from '../entities/egress-event-ingest-cursor.entity';
-import { GlobalOpencodeConfigEntity } from '../entities/global-opencode-config.entity';
 import { KnowledgeNodeEmbeddingEntity } from '../entities/knowledge-node-embedding.entity';
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
 import { KnowledgePageActivityEntity } from '../entities/knowledge-page-activity.entity';
 import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
-import { McpOAuthPendingFlowEntity } from '../entities/mcp-oauth-pending-flow.entity';
-import { OpencodeConfigSyncTargetEntity } from '../entities/opencode-config-sync-target.entity';
-import { OpencodeLayerFileSyncTargetEntity } from '../entities/opencode-layer-file-sync-target.entity';
-import { OpencodeLayerFileEntity } from '../entities/opencode-layer-file.entity';
-import { OpencodeMcpServerEntity } from '../entities/opencode-mcp-server.entity';
-import { OpencodeProviderEntity } from '../entities/opencode-provider.entity';
 import { ProvisioningReferenceEntity } from '../entities/provisioning-reference.entity';
 import { TicketActivityEntity } from '../entities/ticket-activity.entity';
 import { TicketAutomationLeaseEntity } from '../entities/ticket-automation-lease.entity';
@@ -127,11 +112,13 @@ import { AgentDeploymentSourcesService } from '../services/agent-deployment-sour
 import { AgentHandoffRequestHandlerService } from '../services/agent-handoff-request-handler.service';
 import { AgentHandoffRunnerService } from '../services/agent-handoff-runner.service';
 import { AgentHandoffsService } from '../services/agent-handoffs.service';
+import { AgentManagerRequestsService } from '../services/agent-manager-requests.service';
 import { AgentTaskChatSyncService } from '../services/agent-task-chat-sync.service';
 import { AgentTaskRealtimeService } from '../services/agent-task-realtime.service';
 import { AgentTaskRequestHandlerService } from '../services/agent-task-request-handler.service';
 import { AgentTaskRunnerService } from '../services/agent-task-runner.service';
 import { AgentTasksService } from '../services/agent-tasks.service';
+import { AssistantConfigurationsService } from '../services/assistant-configurations.service';
 import { AutoContextResolverService } from '../services/auto-context-resolver.service';
 import { AutonomousRunOrchestratorService } from '../services/autonomous-run-orchestrator.service';
 import { ChatPlanActivityService } from '../services/chat-plan-activity.service';
@@ -146,7 +133,6 @@ import { ClientAgentFileSystemProxyService } from '../services/client-agent-file
 import { ClientAgentGraphProxyService } from '../services/client-agent-graph-proxy.service';
 import { ClientAgentMembershipService } from '../services/client-agent-membership.service';
 import { ClientAgentMessagesProxyService } from '../services/client-agent-messages-proxy.service';
-import { ClientAgentOpencodeConfigProxyService } from '../services/client-agent-opencode-config-proxy.service';
 import { ClientAgentProxyService } from '../services/client-agent-proxy.service';
 import { ClientAgentVcsProxyService } from '../services/client-agent-vcs-proxy.service';
 import { ClientAgentVncProxyService } from '../services/client-agent-vnc-proxy.service';
@@ -165,18 +151,9 @@ import { KnowledgeEmbeddingIndexService } from '../services/embeddings/knowledge
 import { LocalEmbeddingProvider } from '../services/embeddings/local-embedding.provider';
 import { KnowledgeBoardRealtimeService } from '../services/knowledge-board-realtime.service';
 import { KnowledgeTreeService } from '../services/knowledge-tree.service';
-import { McpOAuthPendingFlowService } from '../services/mcp-oauth-pending-flow.service';
 import { OpenAiClientToolTurnsService } from '../services/openai-client-tool-turns.service';
 import { OpenAiCompatibleService } from '../services/openai-compatible.service';
 import { OpenAiTurnRelayStore } from '../services/openai-turn-relay.store';
-import { OpencodeConfigSyncTargetsService } from '../services/opencode-config-sync-targets.service';
-import { OpencodeConfigService } from '../services/opencode-config.service';
-import { OpencodeEffectiveConfigSyncService } from '../services/opencode-effective-config-sync.service';
-import { OpencodeLayerFilesService } from '../services/opencode-layer-files.service';
-import { OpencodeMcpServersBootstrapService } from '../services/opencode-mcp-servers-bootstrap.service';
-import { OpencodeMcpServersCatalogService } from '../services/opencode-mcp-servers-catalog.service';
-import { OpencodeProvidersBootstrapService } from '../services/opencode-providers-bootstrap.service';
-import { OpencodeProvidersCatalogService } from '../services/opencode-providers-catalog.service';
 import { ProvisioningService } from '../services/provisioning.service';
 import { RemoteAgentsSessionService } from '../services/remote-agents-session.service';
 import { StatisticsAgentSyncService } from '../services/statistics-agent-sync.service';
@@ -184,6 +161,7 @@ import { TicketAutomationChatSyncService } from '../services/ticket-automation-c
 import { TicketAutomationService } from '../services/ticket-automation.service';
 import { TicketBoardRealtimeService } from '../services/ticket-board-realtime.service';
 import { TicketsService } from '../services/tickets.service';
+import { WorkspaceAccessService } from '../services/workspace-access.service';
 import { WorkspaceGraphChangeNotifierService } from '../services/workspace-graph-change-notifier.service';
 import { WorkspaceGraphSnapshotService } from '../services/workspace-graph-snapshot.service';
 import { WorkspaceGraphViewService } from '../services/workspace-graph-view.service';
@@ -232,14 +210,6 @@ import { StatisticsModule } from './statistics.module';
       KnowledgeRelationEntity,
       UserChatSessionReadStateEntity,
       UserEnvironmentReadStateEntity,
-      GlobalOpencodeConfigEntity,
-      ClientOpencodeConfigEntity,
-      OpencodeProviderEntity,
-      OpencodeMcpServerEntity,
-      McpOAuthPendingFlowEntity,
-      OpencodeLayerFileEntity,
-      OpencodeLayerFileSyncTargetEntity,
-      OpencodeConfigSyncTargetEntity,
       EgressEventIngestCursorEntity,
       ClientIsolationSnapshotEntity,
       WorkspaceGraphSnapshotEntity,
@@ -276,15 +246,8 @@ import { StatisticsModule } from './statistics.module';
     ClientsAgentAutomationProxyController,
     ClientsWorkspaceSearchController,
     ClientsGraphController,
-    AdminOpencodeConfigController,
-    AdminOpencodeLayerFilesController,
-    ClientOpencodeConfigController,
     ClientAgentEgressController,
     ClientIsolationController,
-    McpOAuthCallbackController,
-    ClientOpencodeLayerFilesController,
-    OpencodeProvidersController,
-    OpencodeMcpServersController,
   ],
   providers: [
     AgenstraMetricsCollectorService,
@@ -343,23 +306,16 @@ import { StatisticsModule } from './statistics.module';
     ClientAgentVncProxyService,
     ControllerVncTicketService,
     ClientWorkspaceConfigurationOverridesProxyService,
-    ClientAgentOpencodeConfigProxyService,
-    McpOAuthPendingFlowService,
     ClientAgentGraphProxyService,
     WorkspaceGraphSnapshotsRepository,
     WorkspaceGraphChangeNotifierService,
     WorkspaceGraphSnapshotService,
     WorkspaceGraphViewService,
-    OpencodeConfigService,
-    OpencodeProvidersCatalogService,
-    OpencodeProvidersBootstrapService,
-    OpencodeMcpServersCatalogService,
-    OpencodeMcpServersBootstrapService,
-    OpencodeEffectiveConfigSyncService,
-    OpencodeConfigSyncTargetsService,
+    AssistantConfigurationsService,
+    WorkspaceAccessService,
+    AgentManagerRequestsService,
     EgressEventsIngestService,
     ClientIsolationService,
-    OpencodeLayerFilesService,
     ClientAgentCredentialsRepository,
     ClientAgentCredentialsService,
     SocketAuthService,
@@ -435,12 +391,11 @@ import { StatisticsModule } from './statistics.module';
     AutonomousRunOrchestratorService,
     AgentTaskRunnerService,
     AgentHandoffRunnerService,
-    OpencodeProvidersCatalogService,
-    OpencodeMcpServersCatalogService,
-    OpencodeConfigSyncTargetsService,
+    AssistantConfigurationsService,
+    WorkspaceAccessService,
+    AgentManagerRequestsService,
     EgressEventsIngestService,
     ClientIsolationService,
-    OpencodeLayerFilesService,
   ],
 })
 export class ClientsModule {}

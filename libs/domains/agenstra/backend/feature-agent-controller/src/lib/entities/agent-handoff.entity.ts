@@ -75,7 +75,7 @@ export class AgentHandoffEntity {
   @Column({ type: 'text', name: 'message' })
   message!: string;
 
-  /** OpenCode `provider/model` of the target turn; `null` uses the target's default model. */
+  /** `provider/model` of the target turn; `null` uses the target's default model. */
   @Column({ type: 'varchar', length: 256, name: 'model', nullable: true })
   model?: string | null;
 

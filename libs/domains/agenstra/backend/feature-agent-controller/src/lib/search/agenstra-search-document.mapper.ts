@@ -1,3 +1,4 @@
+import { joinSearchable, toSearchDate } from '@forepath/agenstra/backend/util-contributor-host';
 import type { ClientEntity } from '@forepath/identity/backend';
 
 import type { AtlassianSiteConnectionEntity } from '../entities/atlassian-site-connection.entity';
@@ -15,26 +16,11 @@ import type { StatisticsEntityEventEntity } from '../entities/statistics-entity-
 import type { StatisticsUserEntity } from '../entities/statistics-user.entity';
 import type { TicketEntity } from '../entities/ticket.entity';
 
-import type { AgenstraSearchDocument, AgenstraSearchEntityType } from './agenstra-search.types';
-
-function joinSearchable(parts: Array<string | number | null | undefined>): string {
-  return parts
-    .map((part) => (part === null || part === undefined ? '' : String(part).trim()))
-    .filter((part) => part.length > 0)
-    .join(' ');
-}
-
-function toIso(value: Date | string | null | undefined): string | null {
-  if (!value) {
-    return null;
-  }
-
-  if (value instanceof Date) {
-    return value.toISOString();
-  }
-
-  return String(value);
-}
+import {
+  AGENSTRA_SEARCH_ENTITY_TYPES,
+  type AgenstraSearchDocument,
+  type AgenstraSearchEntityType,
+} from './agenstra-search.types';
 
 export function mapClientToSearchDocument(client: ClientEntity): AgenstraSearchDocument {
   return {
@@ -43,8 +29,8 @@ export function mapClientToSearchDocument(client: ClientEntity): AgenstraSearchD
     clientId: client.id,
     name: client.name,
     description: client.description ?? null,
-    createdAt: toIso(client.createdAt),
-    updatedAt: toIso(client.updatedAt),
+    createdAt: toSearchDate(client.createdAt),
+    updatedAt: toSearchDate(client.updatedAt),
     searchableText: joinSearchable([client.id, client.name, client.description, client.endpoint]),
   };
 }
@@ -61,8 +47,8 @@ export function mapAgentToSearchDocument(
     name: agent.name ?? null,
     description: agent.description ?? null,
     agentType: agent.agentType,
-    createdAt: toIso(agent.createdAt),
-    updatedAt: toIso(agent.updatedAt),
+    createdAt: toSearchDate(agent.createdAt),
+    updatedAt: toSearchDate(agent.updatedAt),
     searchableText: joinSearchable([agent.originalAgentId, agent.name, agent.description, agent.agentType]),
   };
 }
@@ -76,8 +62,8 @@ export function mapTicketToSearchDocument(ticket: TicketEntity): AgenstraSearchD
     content: ticket.content ?? null,
     status: ticket.status,
     priority: ticket.priority,
-    createdAt: toIso(ticket.createdAt),
-    updatedAt: toIso(ticket.updatedAt),
+    createdAt: toSearchDate(ticket.createdAt),
+    updatedAt: toSearchDate(ticket.updatedAt),
     searchableText: joinSearchable([
       ticket.id,
       ticket.title,
@@ -97,8 +83,8 @@ export function mapKnowledgeNodeToSearchDocument(node: KnowledgeNodeEntity): Age
     title: node.title,
     content: node.content ?? null,
     status: node.nodeType,
-    createdAt: toIso(node.createdAt),
-    updatedAt: toIso(node.updatedAt),
+    createdAt: toSearchDate(node.createdAt),
+    updatedAt: toSearchDate(node.updatedAt),
     searchableText: joinSearchable([node.id, node.title, node.content, node.nodeType, node.longSha]),
   };
 }
@@ -116,7 +102,7 @@ export function mapChatIoToSearchDocument(
     interactionKind: row.interactionKind,
     wordCount: row.wordCount,
     charCount: row.charCount,
-    createdAt: toIso(row.occurredAt),
+    createdAt: toSearchDate(row.occurredAt),
     searchableText: joinSearchable([row.id, row.direction, row.interactionKind, row.wordCount, row.charCount]),
   };
 }
@@ -136,7 +122,7 @@ export function mapFilterDropToSearchDocument(
     direction: row.direction,
     wordCount: row.wordCount,
     charCount: row.charCount,
-    createdAt: toIso(row.occurredAt),
+    createdAt: toSearchDate(row.occurredAt),
     searchableText: joinSearchable([row.id, row.filterType, row.filterDisplayName, row.filterReason, row.direction]),
   };
 }
@@ -156,7 +142,7 @@ export function mapFilterFlagToSearchDocument(
     direction: row.direction,
     wordCount: row.wordCount,
     charCount: row.charCount,
-    createdAt: toIso(row.occurredAt),
+    createdAt: toSearchDate(row.occurredAt),
     searchableText: joinSearchable([row.id, row.filterType, row.filterDisplayName, row.filterReason, row.direction]),
   };
 }
@@ -177,7 +163,7 @@ export function mapEgressEventToSearchDocument(
     kind: row.kind,
     rule: row.rule ?? null,
     label: row.matchedEntry ?? null,
-    createdAt: toIso(row.occurredAt),
+    createdAt: toSearchDate(row.occurredAt),
     searchableText: joinSearchable([
       row.id,
       row.host,
@@ -205,7 +191,7 @@ export function mapEntityEventToSearchDocument(
     entityEventType: row.eventType,
     status: row.entityType,
     originalEntityId: row.originalEntityId,
-    createdAt: toIso(row.occurredAt),
+    createdAt: toSearchDate(row.occurredAt),
     searchableText: joinSearchable([row.id, row.eventType, row.entityType, row.originalEntityId]),
   };
 }
@@ -221,8 +207,8 @@ export function mapAtlassianConnectionToSearchDocument(
     baseUrl: connection.baseUrl,
     // Non-secret identifiers only: never `apiToken` / `oauthClientSecret`.
     accountEmail: connection.accountEmail ?? null,
-    createdAt: toIso(connection.createdAt),
-    updatedAt: toIso(connection.updatedAt),
+    createdAt: toSearchDate(connection.createdAt),
+    updatedAt: toSearchDate(connection.updatedAt),
     searchableText: joinSearchable([
       connection.id,
       connection.label,
@@ -245,8 +231,8 @@ export function mapDeploymentConnectionToSearchDocument(
     baseUrl: connection.baseUrl ?? null,
     provider: connection.provider,
     status: connection.lastTestStatus,
-    createdAt: toIso(connection.createdAt),
-    updatedAt: toIso(connection.updatedAt),
+    createdAt: toSearchDate(connection.createdAt),
+    updatedAt: toSearchDate(connection.updatedAt),
     searchableText: joinSearchable([
       connection.id,
       connection.label,
@@ -268,8 +254,8 @@ export function mapImportConfigToSearchDocument(config: ExternalImportConfigEnti
     provider: config.provider,
     importKind: config.importKind,
     status: config.enabled ? 'enabled' : 'disabled',
-    createdAt: toIso(config.createdAt),
-    updatedAt: toIso(config.updatedAt),
+    createdAt: toSearchDate(config.createdAt),
+    updatedAt: toSearchDate(config.updatedAt),
     searchableText: joinSearchable([
       config.id,
       config.provider,
@@ -295,8 +281,8 @@ export function mapEnvironmentToSearchDocument(input: {
     clientId: input.clientId,
     agentId: input.agentId ?? null,
     variable: input.variable ?? null,
-    createdAt: toIso(input.createdAt),
-    updatedAt: toIso(input.updatedAt),
+    createdAt: toSearchDate(input.createdAt),
+    updatedAt: toSearchDate(input.updatedAt),
     searchableText: joinSearchable([input.id, input.agentId, input.variable]),
   };
 }
@@ -307,80 +293,9 @@ export function mapUserToSearchDocument(user: StatisticsUserEntity): AgenstraSea
     entityType: 'users',
     instanceScoped: true,
     role: user.role,
-    createdAt: toIso(user.createdAt),
-    updatedAt: toIso(user.updatedAt),
+    createdAt: toSearchDate(user.createdAt),
+    updatedAt: toSearchDate(user.updatedAt),
     searchableText: joinSearchable([user.id, user.originalUserId, user.role]),
-  };
-}
-
-export function mapOpencodeProviderToSearchDocument(provider: {
-  id: string;
-  name: string;
-  npm?: string | null;
-  api?: string | null;
-  env?: string[] | null;
-  models?: Array<{ id?: string; name?: string }> | null;
-  createdAt?: Date | string | null;
-  updatedAt?: Date | string | null;
-}): AgenstraSearchDocument {
-  const modelIds = Array.isArray(provider.models)
-    ? provider.models.map((model) => model?.id).filter((id): id is string => typeof id === 'string' && id.length > 0)
-    : [];
-  const modelNames = Array.isArray(provider.models)
-    ? provider.models
-        .map((model) => model?.name)
-        .filter((name): name is string => typeof name === 'string' && name.length > 0)
-    : [];
-
-  return {
-    id: provider.id,
-    entityType: 'opencode-providers',
-    instanceScoped: true,
-    name: provider.name,
-    provider: provider.npm ?? null,
-    label: provider.api ?? null,
-    createdAt: toIso(provider.createdAt),
-    updatedAt: toIso(provider.updatedAt),
-    searchableText: joinSearchable([
-      provider.id,
-      provider.name,
-      provider.npm,
-      provider.api,
-      ...(provider.env ?? []),
-      ...modelIds,
-      ...modelNames,
-    ]),
-  };
-}
-
-export function mapOpencodeMcpServerToSearchDocument(server: {
-  name: string;
-  title: string;
-  description: string;
-  version?: string | null;
-  status?: string | null;
-  websiteUrl?: string | null;
-  createdAt?: Date | string | null;
-  updatedAt?: Date | string | null;
-}): AgenstraSearchDocument {
-  return {
-    id: server.name,
-    entityType: 'opencode-mcp-servers',
-    instanceScoped: true,
-    name: server.name,
-    title: server.title,
-    description: server.description,
-    status: server.status ?? null,
-    createdAt: toIso(server.createdAt),
-    updatedAt: toIso(server.updatedAt),
-    searchableText: joinSearchable([
-      server.name,
-      server.title,
-      server.description,
-      server.version,
-      server.status,
-      server.websiteUrl,
-    ]),
   };
 }
 
@@ -396,8 +311,8 @@ export function mapDeploymentWorkflowToSearchDocument(workflow: DeploymentWorkfl
     label: workflow.repository,
     status: workflow.enabled ? 'enabled' : 'disabled',
     kind: workflow.scope,
-    createdAt: toIso(workflow.createdAt),
-    updatedAt: toIso(workflow.updatedAt),
+    createdAt: toSearchDate(workflow.createdAt),
+    updatedAt: toSearchDate(workflow.updatedAt),
     searchableText: joinSearchable([
       workflow.id,
       workflow.name,
@@ -424,8 +339,8 @@ export function mapDeploymentRunToSearchDocument(run: DeploymentRunEntity): Agen
     decision: run.conclusion ?? null,
     kind: run.triggeredByType,
     label: run.ref ?? null,
-    createdAt: toIso(run.createdAt),
-    updatedAt: toIso(run.updatedAt),
+    createdAt: toSearchDate(run.createdAt),
+    updatedAt: toSearchDate(run.updatedAt),
     searchableText: joinSearchable([
       run.id,
       run.providerRunId,
@@ -442,24 +357,5 @@ export function mapDeploymentRunToSearchDocument(run: DeploymentRunEntity): Agen
 }
 
 export function isAgenstraSearchEntityType(value: string): value is AgenstraSearchEntityType {
-  return (
-    value === 'clients' ||
-    value === 'agents' ||
-    value === 'tickets' ||
-    value === 'knowledge-nodes' ||
-    value === 'egress-events' ||
-    value === 'chat-io' ||
-    value === 'filter-drops' ||
-    value === 'filter-flags' ||
-    value === 'entity-events' ||
-    value === 'atlassian-connections' ||
-    value === 'import-configs' ||
-    value === 'environments' ||
-    value === 'users' ||
-    value === 'opencode-providers' ||
-    value === 'opencode-mcp-servers' ||
-    value === 'deployment-connections' ||
-    value === 'deployment-workflows' ||
-    value === 'deployment-runs'
-  );
+  return (AGENSTRA_SEARCH_ENTITY_TYPES as readonly string[]).includes(value);
 }

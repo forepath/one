@@ -15,16 +15,26 @@ import { AGENSTRA_PAT_SCOPES } from '../auth/agenstra-pat.scopes';
 import { CONTROLLER_SETTINGS } from '../constants/controller-settings.catalog';
 import { AGENSTRA_NOTIFICATION_EVENTS } from '../notifications/agenstra-notification.events';
 
+import { acceptAssistantConfigurations } from './register-assistant-configuration';
+import { acceptBrowserPages } from './register-browser-page';
 import { acceptCloudProviders } from './register-cloud-provider';
 import { acceptContextImports } from './register-context-import';
 import { acceptDeploymentPipelines } from './register-deployment-pipeline';
+import { acceptSearchRecords } from './register-search-records';
 
 /** What contributors can add to the agent controller. */
 export const AGENSTRA_CONTROLLER_APPLICATION = defineContributorApplication({
   id: 'agenstra-controller',
   apiVersions: AGENSTRA_HOST_API_VERSIONS,
   families: AGENSTRA_CONTRIBUTOR_FAMILIES,
-  accepts: [acceptCloudProviders, acceptDeploymentPipelines, acceptContextImports],
+  accepts: [
+    acceptCloudProviders,
+    acceptDeploymentPipelines,
+    acceptContextImports,
+    acceptAssistantConfigurations,
+    acceptSearchRecords,
+    acceptBrowserPages,
+  ],
   tablePrefix: ({ key }) => `${key.replaceAll('-', '_')}_`,
 });
 

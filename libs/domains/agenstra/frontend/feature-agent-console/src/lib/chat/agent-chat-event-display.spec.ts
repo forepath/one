@@ -1,5 +1,8 @@
 import type { AgentEventEnvelope, SuccessResponse } from '@forepath/agenstra/frontend/data-access-agent-console';
 
+import { createSampleAssistant } from '../contributors/testing/sample-assistant.testing';
+import { registerToolCallUis } from '../contributors/tool-calls.registry';
+
 import {
   collectAnsweredQuestionIdsFromChatEvents,
   collectAnsweredQuestionIdsFromChatMessages,
@@ -16,6 +19,10 @@ function successEnvelope(data: AgentEventEnvelope): SuccessResponse<AgentEventEn
     timestamp: new Date().toISOString(),
   };
 }
+
+beforeAll(() => registerToolCallUis([createSampleAssistant()]));
+
+afterAll(() => registerToolCallUis([]));
 
 describe('agent-chat-event-display', () => {
   it('maps toolCall with object args to readable summary', () => {

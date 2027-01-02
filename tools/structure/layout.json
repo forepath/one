@@ -117,6 +117,7 @@
         ".provider.ts",
         ".quick-search.ts",
         ".registrar.ts",
+        ".search.ts",
         ".stack.ts",
         ".summary.ts"
       ]

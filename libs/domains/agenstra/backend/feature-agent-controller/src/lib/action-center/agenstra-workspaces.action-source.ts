@@ -16,6 +16,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
+import { AssistantConfigurationsService } from '../services/assistant-configurations.service';
+
 import { AGENSTRA_ACTION_TYPES as T } from './agenstra-action-center.types';
 
 /** Failed handoffs / automation runs older than this are history. */
@@ -32,6 +34,13 @@ interface Row {
   [column: string]: unknown;
 }
 
+type ListTasks = (
+  definition: ActionCenterTaskDefinition,
+  sql: string,
+  params: (row: Row) => ActionCenterParams,
+  extra?: unknown[],
+) => Promise<ActionCenterGroupDraft[]>;
+
 /**
  * Agenstra to-dos across all workspaces (admins and managers see every workspace in the console): environments that
  * need a human (isolation baseline, configuration sync, graph builds), automation approvals and failures, agent tasks
@@ -46,18 +55,16 @@ export class AgenstraWorkspacesActionSource implements ActionCenterSource {
   private readonly sql: ActionCenterSqlRunner;
 
   /** Any repository runs raw SQL on the controller database; the clients repository is always available here. */
-  constructor(@InjectRepository(ClientEntity) clients: Repository<ClientEntity>) {
+  constructor(
+    @InjectRepository(ClientEntity) clients: Repository<ClientEntity>,
+    private readonly assistantConfigurations: AssistantConfigurationsService,
+  ) {
     this.sql = limitActionCenterSql(clients);
   }
 
   async collect(context: ActionCenterCollectContext): Promise<ActionCenterGroupDraft[]> {
     const since = new Date(context.now.getTime() - RECENT_FAILURE_DAYS * 86_400_000);
-    const list = (
-      definition: ActionCenterTaskDefinition,
-      sql: string,
-      params: (row: Row) => ActionCenterParams,
-      extra: unknown[] = [],
-    ) => this.list(definition, context, sql, params, extra);
+    const list: ListTasks = (definition, sql, params, extra = []) => this.list(definition, context, sql, params, extra);
     const groups = await Promise.all([
       this.firstWorkspace(),
       list(
@@ -68,19 +75,7 @@ export class AgenstraWorkspacesActionSource implements ActionCenterSource {
           WHERE s.standard_state IN ('unsupported', 'installation-failed', 'probe-failed')`,
         (row) => ({ state: row['state'] as string }),
       ),
-      list(
-        { type: T.configSyncFailed, category: 'workspaces', severity: 'warning' },
-        `SELECT q.client_id || ':' || q.agent_id AS id, q.client_id, c.name AS client_name, q.agent_id,
-                MAX(q.last_error) AS error, MAX(q.updated_at) AS at
-           FROM (
-             SELECT client_id, agent_id, last_error, updated_at FROM opencode_config_sync_targets WHERE sync_status = 'failed'
-             UNION ALL
-             SELECT client_id, agent_id, last_error, updated_at FROM opencode_layer_file_sync_targets WHERE sync_status = 'failed'
-           ) q
-           JOIN clients c ON c.id = q.client_id
-          GROUP BY q.client_id, q.agent_id, c.name`,
-        (row) => ({ agentId: row['agent_id'] as string, error: shortError(row['error']) }),
-      ),
+      this.failedConfigurations(list),
       list(
         { type: T.graphFailed, category: 'workspaces', severity: 'info' },
         `SELECT g.id, g.client_id, c.name AS client_name, g.error, g.updated_at AS at
@@ -200,6 +195,27 @@ export class AgenstraWorkspacesActionSource implements ActionCenterSource {
     ]);
 
     return groups.flat();
+  }
+
+  /** What did not reach an environment, one entry per environment. */
+  private async failedConfigurations(list: ListTasks): Promise<ActionCenterGroupDraft[]> {
+    const tables = this.assistantConfigurations.listSyncTables();
+
+    if (tables.length === 0) return [];
+
+    const failed = tables.map(
+      (table) => `SELECT client_id, agent_id, last_error, updated_at FROM ${table} WHERE sync_status = 'failed'`,
+    );
+
+    return await list(
+      { type: T.configSyncFailed, category: 'workspaces', severity: 'warning' },
+      `SELECT q.client_id || ':' || q.agent_id AS id, q.client_id, c.name AS client_name, q.agent_id,
+              MAX(q.last_error) AS error, MAX(q.updated_at) AS at
+         FROM (${failed.join(' UNION ALL ')}) q
+         JOIN clients c ON c.id = q.client_id
+        GROUP BY q.client_id, q.agent_id, c.name`,
+      (row) => ({ agentId: row['agent_id'] as string, error: shortError(row['error']) }),
+    );
   }
 
   private async firstWorkspace(): Promise<ActionCenterGroupDraft[]> {

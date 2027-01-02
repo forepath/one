@@ -1,6 +1,16 @@
+import { createSampleAssistant } from '../contributors/testing/sample-assistant.testing';
+import { registerToolCallUis } from '../contributors/tool-calls.registry';
+
 import { resolveAgentChatToolDisplay } from './agent-chat-tool-display';
 
 describe('resolveAgentChatToolDisplay', () => {
+  it('uses the names of the assistants for their tools', () => {
+    registerToolCallUis([createSampleAssistant()]);
+    expect(resolveAgentChatToolDisplay(' Run ')).toEqual({ label: 'Run command', icon: 'terminal' });
+    registerToolCallUis([]);
+    expect(resolveAgentChatToolDisplay('run')).toEqual({ label: 'run', icon: 'wrench' });
+  });
+
   it('maps the platform context tools to readable labels without the server prefix', () => {
     expect(resolveAgentChatToolDisplay('agenstra_context_list')).toEqual({
       label: 'Context overview',

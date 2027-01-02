@@ -6,9 +6,12 @@
 import { execSync } from 'node:child_process';
 
 const ALLOWED_LIST_ITEM = new Set([
-  'libs/domains/agenstra/frontend/feature-agent-config/src/lib/agent-config-editor/agent-config-editor.component.html',
-  'libs/domains/agenstra/frontend/feature-agent-config/src/lib/agent-config-map-list/agent-config-map-list.component.html',
-  'libs/domains/agenstra/frontend/feature-agent-config/src/lib/path-list/agent-config-path-list/agent-config-path-list.component.html',
+  'libs/domains/agenstra/contributors/opencode/console/src/components/configuration-map-list/configuration-map-list.component.html',
+  'libs/domains/agenstra/contributors/opencode/console/src/components/configuration-path-list/configuration-path-list.component.html',
+  'libs/domains/agenstra/contributors/opencode/console/src/components/network-rules/network-rules.component.html',
+  'libs/domains/agenstra/contributors/opencode/console/src/components/message-filters-section/message-filters-section.component.html',
+  'libs/domains/agenstra/contributors/opencode/console/src/components/access-rules/access-rules.component.html',
+  'libs/domains/agenstra/contributors/opencode/console/src/components/plugins-section/plugins-section.component.html',
   'libs/domains/agenstra/frontend/feature-agent-console/src/lib/chat/agent-chat-tool-embed/agent-chat-tool-embed.component.html',
   'libs/domains/agenstra/frontend/feature-agent-console/src/lib/chat/chat.component.html',
   'libs/domains/agenstra/frontend/feature-agent-console/src/lib/file-editor/workspace-search-panel/workspace-search-panel.component.html',

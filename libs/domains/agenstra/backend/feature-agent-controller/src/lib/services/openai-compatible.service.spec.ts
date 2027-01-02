@@ -19,7 +19,7 @@ describe('OpenAiCompatibleService', () => {
   let remoteAgents: { sendVisibleChatTurn: jest.Mock };
   let clientAgentProxy: { listClientAgentModels: jest.Mock; getClientAgent: jest.Mock };
   let chatsProxy: { get: jest.Mock };
-  let effectiveConfigSync: { buildPlatformPolicy: jest.Mock };
+  let assistantConfigurations: { buildPlatformPolicy: jest.Mock };
   let statistics: { recordChatFilterDrop: jest.Mock; recordChatFilterFlag: jest.Mock };
   let notifications: {
     publishChatMessage: jest.Mock;
@@ -36,7 +36,7 @@ describe('OpenAiCompatibleService', () => {
       getClientAgent: jest.fn().mockResolvedValue({ id: agentId, primaryChatId: chatId }),
     };
     chatsProxy = { get: jest.fn() };
-    effectiveConfigSync = { buildPlatformPolicy: jest.fn().mockResolvedValue({ messageFilters: [] }) };
+    assistantConfigurations = { buildPlatformPolicy: jest.fn().mockResolvedValue({ messageFilters: [] }) };
     statistics = {
       recordChatFilterDrop: jest.fn().mockResolvedValue(undefined),
       recordChatFilterFlag: jest.fn().mockResolvedValue(undefined),
@@ -51,7 +51,7 @@ describe('OpenAiCompatibleService', () => {
       remoteAgents as any,
       clientAgentProxy as any,
       chatsProxy as any,
-      effectiveConfigSync as any,
+      assistantConfigurations as any,
       statistics as any,
       notifications as any,
       consoleStatus as any,
@@ -151,7 +151,7 @@ describe('OpenAiCompatibleService', () => {
     });
 
     it('allows live deltas without rewriting outgoing filters', async () => {
-      effectiveConfigSync.buildPlatformPolicy.mockResolvedValue({
+      assistantConfigurations.buildPlatformPolicy.mockResolvedValue({
         messageFilters: [
           rule({ action: 'flag' }),
           rule({ direction: 'incoming', action: 'drop' }),
@@ -167,13 +167,13 @@ describe('OpenAiCompatibleService', () => {
       ['an outgoing drop rule', { direction: 'outgoing', action: 'drop' }],
       ['a bidirectional drop rule', { direction: 'bidirectional', action: 'drop' }],
     ])('streams filtered answers only with %s', async (_label, overrides) => {
-      effectiveConfigSync.buildPlatformPolicy.mockResolvedValue({ messageFilters: [rule(overrides)] });
+      assistantConfigurations.buildPlatformPolicy.mockResolvedValue({ messageFilters: [rule(overrides)] });
 
       await expect(service.canStreamDeltas(clientId, agentId)).resolves.toBe(false);
     });
 
     it('fails closed when the policy cannot be resolved', async () => {
-      effectiveConfigSync.buildPlatformPolicy.mockRejectedValue(new Error('manager down'));
+      assistantConfigurations.buildPlatformPolicy.mockRejectedValue(new Error('manager down'));
 
       await expect(service.canStreamDeltas(clientId, agentId)).resolves.toBe(false);
     });

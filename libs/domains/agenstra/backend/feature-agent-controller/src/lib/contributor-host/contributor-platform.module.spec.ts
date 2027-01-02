@@ -4,6 +4,8 @@ import { MODULE_METADATA } from '@nestjs/common/constants';
 import { ContributorPlatformModule } from './contributor-platform.module';
 
 jest.mock('../modules/clients.module', () => ({ ClientsModule: class {} }));
+jest.mock('../modules/agenstra-notifications.module', () => ({ AgenstraNotificationsModule: class {} }));
+jest.mock('../search/agenstra-search.module', () => ({ AgenstraSearchModule: class {} }));
 jest.mock('../modules/context-import.module', () => ({ ContextImportModule: class {} }));
 
 describe('ContributorPlatformModule', () => {
@@ -17,6 +19,13 @@ describe('ContributorPlatformModule', () => {
       host.KNOWLEDGE_TREE,
       host.IMPORT_MARKERS,
       host.ATLASSIAN_CONNECTIONS,
+      host.WORKSPACE_ACCESS,
+      host.WORKSPACES,
+      host.WORKSPACE_ENVIRONMENTS,
+      host.AGENT_MANAGER,
+      host.ENVIRONMENT_FILES,
+      host.CONFIGURATION_NOTICES,
+      host.SEARCH_INDEX,
     ]);
     expect(offers.map(({ provide }) => provide)).toEqual(read(MODULE_METADATA.EXPORTS));
     expect(offers.every(({ useExisting }) => typeof useExisting === 'function')).toBe(true);

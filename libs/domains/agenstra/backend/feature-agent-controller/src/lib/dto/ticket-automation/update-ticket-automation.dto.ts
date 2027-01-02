@@ -52,7 +52,7 @@ export class UpdateTicketAutomationDto {
   @IsUUID('4', { each: true })
   allowedAgentIds?: string[];
 
-  /** OpenCode `provider/model` for autonomous turns; set `null` to clear. Required when eligible. */
+  /** `provider/model` for autonomous turns; set `null` to clear. Required when eligible. */
   @IsOptional()
   @ValidateIf((_, v) => v !== null && v !== undefined)
   @IsString()

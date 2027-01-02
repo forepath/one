@@ -1,6 +1,7 @@
 import { checkControllerRegistrations } from '@forepath/agenstra/backend/feature-agent-controller';
 import { type DeploymentPipelineProvider, deploymentPipeline } from '@forepath/agenstra/backend/util-contributor-host';
 import { cloudProvider, type CloudProvider } from '@forepath/shared/backend/util-cloud-providers';
+import { getMetadataArgsStorage } from 'typeorm';
 
 import { CONTRIBUTORS } from './contributors';
 
@@ -31,6 +32,14 @@ describe('CONTRIBUTORS', () => {
       'provisioning DATAFOREST_API_TOKEN secret',
       'provisioning DATAFOREST_PROJECT_ID string up to 64',
       'context_import ATLASSIAN_IMPORT_DISABLED boolean',
+      'opencode OPENCODE_PROVIDERS_MODELS_DEV_URL url',
+      'opencode OPENCODE_MCP_REGISTRY_BASE_URL url',
+      'opencode OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS duration',
+      'opencode OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS duration',
+      'opencode OPENCODE_CONFIG_SYNC_INTERVAL_MS duration',
+      'opencode OPENCODE_CONFIG_SYNC_BATCH_SIZE integer',
+      'opencode OPENCODE_LAYER_FILES_SYNC_INTERVAL_MS duration',
+      'opencode OPENCODE_LAYER_FILES_SYNC_BATCH_SIZE integer',
     ]);
   });
 
@@ -43,6 +52,27 @@ describe('CONTRIBUTORS', () => {
       'github',
       'gitlab',
       'jenkins',
+    ]);
+  });
+
+  it('keep the names of their tables and jobs', () => {
+    const tables = getMetadataArgsStorage().tables.filter(({ target }) => (set.entities as unknown[]).includes(target));
+
+    expect(tables.map(({ name }) => name).sort()).toEqual([
+      'client_opencode_config',
+      'global_opencode_config',
+      'mcp_oauth_pending_flows',
+      'opencode_config_sync_targets',
+      'opencode_layer_file_sync_targets',
+      'opencode_layer_files',
+      'opencode_mcp_servers',
+      'opencode_providers',
+    ]);
+    expect(set.queueJobs.map(({ name }) => name)).toEqual([
+      'opencode-config-sync',
+      'opencode-layer-files-sync',
+      'opencode-mcp-servers.refresh',
+      'opencode-providers.refresh',
     ]);
   });
 

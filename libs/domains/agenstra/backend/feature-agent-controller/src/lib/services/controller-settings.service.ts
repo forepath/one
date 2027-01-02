@@ -6,7 +6,11 @@ import {
 } from '@forepath/shared/backend/util-settings-overrides';
 import { Injectable, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 
-import { CONTROLLER_SETTINGS, CONTROLLER_SETTINGS_CATEGORIES } from '../constants/controller-settings.catalog';
+import {
+  CATEGORY_AFTER_CONTRIBUTORS,
+  CONTROLLER_SETTINGS,
+  CONTROLLER_SETTINGS_CATEGORIES,
+} from '../constants/controller-settings.catalog';
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ControllerSettingsOverridesRepository } from '../repositories/controller-settings-overrides.repository';
 
@@ -21,7 +25,7 @@ export class ControllerSettingsService implements OnModuleInit, OnModuleDestroy 
   constructor(
     repository: ControllerSettingsOverridesRepository,
     @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
-    @Optional() registrations?: RegistrationSet,
+    @Optional() private readonly registrations?: RegistrationSet,
   ) {
     this.manager = new SettingsOverridesManager(repository, [
       ...CONTROLLER_SETTINGS,
@@ -44,7 +48,7 @@ export class ControllerSettingsService implements OnModuleInit, OnModuleDestroy 
       homeTenantId: null,
       canManageGlobal: true,
       viewableTenants: [],
-      categories: [...CONTROLLER_SETTINGS_CATEGORIES],
+      categories: this.listCategories(),
       settings: await this.manager.list('global'),
     };
   }
@@ -63,6 +67,14 @@ export class ControllerSettingsService implements OnModuleInit, OnModuleDestroy 
     this.publishSettingChanged('setting.deleted', view, updatedByUserId);
 
     return view;
+  }
+
+  private listCategories(): string[] {
+    const own: readonly string[] = CONTROLLER_SETTINGS_CATEGORIES;
+    const added = new Set((this.registrations?.settings ?? []).map(({ category }) => category));
+    const position = own.indexOf(CATEGORY_AFTER_CONTRIBUTORS);
+
+    return [...own.slice(0, position), ...[...added].filter((name) => !own.includes(name)), ...own.slice(position)];
   }
 
   /** Key and metadata only: setting values (incl. secrets) are never published. */

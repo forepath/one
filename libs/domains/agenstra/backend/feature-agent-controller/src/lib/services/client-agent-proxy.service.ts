@@ -1,4 +1,5 @@
 import {
+  DEFAULT_ASSISTANT_TYPE,
   AgentEgressDetailsDto,
   AgentEgressEventsPageDto,
   AgentModelsResponseDto,
@@ -12,12 +13,10 @@ import {
   ISOLATION_RUNTIME_FAILURE_CODE,
   isIsolationLevel,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import { AuthenticationType, ClientAgentCredentialsService } from '@forepath/identity/backend';
+import { ClientAgentCredentialsService, OidcClientCredentialsService } from '@forepath/identity/backend';
 import {
   BadRequestException,
   ConflictException,
-  forwardRef,
-  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -36,14 +35,14 @@ import {
   sanitizeListSearch,
   tryAgenstraSearchIds,
 } from '../search/agenstra-search-list.util';
+import { requestClientAccessToken } from '../utils/client-access-token.utils';
+import { createClientAuthorizationHeader } from '../utils/client-authorization-header';
 import { getClientEndpointTlsPolicy, validateClientEndpointWithDnsOrThrow } from '../utils/client-endpoint-security';
-import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-authorization';
 import { buildClientProxyRequestHeaders } from '../utils/client-proxy-request-headers';
 import { describeUpstreamFailure } from '../utils/upstream-error-log.utils';
 
 import { AgentManagerInstanceScrapeService } from './agent-manager-instance-scrape.service';
 import { ClientAgentMembershipService } from './client-agent-membership.service';
-import { ClientsService } from './clients.service';
 import { StatisticsService } from './statistics.service';
 import { WorkspaceGraphChangeNotifierService } from './workspace-graph-change-notifier.service';
 
@@ -56,8 +55,7 @@ export class ClientAgentProxyService {
   private readonly logger = new Logger(ClientAgentProxyService.name);
 
   constructor(
-    @Inject(forwardRef(() => ClientsService))
-    private readonly clientsService: ClientsService,
+    private readonly oidcClientCredentials: OidcClientCredentialsService,
     private readonly clientsRepository: ClientsRepository,
     private readonly clientAgentCredentialsService: ClientAgentCredentialsService,
     private readonly statisticsService: StatisticsService,
@@ -80,23 +78,11 @@ export class ClientAgentProxyService {
    * @throws BadRequestException if client authentication is not properly configured
    */
   private async getAuthHeader(clientId: string): Promise<string> {
-    const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
+    const client = await this.clientsRepository.findByIdOrThrow(clientId);
 
-    if (clientEntity.authenticationType === AuthenticationType.API_KEY) {
-      if (!clientEntity.apiKey) {
-        throw new BadRequestException('API key is not configured for this client');
-      }
-
-      return `Bearer ${clientEntity.apiKey}`;
-    } else if (clientEntity.authenticationType === AuthenticationType.OIDC) {
-      const token = await this.clientsService.getAccessToken(clientId);
-
-      return `Bearer ${token}`;
-    } else if (clientEntity.authenticationType === AuthenticationType.MTLS) {
-      return createClientMtlsAuthorizationHeader(clientEntity);
-    } else {
-      throw new BadRequestException(`Unsupported authentication type: ${clientEntity.authenticationType}`);
-    }
+    return await createClientAuthorizationHeader(client, () =>
+      requestClientAccessToken(client, this.oidcClientCredentials),
+    );
   }
 
   /**
@@ -423,7 +409,7 @@ export class ClientAgentProxyService {
   }
 
   /**
-   * Reply to an OpenCode permission request (proxied to agent-manager).
+   * Reply to a permission request (proxied to agent-manager).
    */
   async replyClientAgentPermission(
     clientId: string,
@@ -439,7 +425,7 @@ export class ClientAgentProxyService {
   }
 
   /**
-   * Reply to (or reject) an OpenCode question request (proxied to agent-manager).
+   * Reply to (or reject) a question request (proxied to agent-manager).
    */
   async replyClientAgentQuestion(
     clientId: string,
@@ -491,7 +477,7 @@ export class ClientAgentProxyService {
           result.id,
           {
             clientId,
-            agentType: createAgentDto.agentType ?? 'opencode',
+            agentType: createAgentDto.agentType ?? DEFAULT_ASSISTANT_TYPE,
             isolationLevel: result.isolation?.level ?? 'standard',
             name: createAgentDto.name,
             description: createAgentDto.description,

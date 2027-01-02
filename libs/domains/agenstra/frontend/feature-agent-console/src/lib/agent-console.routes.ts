@@ -261,6 +261,7 @@ import {
   loadDeploymentConnectionOptions$,
   writeFile$,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import type { AgenstraUi } from '@forepath/agenstra/frontend/util-contributor-host';
 import {
   adminGuard,
   adminOnlyGuard,
@@ -290,13 +291,23 @@ import {
   agenstraActionCenterPresenters,
 } from './action-center/agenstra-action-center.presenters';
 import { CONSOLE_MODE_HOME } from './container/container-nav-urls';
+import { provideContributors } from './contributors/contributor-host.providers';
+import { mergeNotificationPresenters, mergeSettingsLabels } from './contributors/contributor-labels';
+import { createContributorPageRoutes, findConfigurationPage } from './contributors/contributor-pages';
+import { registerToolCallUis } from './contributors/tool-calls.registry';
 import { ticketsRequireActiveClientGuard } from './guards/tickets-require-active-client.guard';
 import { agenstraNotificationPresenters } from './notifications/agenstra-notification.presenters';
 import { provideAgenstraNotificationAdminClientProvider } from './providers/notification-admin.providers';
 import { CONTROLLER_SETTINGS_LABELS } from './settings/controller-settings-labels';
 
 /** The pages of the console. The application adds those of its areas, because libraries may not know areas. */
-export const createAgentConsoleRoutes = (areaRoutes: Route[]): Route[] => [
+export function createAgentConsoleRoutes(areaRoutes: Route[], contributorUis: readonly AgenstraUi[] = []): Route[] {
+  registerToolCallUis(contributorUis);
+
+  return createRoutes(areaRoutes, contributorUis);
+}
+
+const createRoutes = (areaRoutes: Route[], contributorUis: readonly AgenstraUi[]): Route[] => [
   {
     path: '',
     loadComponent: () => import('./container/container.component').then((m) => m.AgentConsoleContainerComponent),
@@ -332,18 +343,7 @@ export const createAgentConsoleRoutes = (areaRoutes: Route[]): Route[] => [
         loadComponent: () => import('./audit/audit.component').then((m) => m.AuditComponent),
         title: $localize`:@@featureAgentConsole-auditTitle:Audit :: Agenstra`,
       },
-      {
-        path: 'agent-config',
-        canActivate: [authGuard, adminGuard],
-        loadComponent: () =>
-          import('./opencode-config-admin/opencode-config-admin.component').then((m) => m.AgentConfigAdminComponent),
-        title: $localize`:@@featureAgentConsole-agentConfigTitle:Agent configuration :: Agenstra`,
-      },
-      {
-        path: 'opencode-config',
-        redirectTo: 'agent-config',
-        pathMatch: 'full',
-      },
+      ...createContributorPageRoutes(contributorUis),
       {
         path: 'connections',
         canActivate: [authGuard, adminGuard],
@@ -502,11 +502,14 @@ export const createAgentConsoleRoutes = (areaRoutes: Route[]): Route[] => [
       ...notificationAdminProviders,
       ...updatesAdminProviders,
       ...provideActionCenter(AGENSTRA_PLATFORM_ACTION_LINKS),
-      provideActionCenterPresenters(agenstraActionCenterPresenters),
-      provideRouteNotificationPresenters(agenstraNotificationPresenters),
+      provideActionCenterPresenters(() => agenstraActionCenterPresenters(findConfigurationPage(contributorUis))),
+      provideRouteNotificationPresenters(() =>
+        mergeNotificationPresenters(agenstraNotificationPresenters(), contributorUis),
+      ),
       ...settingsAdminProviders,
-      { provide: SETTINGS_ADMIN_LABELS, useValue: CONTROLLER_SETTINGS_LABELS },
+      { provide: SETTINGS_ADMIN_LABELS, useValue: mergeSettingsLabels(CONTROLLER_SETTINGS_LABELS, contributorUis) },
       provideAgenstraNotificationAdminClientProvider(),
+      ...provideContributors(contributorUis),
       // Facades
       AgentsFacade,
       ClientsFacade,

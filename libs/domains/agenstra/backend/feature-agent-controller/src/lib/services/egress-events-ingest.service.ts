@@ -7,8 +7,8 @@ import { EgressEventIngestCursorEntity } from '../entities/egress-event-ingest-c
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 
+import { AssistantConfigurationsService } from './assistant-configurations.service';
 import { ClientAgentProxyService } from './client-agent-proxy.service';
-import { OpencodeConfigSyncTargetsService } from './opencode-config-sync-targets.service';
 import { StatisticsService } from './statistics.service';
 
 const PAGE_SIZE = 500;
@@ -34,7 +34,7 @@ export class EgressEventsIngestService {
     private readonly clientAgentProxy: ClientAgentProxyService,
     private readonly statisticsService: StatisticsService,
     @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
-    @Optional() private readonly configSyncTargets?: OpencodeConfigSyncTargetsService,
+    @Optional() private readonly assistantConfigurations?: AssistantConfigurationsService,
   ) {}
 
   /** Workspaces to poll next: never-polled first, then least recently polled. */
@@ -185,7 +185,7 @@ export class EgressEventsIngestService {
 
     for (const agentId of recovered) {
       try {
-        await this.configSyncTargets?.markAgentPending(clientId, agentId);
+        await this.assistantConfigurations?.markPending(clientId, agentId);
       } catch (error: unknown) {
         this.logger.debug(`Failed to mark agent ${agentId} for re-sync: ${(error as Error).message}`);
       }

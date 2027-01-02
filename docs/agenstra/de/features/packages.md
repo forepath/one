@@ -19,6 +19,7 @@ Agenstra lässt sich mit Paketen erweitern, die ein Betreiber neben der Anwendun
 - CI/CD-Pipelines für [Deployments](./deployment.md)
 - Importe von Tickets und Wissen
 - Agent-Typen und Chat-Filter, im Agent-Manager
+- Seiten der Konsole
 
 ## Ein Paket installieren
 
@@ -50,6 +51,14 @@ Ein Paket mit einem Problem hält die Anwendung nie auf. Es wird ausgelassen, un
 - Im Protokoll steht, wer welches Paket wann bestätigt hat.
 - Für automatische Installationen tragen Sie die Prüfsumme in `AGENSTRA_CONTRIBUTORS_CONFIRMED` ein. Das Protokoll zeigt sie, wenn ein Paket wartet.
 
+## Seiten von Paketen
+
+Ein Paket kann der Konsole Seiten hinzufügen. Dafür muss in der Konsole nichts installiert werden. Ihr Server holt die Dateien vom Agent Controller, prüft sie gegen die signierte Liste und liefert sie unter seiner eigenen Adresse aus. Neue Seiten erscheinen innerhalb einer Minute nach dem Neustart des Agent Controllers, sobald der Browser die Konsole neu lädt.
+
+Seiten, die für eine andere Version der Konsole gebaut wurden, werden ausgelassen. Die Seite Pakete weist darauf hin, und alles andere funktioniert weiter.
+
+Die Adresse des Agent Controllers kommt aus `console.urls.restApi` in der Laufzeitkonfiguration. Erreicht der Server der Konsole ihn unter einer anderen Adresse, setzen Sie `CONSOLE_PARTS_API_URL`, zum Beispiel `http://agent-controller:3100/api`.
+
 ## Daten eines entfernten Pakets löschen
 
 Wird ein Paket aus der Konfiguration entfernt, bleiben seine Daten in der Datenbank. So geht nichts verloren, wenn es später zurückkommt. Wer die Installation betreibt, kann die Daten endgültig löschen. Lassen Sie sich zuerst anzeigen, was vorhanden ist:
@@ -79,6 +88,7 @@ Der Befehl rührt Daten installierter Pakete und der Anwendung selbst nie an. Ve
 | `AGENSTRA_CONTRIBUTORS`           | Pakete, die geladen werden, durch Kommas getrennt                                                |
 | `AGENSTRA_CONTRIBUTORS_CONFIRMED` | Prüfsummen (SHA-256) von Paketen ohne vertrauenswürdige Signatur, die laufen dürfen              |
 | `CONTRIBUTOR_TRUSTED_KEYS`        | Öffentliche Schlüssel (PEM, hintereinander) von Herausgebern, deren Pakete ohne Rückfrage laufen |
+| `CONSOLE_PARTS_API_URL`           | Nur Konsole: Adresse des Agent Controllers für den Server der Konsole                            |
 
 ## Pakete in den älteren Variablen
 

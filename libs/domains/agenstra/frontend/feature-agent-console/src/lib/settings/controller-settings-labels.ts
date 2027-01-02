@@ -43,11 +43,6 @@ export const CONTROLLER_SETTINGS_LABELS: SettingsAdminLabels = {
       section: $localize`:@@featureControllerSettings-section-work:Work`,
       label: $localize`:@@featureControllerSettings-category-deployments:Deployments`,
     },
-    opencode: {
-      icon: 'cpu',
-      section: $localize`:@@featureControllerSettings-section-runtime:Runtime`,
-      label: $localize`:@@featureControllerSettings-category-opencode:Agent configuration`,
-    },
     workspaces: {
       icon: 'hdd-network',
       section: $localize`:@@featureControllerSettings-section-runtime:Runtime`,
@@ -252,38 +247,6 @@ export const CONTROLLER_SETTINGS_LABELS: SettingsAdminLabels = {
     DEPLOYMENT_REALTIME_RELAY_INTERVAL_MS: {
       title: $localize`:@@featureControllerSettings-title-DEPLOYMENT_REALTIME_RELAY_INTERVAL_MS:Live update interval (ms)`,
       description: $localize`:@@featureControllerSettings-description-DEPLOYMENT_REALTIME_RELAY_INTERVAL_MS:How often run changes are pushed to the console (0 disables).`,
-    },
-    OPENCODE_PROVIDERS_MODELS_DEV_URL: {
-      title: $localize`:@@featureControllerSettings-title-OPENCODE_PROVIDERS_MODELS_DEV_URL:Model catalog URL`,
-      description: $localize`:@@featureControllerSettings-description-OPENCODE_PROVIDERS_MODELS_DEV_URL:HTTPS source of the provider and model catalog.`,
-    },
-    OPENCODE_MCP_REGISTRY_BASE_URL: {
-      title: $localize`:@@featureControllerSettings-title-OPENCODE_MCP_REGISTRY_BASE_URL:MCP registry URL`,
-      description: $localize`:@@featureControllerSettings-description-OPENCODE_MCP_REGISTRY_BASE_URL:HTTPS base URL of the MCP server registry.`,
-    },
-    OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS: {
-      title: $localize`:@@featureControllerSettings-title-OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS:Model catalog refresh`,
-      description: $localize`:@@featureControllerSettings-description-OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS:How often the model catalog is refreshed.`,
-    },
-    OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS: {
-      title: $localize`:@@featureControllerSettings-title-OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS:MCP registry refresh`,
-      description: $localize`:@@featureControllerSettings-description-OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS:How often the MCP server registry is refreshed.`,
-    },
-    OPENCODE_CONFIG_SYNC_INTERVAL_MS: {
-      title: $localize`:@@featureControllerSettings-title-OPENCODE_CONFIG_SYNC_INTERVAL_MS:Configuration sync interval`,
-      description: $localize`:@@featureControllerSettings-description-OPENCODE_CONFIG_SYNC_INTERVAL_MS:How often agent configurations are synced to workspaces.`,
-    },
-    OPENCODE_CONFIG_SYNC_BATCH_SIZE: {
-      title: $localize`:@@featureControllerSettings-title-OPENCODE_CONFIG_SYNC_BATCH_SIZE:Configuration sync batch size`,
-      description: $localize`:@@featureControllerSettings-description-OPENCODE_CONFIG_SYNC_BATCH_SIZE:Workspaces synced per run.`,
-    },
-    OPENCODE_LAYER_FILES_SYNC_INTERVAL_MS: {
-      title: $localize`:@@featureControllerSettings-title-OPENCODE_LAYER_FILES_SYNC_INTERVAL_MS:Layer file sync interval`,
-      description: $localize`:@@featureControllerSettings-description-OPENCODE_LAYER_FILES_SYNC_INTERVAL_MS:How often layer files are synced to workspaces.`,
-    },
-    OPENCODE_LAYER_FILES_SYNC_BATCH_SIZE: {
-      title: $localize`:@@featureControllerSettings-title-OPENCODE_LAYER_FILES_SYNC_BATCH_SIZE:Layer file sync batch size`,
-      description: $localize`:@@featureControllerSettings-description-OPENCODE_LAYER_FILES_SYNC_BATCH_SIZE:Workspaces synced per run.`,
     },
     STATUS_POLL_INTERVAL_MS: {
       title: $localize`:@@featureControllerSettings-title-STATUS_POLL_INTERVAL_MS:Status poll interval (ms)`,

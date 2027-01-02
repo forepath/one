@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, input, model, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { isReferenceAccessDenied } from '@forepath/agenstra/frontend/feature-agent-config';
+import { isReferenceAccessDenied } from '@forepath/agenstra/frontend/ui-reference-combobox';
 import { AuthService, type UserResponseDto } from '@forepath/identity/frontend';
 import { FpcBadgeComponent, FpcTypeaheadSelectComponent } from '@forepath/shared/frontend/ui-components';
 import { catchError, debounceTime, distinctUntilChanged, of, skip, switchMap, tap } from 'rxjs';

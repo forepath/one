@@ -7,7 +7,10 @@
   "i18n": {
     "sourceLocale": "en",
     "locales": {
-      "de": "apps/agenstra/frontend-agent-console/src/i18n/messages.de.xlf"
+      "de": [
+        "apps/agenstra/frontend-agent-console/src/i18n/messages.de.xlf",
+        "libs/domains/agenstra/contributors/opencode/console/src/i18n/messages.de.xlf"
+      ]
     }
   },
   "tags": ["domain:agenstra", "type:app", "scope:frontend", "license:busl"],

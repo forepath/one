@@ -16,7 +16,7 @@ import { VcsFacade, VcsService, type GitBranch } from '@forepath/agenstra/fronte
 import {
   ReferenceComboboxComponent,
   type ReferenceComboboxOption,
-} from '@forepath/agenstra/frontend/feature-agent-config';
+} from '@forepath/agenstra/frontend/ui-reference-combobox';
 import { AG_DL_CHECK_OUT, AG_DL_DELETE, AG_DL_SWITCH, agBulkSummary } from '@forepath/agenstra/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {

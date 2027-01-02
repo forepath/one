@@ -16,8 +16,8 @@ export function isToolWindowUrl(url: string): boolean {
   return path.includes('/editor') || path.includes('/vnc');
 }
 
-/** Main nav routes that keep the app sidebar (excludes agent editor / VNC tool windows). */
-export function isMainSidebarUrl(url: string): boolean {
+/** Main nav routes that keep the app sidebar (excludes agent editor / VNC tool windows), with the pages of contributors. */
+export function isMainSidebarUrl(url: string, contributorPaths: readonly string[] = []): boolean {
   const path = pathOf(url);
   const onMainRoute =
     path.includes('/clients') ||
@@ -36,20 +36,20 @@ export function isMainSidebarUrl(url: string): boolean {
     path.includes('/tasks') ||
     path.includes('/pipelines') ||
     path.includes('/graphs') ||
-    path.includes('/agent-config') ||
     path.includes('/system-settings') ||
     path.includes('/settings/tokens') ||
     path.includes('/settings/apps') ||
     path === '/apps' ||
     path.startsWith('/apps/') ||
     path === '/mcp' ||
-    path.includes('/settings/security');
+    path.includes('/settings/security') ||
+    contributorPaths.some((contributorPath) => path.includes(contributorPath));
 
   return onMainRoute && !isToolWindowUrl(url);
 }
 
 /** Routes of the admin popover (its trigger shows as active). */
-export function isAdminNavUrl(url: string): boolean {
+export function isAdminNavUrl(url: string, contributorPaths: readonly string[] = []): boolean {
   const path = pathOf(url);
 
   return (
@@ -59,13 +59,13 @@ export function isAdminNavUrl(url: string): boolean {
     path === '/apps' ||
     path.startsWith('/apps/') ||
     path === '/mcp' ||
-    path.includes('/agent-config') ||
     path.includes('/system-settings') ||
     path.includes('/connections') ||
     path.includes('/webhooks') ||
     path.includes('/updates') ||
     path === '/packages' ||
-    isQueuesPath(path)
+    isQueuesPath(path) ||
+    contributorPaths.some((contributorPath) => path.includes(contributorPath))
   );
 }
 
@@ -82,8 +82,8 @@ export const CONSOLE_MODE_HOME: Record<ConsoleMode, string[]> = {
  * Mode a page belongs to: admin pages (`isAdminNavUrl`), pages available in both modes (`shared`: audit and the
  * account pages, they keep the current mode) and everything else (`user`).
  */
-export function consoleModeOfUrl(url: string): ConsoleMode | 'shared' {
-  if (isAdminNavUrl(url)) return 'admin';
+export function consoleModeOfUrl(url: string, contributorPaths: readonly string[] = []): ConsoleMode | 'shared' {
+  if (isAdminNavUrl(url, contributorPaths)) return 'admin';
 
   const path = pathOf(url);
 
@@ -109,10 +109,12 @@ export function nextConsoleMode(params: {
   canAccessAdmin: boolean;
   hadAdminAccess: boolean;
   current: ConsoleMode;
+  /** Pages of contributors in the administration. */
+  contributorPaths?: readonly string[];
 }): ConsoleMode {
   if (!params.canAccessAdmin) return 'user';
 
-  const kind = consoleModeOfUrl(params.url);
+  const kind = consoleModeOfUrl(params.url, params.contributorPaths);
 
   if (kind !== 'shared') return kind;
 

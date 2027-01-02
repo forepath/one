@@ -5,6 +5,7 @@ import {
 } from '@forepath/agenstra/backend/util-contributor-host';
 
 import { AgentProviderFactory } from '../providers/agent-provider.factory';
+import { listInstalledAssistants } from '../utils/installed-assistants.utils';
 
 import { checkManagerRegistrations } from './agenstra-manager-application';
 import { acceptAiAssistants } from './register-ai-assistant';
@@ -30,6 +31,7 @@ describe('assistants of contributors', () => {
     acceptAiAssistants.register({ registration, get: () => factory as never }, assistant);
 
     expect(factory.getProvider('acme')).toBe(assistant);
+    expect(listInstalledAssistants()).toEqual(['acme']);
   });
 
   it('are accepted by the agent manager', () => {

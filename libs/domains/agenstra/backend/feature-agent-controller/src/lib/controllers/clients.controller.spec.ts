@@ -37,15 +37,13 @@ import { ProvisioningProviderFactory } from '../providers/provisioning-provider.
 import { ProvisioningProvider } from '../providers/provisioning-provider.interface';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
+import { AssistantConfigurationsService } from '../services/assistant-configurations.service';
 import { ClientAgentChatsProxyService } from '../services/client-agent-chats-proxy.service';
 import { ClientAgentEnvironmentVariablesProxyService } from '../services/client-agent-environment-variables-proxy.service';
 import { ClientAgentFileSystemProxyService } from '../services/client-agent-file-system-proxy.service';
 import { ClientAgentProxyService } from '../services/client-agent-proxy.service';
 import { ClientAgentVncProxyService } from '../services/client-agent-vnc-proxy.service';
 import { ClientsService } from '../services/clients.service';
-import { OpencodeConfigSyncTargetsService } from '../services/opencode-config-sync-targets.service';
-import { OpencodeEffectiveConfigSyncService } from '../services/opencode-effective-config-sync.service';
-import { OpencodeLayerFilesService } from '../services/opencode-layer-files.service';
 import { ProvisioningService } from '../services/provisioning.service';
 
 import { ClientsController } from './clients.controller';
@@ -60,11 +58,7 @@ describe('ClientsController', () => {
   let clientUsersService: jest.Mocked<ClientUsersService>;
   let clientsRepository: jest.Mocked<ClientsRepository>;
   let clientUsersRepository: jest.Mocked<ClientUsersRepository>;
-  let opencodeLayerFilesService: { resetFailedAndEmitAllForAgent: jest.Mock };
-  let configSyncTargets: {
-    markAndProcessAgent: jest.Mock;
-    removeAgentTarget: jest.Mock;
-  };
+  let assistantConfigurations: { synchronize: jest.Mock; forget: jest.Mock };
   const mockClientResponse: ClientResponseDto = {
     id: 'test-uuid',
     name: 'Test Client',
@@ -238,25 +232,14 @@ describe('ClientsController', () => {
           },
         },
         {
-          provide: OpencodeLayerFilesService,
-          useValue: {
-            resetFailedAndEmitAllForAgent: jest.fn().mockResolvedValue(undefined),
-          },
-        },
-        {
-          provide: OpencodeEffectiveConfigSyncService,
+          provide: AssistantConfigurationsService,
           useValue: {
             buildCreationPlatformPolicy: jest.fn().mockResolvedValue({
               egress: { mode: 'enforce', allowHosts: [], denyHosts: [] },
               messageFilters: [],
             }),
-          },
-        },
-        {
-          provide: OpencodeConfigSyncTargetsService,
-          useValue: {
-            markAndProcessAgent: jest.fn().mockResolvedValue({ syncStatus: 'synced' }),
-            removeAgentTarget: jest.fn().mockResolvedValue(undefined),
+            synchronize: jest.fn(),
+            forget: jest.fn().mockResolvedValue(undefined),
           },
         },
       ],
@@ -271,8 +254,7 @@ describe('ClientsController', () => {
     clientUsersService = module.get(ClientUsersService);
     clientsRepository = module.get(ClientsRepository);
     clientUsersRepository = module.get(ClientUsersRepository);
-    opencodeLayerFilesService = module.get(OpencodeLayerFilesService);
-    configSyncTargets = module.get(OpencodeConfigSyncTargetsService);
+    assistantConfigurations = module.get(AssistantConfigurationsService);
   });
 
   afterEach(() => {
@@ -539,8 +521,7 @@ describe('ClientsController', () => {
         { ...createDto, egressPolicy: { mode: 'enforce', allowHosts: [], denyHosts: [] } },
         undefined,
       );
-      expect(opencodeLayerFilesService.resetFailedAndEmitAllForAgent).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
-      expect(configSyncTargets.markAndProcessAgent).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
+      expect(assistantConfigurations.synchronize).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
     });
 
     it('should reject when user is plain workspace member', async () => {
@@ -686,7 +667,7 @@ describe('ClientsController', () => {
       await controller.deleteClientAgent('client-uuid', 'agent-uuid', mockReq);
 
       expect(proxyService.deleteClientAgent).toHaveBeenCalledWith('client-uuid', 'agent-uuid', undefined);
-      expect(configSyncTargets.removeAgentTarget).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
+      expect(assistantConfigurations.forget).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
     });
   });
 
@@ -702,8 +683,7 @@ describe('ClientsController', () => {
 
       expect(result).toEqual(mockAgentResponse);
       expect(proxyService.startClientAgent).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
-      expect(opencodeLayerFilesService.resetFailedAndEmitAllForAgent).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
-      expect(configSyncTargets.markAndProcessAgent).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
+      expect(assistantConfigurations.synchronize).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
     });
   });
 
@@ -734,8 +714,7 @@ describe('ClientsController', () => {
 
       expect(result).toEqual(mockAgentResponse);
       expect(proxyService.restartClientAgent).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
-      expect(opencodeLayerFilesService.resetFailedAndEmitAllForAgent).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
-      expect(configSyncTargets.markAndProcessAgent).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
+      expect(assistantConfigurations.synchronize).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
     });
   });
 

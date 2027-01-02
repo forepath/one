@@ -1,0 +1,63 @@
+<opencode-secret-keys
+  idPrefix="agentConfigProviderSecret_"
+  i18n-label="@@opencode-credentialEnvListLabel"
+  label="Credentials"
+  i18n-emptyText="@@opencode-credentialEnvEmpty"
+  emptyText="No credentials yet."
+  i18n-nameLabel="@@opencode-credentialEnvNameAria"
+  nameLabel="Variable name"
+  i18n-placeholder="@@opencode-addCredentialEnvPlaceholder"
+  placeholder="PROVIDER_API_KEY"
+  [entryKey]="entryKey()"
+  [names]="providers.providerEnvKeys(entryKey())"
+  [changeable]="
+    !entry().inherited && providers.canAddProviderCredentialEnv(entryKey()) && !draft.isLocked('/providers')
+  "
+  [(draft)]="secrets.draftProviderEnvName"
+  (added)="providers.addProviderEnvKey(entryKey())"
+  (removed)="providers.removeProviderEnvKey(entryKey(), $event)"
+/>
+@if (providers.canEditProviderModels(entryKey())) {
+  <opencode-settings-row
+    i18n-title="@@opencode-providerModelsTitle"
+    title="Models"
+    i18n-description="@@opencode-providerModelsHelp"
+    description="One model id per line"
+    [dirty]="entries.isMapEntryFieldDirty('providers', entryKey(), 'models')"
+  >
+    <fpc-form-control
+      controlType="textarea"
+      [rows]="4"
+      [ngModel]="entries.mapEntryStringList('providers', entryKey(), 'models')"
+      (ngModelChange)="providers.setProviderModels(entryKey(), $event)"
+    />
+  </opencode-settings-row>
+} @else {
+  <h4 class="agent-config-editor__subsection-heading" i18n="@@opencode-providerCatalogModelsHeading">
+    Models (catalog)
+  </h4>
+  <p class="agent-config-editor__note" i18n="@@opencode-providerCatalogModelsHelp">
+    Available models from the provider catalog. Locked for built-in providers.
+  </p>
+  <ul class="agent-config-editor__catalog-models" role="list">
+    @for (model of providers.providerCatalogModels(entryKey()); track model.id) {
+      <li class="agent-config-editor__catalog-model">
+        <span class="agent-config-editor__catalog-model-name">{{ model.name }}</span>
+        <span class="agent-config-editor__catalog-model-id">{{ model.id }}</span>
+      </li>
+    }
+  </ul>
+}
+<opencode-settings-row
+  title="Disabled"
+  description="Disable this provider override"
+  [dirty]="entries.isMapEntryFieldDirty('providers', entryKey(), 'disabled')"
+>
+  <input
+    type="checkbox"
+    class="form-check-input"
+    [ngModel]="entries.mapEntryBoolean('providers', entryKey(), 'disabled')"
+    (ngModelChange)="entries.setMapEntryBoolean('providers', entryKey(), 'disabled', $event)"
+    [disabled]="draft.isLocked('/providers') || allowDeny.isForbidden('providers', entryKey())"
+  />
+</opencode-settings-row>

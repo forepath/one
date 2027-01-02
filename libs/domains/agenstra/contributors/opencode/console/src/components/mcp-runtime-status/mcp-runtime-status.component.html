@@ -1,0 +1,46 @@
+<opencode-settings-row
+  i18n-title="@@opencode-mcpRuntimeStatusTitle"
+  title="Runtime status"
+  i18n-description="@@opencode-mcpRuntimeStatusHelp"
+  description="Live OpenCode MCP connection state for this Environment"
+  [dirty]="false"
+>
+  <div class="d-flex flex-column gap-2 align-items-stretch">
+    @if (runtime.mcpAuthError()) {
+      <fpc-alert flush variant="danger">{{ runtime.mcpAuthError() }}</fpc-alert>
+    }
+    <div class="d-flex justify-content-end">
+      <span class="small text-secondary">{{ statusLabel(runtime.mcpRuntimeStatusFor(entryKey())?.status) }}</span>
+    </div>
+    @if (runtime.mcpConfigApplying() && !runtime.mcpAuthConnected(entryKey())) {
+      <span class="small text-secondary text-end">{{ applyingLabel }}</span>
+    }
+    @if (runtime.mcpAuthPasteKey() === entryKey() && !runtime.mcpAuthConnected(entryKey())) {
+      <span class="small text-secondary" i18n="@@opencode-mcpAuthPasteHint"
+        >Did the sign-in end on a page that could not be loaded? Paste the full address of that page to complete the
+        authentication.</span
+      >
+      <div class="d-flex gap-2 align-items-start">
+        <fpc-form-control
+          class="flex-grow-1"
+          [controlId]="'agentConfigMcpAuthPaste-' + entryKey()"
+          [ngModel]="runtime.mcpAuthPasteValue()"
+          (ngModelChange)="runtime.mcpAuthPasteValue.set($event)"
+          [disabled]="runtime.mcpAuthPasteBusy()"
+          i18n-placeholder="@@opencode-mcpAuthPastePlaceholder"
+          placeholder="Address of the page the sign-in ended on"
+          i18n-ariaLabel="@@opencode-mcpAuthPastePlaceholder"
+          ariaLabel="Address of the page the sign-in ended on"
+        />
+        <fpc-button
+          variant="secondary"
+          [loading]="runtime.mcpAuthPasteBusy()"
+          [disabled]="runtime.mcpAuthPasteBusy() || !runtime.mcpAuthPasteValue().trim()"
+          (clicked)="runtime.completeMcpAuthWithPastedResponse(entryKey())"
+          i18n="@@opencode-mcpAuthPasteSubmit"
+          >Complete authentication</fpc-button
+        >
+      </div>
+    }
+  </div>
+</opencode-settings-row>

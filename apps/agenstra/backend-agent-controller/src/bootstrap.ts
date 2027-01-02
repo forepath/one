@@ -1,22 +1,21 @@
 import {
   AGENSTRA_CONTROLLER_APPLICATION,
   assertProductionClientEndpointAllowlistConfigured,
-  getMcpOAuthCallbackGlobalPrefixExcludes,
   OPENAI_COMPATIBLE_CHAT_ID_HEADER,
   OPENAI_COMPATIBLE_MAX_BODY_SIZE,
   OPENAI_COMPATIBLE_ROUTE_PATTERN,
 } from '@forepath/agenstra/backend/feature-agent-controller';
 import { configureTrustProxy, createOriginAllowlistMiddleware, getMtlsHttpsOptions } from '@forepath/identity/backend';
 import { createMcpBodyMiddleware, registerMcpOpenApiDocument } from '@forepath/identity/backend/feature-mcp';
-import { assertProductionEncryptionKeyOrExit } from '@forepath/shared/backend';
 import {
   assertBullBoardAuthConfigured,
+  assertProductionEncryptionKeyOrExit,
   getBullBoardGlobalPrefixExcludes,
   getQueueRole,
   readBullBoardAuthConfig,
   readBullBoardPath,
-  shouldEnableBullBoard,
   runPendingMigrationsIfRoleAllows,
+  shouldEnableBullBoard,
   shouldRunApiHttp,
   shouldRunMigrations,
 } from '@forepath/shared/backend';
@@ -50,7 +49,7 @@ import * as express from 'express';
 import { DataSource } from 'typeorm';
 
 import { AppModule } from './app/app.module';
-import { MCP_OAUTH_CALLBACK_HTML_PATH_PATTERN } from './html-routes';
+import { getBrowserPageGlobalPrefixExcludes, getHtmlPathPatterns } from './html-routes';
 import { loadPackages } from './packages/load-packages';
 import { createRegistrations } from './registrations';
 import { preloadControllerSettingsOverrides } from './settings-overrides.preload';
@@ -139,7 +138,7 @@ export async function bootstrap(): Promise<void> {
   app.use(
     createApiSecurityHeadersMiddleware({
       htmlPathPrefixes: shouldEnableBullBoard(role) ? [readBullBoardPath()] : [],
-      htmlPathPatterns: [MCP_OAUTH_CALLBACK_HTML_PATH_PATTERN],
+      htmlPathPatterns: getHtmlPathPatterns(registrations),
     }),
   );
   // Opt-in (TRUST_PROXY): real client addresses for rate limits behind a reverse proxy.
@@ -217,7 +216,7 @@ export async function bootstrap(): Promise<void> {
   const globalPrefixExcludes = [
     ...getBullBoardGlobalPrefixExcludes(),
     ...getOtelMetricsGlobalPrefixExcludes(),
-    ...getMcpOAuthCallbackGlobalPrefixExcludes(),
+    ...getBrowserPageGlobalPrefixExcludes(registrations),
   ];
 
   app.setGlobalPrefix(globalPrefix, globalPrefixExcludes.length > 0 ? { exclude: globalPrefixExcludes } : undefined);

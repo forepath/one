@@ -4,15 +4,29 @@ import type { RegistrationKind } from '@forepath/shared/shared/util-contributor-
 
 import type { NotificationPresenters } from './notification-presenters.types';
 import type { ContributorQuickSearchKinds } from './quick-search-kinds.types';
-import type { SettingLabel } from './setting-label.types';
+import type { SettingCategoryLabel, SettingLabel } from './setting-label.types';
 
 /** Facades, services, `provideState` and `provideEffects` of one contributor, in `state/`. */
 export type ContributorState = readonly (Provider | EnvironmentProviders)[];
 
-/** Page below the add-on areas of the console. The backend decides who sees it. */
+/** Entry of a page in the navigation, for consoles where the backend does not list the entries. */
+export interface ContributorPageNavigation {
+  /** Key of the group of the navigation, for example `agents`. */
+  readonly group: string;
+  /** Bootstrap icon without `bi-`. */
+  readonly icon: string;
+  readonly label: () => string;
+  /** Hint of the entry. Without one the label is used. */
+  readonly title?: () => string;
+}
+
+/** Page of a contributor. The backend decides who sees it. */
 export interface ContributorPageRoute {
-  /** Same id as in the backend's navigation entry. */
+  /** Same id as in the backend's navigation entry. The address of the page ends with it. */
   readonly id: string;
+  /** Former ids, whose addresses lead to this page. */
+  readonly formerIds?: readonly string[];
+  readonly navigation?: ContributorPageNavigation;
   readonly area: 'customer' | 'admin';
   /** Name in the navigation. Without one the name of the backend is shown. */
   readonly label?: () => string;
@@ -25,6 +39,7 @@ export interface ContributorPageRoute {
 /** Names of what the backend part declares. */
 export interface ContributorLabels {
   readonly settings?: Readonly<Record<string, SettingLabel>>;
+  readonly settingCategories?: Readonly<Record<string, SettingCategoryLabel>>;
   readonly scopes?: Readonly<Record<string, string>>;
   readonly events?: Readonly<Record<string, string>>;
 }

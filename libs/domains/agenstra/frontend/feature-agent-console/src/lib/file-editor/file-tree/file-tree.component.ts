@@ -32,6 +32,19 @@ import {
   WorkspaceSearchService,
   type WorkspaceSearchHitDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import {
+  applyFileTreeSelectionGesture,
+  buildClipboardEntries,
+  fileIconClassForName,
+  type FileTreeSelectionGesture,
+  flattenVisibleTreeNodes,
+  getClipboardModeForPath,
+  getTopmostSelectedPaths,
+  pruneSelectionAfterCollapse,
+  remapPathAfterMove,
+  resolvePasteTargetDirectory,
+  suggestCopyBasename,
+} from '@forepath/agenstra/frontend/util-file-tree';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcButtonComponent,
@@ -66,23 +79,7 @@ import {
   take,
 } from 'rxjs';
 
-import { fileIconClassForName } from '../file-icon.util';
-
 import { FileTreeClipboardService } from './file-tree-clipboard.service';
-import {
-  buildClipboardEntries,
-  getClipboardModeForPath,
-  remapPathAfterMove,
-  resolvePasteTargetDirectory,
-} from './file-tree-clipboard.util';
-import {
-  applyFileTreeSelectionGesture,
-  flattenVisibleTreeNodes,
-  getTopmostSelectedPaths,
-  pruneSelectionAfterCollapse,
-  suggestCopyBasename,
-  type FileTreeSelectionGesture,
-} from './file-tree-selection.util';
 
 interface TreeNode {
   name: string;

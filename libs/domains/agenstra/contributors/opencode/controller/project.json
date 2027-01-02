@@ -1,0 +1,33 @@
+{
+  "name": "agenstra-contributor-opencode-controller",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/contributors/opencode/controller/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:backend",
+    "type:contributor",
+    "contributor:opencode",
+    "license:busl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/agenstra/contributors/opencode/controller",
+        "main": "libs/domains/agenstra/contributors/opencode/controller/src/index.ts",
+        "tsConfig": "libs/domains/agenstra/contributors/opencode/controller/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/agenstra/contributors/opencode/controller/README.md",
+          "libs/domains/agenstra/contributors/opencode/controller/LICENSE",
+          {
+            "input": "libs/domains/agenstra/contributors/opencode/controller/src",
+            "glob": "{i18n,spec,templates}/**/!(*.ts)",
+            "output": "./src"
+          }
+        ]
+      }
+    }
+  }
+}

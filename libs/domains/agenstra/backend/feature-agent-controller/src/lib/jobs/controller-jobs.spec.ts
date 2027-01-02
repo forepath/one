@@ -12,8 +12,6 @@ const PREVIOUS: Record<string, Expected> = {
   'agent-task': { queue: 'agent-runs', every: 30_000, names: pair('agent-task') },
   'autonomous-ticket': { queue: 'agent-runs', every: 60_000, names: pair('autonomous-ticket') },
   'agent-handoff': { queue: 'agent-handoffs', every: 60_000, names: pair('agent-handoff') },
-  'opencode-config-sync': { queue: 'workspaces', every: 30_000, names: pair('opencode-config-sync') },
-  'opencode-layer-files-sync': { queue: 'workspaces', every: 30_000, names: pair('opencode-layer-files-sync') },
   'egress-events-ingest': { queue: 'workspaces', every: 30_000, names: pair('egress-events-ingest') },
   'isolation-capabilities': { queue: 'workspaces', every: 900_000, names: pair('isolation-capabilities') },
   'deployment-run-poll': { queue: 'deployments', every: 30_000, names: ['deployment-run-poll.coordinator'] },
@@ -23,8 +21,6 @@ const PREVIOUS: Record<string, Expected> = {
   'workspace-graph-snapshot': { queue: 'knowledge', names: ['workspace-graph-snapshot.unit'] },
   'search-reindex': { queue: 'maintenance', every: 900_000, names: pair('search-reindex') },
   'search-index-sync': { queue: 'maintenance', names: ['search-index-sync.unit'] },
-  'opencode-providers.refresh': { queue: 'maintenance', every: 86_400_000, names: ['opencode-providers.refresh'] },
-  'opencode-mcp-servers.refresh': { queue: 'maintenance', every: 86_400_000, names: ['opencode-mcp-servers.refresh'] },
   'webhook-delivery-retention': {
     queue: 'maintenance',
     every: 3_600_000,
@@ -81,8 +77,6 @@ describe('agent controller jobs', () => {
     ['CONTEXT_IMPORT_SCHEDULER_INTERVAL_MS', 'context-import'],
     ['KNOWLEDGE_EMBEDDINGS_REINDEX_INTERVAL_MS', 'knowledge-embedding'],
     ['SEARCH_REINDEX_INTERVAL', 'search-reindex'],
-    ['OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS', 'opencode-providers.refresh'],
-    ['OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS', 'opencode-mcp-servers.refresh'],
     ['DEPLOYMENT_RUN_POLL_INTERVAL_MS', 'deployment-run-poll'],
     ['DEPLOYMENT_HISTORY_SYNC_INTERVAL_MS', 'deployment-history-sync'],
   ])('%s=0 switches off %s', (setting, name) => {

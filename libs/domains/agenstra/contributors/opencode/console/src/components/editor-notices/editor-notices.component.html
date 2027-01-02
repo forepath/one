@@ -1,0 +1,50 @@
+@if (draft.error(); as err) {
+  <fpc-alert
+    variant="danger"
+    [class.mb-3]="context.presentation() === 'modal'"
+    [flush]="context.presentation() === 'page'"
+    >{{ err }}</fpc-alert
+  >
+}
+
+@if (draft.lockedPaths().length) {
+  <fpc-alert
+    variant="warning"
+    [class.mb-3]="context.presentation() === 'modal'"
+    [flush]="context.presentation() === 'page'"
+    i18n-message="@@opencode-lockedByHigherLayerAlert"
+    message="Some settings are locked by a higher layer and cannot be edited here."
+  />
+}
+
+@if (context.presentation() === 'modal') {
+  <div class="agent-config-editor__toolbar mb-3">
+    <div class="agent-config-editor__heredity min-w-0">
+      @if (draft.inheritedAdditive().length) {
+        <div class="text-secondary small">
+          <span i18n="@@opencode-inheritedHint">Inherited additive entries are shown read-only where applicable.</span>
+        </div>
+      }
+    </div>
+    <fpc-button
+      class="flex-shrink-0"
+      variant="secondary"
+      iconOnly
+      [title]="session.modeToggleTitle()"
+      [ariaLabel]="session.modeToggleTitle()"
+      (clicked)="session.toggleMode()"
+    >
+      @if (session.mode() === 'structured') {
+        <i class="bi bi-braces" aria-hidden="true"></i>
+      } @else {
+        <i class="bi bi-sliders" aria-hidden="true"></i>
+      }
+    </fpc-button>
+  </div>
+} @else if (draft.inheritedAdditive().length) {
+  <div class="agent-config-editor__heredity agent-config-editor__heredity--bar">
+    <div class="text-secondary small">
+      <span i18n="@@opencode-inheritedHint">Inherited additive entries are shown read-only where applicable.</span>
+    </div>
+  </div>
+}

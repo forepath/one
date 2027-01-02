@@ -72,7 +72,7 @@ import {
 import {
   ReferenceComboboxComponent,
   type ReferenceComboboxLoader,
-} from '@forepath/agenstra/frontend/feature-agent-config';
+} from '@forepath/agenstra/frontend/ui-reference-combobox';
 import {
   AG_DL_CANCEL,
   AG_DL_DELETE,
@@ -720,7 +720,7 @@ export class TicketsBoardComponent implements OnInit {
 
   selectedLane = signal<string>('draft');
   selectedAgentForAi = signal<string | null>(null);
-  /** OpenCode `provider/model` for chat/AI on the open ticket. */
+  /** Model as `provider/model` for chat/AI on the open ticket. */
   selectedModelForAi = signal<string | null>(null);
   /** Model dropdown options for the selected chat agent (from GET .../models). */
   ticketAiModelOptions = signal<Array<{ value: string; label: string }>>([]);
@@ -885,7 +885,7 @@ export class TicketsBoardComponent implements OnInit {
   automationDraftRequiresApproval = signal(false);
   /** Sorted unique agent UUIDs allowed to run automation for this ticket. */
   automationDraftAllowedAgentIds = signal<string[]>([]);
-  /** OpenCode `provider/model` for autonomous runs. */
+  /** Model as `provider/model` for autonomous runs. */
   automationDraftPreferredModel = signal<string | null>(null);
   automationDraftIncludeWorkspaceContext = signal(true);
   automationDraftAutoEnrichmentEnabled = signal(true);
@@ -2227,7 +2227,7 @@ export class TicketsBoardComponent implements OnInit {
 
   /**
    * When chat has a model selected, keep automation preferredModel aligned so enabling automation
-   * does not leave eligible=true without a model (OpenCode has no auto).
+   * does not leave eligible=true without a model (the assistant has no auto).
    */
   private ensureChatModelInAutomationPreferredModel(): void {
     const chatModel = this.selectedModelForAi();

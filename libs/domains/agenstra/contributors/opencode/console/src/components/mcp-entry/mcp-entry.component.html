@@ -1,0 +1,168 @@
+@if (context.showMcpRuntimeAuth()) {
+  <opencode-mcp-runtime-status [entryKey]="entryKey()" />
+}
+<opencode-settings-row
+  title="Type"
+  description="local process or remote HTTP server"
+  [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'type')"
+>
+  <fpc-form-control
+    controlType="select"
+    [ngModel]="entries.mapEntryString('mcp.servers', entryKey(), 'type') || 'local'"
+    (ngModelChange)="servers.setType(entryKey(), $event)"
+    [disabled]="servers.isFromRegistry(entryKey()) || entry().inherited"
+  >
+    @for (type of types; track type) {
+      <option [value]="type">{{ type }}</option>
+    }
+  </fpc-form-control>
+</opencode-settings-row>
+@if (entries.mapEntryString('mcp.servers', entryKey(), 'type') !== 'remote') {
+  <opencode-settings-row
+    title="Command"
+    description="One argv part per line"
+    [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'command')"
+  >
+    <fpc-form-control
+      controlType="textarea"
+      [rows]="3"
+      [ngModel]="entries.mapEntryStringList('mcp.servers', entryKey(), 'command')"
+      (ngModelChange)="entries.setMapEntryStringList('mcp.servers', entryKey(), 'command', $event)"
+      [disabled]="servers.isFromRegistry(entryKey()) || entry().inherited"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Working directory"
+    description="cwd for the local MCP process"
+    [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'cwd')"
+  >
+    <fpc-form-control
+      [ngModel]="entries.mapEntryString('mcp.servers', entryKey(), 'cwd')"
+      (ngModelChange)="entries.setMapEntryString('mcp.servers', entryKey(), 'cwd', $event)"
+      [disabled]="entry().inherited"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Environment"
+    description="Non-secret KEY=value per line (secrets use fields below)"
+    [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'environment')"
+  >
+    <fpc-form-control
+      controlType="textarea"
+      [rows]="3"
+      [ngModel]="entries.mapEntryStringList('mcp.servers', entryKey(), 'environment')"
+      (ngModelChange)="entries.setMapEntryStringList('mcp.servers', entryKey(), 'environment', $event, true)"
+      [disabled]="entry().inherited"
+    />
+  </opencode-settings-row>
+} @else {
+  <opencode-settings-row
+    title="URL"
+    description="Remote MCP endpoint URL"
+    [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'url')"
+  >
+    <fpc-form-control
+      [ngModel]="entries.mapEntryString('mcp.servers', entryKey(), 'url')"
+      (ngModelChange)="entries.setMapEntryString('mcp.servers', entryKey(), 'url', $event)"
+      [disabled]="servers.isFromRegistry(entryKey()) || entry().inherited"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Headers"
+    description="Non-secret KEY=value per line (secrets use fields below)"
+    [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'headers')"
+  >
+    <fpc-form-control
+      controlType="textarea"
+      [rows]="3"
+      [ngModel]="entries.mapEntryStringList('mcp.servers', entryKey(), 'headers')"
+      (ngModelChange)="entries.setMapEntryStringList('mcp.servers', entryKey(), 'headers', $event, true)"
+      [disabled]="entry().inherited"
+    />
+  </opencode-settings-row>
+  @if (servers.showOauthFields(entryKey())) {
+    <opencode-mcp-oauth-fields [entryKey]="entryKey()" [entry]="entry()" />
+  }
+}
+<opencode-secret-keys
+  idPrefix="agentConfigMcpSecretEnv_"
+  i18n-label="@@opencode-mcpSecretEnvListLabel"
+  label="Secret environment variables"
+  i18n-emptyText="@@opencode-mcpSecretEnvEmpty"
+  emptyText="No secret variables yet."
+  i18n-nameLabel="@@opencode-credentialEnvNameAria"
+  nameLabel="Variable name"
+  i18n-placeholder="@@opencode-addCredentialEnvPlaceholder"
+  placeholder="ENV_NAME"
+  [entryKey]="entryKey()"
+  [names]="servers.listSecretNames(entryKey(), 'secretEnv')"
+  [changeable]="!entry().inherited && !servers.isFromRegistry(entryKey()) && !draft.isLocked('/mcp/servers')"
+  [valuesLocked]="entry().inherited"
+  [(draft)]="servers.draftMcpSecretEnvName"
+  (added)="servers.addSecretName(entryKey(), 'secretEnv')"
+  (removed)="servers.removeSecretName(entryKey(), 'secretEnv', $event)"
+/>
+@if (
+  entries.mapEntryString('mcp.servers', entryKey(), 'type') === 'remote' ||
+  servers.listSecretNames(entryKey(), 'secretHeaders').length > 0
+) {
+  <opencode-secret-keys
+    idPrefix="agentConfigMcpSecretHeader_"
+    i18n-label="@@opencode-mcpSecretHeaderListLabel"
+    label="Secret headers"
+    i18n-emptyText="@@opencode-mcpSecretHeaderEmpty"
+    emptyText="No secret headers yet."
+    i18n-nameLabel="@@opencode-secretHeaderNameAria"
+    nameLabel="Header name"
+    placeholder="Authorization"
+    [entryKey]="entryKey()"
+    [names]="servers.listSecretNames(entryKey(), 'secretHeaders')"
+    [changeable]="!entry().inherited && !servers.isFromRegistry(entryKey()) && !draft.isLocked('/mcp/servers')"
+    [addable]="entries.mapEntryString('mcp.servers', entryKey(), 'type') === 'remote'"
+    [valuesLocked]="entry().inherited"
+    [(draft)]="servers.draftMcpSecretHeaderName"
+    (added)="servers.addSecretName(entryKey(), 'secretHeaders')"
+    (removed)="servers.removeSecretName(entryKey(), 'secretHeaders', $event)"
+  />
+}
+<opencode-settings-row
+  title="Startup timeout (ms)"
+  description="Max wait for this server to become ready"
+  [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'timeout.startup')"
+>
+  <fpc-form-control
+    controlType="input"
+    inputType="number"
+    [ngModel]="entries.mapEntryNumber('mcp.servers', entryKey(), 'timeout.startup') ?? ''"
+    (ngModelChange)="entries.setMapEntryNumber('mcp.servers', entryKey(), 'timeout.startup', $event)"
+    [disabled]="entry().inherited"
+  />
+</opencode-settings-row>
+<opencode-settings-row
+  title="Request timeout (ms)"
+  description="Max wait for a request on this server"
+  [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'timeout.request')"
+>
+  <fpc-form-control
+    controlType="input"
+    inputType="number"
+    [ngModel]="entries.mapEntryNumber('mcp.servers', entryKey(), 'timeout.request') ?? ''"
+    (ngModelChange)="entries.setMapEntryNumber('mcp.servers', entryKey(), 'timeout.request', $event)"
+    [disabled]="entry().inherited"
+  />
+</opencode-settings-row>
+<opencode-settings-row
+  title="Disabled"
+  description="Do not start or call this server"
+  [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'disabled')"
+>
+  <input
+    type="checkbox"
+    class="form-check-input"
+    [ngModel]="entries.mapEntryBoolean('mcp.servers', entryKey(), 'disabled')"
+    (ngModelChange)="entries.setMapEntryBoolean('mcp.servers', entryKey(), 'disabled', $event)"
+    [disabled]="
+      draft.isLocked('/mcp/servers') || draft.isLocked('/mcp') || allowDeny.isForbidden('mcp.servers', entryKey())
+    "
+  />
+</opencode-settings-row>

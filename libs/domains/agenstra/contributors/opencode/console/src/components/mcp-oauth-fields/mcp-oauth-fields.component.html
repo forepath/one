@@ -1,0 +1,63 @@
+<opencode-settings-row
+  title="OAuth client id"
+  description="OAuth 2.0 client id"
+  [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'oauth.client_id')"
+>
+  <fpc-form-control
+    [ngModel]="entries.mapEntryString('mcp.servers', entryKey(), 'oauth.client_id')"
+    (ngModelChange)="entries.setMapEntryString('mcp.servers', entryKey(), 'oauth.client_id', $event)"
+    [disabled]="entry().inherited"
+  />
+</opencode-settings-row>
+<opencode-settings-row
+  i18n-title="@@opencode-mcpOauthSecretTitle"
+  title="OAuth client secret"
+  [description]="
+    secrets.secretSet(servers.oauthSecretKey(entryKey()))
+      ? 'Set (enter new value to rotate, clear to remove)'
+      : 'Not set (stored as a layer secret)'
+  "
+  [dirty]="secrets.isSecretDirty(servers.oauthSecretKey(entryKey()))"
+>
+  <fpc-form-control
+    inputType="password"
+    [ngModel]="secrets.secretDrafts()[servers.oauthSecretKey(entryKey())] ?? ''"
+    (ngModelChange)="secrets.setSecretDraft(servers.oauthSecretKey(entryKey()), $event)"
+    [disabled]="entry().inherited"
+  />
+</opencode-settings-row>
+<opencode-settings-row
+  title="OAuth scope"
+  description="Space-separated OAuth scopes"
+  [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'oauth.scope')"
+>
+  <fpc-form-control
+    [ngModel]="entries.mapEntryString('mcp.servers', entryKey(), 'oauth.scope')"
+    (ngModelChange)="entries.setMapEntryString('mcp.servers', entryKey(), 'oauth.scope', $event)"
+    [disabled]="entry().inherited"
+  />
+</opencode-settings-row>
+<opencode-settings-row
+  title="OAuth callback port"
+  description="Local port for the OAuth redirect listener"
+  [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'oauth.callback_port')"
+>
+  <fpc-form-control
+    controlType="input"
+    inputType="number"
+    [ngModel]="entries.mapEntryNumber('mcp.servers', entryKey(), 'oauth.callback_port') ?? ''"
+    (ngModelChange)="entries.setMapEntryNumber('mcp.servers', entryKey(), 'oauth.callback_port', $event)"
+    [disabled]="entry().inherited"
+  />
+</opencode-settings-row>
+<opencode-settings-row
+  title="OAuth redirect URI"
+  description="Registered redirect URI override"
+  [dirty]="entries.isMapEntryFieldDirty('mcp.servers', entryKey(), 'oauth.redirect_uri')"
+>
+  <fpc-form-control
+    [ngModel]="entries.mapEntryString('mcp.servers', entryKey(), 'oauth.redirect_uri')"
+    (ngModelChange)="entries.setMapEntryString('mcp.servers', entryKey(), 'oauth.redirect_uri', $event)"
+    [disabled]="entry().inherited"
+  />
+</opencode-settings-row>

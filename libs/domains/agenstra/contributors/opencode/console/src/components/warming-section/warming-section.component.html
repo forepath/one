@@ -1,0 +1,24 @@
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-warmingHeading">Warming</h3>
+<opencode-settings-row title="Prompt" description="Empty disables warming" path="warming.prompt">
+  <fpc-form-control
+    controlType="textarea"
+    [rows]="4"
+    [ngModel]="draft.stringValue('warming.prompt')"
+    (ngModelChange)="values.setString('warming.prompt', $event)"
+    [disabled]="draft.isLocked('/warming')"
+  />
+</opencode-settings-row>
+<opencode-settings-row title="Interval" description="Duration string, e.g. 30m" path="warming.interval">
+  <fpc-form-control
+    [ngModel]="draft.stringValue('warming.interval')"
+    (ngModelChange)="values.setString('warming.interval', $event)"
+    [disabled]="draft.isLocked('/warming')"
+  />
+</opencode-settings-row>
+<opencode-settings-row title="Duration" description="Duration string, e.g. 5m" path="warming.duration">
+  <fpc-form-control
+    [ngModel]="draft.stringValue('warming.duration')"
+    (ngModelChange)="values.setString('warming.duration', $event)"
+    [disabled]="draft.isLocked('/warming')"
+  />
+</opencode-settings-row>

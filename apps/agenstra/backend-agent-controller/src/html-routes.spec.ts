@@ -1,14 +1,24 @@
-import { MCP_OAUTH_CALLBACK_HTML_PATH_PATTERN as pattern } from './html-routes';
+import { checkControllerRegistrations } from '@forepath/agenstra/backend/feature-agent-controller';
+import { RequestMethod } from '@nestjs/common';
 
-describe('MCP_OAUTH_CALLBACK_HTML_PATH_PATTERN', () => {
-  it('matches the MCP OAuth callback path', () => {
-    expect(pattern.test('/clients/c1/agents/a1/opencode/mcp/github/oauth/callback')).toBe(true);
-    expect(pattern.test('/clients/c1/agents/a1/opencode/mcp/x/oauth/callback/')).toBe(true);
+import { CONTRIBUTORS } from './contributors';
+import { getBrowserPageGlobalPrefixExcludes, getHtmlPathPatterns } from './html-routes';
+
+describe('pages of contributors', () => {
+  const registrations = checkControllerRegistrations(CONTRIBUTORS);
+  const isPage = (path: string) => getHtmlPathPatterns(registrations).some((pattern) => pattern.test(path));
+
+  it('contain the page after the sign-in to an MCP server', () => {
+    expect(isPage('/clients/c1/agents/a1/opencode/mcp/github/oauth/callback')).toBe(true);
+    expect(isPage('/clients/c1/agents/a1/opencode/mcp/x/oauth/callback/')).toBe(true);
+    expect(getBrowserPageGlobalPrefixExcludes(registrations)).toEqual([
+      { path: 'clients/:clientId/agents/:agentId/opencode/mcp/:name/oauth/callback', method: RequestMethod.GET },
+    ]);
   });
 
-  it('does not match API routes or other paths', () => {
-    expect(pattern.test('/api/clients/c1/agents/a1/opencode/mcp/x/oauth/callback')).toBe(false);
-    expect(pattern.test('/clients/c1/agents/a1/opencode/mcp/x/oauth/start')).toBe(false);
-    expect(pattern.test('/clients/c1/agents/a1/files/oauth/callback')).toBe(false);
+  it('contain no routes of the API and no other paths', () => {
+    expect(isPage('/api/clients/c1/agents/a1/opencode/mcp/x/oauth/callback')).toBe(false);
+    expect(isPage('/clients/c1/agents/a1/opencode/mcp/x/oauth/start')).toBe(false);
+    expect(isPage('/clients/c1/agents/a1/files/oauth/callback')).toBe(false);
   });
 });

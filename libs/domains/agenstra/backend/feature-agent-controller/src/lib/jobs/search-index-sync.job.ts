@@ -2,7 +2,6 @@ import { defineJob, type JobRunner } from '@forepath/shared/backend';
 import { Injectable } from '@nestjs/common';
 
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { isAgenstraSearchEntityType } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 
 export interface SearchIndexSyncPayload {
@@ -20,7 +19,7 @@ export class SearchIndexSyncRunner implements JobRunner<SearchIndexSyncPayload> 
   ) {}
 
   async run({ entityType, id, action, document }: SearchIndexSyncPayload): Promise<void> {
-    if (!isAgenstraSearchEntityType(entityType)) {
+    if (!this.searchIndex.knowsEntityType(entityType)) {
       return;
     }
 

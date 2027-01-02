@@ -41,14 +41,6 @@ import {
   TicketEntity,
   UserChatSessionReadStateEntity,
   UserEnvironmentReadStateEntity,
-  GlobalOpencodeConfigEntity,
-  ClientOpencodeConfigEntity,
-  OpencodeProviderEntity,
-  OpencodeMcpServerEntity,
-  McpOAuthPendingFlowEntity,
-  OpencodeLayerFileEntity,
-  OpencodeLayerFileSyncTargetEntity,
-  OpencodeConfigSyncTargetEntity,
 } from '@forepath/agenstra/backend/feature-agent-controller';
 import {
   ClientAgentCredentialEntity,
@@ -79,6 +71,8 @@ import {
 } from '@forepath/shared/backend';
 import { CorrelationAwareTypeOrmLogger } from '@forepath/shared/backend/util-http-context';
 import { DataSource, DataSourceOptions } from 'typeorm';
+
+import { CONTRIBUTORS } from './contributors';
 
 function parseTypeOrmLogLevelsFromEnv(
   raw: string | undefined,
@@ -167,14 +161,6 @@ export const typeormConfig: DataSourceOptions = {
     KnowledgeRelationEntity,
     UserChatSessionReadStateEntity,
     UserEnvironmentReadStateEntity,
-    GlobalOpencodeConfigEntity,
-    ClientOpencodeConfigEntity,
-    OpencodeProviderEntity,
-    OpencodeMcpServerEntity,
-    McpOAuthPendingFlowEntity,
-    OpencodeLayerFileEntity,
-    OpencodeLayerFileSyncTargetEntity,
-    OpencodeConfigSyncTargetEntity,
     WebhookEndpointEntity,
     WebhookDeliveryEntity,
     EmailDeliveryEntity,
@@ -182,6 +168,7 @@ export const typeormConfig: DataSourceOptions = {
     ActionCenterSilenceEntity,
     InAppNotificationEntity,
     InAppNotificationRecipientEntity,
+    ...CONTRIBUTORS.flatMap(({ entities = [] }) => entities),
   ],
   migrations: [
     'src/migrations/*.js',

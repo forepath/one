@@ -38,13 +38,42 @@ export default defineContributor({
 
 Das können Pakete ergänzen:
 
-| Funktion        | Ergänzt                                                                                                        | Anwendung        |
-| --------------- | -------------------------------------------------------------------------------------------------------------- | ---------------- |
-| `cloudProvider` | Eine Cloud für Workspaces. Dasselbe Paket funktioniert auch in Decabill                                        | Agent Controller |
-| `aiAssistant`   | Einen KI-Assistenten, der in den Umgebungen arbeitet: Antworten, Modelle, Rückfragen, Terminals, Konfiguration | Agent Manager    |
-| `chatFilter`    | Einen Filter, den jede Chat-Nachricht durchläuft                                                               | Agent Manager    |
+| Funktion                 | Ergänzt                                                                                                          | Anwendung        |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `cloudProvider`          | Eine Cloud für Workspaces. Dasselbe Paket funktioniert auch in Decabill                                          | Agent Controller |
+| `aiAssistant`            | Einen KI-Assistenten, der in den Umgebungen arbeitet: Antworten, Modelle, Rückfragen, Terminals, Konfiguration   | Agent Manager    |
+| `chatFilter`             | Einen Filter, den jede Chat-Nachricht durchläuft                                                                 | Agent Manager    |
+| `assistantConfiguration` | Die Konfiguration eines Assistenten: was Umgebungen davon erhalten und was andere Bereiche darüber wissen wollen | Agent Controller |
+| `searchRecords`          | Datensätze des Pakets, die die Suche findet                                                                      | Agent Controller |
+| `browserPage`            | Eine Adresse außerhalb von `/api`, die mit einer Seite antwortet, zum Beispiel nach einer Anmeldung              | Agent Controller |
 
 `aiAssistant` und `chatFilter` kommen aus `@forepath/agenstra/backend/util-contributor-host`. Der Typ eines Filters ist der Schlüssel der Erweiterung oder beginnt mit ihm. `defineAgenstraContributor` aus derselben Bibliothek prüft das schon beim Schreiben. Tragen Sie ein solches Paket in `AGENSTRA_CONTRIBUTORS` des Agent Managers ein.
+
+## Seiten in der Konsole
+
+Ein Paket kann Seiten, Texte und Meldungen für die Konsole mitbringen. Sie sind eine eigene Bibliothek mit einer Beschreibung als Default-Export:
+
+```ts
+import { defineAgenstraContributorUi, toolCallUi } from '@forepath/agenstra/frontend/util-contributor-host';
+
+export default defineAgenstraContributorUi({
+  key: 'acme',
+  displayName: () => $localize`:@@acme-name:Acme`,
+  contributes: [toolCallUi(ACME_TOOL_CALLS)],
+});
+```
+
+`routes` nennt die Seiten mit ihrem Platz in der Navigation. Was ein Paket mit `contributes` hinzufügen kann:
+
+| Funktion                   | Ergänzt                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| `assistantConfigurationUi` | Den Dialog mit der Konfiguration eines Assistenten für einen Workspace oder eine Umgebung |
+| `slashCommandsUi`          | Befehle, die der Chat vorschlägt                                                          |
+| `toolCallUi`               | Namen, Symbole und Ansichten für die Werkzeuge eines Assistenten im Chat                  |
+
+- Die Konsole gibt dem Paket ihre eigenen Kopien von Angular, NgRx, RxJS, der Komponentenbibliothek und der Schnittstellen. So gibt es sie nur einmal. Alles andere ist Teil des Pakets.
+- Bauen Sie es mit derselben Haupt- und Nebenversion von Angular wie die Konsole. Sonst werden seine Seiten ausgelassen, und die Seite Pakete weist darauf hin.
+- Texte stehen im Code auf Englisch. Übersetzungen liegen in `src/i18n/messages.<Sprache>.xlf`. Fehlt die Sprache der Konsole, wird Englisch verwendet.
 
 ## Regeln
 

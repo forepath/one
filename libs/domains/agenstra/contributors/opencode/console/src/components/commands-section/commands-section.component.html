@@ -1,0 +1,84 @@
+<h3
+  class="agent-config-editor__section-heading agent-config-editor__section-heading--with-lock"
+  opencodeLockHeading="/commands"
+>
+  <span i18n="@@opencode-commandsHeading">Commands</span>
+</h3>
+<opencode-configuration-map-list
+  [entries]="commandEntries()"
+  [entryTemplate]="commandEntryTpl"
+  [disabled]="draft.isLocked('/commands')"
+  emptyLabel="No commands yet."
+  addLabel="Command"
+  i18n-addLabel="@@opencode-addCommandLabel"
+  ariaLabel="Commands"
+  (add)="entries.addMapEntry('commands', $event, { template: '' })"
+  (remove)="entries.removeMapEntry('commands', $event)"
+/>
+<ng-template #commandEntryTpl let-key>
+  <opencode-settings-row
+    title="Template"
+    description="Required prompt template"
+    [dirty]="entries.isMapEntryFieldDirty('commands', key, 'template')"
+  >
+    <fpc-form-control
+      controlType="textarea"
+      [rows]="4"
+      [ngModel]="entries.mapEntryString('commands', key, 'template')"
+      (ngModelChange)="entries.setMapEntryString('commands', key, 'template', $event)"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Description"
+    description="Short help text shown in the UI"
+    [dirty]="entries.isMapEntryFieldDirty('commands', key, 'description')"
+  >
+    <fpc-form-control
+      [ngModel]="entries.mapEntryString('commands', key, 'description')"
+      (ngModelChange)="entries.setMapEntryString('commands', key, 'description', $event)"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Agent"
+    [forId]="'agentConfigCommandAgent-' + key"
+    description="Agent id to run this command as"
+    [dirty]="entries.isMapEntryFieldDirty('commands', key, 'agent')"
+  >
+    <agenstra-reference-combobox
+      [inputId]="'agentConfigCommandAgent-' + key"
+      [value]="entries.mapEntryString('commands', key, 'agent')"
+      (valueChange)="entries.setMapEntryString('commands', key, 'agent', $event)"
+      [options]="agentOptions()"
+      [loader]="agentLoader()"
+      i18n-placeholder="@@opencode-commandAgentPlaceholder"
+      placeholder="Search agents or type a name"
+      i18n-emptyText="@@opencode-commandAgentEmpty"
+      emptyText="No agents found."
+      data-testid="command-agent-combobox"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Model"
+    description="provider/model"
+    [dirty]="entries.isMapEntryFieldDirty('commands', key, 'model')"
+  >
+    <opencode-provider-model-select
+      [inputId]="'agentConfig-commands-model-' + key"
+      [value]="entries.mapEntryString('commands', key, 'model')"
+      (valueChange)="entries.setMapEntryString('commands', key, 'model', $event)"
+      [providers]="providers.entryModelProviders()"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Run as subagent"
+    description="Execute in a nested subagent session"
+    [dirty]="entries.isMapEntryFieldDirty('commands', key, 'subagent')"
+  >
+    <input
+      type="checkbox"
+      class="form-check-input"
+      [ngModel]="entries.mapEntryBoolean('commands', key, 'subagent')"
+      (ngModelChange)="entries.setMapEntryBoolean('commands', key, 'subagent', $event)"
+    />
+  </opencode-settings-row>
+</ng-template>

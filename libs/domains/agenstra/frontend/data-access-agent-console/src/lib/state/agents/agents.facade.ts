@@ -290,7 +290,7 @@ export class AgentsFacade {
   }
 
   /**
-   * Load slash-invokable OpenCode commands (worker `GET /command`: config, builtins, skills, MCP prompts).
+   * Load slash commands (worker `GET /command`: config, builtins, skills, MCP prompts).
    * Falls back to effective config + builtins when the worker list is unavailable.
    */
   loadClientAgentCommands(clientId: string, agentId: string): void {

@@ -1,5 +1,8 @@
 import type { AgentResponseObject } from '@forepath/agenstra/frontend/data-access-agent-console';
 
+import { createSampleAssistant } from '../contributors/testing/sample-assistant.testing';
+import { registerToolCallUis } from '../contributors/tool-calls.registry';
+
 import {
   extractThinkingPreviewText,
   formatAgentResponseForChatMarkdown,
@@ -7,6 +10,10 @@ import {
   parseAgentResponseObjectsFromString,
   stripHiddenPromptBlocks,
 } from './agent-chat-response-markdown';
+
+beforeAll(() => registerToolCallUis([createSampleAssistant()]));
+
+afterAll(() => registerToolCallUis([]));
 
 describe('formatAgentResponseForChatMarkdown', () => {
   it('returns plain text string responses unchanged', () => {

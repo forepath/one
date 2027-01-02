@@ -9,8 +9,6 @@ import { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
-import { OpencodeMcpServerEntity } from '../entities/opencode-mcp-server.entity';
-import { OpencodeProviderEntity } from '../entities/opencode-provider.entity';
 import { StatisticsAgentEntity } from '../entities/statistics-agent.entity';
 import { StatisticsChatFilterDropEntity } from '../entities/statistics-chat-filter-drop.entity';
 import { StatisticsChatFilterFlagEntity } from '../entities/statistics-chat-filter-flag.entity';
@@ -22,6 +20,7 @@ import { StatisticsUserEntity } from '../entities/statistics-user.entity';
 import { TicketEntity } from '../entities/ticket.entity';
 
 import { AgenstraSearchIndexService } from './agenstra-search-index.service';
+import { AgenstraSearchRecordsRegistry } from './agenstra-search-records.registry';
 
 @Module({
   imports: [
@@ -43,11 +42,9 @@ import { AgenstraSearchIndexService } from './agenstra-search-index.service';
       StatisticsEgressEventEntity,
       StatisticsEntityEventEntity,
       StatisticsUserEntity,
-      OpencodeProviderEntity,
-      OpencodeMcpServerEntity,
     ]),
   ],
-  providers: [AgenstraSearchIndexService],
-  exports: [AgenstraSearchIndexService, OpenSearchModule],
+  providers: [AgenstraSearchRecordsRegistry, AgenstraSearchIndexService],
+  exports: [AgenstraSearchRecordsRegistry, AgenstraSearchIndexService, OpenSearchModule],
 })
 export class AgenstraSearchModule {}

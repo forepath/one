@@ -1,0 +1,64 @@
+@let chosen = choice();
+<div class="agent-config-editor__known-model-add-row">
+  @if (chosen.provider(); as provider) {
+    <div class="agent-config-editor__typeahead-selection">
+      <span class="agent-config-editor__typeahead-selection-label text-truncate">{{ providerLabel(provider) }}</span>
+      <button
+        type="button"
+        class="btn-close agent-config-editor__selection-clear"
+        (click)="models.chooseProvider(list(), '')"
+        i18n-aria-label="@@opencode-clearKnownModelProviderAria"
+        aria-label="Clear provider"
+      ></button>
+    </div>
+  } @else {
+    <opencode-catalog-typeahead
+      [search]="search"
+      [field]="list()"
+      [inputId]="controlId() + 'Provider'"
+      i18n-placeholder="@@opencode-knownModelProviderPlaceholder"
+      placeholder="Provider"
+      (picked)="models.chooseProvider(list(), $event.id)"
+    />
+  }
+  <fpc-input-group>
+    @if (chosen.options().length) {
+      <fpc-form-control
+        [controlId]="controlId()"
+        controlType="select"
+        [ngModel]="chosen.modelId()"
+        (ngModelChange)="chosen.modelId.set($event)"
+        [disabled]="!chosen.providerId().trim()"
+        i18n-ariaLabel="@@opencode-knownModelAria"
+        ariaLabel="Model"
+      >
+        <option value="" i18n="@@opencode-knownModelPlaceholder">Model</option>
+        @for (model of chosen.options(); track model.id) {
+          <option [value]="model.id">{{ modelLabel(model) }}</option>
+        }
+      </fpc-form-control>
+    } @else {
+      <fpc-form-control
+        [controlId]="controlId()"
+        [ngModel]="chosen.modelId()"
+        (ngModelChange)="chosen.modelId.set($event)"
+        [disabled]="!chosen.providerId().trim()"
+        i18n-placeholder="@@opencode-knownModelIdPlaceholder"
+        placeholder="model-id"
+        i18n-ariaLabel="@@opencode-knownModelAria"
+        ariaLabel="Model"
+      />
+    }
+    <fpc-button
+      fpcInputGroupSuffix
+      variant="secondary"
+      iconOnly
+      [disabled]="!chosen.providerId().trim() || !chosen.modelId().trim()"
+      (clicked)="models.addModel(list())"
+      i18n-ariaLabel="@@opencode-addEntry"
+      ariaLabel="Add"
+    >
+      <i class="bi bi-plus" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-input-group>
+</div>

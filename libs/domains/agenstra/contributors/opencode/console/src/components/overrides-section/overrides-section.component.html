@@ -1,0 +1,23 @@
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-overridesHeading">Raw overrides</h3>
+<p class="agent-config-editor__note" i18n="@@opencode-overridesHelp">
+  Optional JSON merged over the structured settings for this layer. Same heredity locks apply. Included in Configuration
+  JSON.
+</p>
+<opencode-settings-row
+  i18n-title="@@opencode-overridesJsonTitle"
+  title="Overrides JSON"
+  forId="agentConfigOverridesJson"
+  [dirty]="draft.isOverridesDirty()"
+>
+  <fpc-form-control
+    controlId="agentConfigOverridesJson"
+    controlType="textarea"
+    [rows]="16"
+    [ngModel]="rawJson.overridesJson()"
+    (ngModelChange)="rawJson.changeOverrides($event)"
+    [disabled]="draft.isFullyLocked()"
+  />
+</opencode-settings-row>
+@if (rawJson.overridesError(); as overridesErr) {
+  <fpc-alert flush variant="warning">{{ overridesErr }}</fpc-alert>
+}

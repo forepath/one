@@ -1,10 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 
-/** Max length stored for preferred OpenCode `provider/model` strings. */
+/** Max length stored for preferred `provider/model` strings. */
 export const PREFERRED_MODEL_MAX_LENGTH = 256;
 
 /**
- * OpenCode model option: `providerID/modelID` (slash required).
+ * Model option: `providerID/modelID` (slash required).
  * Allows common provider/model id characters used by the catalog.
  */
 export const PREFERRED_MODEL_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\/[a-zA-Z0-9][a-zA-Z0-9._+/-]{0,127}$/;

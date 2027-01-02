@@ -1,3 +1,4 @@
+import { DEFAULT_ASSISTANT_TYPE } from '@forepath/agenstra/backend/feature-agent-manager';
 import { AuthenticationType, ClientUserRole } from '@forepath/identity/backend';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -205,7 +206,7 @@ export class StatisticsRepository {
       entity = this.statisticsAgents.create({
         originalAgentId,
         statisticsClientId,
-        agentType: data?.agentType ?? 'opencode',
+        agentType: data?.agentType ?? DEFAULT_ASSISTANT_TYPE,
         name: data?.name,
         description: data?.description,
       });

@@ -78,7 +78,7 @@ export class ChatPlanEntity {
   @Column({ type: 'varchar', length: 256, name: 'model', nullable: true })
   model?: string | null;
 
-  /** Hidden OpenCode resume suffix (`-plan-{id}`). */
+  /** Hidden resume suffix (`-plan-{id}`). */
   @Column({ type: 'varchar', length: 128, name: 'resume_session_suffix' })
   resumeSessionSuffix!: string;
 

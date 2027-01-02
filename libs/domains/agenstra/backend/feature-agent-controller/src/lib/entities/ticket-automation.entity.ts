@@ -4,8 +4,10 @@ import type {
 } from '@forepath/agenstra/shared/util-opencode-config';
 import { Column, Entity, JoinColumn, OneToOne, PrimaryColumn, UpdateDateColumn } from 'typeorm';
 
-import type { TicketAutomationBranchStrategy } from '../utils/ticket-automation-branch.constants';
-import { DEFAULT_TICKET_AUTOMATION_BRANCH_STRATEGY } from '../utils/ticket-automation-branch.constants';
+import {
+  DEFAULT_TICKET_AUTOMATION_BRANCH_STRATEGY,
+  type TicketAutomationBranchStrategy,
+} from '../utils/ticket-automation-branch.constants';
 
 import { TicketEntity } from './ticket.entity';
 
@@ -34,8 +36,8 @@ export class TicketAutomationEntity {
   allowedAgentIds!: string[];
 
   /**
-   * OpenCode `provider/model` used for autonomous chat turns on this ticket.
-   * Required when eligible is true (validated on write); OpenCode has no auto model.
+   * `provider/model` used for autonomous chat turns on this ticket.
+   * Required when eligible is true (validated on write); there is no auto model.
    */
   @Column({ type: 'varchar', length: 256, name: 'preferred_model', nullable: true })
   preferredModel?: string | null;

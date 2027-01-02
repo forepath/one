@@ -34,23 +34,15 @@ import { ChatPlanActivityEntity } from '../entities/chat-plan-activity.entity';
 import { ChatPlanEntity } from '../entities/chat-plan.entity';
 import { ClientAgentAutonomyEntity } from '../entities/client-agent-autonomy.entity';
 import { ClientIsolationSnapshotEntity } from '../entities/client-isolation-snapshot.entity';
-import { ClientOpencodeConfigEntity } from '../entities/client-opencode-config.entity';
 import { DeploymentConnectionEntity } from '../entities/deployment-connection.entity';
 import { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { EgressEventIngestCursorEntity } from '../entities/egress-event-ingest-cursor.entity';
 import { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
-import { GlobalOpencodeConfigEntity } from '../entities/global-opencode-config.entity';
 import { KnowledgeNodeEmbeddingEntity } from '../entities/knowledge-node-embedding.entity';
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
 import { KnowledgePageActivityEntity } from '../entities/knowledge-page-activity.entity';
 import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
-import { McpOAuthPendingFlowEntity } from '../entities/mcp-oauth-pending-flow.entity';
-import { OpencodeConfigSyncTargetEntity } from '../entities/opencode-config-sync-target.entity';
-import { OpencodeLayerFileSyncTargetEntity } from '../entities/opencode-layer-file-sync-target.entity';
-import { OpencodeLayerFileEntity } from '../entities/opencode-layer-file.entity';
-import { OpencodeMcpServerEntity } from '../entities/opencode-mcp-server.entity';
-import { OpencodeProviderEntity } from '../entities/opencode-provider.entity';
 import { ProvisioningReferenceEntity } from '../entities/provisioning-reference.entity';
 import { StatisticsAgentEntity } from '../entities/statistics-agent.entity';
 import { StatisticsChatFilterDropEntity } from '../entities/statistics-chat-filter-drop.entity';
@@ -287,23 +279,7 @@ describe('ClientsModule', () => {
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(UserEnvironmentReadStateEntity))
       .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(GlobalOpencodeConfigEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(ClientOpencodeConfigEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(OpencodeProviderEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(OpencodeMcpServerEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(McpOAuthPendingFlowEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(OpencodeLayerFileEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(OpencodeLayerFileSyncTargetEntity))
-      .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(ActionCenterSilenceEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(OpencodeConfigSyncTargetEntity))
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(StatisticsEgressEventEntity))
       .useValue(mockRepository)

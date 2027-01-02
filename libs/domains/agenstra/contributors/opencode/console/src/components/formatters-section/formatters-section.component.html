@@ -1,0 +1,128 @@
+<h3
+  class="agent-config-editor__section-heading agent-config-editor__section-heading--with-lock"
+  opencodeLockHeading="/formatter"
+>
+  <span i18n="@@opencode-formattersHeading">Formatters</span>
+</h3>
+<opencode-settings-row
+  title="Enable formatters"
+  description="Run formatters after file edits"
+  [dirty]="isFormatterDirty()"
+>
+  <input
+    type="checkbox"
+    class="form-check-input"
+    [ngModel]="formatterEnabled()"
+    (ngModelChange)="setFormatterEnabled($event)"
+    [disabled]="draft.isLocked('/formatter') || draft.inheritedKeys('/formatter').length > 0"
+  />
+</opencode-settings-row>
+@if (formatterEnabled()) {
+  <opencode-configuration-map-list
+    [entries]="formatterEntries()"
+    [entryTemplate]="formatterEntryTpl"
+    [disabled]="draft.isLocked('/formatter')"
+    emptyLabel="No formatter overrides yet."
+    addLabel="Formatter"
+    i18n-addLabel="@@opencode-addFormatterLabel"
+    ariaLabel="Formatters"
+    (add)="entries.addMapEntry('formatter', $event, {})"
+    (remove)="entries.removeMapEntry('formatter', $event)"
+  />
+  <ng-template #formatterEntryTpl let-key>
+    <opencode-settings-row
+      title="Disabled"
+      description="Skip this formatter"
+      [dirty]="entries.isMapEntryFieldDirty('formatter', key, 'disabled')"
+    >
+      <input
+        type="checkbox"
+        class="form-check-input"
+        [ngModel]="entries.mapEntryBoolean('formatter', key, 'disabled')"
+        (ngModelChange)="entries.setMapEntryBoolean('formatter', key, 'disabled', $event)"
+      />
+    </opencode-settings-row>
+    <opencode-settings-row
+      title="Command"
+      description="One argv part per line"
+      [dirty]="entries.isMapEntryFieldDirty('formatter', key, 'command')"
+    >
+      <fpc-form-control
+        controlType="textarea"
+        [rows]="3"
+        [ngModel]="entries.mapEntryStringList('formatter', key, 'command')"
+        (ngModelChange)="entries.setMapEntryStringList('formatter', key, 'command', $event)"
+      />
+    </opencode-settings-row>
+    <opencode-settings-row
+      title="Extensions"
+      description="One extension per line"
+      [dirty]="entries.isMapEntryFieldDirty('formatter', key, 'extensions')"
+    >
+      <fpc-form-control
+        controlType="textarea"
+        [rows]="3"
+        [ngModel]="entries.mapEntryStringList('formatter', key, 'extensions')"
+        (ngModelChange)="entries.setMapEntryStringList('formatter', key, 'extensions', $event)"
+      />
+    </opencode-settings-row>
+    <opencode-settings-row
+      title="Environment"
+      description="KEY=value per line"
+      [dirty]="entries.isMapEntryFieldDirty('formatter', key, 'environment')"
+    >
+      <fpc-form-control
+        controlType="textarea"
+        [rows]="3"
+        [ngModel]="entries.mapEntryStringList('formatter', key, 'environment')"
+        (ngModelChange)="entries.setMapEntryStringList('formatter', key, 'environment', $event, true)"
+      />
+    </opencode-settings-row>
+  </ng-template>
+}
+
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-mediaHeading">Media / attachments</h3>
+<opencode-settings-row
+  title="Auto-resize images"
+  description="Downscale large images before sending"
+  path="media.image.auto_resize"
+>
+  <input
+    type="checkbox"
+    class="form-check-input"
+    [ngModel]="draft.booleanValue('media.image.auto_resize')"
+    (ngModelChange)="values.setBoolean('media.image.auto_resize', $event)"
+    [disabled]="draft.isLocked('/media')"
+  />
+</opencode-settings-row>
+<opencode-settings-row title="Max width" description="Maximum image width in pixels" path="media.image.max_width">
+  <fpc-form-control
+    controlType="input"
+    inputType="number"
+    [ngModel]="draft.numberValue('media.image.max_width') ?? ''"
+    (ngModelChange)="values.setNumber('media.image.max_width', $event)"
+    [disabled]="draft.isLocked('/media')"
+  />
+</opencode-settings-row>
+<opencode-settings-row title="Max height" description="Maximum image height in pixels" path="media.image.max_height">
+  <fpc-form-control
+    controlType="input"
+    inputType="number"
+    [ngModel]="draft.numberValue('media.image.max_height') ?? ''"
+    (ngModelChange)="values.setNumber('media.image.max_height', $event)"
+    [disabled]="draft.isLocked('/media')"
+  />
+</opencode-settings-row>
+<opencode-settings-row
+  title="Max base64 bytes"
+  description="Limit for encoded image payload size"
+  path="media.image.max_base64_bytes"
+>
+  <fpc-form-control
+    controlType="input"
+    inputType="number"
+    [ngModel]="draft.numberValue('media.image.max_base64_bytes') ?? ''"
+    (ngModelChange)="values.setNumber('media.image.max_base64_bytes', $event)"
+    [disabled]="draft.isLocked('/media')"
+  />
+</opencode-settings-row>

@@ -35,7 +35,7 @@ export class UpdateTicketDto {
   @IsUUID('4')
   preferredChatAgentId?: string | null;
 
-  /** Persist OpenCode `provider/model` for chat/AI on this ticket; set `null` to clear. */
+  /** Persist `provider/model` for chat/AI on this ticket; set `null` to clear. */
   @IsOptional()
   @ValidateIf((_, v) => v !== null && v !== undefined)
   @IsString()

@@ -89,8 +89,25 @@ describe('ControllerSettingsService', () => {
   it('validates keys and values', async () => {
     await expect(service.upsert('JWT_SECRET', 'x')).rejects.toBeInstanceOf(NotFoundException);
     await expect(service.upsert('AGENT_TASKS_MAX_PER_AGENT', '0')).rejects.toBeInstanceOf(BadRequestException);
-    await expect(service.upsert('OPENCODE_MCP_REGISTRY_BASE_URL', 'http://internal')).rejects.toBeInstanceOf(
-      BadRequestException,
+    await expect(service.upsert('EMAIL_COMPANY_EMAIL', 'nobody')).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('shows the settings of contributors, with their own categories before the workspaces', async () => {
+    const settings = [
+      { key: 'ACME_CATALOG_URL', category: 'acme', type: 'url', scope: 'global', httpsOnly: true },
+      { key: 'ACME_TOKEN', category: 'provisioning', type: 'secret', scope: 'global' },
+    ];
+
+    service.onModuleDestroy();
+    service = new ControllerSettingsService(repository as never, undefined, { settings } as never);
+    await service.onModuleInit();
+
+    const { categories, settings: shown } = await service.getOverview();
+
+    expect(categories).toEqual(
+      CONTROLLER_SETTINGS_CATEGORIES.flatMap((name) => (name === 'workspaces' ? ['acme', name] : [name])),
     );
+    expect(shown.map(({ key }) => key)).toEqual(expect.arrayContaining(['ACME_CATALOG_URL', 'ACME_TOKEN']));
+    await expect(service.upsert('ACME_CATALOG_URL', 'http://internal')).rejects.toBeInstanceOf(BadRequestException);
   });
 });

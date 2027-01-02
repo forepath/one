@@ -1,0 +1,102 @@
+<h3
+  class="agent-config-editor__section-heading agent-config-editor__section-heading--with-lock"
+  opencodeLockHeading="/references"
+>
+  <span i18n="@@opencode-referencesHeading">References</span>
+</h3>
+<opencode-configuration-map-list
+  [entries]="referenceEntries()"
+  [entryTemplate]="referenceEntryTpl"
+  [disabled]="draft.isLocked('/references')"
+  emptyLabel="No references yet."
+  addLabel="Reference"
+  i18n-addLabel="@@opencode-addReferenceLabel"
+  ariaLabel="References"
+  (add)="entries.addMapEntry('references', $event, { path: '' })"
+  (remove)="entries.removeMapEntry('references', $event)"
+/>
+<ng-template #referenceEntryTpl let-key>
+  <opencode-settings-row
+    title="Local path"
+    description="Use path or repository, not both"
+    [dirty]="entries.isMapEntryFieldDirty('references', key, 'path')"
+  >
+    <div class="d-flex gap-2 align-items-start w-100">
+      <fpc-form-control
+        class="flex-grow-1"
+        [ngModel]="entries.mapEntryString('references', key, 'path')"
+        (ngModelChange)="entries.setMapEntryString('references', key, 'path', $event)"
+      />
+      @if (isLocalEditorPath(entries.mapEntryString('references', key, 'path'))) {
+        <fpc-button
+          variant="secondary"
+          iconOnly
+          [disabled]="draft.isMapKeyInherited('references', key)"
+          (clicked)="context.editPathFile(entries.mapEntryString('references', key, 'path'))"
+          i18n-ariaLabel="@@opencode-openPath"
+          ariaLabel="Open"
+          title="Open"
+        >
+          <i class="bi bi-folder2-open" aria-hidden="true"></i>
+        </fpc-button>
+      }
+    </div>
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Git repository"
+    description="Remote git URL for the reference"
+    [dirty]="entries.isMapEntryFieldDirty('references', key, 'repository')"
+  >
+    <div class="d-flex gap-2 align-items-start w-100">
+      <fpc-form-control
+        class="flex-grow-1"
+        [ngModel]="entries.mapEntryString('references', key, 'repository')"
+        (ngModelChange)="entries.setMapEntryString('references', key, 'repository', $event)"
+      />
+      @if (classifyPathListValue(entries.mapEntryString('references', key, 'repository')) === 'url') {
+        <fpc-button
+          variant="secondary"
+          iconOnly
+          (clicked)="context.openExternalUrl(entries.mapEntryString('references', key, 'repository'))"
+          i18n-ariaLabel="@@opencode-openUrl"
+          ariaLabel="Open URL"
+          title="Open URL"
+        >
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+        </fpc-button>
+      }
+    </div>
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Branch"
+    description="Git branch or tag to check out"
+    [dirty]="entries.isMapEntryFieldDirty('references', key, 'branch')"
+  >
+    <fpc-form-control
+      [ngModel]="entries.mapEntryString('references', key, 'branch')"
+      (ngModelChange)="entries.setMapEntryString('references', key, 'branch', $event)"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Description"
+    description="Short help text shown in the UI"
+    [dirty]="entries.isMapEntryFieldDirty('references', key, 'description')"
+  >
+    <fpc-form-control
+      [ngModel]="entries.mapEntryString('references', key, 'description')"
+      (ngModelChange)="entries.setMapEntryString('references', key, 'description', $event)"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Hidden"
+    description="Hide from pickers but keep callable"
+    [dirty]="entries.isMapEntryFieldDirty('references', key, 'hidden')"
+  >
+    <input
+      type="checkbox"
+      class="form-check-input"
+      [ngModel]="entries.mapEntryBoolean('references', key, 'hidden')"
+      (ngModelChange)="entries.setMapEntryBoolean('references', key, 'hidden', $event)"
+    />
+  </opencode-settings-row>
+</ng-template>

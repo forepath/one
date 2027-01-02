@@ -295,14 +295,17 @@
       "@forepath/agenstra/shared/util-opencode-config": [
         "libs/domains/agenstra/shared/util-opencode-config/src/index.ts"
       ],
-      "@forepath/agenstra/frontend/feature-agent-config": [
-        "libs/domains/agenstra/frontend/feature-agent-config/src/index.ts"
-      ],
       "@forepath/agenstra/shared/util-opencode-providers": [
         "libs/domains/agenstra/shared/util-opencode-providers/src/index.ts"
       ],
       "@forepath/agenstra/shared/util-opencode-mcp-servers": [
         "libs/domains/agenstra/shared/util-opencode-mcp-servers/src/index.ts"
+      ],
+      "@forepath/agenstra/frontend/util-contributor-host": [
+        "libs/domains/agenstra/frontend/util-contributor-host/src/index.ts"
+      ],
+      "@forepath/agenstra/frontend/util-file-tree": [
+        "libs/domains/agenstra/frontend/util-file-tree/src/index.ts"
       ],
       "@forepath/agenstra/frontend/util-configuration": [
         "libs/domains/agenstra/frontend/util-configuration/src/index.ts"
@@ -430,6 +433,9 @@
       ],
       "@forepath/decabill/frontend/ui-texts": [
         "libs/domains/decabill/frontend/ui-texts/src/index.ts"
+      ],
+      "@forepath/agenstra/frontend/ui-reference-combobox": [
+        "libs/domains/agenstra/frontend/ui-reference-combobox/src/index.ts"
       ],
       "@forepath/agenstra/frontend/ui-texts": [
         "libs/domains/agenstra/frontend/ui-texts/src/index.ts"
@@ -622,6 +628,12 @@
       ],
       "@agenstra/message-filters-manager": [
         "libs/domains/agenstra/contributors/message-filters/manager/src/index.ts"
+      ],
+      "@agenstra/opencode-controller": [
+        "libs/domains/agenstra/contributors/opencode/controller/src/index.ts"
+      ],
+      "@agenstra/opencode-console": [
+        "libs/domains/agenstra/contributors/opencode/console/src/index.ts"
       ],
       "@decabill/network-manager": [
         "libs/domains/decabill/contributors/network-manager/backend/src/index.ts"

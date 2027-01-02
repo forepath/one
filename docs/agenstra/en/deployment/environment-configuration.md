@@ -390,6 +390,7 @@ The Angular apps **agenstra-frontend-agent-console**, **agenstra-frontend-landin
   - If not set or fetch fails, the application falls back to build-time defaults
   - Example: `CONFIG=https://config.example.com/agenstra/billing.json` (billing console) or `…/agenstra/landingpage.json` (landing). Agent-console overlays are per-deployment (nested `console` section; no shared file under `configs/`).
   - For users auth, include `authentication: { type: "users", disableSignup: true }` to hide the signup link and disable registration when backend has DISABLE_SIGNUP=true
+- `CONSOLE_PARTS_API_URL` - Agent console only: address of the agent controller API from which the server fetches the [pages of packages](../features/packages.md) (default: `console.urls.restApi` from `CONFIG`)
 
 The links to the legal disclosure, terms of service, privacy policy and status page (sign-in pages, bottom of the console pages, end of the docs pages) come from `cookieConsent.urls` (`legalDisclosure`, `terms`, `privacyPolicy`, `status`). Installations with their own legal pages set their URLs there; an empty string hides a link. In apps with a cookie prompt, a "Cookie Settings" link follows, which reopens the prompt; it does not appear when `cookieConsent.enabled` is `false`. The status link also appears in the landing page footer.
 

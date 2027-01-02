@@ -1,12 +1,12 @@
 {
   "libs/domains/agenstra/backend/feature-agent-controller": {
-    "circle": 6,
-    "constant outside constants/": 84,
+    "circle": 5,
+    "constant outside constants/": 81,
     "enum": 24,
-    "environment variable": 80,
-    "file too long": 33,
-    "helper not named .utils.ts": 4,
-    "missing test": 55
+    "environment variable": 73,
+    "file too long": 32,
+    "helper not named .utils.ts": 3,
+    "missing test": 45
   },
   "libs/domains/agenstra/backend/feature-agent-manager": {
     "constant outside constants/": 49,
@@ -27,24 +27,18 @@
   "libs/domains/agenstra/frontend/data-access-agent-console": {
     "constant outside constants/": 19,
     "enum": 2,
-    "file too long": 8,
+    "file too long": 7,
     "helper not named .utils.ts": 1,
-    "missing test": 20
+    "missing test": 18
   },
   "libs/domains/agenstra/frontend/data-access-portal": {
     "constant outside constants/": 1
   },
-  "libs/domains/agenstra/frontend/feature-agent-config": {
-    "constant outside constants/": 1,
-    "file too long": 2,
-    "helper not named .utils.ts": 5,
-    "missing test": 5
-  },
   "libs/domains/agenstra/frontend/feature-agent-console": {
     "constant outside constants/": 39,
-    "file too long": 34,
-    "helper not named .utils.ts": 11,
-    "missing test": 22,
+    "file too long": 32,
+    "helper not named .utils.ts": 8,
+    "missing test": 20,
     "old @Input or @Output": 23
   },
   "libs/domains/agenstra/frontend/feature-landingpage": {

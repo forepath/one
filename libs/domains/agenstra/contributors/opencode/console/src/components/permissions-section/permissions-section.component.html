@@ -1,0 +1,64 @@
+<h3
+  class="agent-config-editor__section-heading agent-config-editor__section-heading--with-lock"
+  opencodeLockHeading="/permissions"
+>
+  <span i18n="@@opencode-permissionsHeading">Permissions</span>
+</h3>
+<opencode-access-rules
+  path="permissions"
+  [template]="newPermission"
+  [effects]="permissionEffects"
+  label="Permissions"
+  i18n-addLabel="@@opencode-addPermission"
+  addLabel="Add permission"
+  i18n-emptyText="@@opencode-permissionsEmpty"
+  emptyText="No permission rules yet."
+/>
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-policiesHeading">Policies</h3>
+<opencode-access-rules
+  path="experimental.policies"
+  rowPointer="/experimental/policies"
+  [template]="newPolicy"
+  [effects]="policyEffects"
+  [actions]="policyActions"
+  label="Policies"
+  i18n-addLabel="@@opencode-addPolicy"
+  addLabel="Add policy"
+  i18n-emptyText="@@opencode-policiesEmpty"
+  emptyText="No policy rules yet."
+/>
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-toolOutputHeading">Tool output</h3>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldToolOutputLines"
+  title="Tool output max lines"
+  forId="agentConfigToolOutputLines"
+  i18n-description="@@opencode-fieldToolOutputLinesHelp"
+  description="Truncate tool stdout/stderr after this many lines"
+  path="tool_output.max_lines"
+>
+  <fpc-form-control
+    controlId="agentConfigToolOutputLines"
+    controlType="input"
+    inputType="number"
+    [ngModel]="draft.numberValue('tool_output.max_lines') ?? ''"
+    (ngModelChange)="values.setNumber('tool_output.max_lines', $event)"
+    [disabled]="draft.isLocked('/tool_output')"
+  />
+</opencode-settings-row>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldToolOutputBytes"
+  title="Tool output max bytes"
+  forId="agentConfigToolOutputBytes"
+  i18n-description="@@opencode-fieldToolOutputBytesHelp"
+  description="Truncate tool output after this many bytes"
+  path="tool_output.max_bytes"
+>
+  <fpc-form-control
+    controlId="agentConfigToolOutputBytes"
+    controlType="input"
+    inputType="number"
+    [ngModel]="draft.numberValue('tool_output.max_bytes') ?? ''"
+    (ngModelChange)="values.setNumber('tool_output.max_bytes', $event)"
+    [disabled]="draft.isLocked('/tool_output')"
+  />
+</opencode-settings-row>

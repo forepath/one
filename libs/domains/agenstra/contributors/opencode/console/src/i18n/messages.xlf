@@ -1,0 +1,991 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="opencode-accumulatedJsonAria" datatype="html">
+        <source>Accumulated configuration JSON</source>
+        </trans-unit>
+      <trans-unit id="opencode-accumulatedJsonHelp" datatype="html">
+        <source> Read-only merged result for this stage, including higher layers. </source>
+        </trans-unit>
+      <trans-unit id="opencode-accumulatedJsonLabel" datatype="html">
+        <source> Accumulated configuration </source>
+        </trans-unit>
+      <trans-unit id="opencode-addAgentLabel" datatype="html">
+        <source>Agent</source>
+        </trans-unit>
+      <trans-unit id="opencode-addCommandLabel" datatype="html">
+        <source>Command</source>
+        </trans-unit>
+      <trans-unit id="opencode-addCredentialEnvPlaceholder" datatype="html">
+        <source>PROVIDER_API_KEY</source>
+        </trans-unit>
+      <trans-unit id="opencode-addCustomMcpAllowDenyToken" datatype="html">
+        <source> Add “custom” </source>
+        </trans-unit>
+      <trans-unit id="opencode-addEgressNetworkRule" datatype="html">
+        <source>Add network exception</source>
+        </trans-unit>
+      <trans-unit id="opencode-addEntry" datatype="html">
+        <source>Add</source>
+        </trans-unit>
+      <trans-unit id="opencode-addFormatterLabel" datatype="html">
+        <source>Formatter</source>
+        </trans-unit>
+      <trans-unit id="opencode-addInstructionLabel" datatype="html">
+        <source>Instruction path or URL</source>
+        </trans-unit>
+      <trans-unit id="opencode-addKnownMcpLabel" datatype="html">
+        <source>Add known MCP server</source>
+        </trans-unit>
+      <trans-unit id="opencode-addKnownModelLabel" datatype="html">
+        <source>Add known model</source>
+        </trans-unit>
+      <trans-unit id="opencode-addKnownProviderLabel" datatype="html">
+        <source>Add known provider</source>
+        </trans-unit>
+      <trans-unit id="opencode-addMessageFilterRule" datatype="html">
+        <source>Add message filter rule</source>
+        </trans-unit>
+      <trans-unit id="opencode-addNameLabel" datatype="html">
+        <source>Name</source>
+        </trans-unit>
+      <trans-unit id="opencode-addPathEntry" datatype="html">
+        <source>Add</source>
+        </trans-unit>
+      <trans-unit id="opencode-addPathLabel" datatype="html">
+        <source>Path or URL</source>
+        </trans-unit>
+      <trans-unit id="opencode-addPathPlaceholder" datatype="html">
+        <source>/path or https://...</source>
+        </trans-unit>
+      <trans-unit id="opencode-addPermission" datatype="html">
+        <source>Add permission</source>
+        </trans-unit>
+      <trans-unit id="opencode-addPlugin" datatype="html">
+        <source>Add plugin</source>
+        </trans-unit>
+      <trans-unit id="opencode-addPolicy" datatype="html">
+        <source>Add policy</source>
+        </trans-unit>
+      <trans-unit id="opencode-addReferenceLabel" datatype="html">
+        <source>Reference</source>
+        </trans-unit>
+      <trans-unit id="opencode-addSkillLabel" datatype="html">
+        <source>Skill path or URL</source>
+        </trans-unit>
+      <trans-unit id="opencode-agentConfig" datatype="html">
+        <source>Agent config</source>
+        </trans-unit>
+      <trans-unit id="opencode-agentConfigTitle" datatype="html">
+        <source>Agent configuration :: Agenstra</source>
+        </trans-unit>
+      <trans-unit id="opencode-agentModeAll" datatype="html">
+        <source>Primary and subagent</source>
+        </trans-unit>
+      <trans-unit id="opencode-agentModePrimary" datatype="html">
+        <source>Primary only</source>
+        </trans-unit>
+      <trans-unit id="opencode-agentModeSubagent" datatype="html">
+        <source>Subagent only</source>
+        </trans-unit>
+      <trans-unit id="opencode-agentsHeading" datatype="html">
+        <source>Agents</source>
+        </trans-unit>
+      <trans-unit id="opencode-category-opencode" datatype="html">
+        <source>Agent configuration</source>
+        </trans-unit>
+      <trans-unit id="opencode-clearKnownModelProviderAria" datatype="html">
+        <source>Clear provider</source>
+        </trans-unit>
+      <trans-unit id="opencode-commandAgentBuiltIn" datatype="html">
+        <source>Built-in agent</source>
+        </trans-unit>
+      <trans-unit id="opencode-commandAgentEmpty" datatype="html">
+        <source>No agents found.</source>
+        </trans-unit>
+      <trans-unit id="opencode-commandAgentFromConfig" datatype="html">
+        <source>Defined in this configuration</source>
+        </trans-unit>
+      <trans-unit id="opencode-commandAgentPlaceholder" datatype="html">
+        <source>Search agents or type a name</source>
+        </trans-unit>
+      <trans-unit id="opencode-commandsHeading" datatype="html">
+        <source>Commands</source>
+        </trans-unit>
+      <trans-unit id="opencode-compactionHeading" datatype="html">
+        <source> Compaction </source>
+        </trans-unit>
+      <trans-unit id="opencode-contextCopy" datatype="html">
+        <source>Copy</source>
+        </trans-unit>
+      <trans-unit id="opencode-contextCut" datatype="html">
+        <source>Cut</source>
+        </trans-unit>
+      <trans-unit id="opencode-contextDelete" datatype="html">
+        <source>Delete</source>
+        </trans-unit>
+      <trans-unit id="opencode-contextNewDirectory" datatype="html">
+        <source>New Directory</source>
+        </trans-unit>
+      <trans-unit id="opencode-contextNewFile" datatype="html">
+        <source>New File</source>
+        </trans-unit>
+      <trans-unit id="opencode-contextPaste" datatype="html">
+        <source>Paste</source>
+        </trans-unit>
+      <trans-unit id="opencode-contextRefresh" datatype="html">
+        <source>Refresh</source>
+        </trans-unit>
+      <trans-unit id="opencode-credentialEnvEmpty" datatype="html">
+        <source>No credentials yet.</source>
+      </trans-unit>
+      <trans-unit id="opencode-credentialEnvListLabel" datatype="html">
+        <source>Credentials</source>
+      </trans-unit>
+      <trans-unit id="opencode-credentialEnvNameAria" datatype="html">
+        <source>Variable name</source>
+      </trans-unit>
+      <trans-unit id="opencode-customMcpLabel" datatype="html">
+        <source>Custom MCP server id</source>
+        </trans-unit>
+      <trans-unit id="opencode-customMcpOption" datatype="html">
+        <source> Custom MCP server </source>
+        </trans-unit>
+      <trans-unit id="opencode-customMcpPlaceholder" datatype="html">
+        <source>my-mcp-server</source>
+        </trans-unit>
+      <trans-unit id="opencode-customProviderLabel" datatype="html">
+        <source>Custom provider id</source>
+        </trans-unit>
+      <trans-unit id="opencode-customProviderOption" datatype="html">
+        <source> Custom provider </source>
+        </trans-unit>
+      <trans-unit id="opencode-customProviderPlaceholder" datatype="html">
+        <source>my-provider</source>
+        </trans-unit>
+      <trans-unit id="opencode-delete" datatype="html">
+        <source>Delete</source>
+        </trans-unit>
+      <trans-unit id="opencode-deleteModalWarning" datatype="html">
+        <source>This action cannot be undone.</source>
+        </trans-unit>
+      <trans-unit id="opencode-deleteTitle" datatype="html">
+        <source>Delete</source>
+        </trans-unit>
+      <trans-unit id="opencode-description-OPENCODE_CONFIG_SYNC_BATCH_SIZE" datatype="html">
+        <source>Workspaces synced per run.</source>
+        </trans-unit>
+      <trans-unit id="opencode-description-OPENCODE_CONFIG_SYNC_INTERVAL_MS" datatype="html">
+        <source>How often agent configurations are synced to workspaces.</source>
+        </trans-unit>
+      <trans-unit id="opencode-description-OPENCODE_LAYER_FILES_SYNC_BATCH_SIZE" datatype="html">
+        <source>Workspaces synced per run.</source>
+        </trans-unit>
+      <trans-unit id="opencode-description-OPENCODE_LAYER_FILES_SYNC_INTERVAL_MS" datatype="html">
+        <source>How often layer files are synced to workspaces.</source>
+        </trans-unit>
+      <trans-unit id="opencode-description-OPENCODE_MCP_REGISTRY_BASE_URL" datatype="html">
+        <source>HTTPS base URL of the MCP server registry.</source>
+        </trans-unit>
+      <trans-unit id="opencode-description-OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS" datatype="html">
+        <source>How often the MCP server registry is refreshed.</source>
+        </trans-unit>
+      <trans-unit id="opencode-description-OPENCODE_PROVIDERS_MODELS_DEV_URL" datatype="html">
+        <source>HTTPS source of the provider and model catalog.</source>
+        </trans-unit>
+      <trans-unit id="opencode-description-OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS" datatype="html">
+        <source>How often the model catalog is refreshed.</source>
+        </trans-unit>
+      <trans-unit id="opencode-directionIncoming" datatype="html">
+        <source>incoming (user to agent)</source>
+        </trans-unit>
+      <trans-unit id="opencode-directionOutgoing" datatype="html">
+        <source>outgoing (agent to user)</source>
+        </trans-unit>
+      <trans-unit id="opencode-disabledBadge" datatype="html">
+        <source>Disabled</source>
+        </trans-unit>
+      <trans-unit id="opencode-editEntry" datatype="html">
+        <source>Edit</source>
+        </trans-unit>
+      <trans-unit id="opencode-editPathEntry" datatype="html">
+        <source>Edit</source>
+        </trans-unit>
+      <trans-unit id="opencode-effectiveValue" datatype="html">
+        <source>Effective:</source>
+        </trans-unit>
+      <trans-unit id="opencode-egressAppliedAt" datatype="html">
+        <source>applied <x id="INTERPOLATION" equiv-text="{{ status.appliedAt | date: &apos;short&apos; }}"/></source>
+        </trans-unit>
+      <trans-unit id="opencode-egressHostsHeading" datatype="html">
+        <source> Destinations </source>
+        </trans-unit>
+      <trans-unit id="opencode-egressModeHeading" datatype="html">
+        <source>Mode</source>
+        </trans-unit>
+      <trans-unit id="opencode-egressNetworkEmpty" datatype="html">
+        <source>No network exceptions.</source>
+        </trans-unit>
+      <trans-unit id="opencode-egressNetworkHeading" datatype="html">
+        <source>Non-web exceptions</source>
+        </trans-unit>
+      <trans-unit id="opencode-egressStatusLabel" datatype="html">
+        <source>Guard status:</source>
+        </trans-unit>
+      <trans-unit id="opencode-egressTesterHeading" datatype="html">
+        <source> Test a destination </source>
+        </trans-unit>
+      <trans-unit id="opencode-environmentTitle" datatype="html">
+        <source>Environment agent configuration</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldDisabledProviders" datatype="html">
+        <source>Provider denylist</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldDisabledProvidersHelp" datatype="html">
+        <source>Overrides allowlist when both match</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressAllowHosts" datatype="html">
+        <source>Allowlist</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressAllowHostsHelp" datatype="html">
+        <source>If set, only these are reachable. Same syntax as the denylist.</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressBlockIpLiterals" datatype="html">
+        <source>Block IP literals</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressBlockIpLiteralsHelp" datatype="html">
+        <source>Deny raw IP addresses (and TLS without hostname) unless allowed</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressBlockPrivate" datatype="html">
+        <source>Block private networks</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressBlockPrivateHelp" datatype="html">
+        <source>Deny loopback, private and metadata addresses unless allowed</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressDenyHosts" datatype="html">
+        <source>Denylist</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressDenyHostsHelp" datatype="html">
+        <source>Hosts (incl. subdomains), IPs or CIDRs, one per line. Always wins.</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressDenyUrlPatterns" datatype="html">
+        <source>Blocked plain-HTTP URL patterns</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressDenyUrlPatternsHelp" datatype="html">
+        <source>Regexes for http:// URLs (HTTPS paths are hidden), one per line</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressDescription" datatype="html">
+        <source>Description</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressDestinations" datatype="html">
+        <source>Destinations</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressDestinationsHelp" datatype="html">
+        <source>IP addresses or CIDRs, comma separated</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressLogAllowed" datatype="html">
+        <source>Record allowed traffic</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressLogAllowedHelp" datatype="html">
+        <source>Also log allowed destinations (blocks are always logged)</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressMode" datatype="html">
+        <source>Filtering mode</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressModeHelp" datatype="html">
+        <source>off, monitor (log only), enforce (apply lists), offline (block all)</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressPorts" datatype="html">
+        <source>Ports</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressPortsHelp" datatype="html">
+        <source>Single port (22) or range (1000-2000)</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressProtocol" datatype="html">
+        <source>Protocol</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressTester" datatype="html">
+        <source>Hostname or URL</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEgressTesterHelp" datatype="html">
+        <source>Uses the effective policy, including unsaved changes</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEnabledProviders" datatype="html">
+        <source>Provider allowlist</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldEnabledProvidersHelp" datatype="html">
+        <source>One provider id per line</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMcpAllow" datatype="html">
+        <source>MCP allowlist</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMcpAllowHelp" datatype="html">
+        <source>Registry names or custom, one per line</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMcpDeny" datatype="html">
+        <source>MCP denylist</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMcpDenyHelp" datatype="html">
+        <source>Overrides allowlist when both match</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMcpTimeoutRequest" datatype="html">
+        <source>Request timeout (ms)</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMcpTimeoutRequestHelp" datatype="html">
+        <source>Max wait for a single MCP request round-trip</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMcpTimeoutStartup" datatype="html">
+        <source>Startup timeout (ms)</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMcpTimeoutStartupHelp" datatype="html">
+        <source>Max wait for an MCP server to become ready</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMessageFilterAction" datatype="html">
+        <source>Action</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMessageFilterActionHelp" datatype="html">
+        <source>drop: block, replace: rewrite matches, flag: record only</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMessageFilterDirection" datatype="html">
+        <source>Direction</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMessageFilterEnabled" datatype="html">
+        <source>Enabled</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMessageFilterFlags" datatype="html">
+        <source>Flags</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMessageFilterName" datatype="html">
+        <source>Name</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMessageFilterNameHelp" datatype="html">
+        <source>Shown in drop notices and the audit log (unique per layer)</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMessageFilterPattern" datatype="html">
+        <source>Pattern</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMessageFilterPatternHelp" datatype="html">
+        <source>JavaScript regex; nested quantifiers like (a+)+ are rejected</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMessageFilterReplacement" datatype="html">
+        <source>Replacement</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMessageFilterTester" datatype="html">
+        <source>Sample message</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldMessageFilterTesterHelp" datatype="html">
+        <source>Uses all effective rules, including unsaved changes</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldModel" datatype="html">
+        <source>Default model</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldModelAllow" datatype="html">
+        <source>Model allowlist</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldModelAllowHelp" datatype="html">
+        <source>provider/model per line</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldModelDeny" datatype="html">
+        <source>Model denylist</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldModelDenyHelp" datatype="html">
+        <source>Wins over allowlist</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldModelHelp" datatype="html">
+        <source>Pick provider and model, or type provider/model</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldModelPlaceholder" datatype="html">
+        <source>provider/model</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldShare" datatype="html">
+        <source>Sharing</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldShareHelp" datatype="html">
+        <source>Share sessions manually, automatically, or never</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldShell" datatype="html">
+        <source>Shell</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldShellHelp" datatype="html">
+        <source>Default shell for terminal tools</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldSnapshots" datatype="html">
+        <source>Snapshots</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldSnapshotsHelp" datatype="html">
+        <source>Enable filesystem snapshots</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldSubagentDepth" datatype="html">
+        <source>Subagent depth</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldSubagentDepthHelp" datatype="html">
+        <source>Maximum nested subagent depth</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldToolOutputBytes" datatype="html">
+        <source>Tool output max bytes</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldToolOutputBytesHelp" datatype="html">
+        <source>Truncate tool output after this many bytes</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldToolOutputLines" datatype="html">
+        <source>Tool output max lines</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldToolOutputLinesHelp" datatype="html">
+        <source>Truncate tool stdout/stderr after this many lines</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldUpdate" datatype="html">
+        <source>Updates</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldUpdateHelp" datatype="html">
+        <source>Install updates automatically, only notify, or turn them off</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldUsername" datatype="html">
+        <source>Username</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldUsernameHelp" datatype="html">
+        <source>Display username override</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldWatcherIgnore" datatype="html">
+        <source>Watcher ignore</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldWatcherIgnoreHelp" datatype="html">
+        <source>One glob per line</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldWorktree" datatype="html">
+        <source>Worktree directory</source>
+        </trans-unit>
+      <trans-unit id="opencode-fieldWorktreeHelp" datatype="html">
+        <source>Parent directory for new worktrees</source>
+        </trans-unit>
+      <trans-unit id="opencode-filesHeader" datatype="html">
+        <source>Files</source>
+        </trans-unit>
+      <trans-unit id="opencode-formattersHeading" datatype="html">
+        <source>Formatters</source>
+        </trans-unit>
+      <trans-unit id="opencode-generalBehaviorHeading" datatype="html">
+        <source> Behavior </source>
+        </trans-unit>
+      <trans-unit id="opencode-generalIdentityHeading" datatype="html">
+        <source> Identity </source>
+        </trans-unit>
+      <trans-unit id="opencode-generalWorkspaceHeading" datatype="html">
+        <source> Workspace </source>
+        </trans-unit>
+      <trans-unit id="opencode-inheritOption" datatype="html">
+        <source>(inherit)</source>
+        </trans-unit>
+      <trans-unit id="opencode-inheritedBadge" datatype="html">
+        <source>Inherited</source>
+        </trans-unit>
+      <trans-unit id="opencode-inheritedEntrySummary" datatype="html">
+        <source>Inherited from a higher layer</source>
+        </trans-unit>
+      <trans-unit id="opencode-inheritedHint" datatype="html">
+        <source>Inherited additive entries are shown read-only where applicable.</source>
+        </trans-unit>
+      <trans-unit id="opencode-inheritedReadOnly" datatype="html">
+        <source>(inherited, read-only)</source>
+        </trans-unit>
+      <trans-unit id="opencode-instructionsEmpty" datatype="html">
+        <source>No instructions yet.</source>
+        </trans-unit>
+      <trans-unit id="opencode-instructionsHeading" datatype="html">
+        <source>Instructions</source>
+        </trans-unit>
+      <trans-unit id="opencode-invalidJson" datatype="html">
+        <source>Invalid JSON</source>
+        </trans-unit>
+      <trans-unit id="opencode-invalidPluginOptions" datatype="html">
+        <source>Invalid plugin options JSON</source>
+        </trans-unit>
+      <trans-unit id="opencode-knownModelAria" datatype="html">
+        <source>Model</source>
+        </trans-unit>
+      <trans-unit id="opencode-knownModelIdPlaceholder" datatype="html">
+        <source>model-id</source>
+        </trans-unit>
+      <trans-unit id="opencode-knownModelPlaceholder" datatype="html">
+        <source>Model</source>
+        </trans-unit>
+      <trans-unit id="opencode-knownModelProviderAria" datatype="html">
+        <source>Provider</source>
+        </trans-unit>
+      <trans-unit id="opencode-knownModelProviderPlaceholder" datatype="html">
+        <source>Provider</source>
+        </trans-unit>
+      <trans-unit id="opencode-layerFileDeleteConfirm" datatype="html">
+        <source>Delete the selected items from the layer VFS?</source>
+        </trans-unit>
+      <trans-unit id="opencode-layerFileEditorTitle" datatype="html">
+        <source>Edit layer file</source>
+        </trans-unit>
+      <trans-unit id="opencode-layerFilePathLabel" datatype="html">
+        <source>Path</source>
+        </trans-unit>
+      <trans-unit id="opencode-layerFilePickFile" datatype="html">
+        <source>Select a file or create one in this folder</source>
+        </trans-unit>
+      <trans-unit id="opencode-layerFileSaveFailed" datatype="html">
+        <source>Failed to save file</source>
+        </trans-unit>
+      <trans-unit id="opencode-loadFailed" datatype="html">
+        <source>Failed to load configuration</source>
+        </trans-unit>
+      <trans-unit id="opencode-lockList" datatype="html">
+        <source>Lock list for lower layers</source>
+        </trans-unit>
+      <trans-unit id="opencode-lockSetting" datatype="html">
+        <source>Lock for lower layers</source>
+        </trans-unit>
+      <trans-unit id="opencode-lockTabAria" datatype="html">
+        <source>Lock entire tab for lower layers</source>
+        </trans-unit>
+      <trans-unit id="opencode-lockedByHigherLayer" datatype="html">
+        <source>Locked by a higher layer</source>
+        </trans-unit>
+      <trans-unit id="opencode-lockedByHigherLayerAlert" datatype="html">
+        <source>Some settings are locked by a higher layer and cannot be edited here.</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpAuthApplying" datatype="html">
+        <source>Applying the configuration. Authentication is available once it is done.</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpAuthConnected" datatype="html">
+        <source>Connected, no authentication needed</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpAuthPasteDenied" datatype="html">
+        <source>The sign-in was not completed: <x id="detail" equiv-text="parsed.detail ?? &apos;&apos;"/></source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpAuthPasteEmpty" datatype="html">
+        <source>Paste the address of the page the sign-in ended on.</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpAuthPasteFailed" datatype="html">
+        <source>Failed to complete MCP authentication</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpAuthPasteHint" datatype="html">
+        <source>Did the sign-in end on a page that could not be loaded? Paste the full address of that page to complete the authentication.</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpAuthPasteMissing" datatype="html">
+        <source>This address contains no authorization response. Copy the full address from the address bar of that page.</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpAuthPastePlaceholder" datatype="html">
+        <source>Address of the page the sign-in ended on</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpAuthPasteSubmit" datatype="html">
+        <source>Complete authentication</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpAuthStart" datatype="html">
+        <source>Authenticate</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpAuthStartFailed" datatype="html">
+        <source>Failed to start MCP authentication</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpLockedOauthOnly" datatype="html">
+        <source> MCP configuration is locked by a higher layer. You can still authenticate servers on this Environment. </source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpOauthSecretTitle" datatype="html">
+        <source>OAuth client secret</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpRuntimeStatusHelp" datatype="html">
+        <source>Live OpenCode MCP connection state for this Environment</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpRuntimeStatusTitle" datatype="html">
+        <source>Runtime status</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpSecretEnvEmpty" datatype="html">
+        <source>No secret variables yet.</source>
+      </trans-unit>
+      <trans-unit id="opencode-mcpSecretEnvListLabel" datatype="html">
+        <source>Secret environment variables</source>
+      </trans-unit>
+      <trans-unit id="opencode-mcpSecretHeaderEmpty" datatype="html">
+        <source>No secret headers yet.</source>
+      </trans-unit>
+      <trans-unit id="opencode-mcpSecretHeaderListLabel" datatype="html">
+        <source>Secret headers</source>
+      </trans-unit>
+      <trans-unit id="opencode-mcpSeedFailed" datatype="html">
+        <source>Could not seed this MCP server from the registry catalog</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpSelectLabel" datatype="html">
+        <source>MCP server</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpServersHeading" datatype="html">
+        <source>Servers</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpServersHelp" datatype="html">
+        <source> Pick a registry MCP server to seed command/URL and secret names, or add a custom id. Secret values are stored in layer secrets, not in config JSON. </source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpStatusConnected" datatype="html">
+        <source>Connected</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpStatusDisabled" datatype="html">
+        <source>Disabled</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpStatusFailed" datatype="html">
+        <source>Failed</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpStatusNeedsAuth" datatype="html">
+        <source>Needs authentication</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpStatusNeedsClientRegistration" datatype="html">
+        <source>Needs OAuth client registration</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpStatusUnknown" datatype="html">
+        <source>Unknown</source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpTimeoutsHeading" datatype="html">
+        <source> Timeouts </source>
+        </trans-unit>
+      <trans-unit id="opencode-mcpTypeaheadPlaceholder" datatype="html">
+        <source>Search MCP registry...</source>
+        </trans-unit>
+      <trans-unit id="opencode-mediaHeading" datatype="html">
+        <source> Media / attachments </source>
+        </trans-unit>
+      <trans-unit id="opencode-messageFilterTesterHeading" datatype="html">
+        <source> Test a message </source>
+        </trans-unit>
+      <trans-unit id="opencode-messageFiltersEmpty" datatype="html">
+        <source>No message filter rules yet.</source>
+        </trans-unit>
+      <trans-unit id="opencode-messageFiltersHeading" datatype="html">
+        <source>Rules</source>
+        </trans-unit>
+      <trans-unit id="opencode-modelsModelsHeading" datatype="html">
+        <source>Models</source>
+        </trans-unit>
+      <trans-unit id="opencode-modelsProvidersHeading" datatype="html">
+        <source> Providers </source>
+        </trans-unit>
+      <trans-unit id="opencode-nameAria" datatype="html">
+        <source>Name</source>
+        </trans-unit>
+      <trans-unit id="opencode-navigationTitle" datatype="html">
+        <source>Agent configuration</source>
+        </trans-unit>
+      <trans-unit id="opencode-networkHeading" datatype="html">
+        <source> Network (secrets) </source>
+        </trans-unit>
+      <trans-unit id="opencode-newDirectoryTitle" datatype="html">
+        <source>New Directory</source>
+        </trans-unit>
+      <trans-unit id="opencode-newFileTitle" datatype="html">
+        <source>New File</source>
+        </trans-unit>
+      <trans-unit id="opencode-noFiles" datatype="html">
+        <source>No files</source>
+        </trans-unit>
+      <trans-unit id="opencode-noOption" datatype="html">
+        <source>no</source>
+        </trans-unit>
+      <trans-unit id="opencode-openPath" datatype="html">
+        <source>Open</source>
+        </trans-unit>
+      <trans-unit id="opencode-openUrl" datatype="html">
+        <source>Open URL</source>
+        </trans-unit>
+      <trans-unit id="opencode-optionDefault" datatype="html">
+        <source>Default (inherited)</source>
+        </trans-unit>
+      <trans-unit id="opencode-overridesHeading" datatype="html">
+        <source> Raw overrides </source>
+        </trans-unit>
+      <trans-unit id="opencode-overridesHelp" datatype="html">
+        <source> Optional JSON merged over the structured settings for this layer. Same heredity locks apply. Included in Configuration JSON. </source>
+        </trans-unit>
+      <trans-unit id="opencode-overridesJsonTitle" datatype="html">
+        <source>Overrides JSON</source>
+        </trans-unit>
+      <trans-unit id="opencode-pathEntryAria" datatype="html">
+        <source>Path</source>
+        </trans-unit>
+      <trans-unit id="opencode-permissionsEmpty" datatype="html">
+        <source>No permission rules yet.</source>
+        </trans-unit>
+      <trans-unit id="opencode-permissionsHeading" datatype="html">
+        <source>Permissions</source>
+        </trans-unit>
+      <trans-unit id="opencode-pluginsEmpty" datatype="html">
+        <source>No plugins yet.</source>
+        </trans-unit>
+      <trans-unit id="opencode-pluginsHeading" datatype="html">
+        <source>Plugins</source>
+        </trans-unit>
+      <trans-unit id="opencode-policiesEmpty" datatype="html">
+        <source>No policy rules yet.</source>
+        </trans-unit>
+      <trans-unit id="opencode-policiesHeading" datatype="html">
+        <source>Policies</source>
+        </trans-unit>
+      <trans-unit id="opencode-providerCatalogModelsHeading" datatype="html">
+        <source> Models (catalog) </source>
+        </trans-unit>
+      <trans-unit id="opencode-providerCatalogModelsHelp" datatype="html">
+        <source> Available models from the provider catalog. Locked for built-in providers. </source>
+        </trans-unit>
+      <trans-unit id="opencode-providerModelsHelp" datatype="html">
+        <source>One model id per line</source>
+        </trans-unit>
+      <trans-unit id="opencode-providerModelsTitle" datatype="html">
+        <source>Models</source>
+        </trans-unit>
+      <trans-unit id="opencode-providerSelectLabel" datatype="html">
+        <source>Provider</source>
+        </trans-unit>
+      <trans-unit id="opencode-providerTypeaheadPlaceholder" datatype="html">
+        <source>Search built-in providers...</source>
+        </trans-unit>
+      <trans-unit id="opencode-providersHelp" datatype="html">
+        <source> Configure provider overrides. Pick a built-in provider to seed credential env names, or add a custom id. Inherited provider ids cannot be changed. </source>
+        </trans-unit>
+      <trans-unit id="opencode-providersOverridesHeading" datatype="html">
+        <source>Overrides</source>
+        </trans-unit>
+      <trans-unit id="opencode-rawJsonHelp" datatype="html">
+        <source> Structured settings plus overrides; saving merges them. </source>
+        </trans-unit>
+      <trans-unit id="opencode-rawJsonHelpFull" datatype="html">
+        <source>Composed view of structured settings plus Advanced overrides for this layer. Saving absorbs the JSON into structured config and clears overrides.</source>
+        </trans-unit>
+      <trans-unit id="opencode-rawJsonLabel" datatype="html">
+        <source>Configuration JSON</source>
+        </trans-unit>
+      <trans-unit id="opencode-referencesHeading" datatype="html">
+        <source>References</source>
+        </trans-unit>
+      <trans-unit id="opencode-refreshTitle" datatype="html">
+        <source>Refresh</source>
+        </trans-unit>
+      <trans-unit id="opencode-removeEntry" datatype="html">
+        <source>Remove</source>
+        </trans-unit>
+      <trans-unit id="opencode-removePathEntry" datatype="html">
+        <source>Remove</source>
+        </trans-unit>
+      <trans-unit id="opencode-removedBadge" datatype="html">
+        <source>Removed</source>
+        </trans-unit>
+      <trans-unit id="opencode-removedEntrySummary" datatype="html">
+        <source>Removed (unsaved)</source>
+        </trans-unit>
+      <trans-unit id="opencode-save" datatype="html">
+        <source> Save </source>
+        </trans-unit>
+      <trans-unit id="opencode-saveFailed" datatype="html">
+        <source>Failed to save configuration</source>
+        </trans-unit>
+      <trans-unit id="opencode-saved" datatype="html">
+        <source>Configuration saved.</source>
+        </trans-unit>
+      <trans-unit id="opencode-secretHeaderNameAria" datatype="html">
+        <source>Header name</source>
+      </trans-unit>
+      <trans-unit id="opencode-section-runtime" datatype="html">
+        <source>Runtime</source>
+        </trans-unit>
+      <trans-unit id="opencode-sectionAdvanced" datatype="html">
+        <source>Advanced</source>
+        </trans-unit>
+      <trans-unit id="opencode-sectionCore" datatype="html">
+        <source>Core</source>
+        </trans-unit>
+      <trans-unit id="opencode-sectionExtensions" datatype="html">
+        <source>Extensions</source>
+        </trans-unit>
+      <trans-unit id="opencode-sectionRuntime" datatype="html">
+        <source>Runtime</source>
+        </trans-unit>
+      <trans-unit id="opencode-sectionSecurity" datatype="html">
+        <source>Security</source>
+        </trans-unit>
+      <trans-unit id="opencode-shareAuto" datatype="html">
+        <source>Automatic</source>
+        </trans-unit>
+      <trans-unit id="opencode-shareDisabled" datatype="html">
+        <source>Disabled</source>
+        </trans-unit>
+      <trans-unit id="opencode-shareManual" datatype="html">
+        <source>Manual</source>
+        </trans-unit>
+      <trans-unit id="opencode-skillsEmpty" datatype="html">
+        <source>No skills yet.</source>
+        </trans-unit>
+      <trans-unit id="opencode-skillsHeading" datatype="html">
+        <source>Skills</source>
+        </trans-unit>
+      <trans-unit id="opencode-switchToRaw" datatype="html">
+        <source>Switch to raw JSON</source>
+        </trans-unit>
+      <trans-unit id="opencode-switchToStructured" datatype="html">
+        <source>Switch to structured editor</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabAgents" datatype="html">
+        <source>Agents</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabCommands" datatype="html">
+        <source>Commands &amp; plugins</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabCompaction" datatype="html">
+        <source>Compaction</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabEgress" datatype="html">
+        <source>Web traffic</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabFormatters" datatype="html">
+        <source>Formatters &amp; attachments</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabGeneral" datatype="html">
+        <source>General</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabMcp" datatype="html">
+        <source>MCP</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabMessageFilters" datatype="html">
+        <source>Message filters</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabModels" datatype="html">
+        <source>Models</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabOverrides" datatype="html">
+        <source>Overrides</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabPermissions" datatype="html">
+        <source>Permissions &amp; policies</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabProviders" datatype="html">
+        <source>Providers</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabReferences" datatype="html">
+        <source>References</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabSkills" datatype="html">
+        <source>Skills &amp; instructions</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabWarming" datatype="html">
+        <source>Warming</source>
+        </trans-unit>
+      <trans-unit id="opencode-tabWebsearch" datatype="html">
+        <source>Websearch &amp; network</source>
+        </trans-unit>
+      <trans-unit id="opencode-title-OPENCODE_CONFIG_SYNC_BATCH_SIZE" datatype="html">
+        <source>Configuration sync batch size</source>
+        </trans-unit>
+      <trans-unit id="opencode-title-OPENCODE_CONFIG_SYNC_INTERVAL_MS" datatype="html">
+        <source>Configuration sync interval</source>
+        </trans-unit>
+      <trans-unit id="opencode-title-OPENCODE_LAYER_FILES_SYNC_BATCH_SIZE" datatype="html">
+        <source>Layer file sync batch size</source>
+        </trans-unit>
+      <trans-unit id="opencode-title-OPENCODE_LAYER_FILES_SYNC_INTERVAL_MS" datatype="html">
+        <source>Layer file sync interval</source>
+        </trans-unit>
+      <trans-unit id="opencode-title-OPENCODE_MCP_REGISTRY_BASE_URL" datatype="html">
+        <source>MCP registry URL</source>
+        </trans-unit>
+      <trans-unit id="opencode-title-OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS" datatype="html">
+        <source>MCP registry refresh</source>
+        </trans-unit>
+      <trans-unit id="opencode-title-OPENCODE_PROVIDERS_MODELS_DEV_URL" datatype="html">
+        <source>Model catalog URL</source>
+        </trans-unit>
+      <trans-unit id="opencode-title-OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS" datatype="html">
+        <source>Model catalog refresh</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplayBash" datatype="html">
+        <source>Bash</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplayEdit" datatype="html">
+        <source>Edit</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplayGlob" datatype="html">
+        <source>Glob</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplayGrep" datatype="html">
+        <source>Grep</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplayInvalid" datatype="html">
+        <source>Invalid</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplayPatch" datatype="html">
+        <source>Apply patch</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplayRead" datatype="html">
+        <source>Read</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplaySkill" datatype="html">
+        <source>Skill</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplayTask" datatype="html">
+        <source>Subagent</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplayTodos" datatype="html">
+        <source>Todos</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplayWebfetch" datatype="html">
+        <source>Web fetch</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplayWebsearch" datatype="html">
+        <source>Web search</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolDisplayWrite" datatype="html">
+        <source>Write</source>
+        </trans-unit>
+      <trans-unit id="opencode-toolOutputHeading" datatype="html">
+        <source> Tool output </source>
+        </trans-unit>
+      <trans-unit id="opencode-unavailableModelAlpha" datatype="html">
+        <source>Alpha</source>
+        </trans-unit>
+      <trans-unit id="opencode-unavailableModelDeprecated" datatype="html">
+        <source>Deprecated</source>
+        </trans-unit>
+      <trans-unit id="opencode-unavailableModelNotOffered" datatype="html">
+        <source>Not offered</source>
+        </trans-unit>
+      <trans-unit id="opencode-unavailableModelsWarning" datatype="html">
+        <source>OpenCode does not offer these models, so they do not appear in the model list:</source>
+        </trans-unit>
+      <trans-unit id="opencode-unlockList" datatype="html">
+        <source>Unlock list for lower layers</source>
+        </trans-unit>
+      <trans-unit id="opencode-unlockSetting" datatype="html">
+        <source>Unlock for lower layers</source>
+        </trans-unit>
+      <trans-unit id="opencode-unlockTabAria" datatype="html">
+        <source>Unlock entire tab for lower layers</source>
+        </trans-unit>
+      <trans-unit id="opencode-unlockedInherited" datatype="html">
+        <source>Not locked by a higher layer</source>
+        </trans-unit>
+      <trans-unit id="opencode-unsavedChanges" datatype="html">
+        <source>Unsaved changes</source>
+        </trans-unit>
+      <trans-unit id="opencode-unsavedChangesHint" datatype="html">
+        <source>Closing without saving will discard your edits.</source>
+        </trans-unit>
+      <trans-unit id="opencode-updateAuto" datatype="html">
+        <source>Install automatically</source>
+        </trans-unit>
+      <trans-unit id="opencode-updateNotify" datatype="html">
+        <source>Notify only</source>
+        </trans-unit>
+      <trans-unit id="opencode-updateOff" datatype="html">
+        <source>Off</source>
+        </trans-unit>
+      <trans-unit id="opencode-warmingHeading" datatype="html">
+        <source>Warming</source>
+        </trans-unit>
+      <trans-unit id="opencode-websearchHeading" datatype="html">
+        <source>Websearch</source>
+        </trans-unit>
+      <trans-unit id="opencode-workspaceTitle" datatype="html">
+        <source>Workspace agent configuration</source>
+        </trans-unit>
+      <trans-unit id="opencode-yesOption" datatype="html">
+        <source>yes</source>
+        </trans-unit>
+    </body>
+  </file>
+</xliff>

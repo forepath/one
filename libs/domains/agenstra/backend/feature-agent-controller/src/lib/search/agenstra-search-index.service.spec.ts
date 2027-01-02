@@ -9,8 +9,6 @@ import { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
-import { OpencodeMcpServerEntity } from '../entities/opencode-mcp-server.entity';
-import { OpencodeProviderEntity } from '../entities/opencode-provider.entity';
 import { StatisticsAgentEntity } from '../entities/statistics-agent.entity';
 import { StatisticsChatFilterDropEntity } from '../entities/statistics-chat-filter-drop.entity';
 import { StatisticsChatFilterFlagEntity } from '../entities/statistics-chat-filter-flag.entity';
@@ -22,9 +20,11 @@ import { StatisticsUserEntity } from '../entities/statistics-user.entity';
 import { TicketEntity } from '../entities/ticket.entity';
 
 import { AgenstraSearchIndexService } from './agenstra-search-index.service';
+import { AgenstraSearchRecordsRegistry } from './agenstra-search-records.registry';
 
 describe('AgenstraSearchIndexService', () => {
   let service: AgenstraSearchIndexService;
+  let contributed: AgenstraSearchRecordsRegistry;
   let openSearch: jest.Mocked<
     Pick<
       OpenSearchService,
@@ -49,6 +49,7 @@ describe('AgenstraSearchIndexService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AgenstraSearchIndexService,
+        AgenstraSearchRecordsRegistry,
         { provide: OpenSearchService, useValue: openSearch },
         { provide: getRepositoryToken(ClientEntity), useValue: emptyRepo },
         { provide: getRepositoryToken(TicketEntity), useValue: emptyRepo },
@@ -66,12 +67,11 @@ describe('AgenstraSearchIndexService', () => {
         { provide: getRepositoryToken(StatisticsChatFilterFlagEntity), useValue: emptyRepo },
         { provide: getRepositoryToken(StatisticsEntityEventEntity), useValue: emptyRepo },
         { provide: getRepositoryToken(StatisticsUserEntity), useValue: emptyRepo },
-        { provide: getRepositoryToken(OpencodeProviderEntity), useValue: emptyRepo },
-        { provide: getRepositoryToken(OpencodeMcpServerEntity), useValue: emptyRepo },
       ],
     }).compile();
 
     service = module.get(AgenstraSearchIndexService);
+    contributed = module.get(AgenstraSearchRecordsRegistry);
   });
 
   it('searchIds_WithoutClientScope_ReturnsEmpty', async () => {
@@ -134,5 +134,35 @@ describe('AgenstraSearchIndexService', () => {
       'c1',
       expect.objectContaining({ id: 'c1', entityType: 'clients', name: 'Acme' }),
     );
+  });
+
+  describe('records of contributors', () => {
+    const documents = [{ id: 'm1', entityType: 'acme-models', instanceScoped: true, name: 'Acme One' }];
+    const listDocuments = jest.fn(async () => documents);
+
+    beforeEach(() => contributed.register({ entityType: 'acme-models', listDocuments }));
+
+    it('are known beside the own ones', () => {
+      expect(service.listEntityTypes()).toEqual(expect.arrayContaining(['clients', 'deployment-runs', 'acme-models']));
+      expect(['tickets', 'acme-models', 'other'].map((type) => service.knowsEntityType(type))).toEqual([
+        true,
+        true,
+        false,
+      ]);
+    });
+
+    it('are written in pages, in an index of their own', async () => {
+      await expect(service.reindexBatch('acme-models', 5, 1)).resolves.toEqual({ indexed: 1, hasMore: true });
+      await expect(service.reindexBatch('acme-models', 6, 2)).resolves.toEqual({ indexed: 1, hasMore: false });
+      expect(listDocuments).toHaveBeenNthCalledWith(1, 5, 1);
+      expect(openSearch.bulkUpsert).toHaveBeenCalledWith('agenstra-acme-models', [
+        { id: 'm1', document: documents[0] },
+      ]);
+    });
+
+    it('are left out when nobody registered them', async () => {
+      await expect(service.reindexBatch('other', 0, 10)).resolves.toEqual({ indexed: 0, hasMore: false });
+      expect(openSearch.ensureIndex).not.toHaveBeenCalled();
+    });
   });
 });

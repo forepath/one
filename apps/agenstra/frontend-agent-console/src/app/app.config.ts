@@ -1,8 +1,15 @@
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import {
+  ApplicationConfig,
+  EnvironmentInjector,
+  inject,
+  provideZoneChangeDetection,
+  runInInjectionContext,
+} from '@angular/core';
 import {
   PreloadAllModules,
   provideRouter,
+  type Route,
   RouteReuseStrategy,
   withPreloading,
   withRouterConfig,
@@ -59,6 +66,12 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { map } from 'rxjs';
 
 import { ComponentReuseStrategy } from './strategies/component-reuse.strategy';
+
+const loadRoutes = (): Promise<Route[]> => {
+  const injector = inject(EnvironmentInjector);
+
+  return import('./app.routes').then(({ loadAppRoutes }) => runInInjectionContext(injector, loadAppRoutes));
+};
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -269,17 +282,17 @@ export const appConfig: ApplicationConfig = {
           ? [
               {
                 path: 'de',
-                loadChildren: () => import('./app.routes').then((routes) => routes.appRoutes),
+                loadChildren: () => loadRoutes(),
               },
               {
                 path: 'en',
-                loadChildren: () => import('./app.routes').then((routes) => routes.appRoutes),
+                loadChildren: () => loadRoutes(),
               },
             ]
           : []),
         {
           path: '',
-          loadChildren: () => import('./app.routes').then((routes) => routes.appRoutes),
+          loadChildren: () => loadRoutes(),
         },
       ],
       withRouterConfig({ paramsInheritanceStrategy: 'always' }),

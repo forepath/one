@@ -9,11 +9,10 @@ import {
 } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 
-import { EgressEvaluationResponseDto, EvaluateEgressDestinationDto } from '../dto/opencode-config.dto';
+import { EgressEvaluationResponseDto, EvaluateEgressDestinationDto } from '../dto/egress-evaluation.dto';
 import { ClientsRepository } from '../repositories/clients.repository';
-import { ClientAgentOpencodeConfigProxyService } from '../services/client-agent-opencode-config-proxy.service';
+import { AssistantConfigurationsService } from '../services/assistant-configurations.service';
 import { ClientAgentProxyService } from '../services/client-agent-proxy.service';
-import { OpencodeConfigService } from '../services/opencode-config.service';
 
 /** Split a destination (host, host:port, or URL) into host and scheme. */
 export function parseEgressDestination(raw: string): { host: string; scheme: 'http' | 'https' | null; url?: string } {
@@ -64,8 +63,7 @@ export function parseEgressDestination(raw: string): { host: string; scheme: 'ht
 export class ClientAgentEgressController {
   constructor(
     private readonly clientAgentProxy: ClientAgentProxyService,
-    private readonly agentConfigProxy: ClientAgentOpencodeConfigProxyService,
-    private readonly opencodeConfigService: OpencodeConfigService,
+    private readonly assistantConfigurations: AssistantConfigurationsService,
     private readonly clientsRepository: ClientsRepository,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
@@ -96,13 +94,7 @@ export class ClientAgentEgressController {
     await ensureWorkspaceManagementAccess(this.clientsRepository, this.clientUsersRepository, clientId, req);
 
     const destination = parseEgressDestination(dto.destination);
-    const layers = await this.opencodeConfigService.getLayerConfigs(clientId);
-    const agentConfig = await this.agentConfigProxy.get(clientId, agentId);
-    const policy = this.opencodeConfigService.resolvePlatformPolicy({
-      global: layers.global,
-      workspace: layers.workspace,
-      environment: this.opencodeConfigService.composeStoredLayer(agentConfig.config, agentConfig.overrides),
-    }).egress;
+    const { egress: policy } = await this.assistantConfigurations.buildPlatformPolicy(clientId, agentId);
     const result = evaluateEgressDestination(policy, destination.host, {
       url: destination.url,
       scheme: destination.scheme ?? undefined,

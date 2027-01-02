@@ -1,0 +1,19 @@
+<ng-content />
+@let pointer = opencodeLockHeading();
+<button
+  type="button"
+  class="agent-config-editor__list-lock btn btn-link btn-sm p-0"
+  [class.text-warning]="locks.listLockIconLocked(pointer)"
+  [disabled]="!locks.canToggleLock(pointer)"
+  (click)="locks.toggleDraftLock(pointer)"
+  [attr.aria-pressed]="locks.listLockIconLocked(pointer)"
+  [attr.aria-label]="locks.listLockAria(pointer)"
+  [title]="locks.listLockAria(pointer)"
+>
+  <i
+    class="bi"
+    [class.bi-lock-fill]="locks.listLockIconLocked(pointer)"
+    [class.bi-unlock]="!locks.listLockIconLocked(pointer)"
+    aria-hidden="true"
+  ></i>
+</button>

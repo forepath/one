@@ -19,6 +19,7 @@ Agenstra can be extended with packages that an operator installs next to the app
 - CI/CD pipelines for [deployments](./deployment.md)
 - Imports of tickets and knowledge
 - Agent types and chat filters, in the agent manager
+- Pages of the console
 
 ## Install a package
 
@@ -50,6 +51,14 @@ Open the menu of the package and choose **Confirm**. The dialog names the signat
 - The log notes who has confirmed which package, and when.
 - For automatic installations, put the checksum into `AGENSTRA_CONTRIBUTORS_CONFIRMED`. The log shows it when a package waits.
 
+## Pages of packages
+
+A package can add pages to the console. Nothing has to be installed in the console for that. Its server fetches the files from the agent controller, checks them against the signed list, and serves them from its own address. New pages appear within a minute after the restart of the agent controller, as soon as the browser reloads the console.
+
+Pages that were built for another version of the console are left out. The Packages page then says so, and everything else keeps working.
+
+The address of the agent controller comes from `console.urls.restApi` in the runtime configuration. If the server of the console reaches it under another address, set `CONSOLE_PARTS_API_URL`, for example `http://agent-controller:3100/api`.
+
 ## Delete the data of a removed package
 
 When a package is removed from the configuration, its data stays in the database. So nothing is lost if it comes back later. Whoever runs the installation can delete the data for good. First let the command show what is there:
@@ -79,6 +88,7 @@ The command never touches data of installed packages and of the application itse
 | `AGENSTRA_CONTRIBUTORS`           | Packages to load, separated by commas                                                      |
 | `AGENSTRA_CONTRIBUTORS_CONFIRMED` | Checksums (SHA-256) of packages without a trusted signature that may run                   |
 | `CONTRIBUTOR_TRUSTED_KEYS`        | Public keys (PEM, one after the other) of publishers whose packages run without a question |
+| `CONSOLE_PARTS_API_URL`           | Console only: address of the agent controller for the server of the console                |
 
 ## Packages in the older variables
 

@@ -80,7 +80,6 @@ import {
   type WorkspaceConfigurationSettingKey,
   type WorkspaceConfigurationSettingResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
-import { AgentConfigEditorComponent } from '@forepath/agenstra/frontend/feature-agent-config';
 import {
   AG_DL_AGENT_CONFIGURATION,
   AG_DL_AUTONOMY,
@@ -174,6 +173,7 @@ import {
   agentTaskRunTriggerLabel as agentTaskRunTriggerLabelFn,
   describeAgentTaskSchedule as describeAgentTaskScheduleFn,
 } from '../agent-tasks/agent-task-labels';
+import { AssistantConfigurationComponent } from '../contributors/assistant-configuration/assistant-configuration.component';
 import { ContainerStatsStatusBarComponent } from '../file-editor/container-stats-status-bar/container-stats-status-bar.component';
 import { FileEditorComponent } from '../file-editor/file-editor.component';
 import {
@@ -201,7 +201,6 @@ import {
   reconcileIsolationSelection,
   resolveIsolationSubmission,
 } from '../isolation/isolation-level.util';
-import { LayerFileIdeComponent } from '../layer-file-ide/layer-file-ide.component';
 import { readAndClearAgentConsoleChatDraft } from '../tickets/chat-draft-storage';
 import {
   ticketAutomationRunPhaseLabel as ticketAutomationRunPhaseLabelFn,
@@ -299,8 +298,7 @@ const WORKSPACE_PROGRESS_SEGMENT_VARIANTS: FpcProgressVariant[] = [
     RouterModule,
     FormsModule,
     FileEditorComponent,
-    AgentConfigEditorComponent,
-    LayerFileIdeComponent,
+    AssistantConfigurationComponent,
     VirtualDesktopComponent,
     ContainerStatsStatusBarComponent,
     AgentChatEventRowComponent,
@@ -603,7 +601,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     }),
   );
 
-  // Slash commands from OpenCode worker (`GET /command`) with config fallback
+  // Slash commands from the worker (`GET /command`) with config fallback
   readonly commands$: Observable<AgentSlashCommand[]> = combineLatest([this.activeClientId$, this.selectedAgent$]).pipe(
     switchMap(([clientId, agent]) => {
       if (!clientId || !agent) {
@@ -1301,7 +1299,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         this.onManageWorkspaceConfigurationClick(client);
         break;
       case 'agent-config':
-        this.onManageOpencodeConfigClick(client);
+        this.openAssistantConfiguration(client);
         break;
       case 'edit':
         this.onEditClientClick(client);
@@ -1338,7 +1336,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         break;
       case 'agent-config':
         if (client) {
-          this.onManageOpencodeConfigClick(client, agent.id);
+          this.openAssistantConfiguration(client, agent.id);
         }
 
         break;
@@ -1779,18 +1777,8 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   readonly updateClientModalOpen = signal(false);
   readonly updateAgentModalOpen = signal(false);
   readonly workspaceConfigurationModalOpen = signal(false);
-  readonly opencodeConfigModalOpen = signal(false);
-  readonly opencodeConfigScope = signal<'workspace' | 'agent'>('workspace');
-  readonly opencodeConfigClientId = signal<string | null>(null);
-  readonly opencodeConfigAgentId = signal<string | null>(null);
-  readonly layerFileEditorOpen = signal(false);
-  readonly layerFileEditorScope = signal<'workspace' | 'global'>('workspace');
-  readonly layerFileEditorClientId = signal<string | null>(null);
-  readonly layerFileEditorPath = signal<string | null>(null);
-  /** Suspend workspace config modal while the layer file IDE overlay is open. */
-  readonly opencodeConfigLayerEditorSwapState: ModalSwapState = { suspended: false };
-  readonly agentConfigWorkspaceTitle = $localize`:@@featureAgentConfig-workspaceTitle:Workspace agent configuration`;
-  readonly agentConfigEnvironmentTitle = $localize`:@@featureAgentConfig-environmentTitle:Environment agent configuration`;
+  /** Whose agent configuration is open: that of an environment or, without one, that of the workspace. */
+  readonly assistantConfigurationTarget = signal<{ clientId: string; agentId: string | null } | null>(null);
   readonly environmentVariablesModalOpen = signal(false);
   readonly ticketAutonomyModalOpen = signal(false);
   readonly clientUsersModalOpen = signal(false);
@@ -2311,7 +2299,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   }
 
   ngOnInit(): void {
-    // Leave chat model unset until agent models load (OpenCode has no "auto" model).
+    // Leave chat model unset until agent models load (the assistant has no "auto" model).
     this.socketsFacade.setChatModel(null);
 
     // Handoff cards / embeds jump between the agents and chats a handoff connects.
@@ -2453,7 +2441,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
           return;
         }
 
-        // Prefer the first available model; OpenCode does not support a synthetic "auto" id.
+        // Prefer the first available model; the assistant does not support a synthetic "auto" id.
         this.onChatModelChange(available[0] ?? '');
       });
 
@@ -2717,7 +2705,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         }
       }
 
-      // Load slash commands from agent OpenCode config when agent is selected
+      // Load slash commands from agent config when agent is selected
       if (currentAgentId && this.activeClientId) {
         this.agentsFacade.loadClientAgentCommands(this.activeClientId, currentAgentId);
       }
@@ -3252,7 +3240,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
 
       if (clientId) {
         this.agentsFacade.loadClientAgent(clientId, agentId);
-        // Load slash commands from agent OpenCode config
+        // Load slash commands from agent config
         this.agentsFacade.loadClientAgentCommands(clientId, agentId);
         // Reset message count when switching agents
         this.previousMessageCount = 0;
@@ -3604,7 +3592,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         (err as { message?: string })?.message ||
         'Failed to send answer';
 
-      // OpenCode auto-clears pending requests after "always"; treat not-found as answered.
+      // The assistant auto-clears pending requests after "always"; treat not-found as answered.
       if (request.replyKind === 'permission' && this.isPermissionRequestNotFoundMessage(message)) {
         onSuccess(true);
 
@@ -3634,7 +3622,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
         })
         .pipe(finalize(done), takeUntilDestroyed(this.destroyRef))
         .subscribe({
-          // OpenCode clears sibling permissions after "always"; context access prompts (`ctx_`) are independent.
+          // The assistant clears sibling permissions after "always"; context access prompts (`ctx_`) are independent.
           next: () => onSuccess(reply === 'always' && !request.questionId.startsWith('ctx_')),
           error: onError,
         });
@@ -5821,79 +5809,31 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
     showModal(this.workspaceConfigurationModalOpen);
   }
 
-  onManageOpencodeConfigClick(client: ClientResponseDto, agentId?: string): void {
-    this.opencodeConfigClientId.set(client.id);
-    this.opencodeConfigAgentId.set(agentId ?? null);
-    this.opencodeConfigScope.set(agentId ? 'agent' : 'workspace');
-    showModal(this.opencodeConfigModalOpen);
+  openAssistantConfiguration(client: ClientResponseDto, agentId?: string): void {
+    this.assistantConfigurationTarget.set({ clientId: client.id, agentId: agentId ?? null });
   }
 
-  onCloseOpencodeConfigModal(): void {
-    // Overlay swap closes this modal without emitting `(closed)`; only clear when truly dismissed.
-    if (this.opencodeConfigLayerEditorSwapState.suspended) {
-      return;
-    }
+  closeAssistantConfiguration(): void {
+    const target = this.assistantConfigurationTarget();
+    const clientId = target?.clientId ?? this.activeClientId;
+    const agentId = target?.agentId ?? this.selectedAgentId();
 
-    const clientId = this.opencodeConfigClientId() ?? this.activeClientId;
-    const agentId = this.opencodeConfigAgentId() ?? this.selectedAgentId();
-
-    this.opencodeConfigModalOpen.set(false);
-    this.opencodeConfigClientId.set(null);
-    this.opencodeConfigAgentId.set(null);
+    this.assistantConfigurationTarget.set(null);
 
     if (clientId && agentId) {
       this.agentsFacade.loadClientAgentCommands(clientId, agentId);
     }
   }
 
-  /**
-   * Open a config-referenced local path in the studio editor (environment layer)
-   * or the layer virtual file editor (workspace layer).
-   */
-  onEditOpencodeConfigPathFile(path: string): void {
-    const trimmed = path.trim();
+  /** Opens a file of the configuration in the editor of its environment. */
+  openConfigurationFile(path: string): void {
+    const target = this.assistantConfigurationTarget();
 
-    if (!trimmed) {
-      return;
-    }
+    if (!target?.agentId) return;
 
-    const layer = this.opencodeConfigScope();
-    const clientId = this.opencodeConfigClientId() ?? this.activeClientId;
-    const agentId = this.opencodeConfigAgentId() ?? this.selectedAgentId();
-
-    if (layer === 'agent') {
-      if (!clientId || !agentId) {
-        return;
-      }
-
-      this.opencodeConfigLayerEditorSwapState.suspended = false;
-      this.opencodeConfigModalOpen.set(false);
-      void this.router.navigate(['/clients', clientId, 'agents', agentId, 'editor'], {
-        queryParams: { file: encodeURIComponent(trimmed) },
-      });
-
-      return;
-    }
-
-    if (layer === 'workspace' && clientId) {
-      this.layerFileEditorScope.set('workspace');
-      this.layerFileEditorClientId.set(clientId);
-      this.layerFileEditorPath.set(trimmed);
-      swapToOverlayModal({
-        underlyingOpen: this.opencodeConfigModalOpen,
-        overlayOpen: this.layerFileEditorOpen,
-        swapState: this.opencodeConfigLayerEditorSwapState,
-      });
-    }
-  }
-
-  onCloseLayerFileEditor(): void {
-    hideModal(this.layerFileEditorOpen);
-    this.layerFileEditorPath.set(null);
-    this.layerFileEditorClientId.set(null);
-    restoreUnderlyingModal({
-      underlyingOpen: this.opencodeConfigModalOpen,
-      swapState: this.opencodeConfigLayerEditorSwapState,
+    this.assistantConfigurationTarget.set(null);
+    void this.router.navigate(['/clients', target.clientId, 'agents', target.agentId, 'editor'], {
+      queryParams: { file: encodeURIComponent(path) },
     });
   }
 

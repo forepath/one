@@ -6,7 +6,12 @@ import {
   GitRepositorySetupMode,
   UpdateAgentDto,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import { AuthenticationType, ClientAgentCredentialsService, ClientEntity } from '@forepath/identity/backend';
+import {
+  AuthenticationType,
+  ClientAgentCredentialsService,
+  ClientEntity,
+  OidcClientCredentialsService,
+} from '@forepath/identity/backend';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios, { AxiosError } from 'axios';
@@ -19,7 +24,6 @@ import { ClientsRepository } from '../repositories/clients.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 
 import { ClientAgentProxyService } from './client-agent-proxy.service';
-import { ClientsService } from './clients.service';
 import { StatisticsService } from './statistics.service';
 
 // Mock axios
@@ -28,7 +32,6 @@ const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 describe('ClientAgentProxyService', () => {
   let service: ClientAgentProxyService;
-  let clientsService: jest.Mocked<ClientsService>;
   let clientsRepository: jest.Mocked<ClientsRepository>;
   let credentialsService: jest.Mocked<ClientAgentCredentialsService>;
   const mockClientEntity: ClientEntity = {
@@ -66,8 +69,7 @@ describe('ClientAgentProxyService', () => {
     ...mockAgentResponse,
     password: 'generated-password-123',
   };
-  const mockClientsService = {
-    findOne: jest.fn(),
+  const mockOidcClientCredentials = {
     getAccessToken: jest.fn(),
   };
   const mockClientsRepository = {
@@ -95,8 +97,8 @@ describe('ClientAgentProxyService', () => {
       providers: [
         ClientAgentProxyService,
         {
-          provide: ClientsService,
-          useValue: mockClientsService,
+          provide: OidcClientCredentialsService,
+          useValue: mockOidcClientCredentials,
         },
         {
           provide: ClientsRepository,
@@ -122,7 +124,6 @@ describe('ClientAgentProxyService', () => {
     }).compile();
 
     service = module.get<ClientAgentProxyService>(ClientAgentProxyService);
-    clientsService = module.get(ClientsService);
     clientsRepository = module.get(ClientsRepository);
     credentialsService = module.get(ClientAgentCredentialsService);
 
@@ -200,7 +201,7 @@ describe('ClientAgentProxyService', () => {
 
     it('should return array of agents for OIDC client', async () => {
       clientsRepository.findByIdOrThrow.mockResolvedValue(mockOidcClientEntity);
-      clientsService.getAccessToken.mockResolvedValue('oidc-access-token');
+      mockOidcClientCredentials.getAccessToken.mockResolvedValue('oidc-access-token');
       mockedAxios.request.mockResolvedValue({
         data: [mockAgentResponse],
         status: 200,
@@ -212,7 +213,9 @@ describe('ClientAgentProxyService', () => {
       const result = await service.getClientAgents('client-uuid', 10, 0);
 
       expect(result).toEqual([mockAgentResponse]);
-      expect(clientsService.getAccessToken).toHaveBeenCalledWith('client-uuid');
+      expect(mockOidcClientCredentials.getAccessToken).toHaveBeenCalledWith(
+        expect.objectContaining({ issuer: mockOidcClientEntity.oidcIssuer, clientId: 'oidc-client-id' }),
+      );
       expect(mockedAxios.request).toHaveBeenCalledWith(
         expect.objectContaining({
           headers: expect.objectContaining({
@@ -691,11 +694,10 @@ describe('ClientAgentProxyService', () => {
       };
 
       clientsRepository.findByIdOrThrow.mockResolvedValue(clientWithoutOIDC);
-      clientsService.getAccessToken.mockRejectedValue(
-        new BadRequestException('OIDC client credentials are not configured'),
-      );
 
-      await expect(service.getClientAgents('client-uuid', 10, 0)).rejects.toThrow(BadRequestException);
+      await expect(service.getClientAgents('client-uuid', 10, 0)).rejects.toThrow(
+        'OIDC client credentials are not configured for this client',
+      );
     });
   });
 

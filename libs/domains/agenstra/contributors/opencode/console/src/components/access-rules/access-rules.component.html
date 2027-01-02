@@ -1,0 +1,112 @@
+<div class="agent-config-editor__section-toolbar">
+  <fpc-button variant="secondary" iconOnly [disabled]="locked()" (clicked)="add()" [ariaLabel]="addLabel()">
+    <i class="bi bi-plus" aria-hidden="true"></i>
+  </fpc-button>
+</div>
+@if (rules().length === 0) {
+  <div class="agent-config-editor__empty">
+    <fpc-empty-state size="sm" [message]="emptyText()" />
+  </div>
+} @else {
+  <fpc-list [flush]="true" [ariaLabel]="label()">
+    @for (rule of rules(); track rule.__index) {
+      <fpc-list-item variant="condensed" [dirty]="rule.__dirty">
+        <span fpcListItemTitle class="d-flex flex-wrap align-items-center gap-2">
+          <span>{{ rule['action'] }}</span>
+          <span>{{ rule['resource'] }}</span>
+          @if (rule.__deleted) {
+            <fpc-badge color="warning" i18n="@@opencode-removedBadge">Removed</fpc-badge>
+          }
+        </span>
+        <span fpcListItemMeta>{{ rule['effect'] }}</span>
+        <div fpcListItemActions class="d-flex gap-1">
+          <fpc-button
+            variant="secondary"
+            iconOnly
+            [disabled]="locked() || rule.__deleted || rule.__index === 0"
+            (clicked)="lists.moveRule(path(), rule.__index, -1)"
+            ariaLabel="Move up"
+          >
+            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+          </fpc-button>
+          <fpc-button
+            variant="secondary"
+            iconOnly
+            [disabled]="locked() || rule.__deleted || rule.__index >= draft.objectArray(path()).length - 1"
+            (clicked)="lists.moveRule(path(), rule.__index, 1)"
+            ariaLabel="Move down"
+          >
+            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+          </fpc-button>
+          <fpc-button
+            variant="danger"
+            iconOnly
+            [disabled]="locked() || rule.__deleted"
+            (clicked)="lists.removeRule(path(), rule.__index)"
+            ariaLabel="Remove"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </fpc-button>
+        </div>
+        @if (!rule.__deleted) {
+          <div class="w-100">
+            <opencode-settings-row
+              title="Action"
+              description="Tool or capability name to match"
+              [pointer]="rowPointer()"
+              [dirty]="lists.isRuleFieldDirty(path(), rule.__index, 'action')"
+            >
+              @if (actions().length) {
+                <fpc-form-control
+                  controlType="select"
+                  [ngModel]="$any(rule['action'])"
+                  (ngModelChange)="lists.updateRuleField(path(), rule.__index, 'action', $event)"
+                  [disabled]="locked()"
+                >
+                  @for (action of actions(); track action) {
+                    <option [value]="action">{{ action }}</option>
+                  }
+                </fpc-form-control>
+              } @else {
+                <fpc-form-control
+                  [ngModel]="$any(rule['action'])"
+                  (ngModelChange)="lists.updateRuleField(path(), rule.__index, 'action', $event)"
+                  [disabled]="locked()"
+                />
+              }
+            </opencode-settings-row>
+            <opencode-settings-row
+              title="Resource"
+              description="Resource pattern this rule applies to"
+              [pointer]="rowPointer()"
+              [dirty]="lists.isRuleFieldDirty(path(), rule.__index, 'resource')"
+            >
+              <fpc-form-control
+                [ngModel]="$any(rule['resource'])"
+                (ngModelChange)="lists.updateRuleField(path(), rule.__index, 'resource', $event)"
+                [disabled]="locked()"
+              />
+            </opencode-settings-row>
+            <opencode-settings-row
+              title="Effect"
+              description="allow or deny"
+              [pointer]="rowPointer()"
+              [dirty]="lists.isRuleFieldDirty(path(), rule.__index, 'effect')"
+            >
+              <fpc-form-control
+                controlType="select"
+                [ngModel]="$any(rule['effect'])"
+                (ngModelChange)="lists.updateRuleField(path(), rule.__index, 'effect', $event)"
+                [disabled]="locked()"
+              >
+                @for (effect of effects(); track effect) {
+                  <option [value]="effect">{{ effect }}</option>
+                }
+              </fpc-form-control>
+            </opencode-settings-row>
+          </div>
+        }
+      </fpc-list-item>
+    }
+  </fpc-list>
+}

@@ -2,9 +2,7 @@ import { defineJob, JobEnqueuer, type JobFinder, type JobRunner } from '@forepat
 import { Injectable, Logger } from '@nestjs/common';
 
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { isAgenstraSearchEntityType } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
-import { AGENSTRA_SEARCH_ENTITY_TYPES } from '../search/agenstra-search.types';
 
 export interface SearchReindexPayload {
   entityType: string;
@@ -26,7 +24,7 @@ export class SearchReindexFinder implements JobFinder<SearchReindexPayload> {
       return;
     }
 
-    const entityTypes = [...AGENSTRA_SEARCH_ENTITY_TYPES];
+    const entityTypes = this.searchIndex.listEntityTypes();
 
     this.notifications.publish('search.reindex.started', { entityTypes, startedAt: new Date().toISOString() });
 
@@ -59,7 +57,7 @@ export class SearchReindexRunner implements JobRunner<SearchReindexPayload> {
   ) {}
 
   async run({ entityType, offset, limit }: SearchReindexPayload): Promise<void> {
-    if (!isAgenstraSearchEntityType(entityType)) {
+    if (!this.searchIndex.knowsEntityType(entityType)) {
       this.logger.warn(`Unknown search entity type for reindex: ${entityType}`);
 
       return;

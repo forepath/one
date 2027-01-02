@@ -70,6 +70,7 @@ import { UpdateClientDto } from '../dto/update-client.dto';
 import { ProvisioningProviderFactory } from '../providers/provisioning-provider.factory';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
+import { AssistantConfigurationsService } from '../services/assistant-configurations.service';
 import { ChatSessionMessageResponse, ClientAgentChatsProxyService } from '../services/client-agent-chats-proxy.service';
 import { ClientAgentEnvironmentVariablesProxyService } from '../services/client-agent-environment-variables-proxy.service';
 import { ClientAgentFileSystemProxyService } from '../services/client-agent-file-system-proxy.service';
@@ -77,9 +78,6 @@ import { ClientAgentProxyService } from '../services/client-agent-proxy.service'
 import { ClientAgentVncProxyService } from '../services/client-agent-vnc-proxy.service';
 import { ClientIsolationService } from '../services/client-isolation.service';
 import { ClientsService } from '../services/clients.service';
-import { OpencodeConfigSyncTargetsService } from '../services/opencode-config-sync-targets.service';
-import { OpencodeEffectiveConfigSyncService } from '../services/opencode-effective-config-sync.service';
-import { OpencodeLayerFilesService } from '../services/opencode-layer-files.service';
 import { ProvisioningService } from '../services/provisioning.service';
 
 /**
@@ -102,16 +100,9 @@ export class ClientsController {
     private readonly clientsRepository: ClientsRepository,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly workspaceSearchIndex: WorkspaceSearchIndexService,
-    private readonly opencodeLayerFilesService: OpencodeLayerFilesService,
-    private readonly configSyncTargets: OpencodeConfigSyncTargetsService,
-    private readonly effectiveConfigSync: OpencodeEffectiveConfigSyncService,
+    private readonly assistantConfigurations: AssistantConfigurationsService,
     @Optional() private readonly clientIsolation?: ClientIsolationService,
   ) {}
-
-  private syncAgentRuntime(clientId: string, agentId: string): void {
-    void this.opencodeLayerFilesService.resetFailedAndEmitAllForAgent(clientId, agentId).catch(() => undefined);
-    void this.configSyncTargets.markAndProcessAgent(clientId, agentId).catch(() => undefined);
-  }
 
   /**
    * Get all clients with pagination.
@@ -267,7 +258,7 @@ export class ClientsController {
   }
 
   /**
-   * Reply to an OpenCode permission request for an agent (proxied to agent-manager).
+   * Reply to a permission request for an agent (proxied to agent-manager).
    */
   @Post(':id/agents/:agentId/permissions/:permissionId/reply')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -298,7 +289,7 @@ export class ClientsController {
   }
 
   /**
-   * Reply to (or reject) an OpenCode question for an agent (proxied to agent-manager).
+   * Reply to (or reject) a question for an agent (proxied to agent-manager).
    */
   @Post(':id/agents/:agentId/questions/:questionId/reply')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -404,7 +395,7 @@ export class ClientsController {
     const userInfo = getUserFromRequest(req || ({} as RequestWithUser));
     // The egress policy is always derived from the layered agent configuration (never from the request),
     // so the manager can provision the egress guard before the environment first starts.
-    const { egress } = await this.effectiveConfigSync.buildCreationPlatformPolicy(id);
+    const { egress } = await this.assistantConfigurations.buildCreationPlatformPolicy(id, createAgentDto.agentType);
     // Container isolation is validated against the host's current capabilities (stale or unavailable
     // selections are rejected, never downgraded); the selection record is derived server-side.
     const { isolationLevel, capabilityRevision, isolationSelection: _ignored, ...agentFields } = createAgentDto;
@@ -440,7 +431,7 @@ export class ClientsController {
       this.clientIsolation?.notifyCreated(id, isolationPlan, created);
     }
 
-    this.syncAgentRuntime(id, created.id);
+    this.assistantConfigurations.synchronize(id, created.id);
 
     return created;
   }
@@ -465,7 +456,7 @@ export class ClientsController {
 
     await this.clientAgentProxyService.deleteClientAgent(id, agentId, userInfo.userId);
     await this.workspaceSearchIndex.purgeAgent(id, agentId);
-    await this.configSyncTargets.removeAgentTarget(id, agentId);
+    await this.assistantConfigurations.forget(id, agentId);
   }
 
   /**
@@ -487,7 +478,7 @@ export class ClientsController {
 
     const agent = await this.clientAgentProxyService.startClientAgent(id, agentId);
 
-    this.syncAgentRuntime(id, agentId);
+    this.assistantConfigurations.synchronize(id, agentId);
 
     return agent;
   }
@@ -531,7 +522,7 @@ export class ClientsController {
 
     const agent = await this.clientAgentProxyService.restartClientAgent(id, agentId);
 
-    this.syncAgentRuntime(id, agentId);
+    this.assistantConfigurations.synchronize(id, agentId);
 
     return agent;
   }

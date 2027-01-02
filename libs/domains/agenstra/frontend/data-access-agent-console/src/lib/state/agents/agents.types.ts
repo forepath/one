@@ -92,10 +92,10 @@ export interface ClientAgentsRailPageQuery {
 /** Model id → display name, as returned by GET .../agents/:agentId/models (proxied agent-manager). */
 export type AgentModelsMap = Record<string, string>;
 
-/** Slash typeahead entry mirroring OpenCode `GET /command` (`/name` + optional description). */
+/** Command that the chat suggests (`/name` and what it does). */
 export interface AgentSlashCommand {
   name: string;
   description?: string;
-  /** OpenCode registry source when loaded from the worker. */
+  /** Where it comes from, if the assistant says so. */
   source?: 'command' | 'mcp' | 'skill';
 }

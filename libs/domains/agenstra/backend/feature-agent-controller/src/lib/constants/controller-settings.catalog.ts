@@ -17,11 +17,13 @@ export const CONTROLLER_SETTINGS_CATEGORIES = [
   'knowledge',
   'context_import',
   'deployments',
-  'opencode',
   'workspaces',
   'provisioning',
   'background_jobs',
 ] as const;
+
+/** Categories of contributors, for example of an assistant, are shown before this one. */
+export const CATEGORY_AFTER_CONTRIBUTORS = 'workspaces';
 
 export type ControllerSettingsCategory = (typeof CONTROLLER_SETTINGS_CATEGORIES)[number];
 
@@ -96,16 +98,6 @@ export const CONTROLLER_SETTINGS: readonly SettingDefinition[] = [
   g('deployments', 'DEPLOYMENT_RUN_POLL_BATCH', 'integer', { min: 1, defaultValue: '50' }),
   g('deployments', 'DEPLOYMENT_HISTORY_SYNC_INTERVAL_MS', 'duration', { defaultValue: '300000', ...restart }),
   g('deployments', 'DEPLOYMENT_REALTIME_RELAY_INTERVAL_MS', 'integer', { min: 0, defaultValue: '5000', ...restart }),
-
-  // OpenCode catalogs and sync
-  g('opencode', 'OPENCODE_PROVIDERS_MODELS_DEV_URL', 'url', { httpsOnly: true }),
-  g('opencode', 'OPENCODE_MCP_REGISTRY_BASE_URL', 'url', { httpsOnly: true }),
-  g('opencode', 'OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS', 'duration', restart),
-  g('opencode', 'OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS', 'duration', restart),
-  g('opencode', 'OPENCODE_CONFIG_SYNC_INTERVAL_MS', 'duration', { defaultValue: '30000', ...restart }),
-  g('opencode', 'OPENCODE_CONFIG_SYNC_BATCH_SIZE', 'integer', { min: 1, defaultValue: '10' }),
-  g('opencode', 'OPENCODE_LAYER_FILES_SYNC_INTERVAL_MS', 'duration', { defaultValue: '30000', ...restart }),
-  g('opencode', 'OPENCODE_LAYER_FILES_SYNC_BATCH_SIZE', 'integer', { min: 1, defaultValue: '20' }),
 
   // Workspaces (status and proxy timeouts)
   g('workspaces', 'STATUS_POLL_INTERVAL_MS', 'integer', { min: 1000, defaultValue: '30000', ...restart }),

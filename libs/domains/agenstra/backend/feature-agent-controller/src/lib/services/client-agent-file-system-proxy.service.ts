@@ -632,7 +632,7 @@ export class ClientAgentFileSystemProxyService {
 
   /**
    * Write a file through the manager's trusted `system-files` API.
-   * Controller-internal only (OpenCode layer files, context attachments) — never route user input here.
+   * Controller-internal only (files of contributors, context attachments) — never route user input here.
    * Absolute paths outside the agent workspace are written root-owned and read-only for the agent.
    */
   async writeSystemFile(

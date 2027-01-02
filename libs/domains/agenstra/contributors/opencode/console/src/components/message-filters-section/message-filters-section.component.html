@@ -1,0 +1,229 @@
+<h3
+  class="agent-config-editor__section-heading agent-config-editor__section-heading--with-lock"
+  opencodeLockHeading="/message_filters"
+>
+  <span i18n="@@opencode-messageFiltersHeading">Rules</span>
+</h3>
+<div class="agent-config-editor__section-toolbar">
+  <fpc-button
+    variant="secondary"
+    iconOnly
+    [disabled]="draft.isLocked('/message_filters')"
+    (clicked)="policy.addMessageFilterRule()"
+    ariaLabel="Add message filter rule"
+    i18n-ariaLabel="@@opencode-addMessageFilterRule"
+  >
+    <i class="bi bi-plus" aria-hidden="true"></i>
+  </fpc-button>
+</div>
+@for (rule of policy.inheritedMessageFilters(); track $index) {
+  <div class="small mb-1 d-flex flex-wrap align-items-center gap-2" data-testid="agent-config-message-filter-inherited">
+    <span class="fw-medium">{{ rule.name }}</span>
+    <span class="font-monospace">/{{ rule.pattern }}/{{ rule.flags }}</span>
+    <span>{{ rule.action }}</span>
+    <span>{{ rule.direction }}</span>
+    @if (!rule.enabled) {
+      <fpc-badge color="light" class="border" i18n="@@opencode-disabledBadge">Disabled</fpc-badge>
+    }
+    <fpc-badge color="secondary">{{ rule.source }}</fpc-badge>
+  </div>
+}
+@if (policy.messageFilterRuleEntries().length === 0 && policy.inheritedMessageFilters().length === 0) {
+  <div class="agent-config-editor__empty">
+    <fpc-empty-state size="sm" message="No message filter rules yet." i18n-message="@@opencode-messageFiltersEmpty" />
+  </div>
+} @else if (policy.messageFilterRuleEntries().length > 0) {
+  <fpc-list [flush]="true" ariaLabel="Message filter rules">
+    @for (rule of policy.messageFilterRuleEntries(); track rule.__index) {
+      <fpc-list-item variant="condensed" [dirty]="rule.__dirty">
+        <span fpcListItemTitle>
+          {{ rule['name'] }}
+          @if (rule.__deleted) {
+            <fpc-badge color="warning" class="ms-2" i18n="@@opencode-removedBadge">Removed</fpc-badge>
+          }
+        </span>
+        <span fpcListItemMeta class="d-flex flex-wrap align-items-center gap-2">
+          <span>{{ rule['action'] }}</span>
+          <span>{{ rule['direction'] ?? 'bidirectional' }}</span>
+        </span>
+        <div fpcListItemActions class="d-flex gap-1">
+          <fpc-button
+            variant="secondary"
+            iconOnly
+            [disabled]="draft.isLocked('/message_filters') || rule.__deleted || rule.__index === 0"
+            (clicked)="lists.moveRule('message_filters', rule.__index, -1)"
+            ariaLabel="Move up"
+          >
+            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+          </fpc-button>
+          <fpc-button
+            variant="secondary"
+            iconOnly
+            [disabled]="
+              draft.isLocked('/message_filters') ||
+              rule.__deleted ||
+              rule.__index >= draft.objectArray('message_filters').length - 1
+            "
+            (clicked)="lists.moveRule('message_filters', rule.__index, 1)"
+            ariaLabel="Move down"
+          >
+            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+          </fpc-button>
+          <fpc-button
+            variant="danger"
+            iconOnly
+            [disabled]="draft.isLocked('/message_filters') || rule.__deleted"
+            (clicked)="lists.removeRule('message_filters', rule.__index)"
+            ariaLabel="Remove"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </fpc-button>
+        </div>
+        @if (!rule.__deleted) {
+          <div class="w-100">
+            <opencode-settings-row
+              i18n-title="@@opencode-fieldMessageFilterName"
+              title="Name"
+              i18n-description="@@opencode-fieldMessageFilterNameHelp"
+              description="Shown in drop notices and the audit log (unique per layer)"
+              [dirty]="lists.isRuleFieldDirty('message_filters', rule.__index, 'name')"
+            >
+              <fpc-form-control
+                [ngModel]="$any(rule['name'])"
+                (ngModelChange)="lists.updateRuleField('message_filters', rule.__index, 'name', $event)"
+                [disabled]="draft.isLocked('/message_filters')"
+              />
+            </opencode-settings-row>
+            <opencode-settings-row
+              i18n-title="@@opencode-fieldMessageFilterPattern"
+              title="Pattern"
+              i18n-description="@@opencode-fieldMessageFilterPatternHelp"
+              description="JavaScript regex; nested quantifiers like (a+)+ are rejected"
+              [dirty]="lists.isRuleFieldDirty('message_filters', rule.__index, 'pattern')"
+            >
+              <fpc-form-control
+                [ngModel]="$any(rule['pattern'])"
+                (ngModelChange)="lists.updateRuleField('message_filters', rule.__index, 'pattern', $event)"
+                [disabled]="draft.isLocked('/message_filters')"
+              />
+            </opencode-settings-row>
+            <opencode-settings-row
+              i18n-title="@@opencode-fieldMessageFilterFlags"
+              title="Flags"
+              description="g, i, m, s, u, y, d"
+              [dirty]="lists.isRuleFieldDirty('message_filters', rule.__index, 'flags')"
+            >
+              <fpc-form-control
+                [ngModel]="$any(rule['flags'] ?? 'g')"
+                (ngModelChange)="lists.updateRuleField('message_filters', rule.__index, 'flags', $event)"
+                [disabled]="draft.isLocked('/message_filters')"
+              />
+            </opencode-settings-row>
+            <opencode-settings-row
+              i18n-title="@@opencode-fieldMessageFilterDirection"
+              title="Direction"
+              [dirty]="lists.isRuleFieldDirty('message_filters', rule.__index, 'direction')"
+            >
+              <fpc-form-control
+                controlType="select"
+                [ngModel]="$any(rule['direction'] ?? 'bidirectional')"
+                (ngModelChange)="lists.updateRuleField('message_filters', rule.__index, 'direction', $event)"
+                [disabled]="draft.isLocked('/message_filters')"
+              >
+                @for (direction of directions; track direction) {
+                  <option [value]="direction">{{ direction }}</option>
+                }
+              </fpc-form-control>
+            </opencode-settings-row>
+            <opencode-settings-row
+              i18n-title="@@opencode-fieldMessageFilterAction"
+              title="Action"
+              i18n-description="@@opencode-fieldMessageFilterActionHelp"
+              description="drop: block, replace: rewrite matches, flag: record only"
+              [dirty]="lists.isRuleFieldDirty('message_filters', rule.__index, 'action')"
+            >
+              <fpc-form-control
+                controlType="select"
+                [ngModel]="$any(rule['action'])"
+                (ngModelChange)="policy.updateMessageFilterAction(rule.__index, $event)"
+                [disabled]="draft.isLocked('/message_filters')"
+              >
+                @for (action of actions; track action) {
+                  <option [value]="action">{{ action }}</option>
+                }
+              </fpc-form-control>
+            </opencode-settings-row>
+            @if (rule['action'] === 'replace') {
+              <opencode-settings-row
+                i18n-title="@@opencode-fieldMessageFilterReplacement"
+                title="Replacement"
+                description="Supports $1 / $&lt;name&gt; references"
+                [dirty]="lists.isRuleFieldDirty('message_filters', rule.__index, 'replacement')"
+              >
+                <fpc-form-control
+                  [ngModel]="$any(rule['replacement'] ?? '')"
+                  (ngModelChange)="lists.updateRuleField('message_filters', rule.__index, 'replacement', $event)"
+                  [disabled]="draft.isLocked('/message_filters')"
+                />
+              </opencode-settings-row>
+            }
+            <opencode-settings-row
+              i18n-title="@@opencode-fieldMessageFilterEnabled"
+              title="Enabled"
+              [dirty]="lists.isRuleFieldDirty('message_filters', rule.__index, 'enabled')"
+            >
+              <input
+                type="checkbox"
+                class="form-check-input"
+                [ngModel]="rule['enabled'] !== false"
+                (ngModelChange)="policy.setMessageFilterEnabled(rule.__index, $event)"
+                [disabled]="draft.isLocked('/message_filters')"
+              />
+            </opencode-settings-row>
+          </div>
+        }
+      </fpc-list-item>
+    }
+  </fpc-list>
+}
+
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-messageFilterTesterHeading">Test a message</h3>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldMessageFilterTester"
+  title="Sample message"
+  i18n-description="@@opencode-fieldMessageFilterTesterHelp"
+  description="Uses all effective rules, including unsaved changes"
+>
+  <fpc-form-control
+    controlId="agentConfigMessageFilterTester"
+    controlType="textarea"
+    [rows]="3"
+    [ngModel]="policy.messageFilterTestInput()"
+    (ngModelChange)="policy.messageFilterTestInput.set($event)"
+  />
+  <fpc-form-control
+    class="mt-2 d-block"
+    controlId="agentConfigMessageFilterTesterDirection"
+    controlType="select"
+    [ngModel]="policy.messageFilterTestDirection()"
+    (ngModelChange)="policy.messageFilterTestDirection.set($event)"
+  >
+    <option value="incoming" i18n="@@opencode-directionIncoming">incoming (user to agent)</option>
+    <option value="outgoing" i18n="@@opencode-directionOutgoing">outgoing (agent to user)</option>
+  </fpc-form-control>
+  @if (policy.messageFilterTestResult(); as result) {
+    <div class="mt-2" data-testid="agent-config-message-filter-test-result">
+      <fpc-badge
+        [color]="result.status === 'allowed' ? 'success' : result.status === 'dropped' ? 'danger' : 'warning'"
+        >{{ result.status }}</fpc-badge
+      >
+      @if (result.matchedRule; as matched) {
+        <span class="small ms-2">{{ matched.name }}</span>
+        <fpc-badge color="light" class="border ms-2">{{ matched.source }}</fpc-badge>
+      }
+      @if (result.modifiedMessage !== undefined) {
+        <pre class="small mt-2 mb-0 agent-config-editor__tester-output">{{ result.modifiedMessage }}</pre>
+      }
+    </div>
+  }
+</opencode-settings-row>

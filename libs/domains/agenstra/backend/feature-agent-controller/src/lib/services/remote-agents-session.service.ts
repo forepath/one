@@ -6,8 +6,7 @@ import {
   type ClientToolChoice,
   type ClientToolDefinition,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { AuthenticationType } from '@forepath/identity/backend';
-import { ClientAgentCredentialsRepository } from '@forepath/identity/backend';
+import { AuthenticationType, ClientAgentCredentialsRepository } from '@forepath/identity/backend';
 import { createCorrelationAwareSocketIoClient } from '@forepath/shared/backend/util-http-context';
 import {
   BadGatewayException,
@@ -50,7 +49,7 @@ export interface RemoteChatSyncParams {
   correlationId: string;
   continue?: boolean;
   resumeSessionSuffix?: string;
-  /** OpenCode `provider/model` — required for automation (no auto model). */
+  /** `provider/model` — required for automation (no auto model). */
   model?: string;
   /** When set, records statistics under this kind instead of default chat. */
   statisticsInteractionKind?: StatisticsInteractionKind;
@@ -130,7 +129,7 @@ export interface RemoteVisibleChatTurnParams {
   chatId: string;
   message: string;
   correlationId: string;
-  /** OpenCode `provider/model`; omitted: the agent's default model. */
+  /** `provider/model`; omitted: the agent's default model. */
   model?: string;
   /** Acting user for statistics (null for static API key / mTLS principals). */
   userId?: string | null;
@@ -571,7 +570,7 @@ export class RemoteAgentsSessionService {
 
   /**
    * Streaming remote chat turn: listens to `chatEvent` deltas and settles on terminal
-   * `assistantMessage` chatEvent (OpenCode stream path) or final `chatMessage` (sync/single path).
+   * `assistantMessage` chatEvent (stream path) or final `chatMessage` (sync/single path).
    * Used by chat plan explore/refine (ephemeral + resumeSessionSuffix) and execute (chatId visible).
    */
   async sendChatStreaming(params: RemoteChatStreamingParams): Promise<RemoteChatStreamingResult> {
@@ -704,7 +703,7 @@ export class RemoteAgentsSessionService {
 
           const eventKind = this.extractChatEventKind(msg);
 
-          // OpenCode stream path emits terminal `assistantMessage` (from `result` / idle) without `chatMessage`.
+          // The stream path emits terminal `assistantMessage` (from `result` / idle) without `chatMessage`.
           if (eventKind === 'assistantMessage') {
             const assistantText = this.extractChatEventAssistantText(msg);
 

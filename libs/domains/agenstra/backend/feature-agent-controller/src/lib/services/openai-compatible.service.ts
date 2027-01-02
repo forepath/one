@@ -10,9 +10,9 @@ import { OPENAI_DEFAULT_MODEL_ID } from '../utils/openai-compatible-request.util
 import { buildModel, modelOwner } from '../utils/openai-compatible-response.utils';
 
 import { AgentConsoleStatusService } from './agent-console-status.service';
+import { AssistantConfigurationsService } from './assistant-configurations.service';
 import { ClientAgentChatsProxyService } from './client-agent-chats-proxy.service';
 import { ClientAgentProxyService } from './client-agent-proxy.service';
-import { OpencodeEffectiveConfigSyncService } from './opencode-effective-config-sync.service';
 import {
   RemoteAgentsSessionService,
   type RemoteVisibleChatTurnParams,
@@ -41,7 +41,7 @@ export interface OpenAiTurnParams {
   agentId: string;
   chatId: string;
   prompt: string;
-  /** Resolved OpenCode model; undefined keeps the agent default. */
+  /** Resolved model; undefined keeps the agent default. */
   model?: string;
   userId?: string | null;
   signal?: AbortSignal;
@@ -71,7 +71,7 @@ export class OpenAiCompatibleService {
     private readonly remoteAgents: RemoteAgentsSessionService,
     private readonly clientAgentProxy: ClientAgentProxyService,
     private readonly chatsProxy: ClientAgentChatsProxyService,
-    private readonly effectiveConfigSync: OpencodeEffectiveConfigSyncService,
+    private readonly assistantConfigurations: AssistantConfigurationsService,
     private readonly statisticsService: StatisticsService,
     private readonly notificationPublisher: AgenstraNotificationPublisher,
     private readonly agentConsoleStatus: AgentConsoleStatusService,
@@ -116,7 +116,7 @@ export class OpenAiCompatibleService {
     }
   }
 
-  /** OpenCode model for the turn: undefined for the default alias, otherwise one of the agent's models. */
+  /** Model for the turn: undefined for the default alias, otherwise one of the agent's models. */
   async resolveModel(clientId: string, agentId: string, requested: string): Promise<string | undefined> {
     if (DEFAULT_MODEL_ALIASES.has(requested)) {
       return undefined;
@@ -165,7 +165,7 @@ export class OpenAiCompatibleService {
    */
   async canStreamDeltas(clientId: string, agentId: string): Promise<boolean> {
     try {
-      const platformPolicy = await this.effectiveConfigSync.buildPlatformPolicy(clientId, agentId);
+      const platformPolicy = await this.assistantConfigurations.buildPlatformPolicy(clientId, agentId);
 
       return !platformPolicy.messageFilters.some(
         (rule) =>

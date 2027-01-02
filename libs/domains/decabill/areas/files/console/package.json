@@ -15,6 +15,7 @@
     "@forepath/shared/frontend/util-contributor-ui": "0.0.1",
     "@ngrx/effects": "22.0.1",
     "@ngrx/store": "22.0.1",
-    "rxjs": "7.8.2"
+    "rxjs": "7.8.2",
+    "@forepath/shared/frontend/util-modal-flow": "0.0.1"
   }
 }

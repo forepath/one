@@ -2,6 +2,7 @@ import atlassian from '@agenstra/atlassian';
 import github from '@agenstra/github';
 import gitlab from '@agenstra/gitlab';
 import jenkins from '@agenstra/jenkins';
+import opencode from '@agenstra/opencode-controller';
 import aws from '@forepath/aws';
 import azure from '@forepath/azure';
 import dataforest from '@forepath/dataforest';
@@ -24,4 +25,5 @@ export const CONTRIBUTORS: readonly Registration[] = [
   gitlab,
   jenkins,
   atlassian,
+  opencode,
 ];
