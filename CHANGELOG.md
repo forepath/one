@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.4.2](https://github.com/forepath/one/compare/v6.4.1...v6.4.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **shared:** frontend render blocking ([#878](https://github.com/forepath/one/issues/878)) ([cbb5b39](https://github.com/forepath/one/commit/cbb5b39456ee9d848ae7dd1b77959a11f567f3a0))
+
 ## [6.4.1](https://github.com/forepath/one/compare/v6.4.0...v6.4.1) (2027-01-02)
 
 
