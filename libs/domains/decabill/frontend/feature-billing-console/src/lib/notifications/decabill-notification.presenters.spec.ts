@@ -8,7 +8,6 @@ import type { NotificationFormat, NotificationPresenter } from '@forepath/shared
 
 import { collectContributorNotificationPresenters } from '../contributors/contributor-ui.registry';
 import type { ContributorUiModule } from '../contributors/contributor-ui.types';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 
 import { decabillNotificationPresenters } from './decabill-notification.presenters';
 import { createDecabillNotificationContext } from './notification-links.utils';
@@ -92,7 +91,7 @@ describe('decabillNotificationPresenters', () => {
   let staff = false;
   const set = decabillNotificationPresenters(
     createDecabillNotificationContext(() => staff),
-    [...FIRST_PARTY_CONTRIBUTOR_UI_MODULES, EXAMPLE_MODULE],
+    [EXAMPLE_MODULE],
   );
 
   afterEach(() => (staff = false));

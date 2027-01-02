@@ -115,7 +115,7 @@ describe('ConsoleFrameComponent', () => {
   it('shows customers the search, the cart and their number', () => {
     const { text } = create();
 
-    expect(text()).toContain('quick search of 6 in user');
+    expect(text()).toContain('quick search of 5 in user');
     expect(text()).toContain('cart toggle');
     expect(text()).toContain('K-1');
     expect(text()).toContain('sidebar');

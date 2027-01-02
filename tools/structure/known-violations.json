@@ -84,7 +84,7 @@
     "constant outside constants/": 1
   },
   "libs/domains/decabill/frontend/feature-billing-console": {
-    "constant outside constants/": 123,
+    "constant outside constants/": 122,
     "file too long": 71,
     "helper not named .utils.ts": 41,
     "missing test": 91,

@@ -14,7 +14,6 @@ import type {
   ServiceTabComponent,
 } from '@forepath/decabill/frontend/util-contributor-host';
 import type { SettingLabel } from '@forepath/shared/frontend/util-contributor-ui';
-import type { ActionReducer } from '@ngrx/store';
 
 import type {
   DecabillNotificationContext,
@@ -22,9 +21,6 @@ import type {
 } from '../notifications/decabill-notification.types';
 import type { CustomerTaskPresenters } from '../overview/dashboard-home/customer-task.types';
 import type { ModuleQuickSearchKinds } from '../quick-search/quick-search-kinds.types';
-
-/** Component contract for any contributor-registered service-detail tab. */
-export type ServiceDetailTabComponent = ServiceTabComponent;
 
 /** Component that is loaded, with the state of its contributor, when somebody opens it. */
 export interface LazyContributorComponent<T extends Type<unknown> = Type<unknown>> {
@@ -62,9 +58,7 @@ export interface ContributorPage {
 export interface ContributorPageTab {
   id: string;
   label: string;
-  /** Without one the tab belongs to a library and is loaded from `lazy`. */
-  component?: PageTabComponent;
-  lazy?: LazyContributorComponent<PageTabComponent>;
+  lazy: LazyContributorComponent<PageTabComponent>;
 }
 
 /** Something a module offers to others, with the state it needs. */
@@ -90,12 +84,6 @@ export const SERVICE_CHART_LINES = new InjectionToken<readonly LazyServiceChartL
   factory: () => [],
 });
 
-export interface ContributorNgrxRegistration {
-  facades: Type<unknown>[];
-  states: Array<{ name: string; reducer: ActionReducer<unknown> }>;
-  effects: Record<string, unknown>;
-}
-
 /** Step of the order wizard for plans that do not deliver a server: replaces its server and setup choices. */
 export interface OrderPlanFields extends LazyContributorComponent<OrderPlanFieldsComponent> {
   stepLabel: string;
@@ -110,7 +98,6 @@ export interface ContributorUiModule {
   orderPlanFields?: Partial<Record<ServiceKind, OrderPlanFields>>;
   /** Offer fields of plans that do not deliver a server, by service kind. */
   offerPlanFields?: Partial<Record<ServiceKind, OfferPlanFields>>;
-  tabComponents?: Record<string, ServiceDetailTabComponent>;
   /** Tabs of contributors that are libraries of their own. */
   lazyTabs?: Record<string, LazyServiceTab>;
   /** What the module shows on the page of an own DNS account. */
@@ -121,17 +108,6 @@ export interface ContributorUiModule {
   dnsZoneRoutes?: readonly Route[];
   /** Localized service tab names, keyed by tab id (without one the backend's label is shown). */
   tabLabels?: () => Record<string, string>;
-  ngrx?: ContributorNgrxRegistration;
-  /**
-   * @deprecated Static routes, always registered. Use `pages` (keyed by a backend navigation entry id) for add-on
-   * areas; kept for existing contributors.
-   */
-  routes?: { customer?: Route[]; admin?: Route[] };
-  /**
-   * @deprecated Static sidebar items, shown to everyone regardless of the user's add-ons. Use `pages` with a backend
-   * navigation entry instead; kept for existing contributors.
-   */
-  navItems?: { customer?: ContributorNavItem[]; admin?: ContributorNavItem[] };
   /**
    * Pages of the module's navigation entries, keyed by entry id (like `tabComponents` by tab id). An entry id that the
    * module declares in both areas (customer and admin) carries one page per area.

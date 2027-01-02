@@ -402,10 +402,6 @@
     <div class="service-detail-page__body flex-grow-1 min-h-0 d-flex flex-column">
       <framework-contributor-tab [tab]="tab" [tabInputs]="addonTabInputs()" />
     </div>
-  } @else if (addonTabComponent(); as addonCmp) {
-    <div class="service-detail-page__body flex-grow-1 min-h-0 d-flex flex-column">
-      <ng-container *ngComponentOutlet="addonCmp; inputs: addonTabInputs()"></ng-container>
-    </div>
   } @else {
     <div class="p-3 text-body-secondary" i18n="@@featureServiceDetail-unknownTab">This tab is not available.</div>
   }

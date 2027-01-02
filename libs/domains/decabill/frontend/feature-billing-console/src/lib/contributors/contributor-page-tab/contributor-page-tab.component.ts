@@ -1,4 +1,3 @@
-import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
 import { ContributorTabComponent } from '../../service-detail-page/contributor-tab/contributor-tab.component';
@@ -7,7 +6,7 @@ import { CONTRIBUTOR_PAGE_TABS } from '../contributor-ui.types';
 /** A tab that one contributor adds to the detail page of another one. */
 @Component({
   selector: 'framework-contributor-page-tab',
-  imports: [ContributorTabComponent, NgComponentOutlet],
+  imports: [ContributorTabComponent],
   templateUrl: './contributor-page-tab.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex-grow-1 min-h-0 d-flex flex-column' },

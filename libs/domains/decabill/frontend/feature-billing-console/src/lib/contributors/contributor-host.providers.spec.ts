@@ -33,7 +33,15 @@ describe('CONTRIBUTOR_HOST_PROVIDERS', () => {
         { provide: CONTRIBUTOR_UI_MODULES, useValue: [] },
         {
           provide: CONTRIBUTOR_PAGE_TABS,
-          useValue: { swarms: [{ id: 'apps', label: 'Applications', component: SampleTabComponent }] },
+          useValue: {
+            swarms: [
+              {
+                id: 'apps',
+                label: 'Applications',
+                lazy: { ui: { key: 'sample' }, load: async () => SampleTabComponent },
+              },
+            ],
+          },
         },
       ],
     });

@@ -227,18 +227,9 @@ export class ServiceDetailPageComponent implements OnInit {
   readonly showServiceTabs = computed(() => this.sortedTabs().length > 1);
   readonly isDetailsTabActive = computed(() => isDetailsTab(this.activeTabId()));
   readonly tabsAriaLabel = $localize`:@@featureServiceDetail-tabsAria:Service detail tabs`;
-  readonly addonTabComponent = computed(() => {
-    const tabId = this.activeTabId();
-
-    if (isDetailsTab(tabId)) {
-      return null;
-    }
-
-    return this.serviceTabs.components[tabId] ?? null;
-  });
   private readonly serviceTabs = injectServiceTabs();
   /** Tab of a contributor library, loaded when it is opened. */
-  readonly lazyTab = computed(() => this.serviceTabs.lazy[this.activeTabId() ?? ''] ?? null);
+  readonly lazyTab = computed(() => this.serviceTabs[this.activeTabId() ?? ''] ?? null);
   readonly addonTabInputs = computed(() => ({
     subscriptionId: this.subscriptionId,
     itemId: this.itemId,

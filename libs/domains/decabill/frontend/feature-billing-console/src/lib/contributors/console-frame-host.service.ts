@@ -18,11 +18,7 @@ import { map } from 'rxjs';
 
 import { NAVIGATION_PARTS } from '../navigation/navigation-parts';
 
-import {
-  collectContributorNavItems,
-  collectContributorPages,
-  contributorPageNavItems,
-} from './contributor-ui.registry';
+import { collectContributorPages, contributorPageNavItems } from './contributor-ui.registry';
 import { CONTRIBUTOR_UI_MODULES } from './contributor-ui.tokens';
 
 /** What the frame of the console needs from the business areas of this library. */
@@ -37,11 +33,9 @@ export class ConsoleFrameHostService implements ConsoleFrameHostApi {
   private readonly employeeProfile = inject(EmployeeProfileFacade);
   private readonly offers = inject(OffersFacade);
   private readonly pages = collectContributorPages(this.contributors);
-  private readonly staticItems = collectContributorNavItems(this.contributors);
   private readonly areGlobalViewsAllowed = toSignal(this.capabilities.globalViewsAllowed$, { initialValue: false });
   private readonly isDatevExportEnabled = toSignal(this.capabilities.datevExportEnabled$, { initialValue: false });
   private readonly isAccountingEnabled = toSignal(this.capabilities.accountingEnabled$, { initialValue: false });
-  private readonly adminPages = this.toItems('admin');
 
   readonly functions = computed(() => ({
     areGlobalViewsAllowed: this.areGlobalViewsAllowed(),
@@ -49,9 +43,8 @@ export class ConsoleFrameHostService implements ConsoleFrameHostApi {
     isAccountingEnabled: this.isAccountingEnabled(),
   }));
   readonly contributorItems = {
-    customer: this.staticItems.customer,
     modules: this.toItems('customer'),
-    admin: computed(() => [...this.staticItems.admin, ...this.adminPages()]),
+    admin: this.toItems('admin'),
   };
   readonly customerNumber = toSignal(
     this.customerProfile.getCustomerProfile$().pipe(map((profile) => profile?.customerNumber?.trim() || null)),

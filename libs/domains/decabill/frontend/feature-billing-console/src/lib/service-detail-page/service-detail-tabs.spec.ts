@@ -1,6 +1,3 @@
-import { collectContributorTabLabels } from '../contributors/contributor-ui.registry';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
-
 import { DETAILS_TAB_ID, resolveServiceDetailTabLabel } from './service-detail-tabs';
 
 jest.mock('../billing-country-options', () => ({
@@ -19,7 +16,6 @@ describe('service detail contributor UI host merge', () => {
         'network-manager': 'Netzwerk',
       }),
     ).toBe('Netzwerk');
-    expect(collectContributorTabLabels(FIRST_PARTY_CONTRIBUTOR_UI_MODULES)).toMatchObject({});
     expect(resolveServiceDetailTabLabel({ id: 'acme-ops', label: 'Acme Ops' }, 'Details')).toBe('Acme Ops');
   });
 });

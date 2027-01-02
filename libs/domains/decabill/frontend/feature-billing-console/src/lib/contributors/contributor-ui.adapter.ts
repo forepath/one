@@ -62,8 +62,8 @@ function toPageTabs(ui: DecabillUi): Record<string, readonly ContributorPageTab[
 }
 
 /**
- * Turns the root file of a contributor library into the entries that the console works with today. It goes away when
- * the last contributor is a library.
+ * Sorts what the root file of a contributor brings by the places of the console that show it, so that each place finds
+ * its part by id.
  */
 export function toContributorUiModule(ui: DecabillUi): ContributorUiModule {
   const tabs = listContributions(ui, serviceTabUi);

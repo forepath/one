@@ -51,7 +51,6 @@ export class NavigationStore {
   }));
 
   readonly customerItems = computed(() => buildCustomerItems(this.parts, this.viewer()));
-  readonly contributorCustomerItems = this.host.contributorItems.customer;
   readonly adminEntries = computed(() =>
     buildAdminEntries(this.groups, this.parts, this.host.contributorItems.admin(), this.viewer()),
   );
@@ -74,7 +73,7 @@ export class NavigationStore {
 
   /** Every entry of both modes: the quick search finds these and the pages below them. */
   readonly searchEntries = computed<QuickSearchNavEntry[]>(() => [
-    ...[...this.customerItems(), ...this.contributorCustomerItems].map((item) => ({ item })),
+    ...this.customerItems().map((item) => ({ item })),
     ...this.host.contributorItems.modules().map((item) => ({ item, group: this.modulesLabel })),
     ...this.allAccountEntries().map(({ item }) => ({ item, group: this.accountLabel })),
     ...(this.mayAdministrate() ? toSearchEntries(this.adminEntries()) : []),

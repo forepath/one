@@ -20,8 +20,6 @@ export interface ConsoleFrameHostApi {
   >;
   /** Pages of contributors, as far as the person may open them. */
   readonly contributorItems: {
-    /** Always in the sidebar of customers. */
-    readonly customer: readonly ConsoleNavItem[];
     /** In the sidebar area with the modules. */
     readonly modules: Signal<readonly ConsoleNavItem[]>;
     readonly admin: Signal<readonly ConsoleNavItem[]>;

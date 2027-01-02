@@ -30,7 +30,6 @@ const item = (path: string): ContributorNavItem => ({
 describe('ConsoleFrameHostService', () => {
   const create = () => {
     const contributor: ContributorUiModule = {
-      navItems: { customer: [item('/old')], admin: [item('/administration/old')] },
       navigation: [() => ({ admin: [{ group: 'finance', position: 5, item: item('/administration/sample') }] })],
       pages: { samples: { area: 'admin', routes: [], label: 'Samples' } },
     };
@@ -93,9 +92,8 @@ describe('ConsoleFrameHostService', () => {
     const links = host.listNavigation().flatMap(({ admin = [] }) => admin.map((entry) => entry.item.routerLink[0]));
 
     expect(links).toEqual(expect.arrayContaining(['/administration/overview', '/administration/sample']));
-    expect(host.contributorItems.customer.map(({ label }) => label)).toEqual(['/old']);
     expect(host.contributorItems.modules()).toEqual([]);
-    expect(host.contributorItems.admin().map(({ label }) => label)).toEqual(['/administration/old', 'Samples']);
+    expect(host.contributorItems.admin().map(({ label }) => label)).toEqual(['Samples']);
     expect(host.functions()).toEqual({
       areGlobalViewsAllowed: true,
       isDatevExportEnabled: false,

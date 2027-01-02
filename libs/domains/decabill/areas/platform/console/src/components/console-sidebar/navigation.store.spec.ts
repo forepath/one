@@ -23,7 +23,6 @@ describe('NavigationStore', () => {
     expect(navigation.searchEntries().map(({ item, group }) => [item.label, group])).toEqual([
       ['/dashboard', undefined],
       ['/offers', undefined],
-      ['/old', undefined],
       ['/addons/samples', 'Modules'],
       ['/settings/security', 'Account'],
       ['/cloud-accounts', 'Account'],

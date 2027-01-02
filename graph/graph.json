@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-02T14:45:25.983Z",
+  "generatedAt": "2027-01-02T15:04:21.670Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -17664,15 +17664,6 @@
       "attrs": {
         "path": "libs/domains/decabill/frontend/feature-billing-console/README.md",
         "languageOrKind": "md",
-        "projectName": "decabill-frontend-feature-billing-console"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/agenstra-controller/agenstra-controller.contributor-ui.ts",
-      "type": "controller",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/agenstra-controller/agenstra-controller.contributor-ui.ts",
-        "languageOrKind": "ts",
         "projectName": "decabill-frontend-feature-billing-console"
       }
     },
@@ -101432,11 +101423,6 @@
     {
       "from": "project:decabill-frontend-feature-billing-console",
       "to": "file:libs/domains/decabill/frontend/feature-billing-console/README.md",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-feature-billing-console",
-      "to": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/agenstra-controller/agenstra-controller.contributor-ui.ts",
       "type": "contains"
     },
     {
@@ -235376,11 +235362,6 @@
     },
     {
       "from": "concept:decabill-collection-providers",
-      "to": "api:HTTP:POST:/auth/register",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-add-on-module-hooks",
       "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
     },

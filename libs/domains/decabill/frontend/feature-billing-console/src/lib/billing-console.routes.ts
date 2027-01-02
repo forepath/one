@@ -478,10 +478,8 @@ import { CONTRIBUTOR_HOST_PROVIDERS } from './contributors/contributor-host.prov
 import { toContributorUiModule } from './contributors/contributor-ui.adapter';
 import {
   buildContributorPageRoutes,
-  collectContributorNgrx,
   collectContributorPages,
   collectContributorPageTabs,
-  collectContributorRoutes,
   collectDnsAccountSections,
   collectServiceChartLines,
   collectDnsZoneRoutes,
@@ -490,7 +488,6 @@ import {
 } from './contributors/contributor-ui.registry';
 import { CONTRIBUTOR_UI_MODULES } from './contributors/contributor-ui.tokens';
 import { CONTRIBUTOR_PAGE_TABS, DNS_ACCOUNT_SECTIONS, SERVICE_CHART_LINES } from './contributors/contributor-ui.types';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './contributors/first-party-contributor-ui.modules';
 import {
   ADMIN_DOCUMENTS_SECTION_KEY,
   adminDocumentsLegacyTabRedirect,
@@ -552,9 +549,7 @@ export function createBillingConsoleRoutes(
   loadQuickSearch: () => Promise<Type<unknown>>,
   areaProviders: readonly (EnvironmentProviders | Provider)[] = [],
 ): Route[] {
-  const contributors = [...FIRST_PARTY_CONTRIBUTOR_UI_MODULES, ...contributorUis.map(toContributorUiModule)];
-  const contributorNgrx = collectContributorNgrx(contributors);
-  const contributorRoutes = collectContributorRoutes(contributors);
+  const contributors = contributorUis.map(toContributorUiModule);
   const contributorPages: ContributorPagesByArea = collectContributorPages(contributors);
 
   return [
@@ -809,7 +804,6 @@ export function createBillingConsoleRoutes(
             },
           ],
         },
-        ...contributorRoutes.customer,
         ...buildContributorPageRoutes(
           contributorPages.customer,
           'customer',
@@ -1469,7 +1463,6 @@ export function createBillingConsoleRoutes(
                 ),
               title: () => buildPageTitle($localize`:@@featureContainer-adminDunningPage:Dunning`),
             },
-            ...contributorRoutes.admin,
             ...buildContributorPageRoutes(
               contributorPages.admin,
               'admin',
@@ -1511,7 +1504,6 @@ export function createBillingConsoleRoutes(
         MetersFacade,
         SubscriptionMetersFacade,
         ServiceDetailFacade,
-        ...contributorNgrx.facades,
         SubscriptionsFacade,
         SubscriptionConfigChangeFacade,
         SubscriptionServerInfoFacade,
@@ -1558,7 +1550,6 @@ export function createBillingConsoleRoutes(
         provideState('meters', metersReducer),
         provideState('subscriptionMeters', subscriptionMetersReducer),
         provideState('serviceDetail', serviceDetailReducer),
-        ...contributorNgrx.states.map((state) => provideState(state.name, state.reducer)),
         provideState('invoices', invoicesReducer),
         provideState('adminBilling', adminBillingReducer),
         provideState('billingCapabilities', billingCapabilitiesReducer),
@@ -1705,7 +1696,6 @@ export function createBillingConsoleRoutes(
           updateServiceDetailDisplayName$,
           clearServiceDetail$,
           restoreServiceDetailMetersSubscription$,
-          ...contributorNgrx.effects,
           loadContributorNavigation$,
           refreshContributorNavigationOnServerEvent$,
           loadCustomerServices$,

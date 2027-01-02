@@ -97,7 +97,6 @@ export function createFrameTest({ signInType = 'users', hasRealRouter = false } 
     listNavigation: () => PARTS,
     functions: signal({ areGlobalViewsAllowed: false, isDatevExportEnabled: false, isAccountingEnabled: false }),
     contributorItems: {
-      customer: [navItem('/old')],
       modules: signal([navItem('/addons/samples')]),
       admin: signal([navItem('/administration/extensions/samples')]),
     },

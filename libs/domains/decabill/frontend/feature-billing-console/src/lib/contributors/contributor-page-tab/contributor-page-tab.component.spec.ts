@@ -26,7 +26,6 @@ describe('ContributorPageTabComponent', () => {
           provide: CONTRIBUTOR_PAGE_TABS,
           useValue: {
             swarms: [
-              { id: 'ready', label: 'Ready', component: SampleTabComponent },
               {
                 id: 'library',
                 label: 'Library',
@@ -51,9 +50,7 @@ describe('ContributorPageTabComponent', () => {
     return fixture.nativeElement.textContent.trim();
   }
 
-  it('shows tabs of the console and of libraries for the record of the page', async () => {
-    expect(await show('ready')).toBe('s1 true');
-    TestBed.resetTestingModule();
+  it('shows tabs for the record of the page', async () => {
     expect(await show('library')).toBe('s1 true');
   });
 
