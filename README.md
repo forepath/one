@@ -209,6 +209,8 @@ Whoever changes these parts and offers them to others, also over a network, has 
 - [`apps/shared/mcp-devkit`](./apps/shared/mcp-devkit/) ([LICENSE](./apps/shared/mcp-devkit/LICENSE))
 - [`apps/shared/mcp-proxy`](./apps/shared/mcp-proxy/) ([LICENSE](./apps/shared/mcp-proxy/LICENSE))
 - [`apps/shared/platform-authentication`](./apps/shared/platform-authentication/) ([LICENSE](./apps/shared/platform-authentication/LICENSE))
+- [`libs/domains/agenstra/areas/containers/api`](./libs/domains/agenstra/areas/containers/api/) ([LICENSE](./libs/domains/agenstra/areas/containers/api/LICENSE))
+- [`libs/domains/agenstra/areas/containers/manager`](./libs/domains/agenstra/areas/containers/manager/) ([LICENSE](./libs/domains/agenstra/areas/containers/manager/LICENSE))
 - [`libs/domains/agenstra/backend/feature-agent-manager`](./libs/domains/agenstra/backend/feature-agent-manager/) ([LICENSE](./libs/domains/agenstra/backend/feature-agent-manager/LICENSE))
 - [`libs/domains/agenstra/backend/feature-isolation-lab`](./libs/domains/agenstra/backend/feature-isolation-lab/) ([LICENSE](./libs/domains/agenstra/backend/feature-isolation-lab/LICENSE))
 - [`libs/domains/agenstra/backend/util-contributor-host`](./libs/domains/agenstra/backend/util-contributor-host/) ([LICENSE](./libs/domains/agenstra/backend/util-contributor-host/LICENSE))

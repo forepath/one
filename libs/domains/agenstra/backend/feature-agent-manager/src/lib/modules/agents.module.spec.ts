@@ -92,6 +92,9 @@ describe('AgentsModule', () => {
       .useValue(mockRepository)
       .overrideProvider(InstanceStatusService)
       .useValue(mockInstanceStatusService)
+      // What it asks for comes from the area `containers`, which the application adds.
+      .overrideProvider(DockerService)
+      .useValue(Object.create(DockerService.prototype))
       .compile();
   });
 

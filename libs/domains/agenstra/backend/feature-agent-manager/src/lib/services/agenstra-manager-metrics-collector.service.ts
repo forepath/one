@@ -1,3 +1,4 @@
+import { ISOLATION_LEVELS } from '@agenstra/containers-api';
 import { setGauge, shouldCollectOtelDbMetrics } from '@forepath/shared/backend/util-otel';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -5,7 +6,6 @@ import { Repository } from 'typeorm';
 
 import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
 import { AGENT_CHAT_SESSION_KINDS } from '../constants/chat-session.constants';
-import { ISOLATION_LEVELS } from '../constants/container-isolation.constants';
 import { AgentChatSessionEntity } from '../entities/agent-chat-session.entity';
 import { AgentEgressEventEntity } from '../entities/agent-egress-event.entity';
 import { AgentMessageEntity } from '../entities/agent-message.entity';

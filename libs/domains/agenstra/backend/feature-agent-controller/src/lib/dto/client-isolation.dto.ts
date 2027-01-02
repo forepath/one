@@ -1,4 +1,4 @@
-import type { IsolationLevel, IsolationLevelCapabilityDto } from '@forepath/agenstra/backend/feature-agent-manager';
+import type { IsolationLevel, IsolationLevelCapabilityDto } from '@agenstra/containers-api';
 
 /**
  * Container isolation summary of a workspace host, included in workspace (client) responses and

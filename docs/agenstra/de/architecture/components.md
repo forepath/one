@@ -145,11 +145,28 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 - `AgentsRepository` - Datenzugriffsschicht
 - `AgentsService` - Geschäftslogik
 - `AgentsGateway` - WebSocket-Gateway
-- `DockerService` - Container-Verwaltung
+- `DockerService` - Zugriff auf den Bereich `containers` für die übrigen Services dieser Bibliothek
 - `AgentProvider` - Plugin-Schnittstelle für Agent-Provider
 - `OpenCodeAgentProvider` - Agent-Implementierung für OpenCode
 
 **Implementierung**: Bibliothek des Backend Agent Managers
+
+### Container
+
+**Speicherort**: `libs/domains/agenstra/areas/containers`
+
+**Zweck**: Alles rund um Container und ihre Isolationsstufen. Ein eigener Bereich mit zwei Bibliotheken:
+
+- `@agenstra/containers-api` - Namen, Reihenfolge und Regeln der Isolationsstufen, gemeinsam mit Agent Controller und Konsole genutzt
+- `@agenstra/containers-manager` - Im Agent Manager registriert (`apps/agenstra/backend-agent-manager/src/areas.ts`)
+
+**Wichtige Komponenten**:
+
+- `ContainerCreationService`, `ContainerUpdateService`, `ContainerLifecycleService` - Container erstellen, ändern, starten, stoppen und entfernen
+- `WorkloadExecService`, `ContainerCommandService`, `ContainerStreamsService` - Befehle in Containern und virtuellen Maschinen
+- `IsolationCapabilitiesService` und `IsolationController` - Prüfungen der Isolationsstufen
+
+Andere Bereiche injizieren Schnittstellen wie `CONTAINERS`, `CONTAINER_EXEC` und `HOST_ISOLATION`, nie diese Klassen.
 
 ## Frontend-Bibliotheken
 
@@ -225,6 +242,7 @@ graph TB
         BAM[backend-agent-manager]
         FBAC[feature-agent-controller]
         FBAM[feature-agent-manager]
+        CONT[containers-manager]
     end
 
     FE --> FFC
@@ -233,6 +251,7 @@ graph TB
 
     BAC --> FBAC
     BAM --> FBAM
+    BAM --> CONT
 
     FBAC -.->|HTTP/WS| FBAM
     FDAC -.->|HTTP/WS| BAC

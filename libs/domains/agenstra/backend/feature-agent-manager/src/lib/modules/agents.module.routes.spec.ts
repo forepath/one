@@ -85,8 +85,6 @@ describe('routes and live connections of AgentsModule', () => {
         "DELETE /agents/:agentId/vcs/branches/:branch",
         "POST /agents/:agentId/vcs/conflicts/resolve",
         "POST /agents/:agentId/automation/verify-commands",
-        "GET /isolation",
-        "POST /isolation/probe",
         "GET /egress/events",
         "GET /agents/:id/egress",
         "GET /agents/:agentId/environment",

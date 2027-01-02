@@ -1,3 +1,5 @@
+import { AGENT_ID_LABEL } from '@agenstra/containers-api';
+
 /**
  * Egress guard sidecar contract (must match `apps/agenstra/backend-agent-manager/egress-guard/*`).
  *
@@ -12,7 +14,7 @@ export const EGRESS_GUARD_DEFAULT_IMAGE = 'ghcr.io/forepath/agenstra-manager-egr
 /** Container label marking guard sidecars (value `1`). */
 export const EGRESS_GUARD_LABEL = 'io.agenstra.egress-guard';
 /** Container label carrying the owning agent id. */
-export const EGRESS_GUARD_AGENT_LABEL = 'io.agenstra.agent-id';
+export const EGRESS_GUARD_AGENT_LABEL = AGENT_ID_LABEL;
 export const EGRESS_GUARD_NAME_PREFIX = 'agenstra-egress-';
 
 export const EGRESS_GUARD_PROXY_UID = 10901;

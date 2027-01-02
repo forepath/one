@@ -1,9 +1,9 @@
+import { HOST_ISOLATION, type HostIsolationApi } from '@agenstra/containers-api';
 import { ServiceAccess } from '@forepath/identity/backend';
-import { Controller, Get, Optional } from '@nestjs/common';
+import { Controller, Get, Inject, Optional } from '@nestjs/common';
 
 import { ConfigResponseDto } from '../dto/config-response.dto';
 import { ConfigService } from '../services/config.service';
-import { IsolationCapabilitiesService } from '../services/isolation-capabilities.service';
 
 /**
  * Controller for configuration endpoints.
@@ -14,7 +14,7 @@ import { IsolationCapabilitiesService } from '../services/isolation-capabilities
 export class ConfigController {
   constructor(
     private readonly configService: ConfigService,
-    @Optional() private readonly isolationCapabilities?: IsolationCapabilitiesService,
+    @Optional() @Inject(HOST_ISOLATION) private readonly isolationCapabilities?: HostIsolationApi,
   ) {}
 
   /**

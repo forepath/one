@@ -1,0 +1,14 @@
+{
+  "name": "agenstra-area-containers-manager",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/areas/containers/manager/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:backend",
+    "type:area",
+    "area:containers",
+    "license:agpl"
+  ],
+  "targets": {}
+}

@@ -19,9 +19,6 @@ export const ASSISTANT_COLUMNS = {
 /** Socket message after the configuration of an environment was applied. */
 export const ASSISTANT_CONFIG_SYNCED_MESSAGE = 'opencodeConfigSynced';
 
-/** Variable with the image of the environments. The check of the isolation levels starts the same image. */
-export const ASSISTANT_IMAGE_VARIABLE = 'OPENCODE_AGENT_DOCKER_IMAGE';
-
 /** Part of the API: clients may compare the text. */
 export const MODEL_REQUIRED_MESSAGE = 'model is required (OpenCode provider/model)';
 

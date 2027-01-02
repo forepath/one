@@ -1,11 +1,8 @@
-import { IsolationController } from '../../controllers/isolation.controller';
 import { DockerService } from '../../services/docker.service';
-import { IsolationCapabilitiesService } from '../../services/isolation-capabilities.service';
 import type { ModuleParts } from '../../types/module-parts.types';
 
-/** What the area `containers` adds to the module. */
+/** The area `containers` is a library of its own. Only its collected access for the areas in here is left. */
 export const CONTAINERS_PARTS: ModuleParts = {
-  controllers: [IsolationController],
-  providers: [IsolationCapabilitiesService, DockerService],
+  providers: [DockerService],
   exports: [DockerService],
 };

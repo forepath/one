@@ -1,8 +1,7 @@
+import type { HostIsolationCapabilitiesDto } from '@agenstra/containers-api';
 import type { AgentTransport } from '@forepath/agenstra/backend/util-contributor-host';
 
 import { GitRepositorySetupMode } from '../constants/git-repository-setup-mode';
-
-import type { HostIsolationCapabilitiesDto } from './container-isolation.dto';
 
 /**
  * Capabilities advertised for an agent provider type.

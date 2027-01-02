@@ -1,0 +1,32 @@
+paths:
+  /isolation:
+    get:
+      summary: Get container isolation capabilities
+      description: |
+        Current isolation capability record of this host (from the last completed runtime probe):
+        state of the `standard` (runc), `sandboxed` (gVisor), `sandboxed-kvm` (gVisor on KVM) and `microvm`
+        (KVM microVM) levels,
+        recommended level and
+        capability revision. `probing` is true while a probe is running.
+      operationId: getIsolationCapabilities
+      responses:
+        '200':
+          description: Isolation capabilities
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HostIsolationCapabilitiesDto'
+  /isolation/probe:
+    post:
+      summary: Re-probe container isolation capabilities
+      description: |
+        Runs a runtime probe of every isolation level now and returns the result. Joins a probe that is
+        already running; results younger than 30 seconds are returned without a new probe.
+      operationId: probeIsolationCapabilities
+      responses:
+        '200':
+          description: Isolation capabilities after the probe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HostIsolationCapabilitiesDto'

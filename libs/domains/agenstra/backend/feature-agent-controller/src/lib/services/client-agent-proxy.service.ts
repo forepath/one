@@ -1,5 +1,9 @@
 import {
-  DEFAULT_ASSISTANT_TYPE,
+  HostIsolationCapabilitiesDto,
+  isIsolationLevel,
+  ISOLATION_RUNTIME_FAILURE_CODE,
+} from '@agenstra/containers-api';
+import {
   AgentEgressDetailsDto,
   AgentEgressEventsPageDto,
   AgentModelsResponseDto,
@@ -7,11 +11,9 @@ import {
   ConfigResponseDto,
   CreateAgentDto,
   CreateAgentResponseDto,
+  DEFAULT_ASSISTANT_TYPE,
   EnvironmentProgressDto,
   UpdateAgentDto,
-  HostIsolationCapabilitiesDto,
-  ISOLATION_RUNTIME_FAILURE_CODE,
-  isIsolationLevel,
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import { ClientAgentCredentialsService } from '@forepath/identity/backend';
 import { Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';

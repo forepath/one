@@ -1,5 +1,26 @@
 import { randomInt } from 'crypto';
 
+import {
+  AGENT_ID_LABEL,
+  AGENT_WORKER_LABEL,
+  type AgentIsolationSelectionDto,
+  agentWorkerContainerName,
+  buildIsolationSelection,
+  effectiveIsolationLevel,
+  GVISOR_ISOLATION_LEVEL_DESCRIPTION,
+  type GvisorIsolationLevel,
+  isEnhancedIsolationLevel,
+  isGvisorIsolationLevel,
+  isMicrovmIsolationLevel,
+  ISOLATION_RUNTIME_FAILURE_CODE,
+  type IsolationLevel,
+  IsolationResolutionError,
+  MICROVM_ISOLATION_LEVEL_DESCRIPTION,
+  resolveIsolationRequest,
+  STANDARD_ISOLATION_RUNTIME,
+  HOST_ISOLATION,
+  type HostIsolationApi,
+} from '@agenstra/containers-api';
 import { AgentProvider, AgentProviderModels } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   egressPolicyRequiresGuard,
@@ -21,22 +42,10 @@ import {
 import { v4 as uuidv4 } from 'uuid';
 
 import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
-import {
-  type GvisorIsolationLevel,
-  GVISOR_ISOLATION_LEVEL_DESCRIPTION,
-  ISOLATION_RUNTIME_FAILURE_CODE,
-  type IsolationLevel,
-  MICROVM_ISOLATION_LEVEL_DESCRIPTION,
-  resolveGvisorLevelRuntimes,
-  resolveMicrovmImage,
-  STANDARD_ISOLATION_RUNTIME,
-} from '../constants/container-isolation.constants';
-import { AGENT_ID_LABEL, AGENT_WORKER_LABEL, agentWorkerContainerName } from '../constants/container-naming.constants';
 import { egressGuardContainerName } from '../constants/egress-guard.constants';
 import { GitRepositorySetupMode, resolveGitRepositorySetupMode } from '../constants/git-repository-setup-mode';
 import { VNC_WEBSOCKIFY_PORT } from '../constants/vnc.constants';
 import { AgentResponseDto } from '../dto/agent-response.dto';
-import type { AgentIsolationSelectionDto } from '../dto/container-isolation.dto';
 import { CreateAgentResponseDto } from '../dto/create-agent-response.dto';
 import { CreateAgentDto } from '../dto/create-agent.dto';
 import { UpdateAgentDto } from '../dto/update-agent.dto';
@@ -44,18 +53,13 @@ import { AgentEntity } from '../entities/agent.entity';
 import { AgentProviderFactory } from '../providers/agent-provider.factory';
 import { AgentsRepository } from '../repositories/agents.repository';
 import { serializeAgentEnvironmentBaseline } from '../utils/agent-environment-baseline.utils';
-import {
-  buildIsolationSelection,
-  containerRuntimeForIsolationLevel,
-  effectiveIsolationLevel,
-  isEnhancedIsolationLevel,
-  isGvisorIsolationLevel,
-  isMicrovmIsolationLevel,
-  IsolationResolutionError,
-  resolveIsolationRequest,
-  runtimeForIsolationLevel,
-} from '../utils/container-isolation.utils';
 import { isSameGitRepositoryOrigin, parseGitRepositoryOrigin } from '../utils/git-repository-url.utils';
+import {
+  containerRuntimeForIsolationLevel,
+  resolveGvisorLevelRuntimes,
+  resolveMicrovmImage,
+  runtimeForIsolationLevel,
+} from '../utils/isolation-runtimes.utils';
 import { expandProviderPathTildeInContainer } from '../utils/provider-container-path.utils';
 
 import { AgentAssistantsService } from './agent-assistants.service';
@@ -68,7 +72,6 @@ import {
   EnvironmentProgressService,
   EnvironmentProgressTracker,
 } from './environment-progress.service';
-import { IsolationCapabilitiesService } from './isolation-capabilities.service';
 import { WorkspaceInotifySupervisor } from './workspace-inotify-supervisor.service';
 
 /**
@@ -101,7 +104,8 @@ export class AgentsService implements OnApplicationBootstrap {
     @Optional()
     private readonly agentEgress?: AgentEgressService,
     @Optional()
-    private readonly isolationCapabilities?: IsolationCapabilitiesService,
+    @Inject(HOST_ISOLATION)
+    private readonly isolationCapabilities?: HostIsolationApi,
   ) {}
 
   /**

@@ -1,4 +1,4 @@
-import type { HostIsolationCapabilitiesDto } from '@forepath/agenstra/backend/feature-agent-manager';
+import type { HostIsolationCapabilitiesDto } from '@agenstra/containers-api';
 import { ClientEntity } from '@forepath/identity/backend';
 import { Column, Entity, JoinColumn, OneToOne, PrimaryColumn, UpdateDateColumn } from 'typeorm';
 

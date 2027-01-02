@@ -1,7 +1,7 @@
+import type { HostIsolationCapabilitiesDto } from '@agenstra/containers-api';
 import { BadRequestException, ConflictException, ServiceUnavailableException } from '@nestjs/common';
 
 import { GitRepositorySetupMode } from '../constants/git-repository-setup-mode';
-import type { HostIsolationCapabilitiesDto } from '../dto/container-isolation.dto';
 
 import { AgentsService } from './agents.service';
 

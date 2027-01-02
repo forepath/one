@@ -11,8 +11,8 @@ The VMs are prepared like provisioned agent manager hosts:
 - **Docker:** installed with `get.docker.com`, like the Agenstra providers do.
 - **gVisor:** not in the image. Each spec installs it with the real cloud-init block (`buildGvisorInstallScript()`) or the committed host script (`apps/agenstra/backend-agent-manager/host/agenstra-gvisor.sh`).
 
-The specs drive the guest's Docker through the agent manager's own services (`DockerService`,
-`IsolationCapabilitiesService`, egress guard rendering) over a tunnelled Docker socket. So runtime
+The specs drive the guest's Docker through the agent manager's own services (the area
+`containers` with `DockerService` in front of it, egress guard rendering) over a tunnelled Docker socket. So runtime
 selection, probes and guard configuration use the production code paths.
 
 ## Requirements

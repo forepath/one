@@ -41,7 +41,7 @@ The library follows Domain-Driven Design (DDD) principles with clear separation 
 - **Services**:
   - `AgentsService` - Business logic orchestration
   - `PasswordService` - Password hashing and verification
-  - `DockerService` - Container log streaming, command execution, and environment variable updates
+  - `DockerService` - Access to the area `containers` (`libs/domains/agenstra/areas/containers`), which creates containers and runs commands in them
   - `AgentEnvironmentVariablesService` - Business logic for environment variable management with automatic Docker container synchronization
 - **Providers**: Plugin-based provider systems
   - **Agent Providers**: AI assistants that contributors add

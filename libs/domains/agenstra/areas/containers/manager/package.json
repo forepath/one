@@ -1,0 +1,25 @@
+{
+  "name": "@agenstra/containers-manager",
+  "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "dependencies": {
+    "@agenstra/containers-api": "*",
+    "@forepath/agenstra/backend/util-contributor-host": "*",
+    "@forepath/shared/backend/util-container-runtime": "*",
+    "@forepath/shared/backend/util-contributors": "*",
+    "@forepath/shared/backend/util-settings-overrides": "*",
+    "@nestjs/common": "11.2.11",
+    "dockerode": "5.0.1",
+    "uuid": "11.1.1"
+  }
+}

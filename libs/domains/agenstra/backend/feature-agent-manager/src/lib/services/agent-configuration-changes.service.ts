@@ -18,7 +18,7 @@ import {
   shieldAgentEnvironmentVariables,
   withAgentEnvironmentLock,
 } from '../utils/agent-environment-baseline.utils';
-import { isolationRuntimeArgs, isolationRuntimeOptions } from '../utils/container-isolation.utils';
+import { isolationRuntimeArgs, isolationRuntimeOptions } from '../utils/isolation-runtimes.utils';
 
 import { AgentAssistantsService } from './agent-assistants.service';
 import { type AgentEgressApplyResult, AgentEgressService, EGRESS_GUARDED_AGENT_CAP_DROP } from './agent-egress.service';

@@ -13,7 +13,7 @@ import {
   shieldAgentEnvironmentVariables,
   withAgentEnvironmentLock,
 } from '../utils/agent-environment-baseline.utils';
-import { isolationRuntimeArgs, isolationRuntimeOptions } from '../utils/container-isolation.utils';
+import { isolationRuntimeArgs, isolationRuntimeOptions } from '../utils/isolation-runtimes.utils';
 
 import { touchesGitCredentialEnvironment } from './agent-git-credentials.service';
 import { AgentMessagesService } from './agent-messages.service';

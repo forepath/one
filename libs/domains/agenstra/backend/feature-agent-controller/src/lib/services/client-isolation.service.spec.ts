@@ -1,4 +1,4 @@
-import type { HostIsolationCapabilitiesDto } from '@forepath/agenstra/backend/feature-agent-manager';
+import type { HostIsolationCapabilitiesDto } from '@agenstra/containers-api';
 import { BadRequestException, ConflictException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 
 import type { ClientIsolationSnapshotEntity } from '../entities/client-isolation-snapshot.entity';

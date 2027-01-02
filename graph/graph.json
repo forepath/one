@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-02T16:27:29.274Z",
+  "generatedAt": "2027-01-02T17:03:16.056Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -1853,7 +1853,7 @@
         "tags": [
           "domain:agenstra",
           "scope:backend",
-          "type:feature",
+          "type:app",
           "license:agpl"
         ],
         "type": "lib",
@@ -1865,7 +1865,7 @@
         ],
         "domain": "agenstra",
         "context": "backend",
-        "featureGroup": "feature"
+        "featureGroup": "app"
       }
     },
     {
@@ -3301,6 +3301,30 @@
       }
     },
     {
+      "id": "project:agenstra-area-containers-manager",
+      "type": "lib",
+      "attrs": {
+        "name": "agenstra-area-containers-manager",
+        "root": "libs/domains/agenstra/areas/containers/manager",
+        "tags": [
+          "npm:private",
+          "domain:agenstra",
+          "scope:backend",
+          "type:area",
+          "area:containers",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "agenstra",
+        "context": "backend",
+        "featureGroup": "area"
+      }
+    },
+    {
       "id": "project:decabill-contributor-dhl-backend",
       "type": "lib",
       "attrs": {
@@ -4190,6 +4214,30 @@
         "domain": "shared",
         "context": "frontend",
         "featureGroup": "ui"
+      }
+    },
+    {
+      "id": "project:agenstra-area-containers-api",
+      "type": "lib",
+      "attrs": {
+        "name": "agenstra-area-containers-api",
+        "root": "libs/domains/agenstra/areas/containers/api",
+        "tags": [
+          "npm:private",
+          "domain:agenstra",
+          "scope:shared",
+          "type:api",
+          "area:containers",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "agenstra",
+        "context": "shared",
+        "featureGroup": "api"
       }
     },
     {
@@ -26320,15 +26368,6 @@
       }
     },
     {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/isolation.controller.ts",
-      "type": "controller",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/isolation.controller.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/workspace-configuration-overrides.controller.ts",
       "type": "controller",
       "attrs": {
@@ -26432,15 +26471,6 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/config-response.dto.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/container-isolation.dto.ts",
-      "type": "dto",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/container-isolation.dto.ts",
         "languageOrKind": "ts",
         "projectName": "agenstra-backend-feature-agent-manager"
       }
@@ -27287,15 +27317,6 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/instance-status.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/isolation-capabilities.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/isolation-capabilities.service.ts",
         "languageOrKind": "ts",
         "projectName": "agenstra-backend-feature-agent-manager"
       }
@@ -28868,6 +28889,231 @@
       }
     },
     {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/README.md",
+        "languageOrKind": "md",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/controllers/isolation.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/controllers/isolation.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-addresses.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-addresses.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-command.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-command.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-creation.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-creation.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-environment.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-environment.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-exec-api.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-exec-api.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-files.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-files.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-host.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-host.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-images.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-images.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-lifecycle.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-lifecycle.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-logs.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-logs.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-networks.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-networks.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-status.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-status.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-streams.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-streams.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-update.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/container-update.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/containers-api.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/containers-api.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/egress-guard-containers.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/egress-guard-containers.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-capabilities.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/isolation-capabilities.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-level-probes.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/isolation-level-probes.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/microvm-probe.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/microvm-probe.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/probe-containers.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/probe-containers.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/runtime-probe.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/runtime-probe.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/services/workload-exec.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/services/workload-exec.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/manager/src/spec/openapi.yaml",
+      "type": "openapi",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/manager/src/spec/openapi.yaml",
+        "languageOrKind": "openapi",
+        "projectName": "agenstra-area-containers-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/contributors/dhl/backend/README.md",
       "type": "readme",
       "attrs": {
@@ -30330,6 +30576,15 @@
         "path": "libs/domains/shared/frontend/ui-code-editor/README.md",
         "languageOrKind": "md",
         "projectName": "shared-frontend-ui-code-editor"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/containers/api/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/containers/api/README.md",
+        "languageOrKind": "md",
+        "projectName": "agenstra-area-containers-api"
       }
     },
     {
@@ -59306,28 +59561,6 @@
       }
     },
     {
-      "id": "api:HTTP:GET:/isolation",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/isolation",
-        "operationId": "getIsolationCapabilities",
-        "summary": "Get container isolation capabilities",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:POST:/isolation/probe",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/isolation/probe",
-        "operationId": "probeIsolationCapabilities",
-        "summary": "Re-probe container isolation capabilities",
-        "specKind": "openapi"
-      }
-    },
-    {
       "id": "api:HTTP:GET:/agents/{agentId}/files",
       "type": "endpoint",
       "attrs": {
@@ -60149,6 +60382,28 @@
         "pathOrChannel": "/admin/billing/tax/preview",
         "operationId": "previewTaxForAdmin",
         "summary": "Preview tax treatment and rates (issuer or customer)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/isolation",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/isolation",
+        "operationId": "getIsolationCapabilities",
+        "summary": "Get container isolation capabilities",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/isolation/probe",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/isolation/probe",
+        "operationId": "probeIsolationCapabilities",
+        "summary": "Re-probe container isolation capabilities",
         "specKind": "openapi"
       }
     },
@@ -87815,6 +88070,16 @@
       }
     },
     {
+      "id": "feature-group:app",
+      "type": "feature-group",
+      "attrs": {
+        "name": "app",
+        "kind": "feature-group",
+        "label": "feature group",
+        "source": "tag"
+      }
+    },
+    {
       "id": "feature-group:list",
       "type": "feature-group",
       "attrs": {
@@ -87841,16 +88106,6 @@
         "name": "identity",
         "kind": "domain",
         "label": "domain",
-        "source": "tag"
-      }
-    },
-    {
-      "id": "feature-group:app",
-      "type": "feature-group",
-      "attrs": {
-        "name": "app",
-        "kind": "feature-group",
-        "label": "feature group",
         "source": "tag"
       }
     },
@@ -88473,6 +88728,11 @@
     },
     {
       "from": "project:agenstra-frontend-data-access-agent-console",
+      "to": "project:agenstra-area-containers-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-data-access-agent-console",
       "to": "project:shared-frontend-util-configuration",
       "type": "depends_on"
     },
@@ -88909,6 +89169,11 @@
     {
       "from": "project:agenstra-backend-feature-agent-controller",
       "to": "project:shared-shared-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "project:agenstra-area-containers-api",
       "type": "depends_on"
     },
     {
@@ -89648,6 +89913,11 @@
     },
     {
       "from": "project:agenstra-frontend-feature-agent-console",
+      "to": "project:agenstra-area-containers-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-feature-agent-console",
       "to": "project:shared-area-notification-delivery-api",
       "type": "depends_on"
     },
@@ -89763,12 +90033,7 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "project:shared-backend-util-container-runtime",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "project:agenstra-backend-util-microvm-bridge",
+      "to": "project:agenstra-area-containers-api",
       "type": "depends_on"
     },
     {
@@ -89823,17 +90088,32 @@
     },
     {
       "from": "project:agenstra-backend-feature-isolation-lab",
-      "to": "project:agenstra-backend-feature-agent-manager",
+      "to": "project:agenstra-area-containers-api",
       "type": "depends_on"
     },
     {
       "from": "project:agenstra-backend-feature-isolation-lab",
-      "to": "project:decabill-backend-feature-billing-manager",
+      "to": "project:decabill-contributor-agenstra-manager-backend",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-isolation-lab",
+      "to": "project:decabill-backend-util-contributor-host",
       "type": "depends_on"
     },
     {
       "from": "project:agenstra-backend-feature-isolation-lab",
       "to": "project:shared-backend-util-container-runtime",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-isolation-lab",
+      "to": "project:agenstra-area-containers-manager",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-isolation-lab",
+      "to": "project:agenstra-backend-feature-agent-manager",
       "type": "depends_on"
     },
     {
@@ -90697,6 +90977,41 @@
       "type": "depends_on"
     },
     {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "project:agenstra-area-containers-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "project:agenstra-backend-util-contributor-host",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "project:shared-backend-util-container-runtime",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "project:shared-backend-util-contributors",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "project:shared-backend-util-settings-overrides",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "project:agenstra-backend-util-microvm-bridge",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
       "from": "project:decabill-contributor-dhl-backend",
       "to": "project:decabill-backend-util-contributor-host",
       "type": "depends_on"
@@ -91229,6 +91544,11 @@
     {
       "from": "project:shared-frontend-ui-code-editor",
       "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-containers-api",
+      "to": "project:shared-shared-util-contributor-contract",
       "type": "depends_on"
     },
     {
@@ -92954,6 +93274,11 @@
     {
       "from": "project:agenstra-backend-agent-manager",
       "to": "project:shared-backend-util-contributors",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-manager",
+      "to": "project:agenstra-area-containers-manager",
       "type": "depends_on"
     },
     {
@@ -106558,11 +106883,6 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/isolation.controller.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/workspace-configuration-overrides.controller.ts",
       "type": "contains"
     },
@@ -106619,11 +106939,6 @@
     {
       "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/config-response.dto.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/container-isolation.dto.ts",
       "type": "contains"
     },
     {
@@ -107094,11 +107409,6 @@
     {
       "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/instance-status.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/isolation-capabilities.service.ts",
       "type": "contains"
     },
     {
@@ -107932,6 +108242,131 @@
       "type": "contains"
     },
     {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/controllers/isolation.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-addresses.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-command.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-creation.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-environment.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-exec-api.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-files.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-host.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-images.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-lifecycle.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-logs.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-networks.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-status.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-streams.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-update.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/containers-api.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/egress-guard-containers.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-capabilities.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-level-probes.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/microvm-probe.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/probe-containers.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/runtime-probe.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/workload-exec.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/spec/openapi.yaml",
+      "type": "contains"
+    },
+    {
       "from": "project:decabill-contributor-dhl-backend",
       "to": "file:libs/domains/decabill/contributors/dhl/backend/README.md",
       "type": "contains"
@@ -108734,6 +109169,11 @@
     {
       "from": "project:shared-frontend-ui-code-editor",
       "to": "file:libs/domains/shared/frontend/ui-code-editor/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-containers-api",
+      "to": "file:libs/domains/agenstra/areas/containers/api/README.md",
       "type": "contains"
     },
     {
@@ -121488,16 +121928,6 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/isolation",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/isolation/probe",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/agents/{agentId}/files",
       "type": "contains"
     },
@@ -121874,6 +122304,16 @@
     {
       "from": "file:libs/domains/decabill/areas/tax-currency/backend/src/spec/openapi.yaml",
       "to": "api:HTTP:POST:/admin/billing/tax/preview",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/isolation",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/isolation/probe",
       "type": "contains"
     },
     {
@@ -190332,26 +190772,6 @@
       "type": "implements"
     },
     {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/isolation.controller.ts",
-      "to": "api:HTTP:GET:/isolation",
-      "type": "implements"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:GET:/isolation",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/isolation.controller.ts",
-      "to": "api:HTTP:POST:/isolation/probe",
-      "type": "implements"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:POST:/isolation/probe",
-      "type": "implements"
-    },
-    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/workspace-configuration-overrides.controller.ts",
       "to": "api:HTTP:GET:/configuration-overrides",
       "type": "implements"
@@ -190479,6 +190899,26 @@
     {
       "from": "project:decabill-area-tax-currency-backend",
       "to": "api:HTTP:POST:/pricing/tax-preview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/controllers/isolation.controller.ts",
+      "to": "api:HTTP:GET:/isolation",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "api:HTTP:GET:/isolation",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/controllers/isolation.controller.ts",
+      "to": "api:HTTP:POST:/isolation/probe",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "api:HTTP:POST:/isolation/probe",
       "type": "implements"
     },
     {
@@ -216727,18 +217167,8 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/config.controller.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/isolation-capabilities.service.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/instance-status.controller.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/instance-status.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/isolation.controller.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/isolation-capabilities.service.ts",
       "type": "injects"
     },
     {
@@ -217312,11 +217742,6 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/isolation-capabilities.service.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/dynamic-chat-filters.service.ts",
       "to": "file:libs/domains/shared/backend/util-dynamic-provider-registry/src/lib/dynamic-provider-loader.service.ts",
       "type": "injects"
@@ -217324,11 +217749,6 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/instance-status.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/waiting-lines.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/isolation-capabilities.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/docker.service.ts",
       "type": "injects"
     },
     {
@@ -217614,6 +218034,176 @@
     {
       "from": "file:libs/domains/decabill/areas/tax-currency/backend/src/services/tax-preview.service.ts",
       "to": "file:libs/domains/decabill/areas/tax-currency/backend/src/services/tax-rate-config.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/controllers/isolation.controller.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-capabilities.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-addresses.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/workload-exec.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-addresses.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-environment.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-command.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-environment.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-command.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/workload-exec.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-creation.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-images.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-creation.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-environment.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-exec-api.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-command.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-exec-api.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-streams.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-files.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/workload-exec.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-files.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-environment.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-lifecycle.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-environment.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-streams.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/workload-exec.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-streams.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-environment.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-update.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-environment.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-update.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-images.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/containers-api.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-creation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/containers-api.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-update.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/containers-api.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-lifecycle.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/containers-api.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-environment.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/containers-api.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/egress-guard-containers.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/egress-guard-containers.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-images.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-capabilities.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-host.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-capabilities.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-images.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-capabilities.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/probe-containers.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-capabilities.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/runtime-probe.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-capabilities.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-level-probes.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-level-probes.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/runtime-probe.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/isolation-level-probes.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/microvm-probe.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/microvm-probe.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-images.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/microvm-probe.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/probe-containers.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/probe-containers.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/container-images.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/probe-containers.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/workload-exec.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/containers/manager/src/services/runtime-probe.service.ts",
+      "to": "file:libs/domains/agenstra/areas/containers/manager/src/services/probe-containers.service.ts",
       "type": "injects"
     },
     {
@@ -224708,17 +225298,17 @@
     },
     {
       "from": "concept:agenstra-agent-manager-api",
+      "to": "api:HTTP:GET:/configuration-overrides",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-agent-manager-api",
       "to": "api:HTTP:GET:/isolation",
       "type": "documents"
     },
     {
       "from": "concept:agenstra-agent-manager-api",
       "to": "api:HTTP:POST:/isolation/probe",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-agent-manager-api",
-      "to": "api:HTTP:GET:/configuration-overrides",
       "type": "documents"
     },
     {
@@ -227699,6 +228289,11 @@
     {
       "from": "concept:agenstra-backend-applications",
       "to": "api:HTTP:POST:/isolation/probe",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-backend-libraries",
+      "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
     },
     {
@@ -246933,7 +247528,7 @@
     },
     {
       "from": "project:agenstra-backend-feature-isolation-lab",
-      "to": "feature-group:feature",
+      "to": "feature-group:app",
       "type": "belongs_to"
     },
     {
@@ -247852,6 +248447,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-containers-manager",
+      "to": "feature-group:area",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:decabill-contributor-dhl-backend",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -248419,6 +249029,21 @@
     {
       "from": "project:shared-frontend-ui-code-editor",
       "to": "feature-group:ui",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-containers-api",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-containers-api",
+      "to": "context:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-containers-api",
+      "to": "feature-group:api",
       "type": "belongs_to"
     },
     {

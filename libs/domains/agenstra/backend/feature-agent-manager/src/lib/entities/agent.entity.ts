@@ -1,12 +1,11 @@
+import type { AgentIsolationSelectionDto, IsolationLevel } from '@agenstra/containers-api';
 import type { AgentEgressState } from '@forepath/agenstra/backend/util-contributor-host';
 import type { EffectiveEgressPolicy, EffectiveMessageFilterRule } from '@forepath/agenstra/shared/util-opencode-config';
 import { createAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 import { ASSISTANT_COLUMNS, DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
-import type { IsolationLevel } from '../constants/container-isolation.constants';
 import { GitRepositorySetupMode } from '../constants/git-repository-setup-mode';
-import type { AgentIsolationSelectionDto } from '../dto/container-isolation.dto';
 
 export type AgentEgressStatus = AgentEgressState['status'];
 

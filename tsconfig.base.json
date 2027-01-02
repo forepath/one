@@ -775,6 +775,12 @@
       ],
       "@decabill/profiles-api": [
         "libs/domains/decabill/areas/profiles/api/src/index.ts"
+      ],
+      "@agenstra/containers-api": [
+        "libs/domains/agenstra/areas/containers/api/src/index.ts"
+      ],
+      "@agenstra/containers-manager": [
+        "libs/domains/agenstra/areas/containers/manager/src/index.ts"
       ]
     },
     "strict": false,

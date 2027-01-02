@@ -34,6 +34,8 @@ export * from './lib/platform/agent-platform.tokens';
 export * from './lib/platform/agent-platform.types';
 export * from './lib/platform/constants/agent-environment.constants';
 export * from './lib/platform/constants/workspace-records.constants';
+export * from './lib/platform/containers.tokens';
+export * from './lib/platform/containers.types';
 export * from './lib/platform/platform-api.tokens';
 export * from './lib/platform/platform-api.types';
 export * from './lib/platform/workspace-platform.tokens';

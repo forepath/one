@@ -1,3 +1,4 @@
+import { ISOLATION_LEVEL_RANK } from '@agenstra/containers-api';
 import type {
   AgentResponseDto,
   ClientIsolationSummaryDto,
@@ -15,21 +16,9 @@ export const ISOLATION_LEVELS_STRONGEST_FIRST: readonly IsolationLevel[] = [
   'standard',
 ];
 
-const ISOLATION_LEVEL_RANK: Readonly<Record<IsolationLevel, number>> = {
-  standard: 1,
-  sandboxed: 2,
-  'sandboxed-kvm': 3,
-  microvm: 4,
-};
-
 /** True for the isolation levels this console knows (newer hosts may report levels it does not know yet). */
 export function isKnownIsolationLevel(level: unknown): level is IsolationLevel {
   return typeof level === 'string' && (ISOLATION_LEVELS_STRONGEST_FIRST as readonly string[]).includes(level);
-}
-
-/** True for the gVisor-backed levels (`sandboxed`, `sandboxed-kvm`). */
-export function isGvisorIsolationLevel(level: IsolationLevel): boolean {
-  return level === 'sandboxed' || level === 'sandboxed-kvm';
 }
 
 type ClientIsolationSource = Pick<ClientResponseDto, 'isolation'> | null | undefined;

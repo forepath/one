@@ -1,6 +1,6 @@
 import {
-  CreateAgentDto,
   HostIsolationCapabilitiesDto,
+  isEnhancedIsolationLevel,
   ISOLATION_LEVEL_RANK,
   ISOLATION_LEVELS,
   ISOLATION_RUNTIME_FAILURE_CODE,
@@ -8,10 +8,10 @@ import {
   type IsolationLevelCapabilityDto,
   IsolationResolution,
   IsolationResolutionError,
-  isEnhancedIsolationLevel,
   resolveIsolationRequest,
   runtimeForIsolationLevel,
-} from '@forepath/agenstra/backend/feature-agent-manager';
+} from '@agenstra/containers-api';
+import { CreateAgentDto } from '@forepath/agenstra/backend/feature-agent-manager';
 import {
   BadRequestException,
   ConflictException,
@@ -61,7 +61,7 @@ const LEVEL_TRANSITIONS: Readonly<
 function managerUnsupportedLevel(level: IsolationLevel): IsolationLevelCapabilityDto {
   return {
     rank: ISOLATION_LEVEL_RANK[level],
-    runtime: runtimeForIsolationLevel(level, {}),
+    runtime: runtimeForIsolationLevel(level),
     state: 'unsupported',
     reasonCode: 'E_MANAGER_UNSUPPORTED',
     reason:
@@ -381,7 +381,7 @@ export class ClientIsolationService {
     this.notificationPublisher?.publishAgentSandboxCreationFailed(clientId, {
       agentName,
       isolationLevel: level,
-      runtime: plan.capabilities?.levels[level]?.runtime ?? runtimeForIsolationLevel(level, {}),
+      runtime: plan.capabilities?.levels[level]?.runtime ?? runtimeForIsolationLevel(level),
       error: redactErrorMessage(message || 'Unknown error'),
       occurredAt: new Date().toISOString(),
     });

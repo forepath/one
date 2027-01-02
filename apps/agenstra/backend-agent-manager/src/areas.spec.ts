@@ -8,7 +8,7 @@ import { typeormConfig } from './typeorm.config';
 describe('AREAS', () => {
   it('fit together with the contributors', () => {
     expect(checkManagerRegistrations([...AREAS, ...CONTRIBUTORS]).leftOut).toEqual([]);
-    expect(AREAS.map(({ key, kind }) => `${kind} ${key}`)).toEqual([]);
+    expect(AREAS.map(({ key, kind }) => `${kind} ${key}`)).toEqual(['area containers']);
   });
 
   it('run in the application and bring their tables along', () => {
@@ -17,6 +17,8 @@ describe('AREAS', () => {
   });
 
   it('have no settings for a page, because the agent manager has none', () => {
-    expect(AREAS.filter(({ settings }) => settings)).toEqual([]);
+    expect(AREAS.flatMap(({ settings = [] }) => ('definitions' in settings ? settings.definitions : settings))).toEqual(
+      [],
+    );
   });
 });
