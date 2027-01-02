@@ -45,7 +45,6 @@ describe('AdminBillingController', () => {
   const billingTenantService = {
     getConfiguredTenants: jest.fn().mockReturnValue(['default', 'acme']),
   };
-  const taxPreviewService = { preview: jest.fn() };
   const files = { isSigningEnabled: jest.fn() };
   const accountingConfig = {
     isEnabled: jest.fn(),
@@ -70,7 +69,6 @@ describe('AdminBillingController', () => {
     datevExportConfigService as never,
     tenantsGlobalViewsConfig as never,
     billingTenantService as never,
-    taxPreviewService as never,
     files as never,
     new BillingDocumentTermsConfigService(),
     accountingConfig as never,

@@ -2,8 +2,7 @@ import {
   createDefaultMeterHistoryFilters,
   type MeterHistoryFilters,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-
-import type { ChartRange } from '../../shared/metric-range-selector/metric-range-selector.component';
+import type { ChartRange } from '@forepath/decabill/frontend/ui-server-resources';
 
 /** Meter values are kept per day or month: no hourly ranges. */
 export type UsageMeterRange = Extract<ChartRange, '7d' | '30d' | '12m'>;

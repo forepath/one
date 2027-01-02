@@ -1,13 +1,12 @@
 import '@angular/localize/init';
 
+import { Component, EnvironmentInjector, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { CONTAINER_MANAGER_CONSOLE, type SwarmVolumesQuestion } from '@decabill/container-manager-api';
+import { CONTRIBUTOR_OFFERS } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { of, throwError } from 'rxjs';
-
-import { ComposeDraftHandoffService } from '../compose-draft-handoff.service';
-import { ContainerSwarmsService } from '../container-manager/swarms/container-swarms.service';
-import { stackVolume, swarmDetail } from '../container-manager/swarms/container-swarms.test-fixtures';
 
 import { AppInstallModalComponent } from './app-install-modal/app-install-modal.component';
 import { AppInstallationSettingsModalComponent } from './app-installation-settings-modal/app-installation-settings-modal.component';
@@ -17,7 +16,7 @@ import { AppStoreSwarmTabComponent } from './app-store-swarm-tab/app-store-swarm
 import { AppStoreTabComponent } from './app-store-tab/app-store-tab.component';
 import { AppWebEntryModalComponent } from './app-web-entry-modal/app-web-entry-modal.component';
 import { ApplicationStoreService } from './application-store.service';
-import { app, installation, swarmOverview, template, withEntry } from './application-store.test-fixtures';
+import { app, installation, stackVolume, swarmOverview, template, withEntry } from './application-store.test-fixtures';
 import type { AppEnvField, AppStoreSwarmTarget } from './application-store.types';
 
 const SWARM_TARGET: AppStoreSwarmTarget = {
@@ -58,10 +57,27 @@ const PREVIEW = {
   warnings: ['n'],
 };
 
+/** Stands in for the dialog of the Containers add-on. */
+@Component({
+  selector: 'framework-test-volumes-dialog',
+  template: '@if (context(); as question) {<i data-testid="test-volumes">{{ question.saveLabel }}</i>}',
+})
+class TestVolumesDialogComponent {
+  readonly context = input<SwarmVolumesQuestion | null>(null);
+}
+
+const SERVER_NAMES = [
+  { itemId: 'item-1', name: 'web-1' },
+  { itemId: 'item-2', name: 'web-2' },
+];
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
 describe('applications in swarms', () => {
   const notify = { success: jest.fn(), error: jest.fn() };
   let api: Record<string, jest.Mock>;
   let navigate: jest.SpyInstance;
+  const containers = { offerProject: jest.fn(), offerStack: jest.fn(), listServerNames: jest.fn() };
+  const offers = { find: jest.fn(), findDialog: jest.fn() };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -85,10 +101,16 @@ describe('applications in swarms', () => {
       providers: [
         provideRouter([]),
         { provide: ApplicationStoreService, useValue: api },
-        { provide: ContainerSwarmsService, useValue: { get: jest.fn(() => of(swarmDetail())) } },
+        { provide: CONTRIBUTOR_OFFERS, useValue: offers },
         { provide: NotifyService, useValue: notify },
         { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
       ],
+    });
+    containers.listServerNames.mockResolvedValue(SERVER_NAMES);
+    offers.find.mockImplementation(async (offer) => (offer === CONTAINER_MANAGER_CONSOLE ? containers : null));
+    offers.findDialog.mockResolvedValue({
+      component: TestVolumesDialogComponent,
+      environmentInjector: TestBed.inject(EnvironmentInjector),
     });
     navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   });
@@ -186,30 +208,34 @@ describe('applications in swarms', () => {
       expect(page.steps()[2].invalid).toBe(false);
     });
 
-    it('asks about earlier data before anything is installed', () => {
+    it('asks about earlier data before anything is installed', async () => {
       api['swarmOverview'].mockReturnValue(of(withEntry()));
       api['preview'].mockReturnValue(of({ ...PREVIEW, volumes: [stackVolume({ question: 'renamed' })] }));
       const { page, fixture } = wizard();
 
       page.install();
+      await settle();
+      fixture.detectChanges();
+      await settle();
       fixture.detectChanges();
       expect(api['install']).not.toHaveBeenCalled();
-      expect(page.questions.current()?.nodes).toHaveLength(2);
+      expect(page.questions.current()?.servers).toEqual(SERVER_NAMES);
       expect(page.busy()).toBe(false);
-      expect(document.body.querySelector('[data-testid="container-swarm-stack-volumes"]')).not.toBeNull();
+      expect(document.body.querySelector('[data-testid="test-volumes"]')?.textContent).toBe(page.t.install);
 
-      page.submit([{ key: 'db', startEmpty: true }]);
+      page.volumesQuestion()?.confirm([{ key: 'db', startEmpty: true }]);
       expect(api['install'].mock.calls[0][1].volumes).toEqual([{ key: 'db', startEmpty: true }]);
       expect(page.questions.current()).toBeNull();
       expect(page.open()).toBe(false);
     });
 
-    it('asks as well when the question only comes up while saving', () => {
+    it('asks as well when the question only comes up while saving', async () => {
       api['swarmOverview'].mockReturnValue(of(withEntry()));
       api['install'].mockReturnValueOnce(throwError(() => QUESTION));
       const { page } = wizard();
 
       page.install();
+      await settle();
       expect(page.questions.current()?.volumes).toHaveLength(1);
       expect(page.open()).toBe(true);
       expect(page.error()).toBeNull();
@@ -333,7 +359,7 @@ describe('applications in swarms', () => {
         expect(page.keptData()).not.toBeNull();
       });
 
-      it('still asks the open questions about volumes afterwards', () => {
+      it('still asks the open questions about volumes afterwards', async () => {
         api['preview'].mockReturnValue(
           of({ ...PREVIEW, volumes: [kept, stackVolume({ key: 'files', question: 'renamed' })] }),
         );
@@ -342,22 +368,63 @@ describe('applications in swarms', () => {
         page.install();
         expect(page.questions.current()).toBeNull();
         page.installAnyway();
+        await settle();
         expect(page.questions.current()?.volumes).toHaveLength(2);
         expect(api['install']).not.toHaveBeenCalled();
       });
     });
 
-    it('hands a customized application over to the stacks of the swarm', () => {
+    it('hands a customized application over to the stacks of the swarm', async () => {
       api['swarmOverview'].mockReturnValue(of(withEntry()));
       const { page } = wizard();
 
       page.customize();
+      await settle();
       expect(navigate).toHaveBeenCalledWith(['/addons', 'swarms', 'swarm-1'], { queryParams: { tab: 'stacks' } });
-      expect(TestBed.inject(ComposeDraftHandoffService).takeStack('swarm-1')).toMatchObject({
+      expect(containers.offerStack).toHaveBeenCalledWith({
+        swarmId: 'swarm-1',
         name: 'docs',
+        composeYaml: 'services: {}',
         env: 'A=b',
+        origin: 'x',
         notes: ['n'],
       });
+    });
+
+    it('hands a customized application over to the editor of the service', async () => {
+      api['targets'].mockReturnValue(of([SERVER_TARGET]));
+      const { page } = wizard();
+
+      page.customize();
+      await settle();
+      expect(containers.offerProject).toHaveBeenCalledWith(
+        expect.objectContaining({ subscriptionId: 'sub-1', itemId: 'item-1', name: 'docs' }),
+      );
+      expect(navigate.mock.calls[0][0]).toEqual([
+        '/',
+        'subscriptions',
+        'sub-1',
+        'services',
+        'item-1',
+        'container-manager',
+      ]);
+    });
+
+    it('stays open with an error when the Containers add-on cannot be asked', async () => {
+      api['swarmOverview'].mockReturnValue(of(withEntry()));
+      api['preview'].mockReturnValue(of({ ...PREVIEW, volumes: [stackVolume({ question: 'renamed' })] }));
+      offers.find.mockResolvedValue(null);
+      offers.findDialog.mockResolvedValue(null);
+      const { page } = wizard();
+
+      page.install();
+      await settle();
+      expect([page.questions.current(), page.busy(), page.open()]).toEqual([null, false, true]);
+      expect(page.error()).not.toBeNull();
+      page.customize();
+      await settle();
+      expect([page.open(), page.busy()]).toEqual([true, false]);
+      expect(navigate).not.toHaveBeenCalled();
     });
 
     it('only lists applications that fit the given swarm', () => {
@@ -450,7 +517,7 @@ describe('applications in swarms', () => {
       fixture.destroy();
     });
 
-    it('updates after the questions about new volumes', () => {
+    it('updates after the questions about new volumes', async () => {
       const row = installation({ updateAvailable: '2.0.0' });
 
       api['update'].mockReturnValueOnce(throwError(() => QUESTION));
@@ -463,9 +530,10 @@ describe('applications in swarms', () => {
 
       page.onRowAction(row, 'update');
       page.confirmUpdate();
+      await settle();
       expect(page.questions.current()).not.toBeNull();
       expect(notify.error).not.toHaveBeenCalled();
-      page.update([{ key: 'db', startEmpty: true }]);
+      page.volumesQuestion()?.confirm([{ key: 'db', startEmpty: true }]);
       expect(api['update']).toHaveBeenLastCalledWith(
         { swarmId: 'swarm-1' },
         'inst-1',
@@ -475,7 +543,7 @@ describe('applications in swarms', () => {
       expect(page.questions.current()).toBeNull();
     });
 
-    it('saves settings after the questions about volumes', () => {
+    it('saves settings after the questions about volumes', async () => {
       api['change'].mockReturnValueOnce(throwError(() => QUESTION));
       const { page } = render(AppInstallationSettingsModalComponent, {
         open: true,
@@ -485,8 +553,9 @@ describe('applications in swarms', () => {
 
       expect(page.hostOptions()?.networks?.[0].name).toBe('swarm-shared');
       page.save();
+      await settle();
       expect(page.questions.current()).not.toBeNull();
-      page.save([{ key: 'db', startEmpty: true }]);
+      page.volumesQuestion()?.confirm([{ key: 'db', startEmpty: true }]);
       expect(api['change'].mock.calls[1][0]).toEqual({ swarmId: 'swarm-1' });
       expect(api['change'].mock.calls[1][2].volumes).toEqual([{ key: 'db', startEmpty: true }]);
       expect(page.open()).toBe(false);

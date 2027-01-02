@@ -1,3 +1,4 @@
+import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import {
   assertProviderAllowed,
   CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
@@ -16,7 +17,7 @@ import {
   type SubscriptionPriceVariant,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional, Inject } from '@nestjs/common';
 
 import type { CustomerCloudAccountEntity } from '../../cloud-accounts/entities/customer-cloud-account.entity';
 import { CustomerCloudAccountsService } from '../../cloud-accounts/services/customer-cloud-accounts.service';
@@ -39,7 +40,6 @@ import { AddonService } from '../../services/addon.service';
 import { AvailabilityService } from '../../services/availability.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { IntegratedStackRegistryService } from '../../services/integrated-stack-registry.service';
-import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { OsImageSelectionService } from '../../services/os-image-selection.service';
 import { PlanInfrastructurePriceService } from '../../services/plan-infrastructure-price.service';
 import { PricingService } from '../../services/pricing.service';
@@ -49,7 +49,6 @@ import { ProviderServerTypesService } from '../../services/provider-server-types
 import { ScriptService } from '../../services/script.service';
 import { NO_START_RATES, type OrderStartRates, StartRatesService } from '../../services/start-rates.service';
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { assertAddonConfigsMatchSelection, assertAddonConfigsValid } from '../../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../../utils/addon-pricing.util';
 import { validateConfigSchema } from '../../utils/config-validation.utils';
@@ -164,8 +163,8 @@ export class SubscriptionOrderPreparationService {
     private readonly scriptService: ScriptService,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly addonChildren: AddonChildrenService,

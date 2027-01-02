@@ -1,5 +1,6 @@
+import { VatIdValidationStatus, normalizeVatId, type VatIdsApi, VAT_IDS } from '@decabill/tax-currency-api';
 import { normalizeOutputLanguage } from '@forepath/shared/backend/util-i18n';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional, Inject } from '@nestjs/common';
 
 import { CustomerType } from '../constants/customer-type.constants';
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
@@ -8,7 +9,6 @@ import {
   normalizeNotificationRouting,
   NOTIFICATION_ROUTING_SENSITIVE_GROUPS,
 } from '../constants/notification-routing.constants';
-import { VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 import type { CustomerProfileDto } from '../dto/customer-profile.dto';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
@@ -19,10 +19,8 @@ import { CustomerNumberSequencesRepository } from '../repositories/customer-numb
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { normalizeCustomerReference } from '../utils/customer-reference.utils';
 import { parseNotificationRoutingInput } from '../utils/notification-routing.utils';
-import { normalizeVatId } from '../utils/vat-id.utils';
 
 import { resolveTenantDefaultCurrency } from './customer-currency.service';
-import { VatIdValidationService } from './vat-id-validation.service';
 
 const REQUIRED_PROFILE_FIELDS: (keyof CustomerProfileEntity)[] = [
   'firstName',
@@ -59,7 +57,7 @@ export class CustomerProfilesService {
   constructor(
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly customerNumberSequencesRepository: CustomerNumberSequencesRepository,
-    private readonly vatIdValidationService: VatIdValidationService,
+    @Inject(VAT_IDS) private readonly vatIdValidationService: VatIdsApi,
     @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
     @Optional() private readonly postalProviders?: PostalProviderFactory,
     @Optional() private readonly billingEmailPublisher?: BillingEmailPublisher,

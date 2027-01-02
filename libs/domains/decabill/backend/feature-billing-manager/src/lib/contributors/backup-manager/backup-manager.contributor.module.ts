@@ -19,7 +19,6 @@ import { AddonModuleRegistryService } from '../../services/addon-module-registry
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
 import { ApplicationStoreContributorModule } from '../application-store/application-store.contributor.module';
-import { ContainerManagerContributorModule } from '../container-manager/container-manager.contributor.module';
 
 import { createBuiltinAddonModules } from './builtin-addon-modules';
 import { BACKUP_MODULE_KEY } from './constants/backup-manager.constants';
@@ -62,7 +61,6 @@ export const BACKUP_MANAGER_CONTRIBUTOR_KEY = BACKUP_MODULE_KEY;
       UserEntity,
       ...BACKUP_ENTITIES,
     ]),
-    ContainerManagerContributorModule,
     ApplicationStoreContributorModule,
   ],
   controllers: [BackupsController, BackupServiceController, AdminBackupsController, AdminBackupServiceController],

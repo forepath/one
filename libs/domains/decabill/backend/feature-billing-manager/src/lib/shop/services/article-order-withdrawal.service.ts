@@ -1,7 +1,7 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { InvoiceStatus } from '../../constants/invoice-status.constants';
-import { TaxCategory } from '../../constants/tax-category.constants';
 import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inventory.constants';
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
 import { toArticleOrderWebhookPayload } from '../../notifications/billing-notification.payloads';

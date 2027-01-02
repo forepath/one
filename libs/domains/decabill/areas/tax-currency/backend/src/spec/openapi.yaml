@@ -1,0 +1,315 @@
+paths:
+  /public/exchange-rates:
+    get:
+      summary: Current exchange rates for marketing sites (unauthenticated)
+      description: |
+        EUR (rate 1) and every known currency with a current rate (latest on or before today, at most 14 days old; a
+        manual rate wins over the ECB rate of the same day). Landing pages convert their fixed EUR prices with it.
+        Public data only; cached for 15 minutes.
+      operationId: getPublicExchangeRates
+      security: []
+      responses:
+        '200':
+          description: Rates per 1 EUR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicExchangeRates'
+  /pricing/tax-preview:
+    post:
+      summary: Preview tax treatment and rates for the authenticated customer
+      operationId: previewTaxForCustomer
+      x-mcp-access: read
+      security:
+        - bearerAuth: [catalog:read]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxPreviewRequest'
+      responses:
+        '200':
+          description: Tax preview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxPreviewResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/exchange-rates/overview:
+    get:
+      tags: [Admin Billing]
+      summary: Exchange rate status of the request tenant (admin only, works without accounting)
+      description: >-
+        Functional currency of the request tenant, the currencies other than EUR used by its documents (invoices,
+        supplier invoices, offers, projects; plus a non-EUR functional currency) with the latest rate per 1 EUR of at
+        most 14 days before today, the date of the latest ECB rate and whether the tenant may change rates
+        (`canEdit`).
+      operationId: getExchangeRatesOverview
+      security:
+        - bearerAuth: [billing:admin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExchangeRatesOverview'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin access required
+  /admin/billing/exchange-rates:
+    get:
+      tags: [Admin Billing]
+      summary: List exchange rates (ECB and manual; installation-wide) (admin only, works without accounting)
+      operationId: listExchangeRates
+      security:
+        - bearerAuth: [billing:admin]
+      parameters:
+        - name: currency
+          in: query
+          schema: { $ref: '#/components/schemas/CurrencyCode' }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+        - name: search
+          in: query
+          description: Free text matched against the currency code, the source (`ecb` / `manual`) and the date (e.g. `2026-12`)
+          schema: { type: string, maxLength: 100 }
+        - name: searchCodes
+          in: query
+          description: Comma-separated known currency codes the search also matches (the console sends the codes whose localized name contains the search term)
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Rates, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAccountingFxRates'
+        '400':
+          description: Invalid filter
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin access required
+    post:
+      tags: [Admin Billing]
+      summary: Set a manual exchange rate (overrides the ECB rate of that date)
+      description: >-
+        Rates apply to every tenant, so only a tenant in `TENANTS_ALLOW_GLOBAL_VIEWS` may change them, or any tenant
+        when only one tenant is configured. Writes an audit log entry (`exchange_rate.set`).
+      operationId: setExchangeRate
+      security:
+        - bearerAuth: [exchange_rates:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountingFxRateInput'
+      responses:
+        '201':
+          description: Stored rate
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountingFxRate'
+        '400':
+          description: Invalid currency, date or rate
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin access required, or the tenant may not change installation-wide rates
+  /admin/billing/exchange-rates/fetch:
+    post:
+      tags: [Admin Billing]
+      summary: Fetch ECB reference rates now
+      description: >-
+        Same rule as setting a rate (`TENANTS_ALLOW_GLOBAL_VIEWS` or a single configured tenant). The first fetch
+        (no ECB rate stored yet) reads the 90-day history feed. Returns 0 when `BILLING_ACCOUNTING_FX_SOURCE` is not
+        `ecb`.
+      operationId: fetchExchangeRates
+      security:
+        - bearerAuth: [exchange_rates:admin]
+      responses:
+        '201':
+          description: Number of rates stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stored]
+                properties:
+                  stored: { type: integer }
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin access required, or the tenant may not change installation-wide rates
+  /admin/billing/tax/preview:
+    post:
+      tags: [Admin Billing]
+      summary: Preview tax treatment and rates (issuer or customer)
+      operationId: previewTaxForAdmin
+      x-mcp-access: read
+      security:
+        - bearerAuth: [billing:admin]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaxPreviewRequest'
+      responses:
+        '200':
+          description: Tax preview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxPreviewResponse'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin access required
+
+components:
+  schemas:
+    PublicExchangeRates:
+      type: object
+      required: [base, defaultCurrency, rates]
+      properties:
+        base: { type: string, enum: [EUR] }
+        defaultCurrency:
+          type: string
+          description: Tenant default customer currency (`BILLING_DEFAULT_CURRENCY`, EUR when unset)
+        rates:
+          type: array
+          items:
+            type: object
+            required: [currency, rate, rateDate]
+            properties:
+              currency: { type: string, example: USD }
+              rate:
+                {
+                  type: number,
+                  description: Units of the currency per 1 EUR,
+                  example: 1.0827,
+                }
+              rateDate: { type: string, format: date }
+    TaxPreviewRequest:
+      type: object
+      properties:
+        userId:
+          {
+            type: string,
+            format: uuid,
+            description: Customer user id (admin). When omitted,
+            issuer domestic rates apply.,
+          }
+        lineItems:
+          type: array
+          items:
+            type: object
+            required: [quantity, unitPriceNet]
+            properties:
+              description: { type: string }
+              quantity: { type: number }
+              unitPriceNet: { type: number }
+              taxCategory: { type: string, enum: [standard, reduced] }
+    TaxPreviewResponse:
+      type: object
+      required:
+        [taxMode, taxCountryCode, chargeVat, rates, einvoiceTaxCategoryCode]
+      properties:
+        taxMode: { type: string }
+        taxCountryCode: { type: string }
+        chargeVat: { type: boolean }
+        taxNote: { type: string, nullable: true }
+        einvoiceTaxCategoryCode: { type: string }
+        rates:
+          type: object
+          required: [standard, reduced]
+          properties:
+            standard: { type: number }
+            reduced: { type: number }
+        subtotalNet: { type: number }
+        taxTotal: { type: number }
+        totalGross: { type: number }
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              description: { type: string }
+              quantity: { type: number }
+              unitPriceNet: { type: number }
+              taxCategory: { type: string, enum: [standard, reduced] }
+              taxRate: { type: number }
+              lineNet: { type: number }
+              lineTax: { type: number }
+              lineGross: { type: number }
+    ExchangeRateCurrencyStatus:
+      type: object
+      required:
+        [currency, documentCount, rate, rateDate, source, hasCurrentRate]
+      properties:
+        currency: { type: string, description: ISO 4217 code }
+        documentCount:
+          type: integer
+          description: Invoices, supplier invoices, offers and projects of the tenant in this currency
+        rate:
+          type: number
+          nullable: true
+          description: Latest rate (units per 1 EUR) of at most 14 days before today
+        rateDate: { type: string, format: date, nullable: true }
+        source: { type: string, enum: [ecb, manual], nullable: true }
+        hasCurrentRate: { type: boolean }
+    ExchangeRatesOverview:
+      type: object
+      required:
+        [
+          functionalCurrency,
+          currencies,
+          missingCurrencies,
+          latestEcbRateDate,
+          canEdit,
+        ]
+      properties:
+        functionalCurrency:
+          {
+            type: string,
+            description: Functional currency of the request tenant,
+          }
+        currencies:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExchangeRateCurrencyStatus'
+        missingCurrencies:
+          type: array
+          items: { type: string }
+          description: Currencies of `currencies` without a current rate
+        latestEcbRateDate:
+          type: string
+          format: date
+          nullable: true
+          description: Date of the latest stored ECB rate (installation-wide)
+        canEdit:
+          type: boolean
+          description: >-
+            Whether the request tenant may set rates and fetch ECB rates (on `TENANTS_ALLOW_GLOBAL_VIEWS`, or only one
+            tenant configured)

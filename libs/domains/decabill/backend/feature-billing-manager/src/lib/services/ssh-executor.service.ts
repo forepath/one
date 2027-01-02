@@ -1,6 +1,6 @@
 import { createHash } from 'crypto';
 
-import type { SshExecResult } from '@forepath/decabill/backend/util-contributor-host';
+import { SSH_HOST_KEY_MISMATCH_ERROR, type SshExecResult } from '@forepath/decabill/backend/util-contributor-host';
 import { waitForTcpPort } from '@forepath/shared/backend/util-tcp-port';
 import { Injectable, Logger } from '@nestjs/common';
 import { Client } from 'ssh2';
@@ -38,7 +38,7 @@ export class SshHostKeyMismatchError extends Error {
         `(presented ${presentedFingerprint}); refusing to connect. If the server was rebuilt, an admin can reset ` +
         'the pinned host key.',
     );
-    this.name = 'SshHostKeyMismatchError';
+    this.name = SSH_HOST_KEY_MISMATCH_ERROR;
   }
 }
 

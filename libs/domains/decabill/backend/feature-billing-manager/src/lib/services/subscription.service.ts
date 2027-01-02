@@ -1,3 +1,4 @@
+import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import {
   fallbackServerTypeOf,
   isCustomerCloudVariant,
@@ -9,7 +10,7 @@ import {
 } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, Optional, Inject } from '@nestjs/common';
 
 import { CustomerCloudAccountsService } from '../cloud-accounts/services/customer-cloud-accounts.service';
 import {
@@ -76,7 +77,6 @@ import { CustomerProfilesService } from './customer-profiles.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { IntegratedScriptCatalogService } from './integrated-script-catalog.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { MeterBillingService } from './meter-billing.service';
 import { PricingService } from './pricing.service';
 import { PromotionRedemptionService } from './promotion-redemption.service';
@@ -93,7 +93,6 @@ import { SubscriptionBackorderedException } from './subscription-backordered.exc
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { SubscriptionPeriodChargeService } from './subscription-period-charge.service';
 import { SubscriptionSetupFeeService } from './subscription-setup-fee.service';
-import { TaxCalculationService } from './tax-calculation.service';
 import { WithdrawalPolicyService } from './withdrawal-policy.service';
 import { WithdrawalRefundService } from './withdrawal-refund.service';
 
@@ -129,8 +128,8 @@ export class SubscriptionService {
     private readonly addonLifecycleService: AddonLifecycleService,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly withdrawalPolicyService: WithdrawalPolicyService,
     private readonly withdrawalRefundService: WithdrawalRefundService,
     private readonly backordersRepository: BackordersRepository,

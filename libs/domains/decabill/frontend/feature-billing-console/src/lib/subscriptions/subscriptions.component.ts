@@ -104,6 +104,7 @@ import {
   DB_DL_RETRY,
 } from '@forepath/decabill/frontend/ui-texts';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
+import type { OrderPlanFieldsContext, OrderPlanFieldsState } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -199,11 +200,7 @@ import {
 import { CartArticleThumbnailComponent } from '../cart/cart-article-thumbnail/cart-article-thumbnail.component';
 import { collectOrderPlanFields } from '../contributors/contributor-ui.registry';
 import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
-import type {
-  OrderPlanFields,
-  OrderPlanFieldsContext,
-  OrderPlanFieldsState,
-} from '../contributors/contributor-ui.types';
+import type { OrderPlanFields } from '../contributors/contributor-ui.types';
 import {
   formatCustomerMeterPrice,
   formatCustomerPrice,
@@ -274,6 +271,7 @@ import {
   type PricingTotalsLeadingRow,
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
+import { ContributorTabComponent } from '../service-detail-page/contributor-tab/contributor-tab.component';
 import { addonPickerItems, pickById } from '../shared/addon-picker-items';
 import {
   BillingCurrencyFieldComponent,
@@ -414,6 +412,7 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   standalone: true,
   imports: [
     FpcTableCellDirective,
+    ContributorTabComponent,
     ServiceNameComponent,
     ServiceRenameComponent,
     OutputLanguageFieldComponent,

@@ -8,7 +8,8 @@ import {
   type HostResources,
   type ResourceLimits,
   type ResourceLimitsRow,
-} from '../../../shared/resource-limits-fields/resource-limits.util';
+} from '@forepath/decabill/frontend/ui-server-resources';
+
 import type {
   AppBindingsRequest,
   AppEnvField,

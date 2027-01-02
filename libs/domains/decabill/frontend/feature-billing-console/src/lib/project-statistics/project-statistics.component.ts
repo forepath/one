@@ -14,6 +14,7 @@ import {
   formatBillingDateRange,
   formatBillingMoney,
 } from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -40,7 +41,6 @@ import {
   getProjectStatusLabel,
 } from '../billing-status-labels';
 import { CostCenterChartComponent } from '../cost-centers/cost-center-chart/cost-center-chart.component';
-import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 
 import {
   formatProjectStatisticsPercent,

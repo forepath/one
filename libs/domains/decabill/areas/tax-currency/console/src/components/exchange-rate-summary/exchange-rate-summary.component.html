@@ -1,0 +1,32 @@
+<fpc-summary-bar [columns]="4" data-testid="exchange-rates-summary">
+  <fpc-summary-card icon="cash-coin" [label]="functionalLabel" [value]="functionalCurrency()" />
+  <fpc-summary-card icon="currency-exchange" [label]="inUseLabel" [value]="inUseCount()" />
+  <fpc-summary-card
+    icon="exclamation-triangle"
+    [label]="missingLabel"
+    [tone]="(facade.overview()?.missingCurrencies?.length ?? 0) > 0 ? 'warning' : 'default'"
+    [value]="missingCount()"
+  />
+  <fpc-summary-card icon="calendar-check" [label]="latestEcbLabel" [value]="latestEcb()" />
+</fpc-summary-bar>
+
+@if (facade.overviewError(); as error) {
+  <fpc-alert [flush]="true" variant="danger" [message]="error" />
+}
+@if (missingMessage(); as message) {
+  <fpc-alert [flush]="true" variant="warning" [message]="message" data-testid="exchange-rates-missing" />
+}
+@if (facade.overview(); as o) {
+  @if (o.currencies.length > 0) {
+    <div class="d-flex flex-wrap gap-2 px-3 py-2 border-bottom" data-testid="exchange-rates-currencies">
+      @for (status of o.currencies; track status.currency) {
+        <fpc-badge
+          size="sm"
+          [tone]="status.hasCurrentRate ? 'success' : 'warning'"
+          [icon]="status.hasCurrentRate ? 'check-circle' : 'exclamation-triangle'"
+          >{{ status.currency }}</fpc-badge
+        >
+      }
+    </div>
+  }
+}

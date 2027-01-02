@@ -1,7 +1,14 @@
+import {
+  type FxUnconverted,
+  maxUnconverted,
+  mergeUnconverted,
+  type ExchangeRatesApi,
+  EXCHANGE_RATES,
+} from '@decabill/tax-currency-api';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend';
-import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Optional, Inject } from '@nestjs/common';
+import { type EntityManager } from 'typeorm';
 
-import { AccountingFxService, type FxUnconverted } from '../accounting/services/accounting-fx.service';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import type {
   AdminOverviewGroupBy,
@@ -28,7 +35,6 @@ import { ShipmentsRepository } from '../shipments/repositories/shipments.reposit
 import { ARTICLE_ORDER_AWAITING_DISPATCH_STATUSES, ArticleOrderStatus } from '../shop/constants/shop.constants';
 import { ArticleOrdersRepository } from '../shop/repositories/article-orders.repository';
 import { resolveAdminViewTenant } from '../utils/admin-view-tenant.util';
-import { maxUnconverted, mergeUnconverted } from '../utils/fx-report.util';
 import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 
 import { BillingAdminService } from './billing-admin.service';
@@ -156,7 +162,7 @@ export class AdminOverviewService {
     private readonly projectsRepository: ProjectsRepository,
     private readonly projectTicketsRepository: ProjectTicketsRepository,
     private readonly inventoryArticlesService: InventoryArticlesService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     private readonly articleOrdersRepository: ArticleOrdersRepository,
     private readonly shipmentsRepository: ShipmentsRepository,
     @Optional() private readonly projectStatistics?: ProjectStatisticsService,

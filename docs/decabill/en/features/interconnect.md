@@ -6,8 +6,9 @@ First-party Decabill add-on module that connects a customer's servers (and exter
 
 Interconnect is a **self-contained first-party contributor**:
 
-- **Backend** (`contributors/interconnect`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, navigation entries, required modules, readiness, jobs, settings, `getServiceSummary`, `getMetrics`). All host changes go through the internal API of the [Network add-on](./network-manager.md#internal-module-api).
-- **Console** (`contributors/interconnect`): the Interconnect contributor UI module with the service tab, the customer and admin **Networks** pages (registered as `pages` for the navigation entry `networks`), its NgRx store, HTTP service, browser key helpers, types and the labels of its settings.
+- **Backend** (`libs/domains/decabill/contributors/interconnect/backend`): a library of its own with controllers, services, entities, repositories, settings, jobs, emails and one root file (`interconnect.contributor.ts`) that declares everything it adds. The rest of Decabill only knows the generic add-on module hooks (service tabs, navigation entries, required modules, readiness, jobs, settings, `getServiceSummary`, `getMetrics`). All host changes go through the internal API of the [Network add-on](./network-manager.md#internal-module-api).
+- **Console** (`libs/domains/decabill/contributors/interconnect/console`): a library of its own with the root file `interconnect.contributor-ui.ts`, the service tab, the customer and admin **Networks** pages (`routes` for the navigation entry `networks`), its NgRx store, HTTP service, browser key helpers, types and the labels of its settings.
+- **API** (`libs/domains/decabill/contributors/interconnect/api`): the interface `InterconnectApi` behind the token `INTERCONNECT_API`, which other add-ons use to run something over networks.
 
 ## Overview
 

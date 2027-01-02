@@ -1,9 +1,9 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 
 import { DeliveryTermsCode } from '../constants/document-terms.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
 import { CreateServicePlanDto } from '../dto/create-service-plan.dto';
 import { UpdateServicePlanDto } from '../dto/update-service-plan.dto';
 import { BillingIntervalType, ServicePlanEntity } from '../entities/service-plan.entity';

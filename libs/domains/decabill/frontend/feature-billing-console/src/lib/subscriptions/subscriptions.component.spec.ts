@@ -26,6 +26,9 @@ import { NotifyService } from '@forepath/shared/frontend/data-access-notificatio
 import { MODAL_TRANSITION_MS } from '@forepath/shared/frontend/util-modal-flow';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
+import type { ContributorUiModule } from '../contributors/contributor-ui.types';
+
 import { SubscriptionsComponent } from './subscriptions.component';
 
 jest.mock('../billing-country-options', () => ({
@@ -63,6 +66,11 @@ function stub(overrides: Record<string, unknown> = {}): Record<string, unknown> 
     },
   });
 }
+
+/** A contributor with an own step for plans of domains. */
+const EXAMPLE_MODULE: ContributorUiModule = {
+  orderPlanFields: { domain: { ui: { key: 'example' }, load: jest.fn(), stepLabel: 'Example step' } },
+};
 
 describe('SubscriptionsComponent (bulk actions)', () => {
   let subscriptionsService: Record<string, jest.Mock>;
@@ -103,6 +111,7 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     TestBed.configureTestingModule({
       providers: [
         DatePipe,
+        { provide: CONTRIBUTOR_UI_MODULES, useValue: [EXAMPLE_MODULE] },
         { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn(), detectChanges: jest.fn() } },
         { provide: ENVIRONMENT, useValue: { billing: {}, cookieConsent: { urls: { terms: '', privacyPolicy: '' } } } },
         {

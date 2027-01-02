@@ -51,6 +51,8 @@ import {
   formatBillingDateRange,
   formatBillingMoney,
 } from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
+import { largestUnconvertedPerCurrency } from '@forepath/decabill/frontend/ui-currency';
 import {
   type CustomerLabelSource,
   DB_DL_ARCHIVE,
@@ -184,8 +186,6 @@ import {
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
 import { billingDownloadErrorMessage } from '../shared/download-error';
-import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
-import { largestUnconvertedPerCurrency } from '../shared/fx-unconverted.util';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
 import { dbServerPaging } from '../shared/server-paging';
 import { invoiceState } from '../shared/table-states';

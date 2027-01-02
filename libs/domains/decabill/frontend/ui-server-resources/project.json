@@ -1,0 +1,19 @@
+{
+  "name": "decabill-frontend-ui-server-resources",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/frontend/ui-server-resources/src",
+  "prefix": "decabill",
+  "projectType": "library",
+  "tags": ["domain:decabill", "scope:frontend", "type:ui", "license:busl"],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "dependsOn": ["^build"],
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "options": {
+        "project": "libs/domains/decabill/frontend/ui-server-resources/ng-package.json",
+        "tsConfig": "libs/domains/decabill/frontend/ui-server-resources/tsconfig.lib.json"
+      }
+    }
+  }
+}

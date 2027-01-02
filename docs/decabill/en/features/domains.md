@@ -12,6 +12,12 @@ Customers order, transfer, connect and renew domains like servers: through servi
 - Customers can work with **their own registrar account** instead of the operator's, with a lower price if the plan has one.
 - The **Domains** and **Domain contacts** pages do not need a service: they are available as soon as a plan offers domains.
 
+### Architecture
+
+- **Backend** (`libs/domains/decabill/contributors/domain-manager/backend`): a library of its own with controllers, services, entities, settings, background jobs and one root file (`domain-manager.contributor.ts`) that declares everything it adds.
+- **Console** (`libs/domains/decabill/contributors/domain-manager/console`): a library of its own with the root file `domain-manager.contributor-ui.ts`, the service tab, the pages, the fields for orders and offers, their NgRx store, HTTP services, types and texts.
+- **Registrars** are contributors of their own and register with `domainRegistrar` ([Building packages](./building-packages.md)). Customer registrar accounts, prices of plans and the public list of endings belong to the core.
+
 ## Registrars
 
 | Registrar            | Provider ID            | Credentials                                                         |

@@ -505,6 +505,8 @@ These variables control repeatable **coordinator** intervals in milliseconds:
 | `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS`           | `120000`        | Mid-life / teardown addon SSH script timeout                                      |
 | `BILLING_ADDON_METRICS_COLLECT_INTERVAL`         | `300000`        | Add-on metrics scripts over SSH                                                   |
 | `BILLING_ADDON_METRICS_RETENTION_DAYS`           | `30`            | Add-on metric sample retention (days)                                             |
+| `BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL`     | `60000`         | Containers usage collection interval (ms, 15s to 24h)                             |
+| `BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY`  | `3`             | Parallel servers during the collection of Containers                              |
 | `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS` | `30`            | Containers usage sample retention (days)                                          |
 | `BILLING_ANTIVIRUS_COLLECT_INTERVAL`             | `300000`        | Antivirus status collection (ms)                                                  |
 | `BILLING_ANTIVIRUS_COLLECT_CONCURRENCY`          | `3`             | Parallel antivirus status requests                                                |

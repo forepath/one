@@ -1,9 +1,9 @@
+import { EinvoiceTaxCategoryCode, TaxMode } from '@decabill/tax-currency-api';
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 import { CustomerType } from '../constants/customer-type.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SupplierDocumentSource } from '../constants/supplier-document-source.constants';
-import { EinvoiceTaxCategoryCode, TaxMode } from '../constants/tax-mode.constants';
 
 import { SupplierContractEntity } from './supplier-contract.entity';
 import { SupplierInvoiceLineItemEntity } from './supplier-invoice-line-item.entity';

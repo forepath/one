@@ -1,9 +1,13 @@
-import { InjectionToken, type InputSignal, type Type, type ViewContainerRef } from '@angular/core';
+import { InjectionToken, type Type } from '@angular/core';
 import type { Route } from '@angular/router';
-import type { ServiceKind, ServicePlanResponse } from '@forepath/decabill/frontend/data-access-billing-console';
+import type { ServiceKind } from '@forepath/decabill/frontend/data-access-billing-console';
 import type {
+  ContributorOfferUi,
   DecabillUi,
   DnsAccountSectionComponent,
+  PageTabComponent,
+  OfferPlanFieldsComponent,
+  OrderPlanFieldsComponent,
   ServiceTabComponent,
 } from '@forepath/decabill/frontend/util-contributor-host';
 import type { SettingLabel } from '@forepath/shared/frontend/feature-settings';
@@ -61,7 +65,14 @@ export interface ContributorPage {
 export interface ContributorPageTab {
   id: string;
   label: string;
-  component: Type<{ recordId: InputSignal<string>; adminMode: InputSignal<boolean> }>;
+  /** Without one the tab belongs to a library and is loaded from `lazy`. */
+  component?: PageTabComponent;
+  lazy?: LazyContributorComponent<PageTabComponent>;
+}
+
+/** Something a module offers to others, with the state it needs. */
+export interface ContributorOffer extends ContributorOfferUi {
+  ui: LazyContributorComponent['ui'];
 }
 
 /** Tabs of other modules by page id. Provided on the console root, so that pages do not import the module list. */
@@ -82,46 +93,18 @@ export interface ContributorNgrxRegistration {
   effects: Record<string, unknown>;
 }
 
-/** Order fields of a plan line in an offer; `configChange` gets the whole requested configuration of the line. */
-export type OfferPlanFieldsComponent = Type<{
-  config: Record<string, unknown>;
-  customerUserId: string;
-  configChange: (config: Record<string, unknown>) => void;
-}>;
-
-/** What the order wizard gives its plan fields. A new object starts them over. */
-export interface OrderPlanFieldsContext {
-  plan: ServicePlanResponse;
-  /** Stored configuration of an edited cart line (secrets stay masked: sent back, the stored value is kept). */
-  config: Record<string, unknown> | null;
-  /** Place for own dialogs: dialogs inside the wizard would disappear with it. */
-  dialogHost: ViewContainerRef;
-  /** Tells the wizard about an own dialog, so it steps aside while that is open. */
-  dialogToggled: (open: boolean) => void;
-  changed: (state: OrderPlanFieldsState) => void;
-}
-
-export interface OrderPlanFieldsState {
-  /** The step is complete. */
-  valid: boolean;
-  requestedConfig: Record<string, unknown>;
-  /** The part of the configuration the price depends on; null while there is nothing to price. */
-  pricingConfig: Record<string, unknown> | null;
-  /** Rows of the order summary. */
-  summary: Array<{ label: string; value: string }>;
-}
-
 /** Step of the order wizard for plans that do not deliver a server: replaces its server and setup choices. */
-export interface OrderPlanFields {
-  component: Type<{ context: InputSignal<OrderPlanFieldsContext> }>;
+export interface OrderPlanFields extends LazyContributorComponent<OrderPlanFieldsComponent> {
   stepLabel: string;
 }
+
+export type OfferPlanFields = LazyContributorComponent<OfferPlanFieldsComponent>;
 
 export interface ContributorUiModule {
   /** Order wizard step of plans that do not deliver a server, by service kind. */
   orderPlanFields?: Partial<Record<ServiceKind, OrderPlanFields>>;
   /** Offer fields of plans that do not deliver a server, by service kind. */
-  offerPlanFields?: Partial<Record<ServiceKind, OfferPlanFieldsComponent>>;
+  offerPlanFields?: Partial<Record<ServiceKind, OfferPlanFields>>;
   tabComponents?: Record<string, ServiceDetailTabComponent>;
   /** Tabs of contributors that are libraries of their own. */
   lazyTabs?: Record<string, LazyServiceTab>;
@@ -149,6 +132,8 @@ export interface ContributorUiModule {
   pages?: Record<string, ContributorPage | readonly ContributorPage[]>;
   /** Tabs the module adds to detail pages of other modules, by the id of their page. */
   pageTabs?: Record<string, readonly ContributorPageTab[]>;
+  /** Services and dialogs for other contributors. */
+  offers?: readonly ContributorOffer[];
   /** Localized labels of the settings the contributor declares (Administration → Settings), keyed by setting key. */
   settingLabels?: Record<string, SettingLabel>;
   /**

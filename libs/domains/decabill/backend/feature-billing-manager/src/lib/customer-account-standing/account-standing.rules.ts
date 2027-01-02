@@ -1,9 +1,9 @@
+import { VatIdValidationStatus } from '@decabill/tax-currency-api';
 import { toDateString } from '@forepath/shared/backend';
 
 import { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
 import { CustomerType } from '../constants/customer-type.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import { VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 import { DunningStatus } from '../dunning/constants/dunning.constants';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';

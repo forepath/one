@@ -7,9 +7,14 @@ import {
   defineDecabillContributorUi,
   dnsAccountSectionUi,
   dnsZonePageUi,
+  offeredServiceUi,
+  pageTabUi,
+  offerPlanFieldsUi,
+  orderPlanFieldsUi,
   serviceTabUi,
 } from '@forepath/decabill/frontend/util-contributor-host';
 import { ContributorInjectorsService } from '@forepath/shared/frontend/util-contributor-ui';
+import { consoleOffer } from '@forepath/shared/shared/util-contributor-contract';
 
 import type { DecabillNotificationContext } from '../notifications/decabill-notification.types';
 
@@ -24,6 +29,9 @@ class ZonePage {
 describe('toContributorUiModule', () => {
   const loadTab = jest.fn();
   const loadSection = jest.fn();
+  const loadPageTab = jest.fn();
+  const findService = jest.fn();
+  const loadFields = jest.fn();
   const pageRoutes: Routes = [{ path: ':id' }];
   const ui = defineDecabillContributorUi({
     key: 'sample',
@@ -44,7 +52,11 @@ describe('toContributorUiModule', () => {
       serviceTabUi({ id: 'sample', label: () => 'Sample tab', load: loadTab }),
       serviceTabUi({ id: 'plain', load: loadTab }),
       dnsAccountSectionUi({ load: loadSection }),
+      pageTabUi({ pageId: 'swarms', id: 'samples', label: () => 'Samples', load: loadPageTab }),
+      offeredServiceUi(consoleOffer('sample', 'console'), findService),
       dnsZonePageUi({ load: async () => ZonePage }),
+      orderPlanFieldsUi({ serviceKind: 'domain', stepLabel: () => 'Sample step', load: loadFields }),
+      offerPlanFieldsUi({ serviceKind: 'domain', load: loadFields }),
       customerTaskUi(() => ({ 'sample.open': { title: () => 'Open' } as never })),
     ],
   });
@@ -55,6 +67,18 @@ describe('toContributorUiModule', () => {
     expect(module.lazyTabs).toEqual({ sample: { ui, load: loadTab }, plain: { ui, load: loadTab } });
     expect(module.tabLabels?.()).toEqual({ sample: 'Sample tab' });
     expect(loadTab).not.toHaveBeenCalled();
+  });
+
+  it('keeps tabs of other pages and offers unloaded', () => {
+    expect(module.pageTabs).toEqual({ swarms: [{ id: 'samples', label: 'Samples', lazy: { ui, load: loadPageTab } }] });
+    expect(module.offers).toEqual([{ offer: 'offer:sample:console', service: findService, ui }]);
+    expect([loadPageTab.mock.calls, findService.mock.calls]).toEqual([[], []]);
+  });
+
+  it('keeps the fields of plans unloaded', () => {
+    expect(module.orderPlanFields).toEqual({ domain: { ui, load: loadFields, stepLabel: 'Sample step' } });
+    expect(module.offerPlanFields).toEqual({ domain: { ui, load: loadFields } });
+    expect(loadFields).not.toHaveBeenCalled();
   });
 
   it('offers one page per area', () => {

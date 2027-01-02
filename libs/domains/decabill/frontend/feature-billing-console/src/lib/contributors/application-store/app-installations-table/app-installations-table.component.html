@@ -119,16 +119,7 @@
   />
 }
 
-<framework-swarm-stack-volumes-modal
-  [open]="!!questions.current()"
-  (openChange)="!$event && questions.close()"
-  [volumes]="questions.current()?.volumes ?? []"
-  [nodes]="questions.current()?.nodes ?? []"
-  [saveLabel]="t.update"
-  [saving]="updating()"
-  [error]="updateError()"
-  (confirmed)="update($event)"
-/>
+<ng-container [decabillOfferedDialog]="volumesDialog" [context]="volumesQuestion()" />
 
 <fpc-confirm-dialog
   [(open)]="updateOpen"

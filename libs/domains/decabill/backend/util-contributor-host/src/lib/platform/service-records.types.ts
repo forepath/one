@@ -12,12 +12,16 @@ export interface PlanRecord {
   readonly serviceTypeId: string | null;
   readonly serviceType?: ServiceTypeRecord | null;
   readonly providerConfigDefaults: Record<string, unknown>;
+  /** The prices follow the provider. */
+  readonly autoRecalculatePriceDaily?: boolean;
 }
 
 export interface ServiceTypeRecord {
   readonly id: string;
   readonly name: string;
   readonly provider: string;
+  /** Credentials and presets of the operator. Secrets. */
+  readonly providerDefaults?: Record<string, string> | null;
 }
 
 /** What contributors see of a subscription. */
@@ -29,6 +33,9 @@ export interface SubscriptionRecord {
   readonly plan?: PlanRecord;
   readonly status: SubscriptionStatus;
   readonly currency: string;
+  readonly currentPeriodEnd?: Date;
+  /** When a cancelled subscription ends. */
+  readonly cancelEffectiveAt?: Date;
   readonly createdAt: Date;
 }
 
@@ -46,6 +53,8 @@ export interface ServiceRecord {
   readonly providerReference?: string | null;
   /** Set when the server runs in an account of the customer. */
   readonly customerCloudAccountId?: string | null;
+  /** Set when the service ended and its server stayed in the account of the customer. */
+  readonly leftInCustomerCloudAt?: Date | null;
   readonly hostname?: string;
   readonly dnsZoneId?: string | null;
   readonly displayName?: string | null;
@@ -78,4 +87,12 @@ export interface SubscriptionAddonRecord {
   readonly status: SubscriptionAddonStatus;
   readonly configSnapshot?: Record<string, unknown>;
   readonly activatedAt?: Date | null;
+}
+
+/** An account at a provider that a customer has connected, without its credentials. */
+export interface CustomerProviderAccountRecord {
+  readonly id: string;
+  readonly userId: string;
+  readonly providerId: string;
+  readonly isActive: boolean;
 }

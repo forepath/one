@@ -24,7 +24,7 @@ An area is one business topic that always belongs to the product, such as `offer
 
 ## State of the migration
 
-`files` and `signing` of Decabill are areas. All other business code is still in `libs/domains/decabill/backend/feature-billing-manager`, `libs/domains/agenstra/backend/feature-agent-controller` and the other `feature-` and `data-access-` libraries. Change existing code where it is, and do not add new violations: `tools/structure/check.mjs` counts them.
+`files`, `signing` and `tax-currency` of Decabill are areas. All other business code is still in `libs/domains/decabill/backend/feature-billing-manager`, `libs/domains/agenstra/backend/feature-agent-controller` and the other `feature-` and `data-access-` libraries. Change existing code where it is, and do not add new violations: `tools/structure/check.mjs` counts them.
 
 ## Folders
 

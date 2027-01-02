@@ -1,19 +1,19 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 
 import {
+  CONTAINER_MANAGER_API,
+  type ContainerManagerApi,
+  SWARM_VOLUME_QUESTION_CODE,
+  type SwarmStackVolume,
+} from '@decabill/container-manager-api';
+import {
   compareSemVer,
   entryEditability,
   satisfiesRange,
   templateTargets,
 } from '@forepath/decabill/shared/util-app-store';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
-import { SWARM_VOLUME_QUESTION_CODE } from '../../container-manager/constants/container-swarm-volumes.constants';
-import type {
-  SwarmStackVolumeChoiceDto,
-  SwarmStackVolumeDto,
-} from '../../container-manager/dto/container-swarm-volume.dto';
-import { ContainerSwarmModuleApi } from '../../container-manager/services/container-swarm-module-api.service';
 import {
   APP_STORE_ERROR_CODES,
   APP_STORE_MODULE_KEY,
@@ -21,6 +21,7 @@ import {
   INGRESS_INSTALLATION_NAME,
 } from '../constants/application-store.constants';
 import { appStoreMaxInstallationsPerService } from '../constants/application-store.settings';
+import { type AppVolumeChoiceDto } from '../dto/app-volume-choice.dto';
 import type {
   AppInstallationChangeDto,
   AppInstallationCreateDto,
@@ -67,7 +68,7 @@ import { AppStoreSwarmAccessService, type AppStoreSwarmContext } from './app-sto
 import { AppStoreSwarmOperationsService } from './app-store-swarm-operations.service';
 import { hasWebAddress, leftover } from './app-store-web-entry.service';
 
-type Volumes = SwarmStackVolumeChoiceDto[] | undefined;
+type Volumes = AppVolumeChoiceDto[] | undefined;
 
 const NAME_REASONS: Record<AppStoreEntryNameReason, string> = {
   name_in_use: 'An application of the new server already uses this name.',
@@ -103,7 +104,7 @@ export class AppStoreSwarmInstallationsService {
     private readonly planner: AppStorePlannerService,
     private readonly runner: AppStoreSwarmOperationsService,
     private readonly common: AppStoreInstallationsService,
-    private readonly swarms: ContainerSwarmModuleApi,
+    @Inject(CONTAINER_MANAGER_API) private readonly containers: ContainerManagerApi,
   ) {}
 
   // ---- reading ----
@@ -252,7 +253,7 @@ export class AppStoreSwarmInstallationsService {
       env: detached.env,
       origin: `${APP_STORE_MODULE_KEY}:${dto.app}@${template.version}`,
       warnings: previewWarnings(detached.composeYaml, bindings),
-      volumes: await this.swarms.previewOwned(
+      volumes: await this.containers.swarms.previewOwned(
         swarmId,
         owner,
         { name: project, composeYaml: installed.composeYaml, env: installed.env, volumes: dto.volumes ?? [] },
@@ -783,7 +784,7 @@ export class AppStoreSwarmInstallationsService {
     volumes: Volumes,
     actor: AppStoreActor,
   ): Promise<void> {
-    const plan: SwarmStackVolumeDto[] = await this.swarms.previewOwned(
+    const plan: SwarmStackVolume[] = await this.containers.swarms.previewOwned(
       swarmId,
       this.planner.owner(id),
       { name: project, composeYaml: planned.composeYaml, env: planned.env, volumes: volumes ?? [] },

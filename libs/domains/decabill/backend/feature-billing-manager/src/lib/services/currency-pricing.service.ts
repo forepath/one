@@ -1,9 +1,9 @@
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Inject } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import {
   CATALOG_PRICE_MAX_DECIMALS,
   CatalogPriceTargetType,
@@ -68,7 +68,7 @@ export class CurrencyPriceUnavailableException extends BadRequestException {
 export class CurrencyPricingService {
   constructor(
     private readonly catalogPrices: CatalogPricesRepository,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
   ) {}
 
   /**
@@ -127,7 +127,7 @@ export class CurrencyPricingService {
       ]),
     );
     const decimals = catalogPriceDecimals(targetType, code);
-    let rate: Awaited<ReturnType<AccountingFxService['findRate']>> | undefined;
+    let rate: Awaited<ReturnType<ExchangeRatesApi['findRate']>> | undefined;
     const date = toBookingDate(options.date ?? null);
     const out: Array<CurrencyPrice | null> = [];
 
@@ -185,7 +185,7 @@ export class CurrencyPricingService {
     }
 
     const date = toBookingDate(options.date ?? null);
-    // Units of `target` per 1 `source` (AccountingFxService resolves cross rates through EUR).
+    // Units of `target` per 1 `source` (ExchangeRatesApi resolves cross rates through EUR).
     const rate = await this.fx.findRate(target, date, source, options.manager);
 
     if (!rate) {

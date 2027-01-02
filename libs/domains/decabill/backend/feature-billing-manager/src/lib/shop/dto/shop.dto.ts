@@ -1,3 +1,4 @@
+import type { TaxCategory } from '@decabill/tax-currency-api';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -16,7 +17,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import type { TaxCategory } from '../../constants/tax-category.constants';
 import {
   CustomerReferencesField,
   CustomerReferencesInputDto,

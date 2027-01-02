@@ -1,12 +1,10 @@
 import { Module } from '@nestjs/common';
 
-import { AlertManagerContributorModule } from './contributors/alert-manager/alert-manager.contributor.module';
-import { BackupManagerContributorModule } from './contributors/backup-manager/backup-manager.contributor.module';
 import {
-  CONTAINER_MANAGER_NEST_REGISTRATION,
-  ContainerManagerContributorModule,
-} from './contributors/container-manager/container-manager.contributor.module';
-import { InterconnectContributorModule } from './contributors/interconnect/interconnect.contributor.module';
+  ALERT_MANAGER_NEST_REGISTRATION,
+  AlertManagerContributorModule,
+} from './contributors/alert-manager/alert-manager.contributor.module';
+import { BackupManagerContributorModule } from './contributors/backup-manager/backup-manager.contributor.module';
 import { resolveContributorNestImports } from './utils/contributor-nest-registration';
 
 @Module({})
@@ -17,13 +15,7 @@ describe('resolveContributorNestImports', () => {
     const modules = resolveContributorNestImports([]);
 
     expect(modules).toEqual(
-      expect.arrayContaining([
-        ContainerManagerContributorModule,
-        InterconnectContributorModule,
-        BackupManagerContributorModule,
-        AlertManagerContributorModule,
-        CONTAINER_MANAGER_NEST_REGISTRATION.nestModule,
-      ]),
+      expect.arrayContaining([BackupManagerContributorModule, ALERT_MANAGER_NEST_REGISTRATION.nestModule]),
     );
   });
 
@@ -36,15 +28,15 @@ describe('resolveContributorNestImports', () => {
     const modules = resolveContributorNestImports([extra]);
 
     expect(modules).toContain(ExtraContributorNestModule);
-    expect(modules).toContain(ContainerManagerContributorModule);
+    expect(modules).toContain(AlertManagerContributorModule);
   });
 
-  it('rejects a duplicate Container Manager nestModule from extras', () => {
+  it('rejects a duplicate Alerts nestModule from extras', () => {
     expect(() =>
       resolveContributorNestImports([
         {
           source: 'addon',
-          sourceKey: 'container-manager',
+          sourceKey: 'alert-manager',
           nestModule: ExtraContributorNestModule,
         },
       ]),

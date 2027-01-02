@@ -1,4 +1,14 @@
 import {
+  TaxCategory,
+  invoiceCountsTowardOssLedger,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+  type TaxContextApi,
+  TAX_CONTEXT,
+  type OssThresholdApi,
+  OSS_THRESHOLD,
+} from '@decabill/tax-currency-api';
+import {
   DEFAULT_CURRENCY,
   minBillableAmount,
   normalizeCurrency,
@@ -12,7 +22,6 @@ import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounti
 import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
@@ -38,7 +47,6 @@ import { creditedNetOf, creditFromInvoiceSnapshot } from '../utils/credit-snapsh
 import { subscriptionStartedAt } from '../utils/first-billing-period.util';
 import { addonRatedPrice, firstRateAdjustment, subscriptionFirstRate } from '../utils/first-rate.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
-import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import {
@@ -53,15 +61,12 @@ import { BillingOutputLanguageService } from './billing-output-language.service'
 import { DocumentSettlementService } from './document-settlement.service';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfService } from './invoice-pdf.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { resolveInvoicingPeriod } from './invoicing-period.util';
-import { OssThresholdService } from './oss-threshold.service';
 import { PricingService } from './pricing.service';
 import { PromotionApplicationService } from './promotion-application.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { resolvePurchaseOrderReference } from './purchase-order-reference.util';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 /** `billing_open_positions.adjustment_kind` of a refund taken off corrections that were not invoiced yet. */
 export const WITHDRAWAL_CREDIT_KIND = 'withdrawal_credit';
@@ -86,8 +91,8 @@ export class WithdrawalRefundService {
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly invoiceLineItemsRepository: InvoiceLineItemsRepository,
     private readonly invoiceCreditDocumentsRepository: InvoiceCreditDocumentsRepository,
@@ -103,7 +108,7 @@ export class WithdrawalRefundService {
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
-    @Optional() private readonly ossThresholdService?: OssThresholdService,
+    @Optional() @Inject(OSS_THRESHOLD) private readonly ossThresholdService?: OssThresholdApi,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly subscriptionAddonsRepository?: SubscriptionAddonsRepository,
     @Optional() private readonly promotions?: PromotionApplicationService,

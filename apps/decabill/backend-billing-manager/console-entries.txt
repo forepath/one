@@ -1,8 +1,13 @@
+page interconnect /addons/networks
+page interconnect /administration/extensions/networks
 page network-manager /addons/firewall-presets
 page network-manager /addons/ips-presets
 page network-manager /administration/extensions/firewall-presets
 page network-manager /administration/extensions/ips-presets
 tab antivirus antivirus
+tab container-manager container-manager
 tab dns-manager dns-manager
+tab domain-manager domain
+tab interconnect interconnect
 tab network-manager network-manager
 tab update-manager update-manager

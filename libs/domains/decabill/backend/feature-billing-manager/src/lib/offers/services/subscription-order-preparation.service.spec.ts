@@ -1,8 +1,7 @@
 import { IntegratedStackRegistryService } from '../../services/integrated-stack-registry.service';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
-import { TaxRateConfigService } from '../../services/tax-rate-config.service';
 import { registerTestClouds } from '../../testing/clouds.testing';
 import { CONSOLE_STACK, HEADLESS_STACK } from '../../testing/integrated-stacks.testing';
+import { germanTaxCalculation } from '../../testing/tax-calculation.testing';
 import { resetIntegratedStackKeyAliases } from '../../utils/scripts/integrated-provisioning-service';
 
 import {
@@ -58,7 +57,7 @@ describe('SubscriptionOrderPreparationService.priceInCurrency', () => {
       {} as never,
       providerServerTypesService as never,
       {} as never,
-      new TaxCalculationService(new TaxRateConfigService()),
+      germanTaxCalculation,
       invoiceTaxContextService as never,
       {} as never,
       {} as never,
@@ -337,7 +336,7 @@ describe('SubscriptionOrderPreparationService.prepareForUser OS image selection'
       {} as never,
       providerServerTypesService as never,
       pricingService as never,
-      new TaxCalculationService(new TaxRateConfigService()),
+      germanTaxCalculation,
       invoiceTaxContextService as never,
       providerCatalogDispatchService as never,
       providerRegistry as never,

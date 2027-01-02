@@ -27,8 +27,6 @@ import { AddonModuleRegistryService } from '../../services/addon-module-registry
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { HostnameReservationService } from '../../services/hostname-reservation.service';
 import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
-import { ContainerManagerContributorModule } from '../container-manager/container-manager.contributor.module';
-import { ContainerManagerModuleApi } from '../container-manager/services/container-manager-module-api.service';
 
 import { createBuiltinAddonModules } from './builtin-addon-modules';
 import { APP_STORE_MODULE_KEY } from './constants/application-store.constants';
@@ -83,7 +81,6 @@ export const APP_STORE_CONTRIBUTOR_KEY = APP_STORE_MODULE_KEY;
       UserEntity,
       ...APP_STORE_ENTITIES,
     ]),
-    ContainerManagerContributorModule,
   ],
   controllers: [
     ApplicationStoreController,
@@ -138,7 +135,6 @@ export class ApplicationStoreContributorModule implements OnModuleInit {
     private readonly runner: AppStoreOperationsService,
     private readonly swarmRunner: AppStoreSwarmOperationsService,
     private readonly moduleApi: AppStoreModuleApi,
-    private readonly containerManager: ContainerManagerModuleApi,
     private readonly portClaims: PortClaimsService,
   ) {}
 
@@ -146,10 +142,6 @@ export class ApplicationStoreContributorModule implements OnModuleInit {
     this.portClaims.register(APP_STORE_MODULE_KEY, {
       listPortClaims: async (serviceId) => await this.moduleApi.portClaims(serviceId),
     });
-    this.containerManager.registerOwnerLookup(
-      APP_STORE_MODULE_KEY,
-      async (itemId, project, refs) => await this.moduleApi.ownsProject(itemId, project, refs),
-    );
 
     for (const module of createBuiltinAddonModules({
       lifecycle: this.lifecycle,

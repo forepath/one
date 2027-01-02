@@ -1,11 +1,15 @@
 import { inject } from '@angular/core';
 import type { Route, Routes } from '@angular/router';
 import {
+  contributorOfferUi,
   customerTaskUi,
   dnsAccountSectionUi,
   dnsZonePageUi,
   type DecabillNotificationContext,
   type DecabillUi,
+  pageTabUi,
+  offerPlanFieldsUi,
+  orderPlanFieldsUi,
   serviceTabUi,
 } from '@forepath/decabill/frontend/util-contributor-host';
 import {
@@ -14,7 +18,7 @@ import {
   listContributions,
 } from '@forepath/shared/frontend/util-contributor-ui';
 
-import type { ContributorPage, ContributorUiModule } from './contributor-ui.types';
+import type { ContributorPage, ContributorPageTab, ContributorUiModule } from './contributor-ui.types';
 
 /** Loads the pages together with the state of the contributor. */
 function toLazyRoute(ui: DecabillUi, load: () => Promise<Routes>): Route {
@@ -45,6 +49,16 @@ function toPages(ui: DecabillUi): Record<string, readonly ContributorPage[]> {
   return pages;
 }
 
+function toPageTabs(ui: DecabillUi): Record<string, readonly ContributorPageTab[]> {
+  const pages: Record<string, ContributorPageTab[]> = {};
+
+  for (const { pageId, id, label, load } of listContributions(ui, pageTabUi)) {
+    (pages[pageId] ??= []).push({ id, label: label(), lazy: { ui, load } });
+  }
+
+  return pages;
+}
+
 /**
  * Turns the root file of a contributor library into the entries that the console works with today. It goes away when
  * the last contributor is a library.
@@ -60,7 +74,18 @@ export function toContributorUiModule(ui: DecabillUi): ContributorUiModule {
     dnsZoneRoutes: listContributions(ui, dnsZonePageUi).map(({ load }) =>
       toLazyRoute(ui, async () => [{ path: '', component: await load() }]),
     ),
+    orderPlanFields: Object.fromEntries(
+      listContributions(ui, orderPlanFieldsUi).map(({ serviceKind, stepLabel, load }) => [
+        serviceKind,
+        { ui, load, stepLabel: stepLabel() },
+      ]),
+    ),
+    offerPlanFields: Object.fromEntries(
+      listContributions(ui, offerPlanFieldsUi).map(({ serviceKind, load }) => [serviceKind, { ui, load }]),
+    ),
     pages: toPages(ui),
+    pageTabs: toPageTabs(ui),
+    offers: listContributions(ui, contributorOfferUi).map((offer) => ({ ...offer, ui })),
     settingLabels: { ...ui.labels?.settings },
     notificationPresenters: (context: DecabillNotificationContext) => ui.notices?.(context).events ?? {},
     noticePresenters: (context: DecabillNotificationContext) => ui.notices?.(context).codes ?? {},

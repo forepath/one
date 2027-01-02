@@ -32,7 +32,7 @@ export function serviceKindOf(
   serviceType:
     | {
         provider?: string | null;
-        allowedProviders?: string[] | null;
+        allowedProviders?: readonly string[] | null;
       }
     | null
     | undefined,

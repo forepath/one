@@ -1,3 +1,4 @@
+import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import {
   BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
   CustomerCloudAccountMode,
@@ -22,6 +23,7 @@ import {
   Logger,
   NotFoundException,
   ServiceUnavailableException,
+  Inject,
 } from '@nestjs/common';
 
 import {
@@ -52,7 +54,6 @@ import { isUsablePrice } from '../utils/server-type-billing.utils';
 import { AddonChildrenService } from './addon-children.service';
 import { AddonService } from './addon.service';
 import { CustomerCatalogPricingService } from './customer-catalog-pricing.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { MeterService } from './meter.service';
 import { OsImageSelectionService } from './os-image-selection.service';
 import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
@@ -64,7 +65,6 @@ import {
   ProviderCatalogUnavailableException,
   ProviderPriceUnavailableException,
 } from './provider-server-types.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 interface BuilderSelection {
   plan: ServicePlanEntity;
@@ -96,8 +96,8 @@ export class PublicPlanBuilderService {
     private readonly planPrices: PlanInfrastructurePriceService,
     private readonly preview: PlanPricingPreviewService,
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
     private readonly providerLocations: ProviderLocationsService,
     private readonly providerRegistry: ProviderRegistryService,

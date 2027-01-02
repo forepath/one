@@ -1,19 +1,18 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
+import { TaxCategory, vatAccountingCurrency, type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { getTenantIdOrDefault, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { type EntityManager } from 'typeorm';
 
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
-import { TaxCategory } from '../constants/tax-category.constants';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
 import type { CustomerReferenceSnapshot } from '../utils/customer-reference.utils';
 import { buildInvoicePdfStorageKey } from '../utils/invoice-pdf-storage.util';
-import { vatAccountingCurrency } from '../utils/vat-accounting-currency.util';
 
 import type { BillingIssuerConfig } from './billing-issuer-config.service';
 import { CustomerReferencesService } from './customer-references.service';
@@ -75,7 +74,7 @@ export class InvoicePdfService {
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Optional() private readonly einvoiceFormats?: EInvoiceFormatConfigService,
     @Optional() private readonly ublService?: EInvoiceUblService,
-    @Optional() private readonly fx?: AccountingFxService,
+    @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
     @Optional() private readonly customerReferences?: CustomerReferencesService,
     @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}

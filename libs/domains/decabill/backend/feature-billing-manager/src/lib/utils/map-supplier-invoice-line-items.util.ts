@@ -1,6 +1,6 @@
-import { TaxCategory } from '../constants/tax-category.constants';
+import { TaxCategory, type LineItemInput } from '@decabill/tax-currency-api';
+
 import type { SupplierInvoiceLineItemDto } from '../dto/supplier-invoice.dto';
-import type { LineItemInput } from '../services/tax-calculation.service';
 
 export function mapSupplierInvoiceLineItemsToInputs(items: SupplierInvoiceLineItemDto[]): LineItemInput[] {
   return items.map((item) => ({

@@ -1,0 +1,17 @@
+<fpc-panel-grid stretchLast [columns]="2" data-testid="container-manager-panels">
+  <fpc-panel [title]="image().tags[0] ?? shortImageId(image().id)" [span]="2" data-testid="container-manager-image">
+    <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="actionsLabel">
+      <decabill-container-copy-button [value]="image().tags[0] ?? image().id" />
+      <decabill-container-remove-button
+        type="image"
+        [id]="image().id"
+        [name]="image().tags[0] ?? shortImageId(image().id)"
+        [inUse]="image().containerIds.length > 0"
+      />
+    </fpc-button-group>
+    <fpc-key-value-list [items]="facts()" [columns]="2" />
+  </fpc-panel>
+  <fpc-panel title="Containers" i18n-title="@@container-manager-groupContainers" [span]="2" flush>
+    <decabill-container-resource-row-list [rows]="tab.rowsOf('container', image().containerIds)" />
+  </fpc-panel>
+</fpc-panel-grid>

@@ -1,8 +1,8 @@
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { currencyMinorUnits } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { getMinCheckoutPaymentAmount } from '../constants/payment-amount.constants';
 
 /** Rates of the current day per currency (rates are global, not tenant-scoped). */
@@ -50,7 +50,7 @@ export class EurLimitService {
   private readonly logger = new Logger(EurLimitService.name);
   private readonly todayRates = new Map<string, CachedRate>();
 
-  constructor(@Optional() private readonly fx?: AccountingFxService) {}
+  constructor(@Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>) {}
 
   /** `amount` in `currency` expressed in EUR at today's rate; unconverted (with a warning) without a rate. */
   async toEurForComparison(amount: number, currency: string | null | undefined, context?: string): Promise<number> {

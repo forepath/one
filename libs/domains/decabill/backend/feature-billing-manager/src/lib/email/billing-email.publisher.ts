@@ -830,43 +830,6 @@ export class BillingEmailPublisher {
   }
 
   /**
-   * Interconnect add-on: a cross-customer peering was accepted (to both network owners) or revoked (to the other side;
-   * SERVICE routing group). Network names only (the other side sees nothing else of a network), never tokens or keys.
-   */
-  async publishInterconnectPeeringChanged(
-    eventType: 'interconnect_peering.accepted' | 'interconnect_peering.revoked',
-    userId: string,
-    details: { networkName: string; peerNetworkName?: string | null },
-  ): Promise<void> {
-    const profile = await this.customerProfilesRepository.findByUserId(userId);
-    const recipient = await this.resolveRecipient(eventType, userId, profile);
-
-    if (!recipient) {
-      this.logger.warn(`No billing email for user ${userId}, skipping ${eventType} email`);
-
-      return;
-    }
-
-    const language = this.profileLanguage(profile);
-
-    await this.emailDispatcher.publish({
-      eventType,
-      scopeKey: getTenantIdOrDefault(),
-      ...recipient,
-      templateKey:
-        eventType === 'interconnect_peering.accepted'
-          ? 'interconnect-peering-accepted'
-          : 'interconnect-peering-revoked',
-      language,
-      templateContext: {
-        ...this.greeting(profile, language),
-        networkName: details.networkName,
-        ...(details.peerNetworkName ? { peerNetworkName: details.peerNetworkName } : {}),
-      },
-    });
-  }
-
-  /**
    * Application Store add-on: an install, update or change of an application failed (SERVICE routing group).
    * Application, installation and service names only; never values, secrets or host output.
    */
@@ -946,40 +909,6 @@ export class BillingEmailPublisher {
         planName: details.planName,
         ...(details.errorCode ? { reason: backupErrorLabel(details.errorCode, language) } : {}),
         ...(lastSuccessAt ? { lastSuccessAt } : {}),
-      },
-    });
-  }
-
-  /** News about a registered domain; one template, the texts depend on the event. */
-  async publishDomainEvent(
-    eventType: Extract<RoutableEmailEventType, `domain.${string}`>,
-    userId: string,
-    details: { name: string; expiresAt: Date | null; errorCode: string | null },
-  ): Promise<void> {
-    const profile = await this.customerProfilesRepository.findByUserId(userId);
-    const recipient = await this.resolveRecipient(eventType, userId, profile);
-
-    if (!recipient) {
-      this.logger.warn(`No billing email for user ${userId}, skipping ${eventType} email`);
-
-      return;
-    }
-
-    const language = this.profileLanguage(profile);
-    const expiresAt = this.formatDate(details.expiresAt, language);
-    const key = eventType.slice('domain.'.length);
-
-    await this.emailDispatcher.publish({
-      eventType,
-      scopeKey: getTenantIdOrDefault(),
-      ...recipient,
-      templateKey: 'domain-event',
-      language,
-      templateContext: {
-        ...this.greeting(profile, language),
-        domainName: details.name,
-        ...(expiresAt ? { expiresAt } : {}),
-        [camelCase(key)]: true,
       },
     });
   }
@@ -1760,10 +1689,6 @@ function appOperationLabel(operation: string, language: string): string {
   const label = APP_OPERATION_LABELS[operation] ?? APP_OPERATION_LABELS['install']!;
 
   return language.toLowerCase().startsWith('de') ? label.de : label.en;
-}
-
-function camelCase(value: string): string {
-  return value.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
 }
 
 function backupErrorLabel(code: BackupErrorCode, language: string): string {

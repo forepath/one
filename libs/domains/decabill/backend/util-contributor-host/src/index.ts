@@ -93,6 +93,7 @@ export * from './lib/contributions/constants/relations.constants';
 export * from './lib/contributions/integration.contributions';
 export * from './lib/contributions/provider.contributions';
 export * from './lib/platform/constants/host-tables.constants';
+export * from './lib/platform/constants/node-execution.constants';
 export * from './lib/platform/node-execution.types';
 export * from './lib/platform/platform-api.tokens';
 export * from './lib/platform/platform-api.types';

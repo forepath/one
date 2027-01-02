@@ -13,7 +13,7 @@
         <span class="visually-hidden" i18n="@@featureServiceMetrics-loading">Loading metrics…</span>
       </span>
     }
-    <framework-metric-range-selector [range]="range()" (rangeChange)="setRange($event)" />
+    <decabill-metric-range-selector [range]="range()" (rangeChange)="setRange($event)" />
   </div>
 
   @if (error(); as message) {

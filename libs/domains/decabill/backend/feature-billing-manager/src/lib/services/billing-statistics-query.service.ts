@@ -1,7 +1,8 @@
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { type EntityManager } from 'typeorm';
 
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import type {
   BillingStatisticsByCountryDto,
   BillingStatisticsByProductDto,
@@ -18,7 +19,7 @@ import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 export class BillingStatisticsQueryService {
   constructor(
     private readonly invoicesRepository: InvoicesRepository,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
   ) {}
 
   async getSummary(params: {

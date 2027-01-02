@@ -197,7 +197,7 @@ export async function bootstrap(): Promise<void> {
   await runPendingMigrationsIfRoleAllows(app, role, typeormConfig);
 
   if (shouldRunMigrations(role)) {
-    const migrations = contributorMigrationsOf(registrations.registrations, AGENSTRA_CONTROLLER_APPLICATION);
+    const migrations = contributorMigrationsOf(registrations.startOrder, AGENSTRA_CONTROLLER_APPLICATION);
 
     await runContributorMigrations(app.get(DataSource), migrations, new Logger('ContributorMigrations'));
   }

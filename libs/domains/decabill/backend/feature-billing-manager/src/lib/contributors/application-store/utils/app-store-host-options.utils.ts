@@ -1,8 +1,6 @@
+import { type ContainerNetwork, SWARM_DEFAULT_NETWORK } from '@decabill/container-manager-api';
 import type { BindableAddress } from '@decabill/network-manager-api';
 import { INGRESS_NETWORK_NAME } from '@forepath/decabill/shared/util-app-store';
-
-import { SWARM_DEFAULT_NETWORK } from '../../container-manager/constants/container-swarm.constants';
-import type { ContainerManagerNetworkDto } from '../../container-manager/dto/container-manager.dto';
 
 /** Kind of a server address offered for ports published on one address. */
 export type AppStoreAddressKind = 'interconnect' | 'private' | 'public';
@@ -50,7 +48,7 @@ export function addressKindAllowed(kind: AppStoreAddressKind, portModes: readonl
  * add-on manages (owner label; e.g. other installations or the shared ingress, which have their own bindings) are
  * excluded, and so are networks of a swarm that single containers cannot join.
  */
-export function toNetworkOptions(networks: readonly ContainerManagerNetworkDto[]): AppStoreNetworkOption[] {
+export function toNetworkOptions(networks: readonly ContainerNetwork[]): AppStoreNetworkOption[] {
   return networks
     .filter(
       (network) =>

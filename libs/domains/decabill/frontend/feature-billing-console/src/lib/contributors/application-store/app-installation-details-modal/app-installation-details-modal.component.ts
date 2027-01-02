@@ -24,7 +24,6 @@ import {
   type FpcKeyValueItem,
 } from '@forepath/shared/frontend/ui-components';
 
-import { swarmTabLink } from '../../container-manager/swarms/container-swarms.links';
 import {
   appStoreErrorMessage,
   appText,
@@ -36,6 +35,7 @@ import {
   operationLabels,
   targetLabels,
 } from '../application-store.labels';
+import { swarmTabLink } from '../application-store.links';
 import { ApplicationStoreService } from '../application-store.service';
 import { placeOf } from '../application-store.targets';
 import type { AppInstallation, AppOperation } from '../application-store.types';

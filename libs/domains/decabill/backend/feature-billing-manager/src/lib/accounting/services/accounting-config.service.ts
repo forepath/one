@@ -1,10 +1,10 @@
+import { vatAccountingCurrency } from '@decabill/tax-currency-api';
 import type { AccountingCountryProfile } from '@forepath/decabill/backend/util-contributor-host';
 import { createSettingsScopedCache } from '@forepath/shared/backend/util-settings-overrides';
 import { Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/common';
 
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
 import { parseBooleanEnv } from '../../utils/datev-format.util';
-import { vatAccountingCurrency } from '../../utils/vat-accounting-currency.util';
 import { AccountingMethod, VatBasis } from '../constants/accounting.constants';
 import { AccountingCountriesService } from '../profiles/accounting-countries.service';
 import { EINVOICE_MANDATE_COUNTRIES } from '../profiles/constants/einvoice-mandates.constants';
@@ -28,8 +28,6 @@ export interface AccountingConfig {
    */
   vatCurrency: string;
   vatReturnPeriod: VatReturnPeriodicity;
-  fxSource: 'ecb' | 'manual';
-  ecbRatesUrl: string;
   bankImportMaxBytes: number;
   autoMatchThreshold: number;
   gwgLimit: number;
@@ -45,8 +43,6 @@ export interface AccountingFeatureAvailability {
   /** Env vars that are missing for this feature. */
   missing: string[];
 }
-
-const DEFAULT_ECB_URL = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
 
 function envInt(name: string, fallback: number, min: number, max: number): number {
   const raw = process.env[name];
@@ -155,8 +151,6 @@ export class AccountingConfigService implements OnModuleInit {
       functionalCurrency,
       vatCurrency: vatAccountingCurrency(country) ?? functionalCurrency,
       vatReturnPeriod: envEnum('BILLING_ACCOUNTING_VAT_RETURN_PERIOD', ['month', 'quarter', 'year'] as const, 'month'),
-      fxSource: envEnum('BILLING_ACCOUNTING_FX_SOURCE', ['ecb', 'manual'] as const, 'ecb'),
-      ecbRatesUrl: this.resolveEcbUrl(),
       bankImportMaxBytes: envInt('BILLING_ACCOUNTING_BANK_IMPORT_MAX_BYTES', 50 * 1024 * 1024, 1024, 200 * 1024 * 1024),
       autoMatchThreshold: Math.min(1, envNumber('BILLING_ACCOUNTING_AUTO_MATCH_THRESHOLD', 0.9)),
       gwgLimit: envNumber('BILLING_ACCOUNTING_ASSET_GWG_LIMIT', 800),
@@ -234,16 +228,5 @@ export class AccountingConfigService implements OnModuleInit {
     const year = now.getUTCMonth() + 1 >= fiscalYearStartMonth ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
 
     return `${year}-${String(fiscalYearStartMonth).padStart(2, '0')}-01`;
-  }
-
-  private resolveEcbUrl(): string {
-    const raw = (process.env.BILLING_ACCOUNTING_ECB_RATES_URL ?? '').trim();
-
-    // Only HTTPS ECB-hosted feeds (or explicit overrides for tests) — the job fetches it server-side.
-    if (raw && /^https:\/\/[a-z0-9.-]+(:\d+)?\//i.test(raw)) {
-      return raw;
-    }
-
-    return DEFAULT_ECB_URL;
   }
 }

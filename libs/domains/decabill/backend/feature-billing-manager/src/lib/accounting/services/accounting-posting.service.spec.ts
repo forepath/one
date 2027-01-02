@@ -1,7 +1,7 @@
+import { TaxMode } from '@decabill/tax-currency-api';
 import { AccountingAccountRole as R, TaxCodeKind } from '@forepath/decabill/backend/util-contributor-host';
 
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../../constants/settlement.constants';
-import { TaxMode } from '../../constants/tax-mode.constants';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
 import { InvoiceCreditDocumentEntity } from '../../entities/invoice-credit-document.entity';
 import { InvoiceLineItemEntity } from '../../entities/invoice-line-item.entity';

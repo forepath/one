@@ -1,7 +1,7 @@
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { CONTAINER_MANAGER_API, type ContainerManagerApi } from '@decabill/container-manager-api';
+import { Inject, BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { AppStoreModuleApi } from '../../application-store/services/app-store-module-api.service';
-import { ContainerManagerModuleApi } from '../../container-manager/services/container-manager-module-api.service';
 import {
   BACKUP_DEFAULT_PLAN_NAME,
   BACKUP_MAX_PLANS_PER_SERVICE,
@@ -54,7 +54,7 @@ export class BackupPlansService {
     private readonly setup: BackupSetupService,
     private readonly runner: BackupRunnerService,
     private readonly events: BackupEventsService,
-    @Optional() private readonly containers?: ContainerManagerModuleApi,
+    @Optional() @Inject(CONTAINER_MANAGER_API) private readonly containers?: ContainerManagerApi,
     @Optional() private readonly applications?: AppStoreModuleApi,
   ) {}
 
@@ -86,7 +86,7 @@ export class BackupPlansService {
     const { modules } = await this.access.assertService(subscriptionId, itemId, actor);
     const [inventory, applications] = await Promise.all([
       modules.containerManager && this.containers
-        ? this.containers.inventory(subscriptionId, itemId).catch(() => null)
+        ? this.containers.hosts.getInventory(subscriptionId, itemId).catch(() => null)
         : null,
       modules.applicationStore && this.applications ? this.applications.listProjects(itemId) : null,
     ]);

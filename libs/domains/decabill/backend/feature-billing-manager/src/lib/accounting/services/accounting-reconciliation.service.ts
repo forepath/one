@@ -1,6 +1,7 @@
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { publishAfterCommit } from '@forepath/shared/backend/util-database';
 import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional, Inject } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../../constants/settlement.constants';
@@ -23,7 +24,6 @@ import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
 import { FX_CLEARING_ROLES, AccountingFxClearingService } from './accounting-fx-clearing.service';
-import { AccountingFxService } from './accounting-fx.service';
 import { AccountingJournalService, type JournalLineInput } from './accounting-journal.service';
 
 export type MatchTarget =
@@ -97,7 +97,7 @@ export class AccountingReconciliationService {
     private readonly charts: AccountingChartService,
     private readonly fiscalYears: AccountingFiscalYearService,
     /** Converts account bookings of lines in another currency than the functional one. */
-    @Optional() private readonly fx?: AccountingFxService,
+    @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
     /** Books exchange residues of clearing accounts whose foreign balance a movement brought back to zero. */
     @Optional() private readonly fxClearing?: AccountingFxClearingService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,

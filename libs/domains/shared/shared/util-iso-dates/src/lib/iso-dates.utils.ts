@@ -34,3 +34,12 @@ export function addMonths(iso: string, months: number): string {
 export function endOfMonth(iso: string): string {
   return addDays(addMonths(`${iso.slice(0, 7)}-01`, 1), -1);
 }
+
+/** Calendar day in the time zone of the computer, today if no time is given. */
+export function localDay(date = new Date()): string {
+  const year = String(date.getFullYear()).padStart(4, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+}

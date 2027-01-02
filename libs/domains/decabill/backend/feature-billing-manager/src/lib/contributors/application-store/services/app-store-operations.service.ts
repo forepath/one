@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
+import {
+  CONTAINER_MANAGER_API,
+  type ContainerHostTarget,
+  type ContainerManagerApi,
+} from '@decabill/container-manager-api';
 import { DNS_MANAGER_API, type DnsManagerApi } from '@decabill/dns-manager-api';
 import { NETWORK_MANAGER_API, type NetworkManagerApi } from '@decabill/network-manager-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
@@ -9,11 +14,6 @@ import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { BillingEmailPublisher } from '../../../email/billing-email.publisher';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../../services/billing-audit-log.service';
-import {
-  ContainerManagerModuleApi,
-  type ComposeHostTarget,
-} from '../../container-manager/services/container-manager-module-api.service';
-import { PARALLEL_LIMIT, withinTime } from '../../container-manager/utils/background-work.utils';
 import {
   APP_STORE_MODULE_KEY,
   INGRESS_INSTALLATION_NAME,
@@ -38,6 +38,7 @@ import {
   projectStatusScript,
   updateStepScript,
 } from '../utils/app-store-host.utils';
+import { PARALLEL_LIMIT, withinTime } from '../utils/background-work.utils';
 
 import { AppStoreAccessService, type AppStoreServiceContext } from './app-store-access.service';
 import { AppStoreCatalogService, notInstallableText } from './app-store-catalog.service';
@@ -83,7 +84,7 @@ export class AppStoreOperationsService {
     private readonly catalog: AppStoreCatalogService,
     private readonly planner: AppStorePlannerService,
     private readonly events: AppStoreEventsService,
-    private readonly containerManager: ContainerManagerModuleApi,
+    @Inject(CONTAINER_MANAGER_API) private readonly containers: ContainerManagerApi,
     private readonly auditLog: BillingAuditLogService,
     private readonly publisher: BillingNotificationPublisher,
     @Optional() @Inject(DNS_MANAGER_API) private readonly dnsApi?: DnsManagerApi,
@@ -237,7 +238,7 @@ export class AppStoreOperationsService {
     const service = await this.access.assertService(installation.subscriptionId, installation.subscriptionItemId, {
       asAdmin: true,
     });
-    const target = await this.containerManager.target(installation.subscriptionId, installation.subscriptionItemId);
+    const target = await this.containers.hosts.getTarget(installation.subscriptionId, installation.subscriptionItemId);
     const manifest = template.manifest;
 
     await this.requireCompose(target);
@@ -245,7 +246,7 @@ export class AppStoreOperationsService {
     for (const preparation of manifest.requires.host) {
       log.push(`Preparing the host: ${preparation}`);
 
-      const result = await this.containerManager.exec(target, hostPreparationScript(preparation), {
+      const result = await this.containers.hosts.exec(target, hostPreparationScript(preparation), {
         timeoutMs: HOST_SCRIPT_TIMEOUT_MS,
       });
 
@@ -294,7 +295,7 @@ export class AppStoreOperationsService {
 
     try {
       log.push(`Deploying ${installation.project} (${installation.app} ${targetVersion})`);
-      await this.containerManager.deployOwned(
+      await this.containers.projects.deployOwned(
         target,
         owner,
         {
@@ -311,7 +312,7 @@ export class AppStoreOperationsService {
       if (updating && previous.composeYaml && previous.envFile !== null) {
         log.push(`Deployment failed, restoring ${previous.version}: ${errorMessage(error)}`);
 
-        await this.containerManager
+        await this.containers.projects
           .deployOwned(target, owner, {
             name: installation.project,
             composeYaml: previous.composeYaml,
@@ -378,8 +379,8 @@ export class AppStoreOperationsService {
     await this.audit(fresh, operation, 'info');
   }
 
-  private async requireCompose(target: ComposeHostTarget): Promise<void> {
-    const result = await this.containerManager.exec(target, COMPOSE_AVAILABLE_SCRIPT);
+  private async requireCompose(target: ContainerHostTarget): Promise<void> {
+    const result = await this.containers.hosts.exec(target, COMPOSE_AVAILABLE_SCRIPT);
 
     if (result.code !== 0) {
       throw new OperationError('Docker Compose is not available on the server yet (the Containers add-on installs it)');
@@ -388,7 +389,7 @@ export class AppStoreOperationsService {
 
   /** Port conflicts with other processes, addresses and networks that must exist. */
   private async checkHost(
-    target: ComposeHostTarget,
+    target: ContainerHostTarget,
     installation: AppStoreServerInstallation,
     log: string[],
   ): Promise<void> {
@@ -396,13 +397,13 @@ export class AppStoreOperationsService {
 
     if (published.length > 0) {
       const status = parseProjectStatus(
-        (await this.containerManager.exec(target, projectStatusScript(installation.project))).stdout ?? '',
+        (await this.containers.hosts.exec(target, projectStatusScript(installation.project))).stdout ?? '',
       );
       // Ports of the installation itself are in use while it runs: only check them when it is not running.
       const listening =
         status.running > 0
           ? []
-          : parseListeningPorts((await this.containerManager.exec(target, LISTENING_PORTS_SCRIPT)).stdout ?? '');
+          : parseListeningPorts((await this.containers.hosts.exec(target, LISTENING_PORTS_SCRIPT)).stdout ?? '');
 
       for (const [name, binding] of published) {
         const first = binding.hostPort;
@@ -432,7 +433,7 @@ export class AppStoreOperationsService {
 
       if (addresses.length > 0) {
         const own = new Set(
-          ((await this.containerManager.exec(target, HOST_ADDRESSES_SCRIPT)).stdout ?? '')
+          ((await this.containers.hosts.exec(target, HOST_ADDRESSES_SCRIPT)).stdout ?? '')
             .split('\n')
             .map((line) => line.trim().toLowerCase())
             .filter(Boolean),
@@ -445,7 +446,7 @@ export class AppStoreOperationsService {
     }
 
     if (installation.bindings.networks.length > 0) {
-      const result = await this.containerManager.exec(target, networksExistScript(installation.bindings.networks));
+      const result = await this.containers.hosts.exec(target, networksExistScript(installation.bindings.networks));
 
       if (result.code !== 0) {
         throw new OperationError(
@@ -458,7 +459,7 @@ export class AppStoreOperationsService {
   }
 
   private async runSteps(
-    target: ComposeHostTarget,
+    target: ContainerHostTarget,
     installation: AppStoreServerInstallation,
     steps: Array<{ name: string; service: string; command: string[] }>,
     log: string[],
@@ -466,7 +467,7 @@ export class AppStoreOperationsService {
     for (const step of steps) {
       log.push(`Update step: ${step.name}`);
 
-      const result = await this.containerManager.exec(
+      const result = await this.containers.hosts.exec(
         target,
         updateStepScript(installation.project, `/opt/compose/${installation.project}`, step.service, step.command),
         { timeoutMs: HOST_SCRIPT_TIMEOUT_MS },
@@ -489,15 +490,15 @@ export class AppStoreOperationsService {
 
     if (existing?.status === 'running' || existing?.status === 'degraded') return;
 
-    const target = await this.containerManager.target(service.subscription.id, service.item.id);
+    const target = await this.containers.hosts.getTarget(service.subscription.id, service.item.id);
     const listening = parseListeningPorts(
-      (await this.containerManager.exec(target, LISTENING_PORTS_SCRIPT)).stdout ?? '',
+      (await this.containers.hosts.exec(target, LISTENING_PORTS_SCRIPT)).stdout ?? '',
     );
 
     if (
       !existing &&
       [80, 443].some((port) => isPortInUse(listening, { protocol: 'tcp', port, address: '' })) &&
-      !(await this.containerManager.isLeftOver(target, this.planner.projectName(INGRESS_INSTALLATION_NAME)))
+      !(await this.containers.projects.isLeftOver(target, this.planner.projectName(INGRESS_INSTALLATION_NAME)))
     ) {
       throw new OperationError(
         'Ports 80 and 443 are used by another program on the server (e.g. an integrated stack): the shared ingress cannot start',
@@ -700,7 +701,7 @@ export class AppStoreOperationsService {
   }
 
   private async waitForContainers(
-    target: ComposeHostTarget,
+    target: ContainerHostTarget,
     project: string,
     oneTime: ReadonlySet<string>,
   ): Promise<{ healthy: boolean; running: number; total: number; message: string }> {
@@ -709,7 +710,7 @@ export class AppStoreOperationsService {
 
     while (Date.now() - startedAt < (last.starting > 0 ? STARTING_WAIT_MS : STATUS_WAIT_MS)) {
       last = parseProjectStatus(
-        (await this.containerManager.exec(target, projectStatusScript(project))).stdout ?? '',
+        (await this.containers.hosts.exec(target, projectStatusScript(project))).stdout ?? '',
         oneTime,
       );
 
@@ -745,10 +746,10 @@ export class AppStoreOperationsService {
     await this.installations.updateStatus(installation.id, { status: 'removing', statusMessage: null });
 
     const owner = this.planner.owner(installation.id);
-    const target = await this.containerManager.target(installation.subscriptionId, installation.subscriptionItemId);
+    const target = await this.containers.hosts.getTarget(installation.subscriptionId, installation.subscriptionItemId);
 
     log.push(`Removing ${installation.project}${operation.params.deleteData ? ' with its data' : ''}`);
-    await this.containerManager.removeOwned(
+    await this.containers.projects.removeOwned(
       target,
       owner,
       installation.project,
@@ -793,9 +794,9 @@ export class AppStoreOperationsService {
   async refreshStatus(installation: AppStoreServerInstallation): Promise<void> {
     if (!['running', 'degraded', 'stopped'].includes(installation.status)) return;
 
-    const target = await this.containerManager.target(installation.subscriptionId, installation.subscriptionItemId);
+    const target = await this.containers.hosts.getTarget(installation.subscriptionId, installation.subscriptionItemId);
     const status = parseProjectStatus(
-      (await this.containerManager.exec(target, projectStatusScript(installation.project))).stdout ?? '',
+      (await this.containers.hosts.exec(target, projectStatusScript(installation.project))).stdout ?? '',
       oneTimeServices(installation.composeYaml),
     );
     const next =

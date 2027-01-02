@@ -1,4 +1,4 @@
-import { addDays, addMonths, endOfMonth } from './iso-dates.utils';
+import { addDays, addMonths, endOfMonth, localDay } from './iso-dates.utils';
 
 describe('iso dates', () => {
   it('adds days over the end of the year, and takes them away again', () => {
@@ -18,5 +18,11 @@ describe('iso dates', () => {
 
   it('ignores the time of a timestamp', () => {
     expect(addDays('2026-05-05T23:59:00Z', 1)).toBe('2026-05-06');
+  });
+
+  it('knows the day where the computer is', () => {
+    expect(localDay(new Date(2027, 0, 2, 0, 5))).toBe('2027-01-02');
+    expect(localDay(new Date(2027, 10, 30, 23, 55))).toBe('2027-11-30');
+    expect(localDay()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

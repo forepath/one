@@ -181,7 +181,7 @@
             i18n-hint="@@featureAdminProjects-currencyCreateHint"
             hint="Currency of the rates. Leave empty to use the customer's billing currency."
           >
-            <framework-currency-select
+            <decabill-currency-select
               inputId="createProjectCurrency"
               [(currency)]="createCurrency"
               [allowEmpty]="true"
@@ -411,7 +411,7 @@
             i18n-hint="@@featureAdminProjects-currencyEditHint"
             hint="Currency of the rates and the price limit."
           >
-            <framework-currency-select
+            <decabill-currency-select
               inputId="editProjectCurrency"
               [(currency)]="editCurrency"
               [disabled]="editBillingCurrency !== null"

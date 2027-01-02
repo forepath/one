@@ -10,7 +10,7 @@ The Application Store is a **self-contained first-party contributor**:
 
 - **Backend** (`contributors/application-store`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. Deployments go through the internal module API of the [Containers add-on](./container-manager.md#owned-projects), hostnames through the [DNS add-on](./dns-manager.md#owned-records) and firewall openings through the [Network add-on](./network-manager.md#internal-module-api).
 - **Shared format library** (`libs/domains/decabill/shared/util-app-store`): manifest schema, value expressions, `.env` rendering, the policy lint and the compose renderer (browser safe, used by the billing manager and the console).
-- **Console** (`contributors/application-store`): the service tab, the store, the installations and repositories pages, the install wizard, setting labels and notifications. The advanced mode hands drafts to the Containers add-on through a neutral compose draft handoff; nothing outside the folder knows the store.
+- **Console** (`contributors/application-store`): the service tab, the store, the installations and repositories pages, the install wizard, setting labels and notifications. The advanced mode hands drafts to the console part of the Containers add-on (`CONTAINER_MANAGER_CONSOLE`); nothing outside the folder knows the store.
 
 ## Overview
 

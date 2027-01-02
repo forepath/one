@@ -1,3 +1,4 @@
+import { MAX_SWARM_STACK_VOLUMES, type SwarmStackVolume, type SwarmState } from '@decabill/container-manager-api';
 import type {
   AppLimitOverrides,
   AppServiceLimits,
@@ -25,12 +26,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { MAX_SWARM_STACK_VOLUMES } from '../../container-manager/constants/container-swarm-volumes.constants';
-import type { SwarmState } from '../../container-manager/constants/container-swarm.constants';
-import {
-  SwarmStackVolumeChoiceDto,
-  type SwarmStackVolumeDto,
-} from '../../container-manager/dto/container-swarm-volume.dto';
 import {
   APP_STORE_WEB_ENTRY_MODES,
   type AppInstallationStatus,
@@ -41,6 +36,8 @@ import {
   type AppStoreSwarmBlocker,
   type AppStoreWebEntryMode,
 } from '../constants/application-store.constants';
+
+import { AppVolumeChoiceDto } from './app-volume-choice.dto';
 
 // ---- Requests ----
 
@@ -118,8 +115,8 @@ export class AppInstallationCreateDto extends AppInstallationBindingsDto {
   @IsArray()
   @ArrayMaxSize(MAX_SWARM_STACK_VOLUMES)
   @ValidateNested({ each: true })
-  @Type(() => SwarmStackVolumeChoiceDto)
-  volumes?: SwarmStackVolumeChoiceDto[];
+  @Type(() => AppVolumeChoiceDto)
+  volumes?: AppVolumeChoiceDto[];
 }
 
 export class AppInstallationChangeDto extends AppInstallationBindingsDto {
@@ -139,8 +136,8 @@ export class AppInstallationChangeDto extends AppInstallationBindingsDto {
   @IsArray()
   @ArrayMaxSize(MAX_SWARM_STACK_VOLUMES)
   @ValidateNested({ each: true })
-  @Type(() => SwarmStackVolumeChoiceDto)
-  volumes?: SwarmStackVolumeChoiceDto[];
+  @Type(() => AppVolumeChoiceDto)
+  volumes?: AppVolumeChoiceDto[];
 }
 
 export class AppInstallationUpdateDto {
@@ -153,8 +150,8 @@ export class AppInstallationUpdateDto {
   @IsArray()
   @ArrayMaxSize(MAX_SWARM_STACK_VOLUMES)
   @ValidateNested({ each: true })
-  @Type(() => SwarmStackVolumeChoiceDto)
-  volumes?: SwarmStackVolumeChoiceDto[];
+  @Type(() => AppVolumeChoiceDto)
+  volumes?: AppVolumeChoiceDto[];
 }
 
 export class AppInstallationRemoveDto {
@@ -576,7 +573,7 @@ export interface AppStoreSwarmPreviewDto {
   origin: string;
   warnings: string[];
   /** Local data of the installation itself, and what has to be decided about it. */
-  volumes: SwarmStackVolumeDto[];
+  volumes: SwarmStackVolume[];
 }
 
 export type AppStoreEntryNameReason = 'name_in_use' | 'domain_missing' | 'no_hostname' | 'no_address' | 'needs_entry';

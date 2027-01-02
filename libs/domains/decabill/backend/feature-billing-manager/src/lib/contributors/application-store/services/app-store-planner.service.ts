@@ -28,7 +28,6 @@ import { BadRequestException, ConflictException, Inject, Injectable, Optional } 
 import { PortClaimsService } from '../../../contributor-host/port-claims.service';
 import { LeasedHostnameDnsService } from '../../../dns/services/leased-hostname-dns.service';
 import { HostnameReservationService } from '../../../services/hostname-reservation.service';
-import { parseEnvFile } from '../../container-manager/utils/container-compose-document.utils';
 import { APP_STORE_ERROR_CODES, APP_STORE_MODULE_KEY } from '../constants/application-store.constants';
 import { appStoreAcmeEmail } from '../constants/application-store.settings';
 import type { AppInstallationBindingsDto } from '../dto/application-store.dto';
@@ -41,6 +40,7 @@ import { AppStoreInstallationsRepository } from '../repositories/app-store-insta
 import { AppStoreWebEntriesRepository } from '../repositories/app-store-web-entries.repository';
 import { addressKindAllowed } from '../utils/app-store-host-options.utils';
 import { matchPatternWithTimeout } from '../utils/app-store-pattern.utils';
+import { parseEnvFile } from '../utils/env-file.utils';
 
 import { AppStoreAccessService, type AppStoreActor, type AppStoreServiceContext } from './app-store-access.service';
 import { type AppStoreHostOptions, AppStoreHostOptionsService } from './app-store-host-options.service';

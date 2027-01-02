@@ -110,10 +110,10 @@ async function start(builtIn: Registration[], external: Registration[] = []) {
 }
 
 describe('RegistrationsModule', () => {
-  it('registers the contributions in the order of the relations', async () => {
+  it('registers the contributions in the order of the list', async () => {
     const module = await start([polite, greeting]);
 
-    expect(module.get(GreeterRegistry, { strict: false }).greeters).toEqual(['greeting: plain', 'polite: Hello!']);
+    expect(module.get(GreeterRegistry, { strict: false }).greeters).toEqual(['polite: Hello!', 'greeting: plain']);
     await module.close();
   });
 

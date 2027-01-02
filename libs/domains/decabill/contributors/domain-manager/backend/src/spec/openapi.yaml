@@ -1,0 +1,2165 @@
+paths:
+  /contributor/addon/domain-manager/plans:
+    get:
+      summary: List the plans domains are ordered with
+      operationId: domainsListPlans
+      security:
+        - bearerAuth: ['domains:read']
+      description: >-
+        Active domain plans. Orders use `POST /subscriptions` or the cart with the `domain*` keys of `RequestedConfig`; `POST /pricing/preview` shows setup fee, first and renewal price before. Requires `domains:read` scope for PAT callers.
+      responses:
+        '200':
+          description: List the plans domains are ordered with
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DomainPlan'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/plans/{planId}/tlds:
+    get:
+      summary: List the domain endings of a plan
+      operationId: domainsListTlds
+      security:
+        - bearerAuth: ['domains:read']
+      description: >-
+        What each registrar can do per ending and which extra contact fields the registry asks for. Check them before an order: the contacts need the required fields. Requires `domains:read` scope for PAT callers.
+      parameters:
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: List the domain endings of a plan
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DomainTld'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/check:
+    post:
+      summary: Check whether domains are available
+      operationId: domainsCheckAvailability
+      x-mcp-access: read
+      security:
+        - bearerAuth: ['domains:read']
+      description: >-
+        Up to 10 names (rate limited); nothing is reserved. `customerCloudAccountId` checks with an own registrar account. Requires `domains:read` scope for PAT callers.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainCheckInput'
+      responses:
+        '200':
+          description: Check whether domains are available
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DomainCheckResult'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/accounts/{accountId}/domains:
+    get:
+      summary: List domains of an own registrar account
+      operationId: domainsListConnectable
+      security:
+        - bearerAuth: ['domains:read']
+      description: >-
+        Domains that are in the account and not managed here yet. They are connected with an order (`domainAction: connect`). Requires `domains:read` scope for PAT callers.
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: List domains of an own registrar account
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConnectableDomain'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains:
+    get:
+      summary: List domains
+      operationId: domainsList
+      security:
+        - bearerAuth: ['domains:read']
+      description: >-
+        Own domains only. Sorted by name. Requires `domains:read` scope for PAT callers.
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 100 }
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/DomainStatus' }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: List domains
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainList'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains/{id}:
+    get:
+      summary: Get a domain
+      operationId: domainsGet
+      security:
+        - bearerAuth: ['domains:read']
+      description: >-
+        `capabilities` says what can be changed now. While `status` is `ordered` or `pending` the order is running at the registrar: read it again later and never order the domain a second time. Own domains only. Requires `domains:read` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Get a domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains/{id}/operations:
+    get:
+      summary: List orders and renewals of a domain
+      operationId: domainsListOperations
+      security:
+        - bearerAuth: ['domains:read']
+      description: >-
+        The paid calls to the registrar with their result. `unclear` ones are looked up and never repeated blindly. Own domains only. Requires `domains:read` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: List orders and renewals of a domain
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DomainOperation'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/subscriptions/{subscriptionId}/domain:
+    get:
+      summary: Get the domain of a subscription
+      operationId: domainsGetOfSubscription
+      security:
+        - bearerAuth: ['domains:read']
+      description: >-
+        Own domains only. Requires `domains:read` scope for PAT callers.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Get the domain of a subscription
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains/{id}/nameservers:
+    put:
+      summary: Change the nameservers
+      operationId: domainsSetNameservers
+      security:
+        - bearerAuth: ['domains:write']
+      description: >-
+        `zone` uses the DNS zone managed here (it is created if needed), `external` the given names. DNSSEC is switched off, because the keys belong to the old nameservers. Own domains only. Requires `domains:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainNameserversInput'
+      responses:
+        '200':
+          description: Change the nameservers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains/{id}/lock:
+    put:
+      summary: Switch the transfer lock
+      operationId: domainsSetLock
+      security:
+        - bearerAuth: ['domains:write']
+      description: >-
+        A locked domain cannot be moved to another registrar. Own domains only. Requires `domains:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainSwitchInput'
+      responses:
+        '200':
+          description: Switch the transfer lock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains/{id}/privacy:
+    put:
+      summary: Switch the WHOIS privacy
+      operationId: domainsSetPrivacy
+      security:
+        - bearerAuth: ['domains:write']
+      description: >-
+        Hides the contact data in public queries, where the registry allows it. Own domains only. Requires `domains:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainSwitchInput'
+      responses:
+        '200':
+          description: Switch the WHOIS privacy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains/{id}/dnssec:
+    put:
+      summary: Switch DNSSEC
+      operationId: domainsSetDnssec
+      x-mcp-access: delete
+      security:
+        - bearerAuth: ['domains:write']
+      description: >-
+        For the zone managed here one switch signs the zone and publishes its key. External nameservers need `dsRecords`. Wrong keys make the domain unreachable. Own domains only. Requires `domains:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainDnssecInput'
+      responses:
+        '200':
+          description: Switch DNSSEC
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains/{id}/contacts:
+    put:
+      summary: Change the contacts
+      operationId: domainsSetContacts
+      x-mcp-access: delete
+      security:
+        - bearerAuth: ['domains:write']
+      description: >-
+        A new owner can start a change of ownership that the registry has to be told and that may need a confirmation by email; it can lock transfers for 60 days. Own domains only. Requires `domains:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainContactsInput'
+      responses:
+        '200':
+          description: Change the contacts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains/{id}/renew:
+    post:
+      summary: Renew a domain early
+      operationId: domainsRenew
+      x-mcp-access: delete
+      security:
+        - bearerAuth: ['domains:write']
+      description: >-
+        Possible from 90 days before it expires. Buys the next year at the registrar, which cannot be undone; it is paid by the next period of the subscription. Own domains only. Requires `domains:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Renew a domain early
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains/{id}/retry:
+    post:
+      summary: Try a refused order again
+      operationId: domainsRetry
+      x-mcp-access: delete
+      security:
+        - bearerAuth: ['domains:write']
+      description: >-
+        Only while `status` is `failed`. Transfers need a new `authCode`. The order cannot be undone. Own domains only. Requires `domains:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainRetryInput'
+      responses:
+        '200':
+          description: Try a refused order again
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains/{id}/refresh:
+    post:
+      summary: Read a domain from the registrar now
+      operationId: domainsRefresh
+      security:
+        - bearerAuth: ['domains:write']
+      description: >-
+        Own domains only. Requires `domains:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Read a domain from the registrar now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains/{id}/verification-email:
+    post:
+      summary: Send the confirmation email to the owner again
+      operationId: domainsResendVerification
+      security:
+        - bearerAuth: ['domains:write']
+      description: >-
+        Only while `ownerVerificationPending`. Own domains only. Requires `domains:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Sent
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/domains/{id}/auth-code:
+    post:
+      summary: Show the transfer code
+      operationId: domainsRevealAuthCode
+      security:
+        - bearerAuth: []
+      description: >-
+        The code to move the domain to another registrar, shown once and never stored. Accounts with a local password confirm it (and their second factor). Only in a signed-in console session: personal access tokens get 403.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainAuthCodeInput'
+      responses:
+        '200':
+          description: Show the transfer code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainAuthCode'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/contacts:
+    get:
+      summary: List domain contacts
+      operationId: domainContactsList
+      security:
+        - bearerAuth: ['domain_contacts:read']
+      description: >-
+        Own contacts; they can be prepared before the first order. Requires `domain_contacts:read` scope for PAT callers.
+      responses:
+        '200':
+          description: List domain contacts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DomainContact'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: Create a domain contact
+      operationId: domainContactsCreate
+      security:
+        - bearerAuth: ['domain_contacts:write']
+      description: >-
+        Up to 100 contacts. `extra` holds the fields single domain endings ask for. Requires `domain_contacts:write` scope for PAT callers.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainContactInput'
+      responses:
+        '201':
+          description: Create a domain contact
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainContact'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/domain-manager/contacts/{id}:
+    get:
+      summary: Get a domain contact
+      operationId: domainContactsGet
+      security:
+        - bearerAuth: ['domain_contacts:read']
+      description: >-
+        Own contacts only. Requires `domain_contacts:read` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Get a domain contact
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainContact'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: Change a domain contact
+      operationId: domainContactsUpdate
+      security:
+        - bearerAuth: ['domain_contacts:write']
+      description: >-
+        Changes the stored data. Domains using it get the new data when their contacts are saved again. Requires `domain_contacts:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainContactInput'
+      responses:
+        '200':
+          description: Change a domain contact
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainContact'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Delete a domain contact
+      operationId: domainContactsDelete
+      security:
+        - bearerAuth: ['domain_contacts:write']
+      description: >-
+        Refused while a domain uses it (409 `DOMAIN_CONTACT_IN_USE`). Requires `domain_contacts:write` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/domains:
+    get:
+      tags: [Admin Billing]
+      summary: List domains
+      operationId: adminDomainsList
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        Any domain of the tenant. Sorted by name. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 100 }
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/DomainStatus' }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: List domains
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DomainList'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/domains/{id}:
+    get:
+      tags: [Admin Billing]
+      summary: Get a domain
+      operationId: adminDomainsGet
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        `capabilities` says what can be changed now. While `status` is `ordered` or `pending` the order is running at the registrar: read it again later and never order the domain a second time. Any domain of the tenant. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Get a domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/domains/{id}/operations:
+    get:
+      tags: [Admin Billing]
+      summary: List orders and renewals of a domain
+      operationId: adminDomainsListOperations
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        The paid calls to the registrar with their result. `unclear` ones are looked up and never repeated blindly. Any domain of the tenant. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: List orders and renewals of a domain
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DomainOperation'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/subscriptions/{subscriptionId}/domain:
+    get:
+      tags: [Admin Billing]
+      summary: Get the domain of a subscription
+      operationId: adminDomainsGetOfSubscription
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        Any domain of the tenant. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Get the domain of a subscription
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/domains/{id}/nameservers:
+    put:
+      tags: [Admin Billing]
+      summary: Change the nameservers
+      operationId: adminDomainsSetNameservers
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        `zone` uses the DNS zone managed here (it is created if needed), `external` the given names. DNSSEC is switched off, because the keys belong to the old nameservers. Any domain of the tenant. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainNameserversInput'
+      responses:
+        '200':
+          description: Change the nameservers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/domains/{id}/lock:
+    put:
+      tags: [Admin Billing]
+      summary: Switch the transfer lock
+      operationId: adminDomainsSetLock
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        A locked domain cannot be moved to another registrar. Any domain of the tenant. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainSwitchInput'
+      responses:
+        '200':
+          description: Switch the transfer lock
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/domains/{id}/privacy:
+    put:
+      tags: [Admin Billing]
+      summary: Switch the WHOIS privacy
+      operationId: adminDomainsSetPrivacy
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        Hides the contact data in public queries, where the registry allows it. Any domain of the tenant. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainSwitchInput'
+      responses:
+        '200':
+          description: Switch the WHOIS privacy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/domains/{id}/dnssec:
+    put:
+      tags: [Admin Billing]
+      summary: Switch DNSSEC
+      operationId: adminDomainsSetDnssec
+      x-mcp-access: delete
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        For the zone managed here one switch signs the zone and publishes its key. External nameservers need `dsRecords`. Wrong keys make the domain unreachable. Any domain of the tenant. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainDnssecInput'
+      responses:
+        '200':
+          description: Switch DNSSEC
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/domains/{id}/contacts:
+    put:
+      tags: [Admin Billing]
+      summary: Change the contacts
+      operationId: adminDomainsSetContacts
+      x-mcp-access: delete
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        A new owner can start a change of ownership that the registry has to be told and that may need a confirmation by email; it can lock transfers for 60 days. Any domain of the tenant. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainContactsInput'
+      responses:
+        '200':
+          description: Change the contacts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/domains/{id}/renew:
+    post:
+      tags: [Admin Billing]
+      summary: Renew a domain early
+      operationId: adminDomainsRenew
+      x-mcp-access: delete
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        Possible from 90 days before it expires. Buys the next year at the registrar, which cannot be undone; it is paid by the next period of the subscription. Any domain of the tenant. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Renew a domain early
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/domains/{id}/retry:
+    post:
+      tags: [Admin Billing]
+      summary: Try a refused order again
+      operationId: adminDomainsRetry
+      x-mcp-access: delete
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        Only while `status` is `failed`. Transfers need a new `authCode`. The order cannot be undone. Any domain of the tenant. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DomainRetryInput'
+      responses:
+        '200':
+          description: Try a refused order again
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/domains/{id}/refresh:
+    post:
+      tags: [Admin Billing]
+      summary: Read a domain from the registrar now
+      operationId: adminDomainsRefresh
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        Any domain of the tenant. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Read a domain from the registrar now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Domain'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/domains/{id}/verification-email:
+    post:
+      tags: [Admin Billing]
+      summary: Send the confirmation email to the owner again
+      operationId: adminDomainsResendVerification
+      security:
+        - bearerAuth: ['domains:admin']
+      description: >-
+        Only while `ownerVerificationPending`. Any domain of the tenant. Requires `domains:admin` scope for PAT callers.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Sent
+        '400':
+          description: Invalid input, not possible for this domain, or refused by the registrar (`code`, `reason`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict (`code` names the reason)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: The registrar cannot be reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/domain-manager/contacts:
+    get:
+      tags: [Admin Billing]
+      summary: List the domain contacts of all customers
+      operationId: adminDomainContactsList
+      security:
+        - bearerAuth: ['domain_contacts:admin']
+      description: >-
+        Contacts of the tenant. Requires `domain_contacts:admin` scope for PAT callers.
+      responses:
+        '200':
+          description: List the domain contacts of all customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DomainContact'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not allowed or suspended service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    DomainStatus:
+      type: string
+      description: >-
+        `ordered`: not sent yet. `pending`: waiting for the registry. `failed`: refused, can be tried again.
+        `ended`: no longer managed here.
+      enum:
+        [
+          ordered,
+          pending,
+          active,
+          failed,
+          expired,
+          redemption,
+          transferring_out,
+          ended,
+        ]
+    DomainPlan:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+    DomainRegistrarRef:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, example: opensrs }
+        name: { type: string }
+    DomainTld:
+      type: object
+      required: [tld, registrars]
+      properties:
+        tld: { type: string, example: com }
+        registrars:
+          type: array
+          items:
+            type: object
+            required: [id, name, capabilities, contactFields]
+            properties:
+              id: { type: string, example: opensrs }
+              name: { type: string }
+              capabilities:
+                { $ref: '#/components/schemas/DomainTldCapabilities' }
+              contactFields:
+                type: array
+                description: Fields the registry asks for in `extra` of the contacts
+                items:
+                  type: object
+                  required: [key, label, required]
+                  properties:
+                    key: { type: string }
+                    label: { type: string }
+                    required: { type: boolean }
+                    options:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          value: { type: string }
+                          label: { type: string }
+    DomainTldCapabilities:
+      type: object
+      properties:
+        register: { type: boolean }
+        transferIn: { type: boolean }
+        contacts: { type: boolean }
+        nameservers: { type: boolean }
+        dnssec: { type: boolean }
+        transferLock: { type: boolean }
+        privacy: { type: boolean }
+        authCode: { type: boolean }
+        autoRenewControl: { type: boolean }
+        renewal: { type: string, enum: [explicit, automatic] }
+    DomainCheckInput:
+      type: object
+      required: [planId, names]
+      properties:
+        planId: { type: string, format: uuid }
+        names:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items: { type: string, maxLength: 253, example: example.com }
+        customerCloudAccountId:
+          { type: string, format: uuid, description: Own registrar account }
+    DomainCheckResult:
+      type: object
+      required: [name, displayName, availability, registrar]
+      properties:
+        name: { type: string }
+        displayName: { type: string }
+        availability:
+          type: string
+          description: '`unsupported`: the plan does not offer the ending. `premium` names cannot be ordered.'
+          enum: [available, taken, premium, invalid, unknown, unsupported]
+        registrar:
+          nullable: true
+          allOf: [{ $ref: '#/components/schemas/DomainRegistrarRef' }]
+    ConnectableDomain:
+      type: object
+      required: [name, expiresAt]
+      properties:
+        name: { type: string }
+        expiresAt: { type: string, format: date-time, nullable: true }
+    DomainDsRecord:
+      type: object
+      required: [keyTag, algorithm, digestType, digest]
+      properties:
+        keyTag: { type: integer, minimum: 0, maximum: 65535 }
+        algorithm: { type: integer, minimum: 1, maximum: 255 }
+        digestType: { type: integer, minimum: 1, maximum: 255 }
+        digest: { type: string, pattern: '^[0-9a-fA-F]{40,128}$' }
+        publicKey:
+          {
+            type: string,
+            description: 'Public key (base64), needed by registries like .de',
+          }
+    DomainNameserversInput:
+      type: object
+      required: [mode]
+      properties:
+        mode: { type: string, enum: [zone, external] }
+        nameservers:
+          type: array
+          description: '2 to 8 names, only for `external`'
+          maxItems: 8
+          items: { type: string }
+    DomainSwitchInput:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+    DomainDnssecInput:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+        dsRecords:
+          type: array
+          description: Only for external nameservers
+          maxItems: 8
+          items: { $ref: '#/components/schemas/DomainDsRecord' }
+    DomainContactsInput:
+      type: object
+      required: [ownerContactId]
+      properties:
+        ownerContactId: { type: string, format: uuid }
+        adminContactId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: 'Without one the owner is used',
+          }
+        techContactId: { type: string, format: uuid, nullable: true }
+        billingContactId: { type: string, format: uuid, nullable: true }
+    DomainRetryInput:
+      type: object
+      properties:
+        authCode: { type: string, maxLength: 255 }
+        ownerContactId: { type: string, format: uuid }
+    DomainAuthCodeInput:
+      type: object
+      properties:
+        currentPassword: { type: string }
+        code: { type: string }
+        method: { type: string }
+        webauthn: { type: object, additionalProperties: true }
+    DomainAuthCode:
+      type: object
+      required: [authCode]
+      properties:
+        authCode: { type: string }
+    Domain:
+      type: object
+      required: [id, name, status, registrar, capabilities]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        ownerEmail:
+          { type: string, nullable: true, description: Administrators only }
+        subscriptionId: { type: string, format: uuid }
+        subscriptionItemId: { type: string, format: uuid }
+        name: { type: string }
+        displayName: { type: string }
+        tld: { type: string }
+        action: { type: string, enum: [register, transfer, connect] }
+        status: { $ref: '#/components/schemas/DomainStatus' }
+        errorCode: { type: string, nullable: true }
+        registrar: { $ref: '#/components/schemas/DomainRegistrarRef' }
+        ownAccount:
+          {
+            type: boolean,
+            description: "In the customer's own registrar account",
+          }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        renewsAt:
+          {
+            type: string,
+            format: date-time,
+            nullable: true,
+            description: 'Null: the domain is not renewed',
+          }
+        contractEndedAt: { type: string, format: date-time, nullable: true }
+        suspended: { type: boolean }
+        nameserverMode: { type: string, enum: [zone, external] }
+        nameservers: { type: array, items: { type: string } }
+        zone:
+          type: object
+          properties:
+            id: { type: string, format: uuid, nullable: true }
+            state:
+              type: string
+              description: '`kept`: the zone exists, the domain still uses its old nameservers. `blocked`: staff looks into it.'
+              enum: [none, pending, kept, ready, blocked]
+            nameservers: { type: array, items: { type: string } }
+        transferLock: { type: boolean, nullable: true }
+        privacy: { type: boolean, nullable: true }
+        dnssec:
+          type: object
+          properties:
+            enabled: { type: boolean }
+            dsRecords:
+              {
+                type: array,
+                items: { $ref: '#/components/schemas/DomainDsRecord' },
+              }
+        contacts:
+          type: object
+          properties:
+            owner: { type: string, format: uuid, nullable: true }
+            admin: { type: string, format: uuid, nullable: true }
+            tech: { type: string, format: uuid, nullable: true }
+            billing: { type: string, format: uuid, nullable: true }
+        ownerVerificationPending: { type: boolean }
+        capabilities:
+          type: object
+          description: What can be changed right now
+          properties:
+            contacts: { type: boolean }
+            nameservers: { type: boolean }
+            dnssec: { type: boolean }
+            transferLock: { type: boolean }
+            privacy: { type: boolean }
+            authCode: { type: boolean }
+            autoRenewControl: { type: boolean }
+            retry: { type: boolean }
+            renew: { type: boolean }
+            resendVerification: { type: boolean }
+        lastSyncedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    DomainList:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Domain' } }
+        total: { type: integer }
+    DomainOperation:
+      type: object
+      required: [id, kind, status]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [register, transfer, renew, owner_change] }
+        status:
+          { type: string, enum: [sending, waiting, succeeded, failed, unclear] }
+        errorCode: { type: string, nullable: true }
+        attempts: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    DomainContactInput:
+      type: object
+      required:
+        [
+          type,
+          firstName,
+          lastName,
+          street,
+          postalCode,
+          city,
+          countryCode,
+          phone,
+          email,
+        ]
+      properties:
+        label: { type: string, maxLength: 100 }
+        type: { type: string, enum: [person, organization] }
+        organization:
+          {
+            type: string,
+            maxLength: 150,
+            nullable: true,
+            description: Required for organizations,
+          }
+        firstName: { type: string, maxLength: 80 }
+        lastName: { type: string, maxLength: 80 }
+        street: { type: string, maxLength: 150 }
+        postalCode: { type: string, maxLength: 20 }
+        city: { type: string, maxLength: 100 }
+        state: { type: string, maxLength: 100, nullable: true }
+        countryCode: { type: string, minLength: 2, maxLength: 2, example: DE }
+        phone: { type: string, example: '+4930123456' }
+        email: { type: string, format: email }
+        extra:
+          type: object
+          description: Fields single domain endings ask for (see the list of endings)
+          additionalProperties: { type: string }
+    DomainContact:
+      allOf:
+        - $ref: '#/components/schemas/DomainContactInput'
+        - type: object
+          required: [id, userId, label, domainCount]
+          properties:
+            id: { type: string, format: uuid }
+            userId: { type: string, format: uuid }
+            ownerEmail:
+              { type: string, nullable: true, description: Administrators only }
+            domainCount: { type: integer, description: Domains using it }
+            createdAt: { type: string, format: date-time }

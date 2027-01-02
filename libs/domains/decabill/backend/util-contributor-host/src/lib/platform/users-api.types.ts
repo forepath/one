@@ -8,3 +8,21 @@ export interface UserRecord {
 export interface UsersApi {
   findByIdForTenant(id: string): Promise<UserRecord | null>;
 }
+
+/** What somebody entered to confirm a sensitive action. Never log it. */
+export interface UserConfirmationProof {
+  currentPassword?: string;
+  code?: string;
+  method?: 'email' | 'totp' | 'webauthn' | 'backup_code';
+  /** Answer of the security key as the browser returns it. */
+  webauthn?: object;
+}
+
+/** Asks for the password again before something sensitive happens. */
+export interface UserConfirmationApi {
+  /**
+   * Refuses the request (401) without the right password and second factor. Accounts without a local password have
+   * nothing to enter.
+   */
+  assertConfirmed(principal: { userId: string; sid?: string }, proof: UserConfirmationProof): Promise<void>;
+}

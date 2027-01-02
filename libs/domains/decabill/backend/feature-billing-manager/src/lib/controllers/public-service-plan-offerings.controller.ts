@@ -1,3 +1,4 @@
+import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import {
   CustomerCloudAccountMode,
   normalizeAllowedProviders,
@@ -6,7 +7,16 @@ import {
 } from '@forepath/decabill/backend/util-contributor-host';
 import { Public } from '@forepath/identity/backend';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Controller, Get, NotFoundException, Optional, ParseIntPipe, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  NotFoundException,
+  Optional,
+  ParseIntPipe,
+  Query,
+  Inject,
+} from '@nestjs/common';
 
 import { toApiServiceTypeId } from '../constants/service-type-id.constants';
 import { mapEffectiveDocumentTermsToResponse } from '../dto/document-terms.dto';
@@ -15,11 +25,9 @@ import { ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
-import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
 import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PricingService } from '../services/pricing.service';
 import { NO_START_RATES, StartRatesService } from '../services/start-rates.service';
-import { TaxCalculationService } from '../services/tax-calculation.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { documentTermsLayerFromFields } from '../utils/document-terms.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
@@ -36,8 +44,8 @@ export class PublicServicePlanOfferingsController {
   constructor(
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly withdrawalPolicyService: WithdrawalPolicyService,
     private readonly planPrices: PlanInfrastructurePriceService,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,

@@ -1,5 +1,7 @@
 /** Persisted cart and unified checkout (customer). Mirrors the billing API's cart DTOs. */
 
+import { STORED_SECRET_PLACEHOLDER } from '@forepath/decabill/frontend/util-contributor-host';
+
 import type { BillingIntervalType, ServiceKind } from './billing.types';
 import type { CustomerReferences, CustomerReferencesInput } from './customer-references.types';
 import type { ShopStockStatus } from './shop.types';
@@ -22,7 +24,7 @@ export type CartPromotionConflictResolution = 'keep_existing' | 'replace';
  * Placeholder of a secret value of a plan line's configuration in API responses. Sent back unchanged on an update,
  * the stored value is kept.
  */
-export const CART_SECRET_PLACEHOLDER = '__decabill_secret_unchanged__';
+export const CART_SECRET_PLACEHOLDER = STORED_SECRET_PLACEHOLDER;
 
 /** Upper bounds of one cart (all lines / plan lines among them). */
 export const CART_MAX_LINES = 50;

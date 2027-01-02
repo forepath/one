@@ -13,6 +13,7 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LogOutputComponent } from '@forepath/decabill/frontend/ui-server-resources';
 import {
   FpcAlertComponent,
   FpcItemCardComponent,
@@ -24,7 +25,6 @@ import {
 import { type Observable, type Subscription, timer } from 'rxjs';
 
 import { formatMetricBytes } from '../../../service-detail-page/service-metrics-section/service-metrics.format';
-import { LogOutputComponent } from '../../../shared/log-output/log-output.component';
 import { BACKUPS_POLL_MS } from '../backup-manager.constants';
 import {
   backupErrorMessage,

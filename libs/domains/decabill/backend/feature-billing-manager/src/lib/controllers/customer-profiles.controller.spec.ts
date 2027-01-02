@@ -1,8 +1,8 @@
+import { VatIdValidationSource, VatIdValidationStatus } from '@decabill/tax-currency-api';
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { CustomerType } from '../constants/customer-type.constants';
-import { VatIdValidationSource, VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 import { OfferProfileSummaryService } from '../offers/services/offer-profile-summary.service';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 import { CustomerCurrencyChangeBlockedException, CustomerCurrencyService } from '../services/customer-currency.service';

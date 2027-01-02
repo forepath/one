@@ -65,11 +65,28 @@ function text(value: NotificationPresenter['title'], evt: ServerNotificationEven
   return typeof value === 'function' ? value(evt, format) : value;
 }
 
+/** A module with notices of its own, so that the test does not depend on a real add-on. */
+const EXAMPLE_MODULE: ContributorUiModule = {
+  noticePresenters: (context) => {
+    const link: NotificationPresenter['link'] = (evt) => context.serviceLink(evt, 'example');
+
+    return {
+      'example.link_down': {
+        title: 'Link down',
+        message: (evt) => `The link ${evt.params['interfaceName']} is down.`,
+        link,
+      },
+      'example.link_down.resolved': { title: 'Links up', message: 'All links are up again.', link },
+    };
+  },
+  notificationSources: () => ({ example: 'Example' }),
+};
+
 describe('decabillNotificationPresenters', () => {
   let staff = false;
   const set = decabillNotificationPresenters(
     createDecabillNotificationContext(() => staff),
-    FIRST_PARTY_CONTRIBUTOR_UI_MODULES,
+    [...FIRST_PARTY_CONTRIBUTOR_UI_MODULES, EXAMPLE_MODULE],
   );
 
   afterEach(() => (staff = false));
@@ -143,18 +160,18 @@ describe('decabillNotificationPresenters', () => {
     const known = event(
       'addon.notice',
       {
-        moduleKey: 'interconnect',
-        code: 'interconnect.link_down',
+        moduleKey: 'example',
+        code: 'example.link_down',
         interfaceName: 'wg0',
         subscriptionId: 's',
         itemId: 'i',
       },
-      { source: 'interconnect' },
+      { source: 'example' },
     );
 
-    expect(text(presenter.title, known)).toBe('Interconnect link down');
-    expect(text(presenter.message, known)).toBe('The Interconnect link wg0 of this server is down.');
-    expect(presenter.link?.(known)).toEqual({ commands: ['/subscriptions', 's', 'services', 'i', 'interconnect'] });
+    expect(text(presenter.title, known)).toBe('Link down');
+    expect(text(presenter.message, known)).toBe('The link wg0 is down.');
+    expect(presenter.link?.(known)).toEqual({ commands: ['/subscriptions', 's', 'services', 'i', 'example'] });
 
     const external = event(
       'addon.notice',
@@ -166,10 +183,10 @@ describe('decabillNotificationPresenters', () => {
     expect(text(presenter.message, external)).toBe('Backup failed');
     expect(presenter.link?.(external)).toEqual({ commands: ['/subscriptions', 's', 'services', 'i', 'details'] });
     expect(text(presenter.message, event('addon.notice', { moduleKey: 'x', code: 'x.y' }))).toContain('x.y');
-    expect(set.sources?.['interconnect']).toBe('Interconnect');
+    expect(set.sources?.['example']).toBe('Example');
   });
 
-  it('presents the recovery notices of the built-in add-ons', () => {
+  it('presents the recovery notices of modules', () => {
     const presenter = set.types['addon.notice'];
     const recovery = (moduleKey: string, code: string) =>
       event(
@@ -178,11 +195,9 @@ describe('decabillNotificationPresenters', () => {
         { severity: 'success', source: moduleKey },
       );
 
-    expect(text(presenter.message, recovery('interconnect', 'interconnect.link_down.resolved'))).toBe(
-      'All Interconnect links of this server are up again.',
-    );
-    expect(presenter.link?.(recovery('interconnect', 'interconnect.join_failed.resolved'))).toEqual({
-      commands: ['/subscriptions', 's', 'services', 'i', 'interconnect'],
+    expect(text(presenter.message, recovery('example', 'example.link_down.resolved'))).toBe('All links are up again.');
+    expect(presenter.link?.(recovery('example', 'example.link_down.resolved'))).toEqual({
+      commands: ['/subscriptions', 's', 'services', 'i', 'example'],
     });
   });
 });

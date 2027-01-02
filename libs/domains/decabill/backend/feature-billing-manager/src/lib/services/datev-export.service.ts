@@ -1,17 +1,18 @@
 import { PassThrough } from 'stream';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { DEFAULT_TENANT, runWithTenantId } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { ZipArchive } from 'archiver';
+import { type EntityManager } from 'typeorm';
 
 import { JournalLinkType } from '../accounting/constants/accounting.constants';
 import { AccountingDatevLedgerService } from '../accounting/exports/accounting-datev-ledger.service';
 import { AccountingChartService } from '../accounting/services/accounting-chart.service';
 import { AccountingConfigService } from '../accounting/services/accounting-config.service';
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { DatevExportScope, DatevExportStatus } from '../constants/datev-export.constants';
 import type { DatevExportEntity } from '../entities/datev-export.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
@@ -99,7 +100,7 @@ export class DatevExportService {
     @Optional() private readonly ledgerDatev?: AccountingDatevLedgerService,
     @Optional() private readonly accountingConfig?: AccountingConfigService,
     @Optional() private readonly accountingCharts?: AccountingChartService,
-    @Optional() private readonly fx?: AccountingFxService,
+    @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
   ) {}
 
   async runExport(params: DatevExportRunParams): Promise<DatevExportEntity> {

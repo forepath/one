@@ -1,3 +1,4 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import {
   isValidGtin,
@@ -29,7 +30,6 @@ import {
   type ValidationOptions,
 } from 'class-validator';
 
-import { TaxCategory } from '../../constants/tax-category.constants';
 import { CatalogPriceInputDto } from '../../dto/catalog-price.dto';
 import type { ShipmentStatus } from '../../shipments/constants/shipment.constants';
 import {

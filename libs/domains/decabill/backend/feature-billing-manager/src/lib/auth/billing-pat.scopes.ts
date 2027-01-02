@@ -45,12 +45,6 @@ export const BILLING_PAT_SCOPES = [
   // agent, script output, install / update / probe / revoke
   'nodes:read',
   'nodes:admin',
-  // Interconnect (private networks across servers): read = own networks, members, links, policy, peerings and the
-  // service tab, write = change them (join servers, external devices, routing, peering invitations), admin = every
-  // customer's networks and services
-  'interconnect:read',
-  'interconnect:write',
-  'interconnect:admin',
   // Application Store: read = catalog, own installations and their status, write = install, change, update and remove
   // applications (and reveal their generated secrets), admin = template repositories and every customer's installations
   'applications:read',
@@ -66,16 +60,6 @@ export const BILLING_PAT_SCOPES = [
   'alerts:read',
   'alerts:write',
   'alerts:admin',
-  // Domains: read = own domains, availability and endings, write = change settings (nameservers, lock, DNSSEC,
-  // contacts of a domain), renew and retry; the transfer code is only shown in a signed-in session. Admin = domains of
-  // every customer
-  'domains:read',
-  'domains:write',
-  'domains:admin',
-  // Domain contacts: personal data of domain owners. Admin = contacts of every customer
-  'domain_contacts:read',
-  'domain_contacts:write',
-  'domain_contacts:admin',
   'usage:read',
   'usage:admin',
   // Promotions; write: redeem; admin: manage promotions
@@ -131,9 +115,6 @@ export const BILLING_PAT_SCOPES = [
   // Tenant / global settings (issuer, accounting, DATEV, document branding / terms / notes, numbering, ...);
   // admin-only role even for interactive users (managers cannot change settings)
   'settings:admin',
-  // Changing exchange rates (manual rates, ECB fetch); rates apply to every tenant. Reading stays with billing:admin /
-  // accounting_audit:admin.
-  'exchange_rates:admin',
   // Action center (to-dos of the tenant): read the view, silence / lift silences (admins and managers)
   'action_center:admin',
   // Own notification history (stored server events of the account, every role): read = list, write = mark read,

@@ -53,7 +53,6 @@ import {
 } from '../dto/manual-invoice.dto';
 import { ResumeSubscriptionDto } from '../dto/resume-subscription.dto';
 import { SubscriptionResponseDto } from '../dto/subscription-response.dto';
-import { TaxPreviewRequestDto } from '../dto/tax-preview.dto';
 import { WithdrawSubscriptionDto } from '../dto/withdraw-subscription.dto';
 import { DunningStatisticsService, type DunningStatisticsDto } from '../dunning/services/dunning-statistics.service';
 import { PostalLetterService } from '../postal-providers/postal-letter.service';
@@ -69,7 +68,6 @@ import { EInvoiceFormatConfigService } from '../services/e-invoice-format-config
 import { InvoiceAdminService } from '../services/invoice-admin.service';
 import { InvoiceService } from '../services/invoice.service';
 import { ManualInvoiceService } from '../services/manual-invoice.service';
-import { TaxPreviewService } from '../services/tax-preview.service';
 import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
 import { DecideArticleOrderDto } from '../shop/dto/shop.dto';
 import { InvoiceDocumentSpoolDto } from '../spooler/spool-download.dto';
@@ -92,7 +90,6 @@ export class AdminBillingController {
     private readonly datevExportConfigService: DatevExportConfigService,
     private readonly tenantsGlobalViewsConfig: TenantsGlobalViewsConfigService,
     private readonly billingTenantService: BillingTenantService,
-    private readonly taxPreviewService: TaxPreviewService,
     @Inject(FILES_API) private readonly files: FilesApi,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly accountingConfig: AccountingConfigService,
@@ -100,12 +97,6 @@ export class AdminBillingController {
     private readonly spoolDownloads: SpoolDownloadService,
     @Optional() private readonly postalLetterService?: PostalLetterService,
   ) {}
-
-  @RequireScopes('billing:admin')
-  @Post('tax/preview')
-  async previewTax(@Body() dto: TaxPreviewRequestDto) {
-    return await this.taxPreviewService.preview(dto);
-  }
 
   /** Global default payment / delivery terms (`BILLING_DEFAULT_*`), shown as the inherited value in admin forms. */
   @RequireScopes('billing:admin')

@@ -1,8 +1,7 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
 import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inventory.constants';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
-import { TaxRateConfigService } from '../../services/tax-rate-config.service';
+import { germanTaxCalculation } from '../../testing/tax-calculation.testing';
 import { ArticleOrderStatus, OrderHandling } from '../constants/shop.constants';
 
 import { ArticleOrdersService } from './article-orders.service';
@@ -124,7 +123,7 @@ describe('ArticleOrdersService', () => {
     { findByIdForTenant: jest.fn().mockResolvedValue({ email: 'c@example.com' }) } as never,
     notifications as never,
     { log: jest.fn() } as never,
-    new TaxCalculationService(new TaxRateConfigService()),
+    germanTaxCalculation,
     taxContext as never,
     shipmentsRepository as never,
   );
@@ -495,7 +494,7 @@ describe('ArticleOrdersService', () => {
       { findByIdForTenant: jest.fn().mockResolvedValue({ email: 'c@example.com' }) } as never,
       notifications as never,
       { log: jest.fn() } as never,
-      new TaxCalculationService(new TaxRateConfigService()),
+      germanTaxCalculation,
       taxContext as never,
       shipmentsRepository as never,
       undefined,
@@ -578,7 +577,7 @@ describe('ArticleOrdersService', () => {
       { findByIdForTenant: jest.fn().mockResolvedValue({ email: 'c@example.com' }) } as never,
       notifications as never,
       { log: jest.fn() } as never,
-      new TaxCalculationService(new TaxRateConfigService()),
+      germanTaxCalculation,
       taxContext as never,
       shipmentsRepository as never,
       promotionRedemptions as never,

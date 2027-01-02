@@ -24,6 +24,7 @@ import {
   formatBillingDateRange,
   formatBillingMoney,
 } from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import {
   AdminUpdatesFacade,
@@ -84,7 +85,6 @@ import { NgApexchartsModule } from 'ng-apexcharts';
 import { filter, map, take, withLatestFrom } from 'rxjs';
 
 import { formatProjectMinutes } from '../billing-status-labels';
-import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 
 /** One row of the per-tenant comparison table (all tenants view). */
 interface AdminOverviewTenantRow {

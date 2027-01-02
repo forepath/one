@@ -240,7 +240,14 @@ export function checkRegistrations(options: CheckOptions): RegistrationSet {
 
     return !message;
   });
-  const all = orderRegistrations([...builtIn, ...usable.map(({ registration }) => registration)]);
+  const listed = [...builtIn, ...usable.map(({ registration }) => registration)];
+  const all = orderRegistrations(listed);
+  const starting = new Set(all.ordered);
 
-  return new RegistrationSet(all.ordered, application, [...leftOut, ...all.problems]);
+  return new RegistrationSet(
+    listed.filter((registration) => starting.has(registration)),
+    application,
+    [...leftOut, ...all.problems],
+    all.ordered,
+  );
 }

@@ -1,15 +1,14 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { type VatIdsApi, VAT_IDS } from '@decabill/tax-currency-api';
+import { Injectable, Logger, Inject } from '@nestjs/common';
 
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
-
-import { VatIdValidationService } from './vat-id-validation.service';
 
 @Injectable()
 export class VatIdValidationJobHandler {
   private readonly logger = new Logger(VatIdValidationJobHandler.name);
 
   constructor(
-    private readonly vatIdValidationService: VatIdValidationService,
+    @Inject(VAT_IDS) private readonly vatIdValidationService: VatIdsApi,
     private readonly customerProfilesRepository: CustomerProfilesRepository,
   ) {}
 

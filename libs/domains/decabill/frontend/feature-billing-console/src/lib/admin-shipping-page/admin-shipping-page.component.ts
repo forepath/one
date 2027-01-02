@@ -9,6 +9,7 @@ import {
   type ShippingZoneInput,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import { DB_DL_DELETE, DB_DL_EDIT, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -48,7 +49,6 @@ import {
   catalogPricesPayload,
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
-import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import { activeState } from '../shared/table-states';
 import { ShipmentsNavComponent } from '../shipments/shipments-nav/shipments-nav.component';
 

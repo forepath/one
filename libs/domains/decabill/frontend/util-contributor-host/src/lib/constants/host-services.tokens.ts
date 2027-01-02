@@ -1,5 +1,17 @@
 import { InjectionToken } from '@angular/core';
 
+import type { CodeEditorLoader } from '../types/code-editor.types';
 import type { ConsoleCapabilitiesApi } from '../types/console-capabilities.types';
+import type { ContributorOffersApi } from '../types/contributor-offer.types';
+import type { CountryOption } from '../types/country.types';
+import type { PageTabsApi } from '../types/page-tab.types';
+import type { SecondFactorApi } from '../types/second-factor.types';
 
 export const CONSOLE_CAPABILITIES = new InjectionToken<ConsoleCapabilitiesApi>('DECABILL_CONSOLE_CAPABILITIES');
+export const CODE_EDITOR = new InjectionToken<CodeEditorLoader>('DECABILL_CODE_EDITOR');
+export const PAGE_TABS = new InjectionToken<PageTabsApi>('DECABILL_PAGE_TABS');
+export const CONTRIBUTOR_OFFERS = new InjectionToken<ContributorOffersApi>('DECABILL_CONTRIBUTOR_OFFERS');
+
+/** Countries of addresses, sorted by name. */
+export const COUNTRIES = new InjectionToken<readonly CountryOption[]>('DECABILL_COUNTRIES');
+export const SECOND_FACTOR = new InjectionToken<SecondFactorApi>('DECABILL_SECOND_FACTOR');

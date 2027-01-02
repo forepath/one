@@ -49,7 +49,7 @@ module.exports = {
         {
           entryName: 'container-compose.worker',
           entryPath:
-            'libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/workers/container-compose.worker.ts',
+            'libs/domains/decabill/contributors/container-manager/backend/src/workers/container-compose.worker.ts',
         },
       ],
       tsConfig: './tsconfig.app.json',

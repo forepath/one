@@ -63,6 +63,7 @@ import {
   isValidOsImageId,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import {
   DB_DL_DELETE,
   dbBulkSummary,
@@ -154,7 +155,6 @@ import {
   MeterOverridePriceRows,
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
-import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import {
   applyMeterIncludedUsageOverride,
   applyMeterOverridePrices,

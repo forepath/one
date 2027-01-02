@@ -169,7 +169,7 @@ Rates are also needed without accounting: reports and dashboards convert documen
 
 - summary: functional currency of the tenant, foreign currencies used by its documents, currencies without a current rate (none of at most 14 days before today), date of the latest ECB rate; a warning names the currencies without a current rate;
 - the rate table (installation-wide, newest first, filter by currency and date range) with the source (ECB or manual) and a search field: currency code, source or date (`2026-12`), and currency names ("dollar" finds USD, AUD, CAD …);
-- **Set rate** (currency, date, units per 1 EUR; overrides the ECB rate of that date) and **Fetch ECB rates**. The rate table has no tenant, so both are offered only to tenants on `TENANTS_ALLOW_GLOBAL_VIEWS`, or to any tenant when only one tenant is configured (`403` otherwise). Setting a rate writes an audit log entry (`exchange_rate.set`).
+- **Set rate** (currency, date, units per 1 EUR; overrides the ECB rate of that date) and **Fetch ECB rates**. The rate table has no tenant, so both are offered only to tenants on `TENANTS_ALLOW_GLOBAL_VIEWS`, or to any tenant when only one tenant is configured (`403` otherwise). Setting a rate writes an audit log entry (`exchange_rate.set`). New rates show on open pages without a refresh.
 
 API: `GET /admin/billing/exchange-rates/overview` (includes `canEdit`), `GET /admin/billing/exchange-rates?currency&from&to&search&searchCodes&limit&offset` (`searchCodes`: comma-separated known codes the search also matches; the console sends the codes whose localized name contains the search), `POST /admin/billing/exchange-rates`, `POST /admin/billing/exchange-rates/fetch`.
 

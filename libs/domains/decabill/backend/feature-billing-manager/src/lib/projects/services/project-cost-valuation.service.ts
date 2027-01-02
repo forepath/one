@@ -1,10 +1,10 @@
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
+import { DataSource, type EntityManager } from 'typeorm';
 
-import { AccountingFxService } from '../../accounting/services/accounting-fx.service';
 import { CatalogPriceTargetType, roundToDecimals } from '../../constants/catalog-price.constants';
 import { CatalogPricesRepository } from '../../repositories/catalog-prices.repository';
 
@@ -42,7 +42,7 @@ export class ProjectCostValuationService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly catalogPrices: CatalogPricesRepository,
-    @Optional() private readonly fx?: AccountingFxService,
+    @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
   ) {}
 
   /**

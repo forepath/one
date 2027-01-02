@@ -23,6 +23,7 @@ import {
   type ShipmentStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDateTime, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -54,7 +55,6 @@ import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 
 import { CostCenterSelectComponent } from '../cost-centers/cost-center-select/cost-center-select.component';
 import { formatInventoryQuantity } from '../inventory/inventory-labels';
-import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import { dbServerPaging } from '../shared/server-paging';
 import { ShipmentCarrierFieldsComponent } from '../shipments/shipment-carrier-fields/shipment-carrier-fields.component';
 import {

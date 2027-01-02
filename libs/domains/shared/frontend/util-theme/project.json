@@ -5,5 +5,15 @@
   "prefix": "shared",
   "projectType": "library",
   "tags": ["domain:shared", "scope:frontend", "type:util", "license:agpl"],
-  "targets": {}
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "dependsOn": ["^build"],
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "options": {
+        "project": "libs/domains/shared/frontend/util-theme/ng-package.json",
+        "tsConfig": "libs/domains/shared/frontend/util-theme/tsconfig.lib.json"
+      }
+    }
+  }
 }

@@ -37,7 +37,7 @@ export class ContributorMigrationService {
       ...this.migrationsOf('addon', this.addonModuleRegistry.list()),
       ...this.migrationsOf('integrated', this.integratedStackRegistry.list()),
       ...this.migrationsOf('script', this.scriptModuleRegistry.list()),
-      ...contributorMigrationsOf(this.registrations?.registrations ?? [], DECABILL_APPLICATION),
+      ...contributorMigrationsOf(this.registrations?.startOrder ?? [], DECABILL_APPLICATION),
     ];
   }
 

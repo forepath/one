@@ -642,7 +642,9 @@
                 <!-- Kept alive on the other steps, so going back shows the same results. -->
                 @if (orderPlanFieldsContext(); as context) {
                   <div [class.d-none]="getActiveOrderWizardStepId() !== 'fields'" data-testid="order-plan-fields">
-                    <ng-container *ngComponentOutlet="orderPlanFields()?.component ?? null; inputs: { context }" />
+                    @if (orderPlanFields(); as fields) {
+                      <framework-contributor-tab [tab]="fields" [tabInputs]="{ context }" />
+                    }
                   </div>
                 }
                 @switch (getActiveOrderWizardStepId()) {

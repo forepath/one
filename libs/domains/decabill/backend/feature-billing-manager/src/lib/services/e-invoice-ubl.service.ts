@@ -1,3 +1,4 @@
+import { localizeTaxNote } from '@decabill/tax-currency-api';
 import { Injectable } from '@nestjs/common';
 import { create } from 'xmlbuilder2';
 import type { XMLBuilder } from 'xmlbuilder2/lib/interfaces';
@@ -15,7 +16,6 @@ import { assertCustomerPostalAddress, resolveCustomerPostalAddress } from './cus
 import type { EInvoiceDocumentOptions } from './e-invoice-document-options';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
 import type { InvoicingPeriod } from './invoicing-period.util';
-import { localizeTaxNote } from './tax-treatment.service';
 
 const NS_INVOICE = 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2';
 const NS_CREDIT_NOTE = 'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2';

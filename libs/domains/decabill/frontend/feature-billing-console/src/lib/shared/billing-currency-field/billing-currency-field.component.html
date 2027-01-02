@@ -4,7 +4,7 @@
   label="Billing currency"
   [hint]="changeable() ? changeableHint : null"
 >
-  <framework-currency-select
+  <decabill-currency-select
     [inputId]="controlId()"
     [(currency)]="currency"
     [disabled]="disabled() || !changeable()"

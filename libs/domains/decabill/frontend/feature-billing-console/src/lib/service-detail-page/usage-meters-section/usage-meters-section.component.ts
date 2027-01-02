@@ -9,6 +9,7 @@ import {
   type SubscriptionMeterHistory,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '@forepath/decabill/frontend/ui-billing-format';
+import { MetricRangeSelectorComponent } from '@forepath/decabill/frontend/ui-server-resources';
 import {
   FPC_CHART_AREA_FILL,
   FPC_CHART_GRID,
@@ -21,11 +22,17 @@ import {
   FpcPanelGridComponent,
   FpcSpinnerComponent,
 } from '@forepath/shared/frontend/ui-components';
-import type { ApexAxisChartSeries, ApexChart, ApexDataLabels, ApexFill, ApexStroke, ApexXAxis } from 'ng-apexcharts';
-import { NgApexchartsModule } from 'ng-apexcharts';
+import {
+  type ApexAxisChartSeries,
+  type ApexChart,
+  type ApexDataLabels,
+  type ApexFill,
+  type ApexStroke,
+  type ApexXAxis,
+  NgApexchartsModule,
+} from 'ng-apexcharts';
 import { of, switchMap } from 'rxjs';
 
-import { MetricRangeSelectorComponent } from '../../shared/metric-range-selector/metric-range-selector.component';
 import { AlertThresholdsService } from '../alert-thresholds/alert-thresholds.service';
 import { maxWithLines, meterThresholdLines, thresholdAnnotations } from '../alert-thresholds/alert-thresholds.utils';
 

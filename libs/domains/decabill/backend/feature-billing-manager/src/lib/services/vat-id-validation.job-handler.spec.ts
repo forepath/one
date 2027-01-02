@@ -1,4 +1,4 @@
-import { VatIdValidationSource, VatIdValidationStatus } from '../constants/vat-id-validation.constants';
+import { VatIdValidationSource, VatIdValidationStatus } from '@decabill/tax-currency-api';
 
 import { VatIdValidationJobHandler } from './vat-id-validation.job-handler';
 

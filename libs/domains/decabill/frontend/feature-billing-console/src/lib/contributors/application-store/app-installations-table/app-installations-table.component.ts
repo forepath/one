@@ -12,6 +12,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import type { SwarmStackVolumeChoice } from '@decabill/container-manager-api';
+import { SWARM_VOLUMES_DIALOG } from '@decabill/container-manager-api';
+import { OfferedDialogDirective } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcBadgeComponent,
@@ -25,9 +28,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import type { Observable } from 'rxjs';
 
-import type { SwarmStackVolumeChoice } from '../../container-manager/swarms/container-swarm-volumes.types';
-import { swarmTabLink } from '../../container-manager/swarms/container-swarms.links';
-import { SwarmStackVolumesModalComponent } from '../../container-manager/swarms/swarm-stack-volumes-modal/swarm-stack-volumes-modal.component';
 import { AppInstallModalComponent } from '../app-install-modal/app-install-modal.component';
 import { AppInstallationDetailsModalComponent } from '../app-installation-details-modal/app-installation-details-modal.component';
 import { AppInstallationRemoveModalComponent } from '../app-installation-remove-modal/app-installation-remove-modal.component';
@@ -42,6 +42,7 @@ import {
   openVolumesText,
   settlingText,
 } from '../application-store.labels';
+import { swarmTabLink } from '../application-store.links';
 import { ApplicationStoreService } from '../application-store.service';
 import { installationActions } from '../application-store.targets';
 import type {
@@ -71,7 +72,7 @@ import type {
     FpcEmptyStateComponent,
     FpcTableCellDirective,
     RouterLink,
-    SwarmStackVolumesModalComponent,
+    OfferedDialogDirective,
   ],
   providers: [AppVolumeQuestions],
   templateUrl: './app-installations-table.component.html',
@@ -84,6 +85,15 @@ export class AppInstallationsTableComponent {
   private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
   readonly questions = inject(AppVolumeQuestions);
+  readonly volumesDialog = SWARM_VOLUMES_DIALOG;
+  readonly volumesQuestion = computed(() =>
+    this.questions.question({
+      saveLabel: this.t.update,
+      isSaving: this.updating(),
+      error: this.updateError(),
+      confirm: (volumes) => this.update(volumes),
+    }),
+  );
 
   readonly place = input.required<AppStorePlace>();
   readonly overview = input<AppStoreAccessOverview | null>(null);
@@ -251,7 +261,11 @@ export class AppInstallationsTableComponent {
             this.questions
               .ask(place.swarmId, this.adminMode(), questioned)
               .pipe(takeUntilDestroyed(this.destroyRef))
-              .subscribe(() => this.updating.set(false));
+              .subscribe((asked) => {
+                this.updating.set(false);
+
+                if (!asked) this.notify.error(appStoreErrorMessage(error));
+              });
 
             return;
           }

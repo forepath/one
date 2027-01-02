@@ -1,12 +1,14 @@
 import { createHash, randomUUID } from 'node:crypto';
 
+import {
+  CONTAINER_MANAGER_API,
+  type ContainerHostTarget,
+  type ContainerManagerApi,
+} from '@decabill/container-manager-api';
 import { DNS_MANAGER_API, type DnsManagerApi } from '@decabill/dns-manager-api';
 import { renderWebGateway, swarmWebNetworkName, webGatewayProject } from '@forepath/decabill/shared/util-app-store';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
-import { ContainerManagerModuleApi } from '../../container-manager/services/container-manager-module-api.service';
-import { ContainerSwarmModuleApi } from '../../container-manager/services/container-swarm-module-api.service';
-import { inBackground, inParallel } from '../../container-manager/utils/background-work.utils';
 import { APP_STORE_MODULE_KEY, INGRESS_INSTALLATION_NAME } from '../constants/application-store.constants';
 import type { AppStoreInstallationEntity, AppStoreSwarmInstallation } from '../entities/app-store-installation.entity';
 import type { AppStoreWebCleanupEntity, WebCleanupKind } from '../entities/app-store-web-cleanup.entity';
@@ -18,6 +20,7 @@ import { AppStoreWebCleanupsRepository, type WebCleanup } from '../repositories/
 import { AppStoreWebEntriesRepository } from '../repositories/app-store-web-entries.repository';
 import { errorMessage } from '../utils/app-store-errors.utils';
 import { gatewayStatesScript, ingressImage, parseGatewayStates } from '../utils/app-store-swarm-gateway.utils';
+import { inParallel } from '../utils/background-work.utils';
 
 import type { AppStoreServiceContext } from './app-store-access.service';
 import { AppStoreOperationsService } from './app-store-operations.service';
@@ -40,7 +43,7 @@ export const hasWebAddress = ({ bindings }: Pick<AppStoreInstallationEntity, 'bi
 /** Nothing is wrong, something else has to finish first. */
 class NotYetError extends Error {}
 
-type Target = Awaited<ReturnType<ContainerManagerModuleApi['target']>>;
+type Target = ContainerHostTarget;
 
 /**
  * Brings the web addresses of a swarm to its entry server: the shared ingress of the server, a gateway beside it for
@@ -63,8 +66,7 @@ export class AppStoreWebEntryService {
     private readonly access: AppStoreSwarmAccessService,
     private readonly planner: AppStorePlannerService,
     private readonly runner: AppStoreOperationsService,
-    private readonly containers: ContainerManagerModuleApi,
-    private readonly swarms: ContainerSwarmModuleApi,
+    @Inject(CONTAINER_MANAGER_API) private readonly containers: ContainerManagerApi,
     @Optional() @Inject(DNS_MANAGER_API) private readonly dnsApi?: DnsManagerApi,
   ) {}
 
@@ -86,7 +88,7 @@ export class AppStoreWebEntryService {
       if (age >= interval || (await this.isBack(entry))) due.push(entry);
     }
 
-    await inBackground(
+    await this.containers.hosts.inBackground(
       async () =>
         await inParallel(
           due,
@@ -102,7 +104,7 @@ export class AppStoreWebEntryService {
           },
         ),
     );
-    await inBackground(
+    await this.containers.hosts.inBackground(
       async () =>
         await inParallel(
           [...open],
@@ -296,7 +298,10 @@ export class AppStoreWebEntryService {
       if (wanted && used) return true;
 
       if (!(await this.access.isGone(server))) {
-        await this.removeGateway(await this.containers.target(server.subscriptionId, server.itemId), installationId);
+        await this.removeGateway(
+          await this.containers.hosts.getTarget(server.subscriptionId, server.itemId),
+          installationId,
+        );
       }
 
       await this.changes.releaseNames(swarmId, installationId, server.itemId);
@@ -339,7 +344,7 @@ export class AppStoreWebEntryService {
     }
 
     // Containers that stop keep it for a while. What a failed installation left running has it until it is removed.
-    return (await this.swarms.removeNetwork(swarmId, swarmWebNetworkName(installationId))) || !!installation;
+    return (await this.containers.swarms.removeNetwork(swarmId, swarmWebNetworkName(installationId))) || !!installation;
   }
 
   // ---- comparing and repairing ----
@@ -416,7 +421,7 @@ export class AppStoreWebEntryService {
     token: string,
   ): Promise<boolean> {
     const service = (await this.access.entryService(context, server)) as AppStoreServiceContext;
-    const target = await this.containers.target(server.subscriptionId, server.itemId);
+    const target = await this.containers.hosts.getTarget(server.subscriptionId, server.itemId);
     const apps = (await this.installations.findBySwarm(entry.swarmId)).filter(
       (app) => app.status !== 'removing' && hasWebAddress(app),
     );
@@ -425,7 +430,7 @@ export class AppStoreWebEntryService {
     const stale = [...found.keys()].filter((id) => !routed.some((app) => app.id === id));
     // Labels are only a hint, anybody on the server can set them: what counts is what was deployed there.
     const deployed = new Set(
-      (stale.length > 0 ? await this.containers.listOwned(server.itemId, APP_STORE_MODULE_KEY) : []).flatMap(
+      (stale.length > 0 ? await this.containers.projects.listOwned(server.itemId, APP_STORE_MODULE_KEY) : []).flatMap(
         ({ name, ownerRef }) => (ownerRef && name === webGatewayProject(ownerRef) ? [ownerRef] : []),
       ),
     );
@@ -489,7 +494,7 @@ export class AppStoreWebEntryService {
           if (current.gateways?.[server.itemId] === hash && found.has(app.id)) return;
 
           changed = true;
-          await this.containers.deployOwned(
+          await this.containers.projects.deployOwned(
             target,
             this.planner.owner(app.id),
             { name: webGatewayProject(app.id), composeYaml, env: '' },
@@ -542,7 +547,7 @@ export class AppStoreWebEntryService {
 
   /** State of every gateway of the swarm on the server, by installation; those that stopped are started. */
   private async gatewayStates(target: Target, swarmId: string): Promise<Map<string, string>> {
-    const { code, stdout } = await this.containers.exec(target, gatewayStatesScript(swarmId));
+    const { code, stdout } = await this.containers.hosts.exec(target, gatewayStatesScript(swarmId));
 
     if (code !== 0) throw new Error('Docker does not answer on the server with the web addresses');
 
@@ -550,7 +555,7 @@ export class AppStoreWebEntryService {
   }
 
   private async removeGateway(target: Target, installationId: string): Promise<void> {
-    await this.containers.removeOwned(
+    await this.containers.projects.removeOwned(
       target,
       this.planner.owner(installationId),
       webGatewayProject(installationId),

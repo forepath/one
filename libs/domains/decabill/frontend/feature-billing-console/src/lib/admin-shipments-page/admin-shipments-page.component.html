@@ -203,7 +203,7 @@
             i18n-label="@@featureShipmentsAdmin-carrierCostCurrency"
             label="Currency"
           >
-            <framework-currency-select
+            <decabill-currency-select
               inputId="shipmentCarrierCostCurrency"
               [currency]="costForm().currency"
               (currencyChange)="patchCostForm({ currency: $event })"

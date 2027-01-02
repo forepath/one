@@ -24,6 +24,7 @@ import {
   type ShopArticleSpecification,
   type InventoryMutation,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -51,7 +52,6 @@ import {
   catalogPricesPayload,
   type CatalogPriceRow,
 } from '../../shared/catalog-currency-prices/catalog-currency-prices.component';
-import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { getOrderHandlingLabel } from '../../shop/shop-labels';
 import { InventoryBarcodeComponent } from '../inventory-barcode/inventory-barcode.component';
 import { InventoryCompartmentSelectComponent } from '../inventory-compartment-select/inventory-compartment-select.component';

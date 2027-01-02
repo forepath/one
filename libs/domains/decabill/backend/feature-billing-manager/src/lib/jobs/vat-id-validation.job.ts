@@ -1,20 +1,23 @@
+import type { VatIdCheck } from '@decabill/tax-currency-api';
 import { defineJob, hashForJobId, type JobRunner } from '@forepath/shared/backend';
 import { Injectable } from '@nestjs/common';
 
-import { type VatIdValidationUnitPayload } from '../queue/vat-id-validation-enqueue.token';
 import { VatIdValidationJobHandler } from '../services/vat-id-validation.job-handler';
 
+/** The queue adds the tenant. */
+type VatIdUnit = VatIdCheck & { tenantId?: string };
+
 @Injectable()
-export class VatIdValidationRunner implements JobRunner<VatIdValidationUnitPayload> {
+export class VatIdValidationRunner implements JobRunner<VatIdUnit> {
   constructor(private readonly handler: VatIdValidationJobHandler) {}
 
-  async run({ profileId, userId, vatId }: VatIdValidationUnitPayload): Promise<void> {
+  async run({ profileId, userId, vatId }: VatIdUnit): Promise<void> {
     await this.handler.processUnit({ profileId, userId, vatId });
   }
 }
 
 /** Checks the VAT id of a customer with the tax authorities. */
-export const vatIdValidationJob = defineJob<VatIdValidationUnitPayload>({
+export const vatIdValidationJob = defineJob<VatIdUnit>({
   name: 'vat-id-validation',
   queue: 'accounting',
   run: VatIdValidationRunner,

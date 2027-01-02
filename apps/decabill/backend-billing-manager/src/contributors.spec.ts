@@ -103,8 +103,14 @@ describe('CONTRIBUTORS', () => {
       'Pingen: PINGEN_DELIVERY_PRODUCT (enum) default cheap',
       'Pingen: PINGEN_PRINT_MODE (enum) default simplex',
       'Pingen: PINGEN_PRINT_SPECTRUM (enum) default grayscale',
+      'Containers: BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL (integer) default 60000',
+      'Containers: BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY (integer) default 3',
+      'Containers: BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS (integer) default 30',
       'DNS: BILLING_DNS_MAX_DOMAINS_PER_CUSTOMER (integer) default 10',
       'DNS: BILLING_DNS_PENDING_DOMAIN_DAYS (integer) default 30',
+      'Domain: BILLING_DOMAIN_RENEWAL_LEAD_DAYS (integer) default 14',
+      'Domain: BILLING_DOMAIN_MIN_BALANCE (integer) default 0',
+      'Domain: BILLING_OUTBOUND_ADDRESSES (string) up to 500',
       'Antivirus: BILLING_ANTIVIRUS_COLLECT_INTERVAL (integer) default 300000',
       'Antivirus: BILLING_ANTIVIRUS_COLLECT_CONCURRENCY (integer) default 3',
       'Antivirus: BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS (integer) default 90',
@@ -115,16 +121,40 @@ describe('CONTRIBUTORS', () => {
       'Network: BILLING_NETWORK_MANAGER_COLLECT_INTERVAL (integer) default 900000',
       'Network: BILLING_NETWORK_MANAGER_COLLECT_CONCURRENCY (integer) default 3',
       'Network: BILLING_NETWORK_MANAGER_CHANGE_RETENTION_DAYS (integer) default 90',
+      'Interconnect: BILLING_INTERCONNECT_MAX_NETWORKS_PER_CUSTOMER (integer) default 10',
+      'Interconnect: BILLING_INTERCONNECT_MAX_MEMBERS_PER_NETWORK (integer) default 50',
+      'Interconnect: BILLING_INTERCONNECT_MAX_EXTERNAL_MEMBERS_PER_NETWORK (integer) default 20',
+      'Interconnect: BILLING_INTERCONNECT_MAX_LINKS_PER_MEMBER (integer) default 64',
+      'Interconnect: BILLING_INTERCONNECT_MAX_SUBNETS_PER_MEMBER (integer) default 16',
+      'Interconnect: BILLING_INTERCONNECT_MAX_PEERINGS_PER_NETWORK (integer) default 8',
+      'Interconnect: BILLING_INTERCONNECT_OVERLAY_POOL_V4 (string) up to 18 default 10.200.0.0/16',
+      'Interconnect: BILLING_INTERCONNECT_NETWORK_PREFIX_LENGTH (integer) default 24',
+      'Interconnect: BILLING_INTERCONNECT_IPV6_ULA (boolean) default true',
+      'Interconnect: BILLING_INTERCONNECT_PORT_RANGE_START (integer) default 51820',
+      'Interconnect: BILLING_INTERCONNECT_PORT_RANGE_END (integer) default 52819',
+      'Interconnect: BILLING_INTERCONNECT_ASN_RANGE_START (integer) default 4200000000',
+      'Interconnect: BILLING_INTERCONNECT_ASN_RANGE_END (integer) default 4200099999',
+      'Interconnect: BILLING_INTERCONNECT_DYNAMIC_ROUTING_ENABLED (boolean) default true',
+      'Interconnect: BILLING_INTERCONNECT_PEERING_ENABLED (boolean) default true',
+      'Interconnect: BILLING_INTERCONNECT_PEERING_INVITATION_TTL_HOURS (integer) default 72',
+      'Interconnect: BILLING_INTERCONNECT_COLLECT_INTERVAL (integer) default 300000',
+      'Interconnect: BILLING_INTERCONNECT_COLLECT_CONCURRENCY (integer) default 3',
+      'Interconnect: BILLING_INTERCONNECT_RECONCILE_INTERVAL (integer) default 300000',
+      'Interconnect: BILLING_INTERCONNECT_HANDSHAKE_STALE_SECONDS (integer) default 180',
+      'Interconnect: BILLING_INTERCONNECT_CHANGE_RETENTION_DAYS (integer) default 90',
     ]);
     expect([...new Set(set.settings.map(({ category, scope }) => `${category} (${scope})`))]).toEqual([
       'providers_provisioning (global)',
       'providers_dns (tenant)',
       'providers_payment (global)',
       'providers_postal (tenant)',
+      'addons_container-manager (tenant)',
       'addons_dns-manager (tenant)',
+      'addons_domain-manager (tenant)',
       'addons_antivirus (tenant)',
       'addons_update-manager (tenant)',
       'addons_network-manager (tenant)',
+      'addons_interconnect (tenant)',
     ]);
   });
 
@@ -132,9 +162,12 @@ describe('CONTRIBUTORS', () => {
     expect(set.settings.filter(({ restartRequired }) => restartRequired).map(({ key }) => key)).toEqual([
       'STRIPE_SECRET_KEY',
       'STRIPE_WEBHOOK_SECRET',
+      'BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL',
       'BILLING_ANTIVIRUS_COLLECT_INTERVAL',
       'BILLING_UPDATE_MANAGER_CHECK_INTERVAL',
       'BILLING_NETWORK_MANAGER_COLLECT_INTERVAL',
+      'BILLING_INTERCONNECT_COLLECT_INTERVAL',
+      'BILLING_INTERCONNECT_RECONCILE_INTERVAL',
     ]);
   });
 
@@ -176,6 +209,7 @@ describe('CONTRIBUTORS', () => {
       'antivirus_signatures_outdated warning',
       'reboot_required warning',
       'security_updates_pending warning',
+      'interconnect_link_down warning',
     ]);
   });
 });

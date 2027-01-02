@@ -6,7 +6,6 @@ import { type FoundPayload, type JobContext, type JobEnqueuer, runWithTenantId }
 import { DatevExportScope } from '../constants/datev-export.constants';
 
 import { AccountingCatchUpRunner } from './accounting-catch-up.job';
-import { AccountingFxRatesRunner } from './accounting-fx-rates.job';
 import {
   AccountingProcessorSyncFinder,
   accountingProcessorSyncJob,
@@ -363,21 +362,6 @@ describe('jobs of the billing manager', () => {
     await new AccountingProcessorSyncRunner(sync as never, enqueuer).run({ accountId: 'eur' });
     expect(sync['syncAccountById']).toHaveBeenCalledWith('eur');
     expect(jobs.enqueue.mock.calls).toEqual([[accountingProcessorSyncJob, { accountId: 'usd' }]]);
-  });
-
-  it.each([
-    ['accounting is on', true, false, 1],
-    ['a document needs them', false, true, 1],
-    ['nobody needs them', false, false, 0],
-  ])('fetches exchange rates when %s', async (_when, accounting, needed, calls) => {
-    const fx = service({ functionalCurrency: 'CHF', ratesNeeded: Promise.resolve(needed), fetchEcbRates: undefined });
-
-    await new AccountingFxRatesRunner(
-      service({ getConfiguredTenants: ['a'] }) as never,
-      service({ isEnabled: accounting }) as never,
-      fx as never,
-    ).run();
-    expect(fx['fetchEcbRates']).toHaveBeenCalledTimes(calls);
   });
 
   it('assigns costs before it distributes them', async () => {

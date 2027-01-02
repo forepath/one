@@ -62,7 +62,7 @@ export function resolvePrimaryProvider(allowedProviders: string[]): string | nul
  */
 export function resolveServiceTypeAllowedProviders(serviceType: {
   provider?: string | null;
-  allowedProviders?: string[] | null;
+  allowedProviders?: readonly string[] | null;
 }): string[] {
   const fromList = normalizeAllowedProviders(serviceType.allowedProviders);
 
@@ -83,11 +83,11 @@ export function resolveServiceTypeAllowedProviders(serviceType: {
 export function resolvePlanAllowedProviders(
   plan: {
     allowCustomerProviderSelection?: boolean | null;
-    allowedProviders?: string[] | null;
+    allowedProviders?: readonly string[] | null;
   },
   serviceType: {
     provider?: string | null;
-    allowedProviders?: string[] | null;
+    allowedProviders?: readonly string[] | null;
   },
 ): string[] {
   const typeAllowed = resolveServiceTypeAllowedProviders(serviceType);
@@ -150,11 +150,11 @@ export function assertProviderAllowed(provider: string, allowedProviders: string
 export function resolveEffectiveProvider(
   serviceType: {
     provider?: string | null;
-    allowedProviders?: string[] | null;
+    allowedProviders?: readonly string[] | null;
   },
   plan: {
     allowCustomerProviderSelection?: boolean | null;
-    allowedProviders?: string[] | null;
+    allowedProviders?: readonly string[] | null;
   },
   requestedConfig?: Record<string, unknown> | undefined,
 ): string | null {
@@ -219,7 +219,7 @@ export function resolveItemProvider(item: {
   configSnapshot?: Record<string, unknown> | null;
   serviceType?: {
     provider?: string | null;
-    allowedProviders?: string[] | null;
+    allowedProviders?: readonly string[] | null;
   } | null;
 }): string | null {
   const fromSnapshot =

@@ -1,6 +1,5 @@
+import { currencyOptionLabel } from '@forepath/decabill/frontend/ui-currency';
 import type { SettingsAdminLabels, SettingsCategoryLabel } from '@forepath/shared/frontend/feature-settings';
-
-import { currencyOptionLabel } from '../shared/currency-options';
 
 /** Label of an output language code (`BILLING_DEFAULT_LANGUAGE`). */
 function outputLanguageOptionLabel(value: string): string {
@@ -255,11 +254,6 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       title: $localize`:@@featureBillingSettings-title-BILLING_EINVOICE_FORMAT:E-invoice format`,
       description: $localize`:@@featureBillingSettings-description-BILLING_EINVOICE_FORMAT:Default format; empty derives it from the issuer country.`,
     },
-    BILLING_DEFAULT_CURRENCY: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_CURRENCY:Default customer currency`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_DEFAULT_CURRENCY:Default currency for new billing profiles and landing page prices (ISO code).`,
-      optionLabel: currencyOptionLabel,
-    },
     BILLING_DOCUMENT_LOGO: {
       title: $localize`:@@featureBillingSettings-title-BILLING_DOCUMENT_LOGO:Document logo`,
       description: $localize`:@@featureBillingSettings-description-BILLING_DOCUMENT_LOGO:Printed at the top of invoices, credit notes, offers, effort reports and inventory documents (PNG, JPEG, WebP or SVG, up to about 48 KB). Remove it to print no logo at this level.`,
@@ -299,26 +293,6 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     DOCUMENT_SIGNING_CODE_TTL_MINUTES: {
       title: $localize`:@@featureBillingSettings-title-DOCUMENT_SIGNING_CODE_TTL_MINUTES:Signing code validity (minutes)`,
       description: $localize`:@@featureBillingSettings-description-DOCUMENT_SIGNING_CODE_TTL_MINUTES:How long an emailed confirmation code of a signer stays valid.`,
-    },
-    BILLING_TAX_RATE_STANDARD: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_TAX_RATE_STANDARD:Standard VAT rate (%)`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_TAX_RATE_STANDARD:Used when the EU tax table has no entry for the issuer country.`,
-    },
-    BILLING_TAX_RATE_REDUCED: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_TAX_RATE_REDUCED:Reduced VAT rate (%)`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_TAX_RATE_REDUCED:Used when the EU tax table has no entry for the issuer country.`,
-    },
-    BILLING_OSS_REGISTERED: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_OSS_REGISTERED:OSS registered`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_OSS_REGISTERED:Always charges destination-country VAT for EU consumers.`,
-    },
-    BILLING_OSS_THRESHOLD_EUR: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_OSS_THRESHOLD_EUR:OSS threshold (EUR)`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_OSS_THRESHOLD_EUR:Cross-border EU B2C net threshold.`,
-    },
-    BILLING_NON_EU_ISSUER_EU_B2B_CHARGE_VAT: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_NON_EU_ISSUER_EU_B2B_CHARGE_VAT:Charge VAT to EU businesses`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_NON_EU_ISSUER_EU_B2B_CHARGE_VAT:Non-EU issuers charge customer-country VAT to EU businesses.`,
     },
     BILLING_STATUTORY_WITHDRAWAL_PERIOD_DAYS: {
       title: $localize`:@@featureBillingSettings-title-BILLING_STATUTORY_WITHDRAWAL_PERIOD_DAYS:Withdrawal period (days)`,
@@ -728,18 +702,6 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     BILLING_ACCOUNTING_BANK_IMPORT_MAX_BYTES: {
       title: $localize`:@@featureBillingSettings-title-BILLING_ACCOUNTING_BANK_IMPORT_MAX_BYTES:Statement upload limit (bytes)`,
       description: $localize`:@@featureBillingSettings-description-BILLING_ACCOUNTING_BANK_IMPORT_MAX_BYTES:Largest bank statement file accepted.`,
-    },
-    BILLING_ACCOUNTING_FX_SOURCE: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_ACCOUNTING_FX_SOURCE:Exchange rate source`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_ACCOUNTING_FX_SOURCE:ECB reference rates or manual rates.`,
-    },
-    BILLING_ACCOUNTING_ECB_RATES_URL: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_ACCOUNTING_ECB_RATES_URL:ECB rates URL`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_ACCOUNTING_ECB_RATES_URL:HTTPS URL of the ECB daily feed.`,
-    },
-    BILLING_ACCOUNTING_FX_CRON: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_ACCOUNTING_FX_CRON:Rate fetch schedule`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_ACCOUNTING_FX_CRON:Cron expression of the rate fetch.`,
     },
     BILLING_ACCOUNTING_PROCESSOR_SYNC_CRON: {
       title: $localize`:@@featureBillingSettings-title-BILLING_ACCOUNTING_PROCESSOR_SYNC_CRON:Processor sync schedule`,

@@ -1,4 +1,5 @@
-import { CONTAINER_SWARMS_PAGE_ID } from '../container-manager/container-manager.constants';
+import { CONTAINER_SWARMS_PAGE_ID } from '@decabill/container-manager-api';
+
 import type { ContributorUiModule } from '../contributor-ui.types';
 
 import { AppStoreCatalogPageComponent } from './app-store-catalog-page/app-store-catalog-page.component';
@@ -24,8 +25,8 @@ const admin = { [APP_STORE_ADMIN_ROUTE_DATA_KEY]: true };
  * Console side of the Application Store add-on: the service tab "Applications", the store and "My applications"
  * pages for customers, the catalog with policy findings, all installations and the template repositories for admins,
  * setting labels and notifications. The "Applications" tab of a swarm is added to the Containers add-on's page
- * through `pageTabs`. Nothing outside this folder knows about the store; the Container Manager only receives drafts
- * through the neutral compose draft handoff.
+ * through `pageTabs`. Nothing outside this folder knows about the store; the Containers add-on offers what the store
+ * uses of it.
  */
 export const applicationStoreContributorUi: ContributorUiModule = {
   quickSearchKinds: appStoreQuickSearchKinds,

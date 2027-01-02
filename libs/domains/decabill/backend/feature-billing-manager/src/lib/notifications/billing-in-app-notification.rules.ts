@@ -77,7 +77,6 @@ export const BILLING_RESOLVE_KEYS = {
   appInstallationFailed: keyed('app_installation.failed', 'installationId'),
   backupProblem: keyed('backup.problem', 'planId'),
   alert: keyed('alert', 'alertId'),
-  domainProblem: keyed('domain.problem', 'domainId'),
   appRepositorySyncFailed: keyed('app_repository.sync_failed', 'repositoryId'),
   customerDnsAccountInvalid: keyed('customer_dns_account.verification_failed', 'customerDnsAccountId'),
   customerCloudAccountInvalid: keyed('customer_cloud_account.verification_failed', 'customerCloudAccountId'),
@@ -92,7 +91,6 @@ const SERVER_DELETION: readonly BillingInAppParamSpec[] = [
   'providerId',
   'providerReference',
 ];
-const DOMAIN: readonly BillingInAppParamSpec[] = [...SERVICE_ITEM, 'domainId', 'name', 'action', 'expiresAt'];
 const BACKUP: readonly BillingInAppParamSpec[] = [...SERVICE_ITEM, 'backupId', 'serviceName', 'planId', 'planName'];
 const BACKUP_RESTORE: readonly BillingInAppParamSpec[] = [
   ...SERVICE_ITEM,
@@ -148,7 +146,6 @@ const NODE_AGENT: readonly BillingInAppParamSpec[] = [
   'subscriptionId',
   'hostname',
 ];
-const INTERCONNECT_PEERING: readonly BillingInAppParamSpec[] = ['peeringId', 'networkId', 'peerNetworkId'];
 const DATEV_EXPORT: readonly BillingInAppParamSpec[] = [
   ['exportId', 'id'],
   'scope',
@@ -177,12 +174,6 @@ function dependencyHealthSeverity(data: Readonly<Record<string, unknown>>): InAp
 export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   Record<BillingNotificationEventType, BillingInAppNotificationRule>
 > = {
-  // Interconnect (peering events to both sides). Network create / update / delete and a member leaving are confirmed
-  // by the console that triggered them; member join / failure and link up / down reach the console as resolvable
-  // add-on notices of the service (`interconnect.join_failed`, `interconnect.link_down`): webhooks only here.
-  'interconnect_peering.requested': { audience: 'customer', severity: 'info', params: INTERCONNECT_PEERING },
-  'interconnect_peering.accepted': { audience: 'customer', severity: 'info', params: INTERCONNECT_PEERING },
-  'interconnect_peering.revoked': { audience: 'customer', severity: 'info', params: INTERCONNECT_PEERING },
   // Application Store (values, secrets and outputs are never in the payload).
   'app_installation.installed': {
     audience: 'customer',
@@ -204,40 +195,6 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
     resolveKey: BILLING_RESOLVE_KEYS.appInstallationFailed,
   },
   'app_installation.taken_down': { audience: 'customer', severity: 'warning', params: APP_INSTALLATION },
-  'domain.activated': {
-    audience: 'customer',
-    severity: 'success',
-    params: DOMAIN,
-    resolves: BILLING_RESOLVE_KEYS.domainProblem,
-  },
-  'domain.failed': {
-    audience: 'customer',
-    severity: 'danger',
-    params: [...DOMAIN, 'errorCode'],
-    resolveKey: BILLING_RESOLVE_KEYS.domainProblem,
-  },
-  'domain.renewed': {
-    audience: 'customer',
-    severity: 'success',
-    params: DOMAIN,
-    resolves: BILLING_RESOLVE_KEYS.domainProblem,
-  },
-  'domain.renewal_failed': {
-    audience: 'customer',
-    severity: 'danger',
-    params: [...DOMAIN, 'errorCode'],
-    resolveKey: BILLING_RESOLVE_KEYS.domainProblem,
-  },
-  'domain.expiring': { audience: 'customer', severity: 'warning', params: DOMAIN },
-  'domain.expired': { audience: 'customer', severity: 'danger', params: DOMAIN },
-  'domain.verification_required': { audience: 'customer', severity: 'warning', params: DOMAIN },
-  'domain.transfer_out': { audience: 'customer', severity: 'warning', params: DOMAIN },
-  'domain.ended': {
-    audience: 'customer',
-    severity: 'info',
-    params: DOMAIN,
-    resolves: BILLING_RESOLVE_KEYS.domainProblem,
-  },
   // Backups: nightly successes stay quiet (they end an open problem); a completed manual one is seen in the console.
   'backup.completed': {
     audience: 'customer',
@@ -475,11 +432,6 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   },
   // `search.reindex.completed` is not relayed: the scheduled reindex (every 15 minutes) would toast every run.
   'search.reindex.failed': { audience: 'staff', severity: 'danger', params: [] },
-  'oss.threshold_exceeded': {
-    audience: 'staff',
-    severity: 'warning',
-    params: ['calendarYear', 'crossBorderB2cNetTotal', 'thresholdEur'],
-  },
   'datev.debtor_range_exhausted': { audience: 'staff', severity: 'danger', params: DATEV_RANGE },
   'datev.creditor_range_exhausted': { audience: 'staff', severity: 'danger', params: DATEV_RANGE },
   'application.dependency_health_changed': {

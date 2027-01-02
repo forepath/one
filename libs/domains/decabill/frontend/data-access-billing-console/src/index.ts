@@ -415,8 +415,6 @@ export * from './lib/state/vehicles/vehicles.reducer';
 export * from './lib/state/vehicles/vehicles.selectors';
 
 // Exchange rates (admin, without accounting)
-export * from './lib/types/exchange-rates.types';
-export * from './lib/services/admin-exchange-rates.service';
 export * from './lib/types/dns.types';
 export * from './lib/types/contributor-navigation.types';
 export * from './lib/types/customer-services.types';

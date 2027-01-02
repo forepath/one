@@ -1,0 +1,132 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.container-manager-tab {
+  min-height: 0;
+}
+
+.container-manager-tab__layout {
+  display: flex;
+  position: relative;
+  min-height: 0;
+}
+
+.container-manager-tab__main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.container-manager-tab__main-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  padding: 1rem 1rem 0;
+
+  @media (min-width: 992px) {
+    display: none;
+  }
+}
+
+.container-manager-tab__main-body {
+  // A column, so that the open view takes the whole height.
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  // Panel grid edge to edge (no outer padding): the panel dividers separate the sections.
+  padding: 0;
+
+  > fpc-panel-grid {
+    flex: 1 0 auto;
+  }
+}
+
+// Related lists in the details: the grid already draws the line under the last row (no double border).
+.container-manager-tab__main-body ::ng-deep fpc-list-item:last-child::after {
+  display: none;
+}
+
+.container-manager-tab__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  padding: 0;
+  background: rgba(var(--bs-body-color-rgb, 33, 37, 41), 0.35);
+  cursor: pointer;
+}
+
+.container-manager-tab__sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 22rem;
+  width: 22rem;
+  max-width: 100%;
+  min-height: 0;
+  border-left: 1px solid var(--bs-border-color);
+  background-color: var(--bs-body-bg);
+  z-index: 3;
+
+  @media (max-width: 991.98px) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(22rem, 92vw);
+    transform: translateX(100%);
+    transition: transform 0.2s ease;
+    box-shadow: none;
+
+    &--open {
+      transform: translateX(0);
+      box-shadow: -0.5rem 0 1.5rem rgba(0, 0, 0, 0.12);
+    }
+  }
+}
+
+// Nothing selected: the container list is the whole tab (also on phones, where it is otherwise an off-canvas panel).
+.container-manager-tab__sidebar.container-manager-tab__sidebar--full {
+  flex: 1 1 auto;
+  width: auto;
+  border-left: 0;
+  border-right: 0;
+
+  @media (max-width: 991.98px) {
+    position: static;
+    width: auto;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+// Containers on the left, content on the right (user): the sidebar comes first in the row and slides in from the left
+// on phones.
+.container-manager-tab__sidebar {
+  order: -1;
+  border-left: 0;
+  border-right: var(--bs-border-width) solid var(--bs-border-color);
+
+  @media (max-width: 991.98px) {
+    left: 0;
+    right: auto;
+    transform: translateX(-100%);
+
+    &.container-manager-tab__sidebar--open {
+      transform: translateX(0);
+      box-shadow: 0.5rem 0 1.5rem rgba(0, 0, 0, 0.12);
+    }
+  }
+}
+
+// Alert strips right after the main toolbar attach to it like below any toolbar: no top border, no gap. On wide screens
+// the toolbar is hidden but still the strip's previous sibling, which made the global "between content" rule add both.
+.container-manager-tab__main-toolbar + fpc-alert.fpc-alert--flush {
+  --fpc-alert-strip-border-top: 0;
+  margin-top: 0;
+}

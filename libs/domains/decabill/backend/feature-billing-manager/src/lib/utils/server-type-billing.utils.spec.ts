@@ -1,10 +1,10 @@
-import { TaxCategory } from '../constants/tax-category.constants';
+import { TaxCategory, type TaxCalculationApi } from '@decabill/tax-currency-api';
+
 import {
   ProviderCatalogUnavailableException,
   ProviderPriceUnavailableException,
   type ProviderServerTypesService,
 } from '../services/provider-server-types.service';
-import type { TaxCalculationService } from '../services/tax-calculation.service';
 
 import {
   BILLING_BASE_PRICE_CONFIG_KEY,
@@ -260,7 +260,7 @@ describe('server-type-billing.utils', () => {
 
         return { totalGross: Math.round(net * 1.19 * 100) / 100 };
       }),
-    } as unknown as TaxCalculationService;
+    } as unknown as TaxCalculationApi;
 
     it('returns gross period price incl. standard VAT from billingBasePrice override', async () => {
       const plan = {

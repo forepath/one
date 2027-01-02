@@ -1,3 +1,10 @@
+import {
+  type LineItemInput,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+  type TaxContextApi,
+  TAX_CONTEXT,
+} from '@decabill/tax-currency-api';
 import type { OutputLanguage } from '@forepath/shared/backend';
 import {
   DEFAULT_CURRENCY,
@@ -7,7 +14,7 @@ import {
   openPositionCurrency,
   roundCurrencyAmount,
 } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, Optional, Inject } from '@nestjs/common';
 
 import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { getMinCheckoutPaymentAmount } from '../constants/payment-amount.constants';
@@ -47,7 +54,6 @@ import { extractSubscriptionCurrencyPricing } from '../utils/subscription-curren
 import { BillingOutputLanguageService } from './billing-output-language.service';
 import { CustomerBillingLockService } from './customer-billing-lock.service';
 import { EurLimitService } from './eur-limit.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { InvoiceService } from './invoice.service';
 import { MeterBillingService, type MeterChargeLine } from './meter-billing.service';
 import { PricingService } from './pricing.service';
@@ -55,8 +61,6 @@ import { PromotionApplicationService, type PromotionRedemptionUpdate } from './p
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { SubscriptionChargePeriodService, type SubscriptionChargePeriod } from './subscription-charge-period.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
-import { TaxCalculationService } from './tax-calculation.service';
-import type { LineItemInput } from './tax-calculation.service';
 
 interface InvoiceCreationOptions {
   billUntil?: Date;
@@ -90,8 +94,8 @@ export class InvoiceCreationService {
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly promotionApplicationService: PromotionApplicationService,
     private readonly subscriptionChargePeriodService: SubscriptionChargePeriodService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
     private readonly meterBillingService: MeterBillingService,
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,

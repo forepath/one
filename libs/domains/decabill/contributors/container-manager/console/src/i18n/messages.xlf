@@ -1,0 +1,2061 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="container-manager-blockIo" datatype="html">
+        <source>Block I/O</source>
+        </trans-unit>
+      <trans-unit id="container-manager-cancel" datatype="html">
+        <source>Cancel</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">131,133</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-closeSidebar" datatype="html">
+        <source>Close resources panel</source>
+        </trans-unit>
+      <trans-unit id="container-manager-colImage" datatype="html">
+        <source>Image</source>
+        </trans-unit>
+      <trans-unit id="container-manager-collectedAt" datatype="html">
+        <source>Collected</source>
+        </trans-unit>
+      <trans-unit id="container-manager-composeActionsAria" datatype="html">
+        <source>Compose project actions</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">232</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-composeFile" datatype="html">
+        <source>Compose file</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">70,71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-composeName" datatype="html">
+        <source>Project name</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">54,55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-composeNameHint" datatype="html">
+        <source>Lower-case letters, digits, - and _. The files go to /opt/compose/&lt;name&gt;.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">56,58</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-containerActionsAria" datatype="html">
+        <source>Container actions</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">272</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-copied" datatype="html">
+        <source>Copied</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">250</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-copyReference" datatype="html">
+        <source>Copy name</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">249</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-cpu" datatype="html">
+        <source>CPU</source>
+        </trans-unit>
+      <trans-unit id="container-manager-cpuHistoryTitle" datatype="html">
+        <source>CPU</source>
+        </trans-unit>
+      <trans-unit id="container-manager-cpuSeries" datatype="html">
+        <source>CPU %</source>
+        </trans-unit>
+      <trans-unit id="container-manager-editCompose" datatype="html">
+        <source>Edit compose files</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">229</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-envFile" datatype="html">
+        <source>.env (optional)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">81,82</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-envFileHint" datatype="html">
+        <source>Variables for the compose file. Stored encrypted; empty removes the file.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">83,85</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-errorComposeBusy" datatype="html">
+        <source>Too many compose files are being read at the moment. Try again shortly.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-errorComposeTooComplex" datatype="html">
+        <source>The compose file is too complex. Use fewer YAML references, services or list entries.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-errorComposeTooLarge" datatype="html">
+        <source>The compose file or the .env file is too large.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-factAttachable" datatype="html">
+        <source>Single containers can join</source>
+      </trans-unit>
+      <trans-unit id="container-manager-factCompose" datatype="html">
+        <source>Compose project</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">475</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">544</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">559</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factConfigFiles" datatype="html">
+        <source>Compose files</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">521</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factCreated" datatype="html">
+        <source>Created</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">495</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">537</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">551</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factDriver" datatype="html">
+        <source>Driver</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">543</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">557</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factGateways" datatype="html">
+        <source>Gateways</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">568</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factHealth" datatype="html">
+        <source>Health check</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">478</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factId" datatype="html">
+        <source>ID</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">489</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">536</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">579</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factInternal" datatype="html">
+        <source>Internal</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">574</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factMountpoint" datatype="html">
+        <source>Mount point</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">547</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factPorts" datatype="html">
+        <source>Ports</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">486</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factRestarts" datatype="html">
+        <source>Restarts</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">483</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factRunning" datatype="html">
+        <source>Running</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">505</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factScope" datatype="html">
+        <source>Scope</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">558</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factServices" datatype="html">
+        <source>Services</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">510</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factSize" datatype="html">
+        <source>Size</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">535</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factState" datatype="html">
+        <source>State</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">473</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factSubnets" datatype="html">
+        <source>Subnets</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">562</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factTags" datatype="html">
+        <source>Tags</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">532</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-factWorkingDir" datatype="html">
+        <source>Directory</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">515</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-groupCompose" datatype="html">
+        <source>Compose projects</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">264</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-groupContainers" datatype="html">
+        <source>Containers</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">270</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">309</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">340</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">373</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">265</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-groupImages" datatype="html">
+        <source>Images</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">266</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-groupNetworks" datatype="html">
+        <source>Networks</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">217</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">280</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">268</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-groupVolumes" datatype="html">
+        <source>Volumes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">222</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">275</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">267</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-hostLimits" datatype="html">
+        <source>Memory limits: <x id="limited"/> of <x id="total"/></source>
+      </trans-unit>
+      <trans-unit id="container-manager-hostUnlimited" datatype="html">
+        <source>without a limit: <x id="count"/></source>
+      </trans-unit>
+      <trans-unit id="container-manager-inUseHint" datatype="html">
+        <source>In use by containers: remove or recreate them first</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">277</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-installDocker" datatype="html">
+        <source>Install Docker</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">605,607</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-installingDocker" datatype="html">
+        <source>Installing Docker. This can take a few minutes; the list refreshes on its own.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">223</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-leftOverRemoveText" datatype="html">
+        <source> This project is left over from <x id="INTERPOLATION" equiv-text="{{ owner.label }}"/>. It may still be running. If you keep the volumes and want to install the application again, note the passwords from its .env file first. </source>
+      </trans-unit>
+      <trans-unit id="container-manager-leftOverTitle" datatype="html">
+        <source>Left over from <x id="module" equiv-text="owner.label"/>, which does not know this project on this server any more. You can only remove it.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-limitValue" datatype="html">
+        <source>limit <x id="value"/></source>
+      </trans-unit>
+      <trans-unit id="container-manager-limitsCard" datatype="html">
+        <source>Limits</source>
+      </trans-unit>
+      <trans-unit id="container-manager-limitsDynamic" datatype="html">
+        <source>Set by a variable: change it in the compose file</source>
+      </trans-unit>
+      <trans-unit id="container-manager-limitsEmpty" datatype="html">
+        <source>The compose file has no services.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-limitsRedeployHint" datatype="html">
+        <source>The limits are written to the compose file. Changed services are recreated and briefly unavailable.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-limitsSaved" datatype="html">
+        <source>The limits were saved.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-limitsTitle" datatype="html">
+        <source>Resource limits</source>
+      </trans-unit>
+      <trans-unit id="container-manager-loadingCompose" datatype="html">
+        <source>Loading compose files...</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">47,49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-loadingLogs" datatype="html">
+        <source>Loading logs...</source>
+        </trans-unit>
+      <trans-unit id="container-manager-loadingStats" datatype="html">
+        <source>Loading resource history...</source>
+        </trans-unit>
+      <trans-unit id="container-manager-logsTitle" datatype="html">
+        <source>Container logs</source>
+        </trans-unit>
+      <trans-unit id="container-manager-logsTruncated" datatype="html">
+        <source> Showing the most recent log chunk; older lines were truncated. </source>
+        </trans-unit>
+      <trans-unit id="container-manager-memory" datatype="html">
+        <source>Memory</source>
+        </trans-unit>
+      <trans-unit id="container-manager-memoryHistoryTitle" datatype="html">
+        <source>Memory</source>
+        </trans-unit>
+      <trans-unit id="container-manager-memorySeries" datatype="html">
+        <source>Memory</source>
+        </trans-unit>
+      <trans-unit id="container-manager-monitoringSection" datatype="html">
+        <source>Monitoring</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/service-detail-page/service-metrics/service-metrics-section.component.html</context>
+          <context context-type="linenumber">3,4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-multiFileHint" datatype="html">
+        <source>Started from several compose files: edit them on the host</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">233</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-network" datatype="html">
+        <source>Network</source>
+        </trans-unit>
+      <trans-unit id="container-manager-networkExternal" datatype="html">
+        <source>External</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">837</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-networkInternal" datatype="html">
+        <source>Internal</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">836</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-newCompose" datatype="html">
+        <source>New compose project</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">228</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-no" datatype="html">
+        <source>No</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">577</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-noDocker" datatype="html">
+        <source>Docker is not installed on this host.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">222</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-noEnv" datatype="html">
+        <source>No .env file</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">225</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-noLimit" datatype="html">
+        <source>no limit</source>
+      </trans-unit>
+      <trans-unit id="container-manager-noLogs" datatype="html">
+        <source>No log output yet.</source>
+        </trans-unit>
+      <trans-unit id="container-manager-noMatches" datatype="html">
+        <source>No resources match the search.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">439,440</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-noResources" datatype="html">
+        <source>No Docker resources found on this host.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">431,432</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-noStatsHistory" datatype="html">
+        <source>No resource history yet.</source>
+        </trans-unit>
+      <trans-unit id="container-manager-noneLinked" datatype="html">
+        <source>None</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">462,464</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-source" datatype="html">
+        <source>Containers</source>
+        </trans-unit>
+      <trans-unit id="container-manager-notice-swarmMajorityLostMessage" datatype="html">
+        <source>The managers of the swarm <x id="swarm"/> have lost their majority. Containers keep running, but nothing can be changed.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmMajorityMessage" datatype="html">
+        <source>If one more manager of the swarm <x id="swarm"/> fails, it cannot be managed any more.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmMajorityResolvedMessage" datatype="html">
+        <source>The swarm tolerates the failure of a manager again.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmMajorityResolvedTitle" datatype="html">
+        <source>Swarm has enough managers again</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmMajorityTitle" datatype="html">
+        <source>Swarm close to losing its majority</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmNodeMessage" datatype="html">
+        <source><x id="server"/> in the swarm <x id="swarm"/> needs attention. Its page shows the reason.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmNodeResolvedMessage" datatype="html">
+        <source>The problem with a server of a swarm is over.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmNodeResolvedTitle" datatype="html">
+        <source>Server is back in its swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmNodeTitle" datatype="html">
+        <source>Problem with a server of a swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmRecoveredMessage" datatype="html">
+        <source>The swarm <x id="swarm"/> runs again with the manager <x id="node"/>. The other managers join again as soon as they answer.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmRecoveredTitle" datatype="html">
+        <source>Swarm recovered</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStackMessage" datatype="html">
+        <source>The stack <x id="stack"/> could not be deployed to the swarm <x id="swarm"/>.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStackResolvedMessage" datatype="html">
+        <source>The stack is deployed, or its old containers have stopped.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStackResolvedTitle" datatype="html">
+        <source>Problem with a stack is over</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStackTitle" datatype="html">
+        <source>Problem with a stack</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStackWaitingMessage" datatype="html">
+        <source>The stack <x id="stack"/> in the swarm <x id="swarm"/> waits for containers that do not stop. Its page shows more about it.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStartedMessage" datatype="html">
+        <source>The swarm <x id="swarm"/> is running. Prepared stacks are being deployed.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStartedTitle" datatype="html">
+        <source>Swarm started</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmUnreachableMessage" datatype="html">
+        <source>No manager of the swarm <x id="swarm"/> answers.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmUnreachableResolvedMessage" datatype="html">
+        <source>A manager of the swarm answers again.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmUnreachableResolvedTitle" datatype="html">
+        <source>Swarm reachable again</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmUnreachableTitle" datatype="html">
+        <source>Swarm unreachable</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeMissingMessage" datatype="html">
+        <source><x id="services"/> stays stopped: its data on the server <x id="server"/> is missing. The swarm shows what can be done.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeMissingResolvedMessage" datatype="html">
+        <source>The data is there again, or an empty start was confirmed.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeMissingResolvedTitle" datatype="html">
+        <source>Missing data is no longer reported</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeMissingTitle" datatype="html">
+        <source>Data of a service is missing</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeOutdatedMessage" datatype="html">
+        <source><x id="services"/> stays stopped: its data on the server <x id="server"/> is older than before.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeOutdatedResolvedMessage" datatype="html">
+        <source>Newer data is there again, or the older data was confirmed.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeOutdatedResolvedTitle" datatype="html">
+        <source>Outdated data is no longer reported</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeOutdatedTitle" datatype="html">
+        <source>Data of a service is outdated</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeWaitingMessage" datatype="html">
+        <source><x id="services"/> waits for the server <x id="server"/>: its data is there.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeWaitingResolvedMessage" datatype="html">
+        <source>The services that waited for it can start again.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeWaitingResolvedTitle" datatype="html">
+        <source>Server with the data is back</source>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeWaitingTitle" datatype="html">
+        <source>Service waits for its server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-optionPull" datatype="html">
+        <source>Pull newer images first</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">117,119</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">719,722</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-optionRenewVolumes" datatype="html">
+        <source>Recreate anonymous volumes (their data is lost)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">124,127</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">726,729</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-originTitle" datatype="html">
+        <source>Prefilled from the template <x id="template" equiv-text="template"/>. Once saved, this is a normal compose project of the Containers add-on: the store does not update or manage it.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-overcommit" datatype="html">
+        <source>The memory limits of the running containers add up to more than the server has. If they are used up, the server ends processes.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-ownedTitle" datatype="html">
+        <source>Managed by <x id="module" equiv-text="owner.label"/>. Change it there.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-pids" datatype="html">
+        <source>Processes</source>
+      </trans-unit>
+      <trans-unit id="container-manager-redeploy" datatype="html">
+        <source>Redeploy</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">731,734</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">230</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-redeployOptionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="container-manager-redeployText" datatype="html">
+        <source> Validates the current files and recreates the containers of <x id="INTERPOLATION" equiv-text="{{ composeTarget() }}"/>, even without changes. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">711,713</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-refresh" datatype="html">
+        <source>Refresh</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">271</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-remove" datatype="html">
+        <source>Remove</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">276</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-removeCompose" datatype="html">
+        <source>Remove project</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">758,762</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">231</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-removeComposeText" datatype="html">
+        <source> Stops and removes the containers and networks of <x id="INTERPOLATION" equiv-text="{{ composeTarget() }}"/> (docker compose down). </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">743,745</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-removeComposeVolumes" datatype="html">
+        <source>Also delete the project&apos;s volumes (their data cannot be restored)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">750,752</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-removeConfirm" datatype="html">
+        <source>Remove <x id="name" equiv-text="name"/> from the host?</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">417</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-removeImage" datatype="html">
+        <source>Remove image</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">407</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-removeNetwork" datatype="html">
+        <source>Remove network</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">409</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-removeOptionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="container-manager-removeVolume" datatype="html">
+        <source>Remove volume</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">408</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-removeVolumeConfirm" datatype="html">
+        <source>Remove the volume <x id="name" equiv-text="name"/>? Its data is deleted and cannot be restored.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">416</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-resourceActionsAria" datatype="html">
+        <source>Resource actions</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">251</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-resourcesTitle" datatype="html">
+        <source>Docker resources</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">399,400</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">403,405</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-restart" datatype="html">
+        <source>Restart container</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">275</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-restartConfirm" datatype="html">
+        <source>Restart <x id="name" equiv-text="container.name"/>? It is briefly unavailable.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">395</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-restartSubmit" datatype="html">
+        <source>Restart</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">399</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="container-manager-saveDeploy" datatype="html">
+        <source>Save and deploy</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">144,146</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-searchResources" datatype="html">
+        <source>Search resources</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">270</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-setting-description-BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY" datatype="html">
+        <source>Parallel container usage requests.</source>
+        </trans-unit>
+      <trans-unit id="container-manager-setting-description-BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL" datatype="html">
+        <source>How often container usage is collected.</source>
+        </trans-unit>
+      <trans-unit id="container-manager-setting-description-BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS" datatype="html">
+        <source>Container usage samples older than this are deleted.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/settings/billing-settings-labels.ts</context>
+          <context context-type="linenumber">845</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-setting-title-BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY" datatype="html">
+        <source>Container usage concurrency</source>
+        </trans-unit>
+      <trans-unit id="container-manager-setting-title-BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL" datatype="html">
+        <source>Container usage interval (ms)</source>
+        </trans-unit>
+      <trans-unit id="container-manager-setting-title-BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS" datatype="html">
+        <source>Container usage history: retention (days)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/settings/billing-settings-labels.ts</context>
+          <context context-type="linenumber">844</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-showEnv" datatype="html">
+        <source>Show values</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">224</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-showResources" datatype="html">
+        <source>Resources</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.html</context>
+          <context context-type="linenumber">18,22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-start" datatype="html">
+        <source>Start container</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">273</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-statsTitle" datatype="html">
+        <source>Resource usage</source>
+        </trans-unit>
+      <trans-unit id="container-manager-statusPaused" datatype="html">
+        <source>Paused</source>
+        </trans-unit>
+      <trans-unit id="container-manager-statusRestarting" datatype="html">
+        <source>Restarting</source>
+        </trans-unit>
+      <trans-unit id="container-manager-statusRunning" datatype="html">
+        <source>Running</source>
+        </trans-unit>
+      <trans-unit id="container-manager-statusStopped" datatype="html">
+        <source>Stopped</source>
+        </trans-unit>
+      <trans-unit id="container-manager-statusUnknown" datatype="html">
+        <source>Unknown</source>
+        </trans-unit>
+      <trans-unit id="container-manager-stop" datatype="html">
+        <source>Stop container</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">274</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-stopConfirm" datatype="html">
+        <source>Stop <x id="name" equiv-text="container.name"/>? It stays stopped until it is started again (or Docker restarts it by its restart policy).</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">394</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-stopSubmit" datatype="html">
+        <source>Stop</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">398</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-actions" datatype="html">
+        <source>Swarm actions</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-activate" datatype="html">
+        <source>Let server take containers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-add" datatype="html">
+        <source>Add</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-addHint" datatype="html">
+        <source>Servers join on their own as soon as they are ready.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-addServers" datatype="html">
+        <source>Add servers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-addStack" datatype="html">
+        <source>Add stack</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-availabilityActive" datatype="html">
+        <source>Takes containers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-availabilityDrain" datatype="html">
+        <source>Drained</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-back" datatype="html">
+        <source>Back to swarms</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-backToStacks" datatype="html">
+        <source>Back</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-byAdmin" datatype="html">
+        <source>Administrator</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-bySystem" datatype="html">
+        <source>System</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-changeDone" datatype="html">
+        <source>Done</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colAddress" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colAvailability" datatype="html">
+        <source>Availability</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colBy" datatype="html">
+        <source>By</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colChange" datatype="html">
+        <source>Change</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colDate" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colDeployed" datatype="html">
+        <source>Last deployed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colError" datatype="html">
+        <source>Error</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colKind" datatype="html">
+        <source>Type</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colNodesReady" datatype="html">
+        <source>Servers ready</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colRole" datatype="html">
+        <source>Role</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colServer" datatype="html">
+        <source>Server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colStack" datatype="html">
+        <source>Stack</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colState" datatype="html">
+        <source>State</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colSubject" datatype="html">
+        <source>Affected</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colTasks" datatype="html">
+        <source>Containers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-copyCreating" datatype="html">
+        <source>being created</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-copyDeleting" datatype="html">
+        <source>being deleted</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-copyMissing" datatype="html">
+        <source>missing</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-copyOutdated" datatype="html">
+        <source>outdated, does not start</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-copyReady" datatype="html">
+        <source>in use</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-copyRetired" datatype="html">
+        <source>outdated after a move, never starts</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-create" datatype="html">
+        <source>Create swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-customer" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-demote" datatype="html">
+        <source>Make worker</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-demoting" datatype="html">
+        <source>still a manager</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-description" datatype="html">
+        <source>Description</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-details" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-dissolve" datatype="html">
+        <source>Dissolve swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-dissolveForce" datatype="html">
+        <source>Also when servers do not answer (they keep their part of the swarm)</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-dissolvePlanned" datatype="html">
+        <source>The swarm has not started: only its definition is deleted.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-dissolveStarted" datatype="html">
+        <source>The swarm is being dissolved.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-dissolveText" datatype="html">
+        <source>All stacks and their containers are removed and every server leaves the swarm. Volumes stay on the servers.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-drain" datatype="html">
+        <source>Drain server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-drainText" datatype="html">
+        <source>The containers of <x id="server"/> move to other servers and it takes no new ones. Services with local data stop until it takes containers again.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-edit" datatype="html">
+        <source>Edit swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-editStack" datatype="html">
+        <source>Edit stack</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorComposeContainer" datatype="html">
+        <source>This container belongs to a compose project. Change its limits there.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorFormerManager" datatype="html">
+        <source>This manager is from before a recovery of the swarm. Removed now, it could go on as a second swarm.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorInUse" datatype="html">
+        <source>This is the only server of the swarm. Dissolve the swarm instead.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorLastManager" datatype="html">
+        <source>This is the last manager. Make another server a manager first.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorLimitReached" datatype="html">
+        <source>The limit for this has been reached.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorLocalData" datatype="html">
+        <source>Services with local data are affected. Confirm the change to go on.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorMajority" datatype="html">
+        <source>Without this manager, the others would have no majority. Wait until all managers answer and role changes are done.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorManagerDown" datatype="html">
+        <source>This manager does not answer. Wait until it is back, and remove it without the server only if it never comes back.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorNotRunning" datatype="html">
+        <source>No manager of the swarm answers.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorRecovering" datatype="html">
+        <source>The swarm is being recovered. Try again when that is done.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorRecoveryConfirm" datatype="html">
+        <source>The state of the managers has changed. Check it and confirm again.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorRecoveryRefused" datatype="html">
+        <source>The swarm cannot be recovered with this server now.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorServiceTaken" datatype="html">
+        <source>A server is already in a swarm.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorTask" datatype="html">
+        <source>This container belongs to a swarm. Change its service there.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorTooManyPorts" datatype="html">
+        <source>The stacks of a swarm can publish 500 ports together at most.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorUnexpected" datatype="html">
+        <source>The request failed. Try again.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeChanged" datatype="html">
+        <source>The volume has changed in the meantime. Check it and decide again.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeInUse" datatype="html">
+        <source>The data is still in use. Scale its services to 0 first.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeNotReady" datatype="html">
+        <source>The data of the service is not ready. The Volumes tab shows the reason.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeNotRestored" datatype="html">
+        <source>The data is not on this server. Restore it there from a backup first.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeOlder" datatype="html">
+        <source>The restored data is older than the last known state. Confirm that it should be used.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeQuestion" datatype="html">
+        <source>A volume needs a decision first. Save again to choose.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeReplicas" datatype="html">
+        <source>A service with local data can only run once: two containers on the same data would damage it.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeRestored" datatype="html">
+        <source>Check what was restored, then confirm the move.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeServerOff" datatype="html">
+        <source>The old server does not answer and could still write to its data. Switch it off, then confirm it.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-factService" datatype="html">
+        <source>Service of the swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-forceRemove" datatype="html">
+        <source>Remove without the server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-forceRemoveText" datatype="html">
+        <source><x id="server"/> does not answer. It is removed from the swarm without cleaning it up and keeps its part of the swarm. Only do this when it does not come back.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-foreignRow" datatype="html">
+        <source>Set up outside of the console</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-formerManagerHint" datatype="html">
+        <source>This manager is from before the recovery. It joins again on its own once it answers.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-groupSwarm" datatype="html">
+        <source>Swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-hintBuild" datatype="html">
+        <source><x id="service"/>: images are not built, use one from a registry.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-hintIgnored" datatype="html">
+        <source><x id="service"/>: swarms ignore <x id="option"/>.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-hintShortGrace" datatype="html">
+        <source><x id="service"/>: a stop grace period of <x id="duration"/> may be too short to write all data. Two minutes are recommended.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-hintStopFirst" datatype="html">
+        <source><x id="service"/>: the old container stops before the new one starts, so that both never use the same data.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-hintUnlockedVolume" datatype="html">
+        <source><x id="service"/>: the driver of <x id="volume"/> is unknown. The service stays on one server, but Decabill cannot check the data.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-invalidName" datatype="html">
+        <source>Letters, digits, spaces and . , : ( ) / + - _ only.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-join" datatype="html">
+        <source>Join swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptBackup" datatype="html">
+        <source>A backup or restore is running on the server, try again when it is done</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptChanging" datatype="html">
+        <source>It is being changed, try again shortly</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptDeleting" datatype="html">
+        <source>It is being deleted already. If its server does not answer, this goes on when it is back</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptFailed" datatype="html">
+        <source>The server could not delete all of it</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptInUse" datatype="html">
+        <source>It is still used</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptLastCopy" datatype="html">
+        <source>The data in use is missing, empty or cannot be checked now, so this may be the only copy left</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptOutside" datatype="html">
+        <source>A link or a mount in its folder leads outside of it</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptRestoring" datatype="html">
+        <source>A backup is being restored into it</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptSetAside" datatype="html">
+        <source>Its folder was made again in the meantime. The data was not deleted and is in another folder now</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptSuspended" datatype="html">
+        <source>The service of the server is suspended</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptUnclear" datatype="html">
+        <source>Docker could not say what uses it, so nothing was deleted. Try again</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptUnconfirmed" datatype="html">
+        <source>The connection ended while the server was deleting. The data may be gone, the state of the volume shows it</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptUnreachable" datatype="html">
+        <source>The server or its Docker does not answer</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeChanged" datatype="html">
+        <source>Server changed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeFailed" datatype="html">
+        <source>Server has a problem</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeJoin" datatype="html">
+        <source>Server added</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeJoined" datatype="html">
+        <source>Server joined</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeLeave" datatype="html">
+        <source>Leaving requested</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeLeft" datatype="html">
+        <source>Server left</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeReady" datatype="html">
+        <source>Server is back</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeRejoins" datatype="html">
+        <source>Former manager joins again</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeUnreachable" datatype="html">
+        <source>Server unreachable</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeUpdate" datatype="html">
+        <source>Server change requested</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindServiceRestart" datatype="html">
+        <source>Service restarted</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindServiceScale" datatype="html">
+        <source>Service scaled</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackBlocked" datatype="html">
+        <source>Stack waits for its data</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackCreate" datatype="html">
+        <source>Stack added</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackDeployed" datatype="html">
+        <source>Stack deployed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackLimits" datatype="html">
+        <source>Limits of a stack changed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackRedeploy" datatype="html">
+        <source>Redeployment requested</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackRemove" datatype="html">
+        <source>Removal of a stack requested</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackRemoved" datatype="html">
+        <source>Stack removed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackRemoving" datatype="html">
+        <source>Removal waits for containers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackUpdate" datatype="html">
+        <source>Stack edited</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmCreate" datatype="html">
+        <source>Swarm defined</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmDissolve" datatype="html">
+        <source>Dissolving requested</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmRecover" datatype="html">
+        <source>Recovery requested</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmRecovered" datatype="html">
+        <source>Swarm recovered</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmStart" datatype="html">
+        <source>Swarm started</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmUnreachable" datatype="html">
+        <source>Swarm unreachable</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmUpdate" datatype="html">
+        <source>Swarm edited</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeAccept" datatype="html">
+        <source>Outdated data confirmed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeAccepted" datatype="html">
+        <source>Outdated data is used</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeCreated" datatype="html">
+        <source>Volume created</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeDelete" datatype="html">
+        <source>Data of a volume deleted</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeDeleted" datatype="html">
+        <source>Large data of a volume deleted completely</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeFailed" datatype="html">
+        <source>Volume has a problem</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeMissing" datatype="html">
+        <source>Data of a volume is missing</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeMove" datatype="html">
+        <source>Move of a volume requested</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeMoveCancel" datatype="html">
+        <source>Move of a volume cancelled</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeMoved" datatype="html">
+        <source>Volume moved</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeOutdated" datatype="html">
+        <source>Data of a volume is outdated</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeQuestion" datatype="html">
+        <source>Volume needs a decision</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeReady" datatype="html">
+        <source>Volume is ready again</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeStartEmpty" datatype="html">
+        <source>Empty start confirmed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeStartedEmpty" datatype="html">
+        <source>Volume started empty</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeTakeOver" datatype="html">
+        <source>Taking over earlier data requested</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeTakenOver" datatype="html">
+        <source>Earlier data taken over</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeWaiting" datatype="html">
+        <source>Volume waits for its server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-leader" datatype="html">
+        <source>leader</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-leave" datatype="html">
+        <source>Leave swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-leaveText" datatype="html">
+        <source>The containers of <x id="server"/> move to other servers, then it leaves the swarm. Services with local data stop, and their data stays on it.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-localDataChanged" datatype="html">
+        <source>The affected services have changed in the meantime. Check the list again.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-localDataConfirm" datatype="html">
+        <source>Continue anyway</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-localDataText" datatype="html">
+        <source>The data of these services is on one server and does not move. They do not start on another server, and stay stopped until this server is back and takes containers.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-localDataTitle" datatype="html">
+        <source>Services with local data stop</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-logs" datatype="html">
+        <source>Show logs</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-logsTitle" datatype="html">
+        <source>Logs</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-managerMissing" datatype="html">
+        <source>The swarm starts once it has a manager.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-managers" datatype="html">
+        <source>Managers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-managersHint" datatype="html">
+        <source>Managers control the swarm; one, three or five are recommended.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-name" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-navAdminTitle" datatype="html">
+        <source>Docker swarms of all customers (Containers)</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-navTitle" datatype="html">
+        <source>Docker swarms across your servers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-network" datatype="html">
+        <source>Network</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-networkHint" datatype="html">
+        <source>The servers talk to each other over this Interconnect network. It cannot be changed later.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noHistory" datatype="html">
+        <source>No changes yet.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noNetworks" datatype="html">
+        <source>A swarm needs an Interconnect network. Create one under Networks first.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noNodes" datatype="html">
+        <source>No servers yet.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noServers" datatype="html">
+        <source>No server is left that could join.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noServices" datatype="html">
+        <source>No services run in this swarm.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noStacks" datatype="html">
+        <source>No stacks yet.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noSwarms" datatype="html">
+        <source>No swarms yet.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noTasks" datatype="html">
+        <source>No containers.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noVolumes" datatype="html">
+        <source>No service keeps local data.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-nodeJoining" datatype="html">
+        <source>Joining</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-nodeLeaving" datatype="html">
+        <source>Leaving</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-nodeReady" datatype="html">
+        <source>Ready</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-nodeWaiting" datatype="html">
+        <source>Waiting</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noneJoinable" datatype="html">
+        <source>There is no swarm this server could join</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noneRow" datatype="html">
+        <source>Not in a swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-notDeleted" datatype="html">
+        <source>Nothing was reported as deleted. <x id="reason"/>.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-oneManagerLeft" datatype="html">
+        <source>Only one manager is left then: if it fails, nothing can be changed.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-open" datatype="html">
+        <source>Open</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-openServer" datatype="html">
+        <source>Open server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-pageTitle" datatype="html">
+        <source>Swarms</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-pinData" datatype="html">
+        <source><x id="volume"/>: <x id="services"/> only runs on <x id="server"/>, its data is there.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-pinOpen" datatype="html">
+        <source><x id="volume"/>: <x id="services"/> gets a server once the swarm has one that fits.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-pinPerServer" datatype="html">
+        <source><x id="volume"/>: <x id="services"/> keeps separate data on every server.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-pinPlanned" datatype="html">
+        <source><x id="volume"/>: <x id="services"/> only runs on <x id="server"/>, its data will be there.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-plannedHint" datatype="html">
+        <source>The swarm starts on its own once two servers are ready, one of them a manager. You can add servers and stacks now or later.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-plannedInfo" datatype="html">
+        <source>Nothing has changed on the servers yet. The swarm starts once two servers are ready, one of them a manager.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-promote" datatype="html">
+        <source>Make manager</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonAddress" datatype="html">
+        <source>The addresses of the swarm are already used on the server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonChangeFailed" datatype="html">
+        <source>The change could not be applied</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonContainers" datatype="html">
+        <source>The Containers add-on is missing</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonDocker" datatype="html">
+        <source>Docker does not run on the server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonForeign" datatype="html">
+        <source>The server is in a swarm that was set up outside of the console</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonInterconnect" datatype="html">
+        <source>The Interconnect add-on is missing</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonJoinFailed" datatype="html">
+        <source>Joining failed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonLeaveFailed" datatype="html">
+        <source>Leaving failed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonLiveRestore" datatype="html">
+        <source>Docker's live restore is on, which does not work with swarms</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonMemberPending" datatype="html">
+        <source>The server is still joining the network</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonNftables" datatype="html">
+        <source>Docker uses its nftables backend, which does not support swarms</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonNoMajority" datatype="html">
+        <source>The server answers, but the managers have no majority</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonNodeDown" datatype="html">
+        <source>The other servers do not reach this one</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonNodes" datatype="html">
+        <source>Two servers must be ready, one of them a manager</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonNotMember" datatype="html">
+        <source>The server is not in the network of the swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonPolicyPending" datatype="html">
+        <source>The servers are taking over the traffic rules of the network</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonPorts" datatype="html">
+        <source>Ports 2377, 7946 or 4789 are used by another program</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonProvisioning" datatype="html">
+        <source>The server is still being set up</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonRecovering" datatype="html">
+        <source>The swarm is being started again with this server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonRecoveryUnfinished" datatype="html">
+        <source>A recovery did not finish: the server joins again once it reaches the swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonRejoin" datatype="html">
+        <source>The swarm was recovered without this server: it joins again as soon as it answers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonServerUnreachable" datatype="html">
+        <source>The server does not answer</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonSuspended" datatype="html">
+        <source>The service is suspended</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recover" datatype="html">
+        <source>Recover swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveringInfo" datatype="html">
+        <source>The swarm is being started again with one manager. Nothing can be changed until that is done.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryAsking" datatype="html">
+        <source>The servers are being asked.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryConfirmed" datatype="html">
+        <source>The managers that do not answer are off or lost, not only cut off from the network</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryEnough" datatype="html">
+        <source>Enough managers answer to go on together, but they do not reach each other. Check their network connection.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryLast" datatype="html">
+        <source>If you can start the missing managers, do that instead: the swarm then goes on without losing anything.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryLost" datatype="html">
+        <source>This manager becomes the only one. Changes it did not get before the others were lost may be missing. All stacks are deployed again as they are saved here.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryManagers" datatype="html">
+        <source>Managers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryNoManager" datatype="html">
+        <source>No manager answers that could start the swarm again. Start at least one of them.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryNode" datatype="html">
+        <source>Start again with</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryRejoin" datatype="html">
+        <source>The other managers join again as soon as they answer.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryRestart" datatype="html">
+        <source>Docker on this server restarts, and with it all its containers, also those outside the swarm. They are off for up to about a minute. Volumes stay, and services with local data wait for the server that has it.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryRunning" datatype="html">
+        <source>The swarm is being recovered.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoverySilent" datatype="html">
+        <source>These managers do not answer and are given up:</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryStarted" datatype="html">
+        <source>The swarm is being recovered.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryWorking" datatype="html">
+        <source>The managers reach each other again. The swarm goes on by itself shortly.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-redeployStack" datatype="html">
+        <source>Redeploy</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-removeFormer" datatype="html">
+        <source>Remove former manager</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-removeFormerText" datatype="html">
+        <source><x id="server"/> is a manager from before the recovery and joins again on its own once it answers. If you remove it now and it comes back, it can go on as a second swarm together with other former managers: the same services then run twice, and Decabill cannot stop them. Only do this when the server was deleted or installed anew.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-removeStack" datatype="html">
+        <source>Remove stack</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-removeStackText" datatype="html">
+        <source>The services and networks of <x id="stack"/> are removed from all servers. Volumes stay on the servers.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-replicas" datatype="html">
+        <source>Number of containers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-restart" datatype="html">
+        <source>Restart service</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-restartText" datatype="html">
+        <source>The containers of <x id="service"/> are recreated one after another.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-restarted" datatype="html">
+        <source>The service is being restarted.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-retried" datatype="html">
+        <source>The swarm is being checked.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-retry" datatype="html">
+        <source>Try again</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-roleManager" datatype="html">
+        <source>Manager</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-roleWorker" datatype="html">
+        <source>Worker</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-routingInfo" datatype="html">
+        <source>Published ports are reachable on every server of the swarm, and Docker opens them past the server's firewall.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-scale" datatype="html">
+        <source>Scale service</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-scaleHint" datatype="html">
+        <source>Deploying the stack again sets the number from its compose file.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-search" datatype="html">
+        <source>Search</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-searchServers" datatype="html">
+        <source>Search servers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-serverNone" datatype="html">
+        <source>This server is not in a swarm. A swarm spreads the containers of its stacks over several servers.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-serverState" datatype="html">
+        <source>State of this server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-servers" datatype="html">
+        <source>Servers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-serviceDown" datatype="html">
+        <source>Not running</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-serviceJob" datatype="html">
+        <source>One-time job</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-servicePartly" datatype="html">
+        <source>Partly running</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-serviceRunning" datatype="html">
+        <source>Running</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-serviceStopped" datatype="html">
+        <source>Scaled to 0</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-sharedNetwork" datatype="html">
+        <source>Stacks reach each other over the network <x id="network"/>; add it to the compose file as an external network.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-showTasks" datatype="html">
+        <source>Show containers</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackBlocked" datatype="html">
+        <source>Waits for its data</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackDeployed" datatype="html">
+        <source>Deployed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackDeploying" datatype="html">
+        <source>Being deployed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackName" datatype="html">
+        <source>Stack name</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackNameHint" datatype="html">
+        <source>Lower-case letters, digits, - and _.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackPending" datatype="html">
+        <source>Waiting</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackPrepared" datatype="html">
+        <source>The stack was saved. It is deployed once the swarm runs.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackRedeployed" datatype="html">
+        <source>The stack is being deployed again.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackRemoving" datatype="html">
+        <source>Being removed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackSaved" datatype="html">
+        <source>The stack was saved and is being deployed.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackStopped" datatype="html">
+        <source><x id="services"/> failed as often as max_attempts allows and stays stopped. Redeploy the stack to start it.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackVolumeServerHint" datatype="html">
+        <source>Volumes of the same service must be on the same server.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackVolumesText" datatype="html">
+        <source>These services keep data on one server and only run there. While this server is down they wait for it, instead of starting empty on another one.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackVolumesTitle" datatype="html">
+        <source>Local data</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateActive" datatype="html">
+        <source>Active</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateDegraded" datatype="html">
+        <source>A server is missing</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateDissolving" datatype="html">
+        <source>Being dissolved</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateFailed" datatype="html">
+        <source>Failed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-statePlanned" datatype="html">
+        <source>Planned</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateRecovering" datatype="html">
+        <source>Being recovered</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateStarting" datatype="html">
+        <source>Starting</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateUnreachable" datatype="html">
+        <source>Unreachable</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-swarmState" datatype="html">
+        <source>State of the swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-tabHistory" datatype="html">
+        <source>History</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-tabServices" datatype="html">
+        <source>Services</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-tabStacks" datatype="html">
+        <source>Stacks</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-tabVolumes" datatype="html">
+        <source>Volumes</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-tasksHere" datatype="html">
+        <source>Containers here</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-unprotected" datatype="html">
+        <source>Not protected: <x id="services"/> keeps local data, but was not deployed as a stack here. It can start without its data on another server.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-viewStack" datatype="html">
+        <source>Show files</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeAccept" datatype="html">
+        <source>Use outdated data</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeAcceptText" datatype="html">
+        <source>The services start with the older data. Everything that was written after it is lost, unless a backup has it.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeBackup" datatype="html">
+        <source>backup of</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeBackupUnknown" datatype="html">
+        <source>date of the backup is not known</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeChoose" datatype="html">
+        <source>Please choose</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeContinue" datatype="html">
+        <source>Continue with <x id="volume"/> (<x id="server"/>)</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeCopyHint" datatype="html">
+        <source>Earlier data is copied and checked. The original stays where it is.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeCopying" datatype="html">
+        <source>Data is being taken over</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeData" datatype="html">
+        <source>Data</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDecide" datatype="html">
+        <source>Choose data</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDecisionSave" datatype="html">
+        <source>Use this data</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDecisionSaved" datatype="html">
+        <source>The volume is being prepared.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDelete" datatype="html">
+        <source>Delete data</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteBackup" datatype="html">
+        <source>This cannot be undone. Only a backup brings the data back.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteChanged" datatype="html">
+        <source>Something has changed in the meantime. Check it again.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteCopies" datatype="html">
+        <source>Only the old data on these servers is deleted, the data in use stays.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteNoServer" datatype="html">
+        <source>Decabill keeps no data for this volume. Only the entry goes.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteParent" datatype="html">
+        <source>A container that mounts a folder above it does not prevent this and loses these files.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeletePath" datatype="html">
+        <source>Only the entry in Decabill goes. Your folder <x id="path"/> and everything in it stays.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeletePlugin" datatype="html">
+        <source>Only the entry in Decabill goes. The volume stays with its driver.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteSkipped" datatype="html">
+        <source>These servers do not answer or are suspended, and an unfinished copy may stay there in the folder <x id="directory"/>: <x id="servers"/>.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteText" datatype="html">
+        <source>The data of <x id="volume"/> is deleted for good.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleted" datatype="html">
+        <source>The data was deleted.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleting" datatype="html">
+        <source>The data is large and is being deleted in the background.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeEmptyWarning" datatype="html">
+        <source>The service starts without its data. If a backup exists, restore it instead: the service then starts on its own.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeEveryServer" datatype="html">
+        <source>every server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeFolder" datatype="html">
+        <source>Folder on the server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeFromImage" datatype="html">
+        <source><x id="path"/> (from the image)</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeKindBind" datatype="html">
+        <source>Folder on the server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeKindDevice" datatype="html">
+        <source>Volume on a folder of the server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeKindPlugin" datatype="html">
+        <source>Volume of another driver</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeKindVolume" datatype="html">
+        <source>Volume</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeLastUsed" datatype="html">
+        <source>last used</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMissing" datatype="html">
+        <source>Data is missing</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMove" datatype="html">
+        <source>Move to another server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveCancel" datatype="html">
+        <source>Cancel move</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveCancelled" datatype="html">
+        <source>The move was cancelled. The data stays on its server.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveCheck" datatype="html">
+        <source>The services go on with this data. Anything written after the backup is not in it.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveConfirm" datatype="html">
+        <source>Move with this data</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveEmptyWarning" datatype="html">
+        <source>The service starts without its data. The old data stays on the old server and never starts again.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveNoServer" datatype="html">
+        <source>No other server of the swarm is ready.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveOff" datatype="html">
+        <source>The old server is switched off</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveOffHint" datatype="html">
+        <source>It does not answer and could still write to its data. Switching it off stops everything else on it as well.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveOlder" datatype="html">
+        <source>Use the restored data although it is older than the last known state</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveRestored" datatype="html">
+        <source>Restored there from a backup</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveSave" datatype="html">
+        <source>Move volume</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveSaved" datatype="html">
+        <source>The volume is being moved.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveServer" datatype="html">
+        <source>New server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveText" datatype="html">
+        <source>Data is not transferred. Scale the services to 0, create a backup, restore it as a volume on the new server and then move the volume here. The old data stays on the old server and never starts again.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoving" datatype="html">
+        <source>Being moved</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeNeverUsed" datatype="html">
+        <source>never used</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeOnlyEntry" datatype="html">
+        <source>Only the entry in Decabill goes.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeOutdated" datatype="html">
+        <source>Data is outdated</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumePerServerConfirm" datatype="html">
+        <source>Keep separate data on every server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumePerServerHint" datatype="html">
+        <source>The service runs on every server. The servers do not share or copy the data.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumePlanned" datatype="html">
+        <source>No data yet</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeQuestion" datatype="html">
+        <source>Needs a decision</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReady" datatype="html">
+        <source>Ready</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonCopy" datatype="html">
+        <source>Taking over the data failed</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonCopyInUse" datatype="html">
+        <source>The earlier data is still in use. Stop the old service first (scale it to 0), then take the data over again</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonDeleting" datatype="html">
+        <source>The data is being deleted</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonDown" datatype="html">
+        <source>The server with the data does not answer</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonDrained" datatype="html">
+        <source>The server with the data is drained</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonEmpty" datatype="html">
+        <source>The folder with the data was emptied</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonFound" datatype="html">
+        <source>Earlier data was found: choose what the volume starts with</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonGone" datatype="html">
+        <source>The folder with the data is gone</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonGuard" datatype="html">
+        <source>The protection could not be set up on the server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonImage" datatype="html">
+        <source>The image keeps data in a folder that is new to Decabill</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonInUse" datatype="html">
+        <source>A container still uses the data on the old server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonKept" datatype="html">
+        <source>Data of an earlier volume was kept: choose what the volume starts with</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonLeft" datatype="html">
+        <source>The server with the data is not in the swarm</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonName" datatype="html">
+        <source>Docker has another volume with this name on the server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonOlder" datatype="html">
+        <source>The data is older than what was there before, for example after a restored snapshot</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonPath" datatype="html">
+        <source>The path does not exist on the server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonPerServer" datatype="html">
+        <source>The service runs on every server and keeps separate data on each</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonRestoring" datatype="html">
+        <source>A backup is being restored</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonSearching" datatype="html">
+        <source>Earlier data is still being looked for</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonSpace" datatype="html">
+        <source>The server has too little free space for a copy</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonUnchecked" datatype="html">
+        <source>A server could not be searched for earlier data</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeRenamedHint" datatype="html">
+        <source>The volume is new to this stack, but data of an earlier one was kept.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeRestored" datatype="html">
+        <source>restored</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeSeen" datatype="html">
+        <source>last seen</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeServerGone" datatype="html">
+        <source>The server was deleted, and the data with it.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeStartEmpty" datatype="html">
+        <source>Start empty</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeUncheckedServers" datatype="html">
+        <source>These servers do not answer and may have data of this volume, also newer data: <x id="servers"/>. If one is back before the first start, Decabill looks there and asks again. After that it does not.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeUnusable" datatype="html">
+        <source>This data was kept, but the volume cannot continue with it as it is: <x id="data"/>. If you start empty, it stays where it is.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeUnused" datatype="html">
+        <source>not used</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeWaiting" datatype="html">
+        <source>Waits for its server</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumesInfo" datatype="html">
+        <source>A service with local data stays on one server and waits while that server is down.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnEvenManagers" datatype="html">
+        <source>An even number of managers tolerates no more failures than one less. <x id="count"/> managers are recommended.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnLastManagerEnding" datatype="html">
+        <source>The service of the last manager was cancelled. Make another server a manager.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnMajorityAtRisk" datatype="html">
+        <source>If one more manager fails, the swarm cannot be managed any more.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnMajorityLost" datatype="html">
+        <source>The managers have lost their majority. Containers keep running, but nothing can be changed, and containers that fail are not started on another server.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnManagersRejoining" datatype="html">
+        <source>The swarm was recovered and works. Managers from before are still missing. They join again as soon as they answer.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnNoManager" datatype="html">
+        <source>No manager answers, so nothing can be changed. Containers on servers that are on keep running. Check the managers and start those that are off.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnSingleManager" datatype="html">
+        <source>The swarm has only one manager: without it nothing can be changed. <x id="count"/> managers are recommended.</source>
+      </trans-unit>
+      <trans-unit id="container-manager-untagged" datatype="html">
+        <source>Untagged</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">533</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="container-manager-yes" datatype="html">
+        <source>Yes</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager-tab/container-manager-tab.component.ts</context>
+          <context context-type="linenumber">576</context>
+        </context-group>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

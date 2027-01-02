@@ -1,8 +1,8 @@
+import { VatIdValidationSource, VatIdValidationStatus } from '@decabill/tax-currency-api';
 import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from 'typeorm';
 
 import { CustomerType } from '../constants/customer-type.constants';
-import { VatIdValidationSource, VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 import { CustomerTrustLevel } from '../trust-score/trust-score.types';
 
 @Entity('billing_supplier_profiles')

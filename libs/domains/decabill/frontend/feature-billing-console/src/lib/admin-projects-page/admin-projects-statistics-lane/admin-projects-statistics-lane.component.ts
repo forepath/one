@@ -10,6 +10,7 @@ import {
   type ProjectStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDateRange, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
 import {
   FpcDataTableComponent,
   FpcEmptyStateComponent,
@@ -27,7 +28,6 @@ import { catchError, map, of, Subject, switchMap } from 'rxjs';
 import { accountingPercent, accountingToday, accountingYearStart } from '../../accounting/accounting-ui';
 import { formatProjectMinutes, getProjectPricingModelLabel } from '../../billing-status-labels';
 import { CostCenterChartComponent } from '../../cost-centers/cost-center-chart/cost-center-chart.component';
-import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
 import { projectState } from '../../shared/table-states';
 import { projectsActivityChart, projectsStatisticsGroupBy } from '../admin-projects-statistics';
 

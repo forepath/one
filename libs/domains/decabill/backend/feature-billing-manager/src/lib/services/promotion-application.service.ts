@@ -1,3 +1,4 @@
+import { TaxCategory, type LineItemInput } from '@decabill/tax-currency-api';
 import type { OutputLanguage } from '@forepath/shared/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
@@ -7,7 +8,6 @@ import {
   PromotionRedemptionStatus,
   type FreeDaysAdvantageConfig,
 } from '../constants/promotion.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
 import type { InvoicePromotionApplicationDraft } from '../dto/promotion.dto';
 import type { PromotionRedemptionEntity } from '../entities/promotion-redemption.entity';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
@@ -22,7 +22,6 @@ import {
 } from '../utils/promotion-advantage.util';
 
 import { CurrencyPricingService } from './currency-pricing.service';
-import type { LineItemInput } from './tax-calculation.service';
 
 /** Billing dates of one boundary may differ by a few minutes (see `chargedPeriods`). */
 const PERIOD_TOLERANCE_MS = 10 * 60 * 1000;

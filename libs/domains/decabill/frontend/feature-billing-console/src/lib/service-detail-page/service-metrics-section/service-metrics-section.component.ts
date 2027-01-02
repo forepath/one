@@ -20,6 +20,7 @@ import {
   type ServiceMetricsSource,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { BILLING_CHART_RESPONSIVE } from '@forepath/decabill/frontend/ui-billing-format';
+import { MetricRangeSelectorComponent } from '@forepath/decabill/frontend/ui-server-resources';
 import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcBadgeComponent,
@@ -34,21 +35,20 @@ import {
   fpcChart,
   fpcChartColors,
 } from '@forepath/shared/frontend/ui-components';
-import type {
-  ApexAnnotations,
-  ApexAxisChartSeries,
-  ApexChart,
-  ApexDataLabels,
-  ApexLegend,
-  ApexStroke,
-  ApexTooltip,
-  ApexXAxis,
-  ApexYAxis,
+import {
+  type ApexAnnotations,
+  type ApexAxisChartSeries,
+  type ApexChart,
+  type ApexDataLabels,
+  type ApexLegend,
+  type ApexStroke,
+  type ApexTooltip,
+  type ApexXAxis,
+  type ApexYAxis,
+  NgApexchartsModule,
 } from 'ng-apexcharts';
-import { NgApexchartsModule } from 'ng-apexcharts';
 import type { Subscription } from 'rxjs';
 
-import { MetricRangeSelectorComponent } from '../../shared/metric-range-selector/metric-range-selector.component';
 import { AlertThresholdsService } from '../alert-thresholds/alert-thresholds.service';
 import {
   maxWithLines,

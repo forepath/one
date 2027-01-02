@@ -35,7 +35,7 @@
       <option value="archived" i18n="@@featureAdminProjects-statusArchived">Archived</option>
     </fpc-form-control>
   </fpc-form-field>
-  <framework-fx-notice fpcStatisticsNotice [flush]="true" [unconverted]="statistics()?.unconverted" />
+  <decabill-fx-notice fpcStatisticsNotice [flush]="true" [unconverted]="statistics()?.unconverted" />
 
   <fpc-panel [title]="kpiTitle">
     @if (loading() && !statistics()) {

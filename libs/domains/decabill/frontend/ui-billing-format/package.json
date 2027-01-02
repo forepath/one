@@ -1,0 +1,10 @@
+{
+  "name": "@forepath/decabill/frontend/ui-billing-format",
+  "version": "0.0.1",
+  "license": "BUSL-1.1",
+  "private": true,
+  "peerDependencies": {
+    "@forepath/shared/frontend/ui-components": "*"
+  },
+  "sideEffects": false
+}

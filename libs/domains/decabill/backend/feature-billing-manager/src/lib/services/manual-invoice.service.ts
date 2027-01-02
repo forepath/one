@@ -1,6 +1,7 @@
+import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional, Inject } from '@nestjs/common';
 
 import { CostCenterResolverService } from '../cost-centers/services/cost-center-resolver.service';
 import { shouldNotify } from '../dto/document-delivery.dto';
@@ -23,9 +24,7 @@ import { mapManualInvoiceLineItemsToInputs } from '../utils/map-manual-invoice-l
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { CustomerProfilesService } from './customer-profiles.service';
 import { InvoiceIssuanceService } from './invoice-issuance.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { InvoiceService, type CreateInvoiceDraftParams } from './invoice.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 @Injectable()
 export class ManualInvoiceService {
@@ -36,10 +35,10 @@ export class ManualInvoiceService {
     private readonly usersRepository: UsersRepository,
     private readonly invoiceService: InvoiceService,
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
-    private readonly taxCalculationService: TaxCalculationService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     private readonly customerProfilesService: CustomerProfilesService,
     private readonly auditLog: BillingAuditLogService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     @Optional() private readonly costCenterResolver?: CostCenterResolverService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,

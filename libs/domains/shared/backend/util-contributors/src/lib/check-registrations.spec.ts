@@ -68,7 +68,7 @@ const reasonOf = (
 ): string | undefined => check({ ...options, external: [fromPackage(registration, more)] }).leftOut[0]?.message;
 
 describe('checkRegistrations', () => {
-  it('puts areas and contributors in order and collects what they bring', () => {
+  it('starts by the relations and collects in the order of the list', () => {
     const set = check({
       builtIn: [
         contributor({ key: 'store', requires: ['acme'], scopes: ['store:read'] }),
@@ -77,8 +77,9 @@ describe('checkRegistrations', () => {
       ],
     });
 
-    expect(set.registrations.map(({ key }) => key)).toEqual(['acme', 'store', 'orders']);
-    expect(set.scopes).toEqual(['acme:read', 'store:read']);
+    expect(set.startOrder.map(({ key }) => key)).toEqual(['acme', 'store', 'orders']);
+    expect(set.registrations.map(({ key }) => key)).toEqual(['store', 'acme', 'orders']);
+    expect(set.scopes).toEqual(['store:read', 'acme:read']);
     expect(set.entities).toEqual([OwnEntity]);
     expect([...set.openapi.keys()]).toEqual(['orders']);
     expect(set.areas).toEqual([set.get('orders')]);

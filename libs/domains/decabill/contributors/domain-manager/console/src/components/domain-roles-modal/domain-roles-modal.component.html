@@ -1,0 +1,46 @@
+<fpc-modal [(open)]="open" [title]="title" [guardClose]="busy()" data-testid="domain-contacts-modal">
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" />
+  }
+  <fpc-item-card class="d-block" title="Contacts" i18n-title="@@domain-manager-tabContacts">
+    @for (role of roleFields; track role.key) {
+      <fpc-form-field [forId]="'domainRole' + role.key" [label]="role.label" [required]="role.key === 'owner'">
+        <fpc-form-control
+          controlType="select"
+          [controlId]="'domainRole' + role.key"
+          [name]="'domainRole' + role.key"
+          [ngModel]="roles()[role.key]"
+          (ngModelChange)="setRole(role.key, $event)"
+        >
+          @if (role.key === 'owner') {
+            <option value="" disabled i18n="@@domain-manager-choose">Please choose</option>
+          } @else {
+            <option value="" i18n="@@domain-manager-sameAsOwner">Same as owner</option>
+          }
+          @for (contact of contacts(); track contact.id) {
+            <option [value]="contact.id">{{ contact.label }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    }
+    <p class="form-text fpc-form-text--wrap mb-0" i18n="@@domain-manager-ownerChangeNote">
+      A new owner legally takes over the domain. The registry may ask both sides to confirm by email.
+    </p>
+    @if (!adminMode()) {
+      <a [routerLink]="contactsLink" class="small"
+        ><span i18n="@@domain-manager-manageContacts">Manage contacts</span></a
+      >
+    }
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="busy() || !roles().owner"
+      [loading]="busy()"
+      (clicked)="submit()"
+      data-testid="domain-contacts-submit"
+    >
+      <span i18n="@@domain-manager-save">Save</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

@@ -1,6 +1,6 @@
+import { VatIdValidationStatus } from '@decabill/tax-currency-api';
 import { Injectable } from '@nestjs/common';
 
-import { VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 import { SupplierContractsRepository } from '../repositories/supplier-contracts.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';

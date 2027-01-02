@@ -1,7 +1,11 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { QuickSearchArea, QuickSearchSource } from '@forepath/decabill/backend/util-contributor-host';
+import {
+  customerRecords,
+  type QuickSearchArea,
+  type QuickSearchSource,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { REQUIRE_SCOPES_KEY, UserEntity, UserRole } from '@forepath/identity/backend';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { DataSource, SelectQueryBuilder, type EntityTarget, type ObjectLiteral } from 'typeorm';
@@ -9,11 +13,9 @@ import { DataSource, SelectQueryBuilder, type EntityTarget, type ObjectLiteral }
 import { ALERT_QUICK_SEARCH } from '../contributors/alert-manager/alert-manager.quick-search';
 import { APP_STORE_QUICK_SEARCH } from '../contributors/application-store/application-store.quick-search';
 import { BACKUP_QUICK_SEARCH } from '../contributors/backup-manager/backup-manager.quick-search';
-import { CONTAINER_QUICK_SEARCH } from '../contributors/container-manager/container-manager.quick-search';
-import { DOMAIN_QUICK_SEARCH } from '../contributors/domain-manager/domain-manager.quick-search';
-import { INTERCONNECT_QUICK_SEARCH } from '../contributors/interconnect/interconnect.quick-search';
 import { DocumentEntity } from '../documents/entities/document.entity';
 import { DocumentsRepository } from '../documents/repositories/documents.repository';
+import { SubscriptionEntity } from '../entities/subscription.entity';
 
 import type { CoreQuickSearchSource } from './core-quick-search.types';
 import { QuickSearchController } from './quick-search.controller';
@@ -37,13 +39,23 @@ function entityClasses(dir: string): EntityTarget<ObjectLiteral>[] {
   });
 }
 
+/** An add-on that finds records of customers by a domain name. */
+const DEMO_QUICK_SEARCH = customerRecords({
+  type: 'demo.record',
+  page: 'demo-records',
+  scope: 'demo_records',
+  entity: SubscriptionEntity,
+  alias: 'record',
+  select: { id: 'record.id', title: 'record.number' },
+  columns: ['record.number'],
+  orderBy: 'record.updated_at',
+  domainNames: true,
+});
 const MODULES: Record<string, readonly QuickSearchSource[]> = {
   'alert-manager': ALERT_QUICK_SEARCH,
   'application-store': APP_STORE_QUICK_SEARCH,
   'backup-manager': BACKUP_QUICK_SEARCH,
-  'container-manager': CONTAINER_QUICK_SEARCH,
-  'domain-manager': DOMAIN_QUICK_SEARCH,
-  interconnect: INTERCONNECT_QUICK_SEARCH,
+  demo: DEMO_QUICK_SEARCH,
 };
 const MODULE_SOURCES = Object.values(MODULES).flat();
 const ALL_SOURCES: readonly CoreQuickSearchSource[] = [...QUICK_SEARCH_SOURCES, ...MODULE_SOURCES];
@@ -188,7 +200,7 @@ describe('QuickSearchService', () => {
 
     it('finds backorders of the tenant only with both scopes of their list', async () => {
       await search({ ...admin, amr: ['pat'], scopes: ['subscriptions:admin'] }, 'acme', 'admin');
-      expect(areas('admin').sort()).toEqual(['container-manager.swarm', 'services', 'subscriptions']);
+      expect(areas('admin').sort()).toEqual(['services', 'subscriptions']);
     });
 
     it('finds nothing for a token that may only use the search', async () => {
@@ -280,12 +292,15 @@ describe('QuickSearchService', () => {
 
   describe('kinds of add-on modules', () => {
     it('are found only while the caller has the page of the module in that area', async () => {
-      navigation.resolveForUser.mockResolvedValue({ customer: [{ id: 'networks' }], admin: [{ id: 'swarms' }] });
+      navigation.resolveForUser.mockResolvedValue({
+        customer: [{ id: 'demo-records' }],
+        admin: [{ id: 'applications' }],
+      });
       await search(admin);
 
       const asModule = asked.filter(({ type }) => type.includes('.')).map(({ area, type }) => `${area} ${type}`);
 
-      expect(asModule.sort()).toEqual(['admin container-manager.swarm', 'customer interconnect.network']);
+      expect(asModule.sort()).toEqual(['admin application-store.installation', 'customer demo.record']);
       expect(navigation.resolveForUser).toHaveBeenCalledWith({ userId: OWN, isAdmin: true });
     });
 
@@ -298,11 +313,11 @@ describe('QuickSearchService', () => {
     });
 
     it('need a type of their module and a page', async () => {
-      const [source] = INTERCONNECT_QUICK_SEARCH;
+      const [source] = DEMO_QUICK_SEARCH;
 
       modules.list.mockReturnValue([
         { key: 'other', quickSearch: [source] },
-        { key: 'interconnect', quickSearch: [{ ...source, page: undefined }] },
+        { key: 'demo', quickSearch: [{ ...source, page: undefined }] },
         { key: 'without' },
       ]);
       await search(customer);
@@ -330,13 +345,13 @@ describe('QuickSearchService', () => {
 
   describe('MCP', () => {
     it('leaves out the kinds and names of areas an administrator switched off', async () => {
-      await search({ ...admin, blockedAreas: ['invoices', 'customer_profile', 'domains'] });
+      await search({ ...admin, blockedAreas: ['invoices', 'customer_profile', 'demo_records'] });
 
       const kinds = new Set(asked.map(({ type }) => type));
 
       expect(kinds).not.toContain('invoices');
       expect(kinds).not.toContain('customer-profiles');
-      expect(kinds).not.toContain('domain-manager.domain');
+      expect(kinds).not.toContain('demo.record');
       expect(kinds).toContain('offers');
       expect(text('offers', 'admin')).toContain('NULL AS "subtitle"');
     });
@@ -366,10 +381,10 @@ describe('QuickSearchService', () => {
   });
 
   it('finds and shows international domain names in their own letters', async () => {
-    rowsOf = ({ type }) => (type === 'domain-manager.domain' ? [{ id: 'd-1', title: 'xn--mller-kva.de' }] : []);
+    rowsOf = ({ type }) => (type === 'demo.record' ? [{ id: 'd-1', title: 'xn--mller-kva.de' }] : []);
 
     await expect(search(customer, 'Müller.de')).resolves.toEqual([expect.objectContaining({ title: 'müller.de' })]);
-    expect(text('domain-manager.domain', 'customer')).toContain("ILIKE '%xn--mller-kva.de%'");
+    expect(text('demo.record', 'customer')).toContain("ILIKE '%xn--mller-kva.de%'");
   });
 
   describe('search index', () => {

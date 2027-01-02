@@ -1,5 +1,4 @@
 import type { ModuleQuickSearchKinds } from '../../quick-search/quick-search-kinds.types';
-import { swarmTabLink } from '../container-manager/swarms/container-swarms.links';
 import { moduleServiceTab } from '../module-quick-search-links';
 
 import {
@@ -7,6 +6,7 @@ import {
   APP_STORE_SWARM_TAB_ID,
   APP_STORE_TAB_ID,
 } from './application-store.constants';
+import { swarmTabLink } from './application-store.links';
 
 /** Installed applications in the quick search. */
 export const appStoreQuickSearchKinds = (): ModuleQuickSearchKinds => ({

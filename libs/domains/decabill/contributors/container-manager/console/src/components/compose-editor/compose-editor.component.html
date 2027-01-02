@@ -1,0 +1,80 @@
+<fpc-panel-grid stretchLast [columns]="2" data-testid="container-manager-panels">
+  <fpc-panel
+    class="compose-editor"
+    [title]="project().name ?? newComposeLabel"
+    [span]="2"
+    data-testid="container-manager-compose-editor"
+  >
+    @if (project().loading) {
+      <div class="d-flex align-items-center gap-2 text-body-secondary">
+        <fpc-spinner size="sm" />
+        <span i18n="@@container-manager-loadingCompose">Loading compose files...</span>
+      </div>
+    } @else {
+      @if (project().name === null && editor.origin()) {
+        <fpc-alert flush variant="info" [message]="originText()" data-testid="container-manager-compose-origin" />
+        @for (note of editor.notes(); track note) {
+          <fpc-alert flush variant="warning" [message]="note" />
+        }
+      }
+      @if (project().name === null) {
+        <fpc-form-field
+          forId="cmComposeName"
+          i18n-label="@@container-manager-composeName"
+          label="Project name"
+          i18n-hint="@@container-manager-composeNameHint"
+          hint="Lower-case letters, digits, - and _. The files go to /opt/compose/<name>."
+          required
+        >
+          <fpc-form-control
+            controlId="cmComposeName"
+            name="cmComposeName"
+            [(ngModel)]="editor.name"
+            placeholder="my-app"
+            data-testid="container-manager-compose-name"
+          />
+        </fpc-form-field>
+      } @else if (project().files; as files) {
+        <p class="small text-body-secondary font-monospace mb-3">{{ files.configFiles[0] }}</p>
+      }
+      <decabill-compose-file-fields
+        [(yaml)]="editor.yaml"
+        [(env)]="editor.env"
+        [envRevealed]="project().name === null || editor.envRevealed()"
+        (envRevealedChange)="editor.envRevealed.set($event)"
+      />
+      <div class="d-flex flex-wrap gap-3 mb-3">
+        <fpc-form-check
+          checkId="cmComposePull"
+          name="cmComposePull"
+          [(ngModel)]="editor.pull"
+          i18n-label="@@container-manager-optionPull"
+          label="Pull newer images first"
+        />
+        <fpc-form-check
+          checkId="cmComposeRenew"
+          name="cmComposeRenew"
+          [(ngModel)]="editor.renewVolumes"
+          i18n-label="@@container-manager-optionRenewVolumes"
+          label="Recreate anonymous volumes (their data is lost)"
+        />
+      </div>
+    }
+    @if (!project().loading) {
+      <div fpcPanelFooter class="compose-editor__actions">
+        <fpc-button variant="secondary" (clicked)="editor.close()">
+          <span i18n="@@container-manager-cancel">Cancel</span>
+        </fpc-button>
+        <fpc-button
+          variant="primary"
+          [disabled]="!canSave()"
+          [loading]="saving()"
+          (clicked)="editor.save()"
+          data-testid="container-manager-compose-save"
+        >
+          <span i18n="@@container-manager-saveDeploy">Save and deploy</span>
+        </fpc-button>
+      </div>
+    }
+  </fpc-panel>
+</fpc-panel-grid>

@@ -1,3 +1,4 @@
+import { TAX_CALCULATION, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import { registerProviderKind } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -10,15 +11,13 @@ import { BillingDocumentTermsConfigService } from '../services/billing-document-
 import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { CustomerCurrencyService } from '../services/customer-currency.service';
-import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
 import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
-import { TaxCalculationService } from '../services/tax-calculation.service';
-import { TaxRateConfigService } from '../services/tax-rate-config.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { registerTestClouds } from '../testing/clouds.testing';
+import { germanTaxCalculation } from '../testing/tax-calculation.testing';
 
 import { PublicServicePlanOfferingsController } from './public-service-plan-offerings.controller';
 
@@ -84,11 +83,10 @@ describe('PublicServicePlanOfferingsController', () => {
           useValue: { findAllActiveWithServiceType },
         },
         { provide: PricingService, useValue: { calculate } },
-        TaxRateConfigService,
-        TaxCalculationService,
+        { provide: TAX_CALCULATION, useValue: germanTaxCalculation },
         BillingDocumentTermsConfigService,
         {
-          provide: InvoiceTaxContextService,
+          provide: TAX_CONTEXT,
           useValue: {
             resolveIssuerDefault: jest.fn().mockResolvedValue({
               treatment: {
@@ -207,11 +205,10 @@ describe('PublicServicePlanOfferingsController', () => {
           useValue: { findAllActiveWithServiceType },
         },
         { provide: PricingService, useValue: { calculate } },
-        TaxRateConfigService,
-        TaxCalculationService,
+        { provide: TAX_CALCULATION, useValue: germanTaxCalculation },
         BillingDocumentTermsConfigService,
         {
-          provide: InvoiceTaxContextService,
+          provide: TAX_CONTEXT,
           useValue: {
             resolveIssuerDefault: jest.fn().mockResolvedValue({
               treatment: {
@@ -353,11 +350,10 @@ describe('PublicServicePlanOfferingsController', () => {
             useValue: { findAllActiveWithServiceType },
           },
           { provide: PricingService, useValue: { calculate } },
-          TaxRateConfigService,
-          TaxCalculationService,
+          { provide: TAX_CALCULATION, useValue: germanTaxCalculation },
           BillingDocumentTermsConfigService,
           {
-            provide: InvoiceTaxContextService,
+            provide: TAX_CONTEXT,
             useValue: {
               resolveIssuerDefault: jest.fn().mockResolvedValue({
                 treatment: {

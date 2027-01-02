@@ -1,4 +1,12 @@
 import {
+  type ResolvedInvoiceTaxContext,
+  type ComputeLinesOptions,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+  type TaxContextApi,
+  TAX_CONTEXT,
+} from '@decabill/tax-currency-api';
+import {
   type AddonInfrastructurePrice,
   CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
   CustomerCloudAccountMode,
@@ -9,7 +17,7 @@ import {
   type SubscriptionPriceVariant,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional, Inject } from '@nestjs/common';
 
 import { CustomerCloudCredentialsService } from '../cloud-accounts/services/customer-cloud-credentials.service';
 import {
@@ -38,11 +46,9 @@ import { AddonOrderingService } from './addon-ordering.service';
 import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { AddonService } from './addon.service';
 import { CustomerCatalogPricingService } from './customer-catalog-pricing.service';
-import { InvoiceTaxContextService, type ResolvedInvoiceTaxContext } from './invoice-tax-context.service';
 import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService, type PricingResult } from './pricing.service';
 import { StartRatesService } from './start-rates.service';
-import { TaxCalculationService, type ComputeLinesOptions } from './tax-calculation.service';
 
 export type PlanPricingPreviewRequest = { planId: string } & Pick<
   PricingPreviewDto,
@@ -83,8 +89,8 @@ export interface StartPriceTotals {
 export class PlanPricingPreviewService {
   constructor(
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly serviceTypesRepository: ServiceTypesRepository,
     private readonly planPrices: PlanInfrastructurePriceService,

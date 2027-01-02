@@ -26,6 +26,7 @@ import {
   type InvoicesSummaryResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
 import {
   DB_DL_CREDIT_NOTE,
   DB_DL_DOWNLOAD,
@@ -95,7 +96,6 @@ import {
   type DunningNoticeActionEvent,
 } from '../dunning/invoice-dunning-summary/invoice-dunning-summary.component';
 import { NextBillingDayPipe } from '../pipes/next-billing-day.pipe';
-import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
 import { dbPagerTotal, dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { openTabFromLink } from '../shared/tab-from-link';

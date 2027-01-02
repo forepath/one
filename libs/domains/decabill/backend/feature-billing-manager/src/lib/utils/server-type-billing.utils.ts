@@ -1,3 +1,4 @@
+import { type ComputeLinesOptions, type TaxCalculationApi } from '@decabill/tax-currency-api';
 import {
   normalizeStoredProviderDefaults,
   type ServerTypeCatalogOptions,
@@ -11,7 +12,6 @@ import {
   ProviderPriceUnavailableException,
   ProviderServerTypesService,
 } from '../services/provider-server-types.service';
-import type { TaxCalculationService } from '../services/tax-calculation.service';
 
 import { resolvePlanTaxCategory } from './plan-tax.utils';
 
@@ -250,13 +250,13 @@ export async function resolveConfigSnapshotBillingBaseOverride(
 export async function resolvePeriodTotalPrice(
   plan: ServicePlanEntity,
   pricingService: PricingService,
-  taxCalculationService: TaxCalculationService,
+  taxCalculationService: TaxCalculationApi,
   providerServerTypesService: ProviderServerTypesService,
   context: {
     items?: SubscriptionItemBillingContext[];
     configSnapshot?: Record<string, unknown>;
     serviceType?: SubscriptionItemBillingContext['serviceType'];
-    computeOptions?: import('../services/tax-calculation.service').ComputeLinesOptions;
+    computeOptions?: ComputeLinesOptions;
   },
 ): Promise<number> {
   let basePriceOverride: number | undefined;

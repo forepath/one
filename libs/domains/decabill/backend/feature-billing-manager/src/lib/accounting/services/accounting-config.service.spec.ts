@@ -82,12 +82,10 @@ describe('AccountingConfigService', () => {
       BILLING_ISSUER_COUNTRY: 'DE',
       BILLING_ACCOUNTING_COUNTRY: 'ZZ',
       BILLING_ACCOUNTING_CHART_TEMPLATE: 'DE-SKR04',
-      BILLING_ACCOUNTING_ECB_RATES_URL: 'http://evil.example/feed',
     });
 
     expect(service.getConfig().profile.country).toBe('*');
     expect(service.getConfig().defaultChartTemplate).not.toBe('DE-SKR04');
-    expect(service.getConfig().ecbRatesUrl).toBe('https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml');
   });
 
   it('derives the start date from the fiscal-year start month', () => {

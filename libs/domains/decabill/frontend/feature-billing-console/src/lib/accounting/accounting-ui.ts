@@ -32,6 +32,7 @@ import {
   type FpcBadgeTone,
   type FpcTableState,
 } from '@forepath/shared/frontend/ui-components';
+import { localDay } from '@forepath/shared/shared/util-iso-dates';
 import type {
   ApexAxisChartSeries,
   ApexChart,
@@ -68,16 +69,8 @@ export function accountingPercent(ratio: number | null | undefined): string {
   return new Intl.NumberFormat(billingLocale(), { style: 'percent', maximumFractionDigits: 1 }).format(ratio ?? 0);
 }
 
-export function accountingIsoDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-
-  return `${y}-${m}-${d}`;
-}
-
 export function accountingToday(): string {
-  return accountingIsoDate(new Date());
+  return localDay();
 }
 
 /** Jan 1 of the current year (default range start of statistics). */

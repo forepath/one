@@ -27,6 +27,7 @@ import {
   type AccountingPostingIssue,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDate, formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -57,7 +58,6 @@ import {
 import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 
-import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';
 import {

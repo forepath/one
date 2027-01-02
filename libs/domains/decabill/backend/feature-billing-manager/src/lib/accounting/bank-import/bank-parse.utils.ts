@@ -1,8 +1,20 @@
+import { parseXml, type XmlElement, XmlParseError } from '@forepath/shared/backend/util-safe-xml';
 import * as iconv from 'iconv-lite';
 
 import { BankStatementParseError, type ParsedStructuredReference } from './bank-import.types';
 
 export type TextEncoding = 'utf-8' | 'windows-1252' | 'iso-8859-1' | 'cp850';
+
+/** Reads an XML statement. A broken one is reported like every other unreadable statement. */
+export function parseBankXml(text: string): XmlElement {
+  try {
+    return parseXml(text);
+  } catch (error) {
+    if (error instanceof XmlParseError) throw new BankStatementParseError(error.reason, error.locator);
+
+    throw error;
+  }
+}
 
 /**
  * Decodes an uploaded file. `auto`: BOM → UTF-8/UTF-16, strict UTF-8 when valid, else windows-1252.

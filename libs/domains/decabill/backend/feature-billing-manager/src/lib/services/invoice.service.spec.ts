@@ -1,14 +1,13 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 import { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
 import type { InvoiceEntity } from '../entities/invoice.entity';
+import { germanTaxCalculation } from '../testing/tax-calculation.testing';
 
 import { EurLimitService } from './eur-limit.service';
 import { InvoiceService } from './invoice.service';
-import { TaxCalculationService } from './tax-calculation.service';
-import { TaxRateConfigService } from './tax-rate-config.service';
 
 describe('InvoiceService', () => {
   const invoicesRepository = {
@@ -34,7 +33,7 @@ describe('InvoiceService', () => {
   const servicePlansRepository = {
     findById: jest.fn(),
   };
-  const taxCalculationService = new TaxCalculationService(new TaxRateConfigService());
+  const taxCalculationService = germanTaxCalculation;
   const invoiceIssuanceService = {
     issueDraft: jest.fn(),
   };

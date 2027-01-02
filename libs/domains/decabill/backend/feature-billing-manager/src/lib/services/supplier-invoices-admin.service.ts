@@ -1,21 +1,28 @@
 import { randomUUID } from 'crypto';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import {
+  TaxCategory,
+  EinvoiceTaxCategoryCode,
+  TaxMode,
+  maxUnconverted,
+  type ExchangeRatesApi,
+  EXCHANGE_RATES,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+} from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, type EntityManager } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { ReferenceDocumentOwner } from '../constants/customer-reference.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import { SupplierDocumentSource } from '../constants/supplier-document-source.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
-import { EinvoiceTaxCategoryCode, TaxMode } from '../constants/tax-mode.constants';
 import type {
   CreateSupplierInvoiceDto,
   IssueSupplierInvoiceDto,
@@ -33,7 +40,6 @@ import { SupplierInvoiceNumberSequencesRepository } from '../repositories/suppli
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
 import { normalizeCustomerReference, normalizeCustomerReferenceDate } from '../utils/customer-reference.utils';
-import { maxUnconverted } from '../utils/fx-report.util';
 import { mapSupplierInvoiceLineItemsToInputs } from '../utils/map-supplier-invoice-line-items.util';
 import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 import { resolvePaymentReceivedAt } from '../utils/resolve-payment-received-at.util';
@@ -47,7 +53,6 @@ import { ReferenceDocumentsService, sniffReferenceDocumentType } from './referen
 import { SupplierContractsService } from './supplier-contracts.service';
 import { SupplierInvoicePdfService } from './supplier-invoice-pdf.service';
 import { SupplierProfilesService } from './supplier-profiles.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 const MARK_PAID_ALLOWED: InvoiceStatus[] = [InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE];
 /** Supplier invoice documents: PDF (incl. hybrid ZUGFeRD / Factur-X) or e-invoice XML, detected from the content. */
@@ -73,7 +78,7 @@ export class SupplierInvoicesAdminService {
     private readonly supplierProfilesService: SupplierProfilesService,
     private readonly supplierContractsService: SupplierContractsService,
     private readonly supplierInvoiceNumberSequencesRepository: SupplierInvoiceNumberSequencesRepository,
-    private readonly taxCalculationService: TaxCalculationService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     private readonly billingIssuerConfigService: BillingIssuerConfigService,
     private readonly supplierInvoicePdfService: SupplierInvoicePdfService,
     private readonly fileStorage: FileStorageService,
@@ -82,7 +87,7 @@ export class SupplierInvoicesAdminService {
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly referenceDocuments?: ReferenceDocumentsService,
   ) {}
@@ -717,7 +722,7 @@ export class SupplierInvoicesAdminService {
     taxMode: TaxMode;
     taxCountryCode: string | null;
     resolvedTaxRate?: number;
-    lines: ReturnType<TaxCalculationService['computeLines']>['lines'];
+    lines: ReturnType<TaxCalculationApi['computeLines']>['lines'];
   } {
     for (const line of lineItems) {
       if (line.taxCategory === TaxCategory.CUSTOM && (line.taxRate == null || !Number.isFinite(line.taxRate))) {
@@ -751,7 +756,7 @@ export class SupplierInvoicesAdminService {
 
   private async persistLineItems(
     invoiceId: string,
-    lines: ReturnType<TaxCalculationService['computeLines']>['lines'],
+    lines: ReturnType<TaxCalculationApi['computeLines']>['lines'],
     inputs?: Array<{
       ledgerAccountNumber?: string | null;
       capitalizeAsAsset?: boolean;

@@ -7,6 +7,11 @@ import { BehaviorSubject, of } from 'rxjs';
 import { ConsoleCapabilitiesService } from './console-capabilities.service';
 import { CONTRIBUTOR_HOST_PROVIDERS } from './contributor-host.providers';
 
+jest.mock('../billing-country-options', () => ({
+  BILLING_COUNTRY_OPTIONS: [],
+  getCountryDisplayName: (code: string) => code,
+}));
+
 describe('ConsoleCapabilitiesService', () => {
   const create = (tenantId?: string) => {
     const facade = {

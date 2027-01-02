@@ -1,8 +1,8 @@
+import { type SwarmServiceRuntime } from '@decabill/container-manager-api';
 import type { WebRoute } from '@forepath/decabill/shared/util-app-store';
 
-import type { SwarmStackVolumeChoiceDto } from '../../container-manager/dto/container-swarm-volume.dto';
-import type { SwarmServiceRuntime } from '../../container-manager/services/container-swarm-module-api.service';
 import type { AppInstallationStatusCode } from '../constants/application-store.constants';
+import { type AppVolumeChoiceDto } from '../dto/app-volume-choice.dto';
 import type { AppInstallationBindings } from '../entities/app-store-installation.entity';
 
 /**
@@ -49,7 +49,7 @@ export interface SwarmOperationProgress {
   /** Why the previous version comes back, or why nobody waits for the services any longer. */
   failure?: string;
   /** Answers of the customer about volumes. */
-  volumes?: SwarmStackVolumeChoiceDto[];
+  volumes?: AppVolumeChoiceDto[];
   /** Bindings of the new version of an update. */
   bindings?: AppInstallationBindings;
   /** Data to delete. */

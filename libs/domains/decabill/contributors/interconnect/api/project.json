@@ -1,0 +1,33 @@
+{
+  "name": "decabill-contributor-interconnect-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/interconnect/api/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:shared",
+    "type:api",
+    "contributor:interconnect",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/interconnect/api",
+        "main": "libs/domains/decabill/contributors/interconnect/api/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/interconnect/api/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/interconnect/api/README.md",
+          "libs/domains/decabill/contributors/interconnect/api/LICENSE",
+          {
+            "input": "libs/domains/decabill/contributors/interconnect/api/src",
+            "glob": "{i18n,spec,templates}/**/!(*.ts)",
+            "output": "./src"
+          }
+        ]
+      }
+    }
+  }
+}

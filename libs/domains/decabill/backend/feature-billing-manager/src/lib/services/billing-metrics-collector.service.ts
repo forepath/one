@@ -1,9 +1,10 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { parseConfiguredTenants, runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { clearGauge, setGauge, shouldCollectOtelDbMetrics } from '@forepath/shared/backend/util-otel';
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { type EntityManager } from 'typeorm';
 
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
 import { POSTAL_LETTER_STATUSES } from '../constants/postal-letter.constants';
 import { CostCentersAdminService } from '../cost-centers/services/cost-centers-admin.service';
@@ -71,7 +72,7 @@ export class BillingMetricsCollectorService implements OnModuleInit, OnModuleDes
     private readonly projectsRepository: ProjectsRepository,
     private readonly projectTicketsRepository: ProjectTicketsRepository,
     private readonly projectTimeEntriesRepository: ProjectTimeEntriesRepository,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly supplierProfilesRepository: SupplierProfilesRepository,
     private readonly offersRepository: OffersRepository,

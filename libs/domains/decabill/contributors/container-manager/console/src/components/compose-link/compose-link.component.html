@@ -1,0 +1,5 @@
+@if (ref(); as ref) {
+  <a href="" (click)="$event.preventDefault(); tab.open(ref)">{{ name() }}</a>
+} @else {
+  <span>{{ name() || '-' }}</span>
+}

@@ -392,6 +392,9 @@
       "@forepath/shared/backend/util-currency-input": [
         "libs/domains/shared/backend/util-currency-input/src/index.ts"
       ],
+      "@forepath/shared/backend/util-safe-xml": [
+        "libs/domains/shared/backend/util-safe-xml/src/index.ts"
+      ],
       "@forepath/shared/backend/util-hostnames": [
         "libs/domains/shared/backend/util-hostnames/src/index.ts"
       ],
@@ -452,8 +455,14 @@
       "@forepath/decabill/frontend/ui-address-form": [
         "libs/domains/decabill/frontend/ui-address-form/src/index.ts"
       ],
+      "@forepath/decabill/frontend/ui-currency": [
+        "libs/domains/decabill/frontend/ui-currency/src/index.ts"
+      ],
       "@forepath/decabill/frontend/ui-line-items": [
         "libs/domains/decabill/frontend/ui-line-items/src/index.ts"
+      ],
+      "@forepath/decabill/frontend/ui-server-resources": [
+        "libs/domains/decabill/frontend/ui-server-resources/src/index.ts"
       ],
       "@forepath/shared/shared/util-contributor-contract": [
         "libs/domains/shared/shared/util-contributor-contract/src/index.ts"
@@ -644,6 +653,21 @@
       "@decabill/network-manager-api": [
         "libs/domains/decabill/contributors/network-manager/api/src/index.ts"
       ],
+      "@decabill/container-manager": [
+        "libs/domains/decabill/contributors/container-manager/backend/src/index.ts"
+      ],
+      "@decabill/container-manager-api": [
+        "libs/domains/decabill/contributors/container-manager/api/src/index.ts"
+      ],
+      "@decabill/interconnect": [
+        "libs/domains/decabill/contributors/interconnect/backend/src/index.ts"
+      ],
+      "@decabill/interconnect-console": [
+        "libs/domains/decabill/contributors/interconnect/console/src/index.ts"
+      ],
+      "@decabill/interconnect-api": [
+        "libs/domains/decabill/contributors/interconnect/api/src/index.ts"
+      ],
       "@decabill/files": [
         "libs/domains/decabill/areas/files/backend/src/index.ts"
       ],
@@ -661,6 +685,24 @@
       ],
       "@decabill/signing-api": [
         "libs/domains/decabill/areas/signing/api/src/index.ts"
+      ],
+      "@decabill/container-manager-console": [
+        "libs/domains/decabill/contributors/container-manager/console/src/index.ts"
+      ],
+      "@decabill/domain-manager": [
+        "libs/domains/decabill/contributors/domain-manager/backend/src/index.ts"
+      ],
+      "@decabill/domain-manager-console": [
+        "libs/domains/decabill/contributors/domain-manager/console/src/index.ts"
+      ],
+      "@decabill/tax-currency": [
+        "libs/domains/decabill/areas/tax-currency/backend/src/index.ts"
+      ],
+      "@decabill/tax-currency-console": [
+        "libs/domains/decabill/areas/tax-currency/console/src/index.ts"
+      ],
+      "@decabill/tax-currency-api": [
+        "libs/domains/decabill/areas/tax-currency/api/src/index.ts"
       ]
     },
     "strict": false,

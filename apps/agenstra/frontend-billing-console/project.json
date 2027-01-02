@@ -11,8 +11,12 @@
         "apps/decabill/frontend-billing-console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/areas/files/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/areas/signing/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/areas/tax-currency/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/contributors/antivirus/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/container-manager/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/contributors/dns-manager/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/domain-manager/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/interconnect/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/contributors/network-manager/console/src/i18n/messages.de.xlf",
         "libs/domains/decabill/contributors/update-manager/console/src/i18n/messages.de.xlf"
       ]

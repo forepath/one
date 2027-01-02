@@ -1,4 +1,4 @@
-import { CommonModule, NgComponentOutlet } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
   Component,
@@ -63,13 +63,14 @@ import {
 } from '../billing-status-labels';
 import { collectOfferPlanFields } from '../contributors/contributor-ui.registry';
 import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
-import type { OfferPlanFieldsComponent } from '../contributors/contributor-ui.types';
+import type { OfferPlanFields } from '../contributors/contributor-ui.types';
 import { formatCustomerMeterPrice, formatCustomerPrice } from '../customer-price.util';
 import {
   buildPricingTotalsSummary,
   type PricingTotalsLeadingRow,
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
+import { ContributorTabComponent } from '../service-detail-page/contributor-tab/contributor-tab.component';
 import { addonPickerItems, pickById } from '../shared/addon-picker-items';
 import { productConfigFieldsOfRequestedConfig } from '../subscriptions/cart-plan-prefill.util';
 
@@ -106,7 +107,7 @@ import {
   selector: 'framework-plan-order-configurator',
   standalone: true,
   imports: [
-    NgComponentOutlet,
+    ContributorTabComponent,
     FpcCheckPickerComponent,
     FpcCheckPickerRowDirective,
     FpcLabelComponent,
@@ -159,7 +160,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
 
   private readonly offerPlanFields = collectOfferPlanFields(inject(CONTRIBUTOR_UI_MODULES));
   /** Fields of plans that do not deliver a server (domains). */
-  planFieldsComponent(): OfferPlanFieldsComponent | null {
+  planFieldsComponent(): OfferPlanFields | null {
     return this.offerPlanFields[this.selectedPlan()?.serviceKind ?? 'server'] ?? null;
   }
 

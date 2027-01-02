@@ -1,0 +1,62 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="listLabel"
+  [columns]="columns()"
+  [rows]="contacts()"
+  paging="client"
+  [persistKey]="adminMode() ? 'decabill-admin-domain-contacts' : 'decabill-domain-contacts'"
+  [(query)]="searchQuery"
+  [searchPlaceholder]="searchPlaceholder"
+  [loading]="loading()"
+  refreshable
+  (refresh)="reload()"
+  [error]="error()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="edit($event)"
+  emptyIcon="person-vcard"
+  data-testid="domain-contacts-list"
+>
+  @if (!adminMode()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [title]="addLabel"
+      [ariaLabel]="addLabel"
+      (clicked)="edit(null)"
+      data-testid="domain-contacts-add"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="person-vcard"
+      i18n-message="@@domain-manager-contactsEmpty"
+      message="No contacts yet. Domains need one as their owner."
+    />
+  </span>
+</fpc-data-table>
+
+@if (!adminMode()) {
+  <decabill-domain-contact-modal [(open)]="modalOpen" [contact]="editing()" (saved)="onSaved($event)" />
+  <fpc-confirm-dialog
+    [(open)]="applyOpen"
+    [title]="applyTitle"
+    [message]="applyMessage()"
+    [confirmLabel]="applyLabel"
+    [busy]="busy()"
+    (confirmed)="sendToRegistrars()"
+  />
+}
+<fpc-confirm-dialog
+  [(open)]="deleteOpen"
+  [title]="deleteTitle"
+  [message]="deleteMessage()"
+  [confirmLabel]="deleteLabel"
+  danger
+  [busy]="busy()"
+  (confirmed)="confirmDelete()"
+/>

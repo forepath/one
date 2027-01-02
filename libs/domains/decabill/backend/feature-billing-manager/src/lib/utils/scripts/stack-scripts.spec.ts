@@ -2,8 +2,6 @@ import { spawnSync } from 'child_process';
 
 import { buildHostStackBaseScript } from '@forepath/decabill/backend/util-contributor-host';
 
-import { DOCKER_ENSURE_SCRIPT } from '../../contributors/container-manager/utils/container-manager-docker.utils';
-
 import { buildBareServerProvisioningScript, buildBareServerScriptFromRequest } from './bare-server.utils';
 
 const PUBLIC_KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample decabill';
@@ -28,7 +26,6 @@ describe('scripts of the host', () => {
     const scripts: Record<string, string> = {
       stackBase: `log() { :; }\n${buildHostStackBaseScript({ publicKey: PUBLIC_KEY })}`,
       bare: decode(buildBareServerProvisioningScript(buildBareServerScriptFromRequest({ sshPublicKey: PUBLIC_KEY }))),
-      dockerEnsure: DOCKER_ENSURE_SCRIPT,
     };
 
     for (const [name, script] of Object.entries(scripts)) {

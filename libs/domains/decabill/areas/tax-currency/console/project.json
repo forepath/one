@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-tax-currency-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/tax-currency/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:frontend",
+    "type:area",
+    "area:tax-currency",
+    "license:busl"
+  ],
+  "targets": {}
+}

@@ -18,6 +18,7 @@ import {
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -34,7 +35,6 @@ import {
 import { type ModalSwapState } from '@forepath/shared/frontend/util-modal-flow';
 import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 
-import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { VehicleAttachmentsComponent } from '../vehicle-attachments/vehicle-attachments.component';
 import { VehicleRecordSelectComponent } from '../vehicle-record-select/vehicle-record-select.component';
 import { VehicleSelectComponent } from '../vehicle-select/vehicle-select.component';

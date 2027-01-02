@@ -6,8 +6,9 @@ First-party Decabill add-on module that shows every Docker resource of a service
 
 The Containers add-on is a **self-contained first-party contributor**:
 
-- **Backend** (`contributors/container-manager`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, jobs, metrics, settings, `getServiceSummary`).
-- **Console** (`contributors/container-manager`): the `containerManagerContributorUi` module with the service tab, its NgRx store, HTTP service, types and the labels of its settings.
+- **Backend** (`libs/domains/decabill/contributors/container-manager/backend`): a library of its own with controllers, services, entities, repositories, settings, jobs and one root file (`container-manager.contributor.ts`) that declares everything it adds. The rest of Decabill only knows the generic add-on module hooks (service tabs, jobs, metrics, settings, `getServiceSummary`).
+- **API** (`libs/domains/decabill/contributors/container-manager/api`): the interfaces and types that other add-ons use.
+- **Console** (`libs/domains/decabill/contributors/container-manager/console`): a library of its own with the root file `container-manager.contributor-ui.ts`, the service tab, the pages of the swarms, its NgRx store, HTTP services, types and texts. Other add-ons use it through `CONTAINER_MANAGER_CONSOLE` and `SWARM_VOLUMES_DIALOG` of the API part.
 
 ## Overview
 
@@ -81,7 +82,7 @@ An empty field means no limit. `docker update` cannot take a limit away again, s
 
 ### Owned projects
 
-Projects another add-on deploys through the Containers add-on's internal module API (`ContainerManagerModuleApi`: `deployOwned`, `redeployOwned`, `removeOwned`, `listOwned`; `listNetworks` lists the host's Docker networks with their owners) are **owned** by that add-on, for example the installations of the [Application Store](./application-store.md). The project row stores `owner_module` / `owner_ref`, and the owner stamps the labels `io.decabill.owner` / `io.decabill.owner-ref` on the project's services, volumes and networks.
+Projects another add-on deploys through the Containers add-on's internal module API (`CONTAINER_MANAGER_API` from `@decabill/container-manager-api`: `projects.deployOwned`, `removeOwned`, `listOwned`; `hosts.getOverview` lists the host's Docker networks with their owners) are **owned** by that add-on, for example the installations of the [Application Store](./application-store.md). The project row stores `owner_module` / `owner_ref`, and the owner stamps the labels `io.decabill.owner` / `io.decabill.owner-ref` on the project's services, volumes and networks.
 
 - The tab lists owned projects, containers, volumes and networks with a lock and "Managed by …"; edit, redeploy and remove of the project, start / stop / restart of its containers and removing its volumes or networks are disabled. Logs, usage and details stay available.
 - The API refuses such changes with `409` and `code: CONTAINER_MANAGER_OWNED_BY_MODULE` (the owner in `owner`). The check also runs on the host: actions on a container, volume or network carrying an owner label are refused before Docker is called.

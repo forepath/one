@@ -7,6 +7,7 @@ host API: contributors of other authors may use it under the additional permissi
 | ------------------------------------------- | ------------------------------------------------------------------------------- |
 | `areaApi<T>(key)`, `contributorApi<T>(key)` | Name of a public interface, used for injection and in `requires` and `optional` |
 | `areaToken<T>(key, name)`                   | Name for injection inside one area or contributor                               |
+| `consoleOffer<T>(key, name)`                | Name of something a contributor offers in the console                           |
 | `defineScopes(prefix, actions)`             | Permissions for access tokens                                                   |
 | `orderRegistrations(list)`                  | Start order, with everything that is missing, doubled or runs in a circle       |
 

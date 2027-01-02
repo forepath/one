@@ -505,6 +505,8 @@ Diese Variablen steuern die Wiederholungsintervalle der **Koordinatoren** in Mil
 | `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS`           | `120000`        | Timeout für SSH-Skripte von Add-ons während der Laufzeit bzw. beim Rückbau                                       |
 | `BILLING_ADDON_METRICS_COLLECT_INTERVAL`         | `300000`        | Add-on-Metrikskripte per SSH                                                                                     |
 | `BILLING_ADDON_METRICS_RETENTION_DAYS`           | `30`            | Aufbewahrung der Add-on-Messwerte (Tage)                                                                         |
+| `BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL`     | `60000`         | Intervall der Nutzungserfassung von Container (ms, 15 s bis 24 h)                                                |
+| `BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY`  | `3`             | Parallele Server bei der Erfassung von Container                                                                 |
 | `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS` | `30`            | Aufbewahrung der Container-Nutzungswerte (Tage)                                                                  |
 | `BILLING_ANTIVIRUS_COLLECT_INTERVAL`             | `300000`        | Abruf des Antivirus-Status (ms)                                                                                  |
 | `BILLING_ANTIVIRUS_COLLECT_CONCURRENCY`          | `3`             | Parallele Abrufe des Antivirus-Status                                                                            |

@@ -1,3 +1,4 @@
+import type { TaxCalculationApi } from '@decabill/tax-currency-api';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
 import { BillingIntervalType } from '../entities/service-plan.entity';
@@ -167,7 +168,7 @@ describe('SubscriptionService', () => {
         },
       ],
     }),
-  } as unknown as import('./tax-calculation.service').TaxCalculationService;
+  } as unknown as TaxCalculationApi;
   const invoiceTaxContextService = {
     resolveForUser: jest.fn().mockResolvedValue({
       treatment: { taxMode: 'domestic_vat', taxCountryCode: 'DE', chargeVat: true },

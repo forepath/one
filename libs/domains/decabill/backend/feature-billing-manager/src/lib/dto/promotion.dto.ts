@@ -1,3 +1,4 @@
+import type { TaxCategory } from '@decabill/tax-currency-api';
 import { Type } from 'class-transformer';
 import {
   IsArray,
@@ -230,5 +231,5 @@ export class InvoicePromotionApplicationDraft {
   periodsConsumed!: number;
   previousCoveredUntil?: Date | null;
   description!: string;
-  taxCategory?: import('../constants/tax-category.constants').TaxCategory;
+  taxCategory?: TaxCategory;
 }

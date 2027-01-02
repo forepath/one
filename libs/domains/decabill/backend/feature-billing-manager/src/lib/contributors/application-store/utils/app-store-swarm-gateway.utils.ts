@@ -6,7 +6,7 @@ import {
   webGatewayLabel,
 } from '@forepath/decabill/shared/util-app-store';
 
-import { shellQuote } from '../../container-manager/utils/container-manager-compose.utils';
+import { shellQuote } from './shell.utils';
 
 const INSTALLATION_ID_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 

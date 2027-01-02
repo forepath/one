@@ -156,13 +156,13 @@
         @if (hasOutput(row)) {
           <div class="node-agent__output">
             @if (row.error) {
-              <framework-log-output class="mb-1" tone="error" [text]="row.error" />
+              <decabill-log-output class="mb-1" tone="error" [text]="row.error" />
             }
             @if (row.stdout) {
-              <framework-log-output class="mb-1" [text]="row.stdout" />
+              <decabill-log-output class="mb-1" [text]="row.stdout" />
             }
             @if (row.stderr) {
-              <framework-log-output class="mb-1" [text]="row.stderr" />
+              <decabill-log-output class="mb-1" [text]="row.stderr" />
             }
             @if (row.truncated) {
               <p class="small text-body-secondary mb-0" i18n="@@featureNodeAgent-truncated">Output was truncated.</p>

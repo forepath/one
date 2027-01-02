@@ -27,13 +27,15 @@ export function settingDefinitionsOf(registration: Registration, { accepts }: Ha
   return [...fromContributions, ...(isSettings(settings) ? settings.definitions : settings)];
 }
 
-/** All areas and contributors that start, in order, and what they bring together. */
+/** All areas and contributors that start, in the order of the application's list, and what they bring together. */
 export class RegistrationSet {
   constructor(
     readonly registrations: readonly Registration[],
     private readonly application: Handlers,
     /** Packages from outside that do not start, with the reason. */
     readonly leftOut: readonly RegistrationProblem[] = [],
+    /** In the order of the relations, for modules and migrations. What people see keeps the order of the list. */
+    readonly startOrder: readonly Registration[] = registrations,
   ) {}
 
   get areas(): Registration[] {
@@ -70,7 +72,7 @@ export class RegistrationSet {
 
   /** In the order of the relations: a migration may point to a table of something that it needs. */
   get migrations(): Type<MigrationInterface>[] {
-    return this.collect('migrations');
+    return this.startOrder.flatMap(({ migrations = [] }) => [...migrations]);
   }
 
   get queues(): QueueDefinition[] {
@@ -99,7 +101,7 @@ export class RegistrationSet {
     return new Map(this.registrations.flatMap(({ key, openapi }) => (openapi ? [[key, openapi] as const] : [])));
   }
 
-  private collect<K extends 'scopes' | 'events' | 'entities' | 'migrations' | 'queues' | 'queueJobs' | 'live'>(
+  private collect<K extends 'scopes' | 'events' | 'entities' | 'queues' | 'queueJobs' | 'live'>(
     part: K,
   ): NonNullable<Registration[K]>[number][] {
     return this.registrations.flatMap(

@@ -151,7 +151,6 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
     defaultValue: String(OFFER_INVOICE_DELAY_DAYS_FALLBACK),
   }),
   t('documents', 'BILLING_EINVOICE_FORMAT', 'enum', { options: ['', ...EINVOICE_FORMAT_VALUES] }),
-  t('documents', 'BILLING_DEFAULT_CURRENCY', 'enum', CURRENCY),
   t('documents', 'BILLING_DOCUMENT_LOGO', 'image', { maxLength: 65536 }),
   t('documents', 'BILLING_DOCUMENT_BRAND_COLOR', 'color', { maxLength: 7, defaultValue: DEFAULT_DOCUMENT_BRAND_COLOR }),
   // Signable documents and e-signatures
@@ -162,13 +161,6 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   t('documents', 'DOCUMENT_SIGNING_CONSENT_TEXT', 'text', { maxLength: 4000 }),
   ...localizedVariants('documents', 'DOCUMENT_SIGNING_CONSENT_TEXT', 'text', { maxLength: 4000 }),
   t('documents', 'DOCUMENT_SIGNING_CODE_TTL_MINUTES', 'integer', { min: 5, max: 60, defaultValue: '15' }),
-
-  // Tax
-  t('tax', 'BILLING_TAX_RATE_STANDARD', 'number', { min: 0, max: 100, defaultValue: '19' }),
-  t('tax', 'BILLING_TAX_RATE_REDUCED', 'number', { min: 0, max: 100, defaultValue: '7' }),
-  t('tax', 'BILLING_OSS_REGISTERED', 'boolean', { defaultValue: 'false' }),
-  t('tax', 'BILLING_OSS_THRESHOLD_EUR', 'number', { min: 0, defaultValue: '10000' }),
-  t('tax', 'BILLING_NON_EU_ISSUER_EU_B2B_CHARGE_VAT', 'boolean', { defaultValue: 'false' }),
 
   // Withdrawal
   t('withdrawal', 'BILLING_STATUTORY_WITHDRAWAL_PERIOD_DAYS', 'integer', { min: 0, max: 365, defaultValue: '14' }),
@@ -297,9 +289,6 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
     max: 209715200,
     defaultValue: '52428800',
   }),
-  g('accounting', 'BILLING_ACCOUNTING_FX_SOURCE', 'enum', { options: ['ecb', 'manual'], defaultValue: 'ecb' }),
-  g('accounting', 'BILLING_ACCOUNTING_ECB_RATES_URL', 'url', { httpsOnly: true }),
-  g('accounting', 'BILLING_ACCOUNTING_FX_CRON', 'cron', { defaultValue: '30 16 * * 1-5', ...restart }),
   g('accounting', 'BILLING_ACCOUNTING_PROCESSOR_SYNC_CRON', 'cron', { defaultValue: '15 * * * *', ...restart }),
   g('accounting', 'BILLING_ACCOUNTING_CATCH_UP_INTERVAL_MS', 'duration', { defaultValue: '900000', ...restart }),
 

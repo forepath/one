@@ -196,7 +196,6 @@ describe('application targets', () => {
       }),
     ).toContain('docs.example.com (docs): taken');
     expect(text({ code: 'CONTAINER_SWARM_PORT_IN_USE', message: 'Port 80 is used' })).toBe('Port 80 is used');
-    expect(text({ code: 'CONTAINER_SWARM_NOT_RUNNING', message: 'x' })).toContain('No manager');
   });
 
   it('translates reasons by code and falls back to the sentence of the API', () => {

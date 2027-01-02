@@ -15,9 +15,6 @@ jest.mock('@forepath/shared/backend/util-http-context', () => ({
   runWithTenantId,
 }));
 
-jest.mock('../accounting/services/accounting-fx.service', () => ({
-  AccountingFxService: class AccountingFxService {},
-}));
 jest.mock('../repositories/invoices.repository', () => ({ InvoicesRepository: class InvoicesRepository {} }));
 jest.mock('../repositories/subscriptions.repository', () => ({
   SubscriptionsRepository: class SubscriptionsRepository {},

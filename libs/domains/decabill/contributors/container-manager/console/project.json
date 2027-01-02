@@ -1,0 +1,24 @@
+{
+  "name": "decabill-contributor-container-manager-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/container-manager/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:frontend",
+    "type:contributor",
+    "contributor:container-manager",
+    "license:busl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "dependsOn": ["^build"],
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "options": {
+        "project": "libs/domains/decabill/contributors/container-manager/console/ng-package.json",
+        "tsConfig": "libs/domains/decabill/contributors/container-manager/console/tsconfig.lib.json"
+      }
+    }
+  }
+}

@@ -1,14 +1,14 @@
+import { CONTAINER_MANAGER_API, type ContainerManagerApi } from '@decabill/container-manager-api';
 import { DNS_MANAGER_API, type DnsManagerApi } from '@decabill/dns-manager-api';
 import { NETWORK_MANAGER_API, type NetworkManagerApi } from '@decabill/network-manager-api';
 import type { AddonGuardContext, AddonGuardResult } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
-import { ContainerManagerModuleApi } from '../../container-manager/services/container-manager-module-api.service';
-import { inBackground, inParallel, JobRuns } from '../../container-manager/utils/background-work.utils';
 import { APP_STORE_ERROR_CODES, APP_STORE_MODULE_KEY } from '../constants/application-store.constants';
 import { AppStoreInstallationsRepository } from '../repositories/app-store-installations.repository';
 import { AppStoreWebEntriesRepository } from '../repositories/app-store-web-entries.repository';
+import { inParallel, JobRuns } from '../utils/background-work.utils';
 
 import { AppStoreOperationsService } from './app-store-operations.service';
 import { AppStorePlannerService } from './app-store-planner.service';
@@ -29,7 +29,7 @@ export class AppStoreLifecycleService {
     private readonly installations: AppStoreInstallationsRepository,
     private readonly sync: AppStoreSyncService,
     private readonly runner: AppStoreOperationsService,
-    private readonly containerManager: ContainerManagerModuleApi,
+    @Inject(CONTAINER_MANAGER_API) private readonly containers: ContainerManagerApi,
     private readonly planner: AppStorePlannerService,
     @Optional() @Inject(DNS_MANAGER_API) private readonly dnsApi?: DnsManagerApi,
     @Optional() @Inject(NETWORK_MANAGER_API) private readonly networkApi?: NetworkManagerApi,
@@ -94,9 +94,9 @@ export class AppStoreLifecycleService {
       // Only the shared ingress can be left (the guard refuses while apps exist): remove it from the host.
       for (const row of rows) {
         try {
-          const target = await this.containerManager.target(row.subscriptionId, row.subscriptionItemId);
+          const target = await this.containers.hosts.getTarget(row.subscriptionId, row.subscriptionItemId);
 
-          await this.containerManager.removeOwned(
+          await this.containers.projects.removeOwned(
             target,
             { module: APP_STORE_MODULE_KEY, ref: row.id },
             row.project,
@@ -134,7 +134,7 @@ export class AppStoreLifecycleService {
         true);
 
     for (const itemId of itemIds) {
-      await this.containerManager.deleteOwnedRows(itemId, APP_STORE_MODULE_KEY).catch(() => undefined);
+      await this.containers.projects.deleteOwnedRows(itemId, APP_STORE_MODULE_KEY).catch(() => undefined);
 
       // Needed to repeat what did not work.
       if (namesGone) await this.dnsApi?.deleteOwnedRows(itemId, APP_STORE_MODULE_KEY).catch(() => undefined);
@@ -163,7 +163,7 @@ export class AppStoreLifecycleService {
   /** Collect job: refreshes the container status of settled installations. */
   async collectTenant(): Promise<void> {
     await this.jobs.run(getRequiredTenantId(), async () => {
-      await inBackground(
+      await this.containers.hosts.inBackground(
         async () =>
           await inParallel(
             await this.installations.findByStatuses(['running', 'degraded', 'stopped']),

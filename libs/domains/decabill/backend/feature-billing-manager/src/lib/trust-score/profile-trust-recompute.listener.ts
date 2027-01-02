@@ -1,10 +1,7 @@
 import { runWithTenantId } from '@forepath/shared/backend';
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 
-import {
-  BillingNotificationPublisher,
-  type BillingNotificationEventType,
-} from '../notifications/billing-notification.publisher';
+import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 
 import { CustomerTrustScoreService } from './customer-trust-score.service';
 import { EmployeeTrustScoreService } from './employee-trust-score.service';
@@ -25,7 +22,8 @@ const nested = (data: Readonly<Record<string, unknown>>, key: string): Record<st
  * employees and account security changes (lock, unlock, second factor resets) of customers and employees.
  */
 export function trustRecomputeTargets(
-  type: BillingNotificationEventType,
+  /** Also the events of areas and contributors. */
+  type: string,
   data: Readonly<Record<string, unknown>>,
 ): RecomputeTarget[] {
   const account = (userId: unknown): RecomputeTarget[] => {
@@ -101,7 +99,7 @@ export class ProfileTrustRecomputeListener implements OnModuleInit, OnModuleDest
     this.pending.clear();
   }
 
-  private onEvent(type: BillingNotificationEventType, scopeKey: string, data: Readonly<Record<string, unknown>>): void {
+  private onEvent(type: string, scopeKey: string, data: Readonly<Record<string, unknown>>): void {
     for (const target of trustRecomputeTargets(type, data ?? {})) {
       const key = `${scopeKey}:${target.kind}:${target.kind === 'supplier' ? target.profileId : target.userId}`;
 

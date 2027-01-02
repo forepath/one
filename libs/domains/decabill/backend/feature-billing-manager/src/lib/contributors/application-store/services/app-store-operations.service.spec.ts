@@ -98,7 +98,7 @@ describe('AppStoreOperationsService', () => {
       exec: { code: 0, stdout: 'PONG' },
     };
     containerManager = {
-      target: jest.fn(async () => target),
+      getTarget: jest.fn(async () => target),
       exec: jest.fn(async (_target, script: string) => {
         if (script.includes('docker compose version')) return execResults['compose'];
 
@@ -156,7 +156,7 @@ describe('AppStoreOperationsService', () => {
       } as never,
       planner as never,
       events as never,
-      containerManager as never,
+      { hosts: containerManager, projects: containerManager } as never,
       { log: jest.fn() } as never,
       { publish: jest.fn() } as never,
       undefined,

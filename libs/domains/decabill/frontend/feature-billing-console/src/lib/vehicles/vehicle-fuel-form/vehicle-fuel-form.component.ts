@@ -8,6 +8,7 @@ import {
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDateTime, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -28,7 +29,6 @@ import { firstValueFrom } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../../billing-admin-user-select/billing-admin-user-select.component';
 import { CostCenterSelectComponent } from '../../cost-centers/cost-center-select/cost-center-select.component';
-import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { VehicleAttachmentsComponent } from '../vehicle-attachments/vehicle-attachments.component';
 import {
   emptyVehicleLocation,

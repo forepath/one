@@ -1,7 +1,8 @@
+import { mergeUnconverted, type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { UsersRepository } from '@forepath/identity/backend';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional, Inject } from '@nestjs/common';
+import { type EntityManager } from 'typeorm';
 
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import type {
   AdminBillingSummaryResponseDto,
   AdminSubscriptionListItemDto,
@@ -16,7 +17,6 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { SubscriptionConfirmationService } from '../shop/services/subscription-confirmation.service';
 import { resolveCustomerNamesByUserId } from '../utils/customer-display-name.util';
-import { mergeUnconverted } from '../utils/fx-report.util';
 
 import { InvoiceCreationService } from './invoice-creation.service';
 import { SubscriptionService } from './subscription.service';
@@ -31,7 +31,7 @@ export class BillingAdminService {
     private readonly subscriptionService: SubscriptionService,
     private readonly usersRepository: UsersRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
     @Optional() private readonly subscriptionConfirmations?: SubscriptionConfirmationService,
   ) {}

@@ -1,0 +1,12 @@
+{
+  "name": "@forepath/decabill/frontend/ui-server-resources",
+  "version": "0.0.1",
+  "license": "BUSL-1.1",
+  "private": true,
+  "peerDependencies": {
+    "@angular/core": "22.2.7",
+    "@angular/forms": "22.2.7",
+    "@forepath/shared/frontend/ui-components": "*"
+  },
+  "sideEffects": false
+}

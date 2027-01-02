@@ -1,4 +1,5 @@
-import { TaxCategory } from '../constants/tax-category.constants';
+import { TaxCategory } from '@decabill/tax-currency-api';
+
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';

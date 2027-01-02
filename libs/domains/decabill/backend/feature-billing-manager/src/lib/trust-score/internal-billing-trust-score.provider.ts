@@ -1,8 +1,8 @@
+import { VatIdValidationStatus } from '@decabill/tax-currency-api';
 import { Injectable } from '@nestjs/common';
 
 import { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
 import { CustomerType } from '../constants/customer-type.constants';
-import { VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 import { BackordersRepository } from '../repositories/backorders.repository';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';

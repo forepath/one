@@ -1,7 +1,10 @@
 import { defineUiContributionType } from '@forepath/shared/frontend/util-contributor-ui';
 
+import type { ContributorOfferUi } from '../types/contributor-offer.types';
 import type { CustomerTaskPresenters } from '../types/customer-task.types';
 import type { DnsAccountSectionUi, DnsZonePageUi } from '../types/dns-pages.types';
+import type { PageTabUi } from '../types/page-tab.types';
+import type { OfferPlanFieldsUi, OrderPlanFieldsUi } from '../types/plan-fields.types';
 import type { ServiceTabUi } from '../types/service-tab.types';
 
 /** A tab on the detail page of a service. */
@@ -12,3 +15,11 @@ export const customerTaskUi = defineUiContributionType<() => CustomerTaskPresent
 export const dnsAccountSectionUi = defineUiContributionType<DnsAccountSectionUi>('decabill.dns-account-section');
 /** The page of one DNS zone in the administration. Only the first one is used. */
 export const dnsZonePageUi = defineUiContributionType<DnsZonePageUi>('decabill.dns-zone-page');
+/** A tab on the detail page of another contributor. */
+export const pageTabUi = defineUiContributionType<PageTabUi>('decabill.page-tab');
+/** Something for other contributors. `offeredServiceUi` and `offeredDialogUi` build it. */
+export const contributorOfferUi = defineUiContributionType<ContributorOfferUi>('decabill.offer');
+/** The step of the order wizard for plans of one kind of service. */
+export const orderPlanFieldsUi = defineUiContributionType<OrderPlanFieldsUi>('decabill.order-plan-fields');
+/** The fields of a line in an offer for plans of one kind of service. */
+export const offerPlanFieldsUi = defineUiContributionType<OfferPlanFieldsUi>('decabill.offer-plan-fields');

@@ -1,0 +1,72 @@
+<fpc-panel-grid stretchLast [columns]="2" data-testid="container-manager-panels">
+  <fpc-panel [title]="project().name" [span]="2" data-testid="container-manager-compose">
+    @if (project().owner; as owner) {
+      <fpc-alert
+        flush
+        [variant]="owner.leftOver ? 'warning' : 'info'"
+        [message]="ownedText() ?? ''"
+        data-testid="container-manager-compose-owner"
+      />
+    }
+    <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="actionsLabel">
+      <decabill-container-copy-button [value]="project().name" />
+      <fpc-button
+        variant="secondary"
+        iconOnly
+        [title]="ownedText() ?? (isComposeEditable(project()) ? editComposeLabel : multiFileHint)"
+        [ariaLabel]="editComposeLabel"
+        [disabled]="!!project().owner || !isComposeEditable(project()) || tab.isPending('compose', project().name)"
+        (clicked)="editor.edit(project().name)"
+        data-testid="container-manager-compose-edit"
+      >
+        <i class="bi bi-pencil" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        variant="secondary"
+        iconOnly
+        [title]="ownedText() ?? limitsLabel"
+        [ariaLabel]="limitsLabel"
+        [disabled]="!actions.composeLimits(project()) || tab.isPending('compose', project().name)"
+        (clicked)="actions.openLimits(actions.composeLimits(project()))"
+        data-testid="container-manager-compose-limits"
+      >
+        <i class="bi bi-speedometer2" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        class="fpc-action-solid"
+        variant="warning"
+        iconOnly
+        [title]="ownedText() ?? redeployLabel"
+        [ariaLabel]="redeployLabel"
+        [disabled]="!!project().owner || tab.isPending('compose', project().name)"
+        [loading]="tab.isPending('compose', project().name)"
+        (clicked)="actions.askRedeploy(project())"
+        data-testid="container-manager-compose-redeploy"
+      >
+        <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        class="fpc-action-solid"
+        variant="danger"
+        iconOnly
+        [title]="(isComposeRemovable(project()) ? null : ownedText()) ?? removeComposeLabel"
+        [ariaLabel]="removeComposeLabel"
+        [disabled]="!isComposeRemovable(project()) || tab.isPending('compose', project().name)"
+        (clicked)="actions.askRemoveCompose(project())"
+        data-testid="container-manager-compose-remove"
+      >
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </fpc-button>
+    </fpc-button-group>
+    <fpc-key-value-list [items]="facts()" [columns]="2" />
+  </fpc-panel>
+  <fpc-panel title="Containers" i18n-title="@@container-manager-groupContainers" [span]="2" flush>
+    <decabill-container-resource-row-list [rows]="tab.rowsOf('container', project().containerIds)" />
+  </fpc-panel>
+  <fpc-panel title="Volumes" i18n-title="@@container-manager-groupVolumes" flush>
+    <decabill-container-resource-row-list [rows]="tab.rowsOf('volume', project().volumeNames)" />
+  </fpc-panel>
+  <fpc-panel title="Networks" i18n-title="@@container-manager-groupNetworks" flush>
+    <decabill-container-resource-row-list [rows]="tab.rowsOf('network', project().networkIds)" />
+  </fpc-panel>
+</fpc-panel-grid>

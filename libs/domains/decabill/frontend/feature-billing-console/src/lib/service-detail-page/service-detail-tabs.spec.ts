@@ -1,4 +1,3 @@
-import { CONTAINER_MANAGER_TAB_ID } from '../contributors/container-manager/container-manager.constants';
 import { collectContributorTabComponents, collectContributorTabLabels } from '../contributors/contributor-ui.registry';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 
@@ -10,13 +9,13 @@ jest.mock('../billing-country-options', () => ({
 }));
 
 describe('service detail contributor UI host merge', () => {
-  it('registers Container Manager from first-party contributor modules', () => {
-    expect(collectContributorTabComponents(FIRST_PARTY_CONTRIBUTOR_UI_MODULES)[CONTAINER_MANAGER_TAB_ID]).toBeDefined();
+  it('registers Backups from first-party contributor modules', () => {
+    expect(collectContributorTabComponents(FIRST_PARTY_CONTRIBUTOR_UI_MODULES)['backups']).toBeDefined();
   });
 
   it('uses localized contributor names and falls back to the API label', () => {
     expect(resolveServiceDetailTabLabel({ id: DETAILS_TAB_ID, label: 'Details from API' }, 'Details')).toBe('Details');
-    expect(resolveServiceDetailTabLabel({ id: CONTAINER_MANAGER_TAB_ID, label: 'Containers' }, 'Details')).toBe(
+    expect(resolveServiceDetailTabLabel({ id: 'container-manager', label: 'Containers' }, 'Details')).toBe(
       'Containers',
     );
     expect(
@@ -25,7 +24,6 @@ describe('service detail contributor UI host merge', () => {
       }),
     ).toBe('Netzwerk');
     expect(collectContributorTabLabels(FIRST_PARTY_CONTRIBUTOR_UI_MODULES)).toMatchObject({
-      'container-manager': 'Containers',
       'alert-manager': 'Alerts',
     });
     expect(resolveServiceDetailTabLabel({ id: 'acme-ops', label: 'Acme Ops' }, 'Details')).toBe('Acme Ops');

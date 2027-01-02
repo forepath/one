@@ -1,7 +1,7 @@
+import { VatIdValidationSource, VatIdValidationStatus } from '@decabill/tax-currency-api';
 import { BadRequestException } from '@nestjs/common';
 
 import { CustomerType } from '../constants/customer-type.constants';
-import { VatIdValidationSource, VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 
 import { CustomerProfilesService } from './customer-profiles.service';

@@ -1,22 +1,15 @@
 import { randomUUID } from 'node:crypto';
 
-import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
-import { Injectable, Logger } from '@nestjs/common';
-
 import {
-  ContainerSwarmModuleApi,
-  ownedStackHash,
+  CONTAINER_MANAGER_API,
+  type ContainerManagerApi,
   type OwnedStackInfo,
   type SwarmInfo,
   type SwarmServiceRuntime,
-} from '../../container-manager/services/container-swarm-module-api.service';
-import {
-  inBackground,
-  inParallel,
-  JobRuns,
-  PARALLEL_LIMIT,
-  withinTime,
-} from '../../container-manager/utils/background-work.utils';
+} from '@decabill/container-manager-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+
 import { APP_STORE_MODULE_KEY, type AppInstallationStatusCode } from '../constants/application-store.constants';
 import type { AppStoreSwarmInstallation } from '../entities/app-store-installation.entity';
 import type { AppStoreWebEntryEntity } from '../entities/app-store-web-entry.entity';
@@ -51,6 +44,7 @@ import {
   WAITING_MESSAGES,
   watchCrashes,
 } from '../utils/app-store-swarm-operation.utils';
+import { inParallel, JobRuns, PARALLEL_LIMIT, withinTime } from '../utils/background-work.utils';
 
 import { AppStoreCatalogService } from './app-store-catalog.service';
 import { AppStoreEventsService } from './app-store-events.service';
@@ -163,7 +157,7 @@ export class AppStoreSwarmOperationsService {
     private readonly runner: AppStoreOperationsService,
     private readonly webEntry: AppStoreWebEntryService,
     private readonly events: AppStoreEventsService,
-    private readonly swarms: ContainerSwarmModuleApi,
+    @Inject(CONTAINER_MANAGER_API) private readonly containers: ContainerManagerApi,
   ) {}
 
   /** Follows the open operations of the tenant in the background. */
@@ -231,7 +225,7 @@ export class AppStoreSwarmOperationsService {
       codes.set(swarmId, known);
     }
 
-    for (const { id, state } of await this.swarms.findByIds([...codes.keys()])) {
+    for (const { id, state } of await this.containers.swarms.listByIds([...codes.keys()])) {
       const last = this.returning.get(id);
 
       if (isOutOfReach({ state })) {
@@ -446,13 +440,13 @@ export class AppStoreSwarmOperationsService {
   }
 
   private async runningTasks({ swarmId, project }: AppStoreSwarmInstallation): Promise<string[]> {
-    const services = (await this.swarms.runtime(swarmId, project))?.get(project) ?? [];
+    const services = (await this.containers.swarms.findRuntime(swarmId, project))?.get(project) ?? [];
 
     return services.flatMap(({ tasks }) => tasks);
   }
 
   private async ownStack({ swarmId, id, project }: AppStoreSwarmInstallation): Promise<OwnedStackInfo | null> {
-    return await this.swarms.ownedStack(swarmId, this.planner.owner(id), project);
+    return await this.containers.swarms.findOwnedStack(swarmId, this.planner.owner(id), project);
   }
 
   /**
@@ -469,12 +463,12 @@ export class AppStoreSwarmOperationsService {
     if (
       stack &&
       stack.revision > (operation.progress.base ?? 0) &&
-      stack.contentHash === ownedStackHash(composeYaml, env)
+      stack.contentHash === this.containers.swarms.hashFiles(composeYaml, env)
     ) {
       return stack.revision;
     }
 
-    const saved = await this.swarms.deployOwned(
+    const saved = await this.containers.swarms.deployOwned(
       installation.swarmId,
       this.planner.owner(installation.id),
       { name: installation.project, composeYaml, env, volumes },
@@ -495,7 +489,7 @@ export class AppStoreSwarmOperationsService {
 
     if (state.at === 'deployed') {
       if (operation.kind === 'redeploy') {
-        await this.swarms.restartOwned(
+        await this.containers.swarms.restartOwned(
           work.installation.swarmId,
           this.planner.owner(work.installation.id),
           work.installation.project,
@@ -517,7 +511,9 @@ export class AppStoreSwarmOperationsService {
     const { progress } = operation;
     // Asked every few seconds for every application: once is enough when no manager answers.
     const services = (
-      await inBackground(async () => await this.swarms.runtime(installation.swarmId, installation.project))
+      await this.containers.hosts.inBackground(
+        async () => await this.containers.swarms.findRuntime(installation.swarmId, installation.project),
+      )
     )?.get(installation.project);
     const health = services ? healthOf(services) : null;
     const crashes = services ? watchCrashes(services, progress.crashes, now) : progress.crashes;
@@ -708,7 +704,12 @@ export class AppStoreSwarmOperationsService {
     if (operation.progress.phase !== 'cleaning') {
       if (operation.progress.phase !== 'removing') {
         // Asked before the stack goes: afterwards nothing tells whose data it was.
-        const volumeIds = await this.swarms.ownedVolumes(installation.swarmId, owner, installation.project, SYSTEM);
+        const volumeIds = await this.containers.swarms.listOwnedVolumes(
+          installation.swarmId,
+          owner,
+          installation.project,
+          SYSTEM,
+        );
 
         await this.enter(
           operation,
@@ -727,7 +728,7 @@ export class AppStoreSwarmOperationsService {
       }
 
       // Every time: nothing tells whether the process that entered the phase came this far.
-      await this.swarms.removeOwned(installation.swarmId, owner, installation.project, {
+      await this.containers.swarms.removeOwned(installation.swarmId, owner, installation.project, {
         ...SYSTEM,
         ...(operation.actorUserId ? { actorUserId: operation.actorUserId } : {}),
       });
@@ -761,7 +762,7 @@ export class AppStoreSwarmOperationsService {
   private async deleteData({ operation, installation, log }: Work, now = Date.now()): Promise<boolean> {
     for (const volumeId of operation.progress.volumeIds ?? []) {
       try {
-        await this.swarms.deleteReleasedVolume(installation.swarmId, volumeId, SYSTEM);
+        await this.containers.swarms.deleteReleasedVolume(installation.swarmId, volumeId, SYSTEM);
       } catch (error) {
         if (now - Date.parse(operation.progress.since ?? '') < DELETE_LIMIT_MS) return false;
 
@@ -786,7 +787,9 @@ export class AppStoreSwarmOperationsService {
   /** The applications of a swarm that does not exist any more went with it. */
   private async forgetDissolved(): Promise<void> {
     const rows = await this.installations.findAllInSwarms();
-    const known = new Set((await this.swarms.findByIds(rows.map(({ swarmId }) => swarmId))).map(({ id }) => id));
+    const known = new Set(
+      (await this.containers.swarms.listByIds(rows.map(({ swarmId }) => swarmId))).map(({ id }) => id),
+    );
     const dissolved = rows.filter(({ swarmId }) => !known.has(swarmId));
 
     for (const row of dissolved) {
@@ -902,7 +905,7 @@ export class AppStoreSwarmOperationsService {
   }
 
   private async collectSwarms(swarmIds: readonly string[], options: { onlyRecovered?: boolean } = {}): Promise<void> {
-    await inBackground(
+    await this.containers.hosts.inBackground(
       async () =>
         await inParallel(
           [...new Set(swarmIds)],
@@ -936,7 +939,7 @@ export class AppStoreSwarmOperationsService {
       [rows, facts] = [await load(), await look()];
     }
 
-    const [swarm] = await this.swarms.findByIds([swarmId]);
+    const [swarm] = await this.containers.swarms.listByIds([swarmId]);
 
     // One look without an answer says nothing; the Containers add-on knows when it is over.
     if (!facts && !(swarm && isOutOfReach(swarm))) return;
@@ -1025,8 +1028,8 @@ export class AppStoreSwarmOperationsService {
 
   private async facts(swarmId: string): Promise<Facts | null> {
     const [runtime, stacks, entry] = await Promise.all([
-      this.swarms.runtime(swarmId),
-      this.swarms.ownedStacks([swarmId], APP_STORE_MODULE_KEY),
+      this.containers.swarms.findRuntime(swarmId),
+      this.containers.swarms.listOwnedStacks([swarmId], APP_STORE_MODULE_KEY),
       this.entries.find(swarmId),
     ]);
 
@@ -1114,7 +1117,7 @@ export class AppStoreSwarmOperationsService {
       await this.progress(operation, {});
       log.push(`Update step: ${step.name}`);
 
-      const result = await this.swarms
+      const result = await this.containers.swarms
         .execInService(installation.swarmId, installation.project, step.service, step.command, {
           timeoutMs: STEP_TIMEOUT_MS,
         })

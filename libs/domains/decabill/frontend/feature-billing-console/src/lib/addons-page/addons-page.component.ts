@@ -35,6 +35,7 @@ import {
   type UpdateAddonDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import {
   DB_DL_DELETE,
   dbBulkSummary,
@@ -94,7 +95,6 @@ import {
   moduleDeclaredChildAddons,
 } from '../shared/child-addons-picker/child-addon-selection';
 import { ChildAddonsPickerComponent } from '../shared/child-addons-picker/child-addons-picker.component';
-import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import {
   applyMeterIncludedUsageOverride,
   applyMeterOverridePrices,

@@ -1,12 +1,9 @@
+import { CONTAINER_MANAGER_API, type ContainerManagerApi, type SwarmInfo } from '@decabill/container-manager-api';
 import { isLiveAccessibleSubscriptionStatus } from '@forepath/decabill/backend/util-contributor-host';
-import { ConflictException, Injectable } from '@nestjs/common';
+import { Inject, ConflictException, Injectable } from '@nestjs/common';
 
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import {
-  ContainerSwarmModuleApi,
-  type SwarmInfo,
-} from '../../container-manager/services/container-swarm-module-api.service';
 import {
   APP_STORE_DNS_MODULE_KEY,
   APP_STORE_ERROR_CODES,
@@ -55,7 +52,7 @@ const BLOCKERS: Record<AppStoreSwarmBlocker, { code?: string; message: string }>
 @Injectable()
 export class AppStoreSwarmAccessService {
   constructor(
-    private readonly swarms: ContainerSwarmModuleApi,
+    @Inject(CONTAINER_MANAGER_API) private readonly containers: ContainerManagerApi,
     private readonly access: AppStoreAccessService,
     private readonly items: SubscriptionItemsRepository,
     private readonly installations: AppStoreInstallationsRepository,
@@ -64,18 +61,21 @@ export class AppStoreSwarmAccessService {
 
   /** The swarm of the caller, or 404. */
   async context(swarmId: string, actor: AppStoreActor): Promise<AppStoreSwarmContext> {
-    const [context] = await this.describe([await this.swarms.access(swarmId, actor)], actor.asAdmin === true);
+    const [context] = await this.describe(
+      [await this.containers.swarms.getSwarm(swarmId, actor)],
+      actor.asAdmin === true,
+    );
 
     return context as AppStoreSwarmContext;
   }
 
   /** For work in the background; null: the swarm does not exist any more. */
   async find(swarmId: string): Promise<AppStoreSwarmContext | null> {
-    return (await this.describe(await this.swarms.findByIds([swarmId]), true))[0] ?? null;
+    return (await this.describe(await this.containers.swarms.listByIds([swarmId]), true))[0] ?? null;
   }
 
   async listByUser(userId: string): Promise<AppStoreSwarmContext[]> {
-    return await this.describe(await this.swarms.listByUser(userId), false);
+    return await this.describe(await this.containers.swarms.listByUser(userId), false);
   }
 
   assertChangeable({ blocker }: AppStoreSwarmContext): void {

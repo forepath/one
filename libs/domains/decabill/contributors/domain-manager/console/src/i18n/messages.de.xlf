@@ -1,0 +1,971 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template" target-language="de">
+    <body>
+      <trans-unit id="domain-manager-accountRequired" datatype="html">
+        <source>This plan manages domains in your own registrar account. Add the account first.</source>
+        <target>Dieser Tarif verwaltet Domains in Ihrem eigenen Registrar-Konto. Fügen Sie das Konto zuerst hinzu.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-actionConnect" datatype="html">
+        <source>Connect a domain from your account</source>
+        <target>Domain aus Ihrem Konto verbinden</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-actionRegister" datatype="html">
+        <source>Register a new domain</source>
+        <target>Neue Domain registrieren</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-actionTransfer" datatype="html">
+        <source>Transfer a domain to us</source>
+        <target>Domain zu uns übertragen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-actions" datatype="html">
+        <source>Actions of the domain</source>
+        <target>Aktionen der Domain</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-addAccount" datatype="html">
+        <source>Add domain account</source>
+        <target>Domain-Konto hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-addContact" datatype="html">
+        <source>Add contact</source>
+        <target>Kontakt hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-addDnsAccount" datatype="html">
+        <source>Add DNS account</source>
+        <target>DNS-Konto hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-addressCard" datatype="html">
+        <source>Address</source>
+        <target>Adresse</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-applyContact" datatype="html">
+        <source>Send new details to the registrar</source>
+        <target>Neue Angaben an den Registrar senden</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-applyContactConfirm" datatype="html">
+        <source>Send</source>
+        <target>Senden</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-applyContactDone" datatype="html">
+        <source>New contact details sent to the registrar.</source>
+        <target>Neue Kontaktangaben an den Registrar gesendet.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-applyContactFailed" datatype="html">
+        <source>The registrar did not accept the new details for: <x id="domains" equiv-text="failed.join(', ')"/></source>
+        <target>Der Registrar hat die neuen Angaben nicht angenommen für: <x id="domains" equiv-text="failed.join(', ')"/></target>
+      </trans-unit>
+      <trans-unit id="domain-manager-applyContactMessage" datatype="html">
+        <source>Send the new details of <x id="name" equiv-text="this.applying()?.label ?? ''"/> to the registrar for all domains that use this contact? The registry may ask the owner to confirm the change.</source>
+        <target>Die neuen Angaben von <x id="name" equiv-text="this.applying()?.label ?? ''"/> für alle Domains mit diesem Kontakt an den Registrar senden? Die Registrierungsstelle bittet den Inhaber eventuell, die Änderung zu bestätigen.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-authCodeCopy" datatype="html">
+        <source>Copy transfer code</source>
+        <target>Transfercode kopieren</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-authCodeHint" datatype="html">
+        <source>You get it from the current registrar. Switch off the transfer lock there first.</source>
+        <target>Sie erhalten ihn beim bisherigen Registrar. Schalten Sie dort zuerst die Transfersperre aus.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-authCodeInput" datatype="html">
+        <source>Transfer code (auth code)</source>
+        <target>Transfercode (Auth-Code)</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-authCodeIntro" datatype="html">
+        <source>Enter this code at the new registrar to move the domain there. Whoever has it can take over the domain, so keep it secret.</source>
+        <target>Geben Sie diesen Code beim neuen Registrar ein, um die Domain dorthin umzuziehen. Wer ihn hat, kann die Domain übernehmen. Halten Sie ihn daher geheim.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-authCodeLocked" datatype="html">
+        <source>The transfer lock is on. Switch it off before you start the transfer.</source>
+        <target>Die Transfersperre ist aktiv. Schalten Sie sie aus, bevor Sie den Umzug starten.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-authCodeShow" datatype="html">
+        <source>Show code</source>
+        <target>Code anzeigen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-authCodeStepUp" datatype="html">
+        <source>Enter your account password to confirm that it is you. Accounts without a password continue directly.</source>
+        <target>Geben Sie Ihr Kontopasswort ein, um zu bestätigen, dass Sie es sind. Bei Konten ohne Passwort geht es direkt weiter.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-authCodeTitle" datatype="html">
+        <source>Transfer code</source>
+        <target>Transfercode</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-availabilityAvailable" datatype="html">
+        <source>Available</source>
+        <target>Verfügbar</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-availabilityInvalid" datatype="html">
+        <source>Not a valid domain</source>
+        <target>Keine gültige Domain</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-availabilityPremium" datatype="html">
+        <source>Premium domain (not offered)</source>
+        <target>Premium-Domain (nicht angeboten)</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-availabilityTaken" datatype="html">
+        <source>Already registered</source>
+        <target>Bereits registriert</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-availabilityUnknown" datatype="html">
+        <source>Could not be checked right now</source>
+        <target>Konnte gerade nicht geprüft werden</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-availabilityUnsupported" datatype="html">
+        <source>This ending is not offered</source>
+        <target>Diese Endung wird nicht angeboten</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-back" datatype="html">
+        <source>Back to domains</source>
+        <target>Zurück zu den Domains</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+        <target>Zurück zum Dashboard</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-changeContacts" datatype="html">
+        <source>Change contacts</source>
+        <target>Kontakte ändern</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-changeNameservers" datatype="html">
+        <source>Change nameservers</source>
+        <target>Nameserver ändern</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-changed" datatype="html">
+        <source>Domain changed.</source>
+        <target>Domain geändert.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-check" datatype="html">
+        <source>Check</source>
+        <target>Prüfen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-choose" datatype="html">
+        <source>Please choose</source>
+        <target>Bitte auswählen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-city" datatype="html">
+        <source>City</source>
+        <target>Ort</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-colContact" datatype="html">
+        <source>Contact</source>
+        <target>Kontakt</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-colCustomer" datatype="html">
+        <source>Customer</source>
+        <target>Kunde</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-colDate" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-colDomain" datatype="html">
+        <source>Domain</source>
+        <target>Domain</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-colExpires" datatype="html">
+        <source>Runs until</source>
+        <target>Läuft bis</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-colName" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-colOperation" datatype="html">
+        <source>Order</source>
+        <target>Auftrag</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-colReason" datatype="html">
+        <source>Reason</source>
+        <target>Grund</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-colRegistrar" datatype="html">
+        <source>Registrar</source>
+        <target>Registrar</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-colRenews" datatype="html">
+        <source>Renewal</source>
+        <target>Verlängerung</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-completeContact" datatype="html">
+        <source>Complete contact</source>
+        <target>Kontakt vervollständigen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-connectName" datatype="html">
+        <source>Domain in the account</source>
+        <target>Domain im Konto</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-connectNote" datatype="html">
+        <source>The domain stays in your account and keeps its nameservers and settings. We renew it there from now on, so automatic renewal at the registrar is switched off.</source>
+        <target>Die Domain bleibt in Ihrem Konto und behält ihre Nameserver und Einstellungen. Wir verlängern sie dort ab jetzt, daher wird die automatische Verlängerung beim Registrar ausgeschaltet.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactCard" datatype="html">
+        <source>Contact</source>
+        <target>Kontakt</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactDeleted" datatype="html">
+        <source>Contact deleted.</source>
+        <target>Kontakt gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactIncomplete" datatype="html">
+        <source>This domain ending needs more details of the owner.</source>
+        <target>Diese Domain-Endung verlangt weitere Angaben zum Inhaber.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactLabel" datatype="html">
+        <source>Name in lists (optional)</source>
+        <target>Name in Listen (optional)</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactOrganization" datatype="html">
+        <source>Organization</source>
+        <target>Organisation</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactPerson" datatype="html">
+        <source>Person</source>
+        <target>Person</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactSaved" datatype="html">
+        <source>Contact saved.</source>
+        <target>Kontakt gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactType" datatype="html">
+        <source>Type</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactUpdateNote" datatype="html">
+        <source>Domains use this contact. After saving, you can send the new details to the registrar. Registries may ask the owner to confirm a new name or email address.</source>
+        <target>Domains nutzen diesen Kontakt. Nach dem Speichern können Sie die neuen Angaben an den Registrar senden. Registrierungsstellen bitten den Inhaber eventuell, einen neuen Namen oder eine neue E-Mail-Adresse zu bestätigen.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactsEmpty" datatype="html">
+        <source>No contacts yet. Domains need one as their owner.</source>
+        <target>Noch keine Kontakte. Domains brauchen einen als Inhaber.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactsNavAdminTitle" datatype="html">
+        <source>Domain contacts of all customers</source>
+        <target>Domain-Kontakte aller Kunden</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactsNavTitle" datatype="html">
+        <source>Owners and other contacts of your domains</source>
+        <target>Inhaber und weitere Kontakte Ihrer Domains</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactsSearch" datatype="html">
+        <source>Search name, email or city</source>
+        <target>Name, E-Mail oder Ort suchen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-contactsTitle" datatype="html">
+        <source>Domain contacts</source>
+        <target>Domain-Kontakte</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-copy" datatype="html">
+        <source>Copy domain</source>
+        <target>Domain kopieren</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-country" datatype="html">
+        <source>Country</source>
+        <target>Land</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-deleteContact" datatype="html">
+        <source>Delete contact</source>
+        <target>Kontakt löschen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-deleteContactMessage" datatype="html">
+        <source>Delete the contact <x id="name" equiv-text="this.deleting()?.label ?? ''"/>?</source>
+        <target>Den Kontakt <x id="name" equiv-text="this.deleting()?.label ?? ''"/> löschen?</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-detailsTitle" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnsAccount" datatype="html">
+        <source>DNS zone at</source>
+        <target>DNS-Zone bei</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnsAccountOurs" datatype="html">
+        <source>Our DNS</source>
+        <target>Unser DNS</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnsAccountRequired" datatype="html">
+        <source>This plan manages DNS in your own DNS account. Add the account first or use other nameservers.</source>
+        <target>Dieser Tarif verwaltet DNS in Ihrem eigenen DNS-Konto. Fügen Sie das Konto zuerst hinzu oder nutzen Sie andere Nameserver.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnsExternal" datatype="html">
+        <source>Other nameservers</source>
+        <target>Andere Nameserver</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnsManagedBy" datatype="html">
+        <source>Managed by</source>
+        <target>Verwaltet über</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnsModeExternal" datatype="html">
+        <source>Use other nameservers</source>
+        <target>Andere Nameserver nutzen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnsModeZone" datatype="html">
+        <source>Manage DNS here</source>
+        <target>DNS hier verwalten</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnsOurs" datatype="html">
+        <source>The DNS zone here</source>
+        <target>Die DNS-Zone hier</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnsTitle" datatype="html">
+        <source>DNS</source>
+        <target>DNS</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnssec" datatype="html">
+        <source>DNSSEC</source>
+        <target>DNSSEC</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnssecExternal" datatype="html">
+        <source>The domain uses other nameservers. Sign the zone there and enter the key (DS record) your DNS provider shows you. A wrong key makes the domain unreachable.</source>
+        <target>Die Domain nutzt andere Nameserver. Signieren Sie die Zone dort und geben Sie den Schlüssel (DS-Eintrag) ein, den Ihr DNS-Anbieter anzeigt. Mit einem falschen Schlüssel ist die Domain nicht mehr erreichbar.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnssecHint" datatype="html">
+        <source>Signs the answers for your domain so that they cannot be forged.</source>
+        <target>Signiert die Antworten für Ihre Domain, damit sie nicht gefälscht werden können.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnssecOff" datatype="html">
+        <source>Switch DNSSEC off</source>
+        <target>DNSSEC ausschalten</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnssecOffConfirm" datatype="html">
+        <source>Switch off</source>
+        <target>Ausschalten</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnssecOffMessage" datatype="html">
+        <source>Remove the DNSSEC keys of <x id="domain" equiv-text="name"/> at the registry? The domain keeps working, but answers can no longer be verified.</source>
+        <target>Die DNSSEC-Schlüssel von <x id="domain" equiv-text="name"/> bei der Registrierungsstelle entfernen? Die Domain funktioniert weiter, aber Antworten lassen sich nicht mehr überprüfen.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnssecOn" datatype="html">
+        <source>DNSSEC is on.</source>
+        <target>DNSSEC ist eingeschaltet.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnssecSubmit" datatype="html">
+        <source>Switch on</source>
+        <target>Einschalten</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dnssecTitle" datatype="html">
+        <source>Set up DNSSEC</source>
+        <target>DNSSEC einrichten</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dsAlgorithm" datatype="html">
+        <source>Algorithm</source>
+        <target>Algorithmus</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dsDigest" datatype="html">
+        <source>Digest</source>
+        <target>Digest</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dsDigestType" datatype="html">
+        <source>Digest type</source>
+        <target>Digest-Typ</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dsKeyTag" datatype="html">
+        <source>Key tag</source>
+        <target>Key-Tag</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dsPublicKey" datatype="html">
+        <source>Public key (some endings such as .de need it)</source>
+        <target>Öffentlicher Schlüssel (für manche Endungen wie .de nötig)</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-dsRecord" datatype="html">
+        <source>DS record</source>
+        <target>DS-Eintrag</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-editContact" datatype="html">
+        <source>Edit contact</source>
+        <target>Kontakt bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-email" datatype="html">
+        <source>Email</source>
+        <target>E-Mail</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-empty" datatype="html">
+        <source>No domains yet.</source>
+        <target>Noch keine Domains.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorAccount" datatype="html">
+        <source>Existing domains can only be connected from your own domain account.</source>
+        <target>Vorhandene Domains lassen sich nur aus Ihrem eigenen Domain-Konto verbinden.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorAuthCode" datatype="html">
+        <source>Enter the transfer code (auth code) of the current registrar.</source>
+        <target>Geben Sie den Transfercode (Auth-Code) des bisherigen Registrars ein.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorBusy" datatype="html">
+        <source>Another change of this domain is running. Please try again in a moment.</source>
+        <target>Eine andere Änderung dieser Domain läuft gerade. Bitte versuchen Sie es gleich noch einmal.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorContactInUse" datatype="html">
+        <source>The contact belongs to a domain and cannot be deleted.</source>
+        <target>Der Kontakt gehört zu einer Domain und kann nicht gelöscht werden.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorContactIncomplete" datatype="html">
+        <source>The contact lacks details this domain ending requires. Edit the contact and add them.</source>
+        <target>Dem Kontakt fehlen Angaben, die diese Domain-Endung verlangt. Bearbeiten Sie den Kontakt und ergänzen Sie sie.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorContactRequired" datatype="html">
+        <source>Choose the owner of the domain.</source>
+        <target>Wählen Sie den Inhaber der Domain.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorGeneric" datatype="html">
+        <source>The request failed. Please try again.</source>
+        <target>Die Anfrage ist fehlgeschlagen. Bitte versuchen Sie es noch einmal.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorInactive" datatype="html">
+        <source>This is not possible in the current state of the domain.</source>
+        <target>Das ist im aktuellen Zustand der Domain nicht möglich.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorInvalidName" datatype="html">
+        <source>Enter a valid domain, for example example.com.</source>
+        <target>Geben Sie eine gültige Domain ein, zum Beispiel example.com.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorManaged" datatype="html">
+        <source>This domain is already managed.</source>
+        <target>Diese Domain wird bereits verwaltet.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorNotInAccount" datatype="html">
+        <source>The domain is not in this domain account.</source>
+        <target>Die Domain liegt nicht in diesem Domain-Konto.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorNotRegistered" datatype="html">
+        <source>The domain is not registered yet and cannot be transferred.</source>
+        <target>Die Domain ist noch nicht registriert und kann nicht übertragen werden.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorNotSupported" datatype="html">
+        <source>The registrar does not support this for the domain ending.</source>
+        <target>Der Registrar unterstützt das für diese Domain-Endung nicht.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorPremium" datatype="html">
+        <source>Premium domains are not offered.</source>
+        <target>Premium-Domains werden nicht angeboten.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorPrice" datatype="html">
+        <source>There is no price for this domain at the moment. Please try again later.</source>
+        <target>Für diese Domain gibt es gerade keinen Preis. Bitte versuchen Sie es später noch einmal.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-errorTld" datatype="html">
+        <source>This domain ending is not offered.</source>
+        <target>Diese Domain-Endung wird nicht angeboten.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-extraCard" datatype="html">
+        <source>Required by the domain ending</source>
+        <target>Von der Domain-Endung verlangt</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-filterAll" datatype="html">
+        <source>All</source>
+        <target>Alle</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-firstName" datatype="html">
+        <source>First name</source>
+        <target>Vorname</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-historyEmpty" datatype="html">
+        <source>Nothing was ordered at the registrar yet.</source>
+        <target>Beim Registrar wurde noch nichts bestellt.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-historyTitle" datatype="html">
+        <source>History</source>
+        <target>Verlauf</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-identityCard" datatype="html">
+        <source>Identity</source>
+        <target>Identität</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-inOwnAccount" datatype="html">
+        <source>In the customer's own account</source>
+        <target>Im eigenen Konto des Kunden</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-inProgress" datatype="html">
+        <source>The order is in progress. Registrations usually take minutes, transfers up to a week. Do not order the domain again.</source>
+        <target>Die Bestellung ist in Bearbeitung. Registrierungen dauern meist wenige Minuten, Übertragungen bis zu einer Woche. Bestellen Sie die Domain nicht noch einmal.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-lastName" datatype="html">
+        <source>Last name</source>
+        <target>Nachname</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-lastSynced" datatype="html">
+        <source>Last checked</source>
+        <target>Zuletzt geprüft</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-list-copyId" datatype="html">
+        <source>Copy ID</source>
+        <target>ID kopieren</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-list-delete" datatype="html">
+        <source>Delete</source>
+        <target>Löschen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-list-edit" datatype="html">
+        <source>Edit</source>
+        <target>Bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-list-open" datatype="html">
+        <source>Open</source>
+        <target>Öffnen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-lock" datatype="html">
+        <source>Transfer lock</source>
+        <target>Transfersperre</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-lockHint" datatype="html">
+        <source>Nobody can move the domain to another registrar while it is on.</source>
+        <target>Solange sie aktiv ist, kann niemand die Domain zu einem anderen Registrar umziehen.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-manageContacts" datatype="html">
+        <source>Manage contacts</source>
+        <target>Kontakte verwalten</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-name" datatype="html">
+        <source>Domain name</source>
+        <target>Domainname</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-namePlaceholder" datatype="html">
+        <source>example.com or just example</source>
+        <target>example.com oder nur example</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-nameservers" datatype="html">
+        <source>Nameservers</source>
+        <target>Nameserver</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-nameserversDnssecNote" datatype="html">
+        <source>DNSSEC keys of the current zone are removed.</source>
+        <target>DNSSEC-Schlüssel der aktuellen Zone werden entfernt.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-nameserversOwn" datatype="html">
+        <source>Own nameservers (one per line)</source>
+        <target>Eigene Nameserver (einer je Zeile)</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-navAdminTitle" datatype="html">
+        <source>Registered domains of all customers</source>
+        <target>Registrierte Domains aller Kunden</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-navTitle" datatype="html">
+        <source>Your registered domains</source>
+        <target>Ihre registrierten Domains</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-notRenewed" datatype="html">
+        <source>Not renewed</source>
+        <target>Wird nicht verlängert</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeActivatedMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> is active.</source>
+        <target>Die Domain <x id="domain" equiv-text="name(event)"/> ist aktiv.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeActivatedTitle" datatype="html">
+        <source>Domain active</source>
+        <target>Domain aktiv</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeEndedMessage" datatype="html">
+        <source>The contract for the domain <x id="domain" equiv-text="name(event)"/> has ended. It is not renewed any more.</source>
+        <target>Der Vertrag für die Domain <x id="domain" equiv-text="name(event)"/> ist beendet. Sie wird nicht mehr verlängert.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeEndedTitle" datatype="html">
+        <source>Domain contract ended</source>
+        <target>Domain-Vertrag beendet</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeExpiredMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> has expired.</source>
+        <target>Die Domain <x id="domain" equiv-text="name(event)"/> ist abgelaufen.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeExpiredTitle" datatype="html">
+        <source>Domain expired</source>
+        <target>Domain abgelaufen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeExpiringMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> is not renewed and expires on <x id="date" equiv-text="until(event)"/>.</source>
+        <target>Die Domain <x id="domain" equiv-text="name(event)"/> wird nicht verlängert und läuft am <x id="date" equiv-text="until(event)"/> ab.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeExpiringTitle" datatype="html">
+        <source>Domain expires soon</source>
+        <target>Domain läuft bald ab</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeFailedMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> could not be ordered. <x id="reason" equiv-text="reason(event)"/></source>
+        <target>Die Domain <x id="domain" equiv-text="name(event)"/> konnte nicht bestellt werden. <x id="reason" equiv-text="reason(event)"/></target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeFailedTitle" datatype="html">
+        <source>Domain order refused</source>
+        <target>Domain-Bestellung abgelehnt</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeRenewalFailedMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> could not be renewed yet. It expires on <x id="date" equiv-text="until(event)"/>.</source>
+        <target>Die Domain <x id="domain" equiv-text="name(event)"/> konnte noch nicht verlängert werden. Sie läuft am <x id="date" equiv-text="until(event)"/> ab.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeRenewalFailedTitle" datatype="html">
+        <source>Domain not renewed</source>
+        <target>Domain nicht verlängert</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeRenewedMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> is renewed until <x id="date" equiv-text="until(event)"/>.</source>
+        <target>Die Domain <x id="domain" equiv-text="name(event)"/> ist bis zum <x id="date" equiv-text="until(event)"/> verlängert.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeRenewedTitle" datatype="html">
+        <source>Domain renewed</source>
+        <target>Domain verlängert</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeTransferOutMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="name(event)"/> was moved to another registrar.</source>
+        <target>Die Domain <x id="domain" equiv-text="name(event)"/> wurde zu einem anderen Registrar umgezogen.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeTransferOutTitle" datatype="html">
+        <source>Domain moved away</source>
+        <target>Domain umgezogen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeVerificationMessage" datatype="html">
+        <source>The registry sent an email to the owner of <x id="domain" equiv-text="name(event)"/>. Open the link in it, or the domain may be switched off.</source>
+        <target>Die Registrierungsstelle hat dem Inhaber von <x id="domain" equiv-text="name(event)"/> eine E-Mail gesendet. Öffnen Sie den Link darin, sonst kann die Domain abgeschaltet werden.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-noticeVerificationTitle" datatype="html">
+        <source>Confirm the domain owner</source>
+        <target>Domain-Inhaber bestätigen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-offerNameHint" datatype="html">
+        <source>Registered when the customer accepts the offer, if it is still available then.</source>
+        <target>Wird registriert, wenn der Kunde das Angebot annimmt, sofern sie dann noch frei ist.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-offerNoContacts" datatype="html">
+        <source>This customer has no domain contacts yet. They create them under Domains.</source>
+        <target>Dieser Kunde hat noch keine Domain-Kontakte. Er legt sie unter Domains an.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-openService" datatype="html">
+        <source>Open service</source>
+        <target>Service öffnen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-openZone" datatype="html">
+        <source>Manage DNS records</source>
+        <target>DNS-Einträge verwalten</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-operationFailed" datatype="html">
+        <source>Refused</source>
+        <target>Abgelehnt</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-operationOwnerChange" datatype="html">
+        <source>Change of owner</source>
+        <target>Inhaberwechsel</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-operationRegister" datatype="html">
+        <source>Registration</source>
+        <target>Registrierung</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-operationRenew" datatype="html">
+        <source>Renewal</source>
+        <target>Verlängerung</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-operationSucceeded" datatype="html">
+        <source>Done</source>
+        <target>Erledigt</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-operationTransfer" datatype="html">
+        <source>Transfer</source>
+        <target>Übertragung</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-operationUnclear" datatype="html">
+        <source>Being checked</source>
+        <target>Wird geprüft</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-operationWaiting" datatype="html">
+        <source>In progress</source>
+        <target>In Bearbeitung</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-order" datatype="html">
+        <source>Order domain</source>
+        <target>Domain bestellen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-orderAction" datatype="html">
+        <source>Order</source>
+        <target>Bestellung</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-orderAt" datatype="html">
+        <source>Order at</source>
+        <target>Bestellen bei</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-orderAtOurs" datatype="html">
+        <source>Our registrar</source>
+        <target>Unser Registrar</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-orderNameserversHint" datatype="html">
+        <source>2 to 8 names, for example ns1.example.com</source>
+        <target>2 bis 8 Namen, zum Beispiel ns1.example.com</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-organization" datatype="html">
+        <source>Organization</source>
+        <target>Organisation</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-otherContacts" datatype="html">
+        <source>Other contacts for administration, technology or billing</source>
+        <target>Andere Kontakte für Verwaltung, Technik oder Rechnung</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-ownAccount" datatype="html">
+        <source>Own account</source>
+        <target>Eigenes Konto</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-ownerChangeNote" datatype="html">
+        <source>A new owner legally takes over the domain. The registry may ask both sides to confirm by email.</source>
+        <target>Ein neuer Inhaber übernimmt die Domain rechtlich. Die Registrierungsstelle bittet eventuell beide Seiten um eine Bestätigung per E-Mail.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-password" datatype="html">
+        <source>Password</source>
+        <target>Passwort</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-phone" datatype="html">
+        <source>Phone</source>
+        <target>Telefon</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-phoneError" datatype="html">
+        <source>Enter the number with its country code.</source>
+        <target>Geben Sie die Nummer mit Ländervorwahl ein.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-phoneHint" datatype="html">
+        <source>With the country code, for example +49 30 123456</source>
+        <target>Mit Ländervorwahl, zum Beispiel +49 30 123456</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-postalCode" datatype="html">
+        <source>Postal code</source>
+        <target>Postleitzahl</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-privacy" datatype="html">
+        <source>WHOIS privacy</source>
+        <target>WHOIS-Datenschutz</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-privacyHint" datatype="html">
+        <source>Hides the contact details in public domain directories.</source>
+        <target>Verbirgt die Kontaktangaben in öffentlichen Domain-Verzeichnissen.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-problemAddress" datatype="html">
+        <source>The registrar does not accept requests from our addresses. Allow them in the account.</source>
+        <target>Der Registrar nimmt keine Anfragen von unseren Adressen an. Geben Sie sie im Konto frei.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-problemAuthCode" datatype="html">
+        <source>The transfer code is not correct. Get a new one from the current registrar and try again.</source>
+        <target>Der Transfercode stimmt nicht. Holen Sie einen neuen beim bisherigen Registrar und versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-problemBalance" datatype="html">
+        <source>The balance of the registrar account is too low.</source>
+        <target>Das Guthaben des Registrar-Kontos reicht nicht aus.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-problemContact" datatype="html">
+        <source>The registrar does not accept the details of the contact. Correct the contact and try again.</source>
+        <target>Der Registrar akzeptiert die Angaben des Kontakts nicht. Korrigieren Sie den Kontakt und versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-problemCredentials" datatype="html">
+        <source>The registrar rejects the credentials of the account.</source>
+        <target>Der Registrar lehnt die Zugangsdaten des Kontos ab.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-problemDelayed" datatype="html">
+        <source>This takes longer than usual. We are taking care of it, there is nothing for you to do.</source>
+        <target>Das dauert länger als üblich. Wir kümmern uns darum, Sie müssen nichts tun.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-problemLocked" datatype="html">
+        <source>The domain is locked at the current registrar. Remove the transfer lock there and try again.</source>
+        <target>Die Domain ist beim bisherigen Registrar gesperrt. Heben Sie dort die Transfersperre auf und versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-problemNameservers" datatype="html">
+        <source>This registrar only takes over domains that already use its nameservers. Enter the nameservers of the DNS zone at the current registrar. The transfer then starts by itself.</source>
+        <target>Dieser Registrar übernimmt nur Domains, die seine Nameserver schon nutzen. Tragen Sie die Nameserver der DNS-Zone beim bisherigen Registrar ein. Die Übertragung startet dann von selbst.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-problemNotFound" datatype="html">
+        <source>The registrar does not have this domain.</source>
+        <target>Der Registrar hat diese Domain nicht.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-problemNotSupported" datatype="html">
+        <source>The registrar does not support this.</source>
+        <target>Der Registrar unterstützt das nicht.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-problemOther" datatype="html">
+        <source>The registrar refused the request.</source>
+        <target>Der Registrar hat die Anfrage abgelehnt.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-problemUnavailable" datatype="html">
+        <source>The domain is no longer available.</source>
+        <target>Die Domain ist nicht mehr verfügbar.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-protectionTitle" datatype="html">
+        <source>Protection</source>
+        <target>Schutz</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-refresh" datatype="html">
+        <source>Read from the registrar again</source>
+        <target>Erneut beim Registrar abrufen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-refreshed" datatype="html">
+        <source>Domain checked.</source>
+        <target>Domain geprüft.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-renewConfirm" datatype="html">
+        <source>Renew</source>
+        <target>Verlängern</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-renewMessage" datatype="html">
+        <source>Renew <x id="domain" equiv-text="name"/> by one year now? The renewal cannot be undone. It is part of your next billing period and costs nothing extra.</source>
+        <target><x id="domain" equiv-text="name"/> jetzt um ein Jahr verlängern? Die Verlängerung kann nicht rückgängig gemacht werden. Sie ist Teil Ihrer nächsten Abrechnungsperiode und kostet nichts extra.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-renewNow" datatype="html">
+        <source>Renew now</source>
+        <target>Jetzt verlängern</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-renewed" datatype="html">
+        <source>Domain renewed.</source>
+        <target>Domain verlängert.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-resendVerification" datatype="html">
+        <source>Send again</source>
+        <target>Erneut senden</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-retried" datatype="html">
+        <source>The order is sent again.</source>
+        <target>Die Bestellung wird erneut gesendet.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-retry" datatype="html">
+        <source>Try again</source>
+        <target>Erneut versuchen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-roleAdmin" datatype="html">
+        <source>Administrative</source>
+        <target>Verwaltung</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-roleBilling" datatype="html">
+        <source>Billing</source>
+        <target>Rechnung</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-roleOwner" datatype="html">
+        <source>Owner</source>
+        <target>Inhaber</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-roleTech" datatype="html">
+        <source>Technical</source>
+        <target>Technik</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-sameAsOwner" datatype="html">
+        <source>Same as owner</source>
+        <target>Wie Inhaber</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-save" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-search" datatype="html">
+        <source>Search domain</source>
+        <target>Domain suchen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-setting-description-BILLING_DOMAIN_MIN_BALANCE" datatype="html">
+        <source>Staff get a to-do when the prepaid balance of a registrar falls below this amount (0: never).</source>
+        <target>Das Team bekommt eine Aufgabe, wenn das Guthaben bei einem Registrar unter diesen Betrag fällt (0: nie).</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-setting-description-BILLING_DOMAIN_RENEWAL_LEAD_DAYS" datatype="html">
+        <source>Domains are renewed at the registrar this many days before they expire. A cancellation after that takes effect one period later.</source>
+        <target>So viele Tage vor dem Ablauf werden Domains beim Registrar verlängert. Eine spätere Kündigung wirkt eine Periode später.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-setting-description-BILLING_OUTBOUND_ADDRESSES" datatype="html">
+        <source>Addresses the requests of this installation come from, separated by commas. Shown to customers whose registrar only accepts allowed addresses.</source>
+        <target>Adressen, von denen die Anfragen dieser Installation kommen, durch Kommas getrennt. Wird Kunden angezeigt, deren Registrar nur freigegebene Adressen annimmt.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-setting-title-BILLING_DOMAIN_MIN_BALANCE" datatype="html">
+        <source>Low registrar balance</source>
+        <target>Niedriges Registrar-Guthaben</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-setting-title-BILLING_DOMAIN_RENEWAL_LEAD_DAYS" datatype="html">
+        <source>Renewal before expiry (days)</source>
+        <target>Verlängerung vor dem Ablauf (Tage)</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-setting-title-BILLING_OUTBOUND_ADDRESSES" datatype="html">
+        <source>Our IP addresses</source>
+        <target>Unsere IP-Adressen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-state" datatype="html">
+        <source>State or province</source>
+        <target>Bundesland oder Provinz</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-statusActive" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-statusEnded" datatype="html">
+        <source>Ended</source>
+        <target>Beendet</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-statusExpired" datatype="html">
+        <source>Expired</source>
+        <target>Abgelaufen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-statusFailed" datatype="html">
+        <source>Refused</source>
+        <target>Abgelehnt</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-statusOrdered" datatype="html">
+        <source>Ordered</source>
+        <target>Bestellt</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-statusPending" datatype="html">
+        <source>In progress</source>
+        <target>In Bearbeitung</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-statusRedemption" datatype="html">
+        <source>Expired (recoverable)</source>
+        <target>Abgelaufen (wiederherstellbar)</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-statusTransferringOut" datatype="html">
+        <source>Moving away</source>
+        <target>Zieht um</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-street" datatype="html">
+        <source>Street and number</source>
+        <target>Straße und Hausnummer</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-suspended" datatype="html">
+        <source>The service is suspended. The domain keeps working, but it cannot be changed and is not renewed until the suspension is lifted.</source>
+        <target>Der Service ist gesperrt. Die Domain funktioniert weiter, kann aber nicht geändert werden und wird erst nach Aufhebung der Sperre verlängert.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-tabContacts" datatype="html">
+        <source>Contacts</source>
+        <target>Kontakte</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-title" datatype="html">
+        <source>Domains</source>
+        <target>Domains</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-unsupportedNote" datatype="html">
+        <source>Settings that cannot be changed are not supported by the registrar or the domain ending, or not possible in the current state of the domain.</source>
+        <target>Einstellungen, die sich nicht ändern lassen, unterstützt der Registrar oder die Domain-Endung nicht, oder sie sind im aktuellen Zustand der Domain nicht möglich.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-useZone" datatype="html">
+        <source>Use the DNS zone here</source>
+        <target>DNS-Zone hier nutzen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-useZoneConfirm" datatype="html">
+        <source>Switch</source>
+        <target>Umstellen</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-useZoneMessage" datatype="html">
+        <source>Switch <x id="domain" equiv-text="name"/> to our nameservers? From then on only the records of the DNS zone here count. Add the records you need (website, email) before you switch.</source>
+        <target><x id="domain" equiv-text="name"/> auf unsere Nameserver umstellen? Danach zählen nur noch die Einträge der DNS-Zone hier. Legen Sie die nötigen Einträge (Website, E-Mail) an, bevor Sie umstellen.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-verificationPending" datatype="html">
+        <source>The registry sent an email to the owner. The link in it must be opened, or the domain may be switched off.</source>
+        <target>Die Registrierungsstelle hat dem Inhaber eine E-Mail gesendet. Der Link darin muss geöffnet werden, sonst kann die Domain abgeschaltet werden.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-verificationSent" datatype="html">
+        <source>The email was sent again.</source>
+        <target>Die E-Mail wurde erneut gesendet.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-zoneBlocked" datatype="html">
+        <source>The DNS zone could not be set up yet. The domain is safe; our team has been told and it is tried again.</source>
+        <target>Die DNS-Zone konnte noch nicht eingerichtet werden. Die Domain ist sicher; unser Team weiß Bescheid und es wird erneut versucht.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-zoneKept" datatype="html">
+        <source>The domain still uses its previous nameservers. A DNS zone is ready here: add your records, then switch.</source>
+        <target>Die Domain nutzt noch ihre bisherigen Nameserver. Hier steht eine DNS-Zone bereit: Legen Sie Ihre Einträge an und stellen Sie dann um.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-zoneRegisterNote" datatype="html">
+        <source>A DNS zone is created and connected to the domain automatically.</source>
+        <target>Eine DNS-Zone wird automatisch angelegt und mit der Domain verbunden.</target>
+      </trans-unit>
+      <trans-unit id="domain-manager-zoneTransferNote" datatype="html">
+        <source>A DNS zone is created, but the domain keeps its current nameservers until you switch, so your website and email are not interrupted.</source>
+        <target>Eine DNS-Zone wird angelegt, die Domain behält aber ihre bisherigen Nameserver, bis Sie umstellen. So bleiben Website und E-Mail erreichbar.</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

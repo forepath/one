@@ -12,6 +12,7 @@ describe('AREA_UIS', () => {
     expect(AREA_UIS.map(({ key, displayName }) => [key, displayName?.()])).toEqual([
       ['files', expect.stringMatching(/\S/)],
       ['signing', expect.stringMatching(/\S/)],
+      ['tax-currency', expect.stringMatching(/\S/)],
     ]);
   });
 });

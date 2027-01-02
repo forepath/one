@@ -1,8 +1,6 @@
 import type { HttpErrorResponse } from '@angular/common/http';
+import type { SwarmState } from '@decabill/container-manager-api';
 import type { FpcTableState } from '@forepath/shared/frontend/ui-components';
-
-import { knownContainersError } from '../container-manager/swarms/container-swarms.labels';
-import type { SwarmState } from '../container-manager/swarms/container-swarms.types';
 
 import { isSettling, targetsOf } from './application-store.targets';
 import type {
@@ -450,7 +448,7 @@ function swarmErrorText(error: unknown, body: StoreErrorBody | null): string | u
     }
 
     default:
-      return body?.code?.startsWith('CONTAINER_SWARM_') ? knownContainersError(error) : undefined;
+      return undefined;
   }
 }
 

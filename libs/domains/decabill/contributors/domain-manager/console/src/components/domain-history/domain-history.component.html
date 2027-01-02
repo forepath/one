@@ -1,0 +1,20 @@
+<fpc-data-table
+  [ariaLabel]="label"
+  [columns]="columns"
+  [rows]="operations()"
+  paging="none"
+  emptyIcon="clock-history"
+  data-testid="domain-operations"
+>
+  <ng-template fpcTableCell="status" let-row>
+    <fpc-badge size="sm" [tone]="statusTone(row.status)">{{ statusLabel(row.status) }}</fpc-badge>
+  </ng-template>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="clock-history"
+      i18n-message="@@domain-manager-historyEmpty"
+      message="Nothing was ordered at the registrar yet."
+    />
+  </span>
+</fpc-data-table>

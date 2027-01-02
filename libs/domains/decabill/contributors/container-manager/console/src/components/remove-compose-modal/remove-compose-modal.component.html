@@ -1,0 +1,40 @@
+<fpc-modal
+  size="lg"
+  [(open)]="open"
+  [title]="title"
+  accent="danger"
+  data-testid="container-manager-remove-compose-modal"
+>
+  <p i18n="@@container-manager-removeComposeText">
+    Stops and removes the containers and networks of {{ project()?.name }} (docker compose down).
+  </p>
+  @if (leftOver(); as owner) {
+    <p data-testid="container-manager-remove-compose-left-over" i18n="@@container-manager-leftOverRemoveText">
+      This project is left over from {{ owner.label }}. It may still be running. If you keep the volumes and want to
+      install the application again, note the passwords from its .env file first.
+    </p>
+  }
+  <fpc-item-card
+    class="d-block"
+    title="Options"
+    i18n-title="@@container-manager-removeOptionsCardTitle"
+    data-testid="container-manager-remove-compose-options-card"
+  >
+    <fpc-form-check
+      checkId="cmRemoveVolumes"
+      name="cmRemoveVolumes"
+      [(ngModel)]="withVolumes"
+      i18n-label="@@container-manager-removeComposeVolumes"
+      label="Also delete the project's volumes (their data cannot be restored)"
+    />
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="danger"
+      (clicked)="confirmed.emit(withVolumes())"
+      data-testid="container-manager-remove-compose-submit"
+    >
+      <span i18n="@@container-manager-removeCompose">Remove project</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

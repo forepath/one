@@ -13,6 +13,7 @@ import {
   type CostCenterStatistics,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { formatBillingDate, formatBillingDateRange } from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -42,7 +43,6 @@ import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import { map } from 'rxjs';
 
 import { accountingMoney, accountingToday, accountingYearStart } from '../../accounting/accounting-ui';
-import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
 import { dbServerPaging } from '../../shared/server-paging';
 import { costCenterBookingColumns } from '../cost-center-bookings';
 import { CostCenterChartComponent } from '../cost-center-chart/cost-center-chart.component';

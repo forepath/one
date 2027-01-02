@@ -1,0 +1,47 @@
+<fpc-modal [(open)]="open" [title]="title" [guardClose]="busy()" data-testid="domain-retry-modal">
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" />
+  }
+  <fpc-item-card class="d-block" title="Order" i18n-title="@@domain-manager-colOperation">
+    @if (domain().action === 'transfer') {
+      <fpc-form-field
+        forId="domainRetryAuthCode"
+        i18n-label="@@domain-manager-authCodeTitle"
+        label="Transfer code"
+        required
+      >
+        <fpc-form-control
+          controlId="domainRetryAuthCode"
+          name="domainRetryAuthCode"
+          autocomplete="off"
+          [ngModel]="authCode()"
+          (ngModelChange)="authCode.set($event)"
+        />
+      </fpc-form-field>
+    }
+    <fpc-form-field forId="domainRetryOwner" i18n-label="@@domain-manager-roleOwner" label="Owner">
+      <fpc-form-control
+        controlType="select"
+        controlId="domainRetryOwner"
+        name="domainRetryOwner"
+        [ngModel]="owner()"
+        (ngModelChange)="owner.set($event)"
+      >
+        @for (contact of contacts(); track contact.id) {
+          <option [value]="contact.id">{{ contact.label }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="busy() || !valid()"
+      [loading]="busy()"
+      (clicked)="submit()"
+      data-testid="domain-retry-submit"
+    >
+      {{ title }}
+    </fpc-button>
+  </div>
+</fpc-modal>

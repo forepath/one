@@ -1,7 +1,7 @@
 import { APP_STORE_LIMITS, parseYamlDocument, type HostPreparation } from '@forepath/decabill/shared/util-app-store';
 import { buildGvisorInstallScript } from '@forepath/shared/backend/util-container-runtime';
 
-import { shellQuote } from '../../container-manager/utils/container-manager-compose.utils';
+import { shellQuote } from './shell.utils';
 
 /**
  * Host scripts of the Application Store (pure; exported for tests). Everything a template provides reaches the

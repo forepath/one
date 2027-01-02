@@ -1,10 +1,17 @@
+import {
+  TaxCategory,
+  type LineItemInput,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+  type TaxContextApi,
+  TAX_CONTEXT,
+} from '@decabill/tax-currency-api';
 import { outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { formatCurrencyAmount, minBillableAmount } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Optional, Inject } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { TaxCategory } from '../../constants/tax-category.constants';
 import { shouldNotify } from '../../dto/document-delivery.dto';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
@@ -15,10 +22,7 @@ import { BillingOutputLanguageService } from '../../services/billing-output-lang
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { EurLimitService } from '../../services/eur-limit.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
-import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { InvoiceService } from '../../services/invoice.service';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
-import type { LineItemInput } from '../../services/tax-calculation.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { hasCustomerReferences, pickCustomerReferences } from '../../utils/customer-reference.utils';
 import { customerLineLanguage, DEFAULT_LINE_LANGUAGE, lineText } from '../../utils/line-text.util';
@@ -58,8 +62,8 @@ export class ProjectBillingService {
     private readonly invoiceService: InvoiceService,
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
     private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly auditLog: BillingAuditLogService,
     private readonly projectBoardSummary: ProjectBoardSummaryService,
     private readonly projectEffortReportService: ProjectEffortReportService,

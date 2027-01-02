@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   effect,
   inject,
   input,
@@ -12,6 +13,10 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { SwarmStackVolumeChoice } from '@decabill/container-manager-api';
+import { SWARM_VOLUMES_DIALOG } from '@decabill/container-manager-api';
+import type { ResourceLimitsRow } from '@forepath/decabill/frontend/ui-server-resources';
+import { OfferedDialogDirective } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -22,9 +27,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { map, of, switchMap, type Observable } from 'rxjs';
 
-import type { ResourceLimitsRow } from '../../../shared/resource-limits-fields/resource-limits.util';
-import type { SwarmStackVolumeChoice } from '../../container-manager/swarms/container-swarm-volumes.types';
-import { SwarmStackVolumesModalComponent } from '../../container-manager/swarms/swarm-stack-volumes-modal/swarm-stack-volumes-modal.component';
 import { AppInstallFormComponent } from '../app-install-form/app-install-form.component';
 import {
   bindingProblems,
@@ -61,7 +63,7 @@ import type {
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcSpinnerComponent,
-    SwarmStackVolumesModalComponent,
+    OfferedDialogDirective,
   ],
   providers: [AppVolumeQuestions],
   templateUrl: './app-installation-settings-modal.component.html',
@@ -72,6 +74,15 @@ export class AppInstallationSettingsModalComponent {
   private readonly notify = inject(NotifyService);
   private readonly destroyRef = inject(DestroyRef);
   readonly questions = inject(AppVolumeQuestions);
+  readonly volumesDialog = SWARM_VOLUMES_DIALOG;
+  readonly volumesQuestion = computed(() =>
+    this.questions.question({
+      saveLabel: this.t.save,
+      isSaving: this.busy(),
+      error: this.error(),
+      confirm: (volumes) => this.save(volumes),
+    }),
+  );
 
   readonly open = model(false);
   readonly installation = input.required<AppInstallation>();
@@ -218,7 +229,11 @@ export class AppInstallationSettingsModalComponent {
             this.questions
               .ask(row.swarm.id, this.adminMode(), questioned)
               .pipe(takeUntilDestroyed(this.destroyRef))
-              .subscribe(() => this.busy.set(false));
+              .subscribe((asked) => {
+                this.busy.set(false);
+
+                if (!asked) this.error.set(appStoreErrorMessage(error));
+              });
 
             return;
           }

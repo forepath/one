@@ -10,7 +10,6 @@ import {
 import { alertDeliveryJob } from '../contributors/alert-manager/jobs/alert-delivery.job';
 
 import { accountingCatchUpJob } from './accounting-catch-up.job';
-import { accountingFxRatesJob } from './accounting-fx-rates.job';
 import { accountingProcessorSyncJob } from './accounting-processor-sync.job';
 import { addonMetricsCollectJob } from './addon-metrics-collect.job';
 import { addonMetricsRetentionJob } from './addon-metrics-retention.job';
@@ -60,7 +59,6 @@ export const BILLING_JOBS: readonly AnyJobDefinition[] = [
   queueHistoryCleanupJob('maintenance'),
   alertDeliveryJob,
   accountingCatchUpJob,
-  accountingFxRatesJob,
   accountingProcessorSyncJob,
   addonMetricsCollectJob,
   addonMetricsRetentionJob,

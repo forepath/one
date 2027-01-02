@@ -1,0 +1,75 @@
+<fpc-item-card class="d-block mb-3" title="Contacts" i18n-title="@@domain-manager-tabContacts">
+  <fpc-form-field forId="domainOrderOwner" i18n-label="@@domain-manager-roleOwner" label="Owner" required>
+    <fpc-input-group>
+      <fpc-form-control
+        controlType="select"
+        controlId="domainOrderOwner"
+        name="domainOrderOwner"
+        [ngModel]="form().owner"
+        (ngModelChange)="changed.emit({ owner: $event })"
+        data-testid="domain-order-owner"
+      >
+        <option value="" disabled i18n="@@domain-manager-choose">Please choose</option>
+        @for (contact of contacts(); track contact.id) {
+          <option [value]="contact.id">{{ contact.label }}</option>
+        }
+      </fpc-form-control>
+      <fpc-button
+        fpcInputGroupSuffix
+        variant="secondary"
+        (clicked)="contactRequested.emit({ role: 'owner', contact: null })"
+        data-testid="domain-order-new-contact"
+        ><span i18n="@@domain-manager-addContact">Add contact</span></fpc-button
+      >
+    </fpc-input-group>
+  </fpc-form-field>
+  @if (missingFields().length > 0) {
+    <fpc-alert class="d-block mb-3" variant="warning" data-testid="domain-order-contact-incomplete">
+      <span i18n="@@domain-manager-contactIncomplete">This domain ending needs more details of the owner.</span>
+      <fpc-button fpcAlertActions size="sm" variant="secondary" (clicked)="requestOwner()"
+        ><span i18n="@@domain-manager-completeContact">Complete contact</span></fpc-button
+      >
+    </fpc-alert>
+  }
+  <fpc-form-switch
+    switchId="domainOrderOtherContacts"
+    i18n-label="@@domain-manager-otherContacts"
+    label="Other contacts for administration, technology or billing"
+    [checked]="otherContacts()"
+    (checkedChange)="toggleOtherContacts($event)"
+  />
+  @if (otherContacts()) {
+    <div class="row g-3 mt-1">
+      @for (role of roleFields; track role.key) {
+        <div class="col-md-4">
+          <fpc-form-field [forId]="'domainOrderRole' + role.key" [label]="role.label">
+            <fpc-form-control
+              controlType="select"
+              [controlId]="'domainOrderRole' + role.key"
+              [name]="'domainOrderRole' + role.key"
+              [ngModel]="form()[role.key]"
+              (ngModelChange)="setRole(role.key, $event)"
+            >
+              <option value="" i18n="@@domain-manager-sameAsOwner">Same as owner</option>
+              @for (contact of contacts(); track contact.id) {
+                <option [value]="contact.id">{{ contact.label }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+    </div>
+  }
+  @if (privacyOffered()) {
+    <fpc-form-switch
+      class="d-block mt-3"
+      switchId="domainOrderPrivacy"
+      i18n-label="@@domain-manager-privacy"
+      label="WHOIS privacy"
+      i18n-hint="@@domain-manager-privacyHint"
+      hint="Hides the contact details in public domain directories."
+      [checked]="form().privacy"
+      (checkedChange)="changed.emit({ privacy: $event })"
+    />
+  }
+</fpc-item-card>

@@ -28,28 +28,8 @@ const creditNoteParams = (ctx: Record<string, unknown>) => ({
   creditNoteNumber: asString(ctx.creditNoteNumber),
   invoiceNumber: asString(ctx.invoiceNumber),
 });
-/** Events of the shared template `domain-event`; the publisher sets one of them in the context. */
-const DOMAIN_EVENT_SUBJECTS: Readonly<Record<string, string>> = {
-  activated: 'Domain active',
-  failed: 'Domain order failed',
-  renewalFailed: 'Domain renewal failed',
-  expiring: 'Domain expires soon',
-  expired: 'Domain expired',
-  verificationRequired: 'Please confirm the owner of the domain',
-  transferOut: 'Domain is being transferred away',
-  ended: 'Domain ended',
-};
-const domainEventSubject: EmailSubjectBuilder = (context, translate) => {
-  const event = Object.keys(DOMAIN_EVENT_SUBJECTS).find((key) => context[key] === true) ?? 'activated';
-  const domainName = asString(context.domainName);
-
-  return translate
-    ? translate(`email.domain${event[0].toUpperCase()}${event.slice(1)}.subject`, { domainName })
-    : `${DOMAIN_EVENT_SUBJECTS[event]}: ${domainName}`;
-};
 
 export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
-  'domain-event': domainEventSubject,
   'invoice-issued': subject(
     'email.invoiceIssued.subject',
     (ctx) => `Your invoice ${asString(ctx.invoiceNumber)} is ready`,
@@ -173,11 +153,6 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
     (ctx) => `Addon deactivated: ${asString(ctx.addonName)}`,
     addonParams,
   ),
-  'interconnect-peering-accepted': subject(
-    'email.interconnectPeeringAccepted.subject',
-    (ctx) => `Network peering accepted: ${asString(ctx.networkName)}`,
-    (ctx) => ({ networkName: asString(ctx.networkName) }),
-  ),
   'customer-cloud-account-locked': subject(
     'email.customerCloudAccountLocked.subject',
     (ctx) => `Your cloud account ${asString(ctx.accountName)} was locked`,
@@ -217,11 +192,6 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
     'email.backupOverdue.subject',
     (ctx) => `Backup overdue: ${asString(ctx.serviceName)}`,
     (ctx) => ({ serviceName: asString(ctx.serviceName) }),
-  ),
-  'interconnect-peering-revoked': subject(
-    'email.interconnectPeeringRevoked.subject',
-    (ctx) => `Network peering revoked: ${asString(ctx.networkName)}`,
-    (ctx) => ({ networkName: asString(ctx.networkName) }),
   ),
   'addon-provision-failed': subject(
     'email.addonProvisionFailed.subject',
@@ -337,21 +307,11 @@ export const BILLING_EMAIL_EVENTS = [
   'customer_cloud_account.locked',
   'customer_cloud_account.unlocked',
   'subscription.service.left_in_customer_cloud',
-  'interconnect_peering.accepted',
-  'interconnect_peering.revoked',
   'app_installation.failed',
   'backup.failed',
   'backup.overdue',
   'alert.channel_message',
   'alert.channel_code_requested',
-  'domain.activated',
-  'domain.failed',
-  'domain.renewal_failed',
-  'domain.expiring',
-  'domain.expired',
-  'domain.verification_required',
-  'domain.transfer_out',
-  'domain.ended',
   'customer_dns_account.verification_failed',
   'customer_dns_account.locked',
   'customer_dns_account.unlocked',

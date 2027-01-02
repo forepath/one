@@ -405,12 +405,6 @@ export function decabillNotificationPresenters(
       title: $localize`:@@decabillNotifications-searchReindexFailedTitle:Search index rebuild failed`,
       message: $localize`:@@decabillNotifications-searchReindexFailedMessage:The search index could not be rebuilt. Search results may be incomplete.`,
     },
-    'oss.threshold_exceeded': {
-      title: $localize`:@@decabillNotifications-ossThresholdTitle:OSS threshold exceeded`,
-      message: (event, format) =>
-        $localize`:@@decabillNotifications-ossThresholdMessage:Cross-border B2C sales of ${notificationParam(event, 'calendarYear')}:year: exceed ${format.money(notificationParam(event, 'thresholdEur'), 'EUR')}:threshold:. Destination country VAT applies from now on.`,
-      link: () => link(['/administration/accounting', 'vat-returns']),
-    },
     'application.dependency_health_changed': {
       title: $localize`:@@decabillNotifications-dependencyHealthTitle:Platform status changed`,
       message: (event) =>

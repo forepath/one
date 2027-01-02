@@ -1,7 +1,7 @@
+import { CONTAINER_MANAGER_API, type ContainerManagerApi } from '@decabill/container-manager-api';
 import { NETWORK_MANAGER_API, type NetworkManagerApi } from '@decabill/network-manager-api';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
-import { ContainerManagerModuleApi } from '../../container-manager/services/container-manager-module-api.service';
 import {
   type AppStoreAddressOption,
   type AppStoreNetworkOption,
@@ -30,7 +30,7 @@ export class AppStoreHostOptionsService {
   private readonly logger = new Logger(AppStoreHostOptionsService.name);
 
   constructor(
-    private readonly containerManager: ContainerManagerModuleApi,
+    @Inject(CONTAINER_MANAGER_API) private readonly containers: ContainerManagerApi,
     @Optional() @Inject(NETWORK_MANAGER_API) private readonly networkApi?: NetworkManagerApi,
   ) {}
 
@@ -69,8 +69,8 @@ export class AppStoreHostOptionsService {
     service: AppStoreServiceContext,
   ): Promise<{ networks: AppStoreNetworkOption[]; resources: AppStoreHostOptions['resources'] } | null> {
     try {
-      const target = await this.containerManager.target(service.subscription.id, service.item.id);
-      const { networks, host } = await this.containerManager.hostOverview(target);
+      const target = await this.containers.hosts.getTarget(service.subscription.id, service.item.id);
+      const { networks, host } = await this.containers.hosts.getOverview(target);
 
       return {
         networks: toNetworkOptions(networks),

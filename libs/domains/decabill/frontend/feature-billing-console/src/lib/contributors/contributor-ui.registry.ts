@@ -4,6 +4,7 @@ import type {
   ContributorNavigationEntry,
   ServiceKind,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { contributorPageLink } from '@forepath/decabill/frontend/util-contributor-host';
 import type { SettingsAdminLabels } from '@forepath/shared/frontend/feature-settings';
 
 import type {
@@ -19,10 +20,12 @@ import type {
   ContributorUiModule,
   LazyDnsAccountSection,
   LazyServiceTab,
-  OfferPlanFieldsComponent,
+  OfferPlanFields,
   OrderPlanFields,
   ServiceDetailTabComponent,
 } from './contributor-ui.types';
+
+export { contributorPageLink };
 
 export function collectContributorTabComponents(
   modules: readonly ContributorUiModule[],
@@ -65,7 +68,7 @@ export function collectContributorTabLabels(modules: readonly ContributorUiModul
 /** Offer fields per service kind (first module wins). */
 export function collectOfferPlanFields(
   modules: readonly ContributorUiModule[],
-): Partial<Record<ServiceKind, OfferPlanFieldsComponent>> {
+): Partial<Record<ServiceKind, OfferPlanFields>> {
   return Object.assign({}, ...[...modules].reverse().map((module) => module.offerPlanFields ?? {}));
 }
 
@@ -123,13 +126,6 @@ export const CONTRIBUTOR_PAGE_SEGMENT: Readonly<Record<ContributorNavigationArea
   customer: 'addons',
   admin: 'extensions',
 };
-
-/** Router link of a contributor page: `/addons/<id>` (customer) or `/administration/extensions/<id>` (admin). */
-export function contributorPageLink(area: ContributorNavigationArea, id: string): string[] {
-  return area === 'admin'
-    ? ['/administration', CONTRIBUTOR_PAGE_SEGMENT.admin, id]
-    : [`/${CONTRIBUTOR_PAGE_SEGMENT.customer}`, id];
-}
 
 /**
  * Pages of all contributors per area, keyed by entry id (first wins per area; ids that are not slugs are skipped). An

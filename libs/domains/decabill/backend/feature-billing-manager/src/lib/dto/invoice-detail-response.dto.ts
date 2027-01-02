@@ -1,6 +1,7 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
+
 import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
 
 import type { CustomerReferencesResponseDto } from './customer-reference.dto';
 

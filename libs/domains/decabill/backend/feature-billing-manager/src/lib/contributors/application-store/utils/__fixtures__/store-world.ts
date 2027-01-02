@@ -1,6 +1,13 @@
 /** Applications in swarms over tables, servers and a swarm that only exist in memory. */
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
+import {
+  type ContainerProjectOwner,
+  type OwnedStackInfo,
+  type OwnedStackInput,
+  type SwarmInfo,
+  type SwarmServiceRuntime,
+} from '@decabill/container-manager-api';
 import {
   lintTemplateVersion,
   parseManifest,
@@ -10,14 +17,6 @@ import {
 import { NotFoundException } from '@nestjs/common';
 
 import { PortClaimsService } from '../../../../contributor-host/port-claims.service';
-import {
-  ownedStackHash,
-  type OwnedStackInfo,
-  type OwnedStackInput,
-  type SwarmInfo,
-  type SwarmServiceRuntime,
-  type SwarmStackOwner,
-} from '../../../container-manager/services/container-swarm-module-api.service';
 import type { AppStoreInstallationEntity } from '../../entities/app-store-installation.entity';
 import type { AppStoreOperationEntity } from '../../entities/app-store-operation.entity';
 import type { AppStoreWebCleanupEntity } from '../../entities/app-store-web-cleanup.entity';
@@ -106,7 +105,7 @@ export class FakeSwarms {
   busyNetworks = new Set<string>();
   private looks = 0;
 
-  async access(swarmId: string, actor: { userId?: string; asAdmin?: boolean }): Promise<SwarmInfo> {
+  async getSwarm(swarmId: string, actor: { userId?: string; asAdmin?: boolean }): Promise<SwarmInfo> {
     const info = this.infos.get(swarmId);
 
     if (!info || (!actor.asAdmin && info.userId !== actor.userId)) throw new NotFoundException('Swarm not found');
@@ -118,17 +117,23 @@ export class FakeSwarms {
     return [...this.infos.values()].filter((info) => info.userId === userId);
   }
 
-  async findByIds(ids: readonly string[]): Promise<SwarmInfo[]> {
+  async listByIds(ids: readonly string[]): Promise<SwarmInfo[]> {
     return [...this.infos.values()].filter(({ id }) => ids.includes(id));
   }
 
-  async previewOwned(_swarm: string, _owner: SwarmStackOwner, input: OwnedStackInput) {
+  async previewOwned(_swarm: string, _owner: ContainerProjectOwner, input: OwnedStackInput) {
     const answered = new Set((input.volumes ?? []).map(({ key }) => key));
 
     return this.questions.map(({ key, question }) => ({ key, question: answered.has(key) ? null : question }));
   }
 
-  async deployOwned(swarmId: string, owner: SwarmStackOwner, input: OwnedStackInput): Promise<OwnedStackInfo> {
+  hashFiles(composeYaml: string, env: string | null | undefined): string {
+    return createHash('sha256')
+      .update(JSON.stringify([composeYaml, env ?? '']))
+      .digest('hex');
+  }
+
+  async deployOwned(swarmId: string, owner: ContainerProjectOwner, input: OwnedStackInput): Promise<OwnedStackInfo> {
     const stack: FakeStack = {
       id: this.stacks.get(owner.ref)?.id ?? randomUUID(),
       state: this.hold ? 'pending' : 'deployed',
@@ -141,7 +146,7 @@ export class FakeSwarms {
       owner: owner.ref,
       composeYaml: input.composeYaml,
       env: input.env,
-      contentHash: ownedStackHash(input.composeYaml, input.env),
+      contentHash: this.hashFiles(input.composeYaml, input.env),
     };
 
     for (const [network] of input.composeYaml.matchAll(/decabill-swarm-web-[0-9a-f]{32}/g)) this.networks.add(network);
@@ -157,11 +162,11 @@ export class FakeSwarms {
     this.restarted += 1;
   }
 
-  async ownedVolumes(): Promise<string[]> {
+  async listOwnedVolumes(): Promise<string[]> {
     return this.stacks.size > 0 ? [...this.volumes] : [];
   }
 
-  async removeOwned(_swarm: string, owner: SwarmStackOwner): Promise<void> {
+  async removeOwned(_swarm: string, owner: ContainerProjectOwner): Promise<void> {
     this.removals += 1;
 
     if (!this.hold) this.stacks.delete(owner.ref);
@@ -180,13 +185,13 @@ export class FakeSwarms {
     return true;
   }
 
-  async ownedStack(_swarm: string, owner: SwarmStackOwner): Promise<OwnedStackInfo | null> {
+  async findOwnedStack(_swarm: string, owner: ContainerProjectOwner): Promise<OwnedStackInfo | null> {
     const stack = this.stacks.get(owner.ref);
 
     return stack ? { ...stack } : null;
   }
 
-  async ownedStacks(): Promise<Map<string, OwnedStackInfo>> {
+  async listOwnedStacks(): Promise<Map<string, OwnedStackInfo>> {
     return new Map(this.stacks);
   }
 
@@ -199,7 +204,7 @@ export class FakeSwarms {
   /** What Docker says about the server with the containers; null: it answers. */
   away: 'down' | 'unknown' | null = null;
 
-  async runtime(): Promise<Map<string, SwarmServiceRuntime[]> | null> {
+  async findRuntime(): Promise<Map<string, SwarmServiceRuntime[]> | null> {
     if (!this.answers) return null;
 
     this.looks += 1;
@@ -298,7 +303,8 @@ export class StoreWorld {
       get: (object, key) => {
         const value = Reflect.get(object, key) as unknown;
 
-        if (typeof value !== 'function') return value;
+        // Only says how the work runs.
+        if (typeof value !== 'function' || key === 'inBackground') return value;
 
         return async (...args: unknown[]) => {
           if (this.dead) throw new Error('killed');
@@ -403,8 +409,7 @@ export class StoreWorld {
 export function setupStore(
   world: StoreWorld,
   real: {
-    swarms?: object;
-    containers?: object;
+    containers?: { hosts: object; projects: object; swarms: object };
     rows?: Partial<Record<'installations' | 'operations' | 'changes' | 'cleanups' | 'entries', object>>;
   } = {},
 ) {
@@ -878,8 +883,9 @@ export function setupStore(
     publish: async (label: string, ip: string) => ({ dnsZoneId: 'zone', dnsRecordRef: `${label}=${ip}` }),
     unpublish: async () => undefined,
   };
-  const containers = {
-    target: async (subscriptionId: string, itemId: string) => {
+  const hosts = {
+    inBackground: <T>(work: () => T): T => work(),
+    getTarget: async (subscriptionId: string, itemId: string) => {
       const server = items.find(({ item }) => item.id === itemId);
 
       if (!server?.reachable) throw new Error('The server does not answer');
@@ -899,6 +905,8 @@ export function setupStore(
         stderr: '',
       };
     },
+  };
+  const projects = {
     deployOwned: async (
       { itemId }: { itemId: string },
       owner: { ref: string },
@@ -927,7 +935,11 @@ export function setupStore(
     publishAppInstallationFailed: async (_user: string, data: Record<string, unknown>) => void world.mails.push(data),
   };
   const cast = <T>(value: object | undefined) => (value && world.guarded(value)) as T & never;
-  const swarms = cast(real.swarms ?? world.swarms);
+  const containers = {
+    hosts: cast(real.containers?.hosts ?? hosts),
+    projects: cast(real.containers?.projects ?? projects),
+    swarms: cast(real.containers?.swarms ?? world.swarms),
+  } as never;
   const hostOptions = { load: async () => ({ addresses: [], networks: [] }) };
   const planner = new AppStorePlannerService(
     cast(installations),
@@ -950,7 +962,7 @@ export function setupStore(
     cast(catalog),
     planner,
     events,
-    cast(real.containers ?? containers),
+    containers,
     { log: async () => undefined } as never,
     publisher as never,
     cast(dns),
@@ -968,11 +980,11 @@ export function setupStore(
     cast(hostOptions),
     cast(changes),
     cast(dns),
-    swarms,
+    containers,
     cast(entries),
   );
   const swarmAccess = new AppStoreSwarmAccessService(
-    swarms,
+    containers,
     access,
     cast(itemsRepository),
     cast(installations),
@@ -987,8 +999,7 @@ export function setupStore(
     swarmAccess,
     planner,
     runner,
-    cast(real.containers ?? containers),
-    swarms,
+    containers,
     cast(dns),
   );
   const swarmRunner = new AppStoreSwarmOperationsService(
@@ -1003,7 +1014,7 @@ export function setupStore(
     runner,
     webEntry,
     events,
-    swarms,
+    containers,
   );
 
   swarmRunner.secondLookMs = 0;
@@ -1018,7 +1029,7 @@ export function setupStore(
     planner,
     swarmRunner,
     common,
-    swarms,
+    containers,
   );
 
   return {

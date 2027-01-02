@@ -44,6 +44,8 @@ import {
   formatBillingDateRange,
   formatBillingDateTime,
 } from '@forepath/decabill/frontend/ui-billing-format';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
 import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
@@ -89,9 +91,7 @@ import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { firstValueFrom } from 'rxjs';
 
-import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { billingDownloadErrorMessage } from '../../shared/download-error';
-import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
 import { dbServerPaging } from '../../shared/server-paging';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';

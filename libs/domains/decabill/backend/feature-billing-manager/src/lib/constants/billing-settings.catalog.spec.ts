@@ -49,7 +49,7 @@ describe('BILLING_SETTINGS', () => {
   });
 
   it('restricts currency settings to known ISO 4217 codes with EUR as the default', () => {
-    for (const key of ['BILLING_DEFAULT_CURRENCY', 'BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY']) {
+    for (const key of ['BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY']) {
       const definition = BILLING_SETTINGS.find((setting) => setting.key === key);
 
       if (!definition) throw new Error(`${key} missing`);

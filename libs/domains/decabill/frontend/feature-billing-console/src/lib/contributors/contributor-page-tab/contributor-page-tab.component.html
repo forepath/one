@@ -1,0 +1,5 @@
+@if (tab()?.lazy; as lazy) {
+  <framework-contributor-tab [tab]="lazy" [tabInputs]="tabInputs()" />
+} @else if (tab()?.component; as component) {
+  <ng-container *ngComponentOutlet="component; inputs: tabInputs()" />
+}

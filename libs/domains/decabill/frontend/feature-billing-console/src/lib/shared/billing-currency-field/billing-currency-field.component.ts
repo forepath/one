@@ -3,13 +3,12 @@ import type {
   CustomerCurrencyBlocker,
   CustomerCurrencyBlockerReason,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import {
   FpcFormFieldComponent,
   type FpcKeyValueItem,
   FpcKeyValueListComponent,
 } from '@forepath/shared/frontend/ui-components';
-
-import { CurrencySelectComponent } from '../currency-select/currency-select.component';
 
 /** Warning shown on the billing currency card while the currency cannot be changed (something is still open). */
 export function billingCurrencyLockedLabel(): string {

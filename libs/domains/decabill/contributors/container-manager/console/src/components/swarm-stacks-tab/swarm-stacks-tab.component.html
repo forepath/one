@@ -1,0 +1,144 @@
+@for (hint of hints(); track hint) {
+  <fpc-alert flush variant="warning" [message]="hint" data-testid="container-swarm-stack-hint" />
+}
+@if (editor(); as editor) {
+  @if (!volumesOpen() && editorError(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" data-testid="container-swarm-stack-error" />
+  }
+  <div class="flex-grow-1 min-h-0 overflow-auto">
+    <fpc-panel-grid stretchLast [columns]="1">
+      <fpc-panel [title]="editor.stack?.name ?? t.add" data-testid="container-swarm-stack-editor">
+        @if (editor.loading) {
+          <fpc-empty-state size="sm" loading />
+        } @else {
+          @if (!editor.stack) {
+            <fpc-form-field forId="swarmStackName" [label]="t.name" [hint]="t.nameHint" required>
+              <fpc-form-control
+                controlId="swarmStackName"
+                name="swarmStackName"
+                [ngModel]="name()"
+                (ngModelChange)="name.set($event)"
+                placeholder="my-app"
+                data-testid="container-swarm-stack-name"
+              />
+            </fpc-form-field>
+          }
+          @if (editor.stack?.owner; as owner) {
+            <fpc-alert
+              class="d-block mb-3"
+              variant="info"
+              [message]="ownedText(owner)"
+              data-testid="container-swarm-stack-owner"
+            />
+          }
+          <decabill-compose-file-fields
+            [readOnly]="!!editor.stack?.owner"
+            testIdPrefix="container-swarm-stack"
+            [(yaml)]="yaml"
+            [(env)]="env"
+            [(envRevealed)]="envRevealed"
+          />
+          @for (pin of pins(); track pin) {
+            <p class="small text-break mb-1" data-testid="container-swarm-stack-pin">
+              <i class="bi bi-pin-angle me-1" aria-hidden="true"></i>{{ pin }}
+            </p>
+          }
+          <p class="small text-body-secondary mb-0">{{ t.volumes }} {{ networkText() }}</p>
+        }
+        <div fpcPanelFooter class="d-flex justify-content-end gap-2 w-100">
+          <fpc-button variant="secondary" [disabled]="saving()" (clicked)="close()">{{
+            editor.stack?.owner ? t.back : t.cancel
+          }}</fpc-button>
+          @if (!editor.stack?.owner) {
+            <fpc-button
+              variant="primary"
+              [disabled]="!saveable() || editor.loading"
+              [loading]="saving()"
+              (clicked)="save()"
+              data-testid="container-swarm-stack-save"
+            >
+              {{ planned() ? t.savePrepared : t.save }}
+            </fpc-button>
+          }
+        </div>
+      </fpc-panel>
+    </fpc-panel-grid>
+  </div>
+} @else {
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="t.title"
+    [columns]="columns"
+    [rows]="swarm().stacks"
+    paging="client"
+    persistKey="decabill-container-swarm-stacks"
+    refreshable
+    (refresh)="changed.emit()"
+    [loading]="busy()"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    (rowActivate)="edit($event)"
+    emptyIcon="layers"
+    data-testid="container-swarm-stacks"
+  >
+    @if (editable()) {
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [title]="t.add"
+        [ariaLabel]="t.add"
+        (clicked)="add()"
+        data-testid="container-swarm-stacks-add"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    <ng-template fpcTableCell="name" let-row>
+      {{ row.name }}
+      @if (row.owner; as owner) {
+        <fpc-badge
+          size="sm"
+          tone="neutral"
+          class="ms-1"
+          [title]="ownedText(owner)"
+          data-testid="container-swarm-stack-owned"
+          >{{ owner.label }}</fpc-badge
+        >
+      }
+    </ng-template>
+    <ng-template fpcTableCell="lastDeployedAt" let-row>
+      {{ row.lastDeployedAt ? (row.lastDeployedAt | fpcDate: 'datetime') : '-' }}
+    </ng-template>
+    <span fpcDataTableEmpty>
+      <fpc-empty-state size="sm" icon="layers" [message]="t.empty" />
+    </span>
+  </fpc-data-table>
+}
+
+<decabill-swarm-stack-volumes-modal
+  [(open)]="volumesOpen"
+  [volumes]="openVolumes()"
+  [servers]="serverNames()"
+  [saveLabel]="planned() ? t.savePrepared : t.save"
+  [saving]="saving()"
+  [error]="editorError()"
+  (confirmed)="store($event)"
+/>
+
+<decabill-container-limits-modal
+  [(open)]="limitsOpen"
+  [target]="limitsTarget()"
+  [adminMode]="adminMode()"
+  (saved)="changed.emit()"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="removeOpen"
+  [title]="t.remove"
+  [message]="removeText()"
+  [confirmLabel]="t.remove"
+  danger
+  (confirmed)="confirmRemove()"
+  data-testid="container-swarm-stack-remove-confirm"
+/>

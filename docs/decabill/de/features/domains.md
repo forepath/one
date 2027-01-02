@@ -12,6 +12,12 @@ Kundinnen und Kunden bestellen, übertragen, verbinden und verlängern Domains w
 - Statt des Kontos des Betreibers kann ein **eigenes Registrar-Konto** genutzt werden, auf Wunsch mit einem niedrigeren Preis im Tarif.
 - Die Seiten **Domains** und **Domain-Kontakte** brauchen keinen Service: Sie sind verfügbar, sobald ein Tarif Domains anbietet.
 
+### Architektur
+
+- **Backend** (`libs/domains/decabill/contributors/domain-manager/backend`): eine eigene Bibliothek mit Controllern, Services, Entities, Einstellungen, Hintergrundaufgaben und einer Wurzeldatei (`domain-manager.contributor.ts`), die alles angibt, was das Add-on beiträgt.
+- **Konsole** (`libs/domains/decabill/contributors/domain-manager/console`): eine eigene Bibliothek mit der Wurzeldatei `domain-manager.contributor-ui.ts`, dem Service-Tab, den Seiten, den Feldern für Bestellungen und Angebote, ihrem NgRx-Store, HTTP-Services, Typen und Texten.
+- **Registrare** sind eigene Contributors und melden sich mit `domainRegistrar` an ([Pakete entwickeln](./building-packages.md)). Registrar-Konten der Kundschaft, Preise der Tarife und die öffentliche Liste der Endungen gehören zum Kern.
+
 ## Registrare
 
 | Registrar            | Anbieter-ID            | Zugangsdaten                                                        |

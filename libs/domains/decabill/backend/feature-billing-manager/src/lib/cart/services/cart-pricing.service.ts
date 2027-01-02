@@ -1,17 +1,22 @@
+import {
+  TaxCategory,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+  type TaxContextApi,
+  TAX_CONTEXT,
+} from '@decabill/tax-currency-api';
 import { serviceKindOf } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 
 import { PromotionAdvantageType } from '../../constants/promotion.constants';
-import { TaxCategory } from '../../constants/tax-category.constants';
 import type { PromotionEntity } from '../../entities/promotion.entity';
 import { BillingIntervalType, type ServicePlanEntity } from '../../entities/service-plan.entity';
 import { InventoryArticleEntity } from '../../inventory/entities/inventory-article.entity';
 import { InventoryArticleImagesService } from '../../inventory/services/inventory-article-images.service';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
-import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import {
   type FirstPeriodPrice,
   type OrderStartPrices,
@@ -19,7 +24,6 @@ import {
 } from '../../services/plan-pricing-preview.service';
 import { PromotionRedemptionService } from '../../services/promotion-redemption.service';
 import { PromotionValidationService } from '../../services/promotion-validation.service';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { ShippingQuoteService, type ShippingQuote } from '../../shipping/services/shipping-quote.service';
 import { SubscriptionShippingService } from '../../shipping/services/subscription-shipping.service';
 import {
@@ -110,8 +114,8 @@ export class CartPricingService {
     private readonly planPricingPreview: PlanPricingPreviewService,
     private readonly promotionValidation: PromotionValidationService,
     private readonly promotionRedemption: PromotionRedemptionService,
-    private readonly taxCalculation: TaxCalculationService,
-    private readonly taxContext: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculation: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly taxContext: TaxContextApi,
     @Optional() private readonly shippingQuotes?: ShippingQuoteService,
     @Optional() private readonly subscriptionShipping?: SubscriptionShippingService,
     @Optional() private readonly deliveryAddresses?: CustomerDeliveryAddressesRepository,
@@ -268,7 +272,7 @@ export class CartPricingService {
     let start: OrderStartPrices = {};
     let currency = '';
     let addons: Array<{ id: string; name: string; periodPrice: number | null }> = [];
-    let taxCategory = TaxCategory.STANDARD;
+    let taxCategory: TaxCategory = TaxCategory.STANDARD;
 
     if (!plan || !plan.isActive) {
       state = 'unavailable';

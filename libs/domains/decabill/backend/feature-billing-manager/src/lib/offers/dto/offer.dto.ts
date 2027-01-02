@@ -1,3 +1,4 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
@@ -19,7 +20,6 @@ import {
 
 import type { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { DeliveryTermsCode } from '../../constants/document-terms.constants';
-import { TaxCategory } from '../../constants/tax-category.constants';
 import { CreateSubscriptionDto } from '../../dto/create-subscription.dto';
 import {
   CustomerReferencesField,

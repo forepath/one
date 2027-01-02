@@ -50,11 +50,6 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'customer_profile.custom_data_added',
   'customer_profile.custom_data_updated',
   'customer_profile.custom_data_deleted',
-  'vat_id.validation_succeeded',
-  'vat_id.validation_failed',
-  'vat_id.validation_pending',
-  'vat_id.validation_unavailable',
-  'oss.threshold_exceeded',
   'subscription.created',
   'subscription.updated',
   'subscription.cancel_scheduled',
@@ -105,18 +100,6 @@ export const BILLING_NOTIFICATION_EVENTS = [
   // A customer's domain was delegated for the first time.
   'dns_zone.activated',
   // Host management add-ons (ids, counts and names only, never scan output, package logs or rule details beyond ids).
-  // Interconnect (ids, names and statuses only, never keys, tokens or pre-shared keys).
-  'interconnect_network.created',
-  'interconnect_network.updated',
-  'interconnect_network.deleted',
-  'interconnect_member.joined',
-  'interconnect_member.left',
-  'interconnect_member.failed',
-  'interconnect_link.up',
-  'interconnect_link.down',
-  'interconnect_peering.requested',
-  'interconnect_peering.accepted',
-  'interconnect_peering.revoked',
   // Application Store (ids, names, versions and statuses only, never values, secrets or outputs).
   'app_installation.installed',
   'app_installation.updated',
@@ -135,15 +118,6 @@ export const BILLING_NOTIFICATION_EVENTS = [
   // Alerts (ids, names, numbers and codes only, never addresses of channels).
   'alert.triggered',
   'alert.resolved',
-  'domain.activated',
-  'domain.failed',
-  'domain.renewed',
-  'domain.renewal_failed',
-  'domain.expiring',
-  'domain.expired',
-  'domain.verification_required',
-  'domain.transfer_out',
-  'domain.ended',
   // Node agents (ids and hostname only, never keys, tokens or script content). node_action.failed: durable actions only.
   'node_agent.enrolled',
   'node_agent.online',

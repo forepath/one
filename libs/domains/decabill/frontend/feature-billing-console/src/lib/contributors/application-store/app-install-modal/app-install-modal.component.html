@@ -335,16 +335,7 @@
   <p class="mb-0">{{ t.keptHint }}</p>
 </fpc-confirm-dialog>
 
-<framework-swarm-stack-volumes-modal
-  [open]="!!questions.current()"
-  (openChange)="!$event && questions.close()"
-  [volumes]="questions.current()?.volumes ?? []"
-  [nodes]="questions.current()?.nodes ?? []"
-  [saveLabel]="t.install"
-  [saving]="busy()"
-  [error]="error()"
-  (confirmed)="submit($event)"
-/>
+<ng-container [decabillOfferedDialog]="volumesDialog" [context]="volumesQuestion()" />
 
 <ng-template #serverOptions>
   @for (candidate of targets(); track candidate.itemId) {

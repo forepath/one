@@ -1,3 +1,4 @@
+import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import {
   assertProviderAllowed,
   CustomerCloudAccountMode,
@@ -16,7 +17,7 @@ import {
   stripProviderFromRequestedConfig,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, Optional, Inject } from '@nestjs/common';
 
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import type { BackorderResponseDto } from '../dto/backorder-response.dto';
@@ -74,7 +75,6 @@ import { BillingScheduleService, scheduleColumns } from './billing-schedule.serv
 import { CustomerCurrencyService } from './customer-currency.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { OsImageSelectionService } from './os-image-selection.service';
 import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService } from './pricing.service';
@@ -89,7 +89,6 @@ import { StartRatesService, subscriptionStartRateColumns } from './start-rates.s
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { SubscriptionPeriodChargeService } from './subscription-period-charge.service';
 import { SubscriptionSetupFeeService } from './subscription-setup-fee.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 @Injectable()
 export class BackorderService {
@@ -109,8 +108,8 @@ export class BackorderService {
     private readonly scriptService: ScriptService,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly subscriptionPeriodChargeService: SubscriptionPeriodChargeService,
     private readonly scriptDispatchService: ScriptDispatchService,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,

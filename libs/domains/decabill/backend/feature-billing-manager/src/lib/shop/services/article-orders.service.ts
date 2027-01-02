@@ -1,3 +1,11 @@
+import {
+  TaxCategory,
+  type LineItemInput,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+  type TaxContextApi,
+  TAX_CONTEXT,
+} from '@decabill/tax-currency-api';
 import { UsersRepository } from '@forepath/identity/backend';
 import type { OutputLanguage } from '@forepath/shared/backend';
 import {
@@ -7,11 +15,11 @@ import {
   Logger,
   Optional,
   type OnModuleInit,
+  Inject,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { InvoiceStatus } from '../../constants/invoice-status.constants';
-import { TaxCategory } from '../../constants/tax-category.constants';
 import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inventory.constants';
 import type { InventoryArticleEntity } from '../../inventory/entities/inventory-article.entity';
 import { InventoryNumberSequencesRepository } from '../../inventory/repositories/inventory-number-sequences.repository';
@@ -23,14 +31,12 @@ import { BillingAuditLogService } from '../../services/billing-audit-log.service
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
-import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { InvoiceService } from '../../services/invoice.service';
 import {
   PromotionApplicationService,
   type RedemptionUpdateRollback,
 } from '../../services/promotion-application.service';
 import { PromotionRedemptionService } from '../../services/promotion-redemption.service';
-import { TaxCalculationService, type LineItemInput } from '../../services/tax-calculation.service';
 import { DISPATCHED_SHIPMENT_STATUSES, ShipmentStatus } from '../../shipments/constants/shipment.constants';
 import { ShipmentsRepository } from '../../shipments/repositories/shipments.repository';
 import { SHIPPING_LINE_KIND } from '../../shipping/constants/shipping.constants';
@@ -110,8 +116,8 @@ export class ArticleOrdersService implements OnModuleInit {
     private readonly usersRepository: UsersRepository,
     private readonly notifications: BillingNotificationPublisher,
     private readonly auditLog: BillingAuditLogService,
-    private readonly taxCalculation: TaxCalculationService,
-    private readonly taxContext: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculation: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly taxContext: TaxContextApi,
     @Optional() private readonly shipments?: ShipmentsRepository,
     @Optional() private readonly promotionRedemptions?: PromotionRedemptionService,
     @Optional() private readonly promotionApplications?: PromotionApplicationService,

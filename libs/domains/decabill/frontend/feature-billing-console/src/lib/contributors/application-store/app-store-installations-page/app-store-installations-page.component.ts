@@ -15,7 +15,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 
 import { BillingAdminUserSelectComponent } from '../../../billing-admin-user-select/billing-admin-user-select.component';
-import { swarmTabLink } from '../../container-manager/swarms/container-swarms.links';
 import { contributorPageLink } from '../../contributor-ui.registry';
 import {
   APP_STORE_ADMIN_ROUTE_DATA_KEY,
@@ -32,6 +31,7 @@ import {
   installationReason,
   openVolumesText,
 } from '../application-store.labels';
+import { swarmTabLink } from '../application-store.links';
 import { ApplicationStoreService } from '../application-store.service';
 import type { AppInstallation } from '../application-store.types';
 

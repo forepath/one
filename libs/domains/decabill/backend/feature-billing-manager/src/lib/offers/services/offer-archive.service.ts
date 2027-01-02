@@ -1,7 +1,14 @@
+import {
+  localizeTaxNote,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+  type TaxContextApi,
+  TAX_CONTEXT,
+} from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional, Inject } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { parseMarkSentAt, shouldNotify, type MarkDocumentSentDto } from '../../dto/document-delivery.dto';
@@ -17,9 +24,6 @@ import {
   BillingOutputLanguageService,
 } from '../../services/billing-output-language.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
-import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
-import { localizeTaxNote } from '../../services/tax-treatment.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
 import { documentTermsLayerFromFields, toDocumentTermsColumns } from '../../utils/document-terms.utils';
@@ -58,8 +62,8 @@ export class OfferArchiveService {
     private readonly offerNumberSequencesRepository: OfferNumberSequencesRepository,
     private readonly usersRepository: UsersRepository,
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly customerProfilesService: CustomerProfilesService,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly offerPdfService: OfferPdfService,

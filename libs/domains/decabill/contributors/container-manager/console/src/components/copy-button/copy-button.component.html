@@ -1,0 +1,15 @@
+<fpc-button
+  variant="secondary"
+  iconOnly
+  [title]="copied() === value() ? copiedLabel : copyLabel"
+  [ariaLabel]="copyLabel"
+  (clicked)="copy()"
+  data-testid="container-manager-copy"
+>
+  <i
+    class="bi"
+    [class.bi-clipboard]="copied() !== value()"
+    [class.bi-check2]="copied() === value()"
+    aria-hidden="true"
+  ></i>
+</fpc-button>

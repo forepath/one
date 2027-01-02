@@ -204,7 +204,7 @@ export async function bootstrap(): Promise<void> {
 
   await runContributorMigrations(
     app.get(DataSource),
-    contributorMigrationsOf(registrations.registrations, AGENSTRA_MANAGER_APPLICATION),
+    contributorMigrationsOf(registrations.startOrder, AGENSTRA_MANAGER_APPLICATION),
     new Logger('ContributorMigrations'),
   );
 

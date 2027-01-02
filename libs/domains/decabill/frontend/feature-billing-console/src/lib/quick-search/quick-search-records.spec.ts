@@ -91,9 +91,6 @@ describe('quick search kinds of the modules', () => {
       'application-store.installation',
       'backup-manager.plan',
       'backup-manager.target',
-      'container-manager.swarm',
-      'domain-manager.domain',
-      'interconnect.network',
     ]);
   });
 
@@ -105,10 +102,6 @@ describe('quick search kinds of the modules', () => {
   });
 
   it.each([
-    ['domain-manager.domain', 'customer', '/addons/registered-domains/id-1'],
-    ['domain-manager.domain', 'admin', '/administration/extensions/registered-domains/id-1'],
-    ['interconnect.network', 'customer', '/addons/networks/id-1'],
-    ['container-manager.swarm', 'admin', '/administration/extensions/swarms/id-1'],
     ['backup-manager.plan', 'admin', '/administration/subscriptions/parent-1/services/item-1/backups'],
     ['backup-manager.target', 'customer', '/addons/backup-targets'],
     ['application-store.installation', 'customer', '/subscriptions/parent-1/services/item-1/application-store'],

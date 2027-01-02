@@ -53,7 +53,6 @@ const DIRECT: Record<string, { queue: string; schedule?: number | string }> = {
   'script-payload-cleanup.coordinator': { queue: 'maintenance', schedule: 300_000 },
   'webhook-delivery-retention.coordinator': { queue: 'maintenance', schedule: 3_600_000 },
   'accounting-catch-up.coordinator': { queue: 'accounting', schedule: 900_000 },
-  'accounting-fx-rates.coordinator': { queue: 'accounting', schedule: '30 16 * * 1-5' },
   'update-check': { queue: 'maintenance', schedule: '0 0 * * *' },
   'email-deliver': { queue: 'emails' },
   'webhook-deliver': { queue: 'webhooks' },

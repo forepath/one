@@ -40,6 +40,7 @@ import {
   formatBillingDateTime,
   formatBillingMoney,
 } from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
 import {
   type CustomerLabelSource,
   DB_DL_ARCHIVE,
@@ -166,7 +167,6 @@ import {
 import { OfferCloudAccountChoicesComponent } from '../plan-order-configurator/offer-cloud-account-choices/offer-cloud-account-choices.component';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import { billingDownloadErrorMessage } from '../shared/download-error';
-import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { invoiceTaxItems } from '../shared/invoice-totals';
 import { OfferLineStartPricesComponent } from '../shared/offer-line-start-prices/offer-line-start-prices.component';
 import { dbServerPaging } from '../shared/server-paging';

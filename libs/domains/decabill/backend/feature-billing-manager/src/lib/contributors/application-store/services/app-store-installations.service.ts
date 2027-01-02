@@ -1,5 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
+import {
+  CONTAINER_MANAGER_API,
+  type ContainerManagerApi,
+  type OwnedStackInfo,
+  type SwarmInfo,
+} from '@decabill/container-manager-api';
 import { DNS_MANAGER_API, type DnsManagerApi } from '@decabill/dns-manager-api';
 import { isOsImageCompatible } from '@forepath/decabill/backend/util-contributor-host';
 import {
@@ -22,11 +28,6 @@ import {
 } from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import {
-  ContainerSwarmModuleApi,
-  type OwnedStackInfo,
-  type SwarmInfo,
-} from '../../container-manager/services/container-swarm-module-api.service';
 import {
   APP_STORE_ERROR_CODES,
   APP_STORE_MODULE_KEY,
@@ -129,7 +130,7 @@ export class AppStoreInstallationsService {
     private readonly hostOptions: AppStoreHostOptionsService,
     private readonly changes: AppStoreSwarmChangesRepository,
     @Optional() @Inject(DNS_MANAGER_API) private readonly dnsApi?: DnsManagerApi,
-    @Optional() private readonly swarms?: ContainerSwarmModuleApi,
+    @Optional() @Inject(CONTAINER_MANAGER_API) private readonly containers?: ContainerManagerApi,
     @Optional() private readonly webEntries?: AppStoreWebEntriesRepository,
   ) {}
 
@@ -743,8 +744,8 @@ export class AppStoreInstallationsService {
     const swarmIds = [...new Set(rows.flatMap(({ swarmId }) => (swarmId ? [swarmId] : [])))];
     const [serverNames, swarms, stacks] = await Promise.all([
       itemIds.length > 0 ? this.access.serverNames([...new Set(itemIds)]) : new Map<string, string>(),
-      swarmIds.length > 0 ? this.swarms?.findByIds(swarmIds) : [],
-      swarmIds.length > 0 ? this.swarms?.ownedStacks(swarmIds, APP_STORE_MODULE_KEY) : undefined,
+      swarmIds.length > 0 ? this.containers?.swarms.listByIds(swarmIds) : [],
+      swarmIds.length > 0 ? this.containers?.swarms.listOwnedStacks(swarmIds, APP_STORE_MODULE_KEY) : undefined,
     ]);
     const places = { serverNames, swarms: swarms ?? [], stacks: stacks ?? new Map<string, OwnedStackInfo>() };
 

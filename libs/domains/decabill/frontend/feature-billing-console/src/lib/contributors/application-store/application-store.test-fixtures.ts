@@ -1,3 +1,5 @@
+import type { SwarmStackVolume } from '@decabill/container-manager-api';
+
 import type { AppInstallation, AppStoreApp, AppStoreSwarmOverview, AppTemplate } from './application-store.types';
 
 export function app(overrides: Partial<AppStoreApp> = {}): AppStoreApp {
@@ -131,4 +133,23 @@ export function withEntry(overrides: Partial<AppStoreSwarmOverview> = {}): AppSt
     randomHostnames: true,
     ...overrides,
   });
+}
+
+export function stackVolume(overrides: Partial<SwarmStackVolume> = {}): SwarmStackVolume {
+  return {
+    key: 'db',
+    kind: 'volume',
+    path: null,
+    fromImage: false,
+    perServer: false,
+    services: ['db'],
+    isNew: true,
+    fixed: false,
+    itemId: 'item-1',
+    serverName: 'web-1',
+    servers: ['item-1', 'item-2'],
+    question: null,
+    kept: [],
+    ...overrides,
+  };
 }

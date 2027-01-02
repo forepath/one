@@ -1,0 +1,79 @@
+@if (domain().suspended) {
+  <fpc-alert
+    [flush]="true"
+    variant="warning"
+    i18n-message="@@domain-manager-suspended"
+    message="The service is suspended. The domain keeps working, but it cannot be changed and is not renewed until the suspension is lifted."
+    data-testid="domain-suspended"
+  />
+}
+@if (problem(); as message) {
+  <fpc-alert
+    [flush]="true"
+    [variant]="domain().status === 'failed' ? 'danger' : 'warning'"
+    data-testid="domain-problem"
+  >
+    <span>{{ message }}</span>
+    @if (domain().capabilities.retry) {
+      <fpc-button
+        fpcAlertActions
+        size="sm"
+        variant="secondary"
+        [disabled]="busy()"
+        (clicked)="retryRequested.emit()"
+        data-testid="domain-retry"
+        >{{ retryLabel }}</fpc-button
+      >
+    }
+  </fpc-alert>
+} @else if (domain().status === 'ordered' || domain().status === 'pending') {
+  <fpc-alert
+    [flush]="true"
+    variant="info"
+    i18n-message="@@domain-manager-inProgress"
+    message="The order is in progress. Registrations usually take minutes, transfers up to a week. Do not order the domain again."
+    data-testid="domain-in-progress"
+  />
+}
+@if (domain().ownerVerificationPending) {
+  <fpc-alert [flush]="true" variant="warning" data-testid="domain-verification">
+    <span i18n="@@domain-manager-verificationPending"
+      >The registry sent an email to the owner. The link in it must be opened, or the domain may be switched off.</span
+    >
+    @if (domain().capabilities.resendVerification) {
+      <fpc-button
+        fpcAlertActions
+        size="sm"
+        variant="secondary"
+        [disabled]="busy()"
+        (clicked)="verificationRequested.emit()"
+        data-testid="domain-resend-verification"
+        ><span i18n="@@domain-manager-resendVerification">Send again</span></fpc-button
+      >
+    }
+  </fpc-alert>
+}
+@if (domain().status === 'active' && domain().zone.state === 'kept' && canUseZone()) {
+  <fpc-alert [flush]="true" variant="info" data-testid="domain-zone-kept">
+    <span i18n="@@domain-manager-zoneKept"
+      >The domain still uses its previous nameservers. A DNS zone is ready here: add your records, then switch.</span
+    >
+    <fpc-button
+      fpcAlertActions
+      size="sm"
+      variant="secondary"
+      [disabled]="busy()"
+      (clicked)="zoneRequested.emit()"
+      data-testid="domain-use-zone"
+      ><span i18n="@@domain-manager-useZone">Use the DNS zone here</span></fpc-button
+    >
+  </fpc-alert>
+} @else if (domain().zone.state === 'blocked') {
+  <fpc-alert
+    [flush]="true"
+    variant="warning"
+    i18n-message="@@domain-manager-zoneBlocked"
+    message="The DNS zone could not be set up yet. The domain is safe; our team has been told and it is tried again."
+    data-testid="domain-zone-blocked"
+  />
+}

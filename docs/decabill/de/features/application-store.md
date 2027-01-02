@@ -10,7 +10,7 @@ Der Application Store ist ein **eigenständiger mitgelieferter Contributor**:
 
 - **Backend** (`contributors/application-store`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen und der Add-on-Moduldefinition. Bereitstellungen laufen über die interne Modul-API des Add-ons [Container](./container-manager.md#verwaltete-projekte), Hostnamen über das Add-on [DNS](./dns-manager.md) und Firewall-Freigaben über das Add-on [Netzwerk](./network-manager.md).
 - **Gemeinsame Formatbibliothek** (`libs/domains/decabill/shared/util-app-store`): Manifest-Schema, Wertausdrücke, `.env`-Erzeugung, Richtlinienprüfung und Compose-Renderer (browsertauglich, vom Billing Manager und von der Konsole genutzt).
-- **Konsole** (`contributors/application-store`): Service-Tab, Store, Seiten für Installationen und Repositories, Installationsassistent, Beschriftungen der Einstellungen und Benachrichtigungen. Der erweiterte Modus übergibt Entwürfe über eine neutrale Übergabe an das Add-on Container; außerhalb des Ordners kennt niemand den Store.
+- **Konsole** (`contributors/application-store`): Service-Tab, Store, Seiten für Installationen und Repositories, Installationsassistent, Beschriftungen der Einstellungen und Benachrichtigungen. Der erweiterte Modus übergibt Entwürfe an den Konsolenteil des Add-ons Container (`CONTAINER_MANAGER_CONSOLE`); außerhalb des Ordners kennt niemand den Store.
 
 ## Überblick
 

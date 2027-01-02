@@ -215,12 +215,12 @@ describe('applications in swarms', () => {
       await install();
       await run(3);
 
-      const runtime = world.swarms.runtime.bind(world.swarms);
+      const runtime = world.swarms.findRuntime.bind(world.swarms);
       const id = row()?.id as string;
       const first = lastOperation()?.id as string;
 
-      world.swarms.runtime = async () => {
-        world.swarms.runtime = runtime;
+      world.swarms.findRuntime = async () => {
+        world.swarms.findRuntime = runtime;
         await tenant(() => t.service.remove(SWARM, id, {}, customer));
 
         return await runtime();

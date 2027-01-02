@@ -1,3 +1,4 @@
+import { localizeTaxNote } from '@decabill/tax-currency-api';
 import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
 import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
 import { Injectable, Optional } from '@nestjs/common';
@@ -35,7 +36,6 @@ import type {
   InvoicePdfPaymentDetailsView,
   InvoicePdfViewModel,
 } from './invoice-pdf-view.model';
-import { localizeTaxNote } from './tax-treatment.service';
 
 @Injectable()
 export class InvoicePdfTemplateService {

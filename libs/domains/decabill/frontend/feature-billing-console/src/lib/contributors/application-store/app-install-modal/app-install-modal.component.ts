@@ -16,6 +16,10 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import type { SwarmStackVolume, SwarmStackVolumeChoice } from '@decabill/container-manager-api';
+import { SWARM_VOLUMES_DIALOG, openStackVolumes, CONTAINER_MANAGER_CONSOLE } from '@decabill/container-manager-api';
+import type { ResourceLimitsRow } from '@forepath/decabill/frontend/ui-server-resources';
+import { CONTRIBUTOR_OFFERS, OfferedDialogDirective } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -31,19 +35,8 @@ import {
   FpcStepperComponent,
   type FpcStep,
 } from '@forepath/shared/frontend/ui-components';
-import { catchError, forkJoin, of } from 'rxjs';
+import { catchError, forkJoin, of, switchMap } from 'rxjs';
 
-import type { ResourceLimitsRow } from '../../../shared/resource-limits-fields/resource-limits.util';
-import { ComposeDraftHandoffService } from '../../compose-draft-handoff.service';
-import type {
-  SwarmStackVolume,
-  SwarmStackVolumeChoice,
-} from '../../container-manager/swarms/container-swarm-volumes.types';
-import { swarmTabLink } from '../../container-manager/swarms/container-swarms.links';
-import {
-  openStackVolumes,
-  SwarmStackVolumesModalComponent,
-} from '../../container-manager/swarms/swarm-stack-volumes-modal/swarm-stack-volumes-modal.component';
 import { AppEntryServerCardComponent } from '../app-entry-server-card/app-entry-server-card.component';
 import { AppStoreIconComponent } from '../app-icon/app-icon.component';
 import { AppInstallFormComponent } from '../app-install-form/app-install-form.component';
@@ -77,6 +70,7 @@ import {
   swarmPortModeLabels,
   targetsText,
 } from '../application-store.labels';
+import { swarmTabLink } from '../application-store.links';
 import { ApplicationStoreService } from '../application-store.service';
 import { placeKey, swarmHostOptions, swarmTemplate, targetOf, targetsOf } from '../application-store.targets';
 import type {
@@ -123,7 +117,7 @@ import type {
     FpcModalComponent,
     FpcSpinnerComponent,
     FpcStepperComponent,
-    SwarmStackVolumesModalComponent,
+    OfferedDialogDirective,
   ],
   providers: [AppVolumeQuestions],
   templateUrl: './app-install-modal.component.html',
@@ -134,7 +128,7 @@ export class AppInstallModalComponent {
   private readonly service = inject(ApplicationStoreService);
   private readonly notify = inject(NotifyService);
   private readonly router = inject(Router);
-  private readonly handoff = inject(ComposeDraftHandoffService);
+  private readonly offers = inject(CONTRIBUTOR_OFFERS);
   private readonly locale = inject(LOCALE_ID);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -147,6 +141,15 @@ export class AppInstallModalComponent {
   readonly installed = output<AppInstallation>();
 
   readonly questions = inject(AppVolumeQuestions);
+  readonly volumesDialog = SWARM_VOLUMES_DIALOG;
+  readonly volumesQuestion = computed(() =>
+    this.questions.question({
+      saveLabel: this.t.install,
+      isSaving: this.busy(),
+      error: this.error(),
+      confirm: (volumes) => this.submit(volumes),
+    }),
+  );
   private readonly serverModeLabels = portModeLabels();
   private readonly swarmModeLabels = swarmPortModeLabels();
   private readonly blockerHints = swarmBlockerHints();
@@ -585,9 +588,14 @@ export class AppInstallModalComponent {
     this.error.set(null);
     this.service
       .preview(target, request, this.adminMode())
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        switchMap(async (preview) => ({ preview, containers: await this.offers.find(CONTAINER_MANAGER_CONSOLE) })),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-        next: (preview) => {
+        next: ({ preview, containers }) => {
+          if (!containers) return this.failed(null);
+
           const files = {
             name: preview.project,
             composeYaml: preview.composeYaml,
@@ -602,13 +610,13 @@ export class AppInstallModalComponent {
           if ('swarmId' in target) {
             const { commands, queryParams } = swarmTabLink(target.swarmId, 'stacks', this.adminMode());
 
-            this.handoff.offerStack({ swarmId: target.swarmId, ...files });
+            containers.offerStack({ swarmId: target.swarmId, ...files });
             void this.router.navigate(commands, { queryParams });
 
             return;
           }
 
-          this.handoff.offer({ ...target, ...files });
+          containers.offerProject({ ...target, ...files });
           void this.router.navigate([
             ...(this.adminMode() ? ['/administration'] : ['/']),
             'subscriptions',
@@ -626,7 +634,10 @@ export class AppInstallModalComponent {
     this.questions
       .ask(swarmId, this.adminMode(), volumes)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.busy.set(false));
+      .subscribe((asked) => {
+        if (asked) this.busy.set(false);
+        else this.failed(null);
+      });
   }
 
   private failed(error: unknown): void {

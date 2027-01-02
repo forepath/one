@@ -1,4 +1,4 @@
-import { VatIdValidationStatus } from '../constants/vat-id-validation.constants';
+import { VatIdValidationStatus } from '@decabill/tax-currency-api';
 
 import { InternalSupplierTrustScoreProvider } from './internal-supplier-trust-score.provider';
 

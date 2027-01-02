@@ -1,14 +1,20 @@
 import {
+  TaxCategory,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+  type TaxContextApi,
+  TAX_CONTEXT,
+} from '@decabill/tax-currency-api';
+import {
   CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
   CustomerCloudAccountMode,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional, Inject } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { TaxCategory } from '../../constants/tax-category.constants';
 import type { PaginatedBillingAuditLogsResponseDto } from '../../dto/admin-billing.dto';
 import { shouldNotify, type MarkDocumentSentDto } from '../../dto/document-delivery.dto';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
@@ -21,9 +27,7 @@ import { BillingSearchIndexService } from '../../search/billing-search-index.ser
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
 import { CustomerCurrencyService } from '../../services/customer-currency.service';
-import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
 import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.util';
@@ -98,8 +102,8 @@ export class OffersAdminService {
     private readonly offersRepository: OffersRepository,
     private readonly offerLineItemsRepository: OfferLineItemsRepository,
     private readonly usersRepository: UsersRepository,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly auditLog: BillingAuditLogService,
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
     private readonly offerArchiveService: OfferArchiveService,

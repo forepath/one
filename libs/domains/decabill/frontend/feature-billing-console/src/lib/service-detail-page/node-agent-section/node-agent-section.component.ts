@@ -16,6 +16,7 @@ import {
   type NodeActionStatus,
   type NodeAgentDetail,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { LogOutputComponent } from '@forepath/decabill/frontend/ui-server-resources';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -37,8 +38,6 @@ import {
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 import type { Observable, Subscription } from 'rxjs';
-
-import { LogOutputComponent } from '../../shared/log-output/log-output.component';
 
 type AdminOperation = 'probe' | 'update' | 'install' | 'revoke';
 

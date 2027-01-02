@@ -1,7 +1,7 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { TaxCategory } from '../../constants/tax-category.constants';
 import { withLegacyScriptKeys } from '../../utils/legacy-script-keys.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
 import { OfferLineType } from '../constants/offer-line-type.constants';

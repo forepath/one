@@ -11,10 +11,22 @@ import {
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { of, Subject } from 'rxjs';
 
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
+import type { ContributorUiModule } from '../contributors/contributor-ui.types';
+
 import { QUICK_SEARCH_DEBOUNCE_MS, QuickSearchComponent } from './quick-search.component';
 
 jest.mock('../billing-country-options', () => ({ getCountryDisplayName: (code: string) => code }));
 
+const EXAMPLE_MODULE: ContributorUiModule = {
+  quickSearchKinds: () => ({
+    'example.record': {
+      label: 'Examples',
+      icon: 'globe',
+      link: ({ id }) => ({ commands: ['/addons/examples', id] }),
+    },
+  }),
+};
 const hit = (extra: Partial<QuickSearchRecord> = {}): QuickSearchRecord => ({
   type: 'projects',
   area: 'customer',
@@ -72,6 +84,7 @@ describe('QuickSearchComponent', () => {
       imports: [QuickSearchComponent],
       providers: [
         provideRouter([]),
+        { provide: CONTRIBUTOR_UI_MODULES, useValue: [EXAMPLE_MODULE] },
         { provide: QuickSearchService, useValue: service },
         { provide: BillingCapabilitiesFacade, useValue: { accountingGlobalAccess$: of(false) } },
         { provide: ENVIRONMENT, useValue: { application: { productName: 'Decabill' } } },
@@ -216,7 +229,7 @@ describe('QuickSearchComponent', () => {
       hit({ type: 'services', id: 's-1', title: 'Acme web' }),
       hit({ id: 'p-1', title: 'Acme shop' }),
       hit({ id: 'p-2', title: 'ACME', area: 'admin' }),
-      hit({ type: 'interconnect.network', id: 'n-1', title: 'Acme net' }),
+      hit({ type: 'example.record', id: 'd-1', title: 'Acme example' }),
       hit({ type: 'unknown.kind', id: 'u-1', title: 'Acme unknown' }),
     ]);
     settle();
@@ -225,18 +238,18 @@ describe('QuickSearchComponent', () => {
       expect.stringContaining('ACME'),
       expect.stringContaining('Acme shop'),
       expect.stringContaining('Acme web'),
-      expect.stringContaining('Acme net'),
+      expect.stringContaining('Acme example'),
     ]);
   });
 
   it('opens records of modules on the page the module names', () => {
     press({ key: '/' });
     type('acme');
-    answers[0].next([hit({ type: 'interconnect.network', id: 'n-1', title: 'Acme net' })]);
+    answers[0].next([hit({ type: 'example.record', id: 'd-1', title: 'Acme example' })]);
     settle();
     press({ key: 'Enter' }, input() as HTMLInputElement);
 
-    expect(String(navigate.mock.calls[0][0])).toBe('/addons/networks/n-1');
+    expect(String(navigate.mock.calls[0][0])).toBe('/addons/examples/d-1');
   });
 
   it('opens the hit with Enter and closes; the next search starts empty', () => {

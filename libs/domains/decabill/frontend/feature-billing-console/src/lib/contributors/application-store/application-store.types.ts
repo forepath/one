@@ -1,9 +1,6 @@
-import type { ResourceLimits } from '../../shared/resource-limits-fields/resource-limits.util';
-import type {
-  SwarmStackVolume,
-  SwarmStackVolumeChoice,
-} from '../container-manager/swarms/container-swarm-volumes.types';
-import type { SwarmState } from '../container-manager/swarms/container-swarms.types';
+import type { SwarmStackVolume, SwarmStackVolumeChoice } from '@decabill/container-manager-api';
+import type { SwarmState } from '@decabill/container-manager-api';
+import type { ResourceLimits } from '@forepath/decabill/frontend/ui-server-resources';
 
 /** Localized text of a template (`de` optional). */
 export interface AppText {

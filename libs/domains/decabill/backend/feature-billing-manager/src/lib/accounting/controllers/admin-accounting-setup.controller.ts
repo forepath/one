@@ -1,3 +1,4 @@
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
@@ -16,8 +17,10 @@ import {
   UploadedFile,
   UseGuards,
   UseInterceptors,
+  Inject,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { type EntityManager } from 'typeorm';
 
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
@@ -40,7 +43,6 @@ import { AccountingCatchUpService } from '../services/accounting-catch-up.servic
 import { AccountingChartService } from '../services/accounting-chart.service';
 import { AccountingClosingService } from '../services/accounting-closing.service';
 import { AccountingFiscalYearService } from '../services/accounting-fiscal-year.service';
-import { AccountingFxService } from '../services/accounting-fx.service';
 import { assertGlobalAccounting, resolveAccountingScope } from '../utils/accounting-scope.util';
 
 interface UploadedImportFile {
@@ -64,7 +66,7 @@ export class AdminAccountingSetupController {
     private readonly charts: AccountingChartService,
     private readonly fiscalYears: AccountingFiscalYearService,
     private readonly closing: AccountingClosingService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     private readonly catchUp: AccountingCatchUpService,
     private readonly auditLog: BillingAuditLogService,
   ) {}

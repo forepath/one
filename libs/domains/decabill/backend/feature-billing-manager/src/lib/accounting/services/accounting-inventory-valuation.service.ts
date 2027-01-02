@@ -1,3 +1,4 @@
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { AccountingAccountRole as R } from '@forepath/decabill/backend/util-contributor-host';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
@@ -19,7 +20,6 @@ import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../ports/ac
 
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
-import { AccountingFxService } from './accounting-fx.service';
 import type { PostEntryInput } from './accounting-journal.service';
 import { AccountingPostingService } from './accounting-posting.service';
 
@@ -43,7 +43,7 @@ export class AccountingInventoryValuationService implements InventoryValuationHo
     private readonly charts: AccountingChartService,
     private readonly fiscalYears: AccountingFiscalYearService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly port?: AccountingPostingPort,
-    @Optional() private readonly fx?: AccountingFxService,
+    @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
     @Optional() private readonly costCenters?: CostCenterResolverService,
   ) {}
 

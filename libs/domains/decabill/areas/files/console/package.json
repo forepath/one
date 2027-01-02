@@ -16,6 +16,7 @@
     "@ngrx/effects": "22.0.1",
     "@ngrx/store": "22.0.1",
     "rxjs": "7.8.2",
-    "@forepath/shared/frontend/util-modal-flow": "0.0.1"
+    "@forepath/shared/frontend/util-modal-flow": "0.0.1",
+    "@forepath/shared/frontend/util-download": "0.0.1"
   }
 }

@@ -1,0 +1,24 @@
+{
+  "name": "@decabill/container-manager-console",
+  "version": "0.0.1",
+  "private": true,
+  "license": "BUSL-1.1",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@angular/common": "22.2.7",
+    "@angular/core": "22.2.7",
+    "@angular/forms": "22.2.7",
+    "@angular/router": "22.2.7",
+    "@decabill/container-manager-api": "*",
+    "@forepath/decabill/frontend/ui-billing-format": "*",
+    "@forepath/decabill/frontend/ui-server-resources": "*",
+    "@forepath/decabill/frontend/util-contributor-host": "*",
+    "@forepath/shared/frontend/ui-charts": "*",
+    "@forepath/shared/frontend/ui-components": "*",
+    "@forepath/shared/frontend/util-contributor-ui": "*",
+    "@ngrx/effects": "22.0.1",
+    "@ngrx/store": "22.0.1",
+    "ng-apexcharts": "2.3.0",
+    "rxjs": "7.8.2"
+  }
+}

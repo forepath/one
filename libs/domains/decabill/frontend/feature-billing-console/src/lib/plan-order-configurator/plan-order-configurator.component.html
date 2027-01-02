@@ -58,12 +58,14 @@
     }
 
     @if (planFieldsComponent(); as planFields) {
-      <ng-container
-        *ngComponentOutlet="
-          planFields;
-          inputs: { config: line.requestedConfig, customerUserId: customerUserId, configChange: onPlanFieldsChange }
-        "
-      ></ng-container>
+      <framework-contributor-tab
+        [tab]="planFields"
+        [tabInputs]="{
+          config: line.requestedConfig,
+          customerUserId: customerUserId,
+          configChange: onPlanFieldsChange,
+        }"
+      />
     }
 
     @if (hasInfrastructureSection()) {

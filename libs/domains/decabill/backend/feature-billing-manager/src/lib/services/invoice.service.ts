@@ -1,3 +1,14 @@
+import {
+  TaxCategory,
+  invoiceCountsTowardOssLedger,
+  type LineItemInput,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+  type TaxContextApi,
+  TAX_CONTEXT,
+  type OssThresholdApi,
+  OSS_THRESHOLD,
+} from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
@@ -8,7 +19,6 @@ import { isAutoPaymentBlocking } from '../constants/auto-payment-status.constant
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
 import { mapDocumentTermsToResponse } from '../dto/document-terms.dto';
 import type { InvoiceDetailResponseDto } from '../dto/invoice-detail-response.dto';
 import type { InvoiceResponseDto } from '../dto/invoice-response.dto';
@@ -40,7 +50,6 @@ import {
 import { normalizeDocumentNote } from '../utils/document-note.utils';
 import { renderLocalizedText, type LocalizedText } from '../utils/line-text.util';
 import { resolveManualSentAt } from '../utils/manual-delivery.util';
-import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { roundMoney } from '../utils/settlement-state.util';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
@@ -51,13 +60,9 @@ import { EurLimitService } from './eur-limit.service';
 import { InvoiceIssuanceService } from './invoice-issuance.service';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfService } from './invoice-pdf.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { resolveInvoicingPeriod } from './invoicing-period.util';
-import { OssThresholdService } from './oss-threshold.service';
 import { PromotionApplicationService } from './promotion-application.service';
 import { resolvePurchaseOrderReference } from './purchase-order-reference.util';
-import type { LineItemInput } from './tax-calculation.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 export interface CreateInvoiceDraftParams {
   subscriptionId?: string;
@@ -91,7 +96,7 @@ export class InvoiceService {
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly taxCalculationService: TaxCalculationService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
     private readonly invoicePdfService: InvoicePdfService,
     private readonly invoiceVoidDocumentsRepository: InvoiceVoidDocumentsRepository,
@@ -103,8 +108,8 @@ export class InvoiceService {
     private readonly promotionApplicationService: PromotionApplicationService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly customerTrustScoreService: CustomerTrustScoreService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
-    private readonly ossThresholdService: OssThresholdService,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
+    @Inject(OSS_THRESHOLD) private readonly ossThresholdService: OssThresholdApi,
     private readonly billingSearchIndexService: BillingSearchIndexService,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     private readonly dataSource: DataSource,

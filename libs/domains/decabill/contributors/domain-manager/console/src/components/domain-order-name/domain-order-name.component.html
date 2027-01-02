@@ -1,0 +1,139 @@
+<fpc-item-card class="d-block mb-3" title="Domain" i18n-title="@@domain-manager-colDomain">
+  @if (accounts().length > 0) {
+    <fpc-form-field forId="domainOrderAccount" i18n-label="@@domain-manager-orderAt" label="Order at" required>
+      <fpc-form-control
+        controlType="select"
+        controlId="domainOrderAccount"
+        name="domainOrderAccount"
+        [ngModel]="form().accountId"
+        (ngModelChange)="accountChosen.emit($event)"
+        data-testid="domain-order-account"
+      >
+        @if (!accountRequired()) {
+          <option value="" i18n="@@domain-manager-orderAtOurs">Our registrar</option>
+        }
+        @for (account of accounts(); track account.id) {
+          <option [value]="account.id">{{ account.name }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  }
+  @if (actions().length > 1) {
+    <div class="mb-3">
+      <fpc-form-check-group legendId="domainOrderAction" i18n-label="@@domain-manager-orderAction" label="Order">
+        @for (action of actions(); track action) {
+          <fpc-form-check
+            type="radio"
+            name="domainOrderAction"
+            [checkId]="'domainOrderAction_' + action"
+            [value]="action"
+            [checked]="form().action === action"
+            (valueSelect)="actionChosen.emit(action)"
+            [label]="actionLabel(action)"
+            [attr.data-testid]="'domain-order-action-' + action"
+          />
+        }
+      </fpc-form-check-group>
+    </div>
+  }
+  @if (form().action === 'connect') {
+    <fpc-form-field
+      forId="domainOrderConnect"
+      i18n-label="@@domain-manager-connectName"
+      label="Domain in the account"
+      required
+    >
+      <fpc-form-control
+        controlType="select"
+        controlId="domainOrderConnect"
+        name="domainOrderConnect"
+        [disabled]="checking()"
+        [ngModel]="form().name"
+        (ngModelChange)="changed.emit({ name: $event })"
+        data-testid="domain-order-connect"
+      >
+        <option value="" disabled i18n="@@domain-manager-choose">Please choose</option>
+        @if (form().name && !checking() && connectable().length === 0) {
+          <option [value]="form().name">{{ form().name }}</option>
+        }
+        @for (domain of connectable(); track domain.name) {
+          <option [value]="domain.name">{{ domain.name }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    <p class="form-text fpc-form-text--wrap mb-0" i18n="@@domain-manager-connectNote">
+      The domain stays in your account and keeps its nameservers and settings. We renew it there from now on, so
+      automatic renewal at the registrar is switched off.
+    </p>
+  } @else {
+    <fpc-form-field forId="domainOrderName" i18n-label="@@domain-manager-name" label="Domain name" required>
+      <fpc-input-group>
+        <fpc-form-control
+          controlId="domainOrderName"
+          name="domainOrderName"
+          autocomplete="off"
+          [placeholder]="searchPlaceholder"
+          [maxLength]="253"
+          [ngModel]="query()"
+          (ngModelChange)="query.set($event)"
+          (keydown.enter)="$event.preventDefault(); checkRequested.emit()"
+          data-testid="domain-order-name"
+        />
+        <fpc-button
+          fpcInputGroupSuffix
+          variant="secondary"
+          [disabled]="checking() || !query().trim()"
+          [loading]="checking()"
+          (clicked)="checkRequested.emit()"
+          data-testid="domain-order-check"
+          ><span i18n="@@domain-manager-check">Check</span></fpc-button
+        >
+      </fpc-input-group>
+    </fpc-form-field>
+    @if (results().length > 0) {
+      <div class="d-flex flex-column gap-2" role="radiogroup" data-testid="domain-order-results">
+        @for (result of results(); track result.name) {
+          <div class="d-flex align-items-center justify-content-between gap-3">
+            <fpc-form-check
+              type="radio"
+              name="domainOrderResult"
+              [checkId]="'domainOrderResult_' + result.name"
+              [value]="result.name"
+              [checked]="form().name === result.name"
+              [disabled]="!orderable(result)"
+              (valueSelect)="changed.emit({ name: result.name })"
+              [label]="result.displayName"
+            />
+            <fpc-badge size="sm" [tone]="orderable(result) ? 'success' : 'neutral'">{{
+              availabilityLabel(result.availability)
+            }}</fpc-badge>
+          </div>
+        }
+      </div>
+    } @else if (form().name) {
+      <p class="mb-0 fw-medium" data-testid="domain-order-current">{{ form().name }}</p>
+    }
+    @if (form().action === 'transfer') {
+      <fpc-form-field
+        class="d-block mt-3"
+        forId="domainOrderAuthCode"
+        i18n-label="@@domain-manager-authCodeInput"
+        label="Transfer code (auth code)"
+        required
+        i18n-hint="@@domain-manager-authCodeHint"
+        hint="You get it from the current registrar. Switch off the transfer lock there first."
+      >
+        <fpc-form-control
+          controlId="domainOrderAuthCode"
+          name="domainOrderAuthCode"
+          [inputType]="authCodeStored() ? 'password' : 'text'"
+          autocomplete="off"
+          [maxLength]="255"
+          [ngModel]="form().authCode"
+          (ngModelChange)="changed.emit({ authCode: $event })"
+          data-testid="domain-order-auth-code"
+        />
+      </fpc-form-field>
+    }
+  }
+</fpc-item-card>

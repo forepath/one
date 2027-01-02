@@ -1,13 +1,9 @@
+import { type FxBatch, type FxUnconverted, type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { BadRequestException, Injectable, Optional, Inject } from '@nestjs/common';
+import { DataSource, type EntityManager } from 'typeorm';
 
-import {
-  AccountingFxService,
-  type FxConversionBatch,
-  type FxUnconverted,
-} from '../../accounting/services/accounting-fx.service';
 import type {
   ProjectStatisticsBucketDto,
   ProjectStatisticsEmployeeDto,
@@ -125,7 +121,7 @@ export class ProjectStatisticsService {
     private readonly dataSource: DataSource,
     private readonly projectsRepository: ProjectsRepository,
     private readonly projectsService: ProjectsService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     @Optional() private readonly billingTerms?: ProjectBillingTermsService,
     @Optional() private readonly costValuation?: ProjectCostValuationService,
   ) {}
@@ -408,7 +404,7 @@ export class ProjectStatisticsService {
     };
   }
 
-  private async aggregate(scope: Scope, range: Range, batch: FxConversionBatch): Promise<Aggregate> {
+  private async aggregate(scope: Scope, range: Range, batch: FxBatch): Promise<Aggregate> {
     const agg = emptyAggregate();
 
     for (const period of periods(range)) {
@@ -423,7 +419,7 @@ export class ProjectStatisticsService {
     return agg;
   }
 
-  private async addEntries(agg: Aggregate, scope: Scope, range: Range, batch: FxConversionBatch): Promise<void> {
+  private async addEntries(agg: Aggregate, scope: Scope, range: Range, batch: FxBatch): Promise<void> {
     const { where, params } = projectFilter(scope, 4);
     const rows: EntryRow[] = await this.dataSource.query(
       `SELECT e.project_id, e.started_at, e.duration_minutes, (e.billed_at IS NOT NULL) AS billed,
@@ -488,7 +484,7 @@ export class ProjectStatisticsService {
     }
   }
 
-  private async addTrips(agg: Aggregate, scope: Scope, range: Range, batch: FxConversionBatch): Promise<void> {
+  private async addTrips(agg: Aggregate, scope: Scope, range: Range, batch: FxBatch): Promise<void> {
     const { where, params } = projectFilter(scope, 4);
     const rows: TripRow[] = await this.dataSource.query(
       `SELECT t.project_id, t.started_at,
@@ -541,7 +537,7 @@ export class ProjectStatisticsService {
     }
   }
 
-  private async addInvoices(agg: Aggregate, scope: Scope, range: Range, batch: FxConversionBatch): Promise<void> {
+  private async addInvoices(agg: Aggregate, scope: Scope, range: Range, batch: FxBatch): Promise<void> {
     const { where, params } = projectFilter(scope, 4);
     const rows: InvoiceRow[] = await this.dataSource.query(
       `SELECT i.id, i.project_id, i.invoice_number, i.issued_at, i.status, i.currency, i.subtotal_net, i.balance_due,
@@ -576,7 +572,7 @@ export class ProjectStatisticsService {
     }
   }
 
-  private async addCredits(agg: Aggregate, scope: Scope, range: Range, batch: FxConversionBatch): Promise<void> {
+  private async addCredits(agg: Aggregate, scope: Scope, range: Range, batch: FxBatch): Promise<void> {
     const { where, params } = projectFilter(scope, 4);
     const rows: CreditRow[] = await this.dataSource.query(
       `SELECT i.project_id, c.withdrawn_at, i.currency, c.credit_net
@@ -869,7 +865,7 @@ function projectOf(agg: Aggregate, id: string) {
 
 /** Cost of `minutes` at a frozen rate (functional currency; another currency is converted at the day's rate). */
 async function costOf(
-  batch: FxConversionBatch,
+  batch: FxBatch,
   rate: string | null,
   currency: string | null,
   minutes: number,

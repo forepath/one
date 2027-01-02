@@ -55,7 +55,6 @@ import { AccountingEntryNumberSequenceEntity } from './accounting/entities/accou
 import { AccountingFinancialAccountEntity } from './accounting/entities/accounting-financial-account.entity';
 import { AccountingFiscalYearEntity } from './accounting/entities/accounting-fiscal-year.entity';
 import { AccountingFixedAssetEntity } from './accounting/entities/accounting-fixed-asset.entity';
-import { AccountingFxRateEntity } from './accounting/entities/accounting-fx-rate.entity';
 import { AccountingJournalEntryEntity } from './accounting/entities/accounting-journal-entry.entity';
 import { AccountingJournalLineEntity } from './accounting/entities/accounting-journal-line.entity';
 import { AccountingMatchRuleEntity } from './accounting/entities/accounting-match-rule.entity';
@@ -78,7 +77,6 @@ import { AccountingConfigService } from './accounting/services/accounting-config
 import { AccountingFiscalYearService } from './accounting/services/accounting-fiscal-year.service';
 import { AccountingFixedAssetService } from './accounting/services/accounting-fixed-asset.service';
 import { AccountingFxClearingService } from './accounting/services/accounting-fx-clearing.service';
-import { AccountingFxService } from './accounting/services/accounting-fx.service';
 import { AccountingInventoryValuationService } from './accounting/services/accounting-inventory-valuation.service';
 import { AccountingJournalService } from './accounting/services/accounting-journal.service';
 import { AccountingPostingService } from './accounting/services/accounting-posting.service';
@@ -123,8 +121,6 @@ import { ContributorPlatformModule } from './contributor-host/contributor-platfo
 import { DECABILL_APPLICATION } from './contributor-host/decabill-application';
 import { AlertManagerContributorModule } from './contributors/alert-manager/alert-manager.contributor.module';
 import { BillingContributorHostModule } from './contributors/billing-contributor-host.module';
-import { ContainerManagerContributorModule } from './contributors/container-manager/container-manager.contributor.module';
-import { InterconnectContributorModule } from './contributors/interconnect/interconnect.contributor.module';
 import { AddonsController } from './controllers/addons.controller';
 import { AdminActionCenterController } from './controllers/admin-action-center.controller';
 import { AdminBackordersController } from './controllers/admin-backorders.controller';
@@ -136,7 +132,6 @@ import { AdminCustomerProfilesController } from './controllers/admin-customer-pr
 import { AdminCustomerReferencesController } from './controllers/admin-customer-references.controller';
 import { AdminDatevExportsController } from './controllers/admin-datev-exports.controller';
 import { AdminEmployeeProfilesController } from './controllers/admin-employee-profiles.controller';
-import { AdminExchangeRatesController } from './controllers/admin-exchange-rates.controller';
 import { AdminOverviewController } from './controllers/admin-overview.controller';
 import { AdminPromotionsController } from './controllers/admin-promotions.controller';
 import { AdminSubscriptionItemsController } from './controllers/admin-subscription-items.controller';
@@ -160,7 +155,6 @@ import { PostalWebhookController } from './controllers/postal-webhook.controller
 import { PricingController } from './controllers/pricing.controller';
 import { PromotionsController } from './controllers/promotions.controller';
 import { PublicDomainEndingsController } from './controllers/public-domain-endings.controller';
-import { PublicExchangeRatesController } from './controllers/public-exchange-rates.controller';
 import { PublicPlanBuilderController } from './controllers/public-plan-builder.controller';
 import { PublicScriptPayloadsController } from './controllers/public-script-payloads.controller';
 import { PublicServicePlanOfferingsController } from './controllers/public-service-plan-offerings.controller';
@@ -281,7 +275,6 @@ import { InvoiceVoidDocumentEntity } from './entities/invoice-void-document.enti
 import { InvoiceEntity } from './entities/invoice.entity';
 import { MeterEntity } from './entities/meter.entity';
 import { OpenPositionEntity } from './entities/open-position.entity';
-import { OssThresholdLedgerEntity } from './entities/oss-threshold-ledger.entity';
 import { PaymentAttemptEntity } from './entities/payment-attempt.entity';
 import { PaymentRefundEntity } from './entities/payment-refund.entity';
 import { PaymentWebhookEventEntity } from './entities/payment-webhook-event.entity';
@@ -468,8 +461,6 @@ import { DunningEnqueueAdapter } from './queue/dunning-enqueue.adapter';
 import { PlanPriceMigrateEnqueueAdapter } from './queue/plan-price-migrate-enqueue.adapter';
 import { PLAN_PRICE_MIGRATE_ENQUEUE } from './queue/plan-price-migrate-enqueue.token';
 import { SpoolerEnqueueAdapter } from './queue/spooler-enqueue.adapter';
-import { VatIdValidationEnqueueAdapter } from './queue/vat-id-validation-enqueue.adapter';
-import { VAT_ID_VALIDATION_ENQUEUE } from './queue/vat-id-validation-enqueue.token';
 import { QuickSearchController } from './quick-search/quick-search.controller';
 import { QuickSearchService } from './quick-search/quick-search.service';
 import { AccountSecurityRepository } from './repositories/account-security.repository';
@@ -497,7 +488,6 @@ import { InvoiceVoidDocumentsRepository } from './repositories/invoice-void-docu
 import { InvoicesRepository } from './repositories/invoices.repository';
 import { MetersRepository } from './repositories/meters.repository';
 import { OpenPositionsRepository } from './repositories/open-positions.repository';
-import { OssThresholdLedgersRepository } from './repositories/oss-threshold-ledgers.repository';
 import { PaymentAttemptsRepository } from './repositories/payment-attempts.repository';
 import { PaymentRefundsRepository } from './repositories/payment-refunds.repository';
 import { PaymentWebhookEventsRepository } from './repositories/payment-webhook-events.repository';
@@ -587,7 +577,6 @@ import { EInvoiceXmlService } from './services/e-invoice-xml.service';
 import { EmployeeProfilesAdminService } from './services/employee-profiles-admin.service';
 import { EmployeeProfilesService } from './services/employee-profiles.service';
 import { EurLimitService } from './services/eur-limit.service';
-import { ExchangeRatesService } from './services/exchange-rates.service';
 import { HostnameReservationService } from './services/hostname-reservation.service';
 import { IntegratedAddonCatalogService } from './services/integrated-addon-catalog.service';
 import { IntegratedScriptCatalogService } from './services/integrated-script-catalog.service';
@@ -601,7 +590,6 @@ import { InvoicePdfHtmlRendererService } from './services/invoice-pdf-html-rende
 import { InvoicePdfTemplateService } from './services/invoice-pdf-template.service';
 import { InvoicePdfService } from './services/invoice-pdf.service';
 import { INVOICE_SETTLEMENT_LISTENER } from './services/invoice-settlement-listener.port';
-import { InvoiceTaxContextService } from './services/invoice-tax-context.service';
 import { InvoiceService } from './services/invoice.service';
 import { ManualInvoiceService } from './services/manual-invoice.service';
 import { MeterBillingService } from './services/meter-billing.service';
@@ -609,7 +597,6 @@ import { MeterCollectJobHandler } from './services/meter-collect.job-handler';
 import { MeterService } from './services/meter.service';
 import { OpenPositionInvoiceJobHandler } from './services/open-position-invoice.job-handler';
 import { OsImageSelectionService } from './services/os-image-selection.service';
-import { OssThresholdService } from './services/oss-threshold.service';
 import { PaymentOrchestrationService } from './services/payment-orchestration.service';
 import { PlanBaseCurrencyService } from './services/plan-base-currency.service';
 import { PlanInfrastructurePriceService } from './services/plan-infrastructure-price.service';
@@ -667,14 +654,9 @@ import { SupplierInvoicePdfService } from './services/supplier-invoice-pdf.servi
 import { SupplierInvoicesAdminService } from './services/supplier-invoices-admin.service';
 import { SupplierProfilesAdminService } from './services/supplier-profiles-admin.service';
 import { SupplierProfilesService } from './services/supplier-profiles.service';
-import { TaxCalculationService } from './services/tax-calculation.service';
-import { TaxPreviewService } from './services/tax-preview.service';
-import { TaxRateConfigService } from './services/tax-rate-config.service';
-import { TaxTreatmentService } from './services/tax-treatment.service';
 import { TenantsGlobalViewsConfigService } from './services/tenants-global-views-config.service';
 import { UsageService } from './services/usage.service';
 import { VatIdValidationJobHandler } from './services/vat-id-validation.job-handler';
-import { VatIdValidationService } from './services/vat-id-validation.service';
 import { WithdrawalPolicyService } from './services/withdrawal-policy.service';
 import { WithdrawalRefundService } from './services/withdrawal-refund.service';
 import { AdminShipmentsController, ShipmentsController } from './shipments/controllers/shipments.controllers';
@@ -767,8 +749,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
   imports: [
     BillingContributorHostModule,
     AddonOfferingModule,
-    ContainerManagerContributorModule,
-    InterconnectContributorModule,
     BillingIdentityEmailBridgeModule,
     BillingIdentityNotificationBridgeModule,
     BillingUpdatesModule,
@@ -845,7 +825,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       CustomerProfileEntity,
       EmployeeProfileEntity,
       EmployeeNumberSequenceEntity,
-      OssThresholdLedgerEntity,
       UserEntity,
       RevokedUserTokenEntity,
       UserPersonalAccessTokenEntity,
@@ -873,7 +852,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       AccountingJournalEntryEntity,
       AccountingJournalLineEntity,
       AccountingEntryLinkEntity,
-      AccountingFxRateEntity,
       AccountingPostingIssueEntity,
       AccountingVatReturnEntity,
       AccountingFinancialAccountEntity,
@@ -950,7 +928,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ContributorNavigationController,
     AddonsController,
     MetersController,
-    PublicExchangeRatesController,
     PublicServicePlanOfferingsController,
     PublicDomainEndingsController,
     PublicPlanBuilderController,
@@ -1000,7 +977,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminDatevExportsController,
     AdminBillingSettingsController,
     AdminOverviewController,
-    AdminExchangeRatesController,
     AdminCatalogPricesController,
     AdminActionCenterController,
     PaymentsWebhookController,
@@ -1133,20 +1109,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     IntegratedAddonCatalogService,
     IntegratedScriptCatalogService,
     PlanOsImageValidationService,
-    TaxRateConfigService,
-    TaxTreatmentService,
-    TaxCalculationService,
-    VatIdValidationService,
     VatIdValidationJobHandler,
-    VatIdValidationEnqueueAdapter,
-    {
-      provide: VAT_ID_VALIDATION_ENQUEUE,
-      useExisting: VatIdValidationEnqueueAdapter,
-    },
-    OssThresholdLedgersRepository,
-    OssThresholdService,
-    InvoiceTaxContextService,
-    TaxPreviewService,
     BillingIssuerConfigService,
     BillingDocumentTermsConfigService,
     BillingDocumentBrandingConfigService,
@@ -1176,7 +1139,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingSettingsOverridesRepository,
     BillingSettingsService,
     AdminOverviewService,
-    ExchangeRatesService,
     BillingStatisticsQueryService,
     InvoiceAdminService,
     DocumentSettlementService,
@@ -1187,7 +1149,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AccountingChartService,
     AccountingFiscalYearService,
     AccountingJournalService,
-    AccountingFxService,
     EurLimitService,
     AccountingFixedAssetService,
     AccountingPostingService,
@@ -1651,7 +1612,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CollectionService,
     ServiceSuspensionService,
     AccountingCatchUpService,
-    AccountingFxService,
     CatalogPricesRepository,
     CatalogPricesService,
     CurrencyPricingService,
@@ -1747,8 +1707,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingIdentityEmailBridgeModule,
     BillingIdentityNotificationBridgeModule,
     BillingUpdatesModule,
-    ContainerManagerContributorModule,
-    InterconnectContributorModule,
   ],
 })
 export class BillingModule implements OnModuleInit {
@@ -1775,12 +1733,7 @@ export class BillingModule implements OnModuleInit {
     return {
       module: BillingModule,
       imports: [...nestModules, ...(registrationsModule ? [registrationsModule] : [])],
-      exports: [
-        ...(registrationsModule ? [registrationsModule] : []),
-        ContainerManagerContributorModule,
-        AlertManagerContributorModule,
-        InterconnectContributorModule,
-      ],
+      exports: [...(registrationsModule ? [registrationsModule] : []), AlertManagerContributorModule],
     };
   }
 

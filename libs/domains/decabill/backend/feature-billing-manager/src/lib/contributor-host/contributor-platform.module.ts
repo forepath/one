@@ -1,4 +1,5 @@
 import { FILE_LOCATIONS } from '@decabill/files-api';
+import { BOOKS, BUYER_PROFILES, CURRENCY_USAGE, VAT_ID_JOBS } from '@decabill/tax-currency-api';
 import {
   ADDON_CATALOG,
   ADDON_MODULES,
@@ -7,6 +8,7 @@ import {
   AUDIT_LOG,
   COLLECTION_EMAILS,
   COLLECTION_SETTINGS,
+  CURRENCY_RATES,
   CUSTOMER_DNS_ACCOUNTS,
   DNS_ZONE_GRANTS,
   DNS_ZONE_HOSTING,
@@ -20,9 +22,13 @@ import {
   PLANS,
   SERVICE_HOSTNAMES,
   PORT_CLAIMS,
+  PROVIDER_CREDENTIALS,
+  REGISTRARS,
+  SERVICE_LIFECYCLE,
   SERVICES,
   SUBSCRIPTION_ADDONS,
   SUBSCRIPTIONS,
+  USER_CONFIRMATION,
   USERS,
   TENANT_VIEWS,
 } from '@forepath/decabill/backend/util-contributor-host';
@@ -31,6 +37,7 @@ import type { AreaToken } from '@forepath/shared/shared/util-contributor-contrac
 import { type ExistingProvider, Global, Module, type Type } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { CustomerCloudCredentialsService } from '../cloud-accounts/services/customer-cloud-credentials.service';
 import { BillingContributorHostModule } from '../contributors/billing-contributor-host.module';
 import { CustomerDnsAccountEntity } from '../dns/entities/customer-dns-account.entity';
 import { DnsZoneGrantEntity } from '../dns/entities/dns-zone-grant.entity';
@@ -53,10 +60,12 @@ import { ServicePlanEntity } from '../entities/service-plan.entity';
 import { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
 import { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionEntity } from '../entities/subscription.entity';
+import { ServiceLifecycleEventsService } from '../lifecycle/services/service-lifecycle-events.service';
 import { AddonMetricSampleEntity } from '../metrics/addon-metric-sample.entity';
 import { AddonMetricSamplesRepository } from '../metrics/addon-metric-samples.repository';
 import { MetricSamplesService } from '../metrics/metric-samples.service';
 import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
+import { VatIdValidationEnqueueAdapter } from '../queue/vat-id-validation-enqueue.adapter';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { BillingAuditLogsRepository } from '../repositories/billing-audit-logs.repository';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
@@ -71,14 +80,21 @@ import { AddonModuleRegistryService } from '../services/addon-module-registry.se
 import { AddonOfferingService } from '../services/addon-offering.service';
 import { AddonRuntimeGuardService } from '../services/addon-runtime-guard.service';
 import { BillingAuditLogService } from '../services/billing-audit-log.service';
+import { BillingIssuerConfigService } from '../services/billing-issuer-config.service';
 import { NodeExecutionService } from '../services/node-execution.service';
 import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
 
+import { BooksService } from './books.service';
+import { BuyerProfilesService } from './buyer-profiles.service';
 import { ContributorEventsService } from './contributor-events.service';
+import { CurrencyRatesService } from './currency-rates.service';
+import { CurrencyUsageService } from './currency-usage.service';
+import { RegistrarsService } from './domain-registrars/registrars.service';
 import { FileLocationsService } from './file-locations/file-locations.service';
 import { IssuerService } from './issuer.service';
 import { PortClaimsService } from './port-claims.service';
 import { TenantViewsService } from './tenant-views.service';
+import { UserConfirmationService } from './user-confirmation.service';
 
 /** The compiler checks that the service offers everything that the host API promises. */
 const offer = <T>(token: AreaToken<T>, service: Type<T>): ExistingProvider => ({
@@ -107,11 +123,20 @@ const PLATFORM = [
   offer(CUSTOMER_DNS_ACCOUNTS, CustomerDnsAccountsService),
   offer(SERVICE_HOSTNAMES, ReservedHostnamesRepository),
   offer(USERS, UsersRepository),
+  offer(USER_CONFIRMATION, UserConfirmationService),
+  offer(CURRENCY_RATES, CurrencyRatesService),
+  offer(PROVIDER_CREDENTIALS, CustomerCloudCredentialsService),
+  offer(REGISTRARS, RegistrarsService),
+  offer(SERVICE_LIFECYCLE, ServiceLifecycleEventsService),
   offer(PORT_CLAIMS, PortClaimsService),
   offer(METRIC_SAMPLES, MetricSamplesService),
   offer(TENANT_VIEWS, TenantViewsService),
   offer(ISSUER, IssuerService),
   offer(FILE_LOCATIONS, FileLocationsService),
+  offer(BUYER_PROFILES, BuyerProfilesService),
+  offer(BOOKS, BooksService),
+  offer(CURRENCY_USAGE, CurrencyUsageService),
+  offer(VAT_ID_JOBS, VatIdValidationEnqueueAdapter),
 ];
 
 /** The side of the host API that contributors inject. They only see the tokens, never the classes behind them. */
@@ -146,7 +171,13 @@ const PLATFORM = [
     BillingAuditLogService,
     BillingAuditLogsRepository,
     BillingEmailPublisher,
+    BillingIssuerConfigService,
+    BooksService,
+    BuyerProfilesService,
     ContributorEventsService,
+    CurrencyRatesService,
+    CustomerCloudCredentialsService,
+    CurrencyUsageService,
     CustomerDnsAccountsService,
     CustomerProfilesRepository,
     DnsZoneGrantsRepository,
@@ -155,6 +186,7 @@ const PLATFORM = [
     DunningConfigService,
     ReservedHostnamesRepository,
     MetricSamplesService,
+    RegistrarsService,
     FileLocationsService,
     IssuerService,
     ScriptsRepository,
@@ -165,7 +197,9 @@ const PLATFORM = [
     SubscriptionsRepository,
     TenantsGlobalViewsConfigService,
     TenantViewsService,
+    UserConfirmationService,
     UsersRepository,
+    VatIdValidationEnqueueAdapter,
     ...PLATFORM,
   ],
   exports: PLATFORM.map(({ provide }) => provide),

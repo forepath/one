@@ -1,0 +1,24 @@
+<fpc-panel-grid stretchLast [columns]="2" data-testid="container-manager-panels">
+  <fpc-panel [title]="network().name" [span]="2" data-testid="container-manager-network">
+    <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="actionsLabel">
+      <decabill-container-copy-button [value]="network().name" />
+      @if (!network().builtin) {
+        <decabill-container-remove-button
+          type="network"
+          [id]="network().id"
+          [name]="network().name"
+          [inUse]="network().containerIds.length > 0"
+          [owner]="network().owner"
+        />
+      }
+    </fpc-button-group>
+    <fpc-key-value-list [items]="facts()" [columns]="2">
+      <ng-template fpcKeyValue="compose">
+        <decabill-container-compose-link [name]="network().composeProject" />
+      </ng-template>
+    </fpc-key-value-list>
+  </fpc-panel>
+  <fpc-panel title="Containers" i18n-title="@@container-manager-groupContainers" [span]="2" flush>
+    <decabill-container-resource-row-list [rows]="tab.rowsOf('container', network().containerIds)" />
+  </fpc-panel>
+</fpc-panel-grid>

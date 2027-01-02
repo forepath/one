@@ -5,7 +5,8 @@
   "private": true,
   "peerDependencies": {
     "@angular/core": "22.2.7",
-    "@forepath/shared/frontend/util-contributor-ui": "*"
+    "@forepath/shared/frontend/util-contributor-ui": "*",
+    "@forepath/shared/shared/util-contributor-contract": "*"
   },
   "sideEffects": false
 }

@@ -1,7 +1,7 @@
+import { EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { BadRequestException, NotFoundException, StreamableFile } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { OfferProfileSummaryService } from '../offers/services/offer-profile-summary.service';
 import { InvoicesRepository } from '../repositories/invoices.repository';
@@ -113,7 +113,7 @@ describe('InvoicesController', () => {
         { provide: SubscriptionsRepository, useValue: subscriptionsRepository },
         { provide: OfferProfileSummaryService, useValue: offerProfileSummaryService },
         {
-          provide: AccountingFxService,
+          provide: EXCHANGE_RATES,
           useValue: {
             functionalCurrency: () => 'EUR',
             batch: () => ({

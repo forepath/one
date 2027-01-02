@@ -1,3 +1,12 @@
+import {
+  isEuMemberState,
+  TaxMode,
+  localizeTaxNote,
+  type TaxContextApi,
+  TAX_CONTEXT,
+  type OssThresholdApi,
+  OSS_THRESHOLD,
+} from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
 import { Inject, Injectable, Optional } from '@nestjs/common';
@@ -5,9 +14,7 @@ import { DataSource, EntityManager } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
-import { isEuMemberState } from '../constants/eu-member-states.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import { TaxMode } from '../constants/tax-mode.constants';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { InventoryWithdrawalRequestsService } from '../inventory/services/inventory-withdrawal-requests.service';
@@ -38,11 +45,8 @@ import { BILLING_DEFAULT_LANGUAGE_KEY, BillingOutputLanguageService } from './bi
 import { DocumentSettlementService } from './document-settlement.service';
 import { EInvoiceFormatConfigService } from './e-invoice-format-config.service';
 import { InvoicePdfService } from './invoice-pdf.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { resolveInvoicingPeriod } from './invoicing-period.util';
-import { OssThresholdService } from './oss-threshold.service';
 import { resolvePurchaseOrderReference } from './purchase-order-reference.util';
-import { localizeTaxNote } from './tax-treatment.service';
 
 export interface IssueDraftOptions {
   /** Issue without emailing the customer (`sentAt` stays null; the invoice can be sent later). */
@@ -76,8 +80,8 @@ export class InvoiceIssuanceService {
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly autoBillingService: AutoBillingService,
     private readonly customerTrustScoreService: CustomerTrustScoreService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
-    private readonly ossThresholdService: OssThresholdService,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
+    @Inject(OSS_THRESHOLD) private readonly ossThresholdService: OssThresholdApi,
     private readonly billingSearchIndexService: BillingSearchIndexService,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,

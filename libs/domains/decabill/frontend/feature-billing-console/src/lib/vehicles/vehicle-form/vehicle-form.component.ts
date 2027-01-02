@@ -6,6 +6,7 @@ import {
   type VehicleInput,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -20,7 +21,6 @@ import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 
 import { BillingAdminUserSelectComponent } from '../../billing-admin-user-select/billing-admin-user-select.component';
 import { CostCenterSelectComponent } from '../../cost-centers/cost-center-select/cost-center-select.component';
-import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { VehicleRecordSelectComponent } from '../vehicle-record-select/vehicle-record-select.component';
 import { resetVehicleOptionsCache } from '../vehicle-select/vehicle-select.component';
 import {

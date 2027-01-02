@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CostCentersFacade, type CostCenterSummary } from '@forepath/decabill/frontend/data-access-billing-console';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
 import { FpcSummaryBarComponent, FpcSummaryCardComponent } from '@forepath/shared/frontend/ui-components';
 
 import { accountingMoney, accountingToday, accountingYearStart } from '../../accounting/accounting-ui';
-import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
 import { emptyCostCenterResource } from '../cost-centers-ui';
 
 /**

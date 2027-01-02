@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ResourceLimitsFieldsComponent, type ResourceLimitsRow } from '@forepath/decabill/frontend/ui-server-resources';
 import {
   FpcAlertComponent,
   FpcCheckPickerComponent,
@@ -12,8 +13,6 @@ import {
   FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 
-import { ResourceLimitsFieldsComponent } from '../../../shared/resource-limits-fields/resource-limits-fields.component';
-import type { ResourceLimitsRow } from '../../../shared/resource-limits-fields/resource-limits.util';
 import { appText, portModeLabels, swarmPortModeLabels } from '../application-store.labels';
 import type {
   AppBindingsRequest,

@@ -1,3 +1,4 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import {
   CUSTOMER_CLOUD_ACCOUNT_MODES,
   CUSTOMER_CLOUD_PRICING_MODES,
@@ -26,7 +27,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { ORDER_HANDLINGS, OrderHandling } from '../shop/constants/shop.constants';
 

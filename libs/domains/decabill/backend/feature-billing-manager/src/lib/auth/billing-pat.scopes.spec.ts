@@ -28,9 +28,6 @@ describe('BILLING_PAT_SCOPES', () => {
     'dns:admin',
     'nodes:read',
     'nodes:admin',
-    'interconnect:read',
-    'interconnect:write',
-    'interconnect:admin',
     'applications:read',
     'applications:write',
     'applications:admin',
@@ -40,12 +37,6 @@ describe('BILLING_PAT_SCOPES', () => {
     'alerts:read',
     'alerts:write',
     'alerts:admin',
-    'domains:read',
-    'domains:write',
-    'domains:admin',
-    'domain_contacts:read',
-    'domain_contacts:write',
-    'domain_contacts:admin',
     'usage:read',
     'usage:admin',
     'promotions:read',
@@ -80,7 +71,6 @@ describe('BILLING_PAT_SCOPES', () => {
     'attachments:admin',
     'billing:admin',
     'settings:admin',
-    'exchange_rates:admin',
     'action_center:admin',
     'notifications:read',
     'notifications:write',
@@ -114,10 +104,8 @@ describe('BILLING_PAT_SCOPES', () => {
     expect(BILLING_PAT_SCOPES.filter((scope) => parsePatScope(scope) === undefined)).toEqual([]);
   });
 
-  it('splits settings, rate changes and telematics ingest from their former broader scopes', () => {
-    expect(BILLING_PAT_SCOPES).toEqual(
-      expect.arrayContaining(['settings:admin', 'exchange_rates:admin', 'vehicle_telematics:admin']),
-    );
+  it('splits settings and telematics ingest from their former broader scopes', () => {
+    expect(BILLING_PAT_SCOPES).toEqual(expect.arrayContaining(['settings:admin', 'vehicle_telematics:admin']));
   });
 
   it('matches the full billing PAT catalog', () => {

@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
 import { AccountingConfigService } from '../../accounting/services/accounting-config.service';
-import { AccountingFxService } from '../../accounting/services/accounting-fx.service';
 import {
   COST_CENTER_AUTOMATIC_SOURCE_TYPES,
   COST_CENTER_JOURNAL_SOURCE_TYPES,
@@ -90,7 +90,7 @@ export class CostCenterLedgerService {
     private readonly dataSource: DataSource,
     private readonly resolver: CostCenterResolverService,
     @Optional() private readonly accountingConfig?: AccountingConfigService,
-    @Optional() private readonly fx?: AccountingFxService,
+    @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
   ) {}
 
   // ── Catch-up ─────────────────────────────────────────────────────────────

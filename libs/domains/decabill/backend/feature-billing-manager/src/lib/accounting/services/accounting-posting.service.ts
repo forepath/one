@@ -1,3 +1,4 @@
+import { TaxMode, type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import {
   AccountingAccountRole as R,
@@ -7,11 +8,10 @@ import {
 import { FALLBACK_OUTPUT_LANGUAGE } from '@forepath/shared/backend';
 import { publishAfterCommit } from '@forepath/shared/backend/util-database';
 import { allocateCents, fromCents, toCents } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../../constants/settlement.constants';
-import { TaxMode } from '../../constants/tax-mode.constants';
 import { CostCenterResolverService } from '../../cost-centers/services/cost-center-resolver.service';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
 import { InvoiceCreditDocumentEntity } from '../../entities/invoice-credit-document.entity';
@@ -40,7 +40,6 @@ import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
 import { AccountingFixedAssetService } from './accounting-fixed-asset.service';
-import { AccountingFxService } from './accounting-fx.service';
 import { AccountingJournalService, type JournalLineInput, type PostEntryInput } from './accounting-journal.service';
 
 /** Revenue role per canonical output tax code. */
@@ -143,7 +142,7 @@ export class AccountingPostingService implements AccountingPostingPort {
     private readonly charts: AccountingChartService,
     private readonly fiscalYears: AccountingFiscalYearService,
     private readonly journal: AccountingJournalService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     private readonly assets: AccountingFixedAssetService,
     @Optional() private readonly costCenters?: CostCenterResolverService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,

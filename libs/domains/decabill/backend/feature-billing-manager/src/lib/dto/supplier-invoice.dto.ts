@@ -1,3 +1,4 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { plainToInstance, Transform, Type } from 'class-transformer';
 import {
@@ -21,7 +22,6 @@ import {
 import { CUSTOMER_REFERENCE_MAX_LENGTH } from '../constants/customer-reference.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SupplierDocumentSource } from '../constants/supplier-document-source.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
 
 import type { ReferenceDocumentResponseDto } from './customer-reference.dto';
 

@@ -1,3 +1,4 @@
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import {
   AccountingAccountRole as R,
   TaxCodeKind,
@@ -6,8 +7,15 @@ import {
 import { neutralizeCsvCell } from '@forepath/shared/backend/util-security';
 import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
 import { addDays, addMonths, endOfMonth } from '@forepath/shared/shared/util-iso-dates';
-import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  Optional,
+  Inject,
+} from '@nestjs/common';
+import { DataSource, type EntityManager } from 'typeorm';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import {
@@ -22,7 +30,6 @@ import { AccountingVatReturnEntity } from '../entities/accounting-vat-return.ent
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
-import { AccountingFxService } from './accounting-fx.service';
 import { AccountingJournalService } from './accounting-journal.service';
 
 interface BoxLine {
@@ -68,7 +75,7 @@ export class AccountingVatReturnService {
     private readonly fiscalYears: AccountingFiscalYearService,
     private readonly journal: AccountingJournalService,
     private readonly charts: AccountingChartService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 

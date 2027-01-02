@@ -1,8 +1,7 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
-import { TaxCategory } from '../../constants/tax-category.constants';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
-import { TaxRateConfigService } from '../../services/tax-rate-config.service';
+import { germanTaxCalculation } from '../../testing/tax-calculation.testing';
 import { ProjectPricingModel } from '../entities/project.enums';
 
 import { buildProjectTravelLines, ProjectBillingService } from './project-billing.service';
@@ -34,7 +33,7 @@ describe('ProjectBillingService', () => {
   const invoiceService = { createDraft: jest.fn(), voidInvoice: jest.fn() };
   const invoiceIssuanceService = { issueDraft: jest.fn() };
   const billingEmailPublisher = { publishInvoiceIssued: jest.fn().mockResolvedValue(true) };
-  const taxCalculationService = new TaxCalculationService(new TaxRateConfigService());
+  const taxCalculationService = germanTaxCalculation;
   const invoiceTaxContextService = {
     resolveForUser: jest.fn().mockResolvedValue({
       treatment: {

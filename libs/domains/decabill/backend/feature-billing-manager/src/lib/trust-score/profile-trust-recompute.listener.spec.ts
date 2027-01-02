@@ -18,6 +18,9 @@ describe('trustRecomputeTargets', () => {
     expect(trustRecomputeTargets('user.updated', { id: 'u1', changed: ['locked'] })).toEqual([
       { kind: 'account', userId: 'u1' },
     ]);
+    expect(trustRecomputeTargets('vat_id.validation_failed', { userId: 'u6' })).toEqual([
+      { kind: 'account', userId: 'u6' },
+    ]);
     expect(trustRecomputeTargets('time_entry.created', { employeeUserId: 'u2' })).toEqual([
       { kind: 'account', userId: 'u2' },
     ]);

@@ -60,7 +60,7 @@
       </fpc-summary-card>
     </fpc-summary-bar>
     @if (invoicesSummary$ | async; as summary) {
-      <framework-fx-notice [unconverted]="summary.unconverted" />
+      <decabill-fx-notice [unconverted]="summary.unconverted" />
     }
 
     <!-- Summary first: it is the same for both tabs (user, 2026-10-29). -->

@@ -1,4 +1,4 @@
-import type { SwarmServiceRuntime } from '../../container-manager/services/container-swarm-module-api.service';
+import { type SwarmServiceRuntime } from '@decabill/container-manager-api';
 
 import {
   crashedService,

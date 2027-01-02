@@ -10,7 +10,7 @@
     @if (loading()) {
       <fpc-spinner size="sm" />
     }
-    <framework-metric-range-selector [ranges]="ranges" [range]="range()" (rangeChange)="setRange($event)" />
+    <decabill-metric-range-selector [ranges]="ranges" [range]="range()" (rangeChange)="setRange($event)" />
   </div>
 
   <fpc-panel-grid [columns]="2">

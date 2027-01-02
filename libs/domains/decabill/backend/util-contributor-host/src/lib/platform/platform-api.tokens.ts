@@ -9,12 +9,16 @@ import type {
   AuditLogApi,
   CollectionEmailsApi,
   CollectionSettingsApi,
+  CurrencyRatesApi,
   EventsApi,
   MetricSamplesApi,
   IssuerApi,
   NoticesApi,
   PlansApi,
   PortClaimsApi,
+  ProviderCredentialsApi,
+  RegistrarsApi,
+  ServiceLifecycleApi,
   ServicesApi,
   SubscriptionAddonsApi,
   SubscriptionsApi,
@@ -39,4 +43,8 @@ export const COLLECTION_SETTINGS = areaToken<CollectionSettingsApi>('decabill', 
 export const PORT_CLAIMS = areaToken<PortClaimsApi>('decabill', 'port-claims');
 export const METRIC_SAMPLES = areaToken<MetricSamplesApi>('decabill', 'metric-samples');
 export const TENANT_VIEWS = areaToken<TenantViewsApi>('decabill', 'tenant-views');
+export const CURRENCY_RATES = areaToken<CurrencyRatesApi>('decabill', 'currency-rates');
+export const PROVIDER_CREDENTIALS = areaToken<ProviderCredentialsApi>('decabill', 'provider-credentials');
+export const REGISTRARS = areaToken<RegistrarsApi>('decabill', 'registrars');
+export const SERVICE_LIFECYCLE = areaToken<ServiceLifecycleApi>('decabill', 'service-lifecycle');
 export const ISSUER = areaToken<IssuerApi>('decabill', 'issuer');

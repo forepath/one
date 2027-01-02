@@ -1,10 +1,10 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { CONTAINER_MANAGER_CONSOLE, type SwarmStackVolumeChoice } from '@decabill/container-manager-api';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
-import type { Observable } from 'rxjs';
-
-import type { SwarmStackVolumeChoice } from '../container-manager/swarms/container-swarm-volumes.types';
+import { CONTRIBUTOR_OFFERS } from '@forepath/decabill/frontend/util-contributor-host';
+import { catchError, from, map, type Observable, of, switchMap, throwError } from 'rxjs';
 
 import type {
   AppInstallation,
@@ -31,6 +31,7 @@ import type {
 @Injectable({ providedIn: 'root' })
 export class ApplicationStoreService {
   private readonly http = inject(HttpClient);
+  private readonly offers = inject(CONTRIBUTOR_OFFERS);
   private readonly environment = inject<Environment>(ENVIRONMENT);
 
   private get api(): string {
@@ -50,6 +51,27 @@ export class ApplicationStoreService {
     const base = `subscriptions/${encodeURIComponent(place.subscriptionId)}/items/${encodeURIComponent(place.itemId)}/application-store`;
 
     return adminMode ? `${this.api}/admin/billing/${base}` : `${this.api}/${base}`;
+  }
+
+  /** Errors of the Containers add-on about the swarm get its words; the store does not know their codes. */
+  private withSwarmWords<T>(answer: Observable<T>): Observable<T> {
+    return answer.pipe(
+      catchError((error: unknown) => {
+        const body = error instanceof HttpErrorResponse ? error.error : null;
+
+        if (!body?.code?.startsWith?.('CONTAINER_SWARM_')) return throwError(() => error);
+
+        return from(this.offers.find(CONTAINER_MANAGER_CONSOLE)).pipe(
+          map((containers) => containers?.describeError(error) ?? null),
+          catchError(() => of(null)),
+          switchMap((message) =>
+            throwError(() =>
+              message ? { ...(error as object), error: { ...body, issues: undefined, message } } : error,
+            ),
+          ),
+        );
+      }),
+    );
   }
 
   private installationPath(place: AppStorePlace, installationId: string, adminMode: boolean): string {
@@ -109,15 +131,17 @@ export class ApplicationStoreService {
   }
 
   swarmOverview(swarmId: string, adminMode = false): Observable<AppStoreSwarmOverview> {
-    return this.http.get<AppStoreSwarmOverview>(this.placePath({ swarmId }, adminMode));
+    return this.withSwarmWords(this.http.get<AppStoreSwarmOverview>(this.placePath({ swarmId }, adminMode)));
   }
 
   /** Chooses the server that web addresses of the swarm lead to (none: an empty list). */
   setWebEntry(swarmId: string, servers: string[], adminMode = false): Observable<AppStoreSwarmOverview> {
-    return this.http.put<AppStoreSwarmOverview>(`${this.placePath({ swarmId }, adminMode)}/web-entry`, {
-      mode: 'single',
-      servers,
-    });
+    return this.withSwarmWords(
+      this.http.put<AppStoreSwarmOverview>(`${this.placePath({ swarmId }, adminMode)}/web-entry`, {
+        mode: 'single',
+        servers,
+      }),
+    );
   }
 
   /** Addresses and Docker networks of the server, and a free installation name. */
@@ -126,19 +150,27 @@ export class ApplicationStoreService {
   }
 
   install(place: AppStorePlace, request: AppInstallRequest, adminMode = false): Observable<AppInstallation> {
-    return this.http.post<AppInstallation>(`${this.placePath(place, adminMode)}/installations`, request);
+    return this.withSwarmWords(
+      this.http.post<AppInstallation>(`${this.placePath(place, adminMode)}/installations`, request),
+    );
   }
 
   preview(place: AppStorePlace, request: AppInstallRequest, adminMode = false): Observable<AppInstallationPreview> {
-    return this.http.post<AppInstallationPreview>(`${this.placePath(place, adminMode)}/installations/preview`, request);
+    return this.withSwarmWords(
+      this.http.post<AppInstallationPreview>(`${this.placePath(place, adminMode)}/installations/preview`, request),
+    );
   }
 
   reveal(place: AppStorePlace, installationId: string, adminMode = false): Observable<AppInstallation> {
-    return this.http.post<AppInstallation>(`${this.installationPath(place, installationId, adminMode)}/reveal`, {});
+    return this.withSwarmWords(
+      this.http.post<AppInstallation>(`${this.installationPath(place, installationId, adminMode)}/reveal`, {}),
+    );
   }
 
   operations(place: AppStorePlace, installationId: string, adminMode = false): Observable<AppOperation[]> {
-    return this.http.get<AppOperation[]>(`${this.installationPath(place, installationId, adminMode)}/operations`);
+    return this.withSwarmWords(
+      this.http.get<AppOperation[]>(`${this.installationPath(place, installationId, adminMode)}/operations`),
+    );
   }
 
   change(
@@ -147,7 +179,9 @@ export class ApplicationStoreService {
     request: AppChangeRequest,
     adminMode = false,
   ): Observable<AppInstallation> {
-    return this.http.put<AppInstallation>(this.installationPath(place, installationId, adminMode), request);
+    return this.withSwarmWords(
+      this.http.put<AppInstallation>(this.installationPath(place, installationId, adminMode), request),
+    );
   }
 
   update(
@@ -156,14 +190,15 @@ export class ApplicationStoreService {
     request: { version: string; volumes?: SwarmStackVolumeChoice[] },
     adminMode = false,
   ): Observable<AppInstallation> {
-    return this.http.post<AppInstallation>(
-      `${this.installationPath(place, installationId, adminMode)}/update`,
-      request,
+    return this.withSwarmWords(
+      this.http.post<AppInstallation>(`${this.installationPath(place, installationId, adminMode)}/update`, request),
     );
   }
 
   redeploy(place: AppStorePlace, installationId: string, adminMode = false): Observable<AppInstallation> {
-    return this.http.post<AppInstallation>(`${this.installationPath(place, installationId, adminMode)}/redeploy`, {});
+    return this.withSwarmWords(
+      this.http.post<AppInstallation>(`${this.installationPath(place, installationId, adminMode)}/redeploy`, {}),
+    );
   }
 
   remove(
@@ -172,9 +207,8 @@ export class ApplicationStoreService {
     options: { deleteData?: boolean; confirm?: string },
     adminMode = false,
   ): Observable<AppInstallation> {
-    return this.http.post<AppInstallation>(
-      `${this.installationPath(place, installationId, adminMode)}/remove`,
-      options,
+    return this.withSwarmWords(
+      this.http.post<AppInstallation>(`${this.installationPath(place, installationId, adminMode)}/remove`, options),
     );
   }
 

@@ -1,16 +1,13 @@
+import { VatIdValidationStatus, normalizeVatId, type VatIdsApi, VAT_IDS } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 
 import { CustomerType } from '../constants/customer-type.constants';
-import { VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 import type { SupplierProfileFieldsDto } from '../dto/admin-supplier-profile.dto';
 import type { SupplierProfileEntity } from '../entities/supplier-profile.entity';
 import { SupplierNumberSequencesRepository } from '../repositories/supplier-number-sequences.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
 import { normalizeCustomerReference } from '../utils/customer-reference.utils';
-import { normalizeVatId } from '../utils/vat-id.utils';
-
-import { VatIdValidationService } from './vat-id-validation.service';
 
 const REQUIRED_PROFILE_FIELDS: (keyof SupplierProfileEntity)[] = [
   'firstName',
@@ -47,7 +44,7 @@ export class SupplierProfilesService {
   constructor(
     private readonly supplierProfilesRepository: SupplierProfilesRepository,
     private readonly supplierNumberSequencesRepository: SupplierNumberSequencesRepository,
-    private readonly vatIdValidationService: VatIdValidationService,
+    @Inject(VAT_IDS) private readonly vatIdValidationService: VatIdsApi,
   ) {}
 
   isProfileComplete(profile: SupplierProfileEntity | null): boolean {

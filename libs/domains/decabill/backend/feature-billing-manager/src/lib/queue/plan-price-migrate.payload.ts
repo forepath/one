@@ -1,4 +1,4 @@
-import type { TaxCategory } from '../constants/tax-category.constants';
+import type { TaxCategory } from '@decabill/tax-currency-api';
 
 export interface PlanCommercialPricingSnapshot {
   basePrice?: string | null;

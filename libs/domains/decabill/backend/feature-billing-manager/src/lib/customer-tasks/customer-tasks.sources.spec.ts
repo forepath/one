@@ -171,7 +171,6 @@ describe('CustomerServiceTasksSource', () => {
 
   const byScope = {
     'acme:read': ['service.acme_broken'],
-    'interconnect:read': ['service.interconnect_link_down'],
     'applications:read': ['service.app_installations_failing'],
     'backups:read': ['service.backups_failed', 'service.backups_overdue', 'service.backups_no_target'],
     'alerts:read': ['alert-manager.firing'],

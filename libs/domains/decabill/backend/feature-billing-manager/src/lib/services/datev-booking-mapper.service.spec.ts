@@ -1,6 +1,6 @@
+import { TaxCategory, TaxMode } from '@decabill/tax-currency-api';
+
 import { DatevExportScope, DATEV_BOOKING_ROW_FIELD_COUNT } from '../constants/datev-export.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
-import { TaxMode } from '../constants/tax-mode.constants';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 

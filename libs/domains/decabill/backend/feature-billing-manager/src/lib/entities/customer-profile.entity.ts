@@ -1,10 +1,10 @@
+import { VatIdValidationSource, VatIdValidationStatus } from '@decabill/tax-currency-api';
 import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from 'typeorm';
 
 import { CustomerType } from '../constants/customer-type.constants';
 import type { CustomerDeliveryPreference } from '../constants/document-delivery.constants';
 import type { NotificationRouting } from '../constants/notification-routing.constants';
-import { VatIdValidationSource, VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 import { CustomerTrustLevel } from '../trust-score/trust-score.types';
 
 @Entity('billing_customer_profiles')

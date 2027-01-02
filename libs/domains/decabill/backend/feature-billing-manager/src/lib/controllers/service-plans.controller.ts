@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { TaxCategory } from '@decabill/tax-currency-api';
 import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import {
   allowedOsImagesEqual,
@@ -46,7 +47,6 @@ import { CustomerCloudCatalogSettingsService } from '../cloud-accounts/services/
 import { customerCloudPlanPricingView } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { fromApiServiceTypeId, isNoneServiceTypeId, toApiServiceTypeId } from '../constants/service-type-id.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
 import { PlanAddonOptionDto } from '../dto/addon-response.dto';
 import { CreateServicePlanDto } from '../dto/create-service-plan.dto';
 import type { CustomerPricedAttachedMeterDto } from '../dto/customer-pricing.dto';

@@ -1,5 +1,6 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
+
 import { PromotionAdvantageType, PromotionRedemptionStatus } from '../constants/promotion.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
 
 import { CurrencyPriceUnavailableException } from './currency-pricing.service';
 import { PromotionApplicationService } from './promotion-application.service';

@@ -1,8 +1,9 @@
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { DEFAULT_CURRENCY, currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { type EntityManager } from 'typeorm';
 
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import {
   addonCatalogTarget,
   ignoresInfrastructureBase,
@@ -46,7 +47,7 @@ export class SubscriptionCurrencyPricingService {
   constructor(
     private readonly currencyPricing: CurrencyPricingService,
     private readonly pricingService: PricingService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     private readonly providerServerTypesService: ProviderServerTypesService,
   ) {}
 

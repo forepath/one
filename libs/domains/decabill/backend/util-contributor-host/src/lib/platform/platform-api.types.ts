@@ -1,4 +1,6 @@
 import type { AddonLifecycleContext, AddonReadiness, BillingAddonModule } from '../addons/addon-module.types';
+import type { ServicePlanInfo } from '../addons/service-plan-info.types';
+import type { DomainRegistrarApi } from '../domains/domain-registrar.types';
 import type { MetricChart } from '../metrics/service-metrics.types';
 import type {
   BillingModuleNotice,
@@ -6,9 +8,11 @@ import type {
   BillingNotificationSink,
 } from '../notices/billing-notification-sink.types';
 import type { PortClaim } from '../servers/port-claims.types';
+import type { ProvisioningCredentials } from '../servers/provider-env-defaults.utils';
 
 import type {
   AddonRecord,
+  CustomerProviderAccountRecord,
   PlanRecord,
   ServiceRecord,
   SubscriptionAddonRecord,
@@ -23,8 +27,14 @@ export interface ServicesApi {
   /** With their subscription, whatever their state. */
   findByIdsWithSubscription(ids: readonly string[]): Promise<ServiceRecord[]>;
   findBySubscriptionIds(subscriptionIds: string[]): Promise<ServiceRecord[]>;
+  /** Ids of the services that a customer has now, sorted by the name they are shown with. */
+  findServiceIdsOfUser(userId: string): Promise<string[]>;
+  /** Services of a customer with subscription, plan and service type, whatever their state. */
+  findServicesByIds(userId: string, ids: string[]): Promise<ServiceRecord[]>;
   /** Services of a customer that have a server and the add-on, with subscription and plan. */
   findLiveProvisionedWithActiveModule(userId: string, moduleKey: string, limit?: number): Promise<ServiceRecord[]>;
+  /** All services that have a server and the add-on, however the server is reached (node agent or SSH). */
+  findAllLiveProvisionedWithActiveModule(moduleKey: string): Promise<ServiceRecord[]>;
   /** All services that have a server and can be reached over SSH. */
   findLiveProvisionedWithSshKey(): Promise<ServiceRecord[]>;
   /** A suspended service blocks changes of customers to the whole subscription. */
@@ -44,6 +54,17 @@ export interface SubscriptionAddonsApi {
 
 export interface PlansApi {
   findByIdOrThrow(id: string): Promise<PlanRecord>;
+  /** All plans that can be ordered, with their service type. */
+  findAllActiveWithServiceType(): Promise<ServicePlanInfo[]>;
+  /** Only for plans whose prices follow the provider. */
+  update(id: string, prices: PlanBasePrices): Promise<unknown>;
+}
+
+/** Net prices of a period in EUR without margins. */
+export interface PlanBasePrices {
+  basePrice: string;
+  /** `null`: the first period costs as much as the others. */
+  firstBasePrice: string | null;
 }
 
 /** The add-ons as the administrators have set them up. */
@@ -231,8 +252,72 @@ export interface TenantViewsApi {
   resolveViewTenant(viewTenantId?: string | null): string;
 }
 
+/** Exchange rates for prices in other currencies. */
+export interface CurrencyRatesApi {
+  /** Units of `currency` per 1 EUR today. `null` when there is no rate of the last 14 days. */
+  findRatePerEuro(currency: string): Promise<number | null>;
+}
+
+/** What decides which account at the provider is used. */
+export interface ProviderAccountSubject {
+  /** An account of the customer. Without one it is the account of the operator. */
+  customerCloudAccountId?: string | null;
+  serviceType?: { providerDefaults?: Record<string, string> | null } | null;
+}
+
+/** Access to accounts at providers. Everything from here is a secret. */
+export interface ProviderCredentialsApi {
+  /** `null` for the account of the operator. Throws when the account of the customer no longer exists. */
+  accountOf(
+    subject: Pick<ProviderAccountSubject, 'customerCloudAccountId'>,
+  ): Promise<CustomerProviderAccountRecord | null>;
+  /** Credentials as the provider functions take them. Those of a customer never mix with those of the operator. */
+  providerDefaultsFor(subject: ProviderAccountSubject): Promise<Record<string, string>>;
+  /** Throws when the account of the customer belongs to another provider. */
+  credentialsFor(subject: ProviderAccountSubject, providerId: string): Promise<ProvisioningCredentials>;
+}
+
+/** The registrars of this installation, see the contribution `domainRegistrar`. */
+export interface RegistrarsApi {
+  find(providerId: string): DomainRegistrarApi | null;
+  listIds(): string[];
+  /** The id when the registrar is not there (anymore). */
+  getDisplayName(providerId: string): string;
+}
+
+/** A fact about a service that an add-on delivers itself. */
+export interface ServiceLifecycleReport {
+  moduleKey: string;
+  subscriptionId: string;
+  subscriptionItemId: string;
+  /**
+   * `ready`: delivered. `failed`: the provider refused it. `retrying`: a failed delivery was started again. `renewed`:
+   * paid at the provider for another period. `ended_elsewhere`: it cannot be delivered anymore.
+   */
+  type: 'ready' | 'failed' | 'retrying' | 'renewed' | 'ended_elsewhere';
+  /** Identifies the fact within the service. Reported again it changes nothing. */
+  key: string;
+  payload?: {
+    /** `ready`: how the service is called at the provider. */
+    reference?: string;
+    /** `failed`: a reason that customers may see. */
+    message?: string;
+    /** `renewed`: cost of a regular period at the provider in EUR, without margins. Missing: unchanged. */
+    regularPrice?: number;
+  };
+}
+
+/** Turns facts about services into the state and the prices of their subscriptions. */
+export interface ServiceLifecycleApi {
+  report(report: ServiceLifecycleReport): Promise<void>;
+  /** Repeats what could not be done at once. */
+  processDue(): Promise<void>;
+}
+
 /** The company that the current tenant is. */
 export interface IssuerApi {
   /** `null` while no name is set. */
   findIssuerName(): string | null;
+  /** Two-letter code in upper case, `DE` while none is set. */
+  getCountry(): string;
 }

@@ -68,7 +68,7 @@ function moduleOf(registration: Registration): DynamicModule {
   };
 }
 
-/** Starts all areas and contributors and hands their contributions to the application, in the order of the relations. */
+/** Starts all areas and contributors in the order of the relations and hands their contributions to the application. */
 @Module({})
 export class RegistrationsModule implements OnModuleInit {
   private readonly logger = new Logger('Contributors');
@@ -88,7 +88,7 @@ export class RegistrationsModule implements OnModuleInit {
     set: RegistrationSet,
     imports: NonNullable<DynamicModule['imports']> = [],
   ): DynamicModule {
-    const modules = new Map(set.registrations.map((registration) => [registration.key, moduleOf(registration)]));
+    const modules = new Map(set.startOrder.map((registration) => [registration.key, moduleOf(registration)]));
 
     return {
       module: RegistrationsModule,

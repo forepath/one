@@ -12,7 +12,7 @@ describe('AREAS', () => {
 
   it('fit together with the contributors', () => {
     expect(set.leftOut).toEqual([]);
-    expect(AREAS.map(({ key, kind }) => `${kind} ${key}`)).toEqual(['area files', 'area signing']);
+    expect(AREAS.map(({ key, kind }) => `${kind} ${key}`)).toEqual(['area files', 'area signing', 'area tax-currency']);
   });
 
   it('bring their tables along', () => {
@@ -29,6 +29,15 @@ describe('AREAS', () => {
       'STORED_FILES_BACKFILL_INTERVAL background_jobs duration global 300000 true',
       'DOCUMENT_PLATFORM_KEY_ROTATION_DAYS documents integer tenant 30 3650 365',
       'DOCUMENT_SIGNER_KEY_VALIDITY_DAYS documents integer tenant 30 3650 730',
+      'BILLING_DEFAULT_CURRENCY documents enum tenant EUR',
+      'BILLING_TAX_RATE_STANDARD tax number tenant 100 19',
+      'BILLING_TAX_RATE_REDUCED tax number tenant 100 7',
+      'BILLING_OSS_REGISTERED tax boolean tenant false',
+      'BILLING_OSS_THRESHOLD_EUR tax number tenant 10000',
+      'BILLING_NON_EU_ISSUER_EU_B2B_CHARGE_VAT tax boolean tenant false',
+      'BILLING_ACCOUNTING_FX_SOURCE accounting enum global ecb',
+      'BILLING_ACCOUNTING_ECB_RATES_URL accounting url global',
+      'BILLING_ACCOUNTING_FX_CRON accounting cron global 30 16 * * 1-5 true',
     ]);
   });
 
@@ -37,6 +46,7 @@ describe('AREAS', () => {
 
     expect(new Set(names).size).toBe(names.length);
     expect(names).toContain('stored-files.backfill');
+    expect(names).toContain('accounting-fx-rates');
   });
 
   it('name their webhook events in the API description', () => {
@@ -49,7 +59,14 @@ describe('AREAS', () => {
       .filter(({ webhook }) => webhook)
       .map(({ type }) => type);
 
-    expect(events).toEqual(['file.created']);
+    expect(events).toEqual([
+      'file.created',
+      'vat_id.validation_succeeded',
+      'vat_id.validation_failed',
+      'vat_id.validation_pending',
+      'vat_id.validation_unavailable',
+      'oss.threshold_exceeded',
+    ]);
     expect(events.filter((type) => !documented?.includes(`- ${type}\n`))).toEqual([]);
   });
 });

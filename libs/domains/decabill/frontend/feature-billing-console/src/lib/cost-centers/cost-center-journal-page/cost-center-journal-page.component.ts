@@ -15,6 +15,7 @@ import {
   type CostCenterSourceType,
   COST_CENTER_UNASSIGNED,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
 import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -38,7 +39,6 @@ import { showModal } from '@forepath/shared/frontend/util-modal-flow';
 import { firstValueFrom } from 'rxjs';
 
 import { accountingMoney, accountingToday } from '../../accounting/accounting-ui';
-import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
 import { dbServerPaging } from '../../shared/server-paging';
 import { costCenterBookingColumns } from '../cost-center-bookings';
 import { CostCenterSelectComponent } from '../cost-center-select/cost-center-select.component';

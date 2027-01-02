@@ -21,6 +21,7 @@ import {
   type ProjectPricingModel,
   type UpdateAdminProjectDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import {
   type CustomerLabelSource,
   DB_DL_DELETE,
@@ -86,7 +87,6 @@ import {
   catalogPricesPayload,
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
-import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import { dbServerPaging } from '../shared/server-paging';
 import { projectState } from '../shared/table-states';
 import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row/vehicle-badge-row.component';
