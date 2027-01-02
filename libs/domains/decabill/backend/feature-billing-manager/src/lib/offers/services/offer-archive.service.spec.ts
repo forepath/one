@@ -1,7 +1,7 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
-import { DeliveryTermsCode } from '../../constants/document-terms.constants';
-import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
+import { DocumentTermsStub } from '../../testing/document-terms.testing';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferEntity } from '../entities/offer.entity';
@@ -14,7 +14,7 @@ const invoicingConfig = new OfferInvoicingConfigService();
 describe('OfferArchiveService.getPdfBuffer', () => {
   const offersRepository = { update: jest.fn() };
   const offerLineItemsRepository = { findByOfferId: jest.fn() };
-  const customerProfilesService = { getByUserId: jest.fn() };
+  const customerProfilesService = { findByUserId: jest.fn() };
   const billingIssuerConfig = { assertConfigured: jest.fn(), getConfig: jest.fn(() => ({ name: 'Issuer' })) };
   const offerPdfService = { readPdf: jest.fn(), generateAndStore: jest.fn() };
   const service = new OfferArchiveService(
@@ -32,7 +32,7 @@ describe('OfferArchiveService.getPdfBuffer', () => {
     {} as never,
     {} as never,
     {} as never,
-    new BillingDocumentTermsConfigService(),
+    new DocumentTermsStub(),
     invoicingConfig,
   );
   const sent = (pdfStorageKey: string | null): OfferEntity =>
@@ -41,7 +41,7 @@ describe('OfferArchiveService.getPdfBuffer', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    customerProfilesService.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ userId: 'user-1' });
     offerLineItemsRepository.findByOfferId.mockResolvedValue([{ id: 'line-1' }]);
     offerPdfService.generateAndStore.mockResolvedValue('user-1/offer-1.pdf');
   });
@@ -80,7 +80,7 @@ describe('OfferArchiveService.getPdfBuffer', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(offerPdfService.readPdf).not.toHaveBeenCalled();
 
-    customerProfilesService.getByUserId.mockResolvedValue(null);
+    customerProfilesService.findByUserId.mockResolvedValue(null);
     await expect(service.getPdfBuffer(sent(null))).rejects.toBeInstanceOf(NotFoundException);
     expect(offerPdfService.generateAndStore).not.toHaveBeenCalled();
   });
@@ -114,9 +114,9 @@ describe('OfferArchiveService.archive', () => {
     update: jest.fn(async (_id: string, patch: Partial<OfferEntity>) => ({ ...draft, ...patch })),
   };
   const offerLineItemsRepository = { findByOfferId: jest.fn(), update: jest.fn() };
-  const documentTermsConfig = new BillingDocumentTermsConfigService();
+  const documentTerms = new DocumentTermsStub();
   const archiveProfiles = {
-    getByUserId: jest.fn().mockResolvedValue({ userId: 'user-1' }),
+    findByUserId: jest.fn().mockResolvedValue({ userId: 'user-1' }),
     isProfileComplete: jest.fn().mockReturnValue(true),
   };
   const archivePdf = { generateAndStore: jest.fn().mockResolvedValue('user-1/offer-1.pdf') };
@@ -159,17 +159,14 @@ describe('OfferArchiveService.archive', () => {
     { publishOffer: jest.fn() } as never,
     { scheduleUpsert: jest.fn() } as never,
     { log: jest.fn() } as never,
-    documentTermsConfig,
+    documentTerms,
     invoicingConfig,
   );
 
-  afterEach(() => {
-    delete process.env.BILLING_DEFAULT_PAYMENT_DUE_DAYS;
-  });
+  afterEach(() => documentTerms.reset());
 
   it('freezes the offer terms (global default for unset facets) before rendering the PDF', async () => {
-    process.env.BILLING_DEFAULT_PAYMENT_DUE_DAYS = '10';
-    documentTermsConfig.onModuleInit();
+    documentTerms.defaults = { paymentDueDays: 10, deliveryTerms: null };
     offersRepository.findByIdOrThrow.mockResolvedValue(draft);
     offerLineItemsRepository.findByOfferId.mockResolvedValue(draft.lineItems);
 
@@ -192,10 +189,9 @@ describe('OfferArchiveService.archive', () => {
   });
 
   it('freezes the customer language and renders the PDF in it', async () => {
-    documentTermsConfig.onModuleInit();
     offersRepository.findByIdOrThrow.mockResolvedValue(draft);
     offerLineItemsRepository.findByOfferId.mockResolvedValue(draft.lineItems);
-    archiveProfiles.getByUserId.mockResolvedValue({ userId: 'user-1', language: 'de' });
+    archiveProfiles.findByUserId.mockResolvedValue({ userId: 'user-1', language: 'de' });
 
     await service.archive('offer-1', 'admin-1');
 
@@ -206,7 +202,7 @@ describe('OfferArchiveService.archive', () => {
       expect.anything(),
       expect.anything(),
     );
-    archiveProfiles.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    archiveProfiles.findByUserId.mockResolvedValue({ userId: 'user-1' });
   });
 });
 
@@ -281,7 +277,7 @@ describe('OfferArchiveService finalize and send', () => {
       }),
     } as never,
     {
-      getByUserId: jest.fn().mockResolvedValue({ userId: 'user-1' }),
+      findByUserId: jest.fn().mockResolvedValue({ userId: 'user-1' }),
       isProfileComplete: jest.fn().mockReturnValue(true),
     } as never,
     { assertConfigured: jest.fn(), getConfig: jest.fn(() => ({ name: 'Issuer' })) } as never,
@@ -290,7 +286,7 @@ describe('OfferArchiveService finalize and send', () => {
     { publishOffer: jest.fn(), publishOfferSent: jest.fn() } as never,
     searchIndex as never,
     auditLog as never,
-    new BillingDocumentTermsConfigService(),
+    new DocumentTermsStub(),
     invoicingConfig,
   );
   const archived = (patch: Partial<OfferEntity> = {}): OfferEntity =>

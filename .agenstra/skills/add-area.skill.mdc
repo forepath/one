@@ -1,0 +1,27 @@
+---
+id: add-area
+name: Add an Area
+description: Create a new area with backend, console and front door
+---
+# Add an Area
+
+For a business topic that always belongs to the product. If it can be left out, use `add-contributor`.
+
+The library with the host API (`util-contributor-host`) is built at the start of the migration. Until it exists, new business code goes next to the existing code of its topic, in the folders and patterns of the rules.
+
+1. **Choose the product.** An area that both products need, such as `queues`, belongs to `shared`.
+2. **Name the topic** in one word, in the plural if it is about entries: `offers`. Check that no area already owns it.
+3. **Decide the order:** which areas does it use? It must not be used by any of them. For the way back use an event or an interface.
+4. **Create it:** `npx nx g @forepath/code:area offers --domain=decabill --parts=backend,console,api`. Create only the parts that are needed.
+5. **Front door first:** write into `api` what others may use. Less is better.
+6. **Fill it** with `npx nx g @forepath/code:file <kind> <name> --library=<folder>`. It creates the test and the entry in the registration as well.
+7. **Add it to the application:** the module in the app of the backend, the routes in `app.routes.ts` of the console.
+8. **Documentation** in both languages, and one sentence in the README of the area.
+
+## Checks
+
+```bash
+npx nx run structure:check
+npx nx lint <project>
+npx nx test <project> --maxWorkers=1
+```

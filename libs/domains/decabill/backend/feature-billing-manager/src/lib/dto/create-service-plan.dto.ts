@@ -1,3 +1,12 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
+import {
+  CUSTOMER_CLOUD_ACCOUNT_MODES,
+  CUSTOMER_CLOUD_PRICING_MODES,
+  CustomerCloudAccountMode,
+  CustomerCloudPricingMode,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { CatalogPriceInputDto } from '@forepath/shared/backend/util-currency-input';
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -19,18 +28,9 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import {
-  CUSTOMER_CLOUD_ACCOUNT_MODES,
-  CUSTOMER_CLOUD_PRICING_MODES,
-  CustomerCloudAccountMode,
-  CustomerCloudPricingMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { ORDER_HANDLINGS, OrderHandling } from '../shop/constants/shop.constants';
-import { IsKnownCurrency } from '../utils/known-currency.validator';
 
-import { CatalogPriceInputDto } from './catalog-price.dto';
 import { DocumentTermsInputDto } from './document-terms.dto';
 import { ServicePlanInventoryArticleDto } from './service-plan-inventory-article.dto';
 import { ServicePlanOrderingHighlightDto } from './service-plan-ordering-highlight.dto';

@@ -1,26 +1,21 @@
-import { isDeploymentProvider, type DeploymentProvider } from '@forepath/agenstra/shared/util-opencode-config';
+import type { DeploymentPipelineProvider } from '@forepath/agenstra/backend/util-contributor-host';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
-import type { DeploymentPipelineProvider } from './deployment-provider.interface';
-import { GitHubDeploymentProvider } from './github-deployment.provider';
-import { GitLabDeploymentProvider } from './gitlab-deployment.provider';
-import { JenkinsDeploymentProvider } from './jenkins-deployment.provider';
-
-/** Resolves the CI/CD adapter of a deployment connection. */
+/** The pipelines that deployment connections can use. Contributors bring them. */
 @Injectable()
 export class DeploymentProviderRegistry {
-  private readonly providers: ReadonlyMap<DeploymentProvider, DeploymentPipelineProvider>;
+  private readonly providers = new Map<string, DeploymentPipelineProvider>();
 
-  constructor(github: GitHubDeploymentProvider, gitlab: GitLabDeploymentProvider, jenkins: JenkinsDeploymentProvider) {
-    this.providers = new Map<DeploymentProvider, DeploymentPipelineProvider>([
-      [github.provider, github],
-      [gitlab.provider, gitlab],
-      [jenkins.provider, jenkins],
-    ]);
+  registerProvider(provider: DeploymentPipelineProvider): void {
+    this.providers.set(provider.provider, provider);
   }
 
-  get(provider: DeploymentProvider | string): DeploymentPipelineProvider {
-    const adapter = isDeploymentProvider(provider) ? this.providers.get(provider) : undefined;
+  find(provider: string): DeploymentPipelineProvider | null {
+    return this.providers.get(provider) ?? null;
+  }
+
+  get(provider: string): DeploymentPipelineProvider {
+    const adapter = this.find(provider);
 
     if (!adapter) {
       throw new BadRequestException('Unsupported deployment provider');

@@ -118,7 +118,7 @@ Frontend mapping:
 
 - Route param `:tab` selects the active tab
 - Built-in Details content is always available
-- Extension tabs resolve through `SERVICE_DETAIL_TAB_REGISTRY`, merged from compile-time `FIRST_PARTY_CONTRIBUTOR_UI_MODULES` (`tabComponents`); unknown registered tabs without a UI component show an unavailable message
+- Extension tabs come from the console parts of the contributors (`serviceTabUi` in their root file) and load when somebody opens them; registered tabs without a console part show an unavailable message
 - Contributor tab labels use the API `tab.label` (only the built-in `details` tab is i18n in the host)
 - Extra Angular `routes.customer` / `routes.admin` and `navItems` from those modules are spread into the console shell (Containers and first-party stacks ship none; service detail `/:tab` already exists)
 - There is no runtime `DYNAMIC_FRONTEND_*` (this repo has no Module Federation)
@@ -149,7 +149,7 @@ The same code modules that register `serviceTabs` may also register `jobs` (`Con
 
 `contributor-collect.coordinator` (default every 30s) fans out per-tenant `contributor-collect.unit` jobs. Each unit runs due contributor jobs for that tenant, isolating failures. Run timestamps live in `billing_contributor_job_runs`. See [Dynamic provider plugins](./dynamic-provider-plugins.md).
 
-First-party integrated stacks currently declare no extra tabs; product-specific stack UIs ship as compile-time `ContributorUiModule` entries (empty today) or via `DYNAMIC_INTEGRATED_STACK_MODULES`. Script declarative tabs are stored on the template and editable via the script admin API (see [Scripts](./scripts.md)).
+First-party integrated stacks currently declare no extra tabs; product-specific stack UIs ship in the console part of a contributor or via `DYNAMIC_INTEGRATED_STACK_MODULES`. Script declarative tabs are stored on the template and editable via the script admin API (see [Scripts](./scripts.md)).
 
 ## Meter history
 

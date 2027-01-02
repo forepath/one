@@ -1,14 +1,17 @@
+import {
+  providerKindOf,
+  resolveItemProvider,
+  type ServerInfo,
+  serviceDefaultName,
+} from '@forepath/decabill/backend/util-contributor-host';
+
 import { toApiServiceTypeId } from '../constants/service-type-id.constants';
 import type { ServerInfoResponseDto } from '../dto/server-info-response.dto';
 import type { SubscriptionItemResponseDto } from '../dto/subscription-item-response.dto';
 import type { ProvisioningStatus } from '../entities/subscription-item.entity';
 import type { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 
-import { resolveItemProvider } from './provider-selection.utils';
-import type { ServerInfo } from './provisioning.utils';
 import { normalizeProvisioningService } from './scripts/script-dispatch.utils';
-import { providerKindOf } from './service-kind.utils';
-import { serviceDefaultName } from './service-name.utils';
 
 export function mapSubscriptionItemToResponse(
   item: {

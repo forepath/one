@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-signing-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/signing/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:area",
+    "area:signing",
+    "license:agpl"
+  ],
+  "targets": {}
+}

@@ -1,3 +1,9 @@
+import { type SpoolJob } from '@decabill/output-api';
+import {
+  canSeeInternalCosts,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -19,10 +25,6 @@ import {
 import { StreamableFile } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { SpoolPrintoutService } from '../../spooler/spool-printout.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import type { RequestWithUser } from '../../utils/billing-access.utils';
-import { canSeeInternalCosts, getUserFromRequest } from '../../utils/billing-access.utils';
 // Request DTOs are value imports: with `import type` the emitted param metadata is `Object` and the global
 // ValidationPipe silently skips validation (e.g. `amountNet`, `priceLimitNet`).
 import {
@@ -42,6 +44,7 @@ import {
   type ProjectSummaryResponseDto,
   type ProjectUnbilledTimeBoundsDto,
 } from '../dto/project.dto';
+import { ProjectPrintsService } from '../services/project-prints.service';
 import { ProjectStatisticsService } from '../services/project-statistics.service';
 import { ProjectsAdminService } from '../services/projects-admin.service';
 
@@ -50,7 +53,7 @@ import { ProjectsAdminService } from '../services/projects-admin.service';
 export class AdminProjectsController {
   constructor(
     private readonly projectsAdminService: ProjectsAdminService,
-    @Optional() private readonly printouts?: SpoolPrintoutService,
+    private readonly prints: ProjectPrintsService,
     @Optional() private readonly statistics?: ProjectStatisticsService,
   ) {}
 
@@ -142,12 +145,8 @@ export class AdminProjectsController {
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: ProjectEffortReportRequestDto,
     @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    if (!this.printouts) {
-      throw new BadRequestException('The spooler is not available');
-    }
-
-    return mapSpoolJob(await this.printouts.spoolProjectEffortReport(id, dto, getUserFromRequest(req).userId));
+  ): Promise<SpoolJob> {
+    return await this.prints.printEffortReport(id, dto, getUserFromRequest(req).userId);
   }
 
   @RequireScopes('projects:admin')

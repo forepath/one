@@ -145,7 +145,7 @@ Die Anwendung verwaltet ihren Zustand mit NgRx in folgenden State-Slices:
 
 ## Routing
 
-Die Routen sind in der Framework-Bibliothek `libs/domains/agenstra/frontend/feature-agent-console/src/lib/agent-console.routes.ts` definiert. Die wichtigsten:
+Die Routen sind in der Framework-Bibliothek `libs/domains/agenstra/frontend/feature-agent-console/src/lib/agent-console.routes.ts` definiert. Seiten, State und Effects der einzelnen Themen liegen daneben in `parts/`. Die wichtigsten:
 
 - ``(leer) → Weiterleitung zu`clients`
 - **Identity** `identityAuthRoutes` (Anmeldung, Registrierung, Passwort zurücksetzen, E-Mail-Bestätigung, Benutzerverwaltung), unter der Shell-Komponente zusammengeführt

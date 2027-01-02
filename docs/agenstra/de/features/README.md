@@ -212,6 +212,18 @@ Gemeinsame Node-, NestJS- und Angular-Bibliotheken auf Basis der OpenAI-kompatib
 - Kontext-Provider pro Runde, Konversationen (Chat-Sitzungen) und die Tool-Schleife des Clients
 - Runden vom Produkt-Backend an dessen Frontend weiterleiten (SSE), mit Chat-Zustand in NgRx
 
+### [Pakete](./packages.md)
+
+Prüfen Sie zusätzliche Pakete, bevor sie innerhalb der Anwendung laufen, und bestätigen Sie solche ohne vertrauenswürdige Signatur.
+
+### [Pakete entwickeln](./building-packages.md)
+
+Wie Entwickler ein Paket schreiben: eine Beschreibung, die Regeln und wie das Paket erstellt wird.
+
+### [Warteschlangen](./queues.md)
+
+Zustand von Hintergrundjobs, Zeitplänen und Diensten (Administratoren)
+
 ### [Webhooks](./webhooks.md)
 
 Ausgehende Webhook-Endpunkte auf Instanzebene für Controller-Ereignisse, optional gefiltert nach Workspaces.

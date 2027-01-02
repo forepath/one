@@ -1,11 +1,10 @@
+import type { TenantsApi } from '@decabill/platform-api';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { BadRequestException } from '@nestjs/common';
 
 import { resolveAccountingScope, type AccountingViewScope } from '../../accounting/utils/accounting-scope.util';
-import type { BillingNotificationEventType } from '../../notifications/billing-notification.events';
-import type { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import type { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
-import { resolveAdminViewTenant } from '../../utils/admin-view-tenant.util';
+import type { VehiclesEventsService } from '../../notifications/vehicles/vehicles-events.service';
+import type { VehiclesEventType } from '../../notifications/vehicles/vehicles-events.types';
 import { VEHICLES_ALL_TENANTS } from '../constants/vehicle.constants';
 
 export type VehicleViewScope = AccountingViewScope;
@@ -14,23 +13,17 @@ export type VehicleViewScope = AccountingViewScope;
  * Read scope (TENANTS_ALLOW_GLOBAL_VIEWS): the request tenant by default; another tenant or `all` (read-only aggregate
  * across tenants) only for allowlisted tenants.
  */
-export function resolveVehicleReadScope(
-  globalViews: TenantsGlobalViewsConfigService,
-  viewTenantId?: string | null,
-): VehicleViewScope {
+export function resolveVehicleReadScope(globalViews: TenantsApi, viewTenantId?: string | null): VehicleViewScope {
   return resolveAccountingScope(globalViews, viewTenantId);
 }
 
 /** Write tenant: the request tenant, or another tenant for allowlisted tenants. `all` is read-only. */
-export function resolveVehicleWriteTenant(
-  globalViews: TenantsGlobalViewsConfigService,
-  viewTenantId?: string | null,
-): string {
+export function resolveVehicleWriteTenant(globalViews: TenantsApi, viewTenantId?: string | null): string {
   if (viewTenantId?.trim() === VEHICLES_ALL_TENANTS) {
     throw new BadRequestException('Choose a tenant: the aggregate of all tenants is read-only');
   }
 
-  return resolveAdminViewTenant(globalViews, viewTenantId);
+  return globalViews.resolveViewTenant(viewTenantId);
 }
 
 /** SQL tenant condition for an aliased table (`$n` placeholder) or `TRUE` for the aggregate view. */
@@ -46,9 +39,9 @@ export function tenantCondition(scope: VehicleViewScope, alias: string, params: 
 
 /** Publishes a fleet webhook event in the scope of the written tenant. Best effort. */
 export function publishVehicleEvent(
-  publisher: BillingNotificationPublisher | undefined,
+  publisher: VehiclesEventsService | undefined,
   tenantId: string,
-  type: BillingNotificationEventType,
+  type: VehiclesEventType,
   data: Record<string, unknown>,
 ): void {
   if (!publisher) {

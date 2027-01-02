@@ -1,5 +1,10 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import type {
+  ToolEmbedDiffLine,
+  ToolEmbedTodoStatus,
+  ToolEmbedView,
+} from '@forepath/agenstra/frontend/util-contributor-host';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -10,27 +15,22 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 
 import { AgentChatHandoffNavigationService } from '../agent-chat-handoff-navigation.service';
-import type {
-  AgentChatDiffLineEmbed,
-  AgentChatTodoStatus,
-  AgentChatToolEmbedView,
-} from '../agent-chat-tool-embed-view';
 
-type TodosEmbed = Extract<AgentChatToolEmbedView, { kind: 'todos' }>;
-type BashEmbed = Extract<AgentChatToolEmbedView, { kind: 'bash' }>;
-type ReadEmbed = Extract<AgentChatToolEmbedView, { kind: 'read' }>;
-type GlobEmbed = Extract<AgentChatToolEmbedView, { kind: 'glob' }>;
-type GrepEmbed = Extract<AgentChatToolEmbedView, { kind: 'grep' }>;
-type EditEmbed = Extract<AgentChatToolEmbedView, { kind: 'edit' }>;
-type WriteEmbed = Extract<AgentChatToolEmbedView, { kind: 'write' }>;
-type PatchEmbed = Extract<AgentChatToolEmbedView, { kind: 'patch' }>;
-type WebfetchEmbed = Extract<AgentChatToolEmbedView, { kind: 'webfetch' }>;
-type WebsearchEmbed = Extract<AgentChatToolEmbedView, { kind: 'websearch' }>;
-type TaskEmbed = Extract<AgentChatToolEmbedView, { kind: 'task' }>;
-type SkillEmbed = Extract<AgentChatToolEmbedView, { kind: 'skill' }>;
-type InvalidEmbed = Extract<AgentChatToolEmbedView, { kind: 'invalid' }>;
-type HandoffEmbed = Extract<AgentChatToolEmbedView, { kind: 'handoff' }>;
-type HandoffResponseEmbed = Extract<AgentChatToolEmbedView, { kind: 'handoffResponse' }>;
+type TodosEmbed = Extract<ToolEmbedView, { kind: 'todos' }>;
+type BashEmbed = Extract<ToolEmbedView, { kind: 'bash' }>;
+type ReadEmbed = Extract<ToolEmbedView, { kind: 'read' }>;
+type GlobEmbed = Extract<ToolEmbedView, { kind: 'glob' }>;
+type GrepEmbed = Extract<ToolEmbedView, { kind: 'grep' }>;
+type EditEmbed = Extract<ToolEmbedView, { kind: 'edit' }>;
+type WriteEmbed = Extract<ToolEmbedView, { kind: 'write' }>;
+type PatchEmbed = Extract<ToolEmbedView, { kind: 'patch' }>;
+type WebfetchEmbed = Extract<ToolEmbedView, { kind: 'webfetch' }>;
+type WebsearchEmbed = Extract<ToolEmbedView, { kind: 'websearch' }>;
+type TaskEmbed = Extract<ToolEmbedView, { kind: 'task' }>;
+type SkillEmbed = Extract<ToolEmbedView, { kind: 'skill' }>;
+type InvalidEmbed = Extract<ToolEmbedView, { kind: 'invalid' }>;
+type HandoffEmbed = Extract<ToolEmbedView, { kind: 'handoff' }>;
+type HandoffResponseEmbed = Extract<ToolEmbedView, { kind: 'handoffResponse' }>;
 
 @Component({
   selector: 'framework-agent-chat-tool-embed',
@@ -43,7 +43,7 @@ type HandoffResponseEmbed = Extract<AgentChatToolEmbedView, { kind: 'handoffResp
 export class AgentChatToolEmbedComponent {
   private readonly handoffNavigation = inject(AgentChatHandoffNavigationService);
 
-  readonly embed = input.required<AgentChatToolEmbedView>();
+  readonly embed = input.required<ToolEmbedView>();
 
   protected readonly todosLabel = $localize`:@@featureChat-toolEmbedTodos:Todos`;
   protected readonly commandLabel = $localize`:@@featureChat-toolEmbedCommand:Command`;
@@ -180,7 +180,7 @@ export class AgentChatToolEmbedComponent {
     return e.kind === 'invalid' ? e : null;
   }
 
-  todoStatusColor(status: AgentChatTodoStatus): FpcBadgeColor {
+  todoStatusColor(status: ToolEmbedTodoStatus): FpcBadgeColor {
     switch (status) {
       case 'completed':
         return 'success';
@@ -195,7 +195,7 @@ export class AgentChatToolEmbedComponent {
     }
   }
 
-  todoStatusLabel(status: AgentChatTodoStatus): string {
+  todoStatusLabel(status: ToolEmbedTodoStatus): string {
     switch (status) {
       case 'completed':
         return $localize`:@@featureChat-toolEmbedTodoCompleted:Completed`;
@@ -218,7 +218,7 @@ export class AgentChatToolEmbedComponent {
     return $localize`:@@featureChat-toolEmbedInvalidMessage:${tool}:toolName:: ${error}:errorText:`;
   }
 
-  asDiffLines(prefix: '+' | '-', text: string): AgentChatDiffLineEmbed[] {
+  asDiffLines(prefix: '+' | '-', text: string): ToolEmbedDiffLine[] {
     return text
       .replace(/\r\n/g, '\n')
       .split('\n')
@@ -228,7 +228,7 @@ export class AgentChatToolEmbedComponent {
       }));
   }
 
-  diffLineClass(line: AgentChatDiffLineEmbed): string {
+  diffLineClass(line: ToolEmbedDiffLine): string {
     switch (line.kind) {
       case 'add':
         return 'agent-chat-tool-embed__diff-line--add';

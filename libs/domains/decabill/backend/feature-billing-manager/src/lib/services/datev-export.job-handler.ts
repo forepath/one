@@ -1,12 +1,12 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { DEFAULT_TENANT, runWithTenantId } from '@forepath/shared/backend';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { DatevExportScope, DatevExportStatus } from '../constants/datev-export.constants';
 import type { DatevExportUnitPayload } from '../queue/datev-export.payload';
 import { DatevExportRepository } from '../repositories/datev-export.repository';
 import { resolvePreviousCalendarMonth } from '../utils/datev-format.util';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { DatevExportConfigService } from './datev-export-config.service';
 import { DatevExportService } from './datev-export.service';
 
@@ -18,7 +18,7 @@ export class DatevExportJobHandler {
     private readonly configService: DatevExportConfigService,
     private readonly exportRepository: DatevExportRepository,
     private readonly exportService: DatevExportService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
   ) {}
 
   resolvePreviousMonth(reference = new Date()): { year: number; month: number; periodStart: Date; periodEnd: Date } {

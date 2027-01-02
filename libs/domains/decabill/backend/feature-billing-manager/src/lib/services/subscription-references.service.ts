@@ -1,21 +1,22 @@
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
-
-import type { CustomerReferencesInputDto } from '../dto/customer-reference.dto';
-import { SubscriptionStatus, type SubscriptionEntity } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
-import { ServicePlansRepository } from '../repositories/service-plans.repository';
-import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { mapSubscriptionToSearchDocument } from '../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
+  CUSTOMER_REFERENCES,
+  type CustomerReferenceActor,
+  type CustomerReferencesApi,
   customerReferencesFromPayload,
   pickCustomerReferences,
   toCustomerReferencesPayload,
-} from '../utils/customer-reference.utils';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
+} from '@decabill/profiles-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { type CustomerReferenceActor, CustomerReferencesService } from './customer-references.service';
+import type { CustomerReferencesInputDto } from '../dto/customer-reference.dto';
+import { type SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
+import { ServicePlansRepository } from '../repositories/service-plans.repository';
+import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { mapSubscriptionToSearchDocument } from '../search/subscriptions/subscriptions-search-document.utils';
 
 /**
  * The customer's references of a subscription (e.g. a new purchase order per contract year): replaced as a whole and
@@ -26,10 +27,10 @@ export class SubscriptionReferencesService {
   constructor(
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
-    private readonly auditLog: BillingAuditLogService,
-    @Optional() private readonly customerReferences?: CustomerReferencesService,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferences?: CustomerReferencesApi,
   ) {}
 
   /**
@@ -79,7 +80,7 @@ export class SubscriptionReferencesService {
     const plan = await this.servicePlansRepository.findById(updated.planId);
 
     this.billingNotificationPublisher.publishSubscription('subscription.updated', updated, plan ?? undefined);
-    this.billingSearchIndexService.scheduleUpsert(
+    this.searchIndex.scheduleUpsert(
       'subscriptions',
       mapSubscriptionToSearchDocument(updated, getRequiredTenantId(), { planName: plan?.name }),
     );

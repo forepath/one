@@ -120,17 +120,17 @@ When an agent is deleted:
 
 ## Agent Types
 
-Agenstra uses **OpenCode** exclusively as the agent harness. Each agent stores `agentType: opencode` for metrics/history.
+**OpenCode** is the AI assistant that is built in. Each agent stores `agentType: opencode` for metrics/history.
 
 ### Available Types
 
-- **`opencode`** (only) — OpenCode via HTTP API (`opencode serve` in the worker container)
+- **`opencode`** (built in): OpenCode via HTTP API (`opencode serve` in the worker container)
 
 The provider advertises capabilities (including chat/streaming/tools/questions) on manager config and agent profile responses.
 
 ### Adding New Agent Types
 
-Harness plugins (`DYNAMIC_AGENT_PROVIDERS`) are no longer supported. Chat-filter dynamic plugins remain available — see [Dynamic provider plugins](./dynamic-provider-plugins.md).
+Packages can add other AI assistants and chat filters to the agent manager, see [Building packages](./building-packages.md) and [Packages](./packages.md). New agents are always created with the type `opencode` so far. `DYNAMIC_AGENT_PROVIDERS` is no longer read, `DYNAMIC_CHAT_FILTERS` keeps working, see [Dynamic provider plugins](./dynamic-provider-plugins.md).
 
 ## Agent Operations
 

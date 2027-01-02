@@ -1,4 +1,4 @@
-import type { InstanceDependencyHealth } from '@forepath/shared/backend';
+import type { InstanceDependencyHealth, WaitingLine } from '@forepath/shared/backend';
 
 export class InstanceStatusResponseDto {
   instanceId!: string;
@@ -9,4 +9,6 @@ export class InstanceStatusResponseDto {
   startedAt!: string;
   uptimeSeconds!: number;
   dependencies!: InstanceDependencyHealth;
+  /** Work that waits in the memory of the manager, such as chats. */
+  waitingLines!: WaitingLine[];
 }

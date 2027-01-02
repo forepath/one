@@ -324,6 +324,7 @@ class BillingWorld {
       undefined,
       undefined,
       undefined,
+      undefined,
       currencyPricing,
       addonRows,
       promotions,

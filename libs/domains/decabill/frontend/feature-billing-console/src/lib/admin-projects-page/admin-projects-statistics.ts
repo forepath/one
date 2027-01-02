@@ -5,6 +5,11 @@ import {
   type ProjectsStatisticsResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
+  billingLocale,
+  DEFAULT_BILLING_CURRENCY,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import {
   fpcChart,
   fpcChartCountAxis,
   fpcChartValueAxis,
@@ -13,7 +18,6 @@ import {
 import type { ApexAxisChartSeries, ApexChart, ApexTooltip, ApexYAxis } from 'ng-apexcharts';
 
 import { accountingMonthLabel, accountingSeriesChart, type AccountingSeriesChart } from '../accounting/accounting-ui';
-import { billingLocale, DEFAULT_BILLING_CURRENCY, formatBillingMoney } from '../billing-format';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

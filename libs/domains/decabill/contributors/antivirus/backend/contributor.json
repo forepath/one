@@ -1,0 +1,8 @@
+{
+  "key": "antivirus",
+  "displayName": "Antivirus",
+  "publisher": "ForePath",
+  "hostApi": {
+    "decabill": 1
+  }
+}

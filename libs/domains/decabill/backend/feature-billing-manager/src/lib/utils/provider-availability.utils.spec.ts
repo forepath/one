@@ -1,11 +1,25 @@
+import { registerProviderEnvDefaultFields } from '@forepath/decabill/backend/util-contributor-host';
+
+import { registerTestClouds } from '../testing/clouds.testing';
+
 import { isPlanOrderable, resolveOrderProvider, usablePlanProviders } from './provider-availability.utils';
-import { AWS_ENV_DEFAULT_FIELDS, registerProviderEnvDefaultFields } from './provider-env-defaults.utils';
 
 describe('provider availability', () => {
+  beforeAll(() => registerTestClouds());
+
   const saved = { ...process.env };
 
   beforeEach(() => {
-    registerProviderEnvDefaultFields('aws', AWS_ENV_DEFAULT_FIELDS);
+    registerProviderEnvDefaultFields(
+      'aws',
+      ['AWS_PROVISIONING_ACCESS_KEY_ID', 'AWS_PROVISIONING_SECRET_ACCESS_KEY'].map((envKey) => ({
+        envKey,
+        label: envKey,
+        sensitive: true,
+        type: 'string',
+        required: true,
+      })),
+    );
     delete process.env['HETZNER_API_TOKEN'];
     delete process.env['AWS_PROVISIONING_ACCESS_KEY_ID'];
     delete process.env['AWS_PROVISIONING_SECRET_ACCESS_KEY'];

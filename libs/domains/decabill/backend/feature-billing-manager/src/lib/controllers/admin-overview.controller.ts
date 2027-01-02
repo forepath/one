@@ -1,9 +1,13 @@
+import {
+  canSeeInternalCosts,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Controller, Get, Query, Req } from '@nestjs/common';
 
 import type { AdminOverviewResponseDto } from '../dto/admin-overview.dto';
 import { AdminOverviewService } from '../services/admin-overview.service';
-import { canSeeInternalCosts, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 /** Admin dashboard: key figures of the request tenant, another tenant or all tenants (TENANTS_ALLOW_GLOBAL_VIEWS). */
 @Controller('admin/billing/overview')

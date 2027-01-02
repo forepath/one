@@ -16,7 +16,6 @@ import {
   isIsolationLevelAvailable,
   isolationLevelLabel,
   isolationRuntimeStateLabel,
-  isGvisorIsolationLevel,
   isKnownIsolationLevel,
   ISOLATION_LEVELS_STRONGEST_FIRST,
   getSelectableIsolationLevels,
@@ -285,9 +284,6 @@ describe('isolation-level.util', () => {
       expect(ISOLATION_LEVELS_STRONGEST_FIRST).toEqual(['microvm', 'sandboxed-kvm', 'sandboxed', 'standard']);
       expect(isolationLevelLabel('sandboxed-kvm')).toBe('Sandboxed (gVisor on KVM)');
       expect(getIsolationBadgeColor('sandboxed-kvm')).toBe('primary');
-      expect(isGvisorIsolationLevel('sandboxed-kvm')).toBe(true);
-      expect(isGvisorIsolationLevel('sandboxed')).toBe(true);
-      expect(isGvisorIsolationLevel('standard')).toBe(false);
       expect(isKnownIsolationLevel('sandboxed-kvm')).toBe(true);
       expect(isKnownIsolationLevel('kata')).toBe(false);
     });
@@ -403,7 +399,6 @@ describe('isolation-level.util', () => {
       expect(isolationLevelLabel('microvm')).toBe('MicroVM (KVM)');
       expect(isolationLevelDescription('microvm')).toContain('virtual machine');
       expect(getIsolationBadgeColor('microvm')).toBe('dark');
-      expect(isGvisorIsolationLevel('microvm')).toBe(false);
       expect(isKnownIsolationLevel('microvm')).toBe(true);
     });
 

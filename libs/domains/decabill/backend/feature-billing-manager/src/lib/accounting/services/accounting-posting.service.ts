@@ -1,9 +1,19 @@
+import { OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
+import { SUPPLIERS, type SupplierRecord, type SuppliersApi } from '@decabill/profiles-api';
+import { EXCHANGE_RATES, type ExchangeRatesApi, TaxMode } from '@decabill/tax-currency-api';
+import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
+import {
+  AccountingAccountRole as R,
+  CanonicalTaxCode as C,
+  TaxCodeKind,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { FALLBACK_OUTPUT_LANGUAGE } from '@forepath/shared/backend';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { publishAfterCommit } from '@forepath/shared/backend/util-database';
+import { allocateCents, fromCents, toCents } from '@forepath/shared/shared/util-currency';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../../constants/settlement.constants';
-import { TaxMode } from '../../constants/tax-mode.constants';
 import { CostCenterResolverService } from '../../cost-centers/services/cost-center-resolver.service';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
 import { InvoiceCreditDocumentEntity } from '../../entities/invoice-credit-document.entity';
@@ -11,34 +21,25 @@ import { InvoiceLineItemEntity } from '../../entities/invoice-line-item.entity';
 import { InvoiceEntity } from '../../entities/invoice.entity';
 import { SupplierInvoiceLineItemEntity } from '../../entities/supplier-invoice-line-item.entity';
 import { SupplierInvoiceEntity } from '../../entities/supplier-invoice.entity';
-import { SupplierProfileEntity } from '../../entities/supplier-profile.entity';
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { publishAfterCommit } from '../../notifications/publish-after-commit';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import { SHIPPING_LINE_KIND } from '../../shipping/constants/shipping.constants';
 import {
-  AccountingAccountRole as R,
   CounterpartyType,
   JournalEntryKind,
   JournalLinkRole,
   JournalLinkType,
   JournalSourceType,
-  TaxCodeKind,
 } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
 import { AccountingJournalEntryEntity } from '../entities/accounting-journal-entry.entity';
 import { AccountingTaxCodeEntity } from '../entities/accounting-tax-code.entity';
 import type { AccountingPostingPort } from '../ports/accounting-posting.port';
-import { CanonicalTaxCode as C } from '../profiles/accounting-profile.types';
-import { toBookingDate } from '../utils/accounting-date.util';
-import { allocateCents, fromCents, toCents } from '../utils/accounting-money.util';
 
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
 import { AccountingFixedAssetService } from './accounting-fixed-asset.service';
-import { AccountingFxService } from './accounting-fx.service';
 import { AccountingJournalService, type JournalLineInput, type PostEntryInput } from './accounting-journal.service';
 
 /** Revenue role per canonical output tax code. */
@@ -141,11 +142,12 @@ export class AccountingPostingService implements AccountingPostingPort {
     private readonly charts: AccountingChartService,
     private readonly fiscalYears: AccountingFiscalYearService,
     private readonly journal: AccountingJournalService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     private readonly assets: AccountingFixedAssetService,
+    @Inject(SUPPLIERS) private readonly suppliers: SuppliersApi<EntityManager>,
     @Optional() private readonly costCenters?: CostCenterResolverService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
-    @Optional() private readonly outputLanguage?: BillingOutputLanguageService,
+    @Optional() private readonly notifications?: AccountingEventsService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage?: OutputLanguageApi,
   ) {}
 
   /**
@@ -929,9 +931,7 @@ export class AccountingPostingService implements AccountingPostingPort {
     }
 
     const chartId = await this.chartFor(date, manager);
-    const supplier = await manager
-      .getRepository(SupplierProfileEntity)
-      .findOneOrFail({ where: { id: invoice.supplierId } });
+    const supplier = await this.getSupplier(invoice.supplierId, manager);
     const tenantId = supplier.tenantId;
     const lines = await manager.getRepository(SupplierInvoiceLineItemEntity).find({ where: { invoiceId: invoice.id } });
     const conv = await this.fxFor(invoice.currency, toBookingDate(invoice.issueDate ?? invoice.issuedAt), manager);
@@ -1047,9 +1047,7 @@ export class AccountingPostingService implements AccountingPostingPort {
     const invoice = await manager
       .getRepository(SupplierInvoiceEntity)
       .findOneOrFail({ where: { id: settlement.documentId } });
-    const supplier = await manager
-      .getRepository(SupplierProfileEntity)
-      .findOneOrFail({ where: { id: invoice.supplierId } });
+    const supplier = await this.getSupplier(invoice.supplierId, manager);
     const chartId = await this.chartFor(date, manager);
     const payables = await this.role(manager, chartId, R.PAYABLES);
     const invoiceConv = await this.fxFor(
@@ -1521,10 +1519,18 @@ export class AccountingPostingService implements AccountingPostingPort {
     }
   }
 
+  private async getSupplier(id: string, manager: EntityManager): Promise<SupplierRecord> {
+    const supplier = await this.suppliers.findInAnyTenant(id, manager);
+
+    if (!supplier) throw new Error(`The supplier ${id} of a document is missing`);
+
+    return supplier;
+  }
+
   private async supplierExpenseAccount(
     manager: EntityManager,
     chartId: string,
-    supplier: SupplierProfileEntity,
+    supplier: SupplierRecord,
     reverseCharge: string | null,
   ): Promise<string> {
     const configured = supplier.defaultExpenseAccountNumber

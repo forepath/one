@@ -24,4 +24,6 @@ module.exports = {
   // would silently win over a `--maxWorkers` passed on the command line.
   maxWorkers: 2,
   workerIdleMemoryLimit: '1GB',
+  // The first test of a file also pays for loading the code. On a busy machine that alone can take the usual 5 seconds.
+  testTimeout: 20_000,
 };

@@ -8,6 +8,8 @@ import {
   type InventoryMovement,
   type InventoryMovementType,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import {
   FpcAlertComponent,
   fpcCopyText,
@@ -20,16 +22,10 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 
-import { formatBillingDateTime } from '../../billing-format';
-import { dbCopyIdItem } from '../../shared/data-list';
 import { dbServerPaging } from '../../shared/server-paging';
-import {
-  formatInventoryQuantity,
-  INVENTORY_REASON_LABELS,
-  inventoryMovementState,
-  saveInventoryBlob,
-} from '../inventory-labels';
+import { formatInventoryQuantity, INVENTORY_REASON_LABELS, inventoryMovementState } from '../inventory-labels';
 import { InventoryNavComponent } from '../inventory-nav/inventory-nav.component';
 import { InventoryRouteCellComponent } from '../inventory-route-cell/inventory-route-cell.component';
 
@@ -182,6 +178,6 @@ export class InventoryDocumentsPageComponent implements OnInit, OnDestroy {
     this.service
       .downloadMovementPdf(row.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((blob) => saveInventoryBlob(blob, `${row.documentNumber}.pdf`));
+      .subscribe((blob) => saveFile(blob, `${row.documentNumber}.pdf`));
   }
 }

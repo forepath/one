@@ -1,6 +1,6 @@
+import { resolveAccountingTimezone } from '@forepath/decabill/backend/util-booking-date';
 import { FALLBACK_OUTPUT_LANGUAGE, outputFormatter, type OutputLanguage } from '@forepath/shared/backend/util-i18n';
 
-import { resolveAccountingTimezone } from '../../accounting/utils/accounting-date.util';
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
 
 /** Duration of work or travel (`1h 30m` / `1 Std. 30 Min.`). */

@@ -1,4 +1,4 @@
-import { TaxCategory } from '../constants/tax-category.constants';
+import { TaxCategory } from '@decabill/tax-currency-api';
 
 import { enrichPricingWithTax } from './pricing-tax.utils';
 

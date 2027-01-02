@@ -17,8 +17,8 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 
-import { numberInputValue } from '../../optional-number-input.util';
 import { VehicleSelectComponent } from '../vehicle-select/vehicle-select.component';
 import {
   maintenanceKindLabel,

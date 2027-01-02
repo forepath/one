@@ -1,16 +1,17 @@
-import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
-import type { ServicePlanEntity } from '../entities/service-plan.entity';
-import { CurrencyPriceUnavailableException } from '../services/currency-pricing.service';
-import type { ProviderServerTypesService } from '../services/provider-server-types.service';
-import type { SubscriptionCurrencyPricingService } from '../services/subscription-currency-pricing.service';
-import type { ComputeLinesOptions, TaxCalculationService } from '../services/tax-calculation.service';
+import { type ComputeLinesOptions, type TaxCalculationApi } from '@decabill/tax-currency-api';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
 
-import { resolvePlanTaxCategory } from './plan-tax.utils';
+import { planPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
 import {
-  ignoreProviderPriceUnavailable,
   resolveSubscriptionBillingBaseOverride,
   type SubscriptionItemBillingContext,
-} from './server-type-billing.utils';
+} from '../catalog/utils/period-price.utils';
+import type { ServicePlanEntity } from '../entities/service-plan.entity';
+import { ignoreProviderPriceUnavailable } from '../servers/utils/provider-price.utils';
+import type { ProviderServerTypesService } from '../services/provider-server-types.service';
+import type { SubscriptionCurrencyPricingService } from '../services/subscription-currency-pricing.service';
+
+import { resolvePlanTaxCategory } from './plan-tax.utils';
 import { extractSubscriptionCurrencyPricing } from './subscription-currency-pricing.util';
 
 /**
@@ -26,7 +27,7 @@ export async function resolvePeriodTotalPriceInCurrency(params: {
   items: SubscriptionItemBillingContext[];
   subscriptionCurrencyPricing: SubscriptionCurrencyPricingService | undefined;
   providerServerTypesService: ProviderServerTypesService;
-  taxCalculationService: TaxCalculationService;
+  taxCalculationService: TaxCalculationApi;
   computeOptions?: ComputeLinesOptions;
 }): Promise<number | undefined> {
   if (!params.subscriptionCurrencyPricing) {

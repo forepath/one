@@ -1,0 +1,1761 @@
+paths:
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus:
+    get:
+      summary: Antivirus status and scans
+      operationId: getAntivirusOverview
+      security:
+        - bearerAuth: [antivirus:read]
+      description: |
+        Reads the ClamAV status on the server (version, signature databases, update service, scanner, schedule, quarantine count) and returns it with the latest 50 scans. Finished scans are completed on the way (findings, `antivirus_scan.completed` / `antivirus_scan.failed`, `antivirus_threat.detected` and the threat email, once per scan). A server without ClamAV answers with `status.installed: false`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:read`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusOverview'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans/{scanId}:
+    get:
+      summary: Antivirus scan with findings
+      operationId: getAntivirusScan
+      security:
+        - bearerAuth: [antivirus:read]
+      description: |
+        One scan with its findings (paths and signatures; never part of webhooks). While running or after a failure, `logTail` carries the last scanner output.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:read`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scanId
+          in: path
+          required: true
+          description: Scan id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusScanDetail'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans:
+    post:
+      summary: Start an antivirus scan
+      operationId: startAntivirusScan
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        Starts a scan of the whole system (without /proc, /sys, /dev, /run) or of up to 16 absolute paths as a detached systemd unit on the server. One scan per service at a time (409 otherwise). Audit `antivirus.scan.start`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AntivirusStartScanRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusScan'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans/{scanId}/cancel:
+    post:
+      summary: Stop a running antivirus scan
+      operationId: cancelAntivirusScan
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        Stops the scan (status `canceled`, no result webhooks). Audit `antivirus.scan.cancel`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scanId
+          in: path
+          required: true
+          description: Scan id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans/{scanId}/findings/{findingId}/{action}:
+    post:
+      summary: Quarantine or delete a detected file
+      operationId: handleAntivirusFinding
+      x-mcp-access: delete
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        `quarantine` moves the file into the root-only quarantine, `delete` deletes it (regular files only, never symlinks). A file that is gone answers 409 and marks the finding `missing`. Audit `antivirus.finding.<action>`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scanId
+          in: path
+          required: true
+          description: Scan id
+          schema:
+            type: string
+            format: uuid
+        - name: findingId
+          in: path
+          required: true
+          description: Finding id
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: path
+          required: true
+          description: Finding action
+          schema:
+            type: string
+            enum: [quarantine, delete]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/quarantine:
+    get:
+      summary: List quarantined files
+      operationId: listAntivirusQuarantine
+      security:
+        - bearerAuth: [antivirus:read]
+      description: |
+        Quarantined files of the server with original path, signature, date and size.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:read`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusQuarantineResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/quarantine/{entryId}/{action}:
+    post:
+      summary: Restore or delete a quarantined file
+      operationId: handleAntivirusQuarantineEntry
+      x-mcp-access: delete
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        `restore` puts the file back (never over an existing file: 409; the original folder must exist: 409), `delete` deletes it for good. Audit `antivirus.quarantine.<action>`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: entryId
+          in: path
+          required: true
+          description: Quarantine entry id
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: path
+          required: true
+          description: Quarantine action
+          schema:
+            type: string
+            enum: [restore, delete]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/signatures/update:
+    post:
+      summary: Update the signatures now
+      operationId: updateAntivirusSignatures
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        Runs freshclam at once (its service is stopped for the run); a running clamd reloads. `ok: false` with the last output lines when the download failed (for example a rate limit). Audit `antivirus.signatures.update`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusSignatureUpdateResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/schedule:
+    put:
+      summary: Set the scheduled scans
+      operationId: setAntivirusSchedule
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        Writes the schedule (off, daily or weekly at `time`, server time) and the scan paths (empty: whole system) and (re)creates the systemd timer. Audit `antivirus.schedule.update`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AntivirusScheduleRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/settings:
+    put:
+      summary: Change scanner mode or update checks
+      operationId: updateAntivirusSettings
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        `scannerMode` switches the resident scanner (clamd) on or off; `checksPerDay` sets freshclam `Checks`. Audit `antivirus.scanner.<mode>` / `antivirus.updater.update`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AntivirusSettingsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/install:
+    post:
+      summary: Install ClamAV
+      operationId: installAntivirus
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        Starts the install in the background (the status reports `installing`). `started: false` when an install or removal already runs. Failures publish `addon.collection_failed`. Audit `antivirus.clamav.install`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusSetupResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus:
+    get:
+      tags: [Admin Billing]
+      summary: Antivirus status and scans (admin)
+      operationId: adminGetAntivirusOverview
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Reads the ClamAV status on the server (version, signature databases, update service, scanner, schedule, quarantine count) and returns it with the latest 50 scans. Finished scans are completed on the way (findings, `antivirus_scan.completed` / `antivirus_scan.failed`, `antivirus_threat.detected` and the threat email, once per scan). A server without ClamAV answers with `status.installed: false`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusOverview'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans/{scanId}:
+    get:
+      tags: [Admin Billing]
+      summary: Antivirus scan with findings (admin)
+      operationId: adminGetAntivirusScan
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        One scan with its findings (paths and signatures; never part of webhooks). While running or after a failure, `logTail` carries the last scanner output.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scanId
+          in: path
+          required: true
+          description: Scan id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusScanDetail'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans:
+    post:
+      tags: [Admin Billing]
+      summary: Start an antivirus scan (admin)
+      operationId: adminStartAntivirusScan
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Starts a scan of the whole system (without /proc, /sys, /dev, /run) or of up to 16 absolute paths as a detached systemd unit on the server. One scan per service at a time (409 otherwise). Audit `antivirus.scan.start`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AntivirusStartScanRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusScan'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans/{scanId}/cancel:
+    post:
+      tags: [Admin Billing]
+      summary: Stop a running antivirus scan (admin)
+      operationId: adminCancelAntivirusScan
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Stops the scan (status `canceled`, no result webhooks). Audit `antivirus.scan.cancel`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scanId
+          in: path
+          required: true
+          description: Scan id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans/{scanId}/findings/{findingId}/{action}:
+    post:
+      tags: [Admin Billing]
+      summary: Quarantine or delete a detected file (admin)
+      operationId: adminHandleAntivirusFinding
+      x-mcp-access: delete
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        `quarantine` moves the file into the root-only quarantine, `delete` deletes it (regular files only, never symlinks). A file that is gone answers 409 and marks the finding `missing`. Audit `antivirus.finding.<action>`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scanId
+          in: path
+          required: true
+          description: Scan id
+          schema:
+            type: string
+            format: uuid
+        - name: findingId
+          in: path
+          required: true
+          description: Finding id
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: path
+          required: true
+          description: Finding action
+          schema:
+            type: string
+            enum: [quarantine, delete]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/quarantine:
+    get:
+      tags: [Admin Billing]
+      summary: List quarantined files (admin)
+      operationId: adminListAntivirusQuarantine
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Quarantined files of the server with original path, signature, date and size.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusQuarantineResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/quarantine/{entryId}/{action}:
+    post:
+      tags: [Admin Billing]
+      summary: Restore or delete a quarantined file (admin)
+      operationId: adminHandleAntivirusQuarantineEntry
+      x-mcp-access: delete
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        `restore` puts the file back (never over an existing file: 409; the original folder must exist: 409), `delete` deletes it for good. Audit `antivirus.quarantine.<action>`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: entryId
+          in: path
+          required: true
+          description: Quarantine entry id
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: path
+          required: true
+          description: Quarantine action
+          schema:
+            type: string
+            enum: [restore, delete]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/signatures/update:
+    post:
+      tags: [Admin Billing]
+      summary: Update the signatures now (admin)
+      operationId: adminUpdateAntivirusSignatures
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Runs freshclam at once (its service is stopped for the run); a running clamd reloads. `ok: false` with the last output lines when the download failed (for example a rate limit). Audit `antivirus.signatures.update`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusSignatureUpdateResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/schedule:
+    put:
+      tags: [Admin Billing]
+      summary: Set the scheduled scans (admin)
+      operationId: adminSetAntivirusSchedule
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Writes the schedule (off, daily or weekly at `time`, server time) and the scan paths (empty: whole system) and (re)creates the systemd timer. Audit `antivirus.schedule.update`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AntivirusScheduleRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/settings:
+    put:
+      tags: [Admin Billing]
+      summary: Change scanner mode or update checks (admin)
+      operationId: adminUpdateAntivirusSettings
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        `scannerMode` switches the resident scanner (clamd) on or off; `checksPerDay` sets freshclam `Checks`. Audit `antivirus.scanner.<mode>` / `antivirus.updater.update`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AntivirusSettingsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/install:
+    post:
+      tags: [Admin Billing]
+      summary: Install ClamAV (admin)
+      operationId: adminInstallAntivirus
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Starts the install in the background (the status reports `installing`). `started: false` when an install or removal already runs. Failures publish `addon.collection_failed`. Audit `antivirus.clamav.install`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusSetupResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    AntivirusStartScanRequest:
+      type: object
+      required: [target]
+      properties:
+        target:
+          type: string
+          enum: [full, paths]
+        paths:
+          type: array
+          maxItems: 16
+          description: Absolute paths (pattern `^/[A-Za-z0-9._/@+=,:~-]*$`, no `.` / `..` segments); target `paths` only
+          items:
+            type: string
+            maxLength: 512
+    AntivirusScheduleRequest:
+      type: object
+      required: [frequency, time]
+      properties:
+        frequency:
+          type: string
+          enum: ['off', daily, weekly]
+        time:
+          type: string
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+          description: Server time
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: 1 (Monday) to 7 (Sunday); weekly only
+        paths:
+          type: array
+          maxItems: 16
+          description: Empty or omitted - whole system
+          items:
+            type: string
+            maxLength: 512
+    AntivirusSettingsRequest:
+      type: object
+      properties:
+        scannerMode:
+          type: string
+          enum: [daemon, on-demand]
+        checksPerDay:
+          type: integer
+          minimum: 1
+          maximum: 50
+    AntivirusDatabase:
+      type: object
+      required: [name, version, signatures, buildTime, updatedAt]
+      properties:
+        name:
+          type: string
+          enum: [main, daily, bytecode]
+        version:
+          type: string
+          nullable: true
+        signatures:
+          type: integer
+          nullable: true
+        buildTime:
+          type: string
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+    AntivirusSchedule:
+      type: object
+      required: [frequency, time, weekday, paths, timerActive]
+      properties:
+        frequency:
+          type: string
+          enum: ['off', daily, weekly]
+        time:
+          type: string
+        weekday:
+          type: integer
+        paths:
+          type: array
+          items:
+            type: string
+        timerActive:
+          type: boolean
+    AntivirusStatus:
+      type: object
+      required:
+        [
+          installed,
+          installing,
+          engineVersion,
+          databases,
+          signatureCount,
+          signaturesUpdatedAt,
+          daemon,
+          updater,
+          scannerMode,
+          memoryTotalBytes,
+          daemonRecommended,
+          schedule,
+          quarantineCount,
+          collectedAt,
+        ]
+      properties:
+        installed:
+          type: boolean
+        installing:
+          type: boolean
+          description: An install or removal started from Decabill runs
+        engineVersion:
+          type: string
+          nullable: true
+        databases:
+          type: array
+          items:
+            $ref: '#/components/schemas/AntivirusDatabase'
+        signatureCount:
+          type: integer
+          nullable: true
+        signaturesUpdatedAt:
+          type: string
+          format: date-time
+          nullable: true
+        daemon:
+          type: object
+          properties:
+            unit:
+              type: string
+              nullable: true
+            active:
+              type: boolean
+        updater:
+          type: object
+          properties:
+            unit:
+              type: string
+              nullable: true
+            active:
+              type: boolean
+            checksPerDay:
+              type: integer
+              nullable: true
+        scannerMode:
+          type: string
+          enum: [daemon, on-demand]
+          nullable: true
+        memoryTotalBytes:
+          type: integer
+          nullable: true
+        daemonRecommended:
+          type: boolean
+        schedule:
+          $ref: '#/components/schemas/AntivirusSchedule'
+        quarantineCount:
+          type: integer
+        collectedAt:
+          type: string
+          format: date-time
+    AntivirusScan:
+      type: object
+      required:
+        [
+          id,
+          kind,
+          paths,
+          status,
+          startedAt,
+          finishedAt,
+          scannedFiles,
+          infectedFiles,
+          warnings,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [manual, scheduled]
+        paths:
+          type: array
+          description: Empty - whole system
+          items:
+            type: string
+        status:
+          type: string
+          enum: [running, completed, failed, canceled]
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        scannedFiles:
+          type: integer
+          nullable: true
+        infectedFiles:
+          type: integer
+        warnings:
+          type: boolean
+          description: Finished, but some files could not be read
+    AntivirusFinding:
+      type: object
+      required: [id, path, signature, state, quarantineId, handledAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        path:
+          type: string
+        signature:
+          type: string
+        state:
+          type: string
+          enum: [detected, quarantined, deleted, missing]
+        quarantineId:
+          type: string
+          format: uuid
+          nullable: true
+        handledAt:
+          type: string
+          format: date-time
+          nullable: true
+    AntivirusScanDetail:
+      allOf:
+        - $ref: '#/components/schemas/AntivirusScan'
+        - type: object
+          required: [findings, findingsTruncated, rejectedRecords, logTail]
+          properties:
+            findings:
+              type: array
+              maxItems: 500
+              items:
+                $ref: '#/components/schemas/AntivirusFinding'
+            findingsTruncated:
+              type: boolean
+            rejectedRecords:
+              type: integer
+              minimum: 0
+              description: Finding records refused as untrusted (control characters, a record continuing a split file name); not truncation.
+            logTail:
+              type: string
+              nullable: true
+    AntivirusOverview:
+      type: object
+      required: [status, scans]
+      properties:
+        status:
+          $ref: '#/components/schemas/AntivirusStatus'
+        scans:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/AntivirusScan'
+    AntivirusQuarantineEntry:
+      type: object
+      required: [id, path, signature, quarantinedAt, sizeBytes]
+      properties:
+        id:
+          type: string
+          format: uuid
+        path:
+          type: string
+        signature:
+          type: string
+          nullable: true
+        quarantinedAt:
+          type: string
+          format: date-time
+          nullable: true
+        sizeBytes:
+          type: integer
+    AntivirusQuarantineResponse:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/AntivirusQuarantineEntry'
+    AntivirusActionResponse:
+      type: object
+      required: [ok, action, performedAt]
+      properties:
+        ok:
+          type: boolean
+        action:
+          type: string
+        performedAt:
+          type: string
+          format: date-time
+    AntivirusSignatureUpdateResponse:
+      type: object
+      required: [ok, performedAt, output]
+      properties:
+        ok:
+          type: boolean
+        performedAt:
+          type: string
+          format: date-time
+        output:
+          type: string
+          description: Last lines of the freshclam output
+    AntivirusSetupResponse:
+      type: object
+      required: [started]
+      properties:
+        started:
+          type: boolean

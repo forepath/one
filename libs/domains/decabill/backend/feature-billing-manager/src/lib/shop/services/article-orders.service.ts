@@ -1,46 +1,52 @@
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
+import {
+  CUSTOMERS,
+  type CustomersApi,
+  customerReferencesFromPayload,
+  pickCustomerReferences,
+  toCustomerReferencesPayload,
+} from '@decabill/profiles-api';
+import {
+  type LineItemInput,
+  TAX_CALCULATION,
+  TAX_CONTEXT,
+  type TaxCalculationApi,
+  TaxCategory,
+  type TaxContextApi,
+} from '@decabill/tax-currency-api';
 import { UsersRepository } from '@forepath/identity/backend';
 import type { OutputLanguage } from '@forepath/shared/backend';
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   Logger,
-  Optional,
   type OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { InvoiceStatus } from '../../constants/invoice-status.constants';
-import { TaxCategory } from '../../constants/tax-category.constants';
 import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inventory.constants';
 import type { InventoryArticleEntity } from '../../inventory/entities/inventory-article.entity';
 import { InventoryNumberSequencesRepository } from '../../inventory/repositories/inventory-number-sequences.repository';
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
-import type { BillingNotificationEventType } from '../../notifications/billing-notification.events';
-import { toArticleOrderWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
+import { toArticleOrderWebhookPayload } from '../../notifications/shop/shop-event-payloads';
+import { ShopEventsService } from '../../notifications/shop/shop-events.service';
+import type { ShopEventType } from '../../notifications/shop/shop-events.types';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
-import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { InvoiceService } from '../../services/invoice.service';
 import {
   PromotionApplicationService,
   type RedemptionUpdateRollback,
 } from '../../services/promotion-application.service';
 import { PromotionRedemptionService } from '../../services/promotion-redemption.service';
-import { TaxCalculationService, type LineItemInput } from '../../services/tax-calculation.service';
 import { DISPATCHED_SHIPMENT_STATUSES, ShipmentStatus } from '../../shipments/constants/shipment.constants';
 import { ShipmentsRepository } from '../../shipments/repositories/shipments.repository';
 import { SHIPPING_LINE_KIND } from '../../shipping/constants/shipping.constants';
 import { ShippingQuoteService } from '../../shipping/services/shipping-quote.service';
 import { goodsWeightKg, splitShippingByTaxCategory } from '../../shipping/utils/shipping-split.util';
-import {
-  customerReferencesFromPayload,
-  pickCustomerReferences,
-  toCustomerReferencesPayload,
-} from '../../utils/customer-reference.utils';
 import { customerLineLanguage, lineText } from '../../utils/line-text.util';
 import {
   ARTICLE_ORDER_AWAITING_DISPATCH_STATUSES,
@@ -62,11 +68,11 @@ import type {
 } from '../dto/shop.dto';
 import type { ArticleOrderLineEntity } from '../entities/article-order-line.entity';
 import type { ArticleOrderEntity } from '../entities/article-order.entity';
-import { ArticleOrdersRepository, type ArticleOrderFilters } from '../repositories/article-orders.repository';
+import { type ArticleOrderFilters, ArticleOrdersRepository } from '../repositories/article-orders.repository';
 import { evaluateArticleOrderWithdrawal } from '../utils/article-order-withdrawal.util';
 
 import { DeliveryAddressesService } from './delivery-addresses.service';
-import { describeShortages, InventoryReservationService } from './inventory-reservation.service';
+import { InventoryReservationService, describeShortages } from './inventory-reservation.service';
 import { ShopCatalogService } from './shop-catalog.service';
 
 const toMilli = (value: number | string) => Math.round(Number(value) * 1000);
@@ -105,18 +111,18 @@ export class ArticleOrdersService implements OnModuleInit {
     private readonly withdrawalRequests: InventoryWithdrawalRequestsService,
     private readonly invoiceService: InvoiceService,
     private readonly invoiceIssuance: InvoiceIssuanceService,
-    private readonly customerProfiles: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfiles: CustomersApi,
     private readonly numberSequences: InventoryNumberSequencesRepository,
     private readonly usersRepository: UsersRepository,
-    private readonly notifications: BillingNotificationPublisher,
-    private readonly auditLog: BillingAuditLogService,
-    private readonly taxCalculation: TaxCalculationService,
-    private readonly taxContext: InvoiceTaxContextService,
+    private readonly notifications: ShopEventsService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Inject(TAX_CALCULATION) private readonly taxCalculation: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly taxContext: TaxContextApi,
     @Optional() private readonly shipments?: ShipmentsRepository,
     @Optional() private readonly promotionRedemptions?: PromotionRedemptionService,
     @Optional() private readonly promotionApplications?: PromotionApplicationService,
     @Optional() private readonly shippingQuotes?: ShippingQuoteService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   onModuleInit(): void {
@@ -145,7 +151,7 @@ export class ArticleOrdersService implements OnModuleInit {
     dto: CreateArticleOrderDto,
     promotions: Array<{ code: string; articleIds: string[] }>,
   ): Promise<{ order: ArticleOrderResponseDto; lostPromotionCodes: string[] }> {
-    if (!this.customerProfiles.isProfileComplete(await this.customerProfiles.getByUserId(userId))) {
+    if (!this.customerProfiles.isProfileComplete(await this.customerProfiles.findByUserId(userId))) {
       throw new BadRequestException('A complete billing profile is required to order');
     }
 
@@ -951,7 +957,7 @@ export class ArticleOrdersService implements OnModuleInit {
     }
   }
 
-  private async publish(event: BillingNotificationEventType, orderId: string): Promise<void> {
+  private async publish(event: ShopEventType, orderId: string): Promise<void> {
     try {
       const response = await this.get(orderId);
 

@@ -1,16 +1,16 @@
-import { getMissingPatScopes, RequireScopes } from '@forepath/identity/backend';
+import { getAuthenticatedUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import type { CustomerTaskView } from '@forepath/decabill/backend/util-contributor-host';
+import { getMissingPatScopes, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Put, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import { getAuthenticatedUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
-
 import { CheckCustomerTaskDto, CustomerTaskParamsDto, type CustomerTaskListDto } from './customer-tasks.dto';
 import { CustomerTasksService, type CustomerTaskCaller } from './customer-tasks.service';
-import type { CustomerTaskView } from './customer-tasks.types';
 
 const WRITE_THROTTLE = { default: { limit: 60, ttl: 60_000 } };
 
 /** The signed-in user's own tasks as a customer. The role is never looked at: staff get no tenant-wide to-dos here. */
+@SignedIn()
 @Controller('customer-tasks')
 @RequireScopes('notifications:write')
 export class CustomerTasksController {

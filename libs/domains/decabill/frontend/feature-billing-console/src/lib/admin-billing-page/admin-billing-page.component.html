@@ -75,7 +75,7 @@
             </span>
           </fpc-summary-card>
         </fpc-summary-bar>
-        <framework-fx-notice [unconverted]="customerUnconverted()" />
+        <decabill-fx-notice [unconverted]="customerUnconverted()" />
 
         <!-- Summary first: it is the same for both tabs (user, 2026-10-29). -->
         <fpc-tab-group
@@ -155,121 +155,58 @@
 
               <fpc-panel-grid [columns]="1" [bordered]="false">
                 <fpc-panel [title]="turnoverChartTitle">
-                  @if (seriesChartOptions(); as chart) {
-                    <apx-chart
-                      [series]="chart.series"
-                      [chart]="chart.chart"
-                      [colors]="chart.colors"
-                      [stroke]="chart.stroke"
-                      [fill]="chart.fill"
-                      [dataLabels]="chart.dataLabels"
-                      [xaxis]="chart.xaxis"
-                      [yaxis]="chart.yaxis"
-                      [grid]="chart.grid"
-                      [responsive]="chart.responsive"
-                    ></apx-chart>
-                  } @else if (statisticsSummaryLoading$ | async) {
-                    <fpc-empty-state size="sm" loading />
-                  } @else {
-                    <framework-empty-chart
-                      message="No turnover data for selected period."
-                      i18n-message="@@featureAdminBilling-noChartData"
-                    />
-                  }
+                  <fpc-line-chart
+                    [categories]="seriesChartOptions().categories"
+                    [series]="seriesChartOptions().series"
+                    [axisFormat]="seriesChartOptions().axisFormat"
+                    [valueFormat]="seriesChartOptions().valueFormat"
+                    [loading]="(statisticsSummaryLoading$ | async) ?? false"
+                    i18n-emptyText="@@featureAdminBilling-noChartData"
+                    emptyText="No turnover data for selected period."
+                  />
                 </fpc-panel>
                 <fpc-panel [title]="productChartTitle">
-                  @if (donutChartOptions(); as chart) {
-                    <apx-chart
-                      [series]="chart.series"
-                      [chart]="chart.chart"
-                      [labels]="chart.labels"
-                      [colors]="chart.colors"
-                      [dataLabels]="chart.dataLabels"
-                      [legend]="chart.legend"
-                      [tooltip]="chart.tooltip"
-                      [responsive]="chart.responsive"
-                    ></apx-chart>
-                  } @else if (statisticsByProductLoading$ | async) {
-                    <fpc-empty-state size="sm" loading />
-                  } @else {
-                    <framework-empty-chart
-                      kind="donut"
-                      message="No product breakdown for selected period."
-                      i18n-message="@@featureAdminBilling-noProductData"
-                    />
-                  }
+                  <fpc-donut-chart
+                    [slices]="donutChartOptions().slices"
+                    [valueFormat]="donutChartOptions().valueFormat"
+                    [loading]="(statisticsByProductLoading$ | async) ?? false"
+                    i18n-emptyText="@@featureAdminBilling-noProductData"
+                    emptyText="No product breakdown for selected period."
+                  />
                 </fpc-panel>
                 <fpc-panel [title]="countryChartTitle">
-                  @if (countryDonutChartOptions(); as chart) {
-                    <apx-chart
-                      [series]="chart.series"
-                      [chart]="chart.chart"
-                      [labels]="chart.labels"
-                      [colors]="chart.colors"
-                      [dataLabels]="chart.dataLabels"
-                      [legend]="chart.legend"
-                      [tooltip]="chart.tooltip"
-                      [responsive]="chart.responsive"
-                    ></apx-chart>
-                  } @else if (statisticsByCountryLoading$ | async) {
-                    <fpc-empty-state size="sm" loading />
-                  } @else {
-                    <framework-empty-chart
-                      kind="donut"
-                      message="No country breakdown for selected period."
-                      i18n-message="@@featureAdminBilling-noCountryData"
-                    />
-                  }
+                  <fpc-donut-chart
+                    [slices]="countryDonutChartOptions().slices"
+                    [valueFormat]="countryDonutChartOptions().valueFormat"
+                    [loading]="(statisticsByCountryLoading$ | async) ?? false"
+                    i18n-emptyText="@@featureAdminBilling-noCountryData"
+                    emptyText="No country breakdown for selected period."
+                  />
                 </fpc-panel>
                 <fpc-panel [title]="dunningChartTitle" data-testid="admin-billing-dunning-chart">
-                  @if (dunningChartOptions(); as chart) {
-                    <apx-chart
-                      [series]="chart.series"
-                      [chart]="chart.chart"
-                      [colors]="chart.colors"
-                      [stroke]="chart.stroke"
-                      [fill]="chart.fill"
-                      [dataLabels]="chart.dataLabels"
-                      [xaxis]="chart.xaxis"
-                      [yaxis]="chart.yaxis"
-                      [grid]="chart.grid"
-                      [legend]="chart.legend"
-                      [tooltip]="chart.tooltip"
-                      [responsive]="chart.responsive"
-                    ></apx-chart>
-                  } @else if (statisticsDunningLoading$ | async) {
-                    <fpc-empty-state size="sm" loading />
-                  } @else {
-                    <framework-empty-chart
-                      message="No dunning activity in the selected period."
-                      i18n-message="@@featureAdminBilling-noDunningData"
-                    />
-                  }
+                  <fpc-line-chart
+                    [categories]="dunningChartOptions().categories"
+                    [series]="dunningChartOptions().series"
+                    [axisFormat]="dunningChartOptions().axisFormat"
+                    [valueFormat]="dunningChartOptions().valueFormat"
+                    [loading]="(statisticsDunningLoading$ | async) ?? false"
+                    i18n-emptyText="@@featureAdminBilling-noDunningData"
+                    emptyText="No dunning activity in the selected period."
+                  />
                 </fpc-panel>
                 <fpc-panel [title]="dunningLevelChartTitle" data-testid="admin-billing-dunning-level-chart">
-                  @if (dunningLevelChartOptions(); as chart) {
+                  @if (dunningLevelChartOptions().slices.length > 0) {
                     <p class="small text-body-secondary mb-2" i18n="@@featureAdminBilling-dunningLevelSnapshot">
                       Today's open amounts; the period filter does not apply.
                     </p>
-                    <apx-chart
-                      [series]="chart.series"
-                      [chart]="chart.chart"
-                      [labels]="chart.labels"
-                      [colors]="chart.colors"
-                      [dataLabels]="chart.dataLabels"
-                      [legend]="chart.legend"
-                      [tooltip]="chart.tooltip"
-                      [responsive]="chart.responsive"
-                    ></apx-chart>
-                  } @else if (statisticsDunningLoading$ | async) {
-                    <fpc-empty-state size="sm" loading />
-                  } @else {
-                    <framework-empty-chart
-                      kind="donut"
-                      message="No overdue invoices."
-                      i18n-message="@@featureAdminBilling-noDunningLevelData"
-                    />
                   }
+                  <fpc-donut-chart
+                    [slices]="dunningLevelChartOptions().slices"
+                    [valueFormat]="dunningLevelChartOptions().valueFormat"
+                    [loading]="(statisticsDunningLoading$ | async) ?? false"
+                    i18n-emptyText="@@featureAdminBilling-noDunningLevelData"
+                    emptyText="No overdue invoices."
+                  />
                 </fpc-panel>
               </fpc-panel-grid>
             </fpc-board-lane>
@@ -434,7 +371,7 @@
             </span>
           </fpc-summary-card>
         </fpc-summary-bar>
-        <framework-fx-notice [unconverted]="supplierSummary()?.unconverted" />
+        <decabill-fx-notice [unconverted]="supplierSummary()?.unconverted" />
 
         <!-- Summary first: it is the same for both tabs (user, 2026-10-29). -->
         <fpc-tab-group
@@ -468,7 +405,8 @@
                   i18n-label="@@featureAdminBilling-supplierFilter"
                   label="Supplier"
                 >
-                  <framework-billing-admin-supplier-select
+                  <ng-container
+                    decabillSupplierSelect
                     inputId="adminSupplierBillingSupplier"
                     [suppliers]="supplierFilterOptions()"
                     [selectedSupplierId]="filterState.draft().supplier ?? ''"
@@ -517,27 +455,15 @@
 
               <fpc-panel-grid [columns]="1" [bordered]="false">
                 <fpc-panel [title]="expensesChartTitle">
-                  @if (expenseSeriesChartOptions(); as chart) {
-                    <apx-chart
-                      [series]="chart.series"
-                      [chart]="chart.chart"
-                      [colors]="chart.colors"
-                      [stroke]="chart.stroke"
-                      [fill]="chart.fill"
-                      [dataLabels]="chart.dataLabels"
-                      [xaxis]="chart.xaxis"
-                      [yaxis]="chart.yaxis"
-                      [grid]="chart.grid"
-                      [responsive]="chart.responsive"
-                    ></apx-chart>
-                  } @else if (supplierSummaryLoading$ | async) {
-                    <fpc-empty-state size="sm" loading />
-                  } @else {
-                    <framework-empty-chart
-                      message="No expense data for selected period."
-                      i18n-message="@@featureAdminBilling-noExpenseSeries"
-                    />
-                  }
+                  <fpc-line-chart
+                    [categories]="expenseSeriesChartOptions().categories"
+                    [series]="expenseSeriesChartOptions().series"
+                    [axisFormat]="expenseSeriesChartOptions().axisFormat"
+                    [valueFormat]="expenseSeriesChartOptions().valueFormat"
+                    [loading]="(supplierSummaryLoading$ | async) ?? false"
+                    i18n-emptyText="@@featureAdminBilling-noExpenseSeries"
+                    emptyText="No expense data for selected period."
+                  />
                 </fpc-panel>
               </fpc-panel-grid>
             </fpc-board-lane>
@@ -781,7 +707,8 @@
       </fpc-form-field>
     }
     @if (pendingAction() === 'void' && !pendingSupplierInvoice()) {
-      <framework-document-note-field
+      <ng-container
+        frameworkDocumentNoteField
         controlId="actionCreditNoteNote"
         i18n-label="@@featureAdminBilling-creditNoteNote"
         label="Note on the credit note (optional)"
@@ -975,14 +902,15 @@
         </div>
       </fpc-item-card>
 
-      <framework-document-terms-summary [terms]="detail.terms" />
+      <ng-container frameworkDocumentTermsSummary [terms]="detail.terms" />
 
-      <framework-customer-references-summary
+      <ng-container
+        decabillReferenceSummary
         [references]="detail.customerReferences"
         [heading]="detail.supplierReferences ? ourReferencesHeading : null"
       />
 
-      <framework-document-note-summary [note]="detail.note" />
+      <ng-container frameworkDocumentNoteSummary [note]="detail.note" />
 
       <fpc-item-card class="d-block" flush title="Line items" i18n-title="@@featureInvoices-lineItems">
         <div class="table-responsive">
@@ -1240,7 +1168,7 @@
       i18n-title="@@featureAdminInvoices-createNoteCardTitle"
       data-testid="admin-invoice-create-note-card"
     >
-      <framework-document-note-field controlId="createInvoiceNote" [(value)]="createNote" />
+      <ng-container frameworkDocumentNoteField controlId="createInvoiceNote" [(value)]="createNote" />
     </fpc-item-card>
     <fpc-item-card
       class="d-block"
@@ -1248,7 +1176,7 @@
       i18n-title="@@featureAdminInvoices-referencesTitle"
       data-testid="admin-invoice-create-references-card"
     >
-      <framework-customer-references-fields prefix="createInvoiceRefs" [(value)]="createReferences" />
+      <ng-container decabillReferenceFields prefix="createInvoiceRefs" [(value)]="createReferences" />
     </fpc-item-card>
   } @else {
     <fpc-item-card
@@ -1260,8 +1188,9 @@
       <!-- Embedded in a supplier profile: the supplier is preset (createSupplierId), no picker. -->
       @if (!embeddedSupplierId()) {
         <fpc-form-field forId="createSupplier" i18n-label="@@featureAdminSupplierInvoices-supplier" label="Supplier">
-          <framework-billing-admin-supplier-select
-            #createInvoiceSupplierSelect
+          <ng-container
+            decabillSupplierSelect
+            #createInvoiceSupplierSelect="decabillSupplierSelect"
             inputId="createSupplier"
             [(selectedSupplierId)]="createSupplierId"
             [required]="true"
@@ -1546,7 +1475,7 @@
       i18n-title="@@featureAdminInvoices-editNoteCardTitle"
       data-testid="admin-invoice-edit-note-card"
     >
-      <framework-document-note-field controlId="editInvoiceNote" [(value)]="editNote" />
+      <ng-container frameworkDocumentNoteField controlId="editInvoiceNote" [(value)]="editNote" />
     </fpc-item-card>
     <fpc-item-card
       class="d-block"
@@ -1554,7 +1483,7 @@
       i18n-title="@@featureAdminInvoices-referencesTitle"
       data-testid="admin-invoice-edit-references-card"
     >
-      <framework-customer-references-fields prefix="editInvoiceRefs" [(value)]="editReferences" />
+      <ng-container decabillReferenceFields prefix="editInvoiceRefs" [(value)]="editReferences" />
     </fpc-item-card>
   }
   @if (editSupplierInvoiceId ? supplierMutationError() : invoicesMutationError(); as err) {
@@ -1650,7 +1579,7 @@
           This invoice was held for an accepted offer. It is issued with the offer's payment and delivery terms.
         </p>
       } @else {
-        <framework-document-terms-fields [form]="issueTermsForm" idPrefix="issueInvoice" />
+        <ng-container frameworkDocumentTermsFields [form]="issueTermsForm" idPrefix="issueInvoice" />
       }
     </fpc-item-card>
     <fpc-item-card

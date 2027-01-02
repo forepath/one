@@ -19,6 +19,7 @@ import {
   type ServicePlanPriceVariant,
   type ServicePlanResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcAlertComponent,
   FpcDataTableComponent,
@@ -29,7 +30,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import type { Subscription } from 'rxjs';
 
-import { formatBillingDate, formatBillingMoney } from '../../billing-format';
 import { getProviderDisplayName } from '../../billing-status-labels';
 
 import {

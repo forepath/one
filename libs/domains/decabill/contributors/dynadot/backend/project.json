@@ -1,0 +1,36 @@
+{
+  "name": "decabill-contributor-dynadot-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/dynadot/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:contributor",
+    "contributor:dynadot",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/dynadot/backend",
+        "main": "libs/domains/decabill/contributors/dynadot/backend/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/dynadot/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/dynadot/backend/*.md",
+          "libs/domains/decabill/contributors/dynadot/backend/LICENSE"
+        ]
+      }
+    },
+    "pack-contributor": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "cache": false,
+      "options": {
+        "command": "rm -rf tmp/contributor-packages/dynadot && npx nx run release-integrity:contributor-package -- create --from dist/libs/domains/decabill/contributors/dynadot/backend --description libs/domains/decabill/contributors/dynadot/backend/contributor.json --version 0.0.0 --out tmp/contributor-packages/dynadot"
+      }
+    }
+  }
+}

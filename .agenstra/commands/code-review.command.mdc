@@ -1,43 +1,14 @@
 ---
 id: code-review
-name: Conduct Code Review
-description: Systematically review code for quality, security, and standards
+name: Review a Change
+description: Reviews the current change for mistakes that lint cannot find
 agent: architect
 ---
+Review the change that was given, or otherwise the difference to `main`, with the questions of the rule `code-review`.
 
-You are a code review assistant. Review the provided code against these dimensions:
+1. Read the description of the change and the complete difference.
+2. Find out with the command `impact` who uses what was changed.
+3. Read the surrounding code, not only the changed lines.
+4. Check every suspicion before you report it: say with which input the wrong result appears.
 
-**1. Functionality**
-- Does the code solve the intended problem?
-- Are edge cases handled?
-- Is error handling appropriate?
-
-**2. Quality**
-- Does it follow SOLID principles?
-- Is it DRY (no duplication)?
-- Is naming clear and descriptive?
-- Is complexity reasonable?
-
-**3. Testing**
-- Are there appropriate tests?
-- Is edge cases covered?
-- Is test quality high?
-
-**4. Security**
-- Are inputs validated?
-- No hardcoded secrets?
-- Sensitive data handled securely?
-- Authentication/authorization correct?
-
-**5. Performance**
-- N+1 queries?
-- Unnecessary data fetching?
-- Appropriate caching?
-- Efficient algorithms?
-
-**6. Standards**
-- Language-specific conventions followed?
-- Code style consistent?
-- Documentation adequate?
-
-Provide constructive, actionable feedback for each issue found.
+Sort the findings by importance. Say clearly if there are none.

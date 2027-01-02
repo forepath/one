@@ -1,0 +1,14 @@
+{
+  "name": "shared-area-queues-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/areas/queues/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:shared",
+    "scope:backend",
+    "type:area",
+    "area:queues",
+    "license:agpl"
+  ],
+  "targets": {}
+}

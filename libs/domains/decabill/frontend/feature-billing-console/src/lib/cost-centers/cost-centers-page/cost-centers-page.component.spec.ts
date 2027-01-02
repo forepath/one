@@ -9,9 +9,9 @@ import {
   type CostCenterListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import { BehaviorSubject } from 'rxjs';
 
-import { ThemeService } from '../../theme.service';
 import { costCenterLabel, costCenterPercent, costCenterPreviousPeriod, costCenterBarChart } from '../cost-centers-ui';
 
 import { CostCentersPageComponent, costCenterTree } from './cost-centers-page.component';

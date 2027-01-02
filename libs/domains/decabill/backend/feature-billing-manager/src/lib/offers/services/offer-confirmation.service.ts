@@ -1,13 +1,11 @@
-import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { DeliverableDocumentType, DocumentDeliveryChannel, OUTPUT_API, type OutputApi } from '@decabill/output-api';
+import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
-import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
+import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
+import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { buildOrderConfirmationDocumentOptions } from '../../services/e-invoice-document-options';
-import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
@@ -18,9 +16,9 @@ import { buildOrderConfirmationPdfStorageKey } from '../utils/offer-pdf-storage.
 
 import { OfferInvoicingConfigService } from './offer-invoicing-config.service';
 import {
+  type OrderConfirmationContext,
   buildOrderConfirmationNumber,
   buildOrderConfirmationPresentation,
-  type OrderConfirmationContext,
 } from './offer-pdf-presentation.util';
 import { OfferPdfService } from './offer-pdf.service';
 
@@ -43,14 +41,14 @@ export class OfferConfirmationService {
   constructor(
     private readonly offersRepository: OffersRepository,
     private readonly offerLineItemsRepository: OfferLineItemsRepository,
-    private readonly customerProfilesService: CustomerProfilesService,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly offerPdfService: OfferPdfService,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly auditLog: BillingAuditLogService,
-    @Optional() private readonly preferredLetter?: PreferredLetterService,
+    private readonly billingEmailPublisher: OffersEmailsService,
+    private readonly billingNotificationPublisher: OffersEventsService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
   ) {}
 
   /**
@@ -188,7 +186,7 @@ export class OfferConfirmationService {
     // Customers who prefer letters also get it posted, like invoices: in addition to the email, and also when no email
     // could be queued. The letter is supplementary (it never takes over the sent state); its job renders a PDF that
     // could not be stored at acceptance.
-    await this.preferredLetter?.sendIfPreferred({
+    await this.output?.sendPreferredLetter({
       documentType: DeliverableDocumentType.ORDER_CONFIRMATION,
       documentId: offer.id,
       documentNumber: offer.confirmationNumber ?? buildOrderConfirmationNumber(offer),
@@ -209,7 +207,7 @@ export class OfferConfirmationService {
   }
 
   private async generate(offer: OfferEntity): Promise<string> {
-    const profile = await this.customerProfilesService.getByUserId(offer.userId);
+    const profile = await this.customerProfilesService.findByUserId(offer.userId);
 
     if (!profile) {
       throw new NotFoundException('Customer profile required for the order confirmation');

@@ -1,0 +1,52 @@
+/**: open -> /
+/: configured guard
+/: open
+/agent-config: authGuard + adminGuard
+/apps: authGuard + adminOnlyGuard + patUiGuard
+/audit: authGuard
+/authorize: appAuthorizeGuard
+/backup-codes: authGuard
+/clients/:clientId/agents/:agentId/editor: authGuard
+/clients/:clientId/agents/:agentId/vnc: authGuard
+/clients/:clientId/agents/:agentId: authGuard
+/clients/:clientId: authGuard
+/clients: authGuard
+/confirm-email: loginGuard
+/connections/atlassian: authGuard + adminGuard
+/connections/deployments: authGuard + adminGuard
+/connections: authGuard + adminGuard
+/connections: authGuard + adminGuard -> /deployments
+/graphs/:clientId: authGuard + ticketsRequireActiveClientGuard
+/graphs: authGuard + ticketsRequireActiveClientGuard
+/knowledge/:clientId: authGuard + ticketsRequireActiveClientGuard
+/knowledge: authGuard + ticketsRequireActiveClientGuard
+/login-2fa: loginGuard
+/login/oidc/callback: open -> /login
+/login/saml/callback: open
+/login: loginGuard
+/mcp: authGuard + adminOnlyGuard
+/opencode-config: open -> /agent-config
+/overview/:clientId: authGuard + adminGuard
+/overview: authGuard + adminGuard
+/packages: authGuard + adminOnlyGuard
+/pipelines/:clientId: authGuard + ticketsRequireActiveClientGuard
+/pipelines: authGuard + ticketsRequireActiveClientGuard
+/plans/:clientId: authGuard + ticketsRequireActiveClientGuard
+/plans: authGuard + ticketsRequireActiveClientGuard
+/queues/:queue: authGuard + adminOnlyGuard
+/queues: authGuard + adminOnlyGuard
+/register: signupDisabledGuard + loginGuard
+/request-password-reset-confirmation: loginGuard
+/request-password-reset: loginGuard
+/reset-password: loginGuard
+/settings/apps: authGuard + patUiGuard
+/settings/security: authGuard
+/settings/tokens: authGuard + patUiGuard
+/system-settings: authGuard + adminOnlyGuard
+/tasks/:clientId: authGuard + ticketsRequireActiveClientGuard
+/tasks: authGuard + ticketsRequireActiveClientGuard
+/tickets/:clientId: authGuard + ticketsRequireActiveClientGuard
+/tickets: authGuard + ticketsRequireActiveClientGuard
+/updates: authGuard + adminGuard
+/users: authGuard + adminGuard
+/webhooks: authGuard + adminGuard

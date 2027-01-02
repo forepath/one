@@ -1,19 +1,18 @@
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { ScriptEntity } from '../entities/script.entity';
-import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
+import { SCRIPTS_SEARCH } from '../search/catalog/catalog-search.constants';
 
 @Injectable()
 export class ScriptsRepository {
   constructor(
     @InjectRepository(ScriptEntity)
     private readonly repository: Repository<ScriptEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   async findByIdOrThrow(id: string): Promise<ScriptEntity> {
@@ -60,13 +59,13 @@ export class ScriptsRepository {
   }
 
   async findAll(limit = 10, offset = 0, search?: string): Promise<ScriptEntity[]> {
-    if (search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('scripts', search.trim(), {
+    if (search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('scripts', search.trim(), {
         tenantId: getRequiredTenantId(),
         limit,
         offset,
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated.items;
@@ -81,7 +80,7 @@ export class ScriptsRepository {
       .skip(offset);
 
     if (search?.trim()) {
-      applyBillingSearchIlike(qb, 'scripts', 'config', search);
+      filterBySearchText(qb, SCRIPTS_SEARCH, 'config', search);
     }
 
     return await qb.getMany();

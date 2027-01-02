@@ -1,8 +1,9 @@
+import type { DeliveryTermsCode, EffectiveDocumentTerms, DocumentTermsInput } from '@decabill/documents-api';
+import type { DocumentDeliveryChannel } from '@decabill/output-api';
+
 import type { ListParams, TaxCategory } from './billing.types';
 import type { CustomerReferences, CustomerReferencesInput } from './customer-references.types';
-import type { DeliveryTermsCode, EffectiveDocumentTerms, DocumentTermsInput } from './document-terms.types';
 import type { ProjectPricingModel } from './projects.types';
-import type { DocumentDeliveryChannel } from './spooler.types';
 
 export type OfferStatus = 'draft' | 'archived' | 'accepted' | 'declined' | 'expired' | 'revoked';
 

@@ -1,8 +1,6 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
+import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 
 import type { FileNodeDto } from '../dto/file-node.dto';
-
-import { AgentEntity } from './agent.entity';
 
 @Entity('agent_directory_index')
 @Index('IDX_agent_directory_index_agent_id', ['agentId'])
@@ -13,10 +11,6 @@ export class AgentDirectoryIndexEntity {
 
   @Column({ name: 'agent_id', type: 'uuid' })
   agentId!: string;
-
-  @ManyToOne(() => AgentEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'agent_id' })
-  agent!: AgentEntity;
 
   @Column({ name: 'container_id', type: 'text' })
   containerId!: string;

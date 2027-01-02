@@ -1,13 +1,13 @@
-import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { TaxCategory } from '@decabill/tax-currency-api';
+import { Inject, BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { InvoiceStatus } from '../../constants/invoice-status.constants';
-import { TaxCategory } from '../../constants/tax-category.constants';
 import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inventory.constants';
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
-import { toArticleOrderWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toArticleOrderWebhookPayload } from '../../notifications/shop/shop-event-payloads';
+import { ShopEventsService } from '../../notifications/shop/shop-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { PromotionRedemptionService } from '../../services/promotion-redemption.service';
 import { WithdrawalRefundService } from '../../services/withdrawal-refund.service';
@@ -50,8 +50,8 @@ export class ArticleOrderWithdrawalService {
     private readonly invoiceService: InvoiceService,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly withdrawalRefund: WithdrawalRefundService,
-    private readonly notifications: BillingNotificationPublisher,
-    private readonly auditLog: BillingAuditLogService,
+    private readonly notifications: ShopEventsService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly reservations: InventoryReservationService,
     @Optional() private readonly promotionRedemptions?: PromotionRedemptionService,
   ) {}

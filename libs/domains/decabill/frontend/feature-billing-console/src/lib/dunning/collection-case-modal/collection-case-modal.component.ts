@@ -20,6 +20,7 @@ import {
   type CollectionCaseFileKind,
   type CollectionCaseOutcome,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -36,17 +37,17 @@ import {
   type FpcKeyValueItem,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { numberInputValue, optionalNumberInput } from '@forepath/shared/frontend/util-number-input';
 import { finalize, type Observable } from 'rxjs';
 
-import { formatBillingDate, formatBillingMoney } from '../../billing-format';
-import { numberInputValue, optionalNumberInput } from '../../optional-number-input.util';
 import {
   getCollectionEventLabel,
   getCollectionOutcomeLabel,
   getCollectionStatusLabel,
   getCollectionStatusTone,
 } from '../dunning-labels';
-import { dunningErrorMessage, saveDunningBlob, todayIsoDate } from '../dunning.util';
+import { dunningErrorMessage, todayIsoDate } from '../dunning.util';
 
 export type CollectionCaseForm = 'payout' | 'close' | 'note';
 
@@ -254,7 +255,7 @@ export class CollectionCaseModalComponent {
       .downloadCaseFile(detail.id, kind)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (blob) => saveDunningBlob(blob, `${detail.number}.${kind}`),
+        next: (blob) => saveFile(blob, `${detail.number}.${kind}`),
         error: (error) => this.error.set(dunningErrorMessage(error)),
       });
   }

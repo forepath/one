@@ -17,20 +17,35 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { documentNoteToInput } from '@decabill/documents-api';
+import {
+  documentTermsFormToInput,
+  emptyDocumentTermsForm,
+  isDocumentTermsFormValid,
+  type DocumentTermsFormModel,
+  type DocumentTermsColumns,
+} from '@decabill/documents-api';
+import {
+  type AdminSupplierProfileListItem,
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  hasReferencesInput,
+  isCustomerReferencesFormValid,
+  PROFILE_DIRECTORY,
+} from '@decabill/profiles-api';
 import {
   AdminBillingFacade,
   AdminBillingService,
   AdminInvoiceManagerFacade,
   AdminSupplierInvoiceManagerFacade,
   AdminSupplierInvoicesService,
-  AdminSupplierProfilesService,
   BillingCapabilitiesFacade,
   computeLineTotalsFromRate,
   fillPeriodSeriesPoints,
   rateForTaxCategory,
   type AdminInvoiceListItem,
   type AdminSupplierInvoiceListItem,
-  type AdminSupplierProfileListItem,
   type BillingAuditLogResponse,
   type InventoryArticle,
   type InvoiceSettlementResponse,
@@ -43,11 +58,55 @@ import {
   type SupplierInvoiceDetailResponse,
   type SupplierInvoiceLineItemDto,
   type TaxPreviewRates,
-  type DocumentTerms,
   type CustomerReferences,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  formatBillingDate,
+  formatBillingDateRange,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
+import { largestUnconvertedPerCurrency } from '@forepath/decabill/frontend/ui-currency';
+import {
+  type CustomerLabelSource,
+  DB_DL_ARCHIVE,
+  DB_DL_BOOKINGS,
+  DB_DL_DELETE,
+  DB_DL_DOWNLOAD,
+  DB_DL_DOWNLOAD_PDF,
+  DB_DL_EDIT,
+  DB_DL_EFFORT_REPORT,
+  DB_DL_EINVOICE_XML,
+  DB_DL_HISTORY,
+  DB_DL_ISSUE,
+  DB_DL_MARK_PAID,
+  DB_DL_MARK_UNPAID,
+  DB_DL_PREVIEW,
+  DB_DL_REFUND,
+  DB_DL_VOID,
+  DB_DL_VOID_PDF,
+  DB_DL_WRITE_OFF,
+  dbBulkSummary,
+  dbCopyIdItem,
+  getCustomerLabel,
+  getCustomerSecondaryLabel,
+  getUnnumberedInvoiceLabel,
+} from '@forepath/decabill/frontend/ui-texts';
+import {
+  offeredToken,
+  ReferenceFieldsDirective,
+  ReferenceSummaryDirective,
+  SupplierSelectDirective,
+} from '@forepath/decabill/frontend/util-contributor-host';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
+import {
+  type FpcChartFormat,
+  type FpcChartSlice,
+  FpcDonutChartComponent,
+  FpcLineChartComponent,
+} from '@forepath/shared/frontend/ui-charts';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -81,16 +140,6 @@ import {
   FpcSummaryCardValueDirective,
   FpcTabComponent,
   FpcTabGroupComponent,
-  FPC_CHART_AREA_FILL,
-  FPC_CHART_LINE_STROKE,
-  FPC_CHART_GRID,
-  FPC_CHART_SLICE_LABELS,
-  FPC_CHART_SLICE_TOOLTIP,
-  fpcChart,
-  fpcChartCategorical,
-  fpcChartValueAxis,
-  FPC_CHART_LEGEND_SCROLL,
-  fpcChartColor,
   type FpcBadgeTone,
   FpcBoardLaneComponent,
   FpcSectionRowComponent,
@@ -98,28 +147,13 @@ import {
   FpcDatePipe,
   FpcMoneyPipe,
 } from '@forepath/shared/frontend/ui-components';
-import type {
-  ApexAxisChartSeries,
-  ApexChart,
-  ApexDataLabels,
-  ApexFill,
-  ApexLegend,
-  ApexNonAxisChartSeries,
-  ApexStroke,
-  ApexTooltip,
-  ApexXAxis,
-  ApexYAxis,
-} from 'ng-apexcharts';
-import { NgApexchartsModule } from 'ng-apexcharts';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { hideModal, showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { filter, finalize, firstValueFrom, Observable, pairwise, Subscription } from 'rxjs';
 
 import { BillingAdminSubscriptionSelectComponent } from '../billing-admin-subscription-select/billing-admin-subscription-select.component';
 import { BillingAdminSupplierContractSelectComponent } from '../billing-admin-supplier-contract-select/billing-admin-supplier-contract-select.component';
-import { BillingAdminSupplierSelectComponent } from '../billing-admin-supplier-select/billing-admin-supplier-select.component';
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
-import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
-import { formatBillingDate, formatBillingDateRange, formatBillingMoney } from '../billing-format';
-import { hideBillingModal, showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import {
   getInvoiceSettlementSourceLabel,
   getInvoiceSettlementTypeLabel,
@@ -129,32 +163,16 @@ import {
   isBalanceIncreasingSettlement,
 } from '../billing-status-labels';
 import { CostCenterSelectComponent } from '../cost-centers/cost-center-select/cost-center-select.component';
-import { CustomerReferencesFieldsComponent } from '../customer-references/customer-references-fields/customer-references-fields.component';
-import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
-import {
-  customerReferencesFormToInput,
-  customerReferencesToForm,
-  emptyCustomerReferencesForm,
-  hasCustomerReferences,
-  isCustomerReferencesFormValid,
-} from '../customer-references/customer-references.util';
 import { SupplierOrderReferencesFieldsComponent } from '../customer-references/supplier-order-references-fields/supplier-order-references-fields.component';
 import { SupplierSupportingDocumentsComponent } from '../customer-references/supplier-supporting-documents/supplier-supporting-documents.component';
 import {
   DeliveryChoiceComponent,
   type DeliveryChoice,
 } from '../document-delivery/delivery-choice/delivery-choice.component';
-import { DocumentNoteFieldComponent } from '../document-note/document-note-field/document-note-field.component';
-import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
-import { documentNoteToInput } from '../document-note/document-note.util';
-import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields/document-terms-fields.component';
-import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
-import {
-  documentTermsFormToInput,
-  emptyDocumentTermsForm,
-  isDocumentTermsFormValid,
-  type DocumentTermsFormModel,
-} from '../document-terms/document-terms.util';
+import { DocumentNoteFieldDirective } from '../documents/directives/document-note-field.directive';
+import { DocumentNoteSummaryDirective } from '../documents/directives/document-note-summary.directive';
+import { DocumentTermsFieldsDirective } from '../documents/directives/document-terms-fields.directive';
+import { DocumentTermsSummaryDirective } from '../documents/directives/document-terms-summary.directive';
 import { AdminInvoiceDunningModalComponent } from '../dunning/admin-invoice-dunning-modal/admin-invoice-dunning-modal.component';
 import { DunningBadgesComponent } from '../dunning/dunning-badges/dunning-badges.component';
 import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select/inventory-article-select.component';
@@ -164,48 +182,16 @@ import {
   inventoryPositionPayload,
   type InvoicePositionType,
 } from '../inventory-line-prefill.util';
-import {
-  getCustomerLabel,
-  getCustomerSecondaryLabel,
-  getUnnumberedInvoiceLabel,
-  type CustomerLabelSource,
-} from '../named-label.util';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import {
   aggregatePricingTotalsSummaries,
   buildPricingTotalsSummary,
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
-import {
-  dbBulkSummary,
-  dbCopyIdItem,
-  DB_DL_EDIT,
-  DB_DL_ISSUE,
-  DB_DL_DELETE,
-  DB_DL_PREVIEW,
-  DB_DL_MARK_PAID,
-  DB_DL_MARK_UNPAID,
-  DB_DL_WRITE_OFF,
-  DB_DL_REFUND,
-  DB_DL_BOOKINGS,
-  DB_DL_EINVOICE_XML,
-  DB_DL_DOWNLOAD_PDF,
-  DB_DL_VOID_PDF,
-  DB_DL_EFFORT_REPORT,
-  DB_DL_VOID,
-  DB_DL_HISTORY,
-  DB_DL_ARCHIVE,
-  DB_DL_DOWNLOAD,
-} from '../shared/data-list';
 import { billingDownloadErrorMessage } from '../shared/download-error';
-import { EmptyChartComponent } from '../shared/empty-chart/empty-chart.component';
-import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
-import { largestUnconvertedPerCurrency } from '../shared/fx-unconverted.util';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { invoiceState } from '../shared/table-states';
-import { ThemeService } from '../theme.service';
 import { VehicleLabelComponent } from '../vehicle-select/vehicle-select.component';
 import { VehicleSelectComponent } from '../vehicles/vehicle-select/vehicle-select.component';
 
@@ -275,7 +261,7 @@ interface InvoicePreviewView {
   totalGross: number;
   balanceDue: number;
   /** Payment / delivery terms frozen on the invoice (customer invoices only). */
-  terms?: Partial<DocumentTerms> | null;
+  terms?: Partial<DocumentTermsColumns> | null;
   /** Document note (customer invoices only). */
   note?: string | null;
   /** The customer's references (customer invoices) or our order references (supplier invoices). */
@@ -291,29 +277,29 @@ type AdminBillingPerspective = 'customer' | 'supplier';
   selector: 'framework-admin-billing-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcDonutChartComponent,
+    FpcLineChartComponent,
     SupplierOrderReferencesFieldsComponent,
     SupplierSupportingDocumentsComponent,
-    CustomerReferencesFieldsComponent,
-    CustomerReferencesSummaryComponent,
+    ReferenceFieldsDirective,
+    ReferenceSummaryDirective,
     DeliveryChoiceComponent,
     FxNoticeComponent,
     FpcMoneyPipe,
     FpcDatePipe,
-    DocumentTermsFieldsComponent,
-    DocumentTermsSummaryComponent,
-    DocumentNoteFieldComponent,
-    DocumentNoteSummaryComponent,
+    DocumentTermsFieldsDirective,
+    DocumentTermsSummaryDirective,
+    DocumentNoteFieldDirective,
+    DocumentNoteSummaryDirective,
     FpcBoardLaneComponent,
     FpcSectionRowComponent,
     FpcSectionColumnComponent,
     CommonModule,
     FormsModule,
     RouterLink,
-    NgApexchartsModule,
     BillingAdminUserSelectComponent,
     BillingAdminSubscriptionSelectComponent,
-    BillingAdminSupplierSelectComponent,
+    SupplierSelectDirective,
     BillingAdminSupplierContractSelectComponent,
     InventoryArticleSelectComponent,
     CostCenterSelectComponent,
@@ -376,7 +362,7 @@ export class AdminBillingPageComponent implements OnInit {
   @ViewChild('createInvoiceUserSelect') private createInvoiceUserSelect?: BillingAdminUserSelectComponent;
   @ViewChild('createInvoiceSubscriptionSelect')
   private createInvoiceSubscriptionSelect?: BillingAdminSubscriptionSelectComponent;
-  @ViewChild('createInvoiceSupplierSelect') private createInvoiceSupplierSelect?: BillingAdminSupplierSelectComponent;
+  @ViewChild('createInvoiceSupplierSelect') private createInvoiceSupplierSelect?: SupplierSelectDirective;
   @ViewChild('createInvoiceContractSelect')
   private createInvoiceContractSelect?: BillingAdminSupplierContractSelectComponent;
   @ViewChild('billNowUserSelect') private billNowUserSelect?: BillingAdminUserSelectComponent;
@@ -385,12 +371,11 @@ export class AdminBillingPageComponent implements OnInit {
 
   private readonly adminBillingFacade = inject(AdminBillingFacade);
   private readonly notify = inject(NotifyService);
-  private readonly themeService = inject(ThemeService);
   readonly invoiceManagerFacade = inject(AdminInvoiceManagerFacade);
   readonly supplierInvoiceManagerFacade = inject(AdminSupplierInvoiceManagerFacade);
   private readonly adminBillingService = inject(AdminBillingService);
   private readonly supplierInvoicesService = inject(AdminSupplierInvoicesService);
-  private readonly supplierProfilesService = inject(AdminSupplierProfilesService);
+  private readonly supplierProfilesService = inject(offeredToken(PROFILE_DIRECTORY));
   private readonly capabilitiesFacade = inject(BillingCapabilitiesFacade);
   private readonly authFacade = inject(AuthenticationFacade);
   private readonly datePipe = inject(DatePipe);
@@ -1042,20 +1027,25 @@ export class AdminBillingPageComponent implements OnInit {
   readonly donutChartOptions = computed(() => {
     const byProduct = this.statisticsByProduct();
 
-    return this.buildDonutChart(byProduct?.items ?? [], byProduct?.currency);
+    return this.buildTurnoverDonutChart(
+      (byProduct?.items ?? []).map((item) => ({ label: item.planName, value: item.totalGross })),
+      byProduct?.currency,
+    );
   });
   readonly countryDonutChartOptions = computed(() => {
     const byCountry = this.statisticsByCountry();
 
-    return this.buildCountryDonutChart(byCountry?.items ?? [], byCountry?.currency);
+    return this.buildTurnoverDonutChart(
+      (byCountry?.items ?? []).map((item) => ({ label: item.countryName, value: item.totalGross })),
+      byCountry?.currency,
+    );
   });
-  /** Dunning money flows over the period; null when nothing happened (all totals 0). */
+  /** Dunning money flows over the period; empty when nothing happened (all totals 0). */
   readonly dunningChartOptions = computed(() => {
     const dunning = this.statisticsDunning();
+    const hasValues = Object.values(dunning?.totals ?? {}).some(Boolean);
 
-    if (!dunning?.totals || Object.values(dunning.totals).every((value) => !value)) return null;
-
-    return this.buildDunningSeriesChart(dunning.series, dunning.currency);
+    return this.buildDunningSeriesChart(hasValues ? (dunning?.series ?? []) : [], dunning?.currency);
   });
   /** Today's open receivables per dunning state (snapshot; customer filter only). */
   readonly dunningLevelChartOptions = computed(() => {
@@ -1189,7 +1179,7 @@ export class AdminBillingPageComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(([, result]) => {
-        hideBillingModal(this.billNowModalOpen);
+        hideModal(this.billNowModalOpen);
         this.refreshDashboard();
 
         if (result) {
@@ -1230,7 +1220,7 @@ export class AdminBillingPageComponent implements OnInit {
   openBillNowModal(): void {
     this.billNowScope.set('all');
     this.billNowUserId = '';
-    showBillingModal(this.billNowModalOpen);
+    showModal(this.billNowModalOpen);
     queueMicrotask(() => this.billNowUserSelect?.reset());
   }
 
@@ -1418,7 +1408,7 @@ export class AdminBillingPageComponent implements OnInit {
       lineItems: this.mapLineItemsForSubmit(this.createLineItems),
       note: documentNoteToInput(this.createNote),
       // Empty: the invoice takes the subscription's references.
-      ...(hasCustomerReferences(customerReferences) ? { customerReferences } : {}),
+      ...(hasReferencesInput(customerReferences) ? { customerReferences } : {}),
     });
   }
 
@@ -1544,7 +1534,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.supplierAuditLogsTotal.set(0);
     this.auditPage.set(1);
     this.auditOpenCount.update((count) => count + 1);
-    showBillingModal(this.auditHistoryModalOpen);
+    showModal(this.auditHistoryModalOpen);
   }
 
   /** One page of a supplier invoice's audit log (`GET …/supplier-invoices/:id/audit-logs?limit&offset`). */
@@ -1594,7 +1584,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.previewInvoice.set(invoice);
     this.previewDownload.set(invoice.canDownload ? () => this.downloadInvoice(invoice) : null);
     this.invoiceManagerFacade.loadSettlements(invoice.id);
-    showBillingModal(this.previewInvoiceModalOpen);
+    showModal(this.previewInvoiceModalOpen);
     this.adminBillingService
       .getManualInvoiceDetail(invoice.id)
       .pipe(finalize(() => this.previewLoading.set(false)))
@@ -1613,7 +1603,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.previewDownload.set(
       this.canDownloadSupplierInvoice(invoice) ? () => this.downloadSupplierInvoice(invoice) : null,
     );
-    showBillingModal(this.previewInvoiceModalOpen);
+    showModal(this.previewInvoiceModalOpen);
     this.supplierInvoicesService
       .getById(invoice.id)
       .pipe(finalize(() => this.previewLoading.set(false)))
@@ -1924,7 +1914,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.auditInvoiceId.set(invoice.id);
     this.auditPage.set(1);
     this.auditOpenCount.update((count) => count + 1);
-    showBillingModal(this.auditHistoryModalOpen);
+    showModal(this.auditHistoryModalOpen);
   }
 
   downloadInvoice(invoice: AdminInvoiceListItem): void {
@@ -2044,7 +2034,7 @@ export class AdminBillingPageComponent implements OnInit {
 
   openDunning(inv: AdminInvoiceListItem): void {
     this.dunningInvoice.set(inv);
-    showBillingModal(this.dunningModalOpen);
+    showModal(this.dunningModalOpen);
   }
 
   onSupplierInvoiceAction(inv: AdminSupplierInvoiceListItem, action: string): void {
@@ -2227,7 +2217,7 @@ export class AdminBillingPageComponent implements OnInit {
   }
 
   private loadSupplierFilterOptions(): void {
-    this.supplierProfilesService.list({ limit: 200, offset: 0 }).subscribe({
+    this.supplierProfilesService.listSuppliers({ limit: 200, offset: 0 }).subscribe({
       next: (response) => this.supplierFilterOptions.set(response.items),
       error: () => this.supplierFilterOptions.set([]),
     });
@@ -2608,7 +2598,7 @@ export class AdminBillingPageComponent implements OnInit {
       this.refreshDashboard();
     };
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.invoicesCreating$,
       error$: this.invoiceManagerFacade.mutationError$,
       open: this.createModalOpen,
@@ -2618,7 +2608,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.supplierInvoicesCreating$,
       error$: this.supplierInvoiceManagerFacade.mutationError$,
       open: this.createModalOpen,
@@ -2628,7 +2618,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.invoicesUpdating$,
       error$: this.invoiceManagerFacade.mutationError$,
       open: this.editModalOpen,
@@ -2638,7 +2628,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.supplierInvoicesUpdating$,
       error$: this.supplierInvoiceManagerFacade.mutationError$,
       open: this.editModalOpen,
@@ -2649,7 +2639,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.invoicesIssuing$,
       error$: this.invoiceManagerFacade.mutationError$,
       open: this.issueModalOpen,
@@ -2659,7 +2649,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.supplierInvoicesIssuing$,
       error$: this.supplierInvoiceManagerFacade.mutationError$,
       open: this.issueModalOpen,
@@ -2669,7 +2659,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.invoicesDeleting$,
       error$: this.invoiceManagerFacade.mutationError$,
       open: this.deleteModalOpen,
@@ -2679,7 +2669,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.supplierInvoicesDeleting$,
       error$: this.supplierInvoiceManagerFacade.mutationError$,
       open: this.deleteModalOpen,
@@ -2689,7 +2679,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.actionLoading$,
       error$: this.actionError$,
       open: this.actionConfirmModalOpen,
@@ -2704,7 +2694,7 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.supplierActionLoading$,
       error$: this.supplierMutationError$,
       open: this.actionConfirmModalOpen,
@@ -2793,7 +2783,7 @@ export class AdminBillingPageComponent implements OnInit {
   private showMutationModal(open: WritableSignal<boolean>): void {
     this.invoiceManagerFacade.clearMutationError();
     this.supplierInvoiceManagerFacade.clearMutationError();
-    showBillingModal(open);
+    showModal(open);
   }
 
   private defaultPaidAtLocalInput(): string {
@@ -2818,13 +2808,7 @@ export class AdminBillingPageComponent implements OnInit {
   private downloadPdfBlob(source: Observable<Blob>, filename: string): void {
     source.subscribe({
       next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-
-        anchor.href = url;
-        anchor.download = filename;
-        anchor.click();
-        URL.revokeObjectURL(url);
+        saveFile(blob, filename);
       },
       error: (error: unknown) => this.notify.error(billingDownloadErrorMessage(error)),
     });
@@ -2836,24 +2820,22 @@ export class AdminBillingPageComponent implements OnInit {
       totalGross: 0,
     }));
 
-    if (filled.length === 0) {
-      return null;
-    }
-
-    const seriesName = seriesLabel ?? $localize`:@@featureAdminBilling-chartTurnoverSeries:Turnover`;
-
     return {
-      series: [{ name: seriesName, data: filled.map((p) => p.totalGross) }] as ApexAxisChartSeries,
-      chart: fpcChart('area', 240) as ApexChart,
-      colors: [fpcChartColor(0)],
-      stroke: FPC_CHART_LINE_STROKE as ApexStroke,
-      fill: FPC_CHART_AREA_FILL as ApexFill,
-      dataLabels: { enabled: false } as ApexDataLabels,
-      // DB-17: thinned unrotated date ticks, compact currency ticks (`€25K`).
-      xaxis: billingChartTimeAxis(filled.map((p) => this.formatChartPeriodLabel(p.period))) as ApexXAxis,
-      yaxis: fpcChartValueAxis((value) => formatBillingMoney(value, currency, { compact: true })) as ApexYAxis,
-      grid: FPC_CHART_GRID,
-      responsive: BILLING_CHART_RESPONSIVE,
+      categories: filled.map((point) => this.formatChartPeriodLabel(point.period)),
+      series: [
+        {
+          name: seriesLabel ?? $localize`:@@featureAdminBilling-chartTurnoverSeries:Turnover`,
+          data: filled.map((point) => point.totalGross),
+        },
+      ],
+      ...this.chartMoney(currency),
+    };
+  }
+
+  private chartMoney(currency: string | undefined): { valueFormat: FpcChartFormat; axisFormat: FpcChartFormat } {
+    return {
+      valueFormat: (value) => formatBillingMoney(value, currency),
+      axisFormat: (value) => formatBillingMoney(value, currency, { compact: true }),
     };
   }
 
@@ -2874,11 +2856,6 @@ export class AdminBillingPageComponent implements OnInit {
       collectionRecovered: 0,
       collectionWrittenOff: 0,
     }));
-
-    if (filled.length === 0) {
-      return null;
-    }
-
     const lines: Array<{ name: string; value: (point: BillingDunningStatisticsSeriesPoint) => number }> = [
       {
         name: $localize`:@@featureAdminBilling-chartDunningInterest:Default interest collected`,
@@ -2899,27 +2876,15 @@ export class AdminBillingPageComponent implements OnInit {
     ];
 
     return {
-      series: lines.map((line) => ({ name: line.name, data: filled.map(line.value) })) as ApexAxisChartSeries,
-      chart: fpcChart('area', 240) as ApexChart,
-      colors: fpcChartCategorical(lines.length, this.themeService.isDarkMode()),
-      stroke: FPC_CHART_LINE_STROKE as ApexStroke,
-      fill: FPC_CHART_AREA_FILL as ApexFill,
-      dataLabels: { enabled: false } as ApexDataLabels,
-      xaxis: billingChartTimeAxis(filled.map((p) => this.formatChartPeriodLabel(p.period))) as ApexXAxis,
-      yaxis: fpcChartValueAxis((value) => formatBillingMoney(value, currency, { compact: true })) as ApexYAxis,
-      grid: FPC_CHART_GRID,
-      legend: FPC_CHART_LEGEND_SCROLL as ApexLegend,
-      tooltip: { y: { formatter: (value: number) => formatBillingMoney(value, currency) } } as ApexTooltip,
-      responsive: BILLING_CHART_RESPONSIVE,
+      categories: filled.map((point) => this.formatChartPeriodLabel(point.period)),
+      series: lines.map(({ name, value }) => ({ name, data: filled.map(value) })),
+      ...this.chartMoney(currency),
     };
   }
 
   /** Open receivables per dunning state: amount slices, tooltip with amount and invoice count. */
   private buildDunningLevelDonutChart(buckets: BillingDunningLevelBucket[], currency?: string) {
     const items = buckets.filter((bucket) => bucket.amount > 0 || bucket.count > 0);
-
-    if (items.length === 0) return null;
-
     const label = (bucket: BillingDunningLevelBucket): string => {
       switch (bucket.key) {
         case 'overdue':
@@ -2932,8 +2897,7 @@ export class AdminBillingPageComponent implements OnInit {
           return $localize`:@@featureAdminBilling-dunningBucketLevel:Level ${bucket.level ?? 0}:level:`;
       }
     };
-    const tooltipValue = (index: number): string => {
-      const bucket = items[index];
+    const tooltip = (bucket: BillingDunningLevelBucket): string => {
       const amount = formatBillingMoney(bucket.amount, currency);
 
       return bucket.count === 1
@@ -2942,68 +2906,13 @@ export class AdminBillingPageComponent implements OnInit {
     };
 
     return {
-      series: items.map((bucket) => bucket.amount) as ApexNonAxisChartSeries,
-      chart: fpcChart('donut', 240) as ApexChart,
-      labels: items.map(label),
-      colors: fpcChartCategorical(items.length, this.themeService.isDarkMode()),
-      dataLabels: {
-        ...FPC_CHART_SLICE_LABELS,
-        enabled: true,
-        formatter: (percent: number) => `${percent.toFixed(1)}%`,
-        style: { ...FPC_CHART_SLICE_LABELS.style, fontSize: '10px' },
-      } as ApexDataLabels,
-      legend: FPC_CHART_LEGEND_SCROLL as ApexLegend,
-      responsive: BILLING_CHART_RESPONSIVE,
-      tooltip: {
-        ...FPC_CHART_SLICE_TOOLTIP,
-        y: {
-          formatter: (_value: number, options: { seriesIndex: number }) => tooltipValue(options.seriesIndex),
-        },
-      } as ApexTooltip,
+      slices: items.map((bucket) => ({ label: label(bucket), value: bucket.amount, tooltip: tooltip(bucket) })),
+      ...this.chartMoney(currency),
     };
   }
 
-  private buildDonutChart(items: { planName: string; totalGross: number }[], currency?: string) {
-    return this.buildTurnoverDonutChart(
-      items.map((i) => ({ label: i.planName, totalGross: i.totalGross })),
-      currency,
-    );
-  }
-
-  private buildCountryDonutChart(items: { countryName: string; totalGross: number }[], currency?: string) {
-    return this.buildTurnoverDonutChart(
-      items.map((i) => ({ label: i.countryName, totalGross: i.totalGross })),
-      currency,
-    );
-  }
-
-  private buildTurnoverDonutChart(items: { label: string; totalGross: number }[], currency?: string) {
-    if (items.length === 0) return null;
-
-    const series = items.map((i) => i.totalGross);
-    const formatAmount = (value: number): string => formatBillingMoney(value, currency);
-
-    return {
-      series: series as ApexNonAxisChartSeries,
-      chart: fpcChart('donut', 240) as ApexChart,
-      labels: items.map((i) => i.label),
-      // Distinct categorical hues (the brand palette repeats green: primary = success).
-      colors: fpcChartCategorical(items.length, this.themeService.isDarkMode()),
-      dataLabels: {
-        ...FPC_CHART_SLICE_LABELS,
-        enabled: true,
-        formatter: (percent: number) => `${percent.toFixed(1)}%`,
-        style: { ...FPC_CHART_SLICE_LABELS.style, fontSize: '10px' },
-      } as ApexDataLabels,
-      legend: FPC_CHART_LEGEND_SCROLL as ApexLegend,
-      responsive: BILLING_CHART_RESPONSIVE,
-      tooltip: {
-        ...FPC_CHART_SLICE_TOOLTIP,
-        y: {
-          formatter: (value: number) => formatAmount(value),
-        },
-      } as ApexTooltip,
-    };
+  private buildTurnoverDonutChart(slices: FpcChartSlice[], currency?: string) {
+    return { slices, ...this.chartMoney(currency) };
   }
 
   private mapCustomerPreview(detail: ManualInvoiceDetailResponse): InvoicePreviewView {

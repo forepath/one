@@ -419,7 +419,7 @@
       <fpc-tab id="documents" [label]="tabLabel('documents')">
         @if (projectId) {
           <div class="section__content-wrapper d-flex flex-column h-100" data-testid="project-documents">
-            <framework-linked-documents linkType="project" [targetId]="projectId" [nested]="false" />
+            <ng-container decabillLinkedDocuments linkType="project" [targetId]="projectId" [nested]="false" />
           </div>
         }
       </fpc-tab>
@@ -762,11 +762,68 @@
       i18n-title="@@featureProjectDetail-billTimeAdditionalLines"
       data-testid="project-bill-lines-card"
     >
-      @for (line of billCustomLineItems; track $index; let i = $index) {
-        <ng-container
-          *ngTemplateOutlet="billTimeLineItem; context: { line: line, index: i, itemCount: billCustomLineItems.length }"
-        ></ng-container>
-      }
+      <decabill-line-items
+        idPrefix="billTime"
+        [lines]="billCustomLineItems"
+        [taxOptions]="taxCategoryOptions()"
+        (removed)="removeBillTimeLineItem($event)"
+      >
+        <ng-template [decabillLineItemStart]="billCustomLineItems" let-line let-i="index">
+          <div class="mb-3">
+            <fpc-form-check-group
+              inline
+              [legendId]="'billTimePositionTypeLegend' + i"
+              i18n-label="@@featureAdminInvoices-positionType"
+              label="Position type"
+            >
+              <fpc-form-check
+                type="radio"
+                inline
+                [name]="'billTimePositionType' + i"
+                [checkId]="'billTimePositionType' + i + '_standard'"
+                value="standard"
+                [checked]="line.positionType !== 'article'"
+                (valueSelect)="onBillTimePositionTypeChange(line, 'standard')"
+                i18n-label="@@featureAdminInvoices-positionTypeStandard"
+                label="Standard"
+              />
+              <fpc-form-check
+                type="radio"
+                inline
+                [name]="'billTimePositionType' + i"
+                [checkId]="'billTimePositionType' + i + '_article'"
+                value="article"
+                [checked]="line.positionType === 'article'"
+                (valueSelect)="onBillTimePositionTypeChange(line, 'article')"
+                i18n-label="@@featureAdminInvoices-positionTypeArticle"
+                label="Article"
+              />
+            </fpc-form-check-group>
+          </div>
+          @if (line.positionType === 'article') {
+            <fpc-form-field
+              [forId]="'billTimeLineArticle' + i"
+              i18n-label="@@featureAdminInvoices-lineArticle"
+              label="Article"
+              i18n-hint="@@featureAdminInvoices-lineArticleHint"
+              hint="Issuing the invoice raises a withdrawal request for the quantity in the inventory."
+              required
+            >
+              <framework-inventory-article-select
+                [inputId]="'billTimeLineArticle' + i"
+                [selectedArticleId]="line.inventoryArticleId ?? null"
+                (selectedArticleIdChange)="line.inventoryArticleId = $event"
+                (articlePicked)="onBillTimeArticlePicked(line, $event)"
+                [required]="true"
+                data-testid="bill-time-line-article-select"
+              />
+            </fpc-form-field>
+          }
+        </ng-template>
+        <ng-template [decabillLineItemEnd]="billCustomLineItems" let-line>
+          <framework-pricing-totals-summary class="d-block mt-2" [summary]="billTimeLineSummary(line)" />
+        </ng-template>
+      </decabill-line-items>
       <fpc-button
         variant="dark"
         iconOnly
@@ -785,7 +842,7 @@
       i18n-title="@@featureProjectDetail-billDeliveryCardTitle"
       data-testid="project-bill-delivery-card"
     >
-      <framework-document-note-field class="d-block" controlId="billTimeNote" [(value)]="billNote" />
+      <ng-container frameworkDocumentNoteField controlId="billTimeNote" [(value)]="billNote" />
       @if (postalAvailable()) {
         <framework-delivery-choice
           class="d-block mt-3"
@@ -907,143 +964,6 @@
     </fpc-button>
   </div>
 </fpc-modal>
-
-<ng-template #billTimeLineItem let-line="line" let-i="index" let-itemCount="itemCount">
-  <fpc-item-card class="mb-2" [title]="lineTitle(i)">
-    <fpc-button
-      fpcItemCardActions
-      variant="dark"
-      iconOnly
-      (clicked)="removeBillTimeLineItem(i)"
-      title="Remove line"
-      i18n-title="@@featureAdminInvoices-removeLine"
-      ariaLabel="Remove line"
-      i18n-ariaLabel="@@featureAdminInvoices-removeLine"
-    >
-      <i class="bi bi-trash" aria-hidden="true"></i>
-    </fpc-button>
-    <div>
-      <div class="mb-3">
-        <fpc-form-check-group
-          inline
-          [legendId]="'billTimePositionTypeLegend' + i"
-          i18n-label="@@featureAdminInvoices-positionType"
-          label="Position type"
-        >
-          <fpc-form-check
-            type="radio"
-            inline
-            [name]="'billTimePositionType' + i"
-            [checkId]="'billTimePositionType' + i + '_standard'"
-            value="standard"
-            [checked]="line.positionType !== 'article'"
-            (valueSelect)="onBillTimePositionTypeChange(line, 'standard')"
-            i18n-label="@@featureAdminInvoices-positionTypeStandard"
-            label="Standard"
-          />
-          <fpc-form-check
-            type="radio"
-            inline
-            [name]="'billTimePositionType' + i"
-            [checkId]="'billTimePositionType' + i + '_article'"
-            value="article"
-            [checked]="line.positionType === 'article'"
-            (valueSelect)="onBillTimePositionTypeChange(line, 'article')"
-            i18n-label="@@featureAdminInvoices-positionTypeArticle"
-            label="Article"
-          />
-        </fpc-form-check-group>
-      </div>
-      @if (line.positionType === 'article') {
-        <fpc-form-field
-          [forId]="'billTimeLineArticle' + i"
-          i18n-label="@@featureAdminInvoices-lineArticle"
-          label="Article"
-          i18n-hint="@@featureAdminInvoices-lineArticleHint"
-          hint="Issuing the invoice raises a withdrawal request for the quantity in the inventory."
-          required
-        >
-          <framework-inventory-article-select
-            [inputId]="'billTimeLineArticle' + i"
-            [(selectedArticleId)]="line.inventoryArticleId"
-            (articlePicked)="onBillTimeArticlePicked(line, $event)"
-            [required]="true"
-            data-testid="bill-time-line-article-select"
-          />
-        </fpc-form-field>
-      }
-      <fpc-form-field
-        [forId]="'billTimeLineDesc' + i"
-        i18n-label="@@featureAdminInvoices-lineDescription"
-        label="Description"
-      >
-        <fpc-form-control
-          [controlId]="'billTimeLineDesc' + i"
-          [(ngModel)]="line.description"
-          [name]="'billTimeDesc' + i"
-        />
-      </fpc-form-field>
-      <div class="row g-2">
-        <div class="col-sm-6">
-          <fpc-form-field
-            [forId]="'billTimeLineQty' + i"
-            i18n-label="@@featureAdminInvoices-lineQuantity"
-            label="Quantity"
-          >
-            <fpc-form-control
-              inputType="number"
-              [controlId]="'billTimeLineQty' + i"
-              [(ngModel)]="line.quantity"
-              [name]="'billTimeQty' + i"
-              min="0.0001"
-              step="any"
-            />
-          </fpc-form-field>
-        </div>
-        <div class="col-sm-6">
-          <fpc-form-field
-            [forId]="'billTimeLinePrice' + i"
-            i18n-label="@@featureAdminInvoices-lineUnitPriceNet"
-            label="Unit price (net)"
-          >
-            <fpc-form-control
-              inputType="number"
-              [controlId]="'billTimeLinePrice' + i"
-              [(ngModel)]="line.unitPriceNet"
-              [name]="'billTimePrice' + i"
-              min="0"
-              step="any"
-            />
-          </fpc-form-field>
-        </div>
-      </div>
-      <div class="mt-2">
-        <fpc-form-check-group
-          inline
-          [legendId]="'billTimeTaxLegend' + i"
-          i18n-label="@@featureAdminInvoices-lineTaxCategory"
-          label="VAT rate"
-        >
-          @for (option of taxCategoryOptions(); track option.value) {
-            <fpc-form-check
-              type="radio"
-              inline
-              [name]="'billTimeTax' + i"
-              [checkId]="'billTimeTax' + i + '_' + option.value"
-              [value]="option.value"
-              [checked]="line.taxCategory === option.value"
-              (valueSelect)="line.taxCategory = $any($event)"
-              [label]="option.label"
-            />
-          }
-        </fpc-form-check-group>
-      </div>
-    </div>
-    <div class="mt-2">
-      <framework-pricing-totals-summary [summary]="billTimeLineSummary(line)"></framework-pricing-totals-summary>
-    </div>
-  </fpc-item-card>
-</ng-template>
 
 <fpc-confirm-dialog
   [(open)]="confirmTimeBulkDelete"

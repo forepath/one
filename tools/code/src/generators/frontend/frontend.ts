@@ -10,6 +10,7 @@ import {
 } from '../utils/angular-component-conventions';
 import { useInferredTestAndLintTargets } from '../utils/use-inferred-targets';
 import { resolveDomainAppPaths } from '../utils/domain-app-paths';
+import { applyLicense } from '../utils/license';
 import { setupDocker as setupDockerGeneratorFn } from '../utils/setup-docker';
 
 export async function frontendGenerator(tree: Tree, options: FrontendGeneratorSchema) {
@@ -302,6 +303,10 @@ export async function frontendGenerator(tree: Tree, options: FrontendGeneratorSc
   if (options.protected) {
     // TODO: Bootstrap authentication
   }
+
+  applyLicense(tree, appRoot, options.license);
+
+  if (tree.exists(`${appRoot}-e2e/project.json`)) applyLicense(tree, `${appRoot}-e2e`, options.license);
 
   await formatFiles(tree);
 }

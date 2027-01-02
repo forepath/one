@@ -54,7 +54,7 @@ export class MonacoLoaderService {
   }
 
   private async loadApi(isRetry: boolean): Promise<MonacoApi> {
-    const view = this.document.defaultView as MonacoWindow | null;
+    const view = this.document.defaultView as unknown as MonacoWindow | null;
 
     if (!view) {
       throw new Error('No window');

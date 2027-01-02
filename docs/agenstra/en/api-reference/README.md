@@ -15,7 +15,7 @@ The Agent Controller provides a centralized control plane for managing multiple 
 - **View in Swagger Editor**: [Open in Swagger Editor](https://editor.swagger.io/?url=https://docs.agenstra.com/spec/agent-controller/openapi.yaml)
 - **Download**: [openapi.yaml](/spec/agent-controller/openapi.yaml)
 
-Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml`
+Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml`. Areas and contributors add their own `src/spec/` files, which the build merges.
 
 The Agent Controller HTTP API provides:
 
@@ -35,6 +35,12 @@ The Agent Controller HTTP API provides:
 - Proxied file operations (read, write, create, delete, move)
 - Proxied version control operations (including workspace prepare-clean and automation verify-commands)
 - Server provisioning (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest)
+
+#### Protection against overwriting
+
+Entries that you can edit contain a `version`. Send it back in the header **`X-Entry-Version`** when you change or delete the entry. If somebody else has changed it meanwhile, nothing is saved and the answer is **409** with the code `ENTRY_CHANGED` and the current entry. Without the header, nothing is compared, so existing integrations keep working. The routes that support the header name it in the OpenAPI specification.
+
+The code `ENTRY_BUSY` means that another change to the same entry takes unusually long. Try again shortly.
 
 #### Knowledge REST
 
@@ -63,7 +69,7 @@ OpenAPI also documents composite surfaces without controllers in `feature-agent-
 - **View in AsyncAPI Studio**: [Open in AsyncAPI Studio](https://studio.asyncapi.com/?url=https://docs.agenstra.com/spec/agent-controller/asyncapi.yaml)
 - **Download**: [asyncapi.yaml](/spec/agent-controller/asyncapi.yaml)
 
-Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml`
+Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml`. Areas and contributors add their own `src/spec/` files, which the build merges.
 
 The Agent Controller WebSocket gateway provides:
 
@@ -83,7 +89,7 @@ The Agent Manager provides agent lifecycle management and container execution.
 - **View in Swagger Editor**: [Open in Swagger Editor](https://editor.swagger.io/?url=https://docs.agenstra.com/spec/agent-manager/openapi.yaml)
 - **Download**: [openapi.yaml](/spec/agent-manager/openapi.yaml)
 
-Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml`
+Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml`. Areas and contributors add their own `src/spec/` files, which the build merges.
 
 The Agent Manager HTTP API provides:
 
@@ -108,7 +114,7 @@ The Agent Manager HTTP API provides:
 - **View in AsyncAPI Studio**: [Open in AsyncAPI Studio](https://studio.asyncapi.com/?url=https://docs.agenstra.com/spec/agent-manager/asyncapi.yaml)
 - **Download**: [asyncapi.yaml](/spec/agent-manager/asyncapi.yaml)
 
-Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/asyncapi.yaml`
+Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/asyncapi.yaml`. Areas and contributors add their own `src/spec/` files, which the build merges.
 
 The Agent Manager WebSocket gateway provides:
 

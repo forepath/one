@@ -1,0 +1,155 @@
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-modelsProvidersHeading">Providers</h3>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldEnabledProviders"
+  title="Provider allowlist"
+  forId="agentConfigEnabledProviders"
+  i18n-description="@@opencode-fieldEnabledProvidersHelp"
+  description="One provider id per line"
+  path="enabled_providers"
+>
+  <fpc-form-control
+    controlId="agentConfigEnabledProviders"
+    controlType="textarea"
+    [rows]="4"
+    [ngModel]="draft.stringListValue('enabled_providers')"
+    (ngModelChange)="values.setStringList('enabled_providers', $event)"
+    [disabled]="draft.isLocked('/enabled_providers')"
+  />
+  @if (!draft.isLocked('/enabled_providers')) {
+    <div class="agent-config-editor__known-provider-add mt-2">
+      <fpc-form-field
+        forId="agentConfigEnabledKnownProvider"
+        i18n-label="@@opencode-addKnownProviderLabel"
+        label="Add known provider"
+      >
+        <opencode-catalog-typeahead
+          [search]="providerSearch"
+          field="enabled_providers"
+          inputId="agentConfigEnabledKnownProvider"
+          i18n-placeholder="@@opencode-providerTypeaheadPlaceholder"
+          placeholder="Search built-in providers..."
+          (picked)="values.appendKnownProviderToList('enabled_providers', $event.id)"
+        />
+      </fpc-form-field>
+    </div>
+  }
+</opencode-settings-row>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldDisabledProviders"
+  title="Provider denylist"
+  forId="agentConfigDisabledProviders"
+  i18n-description="@@opencode-fieldDisabledProvidersHelp"
+  description="Overrides allowlist when both match"
+  path="disabled_providers"
+>
+  <fpc-form-control
+    controlId="agentConfigDisabledProviders"
+    controlType="textarea"
+    [rows]="4"
+    [ngModel]="draft.stringListValue('disabled_providers')"
+    (ngModelChange)="values.setStringList('disabled_providers', $event)"
+    [disabled]="draft.isLocked('/disabled_providers')"
+  />
+  @if (!draft.isLocked('/disabled_providers')) {
+    <div class="agent-config-editor__known-provider-add mt-2">
+      <fpc-form-field
+        forId="agentConfigDisabledKnownProvider"
+        i18n-label="@@opencode-addKnownProviderLabel"
+        label="Add known provider"
+      >
+        <opencode-catalog-typeahead
+          [search]="providerSearch"
+          field="disabled_providers"
+          inputId="agentConfigDisabledKnownProvider"
+          i18n-placeholder="@@opencode-providerTypeaheadPlaceholder"
+          placeholder="Search built-in providers..."
+          (picked)="values.appendKnownProviderToList('disabled_providers', $event.id)"
+        />
+      </fpc-form-field>
+    </div>
+  }
+</opencode-settings-row>
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-modelsModelsHeading">Models</h3>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldModelAllow"
+  title="Model allowlist"
+  forId="agentConfigModelAllow"
+  i18n-description="@@opencode-fieldModelAllowHelp"
+  description="provider/model per line"
+  path="model_allow"
+>
+  <fpc-form-control
+    controlId="agentConfigModelAllow"
+    controlType="textarea"
+    [rows]="4"
+    [ngModel]="draft.stringListValue('model_allow')"
+    (ngModelChange)="values.setStringList('model_allow', $event)"
+    [disabled]="draft.isLocked('/model_allow')"
+  />
+  @if (models.unavailableAllowModels(); as unavailable) {
+    @if (unavailable.length > 0) {
+      <fpc-alert flush variant="warning" data-testid="agent-config-unavailable-models">
+        <span i18n="@@opencode-unavailableModelsWarning"
+          >OpenCode does not offer these models, so they do not appear in the model list:</span
+        >
+        <ul class="list-unstyled mb-0 mt-2">
+          @for (entry of unavailable; track entry.ref) {
+            <li class="agent-config-editor__unavailable-model">
+              <span class="font-monospace small text-truncate">{{ entry.ref }}</span>
+              @switch (entry.reason) {
+                @case ('deprecated') {
+                  <fpc-badge color="warning" i18n="@@opencode-unavailableModelDeprecated">Deprecated</fpc-badge>
+                }
+                @case ('alpha') {
+                  <fpc-badge color="secondary" i18n="@@opencode-unavailableModelAlpha">Alpha</fpc-badge>
+                }
+                @default {
+                  <fpc-badge color="secondary" i18n="@@opencode-unavailableModelNotOffered">Not offered</fpc-badge>
+                }
+              }
+            </li>
+          }
+        </ul>
+      </fpc-alert>
+    }
+  }
+  @if (!draft.isLocked('/model_allow')) {
+    <div class="agent-config-editor__known-model-add mt-2">
+      <fpc-form-field
+        forId="agentConfigAllowKnownModelProvider"
+        i18n-label="@@opencode-addKnownModelLabel"
+        label="Add known model"
+      >
+        <opencode-known-model-picker list="model_allow" />
+      </fpc-form-field>
+    </div>
+  }
+</opencode-settings-row>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldModelDeny"
+  title="Model denylist"
+  forId="agentConfigModelDeny"
+  i18n-description="@@opencode-fieldModelDenyHelp"
+  description="Wins over allowlist"
+  path="model_deny"
+>
+  <fpc-form-control
+    controlId="agentConfigModelDeny"
+    controlType="textarea"
+    [rows]="4"
+    [ngModel]="draft.stringListValue('model_deny')"
+    (ngModelChange)="values.setStringList('model_deny', $event)"
+    [disabled]="draft.isLocked('/model_deny')"
+  />
+  @if (!draft.isLocked('/model_deny')) {
+    <div class="agent-config-editor__known-model-add mt-2">
+      <fpc-form-field
+        forId="agentConfigDenyKnownModelProvider"
+        i18n-label="@@opencode-addKnownModelLabel"
+        label="Add known model"
+      >
+        <opencode-known-model-picker list="model_deny" />
+      </fpc-form-field>
+    </div>
+  }
+</opencode-settings-row>

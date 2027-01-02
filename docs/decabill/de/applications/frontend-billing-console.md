@@ -41,7 +41,7 @@ Die Feature-Komponenten liegen in `@forepath/decabill/frontend/feature-billing-c
 
 ## Übersicht der Routen
 
-Sofern nicht anders angegeben, werden alle Routen innerhalb von `BillingConsoleContainerComponent` gerendert. Die Pfade unten lassen das optionale Sprachpräfix (`/en`, `/de`) weg, das der Express-Server im SSR-Modus einfügt.
+Sofern nicht anders angegeben, werden alle Routen innerhalb von `ConsoleFrameComponent` gerendert. Die Pfade unten lassen das optionale Sprachpräfix (`/en`, `/de`) weg, das der Express-Server im SSR-Modus einfügt.
 
 ### Standard- und Kundenrouten
 
@@ -157,7 +157,7 @@ Die Routen-Provider registrieren Facades und Reducer für:
 - `billingDashboardSocket` (Lebenszyklus der WebSocket-Verbindung und Status-Payloads)
 - `projectBoardSocket` (Lebenszyklus des Namespace `projects` und Board-Ereignisse)
 
-Die Effects rufen den HTTP-Client und den Socket-Dienst des Billing Managers auf; die vollständige Liste der Effects finden Sie in `billing-console.routes.ts`.
+Die Effects rufen den HTTP-Client und den Socket-Dienst des Billing Managers auf; die vollständige Liste der Effects finden Sie in `billing-console.routes.ts` und im Ordner `parts`.
 
 ## Befehle für die Entwicklung
 

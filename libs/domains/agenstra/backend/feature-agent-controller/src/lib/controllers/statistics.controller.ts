@@ -1,9 +1,9 @@
-import { RequireScopes, getUserFromRequest, type RequestWithUser } from '@forepath/identity/backend';
-import { Controller, ForbiddenException, Get, ParseIntPipe, Query, Req } from '@nestjs/common';
+import { WORKSPACE_ACCESS, type WorkspaceAccessApi } from '@agenstra/workspaces-api';
+import { getUserFromRequest, type RequestWithUser, RequireScopes, SignedIn } from '@forepath/identity/backend';
+import { Inject, Controller, ForbiddenException, Get, ParseIntPipe, Query, Req } from '@nestjs/common';
 
 import { ChatDirection } from '../entities/statistics-chat-io.entity';
 import { StatisticsEntityEventType, StatisticsEntityType } from '../entities/statistics-entity-event.entity';
-import { ClientsService } from '../services/clients.service';
 import { StatisticsQueryService } from '../services/statistics-query.service';
 
 /**
@@ -11,11 +11,12 @@ import { StatisticsQueryService } from '../services/statistics-query.service';
  * All endpoints resolve accessible client IDs via ClientsService.getAccessibleClientIds.
  * When clientId query param is provided, validates the user has access to that client.
  */
+@SignedIn()
 @Controller('statistics')
 @RequireScopes('statistics:read')
 export class StatisticsController {
   constructor(
-    private readonly clientsService: ClientsService,
+    @Inject(WORKSPACE_ACCESS) private readonly clientsService: WorkspaceAccessApi,
     private readonly statisticsQueryService: StatisticsQueryService,
   ) {}
 

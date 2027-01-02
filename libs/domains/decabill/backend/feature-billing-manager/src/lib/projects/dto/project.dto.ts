@@ -1,3 +1,6 @@
+import { type CatalogPriceDto } from '@decabill/tax-currency-api';
+import { CatalogPriceInputDto } from '@forepath/shared/backend/util-currency-input';
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -17,7 +20,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { CatalogPriceInputDto, type CatalogPriceDto } from '../../dto/catalog-price.dto';
 import {
   CustomerReferencesField,
   CustomerReferencesInputDto,
@@ -26,7 +28,6 @@ import {
 import { IsOptionalNotifyFlag } from '../../dto/document-delivery.dto';
 import { IsOptionalDocumentNote } from '../../dto/document-note.dto';
 import { ManualInvoiceLineItemDto } from '../../dto/manual-invoice.dto';
-import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import { ProjectPricingModel, ProjectStatus } from '../entities/project.enums';
 
 export class CreateAdminProjectDto {

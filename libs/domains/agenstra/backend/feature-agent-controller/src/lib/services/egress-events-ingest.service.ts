@@ -1,14 +1,16 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import type { AgentEgressEventDto } from '@forepath/agenstra/backend/feature-agent-manager';
-import { NotFoundException, Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { EgressEventIngestCursorEntity } from '../entities/egress-event-ingest-cursor.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { ClientsRepository } from '../repositories/clients.repository';
+import type { EgressEventType } from '../notifications/egress/egress-events.types';
+import { toEgressDecisionEvent, toEgressGuardFailedEvent } from '../notifications/egress/egress-events.utils';
 
+import { AssistantConfigurationsService } from './assistant-configurations.service';
 import { ClientAgentProxyService } from './client-agent-proxy.service';
-import { OpencodeConfigSyncTargetsService } from './opencode-config-sync-targets.service';
 import { StatisticsService } from './statistics.service';
 
 const PAGE_SIZE = 500;
@@ -30,11 +32,11 @@ export class EgressEventsIngestService {
   constructor(
     @InjectRepository(EgressEventIngestCursorEntity)
     private readonly cursors: Repository<EgressEventIngestCursorEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientAgentProxy: ClientAgentProxyService,
     private readonly statisticsService: StatisticsService,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
-    @Optional() private readonly configSyncTargets?: OpencodeConfigSyncTargetsService,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<EgressEventType>,
+    @Optional() private readonly assistantConfigurations?: AssistantConfigurationsService,
   ) {}
 
   /** Workspaces to poll next: never-polled first, then least recently polled. */
@@ -43,7 +45,7 @@ export class EgressEventsIngestService {
       return [];
     }
 
-    const clientIds = await this.clientsRepository.findAllIds();
+    const clientIds = await this.clientsRepository.listIds();
 
     if (clientIds.length <= max) {
       return clientIds;
@@ -146,10 +148,9 @@ export class EgressEventsIngestService {
       const omitted = ordered.length - published.length;
 
       published.forEach((event, index) => {
-        this.notificationPublisher?.publishEgressDecision(
+        this.notificationPublisher?.publish(
           decision === 'blocked' ? 'egress.blocked' : 'egress.observed',
-          clientId,
-          {
+          toEgressDecisionEvent(clientId, {
             agentId: event.agentId,
             kind: event.kind,
             decision: event.decision,
@@ -162,7 +163,7 @@ export class EgressEventsIngestService {
             firstSeenAt: new Date(event.firstSeenAt).toISOString(),
             lastSeenAt: new Date(event.lastSeenAt).toISOString(),
             ...(index === published.length - 1 && omitted > 0 ? { omittedDecisions: omitted } : {}),
-          },
+          }),
         );
       });
     }
@@ -170,11 +171,14 @@ export class EgressEventsIngestService {
 
   private async handleGuardErrors(clientId: string, events: readonly IngestedEvent[]): Promise<void> {
     for (const event of events.slice(0, MAX_GUARD_NOTIFICATIONS_PER_RUN)) {
-      this.notificationPublisher?.publishEgressGuardFailed(clientId, {
-        agentId: event.agentId,
-        message: event.message ?? 'egress guard failure',
-        occurredAt: new Date(event.lastSeenAt).toISOString(),
-      });
+      this.notificationPublisher?.publish(
+        'egress.guard_failed',
+        toEgressGuardFailedEvent(clientId, {
+          agentId: event.agentId,
+          message: event.message ?? 'egress guard failure',
+          occurredAt: new Date(event.lastSeenAt).toISOString(),
+        }),
+      );
     }
 
     // A recreated guard only received the stored policy: re-sync so the upstream proxy (layered network
@@ -185,7 +189,7 @@ export class EgressEventsIngestService {
 
     for (const agentId of recovered) {
       try {
-        await this.configSyncTargets?.markAgentPending(clientId, agentId);
+        await this.assistantConfigurations?.markPending(clientId, agentId);
       } catch (error: unknown) {
         this.logger.debug(`Failed to mark agent ${agentId} for re-sync: ${(error as Error).message}`);
       }

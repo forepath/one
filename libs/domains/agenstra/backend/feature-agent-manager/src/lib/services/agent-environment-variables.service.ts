@@ -1,30 +1,32 @@
-import { Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
-
-import { AgentEnvironmentVariableEntity } from '../entities/agent-environment-variable.entity';
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { AgentEnvironmentVariablesRepository } from '../repositories/agent-environment-variables.repository';
-import { AgentsRepository } from '../repositories/agents.repository';
 import {
+  AGENT_RUNTIME,
   type AgentEnvironmentVariableChangeHints,
+  type AgentRuntimeApi,
+  AGENTS,
+  type AgentsApi,
+  DEFAULT_ASSISTANT_TYPE,
+  ENVIRONMENT_PROGRESS,
+  type EnvironmentProgressApi,
+  type EnvironmentProgressRun,
   parseAgentEnvironmentBaseline,
   planAgentEnvironmentVariables,
+  RECONCILE_ENVIRONMENT_PROGRESS_STEPS,
+  RESTART_ENVIRONMENT_PROGRESS_STEPS,
   serializeAgentEnvironmentBaseline,
   shieldAgentEnvironmentVariables,
   withAgentEnvironmentLock,
-} from '../utils/agent-environment-baseline.utils';
-import { isolationRuntimeArgs, isolationRuntimeOptions } from '../utils/container-isolation.utils';
+} from '@agenstra/agents-api';
+import { ASSISTANTS, type AssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
+import { Injectable, Logger, NotFoundException, Optional, Inject } from '@nestjs/common';
+
+import { AgentEnvironmentVariableEntity } from '../entities/agent-environment-variable.entity';
+import { AgentEnvironmentVariablesRepository } from '../repositories/agent-environment-variables.repository';
+import { isolationRuntimeArgs, isolationRuntimeOptions } from '../utils/isolation-runtimes.utils';
 
 import { touchesGitCredentialEnvironment } from './agent-git-credentials.service';
 import { AgentMessagesService } from './agent-messages.service';
-import { AgentRuntimeRefreshService } from './agent-runtime-refresh.service';
 import { AgentSessionHydrationService } from './agent-session-hydration.service';
 import { DockerService, type EnvironmentApplyStrategy } from './docker.service';
-import {
-  EnvironmentProgressService,
-  EnvironmentProgressTracker,
-  RECONCILE_ENVIRONMENT_PROGRESS_STEPS,
-  RESTART_ENVIRONMENT_PROGRESS_STEPS,
-} from './environment-progress.service';
 
 interface ApplyEnvironmentTarget {
   id: string;
@@ -44,22 +46,24 @@ export class AgentEnvironmentVariablesService {
 
   constructor(
     private readonly agentEnvironmentVariablesRepository: AgentEnvironmentVariablesRepository,
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly dockerService: DockerService,
     private readonly agentMessagesService: AgentMessagesService,
-    private readonly agentProviderFactory: AgentProviderFactory,
+    @Inject(ASSISTANTS) private readonly agentProviderFactory: AssistantsApi,
     private readonly agentSessionHydrationService: AgentSessionHydrationService,
     @Optional()
-    private readonly environmentProgress?: EnvironmentProgressService,
+    @Inject(ENVIRONMENT_PROGRESS)
+    private readonly environmentProgress?: EnvironmentProgressApi,
     @Optional()
-    private readonly agentRuntimeRefresh?: AgentRuntimeRefreshService,
+    @Inject(AGENT_RUNTIME)
+    private readonly agentRuntime?: AgentRuntimeApi,
   ) {}
 
   private startUpdateProgress(
     agentId: string,
     agentName: string,
     strategy: EnvironmentApplyStrategy,
-  ): EnvironmentProgressTracker | undefined {
+  ): EnvironmentProgressRun | undefined {
     return this.environmentProgress?.start({
       agentId,
       agentName,
@@ -71,7 +75,7 @@ export class AgentEnvironmentVariablesService {
   /**
    * Apply env changes to an agent container and track progress.
    * - `restart`: the env file is rewritten and the container restarted in place (writable layer and
-   *   OpenCode sessions survive, so no conversation summary is needed).
+   *   sessions of the assistant survive, so no conversation summary is needed).
    * - `recreate`: legacy container; summarize the conversation for rehydration, then recreate it
    *   once (migrating it to the mounted environment when the image supports it).
    * Git credential files are re-provisioned when Git credentials changed, and always after a recreate
@@ -83,7 +87,7 @@ export class AgentEnvironmentVariablesService {
     containerId: string,
     env: Record<string, string | undefined>,
     strategy: EnvironmentApplyStrategy,
-    progress: EnvironmentProgressTracker | undefined,
+    progress: EnvironmentProgressRun | undefined,
   ): Promise<string> {
     if (strategy === 'recreate') {
       progress?.advance('summarizingContext');
@@ -100,16 +104,16 @@ export class AgentEnvironmentVariablesService {
       ...isolationRuntimeOptions(agent),
     });
 
-    this.agentRuntimeRefresh?.invalidateConnections(agent.id);
+    this.agentRuntime?.invalidateConnections(agent.id);
 
     if (strategy === 'restart') {
       progress?.advance('waitingForHealthy');
-      await this.agentRuntimeRefresh?.waitForHealthy(agent.id, newContainerId);
+      await this.agentRuntime?.waitForHealthy(agent.id, newContainerId);
     }
 
     if (strategy === 'recreate' || touchesGitCredentialEnvironment(env)) {
       progress?.advance('restoringGitCredentials');
-      await this.agentRuntimeRefresh?.restoreGitCredentials(agent.id, newContainerId);
+      await this.agentRuntime?.restoreCredentials(agent.id, newContainerId);
     }
 
     progress?.advance('finalizing');
@@ -118,7 +122,7 @@ export class AgentEnvironmentVariablesService {
       await this.agentsRepository.update(agent.id, { containerId: newContainerId });
     }
 
-    await this.agentRuntimeRefresh?.reattachWatchers(agent.id);
+    await this.agentRuntime?.reattach(agent.id);
 
     return newContainerId;
   }
@@ -166,7 +170,7 @@ export class AgentEnvironmentVariablesService {
     ].join('\n');
 
     try {
-      const provider = this.agentProviderFactory.getProvider(agentType || 'opencode');
+      const provider = this.agentProviderFactory.getProvider(agentType || DEFAULT_ASSISTANT_TYPE);
       const raw = await provider.sendMessage(agentId, containerId, summarizePrompt, model ? { model } : {});
       const parseable = provider.toParseableStrings(raw);
 
@@ -310,11 +314,11 @@ export class AgentEnvironmentVariablesService {
     agentId: string,
     hints?: AgentEnvironmentVariableChangeHints,
   ): Promise<void> {
-    let progress: EnvironmentProgressTracker | undefined;
+    let progress: EnvironmentProgressRun | undefined;
 
     try {
       // Get the agent to find its container ID
-      const agent = await this.agentsRepository.findByIdOrThrow(agentId);
+      const agent = await this.agentsRepository.getById(agentId);
 
       if (!agent.containerId) {
         this.logger.warn(`Agent ${agentId} has no container ID, skipping environment variable reconciliation`);
@@ -388,13 +392,13 @@ export class AgentEnvironmentVariablesService {
       return;
     }
 
-    const agents = await this.agentsRepository.findAllWithContainers();
+    const agents = await this.agentsRepository.listWithContainers();
     const pending: Array<{
       agent: (typeof agents)[number];
       containerId: string;
       relevantOverrides: Record<string, string | undefined>;
       strategy: EnvironmentApplyStrategy;
-      progress?: EnvironmentProgressTracker;
+      progress?: EnvironmentProgressRun;
     }> = [];
 
     for (const agent of agents) {
@@ -447,7 +451,7 @@ export class AgentEnvironmentVariablesService {
 
         try {
           const newContainerId = await withAgentEnvironmentLock(agent.id, async () => {
-            const current = await this.agentsRepository.findByIdOrThrow(agent.id);
+            const current = await this.agentsRepository.getById(agent.id);
             const shielded = shieldAgentEnvironmentVariables(
               relevantOverrides,
               parseAgentEnvironmentBaseline(current.environmentVariableBaseline),
@@ -491,7 +495,7 @@ export class AgentEnvironmentVariablesService {
     overrides: Record<string, string | undefined>,
   ): Promise<void> {
     await withAgentEnvironmentLock(agentId, async () => {
-      const agent = await this.agentsRepository.findByIdOrThrow(agentId);
+      const agent = await this.agentsRepository.getById(agentId);
       const shielded = shieldAgentEnvironmentVariables(
         overrides,
         parseAgentEnvironmentBaseline(agent.environmentVariableBaseline),

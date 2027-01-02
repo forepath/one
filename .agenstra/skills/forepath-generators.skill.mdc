@@ -1,19 +1,19 @@
 ---
 id: forepath-generators
 name: Forepath Nx Generators
-description: Scaffold apps, libraries, domains, and agent context with @forepath/code and @forepath/ai instead of hand-rolled layout
+description: Create areas, contributors, files, applications and domains with @forepath/code, and agent context with @forepath/ai
 ---
 # Forepath Nx Generators
 
-Use this skill when adding new applications, domain libraries, domains, MCP servers, Keycloak themes, desktop apps, or agent-context wiring in this monorepo.
+Use this skill when adding areas, contributors, single files, applications, shared libraries, domains, MCP servers, Keycloak themes, desktop apps, or agent-context wiring in this monorepo.
 
 ## Guardrails (non-negotiable)
 
 - **Generators first:** Use `@forepath/code` and `@forepath/ai` generators. Do **not** hand-create `project.json`, `apps/` trees, or `libs/domains/` layout when a generator exists. Prefer the **code** / **ai** skills and their MCP tools (`code_*`, `ai_*`) when those servers are enabled; otherwise use `nx generate`
 - **Schema is source of truth:** Read `tools/code/src/generators/<name>/schema.json` (or `tools/ai/src/generators/<name>/schema.json`) — or call `code_generator_schema` — before choosing flags. Do not guess option names from memory
 - **Domain before apps:** If the target domain folder does not exist under `apps/<domain>/` or `libs/domains/<domain>/`, run `@forepath/code:domain` first
-- **Respect boundaries:** Generators set Nx tags (`domain:*`, `scope:*`, `type:*`) and update `.eslintrc.json` / `tsconfig.base.json`. Do not bypass tags to wire forbidden imports
-- **Capture output once:** When running generators from the shell, follow **`nx-cli.mdc`** — persist logs under `tmp/nx-agent/` and read buffers instead of re-running to inspect output
+- **Respect boundaries:** Generators set Nx tags (`domain:*`, `scope:*`, `type:*`) and update `eslint.dep-constraints.json` / `tsconfig.base.json`. Do not bypass tags to wire forbidden imports
+- **Capture output once:** When running generators from the shell, follow **`nx-cli.skill.mdc`** — persist logs under `tmp/nx-agent/` and read buffers instead of re-running to inspect output
 - **No programmatic scaffolding:** `@forepath/code` exposes generators only; use `nx generate`, not copied templates from other projects
 
 ## Packages
@@ -33,7 +33,14 @@ Reference READMEs: `tools/code/README.md`, `tools/ai/README.md`.
 - Nx project name: `<domain>-<role>-<name>` (example: `agenstra-backend-agent-manager`)
 - Role prefixes: `backend-`, `frontend-`, `native-`, `mcp-`, `keycloak-theme-`
 
-**Domain libraries** (via `lib`):
+**Areas and contributors** (via `area`, `contributor`, then `file`), the place for all business code:
+
+- Path: `libs/domains/<domain>/areas/<key>/<part>` and `libs/domains/<domain>/contributors/<key>/<part>`
+- Nx project name: `<domain>-area-<key>-<part>` and `<domain>-contributor-<key>-<part>`
+- Import path: `@forepath/<domain>/<key>`, with `-console` or `-api` for those parts (see `tools/structure/README.md`)
+- Folders, endings and sizes: `tools/structure/layout.json`, checked by lint and `npx nx run structure:check`
+
+**Shared technical libraries** (via `lib`):
 
 - Path: `libs/domains/<domain>/<scope>/<type>-<name>` (example: `libs/domains/decabill/backend/feature-billing-manager`)
 - Nx project name: `<domain>-<scope>-<type>-<name>`
@@ -48,9 +55,9 @@ Reference READMEs: `tools/code/README.md`, `tools/ai/README.md`.
 ## Recommended order
 
 1. **`domain`** — only when the product domain is new
-2. **`lib`** — shared code the new app will depend on
+2. **`area`, `contributor`** — business code, and **`lib`** — shared technical code without business logic
 3. **App generator** — `backend`, `frontend`, `mcp`, `keycloak-theme`, or `native` (native requires an existing frontend SSR project)
-4. **Verify** — `nx show project <project-name> --json` (buffer per `nx-cli.mdc`), then lint/test affected targets
+4. **Verify** — `nx show project <project-name> --json` (buffer per `nx-cli.skill.mdc`), then lint/test affected targets
 
 ## `@forepath/code` generators
 
@@ -69,12 +76,39 @@ nx generate @forepath/code:domain payments --prefix=@forepath
 | `name` | yes | — | Domain folder name |
 | `prefix` | no | `@domain` | Package/import prefix root |
 
-### `lib`
+### `area` and `contributor`
 
-Creates a typed library under a domain.
+Creates the libraries of one area or contributor in the fixed structure, with registration, test setup, README and license.
 
 ```bash
-nx generate @forepath/code:lib --domain=decabill --scope=backend --type=feature --name=billing-manager --baseGenerator=node
+nx generate @forepath/code:area offers --domain=decabill --parts=backend,console,api
+nx generate @forepath/code:contributor antivirus --domain=decabill --family=addon
+```
+
+| Option | Required | Default | Notes |
+|--------|----------|---------|-------|
+| `key` | yes | — | Lower case with hyphens. Stored at customers, never changed |
+| `domain` | yes | — | `shared` is possible for contributors of several products |
+| `parts` | no | all of the domain | `backend` (Agenstra: `controller`, `manager`), `console`, `api` |
+| `family` | no | `addon` | Contributors only: `provider`, `addon`, `integrated`, `script` |
+| `license` | no | `AGPL-3.0` | Anything else is a decision of the owners |
+
+### `file`
+
+Creates one file in its folder, with its test and the entry in the registration.
+
+```bash
+nx generate @forepath/code:file service offer-issue --library=libs/domains/decabill/areas/offers/backend
+```
+
+Kinds: see `tools/code/src/generators/file/schema.json`. `--topic` groups files in a subfolder.
+
+### `lib`
+
+Creates a shared library. Business code does not belong here, use `area` or `contributor`.
+
+```bash
+nx generate @forepath/code:lib --domain=shared --scope=backend --type=util --name=tenant-context --baseGenerator=node
 ```
 
 | Option | Required | Values | Notes |
@@ -85,7 +119,7 @@ nx generate @forepath/code:lib --domain=decabill --scope=backend --type=feature 
 | `name` | yes | — | Library segment name |
 | `baseGenerator` | yes | `js`, `node`, `angular` | Base Nx library generator |
 
-Pick `generator=angular` for frontend UI/libs, `node` for Nest/backend libs, `js` for framework-agnostic shared code.
+Pick `baseGenerator=angular` for frontend UI/libs, `node` for Nest/backend libs, `js` for framework-agnostic shared code.
 
 ### `backend`
 
@@ -219,7 +253,7 @@ nx generate @forepath/code:backend my-api --domain=forepath --dry-run 2>&1 | tee
 - Read `project.json` and generated tree from disk; do not re-run the generator
 - Run `nx show project <project-name> --json` → buffer file
 - Implement feature code inside generated boundaries; extend via new `lib` projects rather than duplicating app structure
-- Run affected lint/test (see `feature-prototyping.skill.mdc` / `nx-cli.mdc`)
+- Run affected lint/test (see `feature-prototyping.skill.mdc` / `nx-cli.skill.mdc`)
 
 ## Anti-patterns (avoid)
 
@@ -227,7 +261,7 @@ nx generate @forepath/code:backend my-api --domain=forepath --dry-run 2>&1 | tee
 - Creating libraries directly with `@nx/angular:library` / `@nx/node:library` without `@forepath/code:lib` (misses tags, paths, domain index exports, boundary rules)
 - Picking a `domain` that does not exist and skipping `domain` generator
 - Re-running `nx generate` with the same name after partial failure — inspect tree and schema first; delete or fix conflicts manually if needed
-- Editing generated boundary rules without understanding cross-domain dependencies (compare with existing domains in `.eslintrc.json`)
+- Editing generated boundary rules without understanding cross-domain dependencies (compare with existing domains in `eslint.dep-constraints.json`)
 
 ## Stop and escalate
 

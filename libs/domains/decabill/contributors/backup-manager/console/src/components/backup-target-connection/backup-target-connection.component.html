@@ -1,0 +1,144 @@
+<fpc-item-card [title]="t.connection">
+  <div class="row g-3">
+    @if (form().type === 's3') {
+      <div class="col-md-8">
+        <fpc-form-field forId="btEndpoint" [label]="t.endpoint">
+          <fpc-form-control
+            controlId="btEndpoint"
+            name="btEndpoint"
+            [(ngModel)]="form().endpoint"
+            placeholder="https://s3.example.com"
+            data-testid="btEndpoint"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field forId="btRegion" [label]="t.region">
+          <fpc-form-control
+            controlId="btRegion"
+            name="btRegion"
+            [(ngModel)]="form().region"
+            placeholder="eu-central-1"
+            data-testid="btRegion"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="btBucket" [label]="t.bucket" required>
+          <fpc-form-control controlId="btBucket" name="btBucket" [(ngModel)]="form().bucket" data-testid="btBucket" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="btFolder" [label]="t.folder">
+          <fpc-form-control
+            controlId="btFolder"
+            name="btFolder"
+            [(ngModel)]="form().path"
+            placeholder="backups"
+            data-testid="btFolder"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-form-switch
+          switchId="btPathStyle"
+          [label]="t.pathStyle"
+          [checked]="form().pathStyle"
+          (checkedChange)="form().pathStyle = $event"
+        />
+      </div>
+    } @else if (form().type === 'webdav') {
+      <div class="col-md-6">
+        <fpc-form-field forId="btUrl" [label]="t.colAddress" required>
+          <fpc-form-control
+            controlId="btUrl"
+            name="btUrl"
+            [(ngModel)]="form().url"
+            placeholder="https://cloud.example.com/webdav"
+            data-testid="btUrl"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="btFolder" [label]="t.folder">
+          <fpc-form-control
+            controlId="btFolder"
+            name="btFolder"
+            [(ngModel)]="form().path"
+            placeholder="backups"
+            data-testid="btFolder"
+          />
+        </fpc-form-field>
+      </div>
+    } @else {
+      <div class="col-md-8">
+        <fpc-form-field forId="btHost" [label]="t.host" required>
+          <fpc-form-control
+            controlId="btHost"
+            name="btHost"
+            [(ngModel)]="form().host"
+            placeholder="backup.example.com"
+            data-testid="btHost"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field forId="btPort" [label]="t.port">
+          <fpc-form-control
+            controlId="btPort"
+            name="btPort"
+            [(ngModel)]="form().port"
+            inputType="number"
+            [min]="1"
+            [max]="65535"
+            [placeholder]="form().type === 'sftp' ? '22' : form().implicitTls ? '990' : '21'"
+            data-testid="btPort"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-form-field forId="btFolder" [label]="t.folder">
+          <fpc-form-control
+            controlId="btFolder"
+            name="btFolder"
+            [(ngModel)]="form().path"
+            placeholder="backups"
+            data-testid="btFolder"
+          />
+        </fpc-form-field>
+      </div>
+      @if (form().type === 'ftps') {
+        <div class="col-12">
+          <fpc-form-switch
+            switchId="btImplicitTls"
+            [label]="t.implicitTls"
+            [checked]="form().implicitTls"
+            (checkedChange)="form().implicitTls = $event"
+          />
+        </div>
+      }
+      @if (form().type === 'sftp') {
+        <div class="col-12">
+          <fpc-form-field forId="btHostKeys" [label]="t.hostKeys" [hint]="t.hostKeysHint">
+            <fpc-form-control
+              controlType="textarea"
+              controlId="btHostKeys"
+              name="btHostKeys"
+              [rows]="3"
+              [(ngModel)]="form().hostKeys"
+              placeholder="ssh-ed25519 AAAA..."
+            />
+          </fpc-form-field>
+          @if (target()?.hostKeyFingerprints?.length) {
+            <div class="small mt-2">
+              <span class="text-body-secondary">{{ t.fingerprints }}</span>
+              @for (fingerprint of target()?.hostKeyFingerprints; track fingerprint) {
+                <div class="font-monospace text-break">{{ fingerprint }}</div>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</fpc-item-card>

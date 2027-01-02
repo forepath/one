@@ -1,11 +1,11 @@
+import { LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES } from '@forepath/decabill/backend/util-contributor-host';
+import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, LessThanOrEqual, Not, Repository } from 'typeorm';
 
 import { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
-import { LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES } from '../utils/subscription-live-access.utils';
-import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class SubscriptionItemsRepository {
@@ -330,6 +330,30 @@ export class SubscriptionItemsRepository {
     applyUserTenantFilter(qb, 'user');
 
     return await qb.orderBy('sub.number', 'ASC').addOrderBy('item.created_at', 'ASC').take(limit).getMany();
+  }
+
+  /** Live, provisioned, not suspended services of every customer with the active add-on (with subscription and plan). */
+  async findAllRunningWithActiveModule(moduleKey: string): Promise<SubscriptionItemEntity[]> {
+    const qb = this.repository
+      .createQueryBuilder('item')
+      .innerJoinAndSelect('item.subscription', 'sub')
+      .leftJoinAndSelect('sub.plan', 'plan')
+      .leftJoinAndSelect('item.serviceType', 'st')
+      .innerJoin('users', 'user', 'user.id = sub.user_id')
+      .where("item.provisioning_status = 'active'")
+      .andWhere("COALESCE(TRIM(item.provider_reference), '') <> ''")
+      .andWhere('item.suspended_at IS NULL')
+      .andWhere('sub.status IN (:...statuses)', { statuses: [...LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES] })
+      .andWhere(
+        `EXISTS (SELECT 1 FROM billing_subscription_addons sa INNER JOIN billing_addons addon ON addon.id = sa.addon_id
+          WHERE sa.subscription_id = sub.id AND sa.status = 'active' AND addon.implementation_type = 'module'
+          AND addon.module_key = :moduleKey AND addon.tenant_id = :tenantId)`,
+        { moduleKey },
+      );
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.orderBy('item.id', 'ASC').getMany();
   }
 
   /** Whether any item of the subscription is suspended (blocks customer actions on the whole subscription). */

@@ -1,0 +1,119 @@
+<div class="container-manager-tab d-flex flex-column h-100 min-h-0">
+  @if (error(); as err) {
+    <fpc-alert [flush]="true" variant="danger" [message]="err" />
+  }
+
+  @if (tab.resources()?.host?.memoryOvercommitted) {
+    <fpc-alert flush variant="warning" [message]="overcommitText" data-testid="container-manager-overcommit" />
+  }
+
+  <div class="container-manager-tab__layout flex-grow-1 min-h-0">
+    @if (tab.detailsOpen()) {
+      <div class="container-manager-tab__main min-h-0">
+        <div class="container-manager-tab__main-toolbar">
+          <fpc-button
+            variant="dark"
+            (clicked)="toggleSidebar()"
+            [attr.aria-expanded]="tab.sidebarOpen()"
+            aria-controls="containerManagerSidebar"
+            class="d-lg-none"
+          >
+            <i class="bi bi-layout-sidebar me-1" aria-hidden="true"></i>
+            <span i18n="@@container-manager-showResources">Resources</span>
+          </fpc-button>
+        </div>
+
+        @if (tab.composeEditor() && actionError(); as err) {
+          <fpc-alert
+            [flush]="true"
+            variant="danger"
+            [message]="err"
+            [dismissible]="true"
+            (closed)="facade.clearActionError()"
+            data-testid="container-manager-action-error"
+          />
+        }
+
+        <div class="container-manager-tab__main-body overflow-auto">
+          <!-- Every view is one grid of panels, whose title bars stick while it scrolls. -->
+          @if (tab.composeEditor(); as project) {
+            <decabill-container-compose-editor [project]="project" />
+          } @else if (tab.swarmOpen() && tab.serviceSwarm(); as overview) {
+            <fpc-panel-grid stretchLast [columns]="2" data-testid="container-manager-panels">
+              <decabill-service-swarm-panel
+                [subscriptionId]="subscriptionId()"
+                [itemId]="itemId()"
+                [adminMode]="adminMode()"
+                [overview]="overview"
+                [foreign]="tab.resources()?.swarm === 'foreign'"
+                (changed)="tab.loadSwarm()"
+              />
+            </fpc-panel-grid>
+          } @else if (tab.container(); as container) {
+            <decabill-container-details [container]="container" />
+          } @else if (tab.compose(); as project) {
+            <decabill-container-compose-details [project]="project" />
+          } @else if (tab.image(); as image) {
+            <decabill-container-image-details [image]="image" />
+          } @else if (tab.volume(); as volume) {
+            <decabill-container-volume-details [volume]="volume" />
+          } @else if (tab.network(); as network) {
+            <decabill-container-network-details [network]="network" />
+          }
+        </div>
+      </div>
+    }
+
+    @if (tab.sidebarOpen() && tab.detailsOpen()) {
+      <button
+        type="button"
+        class="container-manager-tab__backdrop d-lg-none"
+        (click)="tab.sidebarOpen.set(false)"
+        i18n-aria-label="@@container-manager-closeSidebar"
+        aria-label="Close resources panel"
+      ></button>
+    }
+
+    <aside
+      id="containerManagerSidebar"
+      class="container-manager-tab__sidebar"
+      [class.container-manager-tab__sidebar--open]="tab.sidebarOpen()"
+      [class.container-manager-tab__sidebar--full]="!tab.detailsOpen()"
+      aria-label="Docker resources"
+      i18n-aria-label="@@container-manager-resourcesTitle"
+    >
+      <decabill-container-resources />
+    </aside>
+  </div>
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="actions.confirmOpen"
+  [title]="actions.confirmation()?.title ?? ''"
+  [message]="actions.confirmation()?.message ?? null"
+  [confirmLabel]="actions.confirmation()?.confirmLabel ?? ''"
+  [danger]="actions.confirmation()?.danger ?? false"
+  [warning]="!(actions.confirmation()?.danger ?? false)"
+  (confirmed)="actions.confirm()"
+  (cancelled)="actions.cancel()"
+  data-testid="container-manager-confirm"
+/>
+
+<decabill-container-redeploy-modal
+  [(open)]="actions.redeployOpen"
+  [name]="actions.project()?.name ?? ''"
+  (confirmed)="actions.redeploy($event)"
+/>
+<decabill-container-remove-compose-modal
+  [(open)]="actions.removeComposeOpen"
+  [project]="actions.project()"
+  (confirmed)="actions.removeCompose($event)"
+/>
+
+<decabill-container-limits-modal
+  [(open)]="actions.limitsOpen"
+  [target]="actions.limitsTarget()"
+  [adminMode]="adminMode()"
+  [server]="tab.resources()?.host ?? null"
+  (saved)="tab.refresh()"
+/>

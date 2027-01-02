@@ -1,10 +1,10 @@
-import type { ClientToolDefinition } from '@forepath/agenstra/shared/util-opencode-config';
 import type {
   AgentContentChangeResult,
   AgentContentChangeSource,
   AgentContentControllerChange,
-  AgentContextItemKind,
   AgentContextElementKind,
+  AgentContextItemKind,
+  ClientToolDefinition,
 } from '@forepath/agenstra/shared/util-opencode-config';
 
 /**

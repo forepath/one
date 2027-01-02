@@ -11,11 +11,11 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ShopService, type ShippingPreview } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 
 import { getCountryDisplayName } from '../../billing-country-options';
-import { formatBillingMoney } from '../../billing-format';
-import { numberInputValue } from '../../optional-number-input.util';
 
 /**
  * Shipping in the order flow, before anything is ordered: to the delivery address of the cart (else the default one),

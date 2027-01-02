@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
+import { saveTextFile } from '@forepath/shared/frontend/util-download';
 
 /** Text of the downloaded file: one code per line, with a short header. */
 export function backupCodesFileText(codes: readonly string[], productName: string, generatedAt: Date): string {
@@ -44,16 +45,14 @@ export class IdentityBackupCodesListComponent {
 
   onDownload(): void {
     const text = backupCodesFileText(this.codes(), this.productName(), new Date());
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
-    const link = document.createElement('a');
 
-    link.href = url;
-    link.download = `${
-      this.productName()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-') || 'account'
-    }-backup-codes.txt`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    saveTextFile(
+      text,
+      `${
+        this.productName()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-') || 'account'
+      }-backup-codes.txt`,
+    );
   }
 }

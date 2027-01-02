@@ -9,7 +9,8 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { BehaviorSubject, of } from 'rxjs';
 
-import { AlertThresholdsService } from '../alert-thresholds/alert-thresholds.service';
+import { NO_CHART_LINES } from '../chart-lines/chart-lines.utils';
+import { ServiceChartLinesService } from '../chart-lines/service-chart-lines.service';
 
 import { usageMeterFilters, usageMeterRangeOf } from './usage-meters-range';
 import { UsageMetersSectionComponent } from './usage-meters-section.component';
@@ -32,13 +33,10 @@ const history = (meters: MeterHistorySeries[]): SubscriptionMeterHistory => ({
   groupBy: 'day',
   meters,
 });
-const METER_THRESHOLD = {
-  ruleId: 'r1',
-  name: 'Many users',
-  nameDe: null,
-  severity: 'warning',
-  dataset: { kind: 'meter', meterKey: 'm1', measure: 'value' },
-  threshold: 40,
+const METER_LINES = {
+  ...NO_CHART_LINES,
+  listMeterLines: ({ key }: { key: string }) =>
+    key === 'm1' ? [{ id: 'r1', name: 'Many users', severity: 'warning', value: 40 }] : [],
 };
 
 describe('usage meter ranges', () => {
@@ -61,10 +59,10 @@ describe('UsageMetersSectionComponent', () => {
     filters$: BehaviorSubject<MeterHistoryFilters>;
     applyHistoryFilters: jest.Mock;
   };
-  const thresholds = jest.fn();
+  const lines = jest.fn();
 
   function render(meters: MeterHistorySeries[], adminMode = false, itemId = '') {
-    thresholds.mockReset().mockReturnValue(of([METER_THRESHOLD]));
+    lines.mockReset().mockReturnValue(of(METER_LINES));
     facade = {
       loadingHistory$: of(false),
       filters$: new BehaviorSubject(createDefaultMeterHistoryFilters()),
@@ -73,7 +71,7 @@ describe('UsageMetersSectionComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ServiceDetailFacade, useValue: facade },
-        { provide: AlertThresholdsService, useValue: { thresholds } },
+        { provide: ServiceChartLinesService, useValue: { lines } },
       ],
     });
     TestBed.overrideComponent(UsageMetersSectionComponent, { set: { imports: [], schemas: [NO_ERRORS_SCHEMA] } });
@@ -113,20 +111,20 @@ describe('UsageMetersSectionComponent', () => {
     expect(component.range()).toBe('12m');
   });
 
-  it('draws alert thresholds of the item, once per service', () => {
+  it('draws the lines of contributors, once per service', () => {
     const fixture = render([meter('m1', { aggregator: 'max' }), meter('m2')], false, 'item-1');
 
     fixture.componentRef.setInput('history', history([meter('m1', { aggregator: 'max' })]));
     fixture.detectChanges();
-    expect(thresholds).toHaveBeenCalledTimes(1);
-    expect(thresholds).toHaveBeenCalledWith('s1', 'item-1', false);
+    expect(lines).toHaveBeenCalledTimes(1);
+    expect(lines).toHaveBeenCalledWith('s1', 'item-1', false);
     expect(fixture.componentInstance.charts()[0].annotations.yaxis?.map((line) => line.y)).toEqual([40]);
   });
 
-  it('asks for no thresholds without an item', () => {
+  it('asks for no lines without an item', () => {
     const fixture = render([meter('m1', { aggregator: 'max' })]);
 
-    expect(thresholds).not.toHaveBeenCalled();
+    expect(lines).not.toHaveBeenCalled();
     expect(fixture.componentInstance.charts()[0].annotations.yaxis).toEqual([]);
   });
 });

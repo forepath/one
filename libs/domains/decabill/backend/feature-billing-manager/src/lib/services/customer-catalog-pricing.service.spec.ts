@@ -1,4 +1,5 @@
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
+import { CatalogPriceTargetType } from '@decabill/tax-currency-api';
+
 import type { AttachedMeterResponseDto } from '../dto/meter-response.dto';
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 

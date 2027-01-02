@@ -1,0 +1,105 @@
+<fpc-lane-header class="container-resources__header" flush>
+  <span fpcLaneHeaderTitle i18n="@@container-manager-resourcesTitle">Docker resources</span>
+  <fpc-button-group fpcLaneHeaderActions size="sm" [ariaLabel]="newComposeLabel">
+    <fpc-button
+      variant="primary"
+      iconOnly
+      [title]="newComposeLabel"
+      [ariaLabel]="newComposeLabel"
+      (clicked)="editor.create()"
+      data-testid="container-manager-new-compose"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+    <fpc-button
+      variant="secondary"
+      iconOnly
+      [title]="refreshLabel"
+      [ariaLabel]="refreshLabel"
+      [loading]="loadingResources()"
+      (clicked)="tab.refresh()"
+      data-testid="container-manager-refresh"
+    >
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-button-group>
+</fpc-lane-header>
+<!-- Search on top (bottom border), everything below scrolls; group headers stick. -->
+<fpc-list-search
+  class="container-resources__list"
+  [(query)]="searchQuery"
+  [placeholder]="searchPlaceholder"
+  [ariaLabel]="searchPlaceholder"
+  data-testid="container-manager-search"
+>
+  @if (dockerMissing(); as docker) {
+    <fpc-empty-state
+      icon="box"
+      [message]="docker.installing ? installingDockerText : noDockerText"
+      data-testid="container-manager-no-docker"
+    >
+      <fpc-button
+        fpcEmptyStateActions
+        variant="primary"
+        [disabled]="docker.installing"
+        [loading]="docker.installing"
+        (clicked)="facade.installDocker()"
+        data-testid="container-manager-install-docker"
+      >
+        <span i18n="@@container-manager-installDocker">Install Docker</span>
+      </fpc-button>
+    </fpc-empty-state>
+  } @else if (loadingResources() && !tab.resources()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (tab.resources() && isEmpty()) {
+    <fpc-empty-state
+      icon="box"
+      message="No Docker resources found on this host."
+      i18n-message="@@container-manager-noResources"
+      data-testid="container-manager-no-resources"
+    />
+  } @else if (tab.resources() && groups().length === 0) {
+    <fpc-empty-state
+      size="sm"
+      icon="search"
+      message="No resources match the search."
+      i18n-message="@@container-manager-noMatches"
+    />
+  } @else {
+    @if (swarmRow() && !searchQuery().trim()) {
+      <fpc-list-header [title]="swarmTitle" data-testid="container-manager-group-swarm" />
+      <fpc-list [flush]="true">
+        <fpc-list-item
+          nowrap
+          [clickable]="true"
+          [active]="tab.swarmOpen()"
+          (selected)="tab.openSwarm()"
+          data-testid="container-manager-row-swarm"
+        >
+          <span fpcListItemTitle fpcTruncateTitle class="container-resources__text">{{ swarmRow()?.title }}</span>
+          @if (swarmRow()?.meta; as meta) {
+            <span fpcListItemMeta fpcTruncateTitle class="container-resources__text">{{ meta }}</span>
+          }
+          @if (swarmRow()?.state; as state) {
+            <span fpcListItemActions class="d-flex align-items-center gap-2 small text-body-secondary">
+              <fpc-badge [tone]="state.tone" [icon]="state.icon ?? null" iconOnly [label]="state.label" />
+            </span>
+          }
+        </fpc-list-item>
+      </fpc-list>
+    }
+    @for (group of groups(); track group.type) {
+      <fpc-list-header [title]="group.title" [attr.data-testid]="'container-manager-group-' + group.type" />
+      @if (group.type === 'container' && hostText(); as text) {
+        <p
+          class="small text-body-secondary text-truncate mb-0 px-3 py-2 border-bottom"
+          [title]="text"
+          data-testid="container-manager-host"
+        >
+          {{ text }}
+        </p>
+      }
+      <decabill-container-resource-row-list [rows]="group.rows" />
+    }
+  }
+</fpc-list-search>

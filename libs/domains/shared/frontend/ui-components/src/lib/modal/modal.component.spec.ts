@@ -265,3 +265,68 @@ describe('FpcModalComponent bodyScroll', () => {
     expect(body(false)?.classList.contains('fpc-modal__body--fixed')).toBe(true);
   });
 });
+
+describe('FpcModalComponent that covers others', () => {
+  @Component({
+    standalone: true,
+    imports: [FpcModalComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+      <fpc-modal class="form" [(open)]="form" title="Form"><input class="field" data-autofocus /></fpc-modal>
+      <fpc-modal class="question" [(open)]="question" title="Question" coversOthers />
+    `,
+  })
+  class NestedHostComponent {
+    readonly form = signal(true);
+    readonly question = signal(false);
+  }
+
+  const settled = async (fixture: { detectChanges(): void }) => {
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fixture.detectChanges();
+  };
+  const isCovered = () => document.querySelector('fpc-modal.form')?.classList.contains('fpc-modal--covered');
+  const escape = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+  it('hides the form without closing it, and gives it back with its input and focus', async () => {
+    const fixture = TestBed.createComponent(NestedHostComponent);
+    const { form, question } = fixture.componentInstance;
+
+    await settled(fixture);
+    const field = document.querySelector<HTMLInputElement>('.field')!;
+
+    field.value = 'typed';
+    expect(document.activeElement).toBe(field);
+
+    question.set(true);
+    await settled(fixture);
+    expect(isCovered()).toBe(true);
+
+    escape();
+    await settled(fixture);
+    expect([form(), question()]).toEqual([true, false]);
+    expect(isCovered()).toBe(false);
+    expect(document.querySelector('.field')).toBe(field);
+    expect(field.value).toBe('typed');
+    expect(document.activeElement).toBe(field);
+    expect(document.body.classList).toContain('modal-open');
+
+    escape();
+    await settled(fixture);
+    expect(form()).toBe(false);
+    expect(document.body.classList).not.toContain('modal-open');
+  });
+
+  it('lets the page scroll again when it was the only one', async () => {
+    const fixture = TestBed.createComponent(NestedHostComponent);
+
+    fixture.componentInstance.form.set(false);
+    fixture.componentInstance.question.set(true);
+    await settled(fixture);
+    fixture.componentInstance.question.set(false);
+    await settled(fixture);
+
+    expect(document.body.classList).not.toContain('modal-open');
+  });
+});

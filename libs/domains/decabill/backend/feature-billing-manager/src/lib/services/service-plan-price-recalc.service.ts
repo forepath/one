@@ -1,8 +1,20 @@
+import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
+import { resolveItemProvider, serviceKindOf } from '@forepath/decabill/backend/util-contributor-host';
 import { outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import {
+  DEFAULT_CURRENCY,
+  minBillableAmount,
+  normalizeCurrency,
+  roundCurrencyAmount,
+} from '@forepath/shared/shared/util-currency';
+import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
 
-import { ignoresInfrastructureBase, planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
+import { BILLING_BASE_PRICE_CONFIG_KEY } from '../catalog/constants/period-price.constants';
+import { ignoresInfrastructureBase, planPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
+import {
+  extractBillingBasePriceOverride,
+  resolveSubscriptionBillingBaseOverride,
+} from '../catalog/utils/period-price.utils';
 import { getStatutoryWithdrawalPeriodDays } from '../constants/withdrawal-policy.config';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
@@ -13,7 +25,6 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { subscriptionFirstRate } from '../utils/first-rate.util';
 import { lineText } from '../utils/line-text.util';
 import { planWithPricing, subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
@@ -32,13 +43,6 @@ import {
   priceRecalcCarrySourceRef,
   priceRecalcPrimarySourceRef,
 } from '../utils/price-recalc-billing-source-ref.util';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
-import {
-  BILLING_BASE_PRICE_CONFIG_KEY,
-  extractBillingBasePriceOverride,
-  resolveSubscriptionBillingBaseOverride,
-} from '../utils/server-type-billing.utils';
-import { serviceKindOf } from '../utils/service-kind.utils';
 import {
   BILLING_CURRENCY_PRICING_CONFIG_KEY,
   type SubscriptionCurrencyPricingSnapshot,
@@ -47,7 +51,6 @@ import {
   withSubscriptionCurrencyPricing,
 } from '../utils/subscription-currency-pricing.util';
 
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import type {
   PeriodPriceChangeBillingOutcome,
   PeriodPriceChangeSettlementParams,
@@ -65,7 +68,6 @@ import { PricingService } from './pricing.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { SubscriptionConfigChangeBillingService } from './subscription-config-change-billing.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 export { FX_CONVERTED_PRICE_RECALC_TOLERANCE };
 
@@ -151,8 +153,8 @@ export class ServicePlanPriceRecalcService {
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
-    private readonly taxCalculationService: TaxCalculationService,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     private readonly billingService: SubscriptionConfigChangeBillingService,
     private readonly planPrices: PlanInfrastructurePriceService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
@@ -875,7 +877,7 @@ export class ServicePlanPriceRecalcService {
   private computePeriodTotals(
     net: number,
     plan: ServicePlanEntity,
-    taxContext: Awaited<ReturnType<InvoiceTaxContextService['resolveForUser']>>,
+    taxContext: Awaited<ReturnType<TaxContextApi['resolveForUser']>>,
     currency?: string,
   ): { tax: number; total: number } {
     const totalGross = this.taxCalculationService.computeLines(

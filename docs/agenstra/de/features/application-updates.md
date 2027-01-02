@@ -64,8 +64,8 @@ Jeder Prozess meldet regelmäßig (ca. alle 60 s) einen Heartbeat mit:
 Agent-Manager-Prozesse (ohne Valkey) stellen `GET /api/instance-status` bereit. Die
 Controller-**API** (oder `QUEUE_ROLE=all`) ruft die Endpunkte der Workspaces mit API-Schlüssel etwa
 alle 60 Sekunden und bei jedem `update-check` ab und schreibt die Zeilen per Upsert in den Valkey des Controllers
-(dieselbe TTL von 5 Minuten wie bei Heartbeats). Ohne den regelmäßigen Abruf verschwinden Manager wenige Minuten nach
-der letzten Prüfung aus `/updates`. OIDC-Workspaces werden übersprungen.
+(24 Stunden aufbewahrt, wie Heartbeats). Auch Workspaces mit OIDC-Anmeldung werden abgefragt. Ein Manager,
+der drei Prüfungen in Folge verpasst, gilt als nicht erreichbar, siehe [Warteschlangen](./queues.md).
 Für Manager-Rollen gilt `AGENT_MANAGER_ROLE`, sofern gesetzt.
 
 ## Job für die Update-Prüfung

@@ -4,12 +4,11 @@ import { TestBed } from '@angular/core/testing';
 import { ROUTER_CONFIGURATION, Route, RouteReuseStrategy, Router } from '@angular/router';
 import { ENVIRONMENT, environment, LocaleService } from '@forepath/agenstra/frontend/util-configuration';
 import { appSession, IDENTITY_AUTH_ENVIRONMENT, LOGIN_SUCCESS_REDIRECT_TARGET } from '@forepath/identity/frontend';
+import { SETTINGS_ENVIRONMENT } from '@forepath/settings-console';
 import {
   ACTION_CENTER_ENVIRONMENT,
   ACTION_CENTER_SOCKET_AUTH,
 } from '@forepath/shared/frontend/data-access-action-center';
-import { NOTIFICATION_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-notifications';
-import { SETTINGS_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-settings';
 import { UPDATES_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-updates';
 import {
   FPC_CONTROL_SIZE,
@@ -18,6 +17,7 @@ import {
   FPC_OVERLAY_PORTAL,
   FPC_SCROLL_CHEVRONS_LABELS,
 } from '@forepath/shared/frontend/ui-components';
+import { LIVE_ENVIRONMENT } from '@forepath/shared/frontend/util-live';
 import { Store } from '@ngrx/store';
 import { StoreDevtools } from '@ngrx/store-devtools';
 import { firstValueFrom, type Observable } from 'rxjs';
@@ -25,11 +25,10 @@ import { firstValueFrom, type Observable } from 'rxjs';
 import { appConfig } from './app.config';
 import { ComponentReuseStrategy } from './strategies/component-reuse.strategy';
 
-// The real feature library pulls in Monaco (AMD), which Jest cannot load; a marker proves the lazy route
-// imports the right library and export.
+// The real routes load the whole console; a marker proves that the lazy route imports the right file and export.
 const mockFeatureRoutes = [{ path: 'feature-agent-console-marker' }];
 
-jest.mock('@forepath/agenstra/frontend/feature-agent-console', () => ({ agentConsoleRoutes: mockFeatureRoutes }));
+jest.mock('./app.routes', () => ({ loadAppRoutes: async () => mockFeatureRoutes }));
 
 describe('appConfig (agent console)', () => {
   const restApi = environment.console.urls.restApi;
@@ -75,15 +74,9 @@ describe('appConfig (agent console)', () => {
     });
 
     it('points the admin areas at the controller API', () => {
-      expect(TestBed.inject(NOTIFICATION_ADMIN_ENVIRONMENT)).toEqual({
+      expect(TestBed.inject(SETTINGS_ENVIRONMENT)).toEqual({
         apiUrl: restApi,
-        webhooksBasePath: 'admin/webhooks',
-        applicationId: 'agenstra',
-        clientFilterEnabled: true,
-      });
-      expect(TestBed.inject(SETTINGS_ADMIN_ENVIRONMENT)).toEqual({
-        apiUrl: restApi,
-        settingsBasePath: 'admin/settings',
+        basePath: 'admin/settings',
       });
       expect(TestBed.inject(UPDATES_ADMIN_ENVIRONMENT)).toEqual({
         apiUrl: restApi,
@@ -112,6 +105,16 @@ describe('appConfig (agent console)', () => {
 
       expect(typeof option).toBe('function');
       expect(JSON.stringify(await new Promise((resolve) => option(resolve)))).toContain('session-jwt');
+    });
+
+    it('signs the live updates in with the current session', async () => {
+      const live = TestBed.inject(LIVE_ENVIRONMENT);
+
+      expect(live).toMatchObject({
+        url: expect.stringContaining('/socket/live'),
+      });
+      appSession.establish({ access_token: 'session-jwt', expires_in: 900 });
+      expect(typeof (await firstValueFrom(live.resolveAuth()))).toBe('function');
     });
 
     it('redirects to the start page after login', () => {
@@ -192,7 +195,9 @@ describe('appConfig (agent console)', () => {
       const routes = TestBed.inject(Router).config;
 
       expect(routes.map((route) => route.path)).toEqual(['']);
-      await expect((routes[0].loadChildren as () => Promise<Route[]>)()).resolves.toBe(mockFeatureRoutes);
+      await expect(TestBed.runInInjectionContext(routes[0].loadChildren as () => Promise<Route[]>)).resolves.toBe(
+        mockFeatureRoutes,
+      );
     });
 
     it('inherits route params into child routes', () => {

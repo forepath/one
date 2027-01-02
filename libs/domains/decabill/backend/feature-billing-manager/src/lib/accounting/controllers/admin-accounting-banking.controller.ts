@@ -1,5 +1,10 @@
+import { type SpoolJob } from '@decabill/output-api';
+import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { attachmentDisposition } from '@forepath/shared/backend/util-security';
 import {
+  Inject,
   BadRequestException,
   Body,
   Controller,
@@ -19,11 +24,6 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
-import { SpoolDownloadService } from '../../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   AccountingDateRangeQueryDto,
   AccountingPageQueryDto,
@@ -38,11 +38,11 @@ import {
 import { AccountingEnabledGuard } from '../guards/accounting-enabled.guard';
 import { AccountingAdminService } from '../services/accounting-admin.service';
 import { AccountingBankImportService } from '../services/accounting-bank-import.service';
+import { AccountingPrintsService } from '../services/accounting-prints.service';
 import { AccountingProcessorSyncService } from '../services/accounting-processor-sync.service';
 import { AccountingReconciliationService, type MatchTarget } from '../services/accounting-reconciliation.service';
 import { AccountingReferenceService } from '../services/accounting-reference.service';
 import { assertGlobalAccounting, resolveAccountingScope } from '../utils/accounting-scope.util';
-import { attachmentDisposition } from '../utils/content-disposition.util';
 
 interface UploadedStatement {
   buffer: Buffer;
@@ -64,14 +64,14 @@ const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
 @UseGuards(AccountingEnabledGuard)
 export class AdminAccountingBankingController {
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly admin: AccountingAdminService,
     private readonly imports: AccountingBankImportService,
     private readonly reconciliation: AccountingReconciliationService,
     private readonly processorSync: AccountingProcessorSyncService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly references: AccountingReferenceService,
-    private readonly spoolDownloads: SpoolDownloadService,
+    private readonly prints: AccountingPrintsService,
   ) {}
 
   @Get('accounts')
@@ -200,8 +200,8 @@ export class AdminAccountingBankingController {
   async spoolImportFile(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spoolDownloads.accountingImportFile(id, getUserFromRequest(req).userId ?? undefined));
+  ): Promise<SpoolJob> {
+    return await this.prints.printImportFile(id, getUserFromRequest(req).userId ?? undefined);
   }
 
   @Get('imports/:id/file')

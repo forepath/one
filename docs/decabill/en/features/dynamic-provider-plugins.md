@@ -2,6 +2,8 @@
 
 # Dynamic Provider Plugins
 
+> New packages should be listed in `DECABILL_CONTRIBUTORS`. They are checked before they run, see [Packages](./packages.md). The variables on this page keep working.
+
 Extend the billing manager with extra payment processors, postal, collection and DNS providers, provisioning providers and billing UI provider metadata at runtime without forking the application image.
 
 ## Overview
@@ -83,7 +85,7 @@ Plugin **entity classes** are not injected into TypeORM `forRoot` (frozen before
 
 Addon, integrated-stack, script, and **provider** **code** packages may also export a Nest `@Module` class as **`nestModule`**, plus **`contributorKey`** (or an env alias such as `acme-ops=@pkg`). The API and worker load those classes **before** `NestFactory.create` (`AppModule.register` / `BillingModule.withContributors`) so controllers and `@WebSocketGateway()` providers register like first-party code.
 
-First-party **provisioning providers** (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) and **integrated stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) are contributor Nest modules. Providers register metadata and runtime hooks at `onModuleInit`; stacks register `IntegratedStackModule` with **`buildUserData`**. `ProvisioningDispatchService` and `ScriptDispatchService` resolve registered modules by id/key at runtime; missing hooks fail closed. Operator `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` packages can ship full products the same way (`createProvider` with hooks, optional `nestModule`).
+The built-in clouds, registrars, payment and delivery services, countries and products are contributors in the new format, see [Building packages](./building-packages.md). `ProvisioningDispatchService` and `ScriptDispatchService` resolve registered modules by id/key at runtime; missing hooks fail closed. Operator `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` packages can ship full products the same way (`createProvider` with hooks, optional `nestModule`).
 
 **Suspension hooks.** Provider modules may implement `suspendServer(serverId, credentials)`, which returns a JSON-serializable, secret-free `ProviderSuspensionState` (for servers `{ wasRunning, previousStatus }`), and `unsuspendServer(serverId, state, credentials)`, which restores it. Both are needed: providers without them get Decabill-only suspensions (customer actions blocked, nothing changes at the provider). `createPowerStateSuspensionHooks({ getServerInfo, stopServer, startServer })` from `@forepath/decabill/backend` builds the power-off / restore pair the modules of the built-in providers use. See [Service details](./service-details.md#suspension).
 
@@ -94,9 +96,9 @@ First-party **provisioning providers** (Hetzner, DigitalOcean, Vultr, Akamai (Li
 - `contributor/{source}/{sourceKey}` where `{source}` is `addon`, `integrated`, `script`, or `provider`
 - `admin/billing/contributor/{source}/{sourceKey}`
 
-Duplicate `(source, sourceKey)` or duplicate controller paths are rejected at register time. Plugin routes are **not** auto-merged into first-party `openapi.yaml`. They appear in the [MCP server](./mcp-server.md) automatically; export an OpenAPI document as **`openapi`** next to `nestModule` to give them names, descriptions and parameters there. `x-mcp-access: read` or `delete` on an operation overrides the access type derived from the method (`GET` reads, `DELETE` deletes, everything else writes). Global `TenantUserGuard` still applies; plugin controllers must declare `@RequireScopes` and admin role decorators.
+Duplicate `(source, sourceKey)` or duplicate controller paths are rejected at register time. Plugin routes are **not** auto-merged into first-party `openapi.yaml`. They appear in the [MCP server](./mcp-server.md) automatically; export an OpenAPI document as **`openapi`** next to `nestModule` to give them names, descriptions and parameters there. `x-mcp-access: read` or `delete` on an operation overrides the access type derived from the method (`GET` reads, `DELETE` deletes, everything else writes). Global `TenantUserGuard` still applies; plugin controllers must declare `@RequireScopes` and say who may call each route: `@UsersRoles` for administrators, `@SignedIn` for every signed-in user, `@RequireInteractiveSession` for browser sessions only, or `@Public({ reason, protectedBy })`. Packages without this marking keep working (every signed-in user may call the route, as before), and the log names their routes at the start.
 
-Angular UI cannot load unknown bundles at runtime (no Module Federation). Contributor tabs, pages (`pages`), extra routes, NgRx, and nav entries are **compile-time** (`FIRST_PARTY_CONTRIBUTOR_UI_MODULES` in the billing console). There is no `DYNAMIC_FRONTEND_*`.
+Packages in these variables cannot bring pages for the console. Packages in the new format can, see [Building packages](./building-packages.md#pages-in-the-console).
 
 See [Service details](./service-details.md) and [Containers](./container-manager.md).
 
@@ -267,7 +269,7 @@ Besides `provision` / `teardown`, an add-on module (`BillingAddonModule`, `DYNAM
 | `readiness(ctx)`         | `ready`, `pending` or `failed` for one service; dependents wait for it in the background (`AddonRuntimeGuardService.whenReady`). See [Module dependencies and runtime guards](./addons.md#module-dependencies-and-runtime-guards)                                                                               |
 | `navigationEntries`      | Own sidebar areas (`customer` or `admin`) with `id`, `area`, `label`, `icon`, `order` and optional `isVisible(ctx)`, resolved per user by `GET /contributor/navigation`. See [Navigation entries](./addons.md#navigation-entries)                                                                               |
 
-Console modules (`ContributorUiModule`) bring the tab component, their NgRx store and the localized labels of their settings (`settingLabels`). For `navigationEntries` they register `pages` keyed by entry id (`{ area, routes, label?, title? }`), mounted under `/addons/<id>` (customer) or `/administration/extensions/<id>` (admin); see [Navigation entries](./addons.md#navigation-entries). The first-party Containers add-on is built this way (see [Containers](./container-manager.md)).
+Console parts (`defineDecabillContributorUi`) bring their tabs (`serviceTabUi`), their NgRx store (`state`) and the localized labels of their settings (`labels`). For `navigationEntries` they list a page per entry id in `routes` (`{ id, area, label, title, load }`), mounted under `/addons/<id>` (customer) or `/administration/extensions/<id>` (admin); see [Navigation entries](./addons.md#navigation-entries). The first-party Containers add-on is built this way (see [Containers](./container-manager.md)).
 
 ## Integrated stack modules
 
@@ -348,7 +350,7 @@ Startup runs `install-provider-plugins.js` before `main.js` when the plugin path
 - Private registry installs require operator-supplied `.npmrc` or token mounts
 - Plugin HTTP runs with worker/API process privilege (same `DYNAMIC_*` trust boundary)
 - Contributor controller paths are allowlisted; plugins cannot bind `/invoices` or `/admin/billing`
-- Global `TenantUserGuard` still applies; plugin controllers must use `@RequireScopes` / admin role decorators
+- Global `TenantUserGuard` still applies; plugin controllers must use `@RequireScopes` and say who may call each route
 
 ## Docker Compose Example
 

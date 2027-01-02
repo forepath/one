@@ -29,9 +29,10 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { catchError, from, of, switchMap } from 'rxjs';
 
-import { INVENTORY_LABEL_KIND_LABELS, saveInventoryBlob } from '../inventory-labels';
+import { INVENTORY_LABEL_KIND_LABELS } from '../inventory-labels';
 
 const KINDS: InventoryLabelKind[] = ['article_number', 'ean', 'property'];
 
@@ -145,7 +146,7 @@ export class InventoryLabelPrintDialogComponent {
         this.printing.set(false);
 
         if (blob) {
-          saveInventoryBlob(blob, `labels-${new Date().toISOString().slice(0, 10)}.pdf`);
+          saveFile(blob, `labels-${new Date().toISOString().slice(0, 10)}.pdf`);
           this.open.set(false);
         }
       });

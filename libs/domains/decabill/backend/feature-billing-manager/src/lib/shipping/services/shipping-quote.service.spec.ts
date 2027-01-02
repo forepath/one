@@ -20,7 +20,7 @@ const rate = (id: string, maxWeightKg: string | null, priceNet: string): Shippin
 
 describe('ShippingQuoteService', () => {
   let zones: { findAll: jest.Mock; ratesOf: jest.Mock };
-  let catalogPrices: { findForTargets: jest.Mock };
+  let catalogPrices: { listForTargets: jest.Mock };
   let currencyPricing: { convert: jest.Mock };
   let service: ShippingQuoteService;
 
@@ -29,7 +29,7 @@ describe('ShippingQuoteService', () => {
       findAll: jest.fn(async () => [zone({}), zone({ id: 'z2', name: 'EU', countries: ['AT', 'FR'] })]),
       ratesOf: jest.fn(async () => [rate('r2', '31.5', '9.9'), rate('r1', '5', '4.9'), rate('r3', null, '29')]),
     };
-    catalogPrices = { findForTargets: jest.fn(async () => []) };
+    catalogPrices = { listForTargets: jest.fn(async () => new Map()) };
     currencyPricing = {
       convert: jest.fn(async (amount: number) => ({ amount: Math.round(amount * 0.95 * 100) / 100 })),
     };
@@ -80,8 +80,8 @@ describe('ShippingQuoteService', () => {
   it('uses a fixed threshold in the order currency before converting it', async () => {
     zones.findAll.mockResolvedValue([zone({ freeFromNet: '50' })]);
     // Fixed CHF threshold 60 (the ECB conversion would give 47.50).
-    catalogPrices.findForTargets.mockImplementation(async (targetType: string) =>
-      targetType === 'shipping_zone' ? [{ targetId: 'z1', currency: 'CHF', amount: '60' }] : [],
+    catalogPrices.listForTargets.mockImplementation(async (targetType: string) =>
+      targetType === 'shipping_zone' ? new Map([['z1', [{ currency: 'CHF', amount: 60 }]]]) : new Map(),
     );
 
     await expect(service.quote({ currency: 'CHF', country: 'DE', weightKg: 1, goodsNet: 55 })).resolves.toMatchObject({
@@ -93,12 +93,12 @@ describe('ShippingQuoteService', () => {
   });
 
   it('uses an explicit currency price before converting', async () => {
-    catalogPrices.findForTargets.mockResolvedValue([{ targetId: 'r1', currency: 'CHF', amount: '6.5' }]);
+    catalogPrices.listForTargets.mockResolvedValue(new Map([['r1', [{ currency: 'CHF', amount: 6.5 }]]]));
 
     await expect(service.quote({ currency: 'CHF', country: 'DE', weightKg: 1, goodsNet: 1 })).resolves.toMatchObject({
       net: 6.5,
     });
-    catalogPrices.findForTargets.mockResolvedValue([]);
+    catalogPrices.listForTargets.mockResolvedValue(new Map());
     await expect(service.quote({ currency: 'CHF', country: 'DE', weightKg: 1, goodsNet: 1 })).resolves.toMatchObject({
       net: 4.66,
     });

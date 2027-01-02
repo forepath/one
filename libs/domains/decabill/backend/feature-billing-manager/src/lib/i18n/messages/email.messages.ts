@@ -44,99 +44,6 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.addonProvisionFailed.title': 'Addon provisioning failed',
     'email.addonProvisionFailed.body':
       'We could not activate the addon "{addonName}" on your subscription {subscription}.',
-    'email.antivirusThreatDetected.subject': 'Threats detected on {serviceName}',
-    'email.antivirusThreatDetected.title': 'Threats detected',
-    'email.antivirusThreatDetected.body':
-      'The antivirus scan of {serviceName} ({subscription}) found {threatCount} infected file(s).',
-    'email.antivirusThreatDetected.action':
-      'Review the findings in the Antivirus tab of the service and quarantine or delete the files.',
-    'email.interconnectPeeringAccepted.subject': 'Network peering accepted: {networkName}',
-    'email.interconnectPeeringAccepted.title': 'Network peering accepted',
-    'email.interconnectPeeringAccepted.body':
-      'The peering between your Interconnect network {networkName} and the network {peerNetworkName} was accepted.',
-    'email.interconnectPeeringAccepted.bodyPlain': 'A peering of your Interconnect network {networkName} was accepted.',
-    'email.interconnectPeeringAccepted.action':
-      'The gateways are connected automatically. Review the shared prefixes in the Networks area of the console.',
-    'email.interconnectPeeringRevoked.subject': 'Network peering revoked: {networkName}',
-    'email.interconnectPeeringRevoked.title': 'Network peering revoked',
-    'email.interconnectPeeringRevoked.body':
-      'The peering between your Interconnect network {networkName} and the network {peerNetworkName} was revoked.',
-    'email.interconnectPeeringRevoked.bodyPlain': 'A peering of your Interconnect network {networkName} was revoked.',
-    'email.interconnectPeeringRevoked.action':
-      'The link between the gateways was removed. Traffic between the two networks is no longer routed.',
-    'email.appInstallationFailed.subject': 'Application problem: {installationName}',
-    'email.appInstallationFailed.title': 'An application needs your attention',
-    'email.appInstallationFailed.body':
-      'The {operation} of {appTitle} ({installationName}) on {serviceName} did not complete. A failed update keeps the previous version running.',
-    'email.appInstallationFailed.action':
-      'Open the Applications tab of the service to see what went wrong, then retry or change the settings.',
-    'email.appInstallationFailed.actionSwarm':
-      'Open the Applications tab of the swarm to see what went wrong, then retry or change the settings.',
-    'email.appInstallationFailed.bodyProblem':
-      'Applications in the swarm {serviceName} have a problem at the moment: {installationName}',
-    'email.appInstallationFailed.actionProblem':
-      'The Applications tab of the swarm shows the reason. The applications continue on their own once it is resolved, for example when a server is back.',
-    'email.domainActivated.subject': 'Domain active: {domainName}',
-    'email.domainActivated.title': 'Your domain is active',
-    'email.domainActivated.body': 'Your domain {domainName} is active now.',
-    'email.domainActivated.action': 'Contacts, nameservers and other settings are on the Domain tab of the service.',
-    'email.domainFailed.subject': 'Domain order not completed: {domainName}',
-    'email.domainFailed.title': 'The registrar refused your order',
-    'email.domainFailed.body': 'The order of the domain {domainName} was refused by the registrar.',
-    'email.domainFailed.action':
-      'Open the domain in the console to correct the details and try again, or withdraw the order there.',
-    'email.domainRenewalFailed.subject': 'Domain could not be renewed: {domainName}',
-    'email.domainRenewalFailed.title': 'The renewal of your domain failed',
-    'email.domainRenewalFailed.body': 'The domain {domainName} could not be renewed yet.',
-    'email.domainRenewalFailed.action':
-      'We keep trying. If the domain is in your own registrar account, check its balance and credentials.',
-    'email.domainExpiring.subject': 'Domain expires soon: {domainName}',
-    'email.domainExpiring.title': 'Your domain will not be renewed',
-    'email.domainExpiring.body':
-      'The domain {domainName} is not renewed, because the subscription was cancelled or is suspended.',
-    'email.domainExpiring.action':
-      'To keep the domain, resume the subscription or settle open invoices before it expires.',
-    'email.domainExpired.subject': 'Domain expired: {domainName}',
-    'email.domainExpired.title': 'Your domain has expired',
-    'email.domainExpired.body': 'The domain {domainName} has expired.',
-    'email.domainExpired.action':
-      'Websites and email addresses of the domain may stop working. Contact us if you still need it.',
-    'email.domainVerificationRequired.subject': 'Please confirm the owner of {domainName}',
-    'email.domainVerificationRequired.title': 'The owner has to confirm the email address',
-    'email.domainVerificationRequired.body': 'The owner of the domain {domainName} has to confirm the email address.',
-    'email.domainVerificationRequired.action':
-      'The registrar sent a separate message to the owner. Without the confirmation the registry may switch the domain off.',
-    'email.domainTransferOut.subject': 'Domain is being transferred: {domainName}',
-    'email.domainTransferOut.title': 'Your domain is moving to another registrar',
-    'email.domainTransferOut.body': 'A transfer of the domain {domainName} to another registrar was started.',
-    'email.domainTransferOut.action': 'If you did not start it, contact us right away.',
-    'email.domainEnded.subject': 'Domain no longer managed here: {domainName}',
-    'email.domainEnded.title': 'We no longer manage your domain',
-    'email.domainEnded.body': 'The domain {domainName} is no longer managed by us.',
-    'email.domainEnded.action':
-      'If it is in your own registrar account, it stays there. It is no longer renewed automatically: renew it there in time.',
-    'email.domainEvent.expiresAt': 'Expires on {expiresAt}',
-    'email.backupFailed.subject': 'Backup failed: {serviceName}',
-    'email.backupFailed.title': 'A backup needs your attention',
-    'email.backupFailed.body': 'The backup "{planName}" of {serviceName} failed. {reason}',
-    'email.backupFailed.action':
-      'Open the Backups tab of the service to see the details. The next backup starts at its regular time; earlier backups are not affected.',
-    'email.backupOverdue.subject': 'Backup overdue: {serviceName}',
-    'email.backupOverdue.title': 'No recent backup',
-    'email.backupOverdue.body': 'The backup "{planName}" of {serviceName} has not completed for longer than planned.',
-    'email.backupOverdue.last': 'Last completed backup: {lastSuccessAt}',
-    'email.backupOverdue.never': 'This plan has no completed backup yet.',
-    'email.backupOverdue.action': 'Open the Backups tab of the service to check the plan and its target.',
-    'email.alertMessage.subject': '{title}',
-    'email.alertMessage.test': 'This is a test. Alerts of your services arrive at this address.',
-    'email.alertMessage.resolved': 'The value is back to normal. There is nothing left to do.',
-    'email.alertMessage.action': 'Open the Alerts tab of the service to see the details.',
-    'email.alertMessage.hint': 'You receive this email because this address is an alert channel of your account.',
-    'email.alertChannelCode.subject': 'Confirm this address for alerts',
-    'email.alertChannelCode.title': 'Confirm this address',
-    'email.alertChannelCode.intro': 'Enter this code in the console, so that alerts can be sent to this address:',
-    'email.alertChannelCode.hint':
-      'The code is valid for {minutes} minutes. If you did not request it, you can ignore this email.',
     'email.customerCloudAccountLocked.subject': 'Your cloud account {accountName} was locked',
     'email.customerCloudAccountLocked.title': 'Cloud account locked',
     'email.customerCloudAccountLocked.body':
@@ -161,26 +68,6 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'The credentials of your DNS account "{accountName}" ({providerName}) were rejected by the provider. The domains in this account keep working, but their records cannot be changed until the credentials work again.',
     'email.customerDnsAccountInvalid.action':
       'Update the credentials under Cloud accounts, DNS in the customer portal and verify them.',
-    'email.dnsRecordsLeft.subject': 'DNS records left in {domain}',
-    'email.dnsRecordsLeft.title': 'Please remove DNS records',
-    'email.dnsRecordsLeft.body':
-      'A service that used your domain {domain} has ended, but we could not remove its DNS records: {records}. They still point to a server address that may be given to someone else.',
-    'email.dnsRecordsLeft.action': 'Please delete these records at your DNS provider if you no longer need them.',
-    'email.dnsDomainExpiring.subject': 'Your domain {domain} will be removed',
-    'email.dnsDomainExpiring.title': 'Domain not in use',
-    'email.dnsDomainExpiring.body':
-      'You added the domain {domain}, but it does not use our nameservers yet and is not assigned to a service. It will be removed on {removalAt}, together with the DNS records you prepared.',
-    'email.dnsDomainExpiring.bodyOwnAccount':
-      'You connected the domain {domain} from your own DNS account, but it is not active there yet and is not assigned to a service. It will be disconnected on {removalAt}. The domain and its DNS records in your account stay as they are.',
-    'email.dnsDomainExpiring.action':
-      'To keep it, set the nameservers shown under Domains at your registrar, or assign the domain to a service.',
-    'email.dnsDomainExpired.subject': 'Your domain {domain} was removed',
-    'email.dnsDomainExpired.title': 'Domain removed',
-    'email.dnsDomainExpired.body':
-      'The domain {domain} never used our nameservers and was not assigned to a service, so we removed it together with its DNS records here. Your registration at the registrar is not affected.',
-    'email.dnsDomainExpired.bodyOwnAccount':
-      'The domain {domain} was never active in your own DNS account and was not assigned to a service, so we disconnected it. The domain and its DNS records in your account were not changed.',
-    'email.dnsDomainExpired.action': 'You can add the domain again under Domains at any time.',
     'email.addonTeardownFailed.subject': 'Addon teardown failed: {addonName}',
     'email.addonTeardownFailed.title': 'Addon teardown failed',
     'email.addonTeardownFailed.body':
@@ -224,26 +111,6 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'We have voided invoice {invoiceNumber}. The attached credit note {creditNoteNumber} confirms the cancellation.',
     'email.invoiceVoided.originalAvailable':
       'The original invoice PDF remains available in your billing account for your records.',
-
-    // Notification routing
-    'email.notificationRoutingChanged.subject': 'Your notification routing was changed',
-    'email.notificationRoutingChanged.title': 'Notification routing changed',
-    'email.notificationRoutingChanged.intro':
-      'The recipients of the following notifications of your customer account were changed:',
-    'email.notificationRoutingChanged.introReference':
-      'The recipients of the following notifications of your customer account were changed for documents with the reference "{reference}":',
-    'email.notificationRoutingChanged.destinationReference':
-      'From now on these emails go to the addresses set on this reference.',
-    'email.notificationRoutingChanged.destinationProfile':
-      'From now on these emails go to the addresses set under "Custom notification routing" in your customer profile.',
-    'email.notificationRoutingChanged.notYou':
-      'If you did not make or request this change, please contact support immediately.',
-    'email.notificationRoutingChanged.group.invoicing': 'Invoices and credit notes',
-    'email.notificationRoutingChanged.group.payments': 'Payments and dunning notices',
-    'email.notificationRoutingChanged.group.sales': 'Offers and orders',
-    'email.notificationRoutingChanged.group.contracts': 'Contracts',
-    'email.notificationRoutingChanged.group.service': 'Service and technical notices',
-    'email.notificationRoutingChanged.group.documents': 'Documents and signatures',
 
     // Offers
     'email.offerAcceptedConfirmation.subject': 'Offer {offerNumber} accepted',
@@ -443,105 +310,6 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.addonProvisionFailed.title': 'Bereitstellung des Add-ons fehlgeschlagen',
     'email.addonProvisionFailed.body':
       'wir konnten das Add-on „{addonName}“ für Ihr Abonnement {subscription} nicht aktivieren.',
-    'email.antivirusThreatDetected.subject': 'Bedrohungen auf {serviceName} gefunden',
-    'email.antivirusThreatDetected.title': 'Bedrohungen gefunden',
-    'email.antivirusThreatDetected.body':
-      'der Virenscan von {serviceName} ({subscription}) hat {threatCount} infizierte Datei(en) gefunden.',
-    'email.antivirusThreatDetected.action':
-      'Prüfen Sie die Funde im Tab „Antivirus“ des Dienstes und verschieben Sie die Dateien in die Quarantäne oder löschen Sie sie.',
-    'email.interconnectPeeringAccepted.subject': 'Netzwerk-Peering angenommen: {networkName}',
-    'email.interconnectPeeringAccepted.title': 'Netzwerk-Peering angenommen',
-    'email.interconnectPeeringAccepted.body':
-      'das Peering zwischen Ihrem Interconnect-Netzwerk {networkName} und dem Netzwerk {peerNetworkName} wurde angenommen.',
-    'email.interconnectPeeringAccepted.bodyPlain':
-      'ein Peering Ihres Interconnect-Netzwerks {networkName} wurde angenommen.',
-    'email.interconnectPeeringAccepted.action':
-      'Die Gateways werden automatisch verbunden. Prüfen Sie die freigegebenen Präfixe im Bereich „Netzwerke“ der Konsole.',
-    'email.interconnectPeeringRevoked.subject': 'Netzwerk-Peering widerrufen: {networkName}',
-    'email.interconnectPeeringRevoked.title': 'Netzwerk-Peering widerrufen',
-    'email.interconnectPeeringRevoked.body':
-      'das Peering zwischen Ihrem Interconnect-Netzwerk {networkName} und dem Netzwerk {peerNetworkName} wurde widerrufen.',
-    'email.interconnectPeeringRevoked.bodyPlain':
-      'ein Peering Ihres Interconnect-Netzwerks {networkName} wurde widerrufen.',
-    'email.interconnectPeeringRevoked.action':
-      'Die Verbindung zwischen den Gateways wurde entfernt. Datenverkehr zwischen den beiden Netzwerken wird nicht mehr geroutet.',
-    'email.appInstallationFailed.subject': 'Problem mit einer Anwendung: {installationName}',
-    'email.appInstallationFailed.title': 'Eine Anwendung braucht Ihre Aufmerksamkeit',
-    'email.appInstallationFailed.body':
-      'Der Vorgang {operation} von {appTitle} ({installationName}) auf {serviceName} wurde nicht abgeschlossen. Nach einem fehlgeschlagenen Update läuft die vorherige Version weiter.',
-    'email.appInstallationFailed.action':
-      'Im Tab Anwendungen des Dienstes sehen Sie, was nicht geklappt hat. Wiederholen Sie den Vorgang oder ändern Sie die Einstellungen.',
-    'email.appInstallationFailed.actionSwarm':
-      'Im Tab Anwendungen des Swarms sehen Sie, was nicht geklappt hat. Wiederholen Sie den Vorgang oder ändern Sie die Einstellungen.',
-    'email.appInstallationFailed.bodyProblem':
-      'Anwendungen im Swarm {serviceName} haben zurzeit ein Problem: {installationName}',
-    'email.appInstallationFailed.actionProblem':
-      'Den Grund sehen Sie im Tab Anwendungen des Swarms. Ist er behoben, zum Beispiel weil ein Server wieder da ist, laufen die Anwendungen von selbst weiter.',
-    'email.domainActivated.subject': 'Domain aktiv: {domainName}',
-    'email.domainActivated.title': 'Ihre Domain ist aktiv',
-    'email.domainActivated.body': 'Ihre Domain {domainName} ist jetzt aktiv.',
-    'email.domainActivated.action':
-      'Kontakte, Nameserver und weitere Einstellungen finden Sie im Tab Domain des Dienstes.',
-    'email.domainFailed.subject': 'Domainbestellung nicht abgeschlossen: {domainName}',
-    'email.domainFailed.title': 'Der Registrar hat Ihre Bestellung abgelehnt',
-    'email.domainFailed.body': 'Die Bestellung der Domain {domainName} wurde vom Registrar abgelehnt.',
-    'email.domainFailed.action':
-      'Öffnen Sie die Domain in der Konsole, um die Angaben zu korrigieren und es erneut zu versuchen, oder widerrufen Sie die Bestellung dort.',
-    'email.domainRenewalFailed.subject': 'Domain konnte nicht verlängert werden: {domainName}',
-    'email.domainRenewalFailed.title': 'Die Verlängerung Ihrer Domain ist fehlgeschlagen',
-    'email.domainRenewalFailed.body': 'Die Domain {domainName} konnte noch nicht verlängert werden.',
-    'email.domainRenewalFailed.action':
-      'Wir versuchen es weiter. Liegt die Domain in Ihrem eigenen Registrar-Konto, prüfen Sie dort Guthaben und Zugangsdaten.',
-    'email.domainExpiring.subject': 'Domain läuft bald ab: {domainName}',
-    'email.domainExpiring.title': 'Ihre Domain wird nicht verlängert',
-    'email.domainExpiring.body':
-      'Die Domain {domainName} wird nicht verlängert, weil das Abonnement gekündigt oder gesperrt ist.',
-    'email.domainExpiring.action':
-      'Um die Domain zu behalten, setzen Sie das Abonnement vor dem Ablauf fort oder begleichen Sie offene Rechnungen.',
-    'email.domainExpired.subject': 'Domain abgelaufen: {domainName}',
-    'email.domainExpired.title': 'Ihre Domain ist abgelaufen',
-    'email.domainExpired.body': 'Die Domain {domainName} ist abgelaufen.',
-    'email.domainExpired.action':
-      'Websites und E-Mail-Adressen der Domain funktionieren möglicherweise nicht mehr. Kontaktieren Sie uns, wenn Sie sie noch brauchen.',
-    'email.domainVerificationRequired.subject': 'Bitte Inhaber von {domainName} bestätigen',
-    'email.domainVerificationRequired.title': 'Der Inhaber muss die E-Mail-Adresse bestätigen',
-    'email.domainVerificationRequired.body': 'Der Inhaber der Domain {domainName} muss die E-Mail-Adresse bestätigen.',
-    'email.domainVerificationRequired.action':
-      'Der Registrar hat dem Inhaber eine eigene Nachricht geschickt. Ohne Bestätigung kann die Registry die Domain abschalten.',
-    'email.domainTransferOut.subject': 'Domain wird übertragen: {domainName}',
-    'email.domainTransferOut.title': 'Ihre Domain zieht zu einem anderen Registrar um',
-    'email.domainTransferOut.body':
-      'Für die Domain {domainName} wurde ein Transfer zu einem anderen Registrar gestartet.',
-    'email.domainTransferOut.action': 'Wenn Sie ihn nicht veranlasst haben, kontaktieren Sie uns bitte umgehend.',
-    'email.domainEnded.subject': 'Domain nicht mehr bei uns verwaltet: {domainName}',
-    'email.domainEnded.title': 'Wir verwalten Ihre Domain nicht mehr',
-    'email.domainEnded.body': 'Die Domain {domainName} wird nicht mehr von uns verwaltet.',
-    'email.domainEnded.action':
-      'Liegt sie in Ihrem eigenen Registrar-Konto, bleibt sie dort. Sie wird nicht mehr automatisch verlängert: Verlängern Sie sie dort rechtzeitig.',
-    'email.domainEvent.expiresAt': 'Läuft ab am {expiresAt}',
-    'email.backupFailed.subject': 'Backup fehlgeschlagen: {serviceName}',
-    'email.backupFailed.title': 'Ein Backup braucht Ihre Aufmerksamkeit',
-    'email.backupFailed.body': 'das Backup „{planName}“ von {serviceName} ist fehlgeschlagen. {reason}',
-    'email.backupFailed.action':
-      'Im Tab Backups des Dienstes finden Sie die Einzelheiten. Das nächste Backup startet zur geplanten Zeit, frühere Backups sind nicht betroffen.',
-    'email.backupOverdue.subject': 'Backup überfällig: {serviceName}',
-    'email.backupOverdue.title': 'Kein aktuelles Backup',
-    'email.backupOverdue.body':
-      'das Backup „{planName}“ von {serviceName} wurde länger als geplant nicht abgeschlossen.',
-    'email.backupOverdue.last': 'Letztes abgeschlossenes Backup: {lastSuccessAt}',
-    'email.backupOverdue.never': 'Für diesen Plan gibt es noch kein abgeschlossenes Backup.',
-    'email.backupOverdue.action': 'Prüfen Sie im Tab Backups des Dienstes den Plan und sein Ziel.',
-    'email.alertMessage.subject': '{title}',
-    'email.alertMessage.test': 'Dies ist ein Test. Alarme Ihrer Dienste kommen an dieser Adresse an.',
-    'email.alertMessage.resolved': 'Der Wert ist wieder normal. Es ist nichts weiter zu tun.',
-    'email.alertMessage.action': 'Im Tab Alarme des Dienstes finden Sie die Einzelheiten.',
-    'email.alertMessage.hint': 'Sie erhalten diese E-Mail, weil diese Adresse ein Alarmkanal Ihres Kontos ist.',
-    'email.alertChannelCode.subject': 'Bestätigen Sie diese Adresse für Alarme',
-    'email.alertChannelCode.title': 'Adresse bestätigen',
-    'email.alertChannelCode.intro':
-      'Geben Sie diesen Code in der Konsole ein, damit Alarme an diese Adresse gesendet werden können:',
-    'email.alertChannelCode.hint':
-      'Der Code ist {minutes} Minuten gültig. Wenn Sie ihn nicht angefordert haben, können Sie diese E-Mail ignorieren.',
     'email.customerCloudAccountLocked.subject': 'Ihr Cloud-Konto {accountName} wurde gesperrt',
     'email.customerCloudAccountLocked.title': 'Cloud-Konto gesperrt',
     'email.customerCloudAccountLocked.body':
@@ -567,27 +335,6 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'die Zugangsdaten Ihres DNS-Kontos „{accountName}“ ({providerName}) wurden vom Anbieter abgelehnt. Die Domains in diesem Konto funktionieren weiter, ihre Einträge können aber erst wieder geändert werden, wenn die Zugangsdaten funktionieren.',
     'email.customerDnsAccountInvalid.action':
       'Aktualisieren Sie die Zugangsdaten unter Cloud-Konten, DNS im Kundenportal und prüfen Sie sie.',
-    'email.dnsRecordsLeft.subject': 'Verbliebene DNS-Einträge in {domain}',
-    'email.dnsRecordsLeft.title': 'Bitte DNS-Einträge entfernen',
-    'email.dnsRecordsLeft.body':
-      'ein Dienst, der Ihre Domain {domain} verwendet hat, wurde beendet. Seine DNS-Einträge konnten wir nicht entfernen: {records}. Sie zeigen weiterhin auf eine Serveradresse, die neu vergeben werden kann.',
-    'email.dnsRecordsLeft.action':
-      'Bitte löschen Sie diese Einträge bei Ihrem DNS-Anbieter, wenn Sie sie nicht mehr benötigen.',
-    'email.dnsDomainExpiring.subject': 'Ihre Domain {domain} wird entfernt',
-    'email.dnsDomainExpiring.title': 'Domain nicht in Verwendung',
-    'email.dnsDomainExpiring.body':
-      'Sie haben die Domain {domain} hinzugefügt, sie verwendet aber noch nicht unsere Nameserver und ist keinem Dienst zugeordnet. Am {removalAt} wird sie zusammen mit den vorbereiteten DNS-Einträgen entfernt.',
-    'email.dnsDomainExpiring.bodyOwnAccount':
-      'Sie haben die Domain {domain} aus Ihrem eigenen DNS-Konto verbunden, sie ist dort aber noch nicht aktiv und keinem Dienst zugeordnet. Am {removalAt} wird sie getrennt. Die Domain und ihre DNS-Einträge in Ihrem Konto bleiben unverändert.',
-    'email.dnsDomainExpiring.action':
-      'Um sie zu behalten, tragen Sie bei Ihrem Registrar die unter Domains angezeigten Nameserver ein oder ordnen Sie die Domain einem Dienst zu.',
-    'email.dnsDomainExpired.subject': 'Ihre Domain {domain} wurde entfernt',
-    'email.dnsDomainExpired.title': 'Domain entfernt',
-    'email.dnsDomainExpired.body':
-      'Die Domain {domain} hat nie unsere Nameserver verwendet und war keinem Dienst zugeordnet. Wir haben sie daher hier zusammen mit ihren DNS-Einträgen entfernt. Ihre Registrierung beim Registrar ist davon nicht betroffen.',
-    'email.dnsDomainExpired.bodyOwnAccount':
-      'Die Domain {domain} war in Ihrem eigenen DNS-Konto nie aktiv und keinem Dienst zugeordnet. Wir haben sie daher getrennt. Die Domain und ihre DNS-Einträge in Ihrem Konto wurden nicht verändert.',
-    'email.dnsDomainExpired.action': 'Sie können die Domain unter Domains jederzeit wieder hinzufügen.',
     'email.addonTeardownFailed.subject': 'Deaktivierung des Add-ons fehlgeschlagen: {addonName}',
     'email.addonTeardownFailed.title': 'Deaktivierung des Add-ons fehlgeschlagen',
     'email.addonTeardownFailed.body':
@@ -633,26 +380,6 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'wir haben die Rechnung {invoiceNumber} storniert. Die beigefügte Stornorechnung {creditNoteNumber} bestätigt die Stornierung.',
     'email.invoiceVoided.originalAvailable':
       'Die ursprüngliche Rechnung bleibt für Ihre Unterlagen als PDF in Ihrem Kundenkonto verfügbar.',
-
-    // Notification routing
-    'email.notificationRoutingChanged.subject': 'Ihre Benachrichtigungsweiterleitung wurde geändert',
-    'email.notificationRoutingChanged.title': 'Benachrichtigungsweiterleitung geändert',
-    'email.notificationRoutingChanged.intro':
-      'die Empfänger der folgenden Benachrichtigungen Ihres Kundenkontos wurden geändert:',
-    'email.notificationRoutingChanged.introReference':
-      'die Empfänger der folgenden Benachrichtigungen Ihres Kundenkontos wurden für Dokumente mit der Referenz „{reference}“ geändert:',
-    'email.notificationRoutingChanged.destinationReference':
-      'Ab sofort gehen diese E-Mails an die Adressen, die bei dieser Referenz hinterlegt sind.',
-    'email.notificationRoutingChanged.destinationProfile':
-      'Ab sofort gehen diese E-Mails an die Adressen, die in Ihrem Kundenprofil unter „Individuelle Benachrichtigungsweiterleitung“ hinterlegt sind.',
-    'email.notificationRoutingChanged.notYou':
-      'Falls Sie diese Änderung weder vorgenommen noch veranlasst haben, wenden Sie sich bitte umgehend an unseren Support.',
-    'email.notificationRoutingChanged.group.invoicing': 'Rechnungen und Rechnungskorrekturen',
-    'email.notificationRoutingChanged.group.payments': 'Zahlungen und Mahnungen',
-    'email.notificationRoutingChanged.group.sales': 'Angebote und Bestellungen',
-    'email.notificationRoutingChanged.group.contracts': 'Verträge',
-    'email.notificationRoutingChanged.group.service': 'Service- und technische Hinweise',
-    'email.notificationRoutingChanged.group.documents': 'Dokumente und Signaturen',
 
     // Offers
     'email.offerAcceptedConfirmation.subject': 'Angebot {offerNumber} angenommen',

@@ -4,6 +4,6 @@
   "sourceRoot": "libs/domains/decabill/frontend/util-configuration/src",
   "prefix": "decabill",
   "projectType": "library",
-  "tags": ["domain:decabill", "scope:frontend", "type:util"],
+  "tags": ["domain:decabill", "scope:frontend", "type:util", "license:agpl"],
   "targets": {}
 }

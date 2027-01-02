@@ -1,0 +1,50 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="title"
+  [columns]="columns"
+  [rows]="jobs()"
+  [clientSort]="false"
+  paging="server"
+  [total]="total()"
+  [(page)]="page"
+  [(pageSize)]="pageSize"
+  [(query)]="name"
+  [searchPlaceholder]="searchPlaceholder"
+  [loading]="isLoading()"
+  showFilterButton
+  [filtersActive]="state() ? 1 : 0"
+  (filtersCleared)="state.set(null)"
+  [filtered]="!!name() || !!state()"
+  [rowMenu]="rowMenu"
+  (rowAction)="$event.item.id === 'retry' ? retried.emit($event.row) : opened.emit($event.row)"
+  (rowActivate)="opened.emit($event)"
+  persistKey="shared-queue-jobs"
+  emptyIcon="list-task"
+  data-testid="queue-jobs-table"
+>
+  <fpc-form-field fpcDataTableFilters forId="queueJobState" [label]="stateLabel">
+    <fpc-form-control
+      controlId="queueJobState"
+      controlType="select"
+      [ngModel]="state() ?? ''"
+      (ngModelChange)="selectState($event)"
+    >
+      <option value="" i18n="@@queues-allStates">All states</option>
+      @for (option of states; track option.id) {
+        <option [value]="option.id">{{ option.label }}</option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state size="sm" icon="list-task" message="This queue has no jobs" i18n-message="@@queues-noJobs" />
+  </span>
+  <ng-template fpcTableCell="for" let-row>
+    <span class="text-truncate d-block" [attr.title]="fields(row)">{{ fields(row) }}</span>
+  </ng-template>
+  <ng-template fpcTableCell="start" let-row>{{
+    row.startedAt ?? row.dueAt ?? row.createdAt | fpcDate: 'datetime' : '—'
+  }}</ng-template>
+  <ng-template fpcTableCell="error" let-row>
+    <span class="text-truncate d-block" [attr.title]="row.error">{{ row.error }}</span>
+  </ng-template>
+</fpc-data-table>

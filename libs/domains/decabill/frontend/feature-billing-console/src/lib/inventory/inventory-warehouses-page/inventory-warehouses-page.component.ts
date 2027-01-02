@@ -27,6 +27,8 @@ import {
   type InventoryWarehouseInput,
   type InventoryMutation,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_DELETE, DB_DL_EDIT, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -52,12 +54,11 @@ import {
   type FpcTableColumn,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { compressSerialNumbers } from '@forepath/shared/shared/util-barcode';
 import { catchError, map, type Observable, of, type Subscription } from 'rxjs';
 
-import { formatBillingDateTime } from '../../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
-import { DB_DL_DELETE, DB_DL_EDIT, dbCopyIdItem } from '../../shared/data-list';
 import { dbServerPaging } from '../../shared/server-paging';
 import { InventoryArticleSelectComponent } from '../inventory-article-select/inventory-article-select.component';
 import { InventoryBarcodeComponent } from '../inventory-barcode/inventory-barcode.component';
@@ -68,7 +69,6 @@ import {
   inventoryActiveState,
   inventoryMovementState,
   inventoryStockState,
-  saveInventoryBlob,
 } from '../inventory-labels';
 import {
   InventoryMoveDialogComponent,
@@ -515,7 +515,7 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
       notify: this.notify,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.warehouseModalOpen,
@@ -529,7 +529,7 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
       notify: this.notify,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.compartmentModalOpen,
@@ -543,7 +543,7 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
       notify: this.notify,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.addArticleModalOpen,
@@ -557,7 +557,7 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
       notify: this.notify,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.confirmDeleteOpen,
@@ -689,7 +689,7 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
           isActive: row.isActive,
         }
       : this.emptyWarehouseForm();
-    showBillingModal(this.warehouseModalOpen);
+    showModal(this.warehouseModalOpen);
   }
 
   submitWarehouse(): void {
@@ -713,7 +713,7 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
     this.compartmentForm = row
       ? { id: row.id, code: row.code, name: row.name ?? '', description: row.description ?? '', isActive: row.isActive }
       : this.emptyCompartmentForm();
-    showBillingModal(this.compartmentModalOpen);
+    showModal(this.compartmentModalOpen);
   }
 
   submitCompartment(): void {
@@ -740,7 +740,7 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
     this.addArticleId = null;
     this.addArticle.set(null);
     this.addArticleQuantity = null;
-    showBillingModal(this.addArticleModalOpen);
+    showModal(this.addArticleModalOpen);
   }
 
   /** Quantity 0 / empty maps the location only; a quantity books a putaway (new goods). */
@@ -807,7 +807,7 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
     });
     this.moveSource.set(source);
     this.moveTarget.set(target);
-    showBillingModal(this.moveDialogOpen);
+    showModal(this.moveDialogOpen);
   }
 
   placementLocation(placement: InventoryStock): InventoryMoveLocation {
@@ -845,7 +845,7 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
     this.service
       .downloadMovementPdf(row.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((blob) => saveInventoryBlob(blob, `${row.documentNumber}.pdf`));
+      .subscribe((blob) => saveFile(blob, `${row.documentNumber}.pdf`));
   }
 
   // ---- Delete ----
@@ -853,7 +853,7 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
   private askDelete(kind: 'warehouse' | 'compartment' | 'placement', id: string, label: string): void {
     this.facade.clearError();
     this.confirmDelete.set({ kind, id, label });
-    showBillingModal(this.confirmDeleteOpen);
+    showModal(this.confirmDeleteOpen);
   }
 
   confirmDeleteMessage(): string {

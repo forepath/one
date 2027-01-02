@@ -1,32 +1,35 @@
-import type { DocumentTermsInputDto, EffectiveDocumentTermsResponseDto } from '../../dto/document-terms.dto';
-import { mapDocumentTermsToResponse, mapEffectiveDocumentTermsToResponse } from '../../dto/document-terms.dto';
-import type { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
 import {
-  documentTermsLayerFromFields,
+  type DocumentTermsApi,
   type DocumentTermsColumns,
-  normalizeDeliveryTermsInput,
-  normalizePaymentDueDaysInput,
+  documentTermsLayerFromFields,
+  mapDocumentTermsToResponse,
+  mapEffectiveDocumentTermsToResponse,
   toDeliveryTermsColumns,
-} from '../../utils/document-terms.utils';
+} from '@decabill/documents-api';
+
+import type { DocumentTermsInputDto, EffectiveDocumentTermsResponseDto } from '../../dto/document-terms.dto';
 import type { OfferEntity } from '../entities/offer.entity';
 
 /** Draft-offer overrides from the admin editor (null = global default). Throws 400 on invalid combinations. */
-export function buildOfferDraftDocumentTerms(dto: DocumentTermsInputDto): DocumentTermsColumns {
+export function buildOfferDraftDocumentTerms(
+  dto: DocumentTermsInputDto,
+  documentTerms: DocumentTermsApi,
+): DocumentTermsColumns {
   return {
-    paymentDueDays: normalizePaymentDueDaysInput(dto.paymentDueDays),
-    ...toDeliveryTermsColumns(normalizeDeliveryTermsInput(dto)),
+    paymentDueDays: documentTerms.normalizePaymentDueDays(dto.paymentDueDays),
+    ...toDeliveryTermsColumns(documentTerms.normalizeDeliveryTerms(dto)),
   };
 }
 
 /** Stored + effective terms for the admin offer detail response. */
 export function mapAdminOfferDocumentTerms(
   offer: Pick<OfferEntity, 'paymentDueDays' | 'deliveryTermsCode' | 'deliveryTermsPlace' | 'deliveryTermsText'>,
-  documentTermsConfig: BillingDocumentTermsConfigService,
+  documentTerms: DocumentTermsApi,
 ): ReturnType<typeof mapDocumentTermsToResponse> & { effectiveDocumentTerms: EffectiveDocumentTermsResponseDto } {
   return {
     ...mapDocumentTermsToResponse(offer),
     effectiveDocumentTerms: mapEffectiveDocumentTermsToResponse(
-      documentTermsConfig.resolve(documentTermsLayerFromFields(offer)),
+      documentTerms.resolve(documentTermsLayerFromFields(offer)),
     ),
   };
 }

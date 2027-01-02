@@ -1,5 +1,7 @@
+import { type SpoolJob } from '@decabill/output-api';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
-import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import {
   BadRequestException,
   Body,
@@ -9,8 +11,8 @@ import {
   Header,
   HttpCode,
   HttpStatus,
+  Inject,
   NotFoundException,
-  Optional,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -22,58 +24,46 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { AccountingConfigService } from '../accounting/services/accounting-config.service';
-import { MarkInvoicePaymentStatusDto, RecordInvoiceSettlementDto, VoidInvoiceDto } from '../dto/admin-billing.dto';
 import {
+  type AdminBillingSummaryResponseDto,
   AdminBillNowDto,
   type AdminBillNowResponseDto,
-  type AdminBillingSummaryResponseDto,
+  type AdminInvoiceListItemDto,
   type AdminSubscriptionListItemDto,
   type BillingStatisticsByCountryDto,
   type BillingStatisticsByProductDto,
   type BillingStatisticsSummaryDto,
+  type InvoiceSettlementResponseDto,
+  MarkInvoicePaymentStatusDto,
   type PaginatedAdminInvoicesResponseDto,
   type PaginatedAdminSubscriptionsResponseDto,
   type PaginatedBillingAuditLogsResponseDto,
+  RecordInvoiceSettlementDto,
+  VoidInvoiceDto,
 } from '../dto/admin-billing.dto';
-import type { AdminInvoiceListItemDto, InvoiceSettlementResponseDto } from '../dto/admin-billing.dto';
-import type { BillingCapabilitiesResponseDto } from '../dto/admin-datev-export.dto';
 import { CancelSubscriptionDto } from '../dto/cancel-subscription.dto';
 import { MarkDocumentSentDto } from '../dto/document-delivery.dto';
-import { type EffectiveDocumentTermsResponseDto, mapEffectiveDocumentTermsToResponse } from '../dto/document-terms.dto';
 import { InstantCancelSubscriptionDto } from '../dto/instant-cancel-subscription.dto';
 import {
   CreateManualInvoiceDto,
   IssueManualInvoiceDto,
-  UpdateManualInvoiceDto,
   type ManualInvoiceDetailResponseDto,
+  UpdateManualInvoiceDto,
 } from '../dto/manual-invoice.dto';
 import { ResumeSubscriptionDto } from '../dto/resume-subscription.dto';
 import { SubscriptionResponseDto } from '../dto/subscription-response.dto';
-import { TaxPreviewRequestDto } from '../dto/tax-preview.dto';
 import { WithdrawSubscriptionDto } from '../dto/withdraw-subscription.dto';
-import { DunningStatisticsService, type DunningStatisticsDto } from '../dunning/services/dunning-statistics.service';
-import { PostalLetterService } from '../postal-providers/postal-letter.service';
+import { type DunningStatisticsDto, DunningStatisticsService } from '../dunning/services/dunning-statistics.service';
+import { PrintInvoiceDocumentDto } from '../invoices/dto/print-invoice-document.dto';
+import { InvoicePrintsService } from '../invoices/services/invoice-prints.service';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { AdminBillNowService } from '../services/admin-bill-now.service';
 import { BillingAdminService } from '../services/billing-admin.service';
-import { BillingAuditLogService } from '../services/billing-audit-log.service';
-import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import { BillingStatisticsQueryService } from '../services/billing-statistics-query.service';
-import { BillingTenantService } from '../services/billing-tenant.service';
-import { DatevExportConfigService } from '../services/datev-export-config.service';
-import { EInvoiceFormatConfigService } from '../services/e-invoice-format-config.service';
 import { InvoiceAdminService } from '../services/invoice-admin.service';
 import { InvoiceService } from '../services/invoice.service';
 import { ManualInvoiceService } from '../services/manual-invoice.service';
-import { StoredFileSigningConfigService } from '../services/stored-file-signing-config.service';
-import { TaxPreviewService } from '../services/tax-preview.service';
-import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
 import { DecideArticleOrderDto } from '../shop/dto/shop.dto';
-import { InvoiceDocumentSpoolDto } from '../spooler/spool-download.dto';
-import { SpoolDownloadService } from '../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 @Controller('admin/billing')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
@@ -85,61 +75,11 @@ export class AdminBillingController {
     private readonly manualInvoiceService: ManualInvoiceService,
     private readonly statisticsQueryService: BillingStatisticsQueryService,
     private readonly dunningStatistics: DunningStatisticsService,
-    private readonly auditLogService: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLogService: AuditLogsApi,
     private readonly invoiceService: InvoiceService,
     private readonly invoicesRepository: InvoicesRepository,
-    private readonly datevExportConfigService: DatevExportConfigService,
-    private readonly tenantsGlobalViewsConfig: TenantsGlobalViewsConfigService,
-    private readonly billingTenantService: BillingTenantService,
-    private readonly taxPreviewService: TaxPreviewService,
-    private readonly storedFileSigningConfig: StoredFileSigningConfigService,
-    private readonly documentTermsConfig: BillingDocumentTermsConfigService,
-    private readonly accountingConfig: AccountingConfigService,
-    private readonly einvoiceFormats: EInvoiceFormatConfigService,
-    private readonly spoolDownloads: SpoolDownloadService,
-    @Optional() private readonly postalLetterService?: PostalLetterService,
+    private readonly prints: InvoicePrintsService,
   ) {}
-
-  @RequireScopes('billing:admin')
-  @Post('tax/preview')
-  async previewTax(@Body() dto: TaxPreviewRequestDto) {
-    return await this.taxPreviewService.preview(dto);
-  }
-
-  /** Global default payment / delivery terms (`BILLING_DEFAULT_*`), shown as the inherited value in admin forms. */
-  @RequireScopes('billing:admin')
-  @Get('document-terms/defaults')
-  getDocumentTermsDefaults(): EffectiveDocumentTermsResponseDto {
-    return mapEffectiveDocumentTermsToResponse(this.documentTermsConfig.getDefaults());
-  }
-
-  @RequireScopes('billing:admin')
-  @Get('capabilities')
-  getCapabilities(): BillingCapabilitiesResponseDto {
-    const tenantId = getTenantIdOrDefault();
-    const globalViewsAllowed = this.tenantsGlobalViewsConfig.isGlobalViewsAllowedForTenant(tenantId);
-
-    return {
-      datevExportEnabled: this.datevExportConfigService.isEnabled(),
-      unifiedExportAllowed: this.datevExportConfigService.isUnifiedExportAllowedForTenant(tenantId),
-      globalViewsAllowed,
-      viewableTenants: globalViewsAllowed ? [...this.billingTenantService.getConfiguredTenants()] : [tenantId],
-      fileSigningEnabled: Boolean(this.storedFileSigningConfig.getSecret()),
-      accountingEnabled: this.accountingConfig.isEnabled(),
-      accountingGlobalAccess: this.accountingConfig.isEnabled() && globalViewsAllowed,
-      accountingCountry: this.accountingConfig.isEnabled() ? this.accountingConfig.getConfig().country : null,
-      accountingMissingPrerequisites: this.accountingConfig.isEnabled()
-        ? []
-        : this.accountingConfig.getMissingCorePrerequisites(),
-      einvoiceFormats: this.einvoiceFormats.list().map((f) => ({ format: f.format, label: f.label })),
-      einvoiceDefaultFormat: this.einvoiceFormats.getDefault(),
-      postalDelivery: this.postalLetterService?.getAvailability() ?? {
-        available: false,
-        provider: null,
-        providerName: null,
-      },
-    };
-  }
 
   @RequireScopes('billing:admin')
   @Get('summary')
@@ -533,15 +473,13 @@ export class AdminBillingController {
   @HttpCode(202)
   async spoolInvoiceDocument(
     @Param('invoiceRefId', new ParseUUIDPipe({ version: '4' })) invoiceRefId: string,
-    @Body() dto: InvoiceDocumentSpoolDto,
+    @Body() dto: PrintInvoiceDocumentDto,
     @Req() req?: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(
-      await this.spoolDownloads.invoiceDocument(
-        invoiceRefId,
-        dto.variant,
-        getUserFromRequest(req || ({} as RequestWithUser)).userId,
-      ),
+  ): Promise<SpoolJob> {
+    return await this.prints.print(
+      invoiceRefId,
+      dto.variant,
+      getUserFromRequest(req || ({} as RequestWithUser)).userId,
     );
   }
 

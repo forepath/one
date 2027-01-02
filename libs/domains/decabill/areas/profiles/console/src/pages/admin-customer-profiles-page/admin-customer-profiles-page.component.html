@@ -1,0 +1,264 @@
+@if (!detailActive()) {
+  <div class="admin-profiles-container border-top d-flex flex-column flex-grow-1 min-h-0">
+    <fpc-page-header [title]="pageTitle" />
+
+    <!-- One data list: Trust (State), Customer, facts; ⋮ Trust score / Custom data / Edit / Delete / Copy ID;
+       bulk Recompute trust / Delete. -->
+    <fpc-data-table
+      class="flex-grow-1 min-h-0"
+      [ariaLabel]="pageTitle"
+      [columns]="columns"
+      [rows]="profiles()"
+      paging="server"
+      [total]="total()"
+      [(page)]="paging.page"
+      [(pageSize)]="paging.pageSize"
+      persistKey="decabill-admin-customer-profiles"
+      [(query)]="paging.search"
+      [searchPlaceholder]="searchPlaceholder"
+      [loading]="(loading$ | async) === true"
+      refreshable
+      (refresh)="paging.reload()"
+      [error]="(error$ | async) ?? null"
+      selectable
+      [(selected)]="selected"
+      [rowMenu]="rowMenu"
+      (rowAction)="onRowAction($event.row, $event.item.id)"
+      (rowActivate)="openDetail($event)"
+      emptyIcon="person-vcard"
+      data-testid="admin-profiles-list"
+    >
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [disabled]="(creating$ | async) === true"
+        [ariaLabel]="addProfileAriaLabel"
+        [title]="addProfileAriaLabel"
+        (clicked)="openCreateModal()"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        fpcDataTableBatch
+        variant="secondary"
+        [disabled]="selectedProfiles().length === 0"
+        (clicked)="recomputeTrustSelected()"
+        data-testid="admin-profiles-bulk-recompute"
+        iconOnly
+        [ariaLabel]="recomputeLabel"
+        [title]="recomputeLabel"
+      >
+        <i class="bi bi-calculator" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        fpcDataTableBatch
+        variant="danger"
+        [disabled]="selectedProfiles().length === 0"
+        (clicked)="confirmBulkDelete.set(true)"
+        data-testid="admin-profiles-bulk-delete"
+        iconOnly
+        [ariaLabel]="deleteLabel"
+        [title]="deleteLabel"
+      >
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </fpc-button>
+
+      <span fpcDataTableEmpty>
+        <fpc-empty-state
+          icon="person-vcard"
+          size="sm"
+          message="No billing profiles yet"
+          i18n-message="@@featureAdminProfiles-empty"
+        />
+      </span>
+      <ng-template fpcTableCell="updated" let-row>{{ formatDate(row.updatedAt) }}</ng-template>
+    </fpc-data-table>
+  </div>
+}
+<router-outlet (activate)="detailActive.set(true)" (deactivate)="detailActive.set(false)" />
+
+<fpc-confirm-dialog
+  [(open)]="confirmBulkDelete"
+  [title]="bulkDeleteTitle"
+  [message]="bulkDeleteMessage()"
+  [confirmLabel]="deleteLabel"
+  [danger]="true"
+  (confirmed)="deleteSelected()"
+/>
+
+<decabill-customer-trust-dialog
+  [(open)]="trustScoreModalOpen"
+  [name]="trustScoreProfile ? profilePrimaryTitle(trustScoreProfile) : ''"
+  [detail]="trustScoreDetail()"
+  [loading]="trustScoreLoading()"
+  [refreshing]="trustScoreRefreshing()"
+  [error]="mutationError()"
+  (recompute)="recomputeTrustScore()"
+/>
+
+<decabill-customer-create-dialog
+  [(open)]="createModalOpen"
+  [users]="usersWithoutProfile()"
+  [saving]="(creating$ | async) === true"
+  [error]="mutationError()"
+  (created)="create($event)"
+/>
+
+<fpc-modal
+  [(open)]="editModalOpen"
+  size="lg"
+  i18n-title="@@featureAdminProfiles-editTitle"
+  title="Edit billing profile"
+>
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-profiles-mutation-error" />
+  }
+  <decabill-customer-profile-fields [form]="editForm" prefix="edit" [(routing)]="editRouting">
+    <ng-container profileIdentity>
+      <div class="row">
+        <div class="col-md-6">
+          <fpc-form-field
+            forId="editCustomerNumber"
+            i18n-label="@@featureAdminProfiles-customerNumber"
+            label="Customer number"
+          >
+            <fpc-form-control
+              controlId="editCustomerNumber"
+              [value]="editForm.customerNumber || ''"
+              readOnly
+              disabled
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field
+            forId="editDatevDebtorNumber"
+            i18n-label="@@featureAdminProfiles-datevDebtorNumber"
+            label="DATEV debtor number"
+          >
+            <fpc-form-control
+              controlId="editDatevDebtorNumber"
+              [value]="datevDebtorNumberDisplay(editForm.datevDebtorNumber)"
+              readOnly
+              disabled
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+    </ng-container>
+    <ng-container profileCards>
+      <fpc-collapsible-card
+        class="d-block mt-3"
+        title="Billing currency"
+        i18n-title="@@featureAdminProfiles-billingCurrencyCardTitle"
+        collapseId="editBillingCurrencyCard"
+        [warning]="editCurrencyChangeable ? null : currencyLockedLabel"
+        data-testid="billing-currency-card"
+      >
+        <decabill-billing-currency-field
+          controlId="editBillingCurrency"
+          [(currency)]="editCurrency"
+          [changeable]="editCurrencyChangeable"
+          [blockers]="editCurrencyBlockers"
+          [disabled]="(updating$ | async) === true"
+        />
+      </fpc-collapsible-card>
+    </ng-container>
+  </decabill-customer-profile-fields>
+  @if (editReferencesScope(); as referencesScope) {
+    <fpc-collapsible-card
+      class="d-block mt-3"
+      title="References and documents"
+      i18n-title="@@featureAdminProfiles-referenceRegistryHeading"
+      collapseId="adminProfileReferenceRegistry"
+      [flush]="true"
+      [(expanded)]="referenceRegistryOpen"
+      data-testid="reference-registry-card"
+    >
+      <decabill-customer-references-registry
+        prefix="adminProfileRegistry"
+        [scope]="referencesScope"
+        [reloadToken]="referenceRegistryReload()"
+        (createRequested)="openReferenceCreate()"
+        (detailsRequested)="openReferenceDetails($event)"
+      />
+    </fpc-collapsible-card>
+  }
+  @if (editForm.id) {
+    <fpc-collapsible-card
+      class="d-block mt-3"
+      title="Documents"
+      i18n-title="@@featureDocuments-sectionTitle"
+      collapseId="adminCustomerProfileDocuments"
+      [flush]="true"
+      data-testid="admin-customer-profile-documents"
+    >
+      <ng-container
+        decabillLinkedDocuments
+        linkType="customer_profile"
+        [targetId]="editForm.id"
+        [hostModalOpen]="editModalOpen"
+      />
+    </fpc-collapsible-card>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      (clicked)="submitEdit()"
+      [disabled]="(updating$ | async) === true"
+      i18n="@@featureAdminProfiles-save"
+    >
+      Save
+    </fpc-button>
+  </div>
+</fpc-modal>
+<decabill-customer-reference-dialogs
+  prefix="adminReferenceDialog"
+  [scope]="editReferencesScope()"
+  [(createOpen)]="referenceCreateOpen"
+  [(detailsOpen)]="referenceDetailsOpen"
+  [(detailsItem)]="referenceDetailsItem"
+  (changed)="referenceRegistryReload.set(referenceRegistryReload() + 1)"
+  (closed)="onReferenceDialogClosed()"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="deleteModalOpen"
+  i18n-title="@@featureAdminProfiles-deleteTitle"
+  title="Delete profile"
+  i18n-confirmLabel="@@featureAdminProfiles-delete"
+  confirmLabel="Delete"
+  [danger]="true"
+  [busy]="(deleting$ | async) === true"
+  (confirmed)="confirmDelete()"
+>
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-profiles-mutation-error" />
+  }
+  <p i18n="@@featureAdminProfiles-deleteConfirm">Delete this billing profile?</p>
+  <p class="text-danger mb-0">
+    <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+    <span i18n="@@featureAdminProfiles-cannotUndo">This action cannot be undone.</span>
+  </p>
+</fpc-confirm-dialog>
+
+<decabill-custom-data-dialog
+  [(open)]="customDataModalOpen"
+  kind="customer"
+  [name]="customDataProfile ? profilePrimaryTitle(customDataProfile) : ''"
+  [stored]="customData()"
+  [conflict]="customDataModalOpen() ? conflict() : null"
+  [saving]="customDataSaving()"
+  [error]="mutationError()"
+  (saved)="saveCustomData($event)"
+  (conflictClosed)="closeConflict()"
+/>
+<decabill-profile-conflict-dialog
+  [stored]="editStored()"
+  [current]="editModalOpen() ? conflict() : null"
+  [toValues]="toEditValues"
+  [readMine]="readEditValues"
+  (resolved)="continueEdit($event)"
+  (closed)="closeConflict()"
+/>

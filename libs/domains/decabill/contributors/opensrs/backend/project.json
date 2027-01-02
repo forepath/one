@@ -1,0 +1,28 @@
+{
+  "name": "decabill-contributor-opensrs-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/opensrs/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:contributor",
+    "contributor:opensrs",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/opensrs/backend",
+        "main": "libs/domains/decabill/contributors/opensrs/backend/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/opensrs/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/opensrs/backend/*.md",
+          "libs/domains/decabill/contributors/opensrs/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

@@ -1,11 +1,10 @@
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { applyProjectTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
-import { hydrateEntitiesBySearchIds } from '../../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
-import { applyProjectTenantFilter, getRequiredTenantId } from '../../utils/tenant-query.utils';
+import { TICKETS_SEARCH } from '../../search/projects/projects-search.constants';
 import { ProjectTicketEntity } from '../entities/project-ticket.entity';
 import { ProjectTicketStatus } from '../entities/project.enums';
 
@@ -14,7 +13,7 @@ export class ProjectTicketsRepository {
   constructor(
     @InjectRepository(ProjectTicketEntity)
     private readonly repository: Repository<ProjectTicketEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   private baseQuery(alias = 'ticket') {
@@ -66,12 +65,12 @@ export class ProjectTicketsRepository {
   ): Promise<ProjectTicketEntity[]> {
     const search = filters?.search?.trim();
 
-    if (search && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('tickets', search, {
+    if (search && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('tickets', search, {
         tenantId: getRequiredTenantId(),
         extraFilters: { projectId },
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         let items = hydrated.items;
@@ -107,7 +106,7 @@ export class ProjectTicketsRepository {
     }
 
     if (search) {
-      applyBillingSearchIlike(qb, 'tickets', 'ticket', search);
+      filterBySearchText(qb, TICKETS_SEARCH, 'ticket', search);
     }
 
     return await qb.getMany();

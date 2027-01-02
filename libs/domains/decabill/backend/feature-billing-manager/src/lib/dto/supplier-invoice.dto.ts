@@ -1,3 +1,7 @@
+import { REFERENCE_DOCUMENT_CAPTION_MAX_LENGTH, type ReferenceDocument } from '@decabill/documents-api';
+import { CUSTOMER_REFERENCE_MAX_LENGTH } from '@decabill/profiles-api';
+import { TaxCategory } from '@decabill/tax-currency-api';
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { plainToInstance, Transform, Type } from 'class-transformer';
 import {
   ArrayMinSize,
@@ -17,13 +21,8 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { CUSTOMER_REFERENCE_MAX_LENGTH } from '../constants/customer-reference.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SupplierDocumentSource } from '../constants/supplier-document-source.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
-import { IsKnownCurrency } from '../utils/known-currency.validator';
-
-import type { ReferenceDocumentResponseDto } from './customer-reference.dto';
 
 export class SupplierInvoiceLineItemDto {
   @IsString({ message: 'Description must be a string' })
@@ -304,7 +303,7 @@ export class SupplierInvoiceDetailResponseDto {
   canPreview!: boolean;
   lineItems!: SupplierInvoiceLineItemResponseDto[];
   /** Supporting documents (delivery note, our purchase order, ...); detail responses only. */
-  supportingDocuments?: ReferenceDocumentResponseDto[];
+  supportingDocuments?: ReferenceDocument<Date>[];
   createdAt!: Date;
 }
 
@@ -360,4 +359,12 @@ export class SupplierExpenseStatisticsResponseDto {
   from!: string;
   to!: string;
   groupBy!: 'day' | 'month';
+}
+
+/** Multipart fields next to the uploaded `file`. */
+export class UploadReferenceDocumentDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(REFERENCE_DOCUMENT_CAPTION_MAX_LENGTH)
+  caption?: string;
 }

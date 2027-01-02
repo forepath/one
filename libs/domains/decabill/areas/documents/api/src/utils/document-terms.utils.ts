@@ -1,0 +1,166 @@
+import {
+  DELIVERY_TERMS_PLACE_MAX_LENGTH,
+  DELIVERY_TERMS_TEXT_MAX_LENGTH,
+  DeliveryTermsCode,
+} from '../constants/document-terms.constants';
+import type {
+  DeliveryTerms,
+  DocumentTermsColumns,
+  DocumentTermsFields,
+  DocumentTermsLayer,
+  EffectiveDocumentTerms,
+  ResolvedDocumentTerms,
+} from '../types/document-terms.types';
+
+const DELIVERY_TERMS_CODES = new Set<string>(Object.values(DeliveryTermsCode));
+/** C0/C1 control characters except tab and line feed — they are invalid in XML 1.0 or break the PDF layout. */
+// eslint-disable-next-line no-control-regex
+const MULTILINE_CONTROL_CHARS = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/g;
+// eslint-disable-next-line no-control-regex
+const SINGLE_LINE_CONTROL_CHARS = /[\u0000-\u001F\u007F-\u009F]/g;
+/** Lone UTF-16 surrogates and the noncharacters U+FFFE / U+FFFF: not allowed in XML 1.0 documents. */
+const XML_INVALID_CODE_UNITS = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|[\uFFFE\uFFFF]/g;
+
+/** Caps the length without leaving half of a surrogate pair behind (it would be invalid in the e-invoice XML). */
+function truncateXmlSafe(value: string, maxLength: number): string | null {
+  const truncated = value.slice(0, maxLength).replace(XML_INVALID_CODE_UNITS, '').trim();
+
+  return truncated || null;
+}
+
+export function isDeliveryTermsCode(value: unknown): value is DeliveryTermsCode {
+  return typeof value === 'string' && DELIVERY_TERMS_CODES.has(value);
+}
+
+/**
+ * Single-line value (named place): control characters become spaces, whitespace is collapsed, code units that are
+ * invalid in XML 1.0 are dropped.
+ */
+export function sanitizeSingleLineTermsValue(value: string | null | undefined, maxLength: number): string | null {
+  if (value == null) {
+    return null;
+  }
+
+  const cleaned = value
+    .replace(XML_INVALID_CODE_UNITS, '')
+    .replace(SINGLE_LINE_CONTROL_CHARS, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return cleaned ? truncateXmlSafe(cleaned, maxLength) : null;
+}
+
+/**
+ * Multi-line value (custom delivery terms, document notes): keeps line breaks, drops other control characters and code
+ * units that are invalid in XML 1.0.
+ */
+export function sanitizeMultiLineTermsValue(value: string | null | undefined, maxLength: number): string | null {
+  if (value == null) {
+    return null;
+  }
+
+  const cleaned = value
+    .replace(/\r\n?/g, '\n')
+    .replace(XML_INVALID_CODE_UNITS, '')
+    .replace(MULTILINE_CONTROL_CHARS, '')
+    .split('\n')
+    .map((line) => line.replace(/[^\S\n]+/g, ' ').trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  return cleaned ? truncateXmlSafe(cleaned, maxLength) : null;
+}
+
+/** True when a partial update touches any delivery-terms field. */
+export function hasDeliveryTermsInput(input: {
+  deliveryTermsCode?: unknown;
+  deliveryTermsPlace?: unknown;
+  deliveryTermsText?: unknown;
+}): boolean {
+  return (
+    input.deliveryTermsCode !== undefined ||
+    input.deliveryTermsPlace !== undefined ||
+    input.deliveryTermsText !== undefined
+  );
+}
+
+/** Maps normalized delivery terms to the persisted columns (null clears all three). */
+export function toDeliveryTermsColumns(
+  terms: DeliveryTerms | null,
+): Pick<DocumentTermsColumns, 'deliveryTermsCode' | 'deliveryTermsPlace' | 'deliveryTermsText'> {
+  return {
+    deliveryTermsCode: terms?.code ?? null,
+    deliveryTermsPlace: terms?.place ?? null,
+    deliveryTermsText: terms?.text ?? null,
+  };
+}
+
+/** Reads delivery terms from persisted columns; unknown codes or an empty custom text are treated as unset. */
+export function deliveryTermsFromColumns(fields: DocumentTermsFields | null | undefined): DeliveryTerms | null {
+  if (!fields || !isDeliveryTermsCode(fields.deliveryTermsCode)) {
+    return null;
+  }
+
+  if (fields.deliveryTermsCode === DeliveryTermsCode.CUSTOM) {
+    const text = sanitizeMultiLineTermsValue(fields.deliveryTermsText, DELIVERY_TERMS_TEXT_MAX_LENGTH);
+
+    return text ? { code: DeliveryTermsCode.CUSTOM, place: null, text } : null;
+  }
+
+  return {
+    code: fields.deliveryTermsCode,
+    place: sanitizeSingleLineTermsValue(fields.deliveryTermsPlace, DELIVERY_TERMS_PLACE_MAX_LENGTH),
+    text: null,
+  };
+}
+
+/** Builds a cascade layer from persisted columns (plan / offer / invoice). */
+export function documentTermsLayerFromFields(fields: DocumentTermsFields | null | undefined): DocumentTermsLayer {
+  const paymentDueDays = fields?.paymentDueDays;
+
+  return {
+    paymentDueDays: paymentDueDays != null && Number.isInteger(Number(paymentDueDays)) ? Number(paymentDueDays) : null,
+    deliveryTerms: deliveryTermsFromColumns(fields),
+  };
+}
+
+/**
+ * Resolves payment and delivery terms independently: the first layer that sets a value wins, otherwise the fallback
+ * (global default) applies.
+ */
+export function resolveDocumentTerms(
+  layers: ReadonlyArray<DocumentTermsLayer | null | undefined>,
+  fallback: ResolvedDocumentTerms,
+): ResolvedDocumentTerms {
+  const paymentDueDays = layers.find((layer) => layer?.paymentDueDays != null)?.paymentDueDays;
+  const deliveryTerms = layers.find((layer) => layer?.deliveryTerms != null)?.deliveryTerms;
+
+  return {
+    paymentDueDays: paymentDueDays ?? fallback.paymentDueDays,
+    deliveryTerms: deliveryTerms ?? fallback.deliveryTerms,
+  };
+}
+
+/** Columns frozen onto an issued invoice / archived offer. */
+export function toDocumentTermsColumns(terms: ResolvedDocumentTerms): DocumentTermsColumns {
+  return {
+    paymentDueDays: terms.paymentDueDays,
+    ...toDeliveryTermsColumns(terms.deliveryTerms),
+  };
+}
+
+/** Maps persisted columns to the response shape (drops unknown codes / inconsistent combinations). */
+export function mapDocumentTermsToResponse(fields: DocumentTermsFields | null | undefined): DocumentTermsColumns {
+  const deliveryTerms = deliveryTermsFromColumns(fields);
+  const paymentDueDays = fields?.paymentDueDays;
+
+  return {
+    paymentDueDays: paymentDueDays != null ? Number(paymentDueDays) : null,
+    ...toDeliveryTermsColumns(deliveryTerms),
+  };
+}
+
+export function mapEffectiveDocumentTermsToResponse(terms: ResolvedDocumentTerms): EffectiveDocumentTerms {
+  return { ...mapDocumentTermsToResponse(toDocumentTermsColumns(terms)), paymentDueDays: terms.paymentDueDays };
+}

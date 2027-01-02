@@ -9,6 +9,7 @@ import type {
   AddShipmentRequestsDto,
   CreateShipmentDto,
   Shipment,
+  ShipmentCarrier,
   ShipmentCarrierCostDto,
   ShipmentCarrierDataDto,
   ShipmentsListParams,
@@ -87,6 +88,11 @@ export class AdminShipmentsService {
 
   get(id: string): Observable<Shipment> {
     return this.http.get<Shipment>(`${this.baseUrl}/${id}`);
+  }
+
+  /** Delivery services to choose from, without `other`. */
+  listCarriers(): Observable<ShipmentCarrier[]> {
+    return this.http.get<ShipmentCarrier[]>(`${this.baseUrl}/carriers`);
   }
 
   /** Open shipments of the same customer and address the request may join. */

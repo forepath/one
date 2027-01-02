@@ -41,9 +41,10 @@ import {
   resolveServiceAlias,
   resolveServiceSecondaryLabel,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import type { Environment } from '@forepath/decabill/frontend/util-configuration';
-import { ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
+import { DB_DL_SUSPEND, DB_DL_UNSUSPEND } from '@forepath/decabill/frontend/ui-texts';
+import { type Environment, ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -64,6 +65,7 @@ import {
   FpcFormTextDirective,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
 import {
   catchError,
   distinctUntilChanged,
@@ -78,17 +80,15 @@ import {
   withLatestFrom,
 } from 'rxjs';
 
-import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../billing-status-labels';
 import { collectContributorTabLabels } from '../contributors/contributor-ui.registry';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
-import { canSuspendManually } from '../plan-order-configurator/customer-cloud-order.util';
-import { DB_DL_SUSPEND, DB_DL_UNSUSPEND } from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
 import { suspendedServiceMessage } from '../shared/service-suspension';
+import { canSuspendManually } from '../subscriptions/plan-order-configurator/customer-cloud-order.util';
 
+import { ContributorTabComponent } from './contributor-tab/contributor-tab.component';
 import { NodeAgentSectionComponent } from './node-agent-section/node-agent-section.component';
-import { resolveServiceDetailAddonTabComponent } from './service-detail-addon-tab.registry';
+import { injectServiceTabs } from './service-detail-addon-tab.registry';
 import {
   DETAILS_TAB_ID,
   isDetailsTab,
@@ -136,6 +136,7 @@ function isDashboardUrl(url: string | null | undefined): boolean {
   selector: 'framework-service-detail-page',
   standalone: true,
   imports: [
+    ContributorTabComponent,
     ServiceMetricsSectionComponent,
     UsageMetersSectionComponent,
     NodeAgentSectionComponent,
@@ -226,15 +227,9 @@ export class ServiceDetailPageComponent implements OnInit {
   readonly showServiceTabs = computed(() => this.sortedTabs().length > 1);
   readonly isDetailsTabActive = computed(() => isDetailsTab(this.activeTabId()));
   readonly tabsAriaLabel = $localize`:@@featureServiceDetail-tabsAria:Service detail tabs`;
-  readonly addonTabComponent = computed(() => {
-    const tabId = this.activeTabId();
-
-    if (isDetailsTab(tabId)) {
-      return null;
-    }
-
-    return resolveServiceDetailAddonTabComponent(tabId);
-  });
+  private readonly serviceTabs = injectServiceTabs();
+  /** Tab of a contributor library, loaded when it is opened. */
+  readonly lazyTab = computed(() => this.serviceTabs[this.activeTabId() ?? ''] ?? null);
   readonly addonTabInputs = computed(() => ({
     subscriptionId: this.subscriptionId,
     itemId: this.itemId,
@@ -472,7 +467,7 @@ export class ServiceDetailPageComponent implements OnInit {
     this.setTab(tabId);
   }
 
-  private readonly contributorTabLabels = collectContributorTabLabels(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+  private readonly contributorTabLabels = collectContributorTabLabels(inject(CONTRIBUTOR_UI_MODULES));
 
   tabLabel(tab: ServiceDetailTabDto): string {
     return resolveServiceDetailTabLabel(
@@ -697,7 +692,7 @@ export class ServiceDetailPageComponent implements OnInit {
   openSuspend(): void {
     this.suspendReason = '';
     this.suspendError.set(null);
-    showBillingModal(this.suspendModalOpen);
+    showModal(this.suspendModalOpen);
   }
 
   confirmSuspend(): void {
@@ -755,7 +750,7 @@ export class ServiceDetailPageComponent implements OnInit {
     this.sshRevealError.set(null);
     this.sshRevealLoading.set(false);
     this.revealedSshPrivateKey.set(null);
-    showBillingModal(this.sshAccessConfirmModalOpen);
+    showModal(this.sshAccessConfirmModalOpen);
   }
 
   confirmSshAccessReveal(): void {
@@ -783,8 +778,8 @@ export class ServiceDetailPageComponent implements OnInit {
           this.serverInfoFacade.markSshAccessGranted(this.subscriptionId);
           this.revealedSshPrivateKey.set(response.privateKey);
           this.sshAccessKeyCopied.set(false);
-          hideBillingModal(this.sshAccessConfirmModalOpen);
-          showBillingModal(this.sshAccessDisplayModalOpen);
+          hideModal(this.sshAccessConfirmModalOpen);
+          showModal(this.sshAccessDisplayModalOpen);
         },
         error: (error: unknown) => {
           const status =
@@ -807,7 +802,7 @@ export class ServiceDetailPageComponent implements OnInit {
   closeSshAccessDisplay(): void {
     this.revealedSshPrivateKey.set(null);
     this.sshAccessKeyCopied.set(false);
-    hideBillingModal(this.sshAccessDisplayModalOpen);
+    hideModal(this.sshAccessDisplayModalOpen);
   }
 
   async copySshPrivateKey(): Promise<void> {

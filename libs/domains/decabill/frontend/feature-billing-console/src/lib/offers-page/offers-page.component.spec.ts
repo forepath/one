@@ -1,12 +1,13 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { REFERENCE_REGISTRY } from '@decabill/profiles-api';
 import {
-  CustomerReferencesService,
   OffersFacade,
   type CustomerOfferDetailResponse,
   type CustomerOfferListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
@@ -57,7 +58,7 @@ describe('OffersPageComponent (data list)', () => {
         DatePipe,
         DecimalPipe,
         { provide: OffersFacade, useValue: facade },
-        { provide: CustomerReferencesService, useValue: references },
+        { provide: offeredToken(REFERENCE_REGISTRY), useValue: references },
         { provide: NotifyService, useValue: notify },
       ],
     });
@@ -68,8 +69,7 @@ describe('OffersPageComponent (data list)', () => {
 
   beforeAll(() => {
     references = {
-      create: jest.fn(() => of({ id: 'r1' })),
-      uploadDocument: jest.fn(() => of({ id: 'd1' })),
+      storeOrder: jest.fn(() => of({ id: 'd1' })),
     };
   });
 
@@ -139,11 +139,11 @@ describe('OffersPageComponent (data list)', () => {
     component.acceptDocument.set(file);
     component.confirmAccept();
 
-    expect(references['create']).toHaveBeenCalledWith(
+    expect(references['storeOrder']).toHaveBeenCalledWith(
       { kind: 'customer' },
-      { kind: 'order', value: 'RFQ-1', issuedOn: null },
+      expect.objectContaining({ orderReference: 'RFQ-1', orderDate: null }),
+      file,
     );
-    expect(references['uploadDocument']).toHaveBeenCalledWith({ kind: 'customer' }, 'r1', file);
     expect(facade['acceptOffer']).toHaveBeenCalledWith('o1', expect.objectContaining({ orderReference: 'RFQ-1' }));
   });
 

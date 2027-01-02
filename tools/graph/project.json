@@ -4,7 +4,7 @@
   "root": "tools/graph",
   "sourceRoot": "tools/graph/src",
   "projectType": "library",
-  "tags": [],
+  "tags": ["license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -29,7 +29,8 @@
             "input": "./tools/graph",
             "glob": "generators.json",
             "output": "."
-          }
+          },
+          "tools/graph/LICENSE"
         ]
       }
     },

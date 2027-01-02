@@ -1,0 +1,232 @@
+import {
+  AccountingAccountRole as R,
+  AccountingAccountType as T,
+  buildAccounts,
+  CanonicalTaxCode as C,
+  type ChartTemplate,
+  type ChartTemplateTaxCode,
+  TaxCodeKind as K,
+  type TemplateRow,
+} from '@forepath/decabill/backend/util-contributor-host';
+
+const u = undefined;
+const ROWS: TemplateRow[] = [
+  // Fixed assets
+  ['0010', 'Software and website development', T.ASSET, 'BS.FA.int'],
+  ['0030', 'Office and IT equipment', T.ASSET, 'BS.FA.tan', R.FIXED_ASSETS],
+  ['0031', 'Low-value equipment (capitalised)', T.ASSET, 'BS.FA.tan', R.LOW_VALUE_ASSETS],
+  ['0040', 'Fixtures and fittings (capital allowance pools are tax-only)', T.ASSET, 'BS.FA.tan', R.ASSET_POOL],
+  // Current assets
+  ['1001', 'Stock', T.ASSET, 'BS.CA.stock', R.INVENTORY],
+  ['1100', 'Trade debtors', T.ASSET, 'BS.CA.debtors', R.RECEIVABLES],
+  ['1200', 'Bank current account', T.ASSET, 'BS.CA.cash', R.BANK],
+  ['1210', 'Payment processor clearing', T.ASSET, 'BS.CA.cash', R.PROCESSOR_CLEARING],
+  ['1220', 'Transfers in transit', T.ASSET, 'BS.CA.cash', R.CASH_IN_TRANSIT],
+  ['1230', 'Petty cash', T.ASSET, 'BS.CA.cash', R.CASH],
+  // Liabilities and VAT control accounts
+  ['2100', 'Trade creditors', T.LIABILITY, 'BS.CL.trade', R.PAYABLES],
+  ['2110', 'Payments received on account (customer deposits)', T.LIABILITY, 'BS.CL.poa', R.CUSTOMER_PREPAYMENTS],
+  ['2200', 'Output VAT – standard rate', T.LIABILITY, 'BS.CL.tax', R.VAT_OUTPUT_STANDARD, u, 'CB.I.vat'],
+  ['2201', 'Input VAT – standard rate', T.ASSET, 'BS.CA.other', R.VAT_INPUT_STANDARD, u, 'CB.E.vat'],
+  ['2202', 'VAT liability (HMRC control)', T.LIABILITY, 'BS.CL.tax', R.VAT_SETTLEMENT, u, 'CB.E.vat'],
+  ['2203', 'Output VAT – reduced rate', T.LIABILITY, 'BS.CL.tax', R.VAT_OUTPUT_REDUCED, u, 'CB.I.vat'],
+  ['2204', 'Output VAT – reverse charge', T.LIABILITY, 'BS.CL.tax', R.VAT_OUTPUT_REVERSE_CHARGE, u, 'CB.I.vat'],
+  ['2205', 'Input VAT – reduced rate', T.ASSET, 'BS.CA.other', R.VAT_INPUT_REDUCED, u, 'CB.E.vat'],
+  ['2206', 'Input VAT – reverse charge', T.ASSET, 'BS.CA.other', R.VAT_INPUT_REVERSE_CHARGE, u, 'CB.E.vat'],
+  ['2207', 'VAT payments on account', T.LIABILITY, 'BS.CL.tax', R.VAT_PREPAYMENTS, u, 'CB.E.vat'],
+  // Capital and reserves
+  ['3000', 'Share capital / capital account', T.EQUITY, 'BS.CR.share'],
+  ['3050', 'Drawings', T.EQUITY, 'BS.CR.owner', R.OWNER_DRAWINGS],
+  ['3060', 'Capital introduced', T.EQUITY, 'BS.CR.owner', R.OWNER_CONTRIBUTIONS],
+  ['3200', 'Profit and loss account (retained earnings)', T.EQUITY, 'BS.CR.pl', R.RETAINED_EARNINGS],
+  ['3210', 'Current year earnings', T.EQUITY, 'BS.CR.pl', R.ANNUAL_RESULT],
+  // Sales
+  ['4000', 'Sales – standard rated', T.REVENUE, 'PL.turnover', R.REVENUE_STANDARD, C.OUT_STANDARD, 'CB.I.turnover'],
+  ['4001', 'Sales – reduced rate', T.REVENUE, 'PL.turnover', R.REVENUE_REDUCED, C.OUT_REDUCED, 'CB.I.turnover'],
+  [
+    '4002',
+    'Sales – zero-rated (incl. exports of goods)',
+    T.REVENUE,
+    'PL.turnover',
+    R.REVENUE_TAX_FREE,
+    C.OUT_ZERO,
+    'CB.I.turnover',
+  ],
+  [
+    '4003',
+    'Services to EU business customers (outside the scope of UK VAT)',
+    T.REVENUE,
+    'PL.turnover',
+    R.REVENUE_EU_REVERSE_CHARGE,
+    C.OUT_EU_REVERSE_CHARGE,
+    'CB.I.turnover',
+  ],
+  [
+    '4004',
+    'Services to customers outside the UK and EU (outside the scope)',
+    T.REVENUE,
+    'PL.turnover',
+    R.REVENUE_THIRD_COUNTRY,
+    C.OUT_EXPORT_SERVICES,
+    'CB.I.turnover',
+  ],
+  ['4005', 'Other outside-the-scope sales', T.REVENUE, 'PL.turnover', u, C.OUT_NON_TAXABLE, 'CB.I.turnover'],
+  ['4009', 'Discounts allowed', T.REVENUE, 'PL.turnover', R.CASH_DISCOUNTS_GRANTED, u, 'CB.I.turnover'],
+  ['4010', 'Sales returns and allowances', T.REVENUE, 'PL.turnover', R.REVENUE_REDUCTIONS, u, 'CB.I.turnover'],
+  ['4900', 'Profit on disposal of fixed assets', T.REVENUE, 'PL.otherinc', R.ASSET_DISPOSAL_GAIN, u, 'CB.I.other'],
+  ['4910', 'Exchange gains', T.REVENUE, 'PL.otherinc', R.FX_GAIN, u, 'CB.I.other'],
+  // Cost of sales
+  ['5000', 'Cost of sales – goods', T.EXPENSE, 'PL.cos', R.COST_OF_GOODS_SOLD, u, 'CB.E.goods'],
+  ['5001', 'Purchases – standard rated', T.EXPENSE, 'PL.cos', u, C.IN_STANDARD, 'CB.E.goods'],
+  ['5002', 'Purchases – reduced rate', T.EXPENSE, 'PL.cos', u, C.IN_REDUCED, 'CB.E.goods'],
+  ['5009', 'Discounts received', T.EXPENSE, 'PL.cos', R.CASH_DISCOUNTS_RECEIVED, u, 'CB.E.goods'],
+  ['5100', 'Subcontractors and contracted services', T.EXPENSE, 'PL.cos', R.EXPENSE_DEFAULT, u, 'CB.E.services'],
+  [
+    '5101',
+    'Services from EU suppliers (reverse charge)',
+    T.EXPENSE,
+    'PL.cos',
+    R.EXPENSE_REVERSE_CHARGE_EU,
+    C.RC_EU_SERVICES,
+    'CB.E.services',
+  ],
+  [
+    '5102',
+    'Services from other overseas suppliers (reverse charge)',
+    T.EXPENSE,
+    'PL.cos',
+    R.EXPENSE_REVERSE_CHARGE_THIRD_COUNTRY,
+    C.RC_THIRD_COUNTRY,
+    'CB.E.services',
+  ],
+  // Overheads
+  ['7500', 'Telephone and internet', T.EXPENSE, 'PL.admin', u, u, 'CB.E.office'],
+  ['7510', 'Software subscriptions', T.EXPENSE, 'PL.admin', u, u, 'CB.E.office'],
+  ['7900', 'Bank charges and payment processing fees', T.EXPENSE, 'PL.admin', R.PAYMENT_FEES, u, 'CB.E.finance'],
+  ['8000', 'Depreciation', T.EXPENSE, 'PL.admin', R.DEPRECIATION, u, 'CB.E.capital'],
+  ['8100', 'Bad debts written off', T.EXPENSE, 'PL.admin', R.BAD_DEBT, u, 'CB.E.other'],
+  ['4920', 'Late payment interest', T.REVENUE, 'PL.intrec', R.DEFAULT_INTEREST_INCOME, u, 'CB.I.other'],
+  [
+    '4930',
+    'Late payment compensation and recovery charges',
+    T.REVENUE,
+    'PL.otherinc',
+    R.DUNNING_CHARGES_INCOME,
+    u,
+    'CB.I.other',
+  ],
+  ['7610', 'Debt collection costs', T.EXPENSE, 'PL.admin', R.COLLECTION_COSTS, u, 'CB.E.other'],
+  ['8200', 'Loss on disposal of fixed assets', T.EXPENSE, 'PL.admin', R.ASSET_DISPOSAL_LOSS, u, 'CB.E.other'],
+  ['8300', 'Exchange losses', T.EXPENSE, 'PL.admin', R.FX_LOSS, u, 'CB.E.other'],
+  ['8310', 'Rounding differences', T.EXPENSE, 'PL.admin', R.ROUNDING, u, 'CB.E.other'],
+  // Control accounts
+  ['9998', 'Suspense account', T.ASSET, 'BS.CA.other', R.SUSPENSE],
+  ['9990', 'Opening balances (technical)', T.STATISTICAL, 'STAT', R.OPENING_BALANCE],
+  ['9991', 'Opening balances – debtors', T.STATISTICAL, 'STAT', R.OPENING_BALANCE_RECEIVABLES],
+  ['9992', 'Opening balances – creditors', T.STATISTICAL, 'STAT', R.OPENING_BALANCE_PAYABLES],
+];
+/** VAT100 boxes 1–9 (Making Tax Digital). */
+const TAX_CODES: ChartTemplateTaxCode[] = [
+  {
+    code: C.OUT_STANDARD,
+    name: 'Standard rate 20 %',
+    kind: K.OUTPUT,
+    rate: 20,
+    accountRole: R.VAT_OUTPUT_STANDARD,
+    baseBox: '6',
+    taxBox: '1',
+  },
+  {
+    code: C.OUT_REDUCED,
+    name: 'Reduced rate 5 %',
+    kind: K.OUTPUT,
+    rate: 5,
+    accountRole: R.VAT_OUTPUT_REDUCED,
+    baseBox: '6',
+    taxBox: '1',
+  },
+  { code: C.OUT_ZERO, name: 'Zero rate (incl. exports of goods)', kind: K.EXEMPT, rate: 0, baseBox: '6' },
+  // Outside-the-scope services to customers outside the UK belong in box 6 (VAT Notice 700/12); no EC Sales List.
+  {
+    code: C.OUT_EU_REVERSE_CHARGE,
+    name: 'Services to EU business customers (outside the scope, reported in box 6)',
+    kind: K.EXEMPT,
+    rate: 0,
+    baseBox: '6',
+  },
+  {
+    code: C.OUT_EXPORT_SERVICES,
+    name: 'Services supplied outside the UK (outside the scope, reported in box 6)',
+    kind: K.EXEMPT,
+    rate: 0,
+    baseBox: '6',
+  },
+  { code: C.OUT_NON_TAXABLE, name: 'Outside the scope of UK VAT (not reported)', kind: K.EXEMPT, rate: 0 },
+  {
+    code: C.IN_STANDARD,
+    name: 'Input VAT 20 %',
+    kind: K.INPUT,
+    rate: 20,
+    accountRole: R.VAT_INPUT_STANDARD,
+    baseBox: '7',
+    taxBox: '4',
+  },
+  {
+    code: C.IN_REDUCED,
+    name: 'Input VAT 5 %',
+    kind: K.INPUT,
+    rate: 5,
+    accountRole: R.VAT_INPUT_REDUCED,
+    baseBox: '7',
+    taxBox: '4',
+  },
+  {
+    code: C.IN_NONE,
+    name: 'No VAT (exempt / zero-rated / outside the scope purchases)',
+    kind: K.EXEMPT,
+    rate: 0,
+    baseBox: '7',
+  },
+  {
+    code: C.RC_EU_SERVICES,
+    name: 'Reverse charge – services from EU suppliers 20 %',
+    kind: K.REVERSE_CHARGE,
+    rate: 20,
+    accountRole: R.VAT_INPUT_REVERSE_CHARGE,
+    reverseAccountRole: R.VAT_OUTPUT_REVERSE_CHARGE,
+    baseBox: '7',
+    taxBox: '1',
+    reverseTaxBox: '4',
+  },
+  {
+    code: C.RC_THIRD_COUNTRY,
+    name: 'Reverse charge – services from other overseas suppliers 20 %',
+    kind: K.REVERSE_CHARGE,
+    rate: 20,
+    accountRole: R.VAT_INPUT_REVERSE_CHARGE,
+    reverseAccountRole: R.VAT_OUTPUT_REVERSE_CHARGE,
+    baseBox: '7',
+    taxBox: '1',
+    reverseTaxBox: '4',
+  },
+];
+
+export const GB_FRS_TEMPLATE: ChartTemplate = {
+  key: 'GB-FRS',
+  country: 'GB',
+  name: 'UK nominal ledger (FRS 102 / FRS 105)',
+  description:
+    'Curated UK chart of accounts in customary nominal-code ranges for FRS 102 Section 1A / FRS 105 accounts and VAT100.',
+  accountLength: 4,
+  accounts: buildAccounts(ROWS),
+  taxCodes: TAX_CODES,
+  source:
+    'Decabill chart (the UK has no statutory chart); numbering follows the common Sage 50 default ranges (1100 ' +
+    'debtors control, 1200 bank, 2100 creditors control, 2200/2201/2202 VAT control accounts, 4000 sales, 9998 ' +
+    'suspense). Statements follow the Companies Act 2006 formats (SI 2008/409 Schedule 1 format 1) as used by FRS ' +
+    '102 Section 1A (small entities). VAT100 boxes per HMRC VAT Notice 700/12; reverse-charge (international) ' +
+    'services received must be included in box 1, box 4, box 6 (value of the deemed supply) and box 7 — Decabill ' +
+    'maps the base to box 7 only, add it to box 6 manually. Boxes 2, 8 and 9 apply to Northern Ireland goods ' +
+    'movements with the EU only (manual). No EC Sales List / OSS post-Brexit (except Northern Ireland goods under ' +
+    'the Windsor Framework, not modelled).',
+};

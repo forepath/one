@@ -1,0 +1,31 @@
+<fpc-modal
+  [open]="job() !== null"
+  (openChange)="$event || closed.emit()"
+  [title]="job()?.name ?? ''"
+  size="lg"
+  scrollable
+  [closable]="!isStarting()"
+>
+  @if (job(); as details) {
+    <fpc-key-value-list [items]="facts()" [columns]="2" />
+    @if (details.error) {
+      <h6 class="mt-3" i18n="@@queues-colError">Error</h6>
+      <pre class="text-wrap text-break mb-0" data-testid="queue-job-error">{{ details.error }}</pre>
+    }
+    @if (details.notes.length > 0) {
+      <h6 class="mt-3" i18n="@@queues-notes">Started by hand</h6>
+      <ul class="list-unstyled mb-0" data-testid="queue-job-notes">
+        @for (note of details.notes; track $index) {
+          <li>{{ note }}</li>
+        }
+      </ul>
+    }
+    @if (details.state === 'failed') {
+      <ng-template fpcModalFooter>
+        <fpc-button [disabled]="isStarting()" (clicked)="retried.emit(details)" data-testid="queue-job-retry">
+          <ng-container i18n="@@queues-retry">Retry</ng-container>
+        </fpc-button>
+      </ng-template>
+    }
+  }
+</fpc-modal>

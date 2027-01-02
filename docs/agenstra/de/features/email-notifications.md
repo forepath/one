@@ -2,7 +2,7 @@
 
 # E-Mail-Benachrichtigungen (Agenstra)
 
-Transaktionale Identity-E-Mails (Bestätigung, Passwort-Zurücksetzung) werden asynchron über BullMQ zugestellt (`email-deliver` in der Queue `agent-controller`).
+Transaktionale Identity-E-Mails (Bestätigung, Passwort-Zurücksetzung) werden asynchron über BullMQ zugestellt (`email-deliver` in der Queue `emails`).
 
 ## Versand
 
@@ -28,13 +28,13 @@ Lässt sich kein Firmenname ermitteln, entfallen Kopf- und Fußzeile.
 
 ## Verdrahtung
 
-- `AgenstraNotificationsModule` registriert den E-Mail-Kanal mit den Identity-Vorlagen und Betreffzeilen
-- `IdentityEmailBridgeModule` stellt `IDENTITY_EMAIL_DISPATCHER` für `UsersService` / `AuthService` bereit
+- Der Bereich `notification-delivery` enthält den E-Mail-Kanal mit den Identity-Vorlagen und Betreffzeilen
+- Der Bereich `notifications` (`libs/domains/agenstra/areas/notifications/controller`) stellt `IDENTITY_EMAIL_DISPATCHER` für `UsersService` / `AuthService` bereit
 - Worker: `ControllerJobsProcessor` verarbeitet `email-deliver`
 
 ## Vorlagen
 
-- Ablageort: `feature-notifications/src/lib/templates/`
+- Ablageort: `libs/domains/shared/areas/notification-delivery/backend/src/templates/`
 - Dateien: `{name}.template.html` + `{name}.template.txt`
 - Betreffzeilen: `IDENTITY_EMAIL_SUBJECTS` in TypeScript
 - Gestaltung: neutrales, am Rechnungslayout ausgerichtetes Layout-Partial (`email-layout.partial.html`); keine Grußformeln

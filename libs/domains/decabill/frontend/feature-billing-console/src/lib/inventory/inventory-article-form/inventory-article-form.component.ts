@@ -24,6 +24,8 @@ import {
   type ShopArticleSpecification,
   type InventoryMutation,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
+import { SupplierSelectDirective } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -40,18 +42,16 @@ import {
   FpcItemCardComponent,
   fpcListMove,
 } from '@forepath/shared/frontend/ui-components';
+import { watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { isValidGtin, normalizeGtin } from '@forepath/shared/shared/util-barcode';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 
-import { BillingAdminSupplierSelectComponent } from '../../billing-admin-supplier-select/billing-admin-supplier-select.component';
-import { watchBillingMutationModalClose } from '../../billing-modal';
 import {
   CatalogCurrencyPricesComponent,
   catalogPriceRows,
   catalogPricesPayload,
   type CatalogPriceRow,
 } from '../../shared/catalog-currency-prices/catalog-currency-prices.component';
-import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { getOrderHandlingLabel } from '../../shop/shop-labels';
 import { InventoryBarcodeComponent } from '../inventory-barcode/inventory-barcode.component';
 import { InventoryCompartmentSelectComponent } from '../inventory-compartment-select/inventory-compartment-select.component';
@@ -131,7 +131,7 @@ const NO_SERIALS: InventorySerialSelection = { serialNumbers: [], tokens: [], va
   imports: [
     FpcItemCardComponent,
     FormsModule,
-    BillingAdminSupplierSelectComponent,
+    SupplierSelectDirective,
     CatalogCurrencyPricesComponent,
     CurrencySelectComponent,
     FpcAlertComponent,
@@ -224,7 +224,7 @@ export class InventoryArticleFormComponent {
       notify: this.notify,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.open,

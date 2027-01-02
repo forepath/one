@@ -1,13 +1,13 @@
-import { BadRequestException } from '@nestjs/common';
-
 import {
   attributeOf,
-  children,
   child,
+  children,
   parseXml,
   textAt,
   type XmlElement,
-} from '../../accounting/bank-import/parsers/safe-xml';
+} from '@forepath/shared/backend/util-safe-xml';
+import { BadRequestException } from '@nestjs/common';
+
 import { VEHICLE_MAX_TRACK_POINTS } from '../constants/vehicle.constants';
 
 import { isValidLatitude, isValidLongitude, roundCoordinate } from './geo.util';

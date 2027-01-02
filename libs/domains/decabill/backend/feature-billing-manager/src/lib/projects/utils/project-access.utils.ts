@@ -1,8 +1,7 @@
+import { ensureAdmin, type UserInfoFromRequest } from '@forepath/decabill/backend/util-billing-access';
 import { assertPatScopes, isAdministrativeRole } from '@forepath/identity/backend';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 
-import type { UserInfoFromRequest } from '../../utils/billing-access.utils';
-import { ensureAdmin } from '../../utils/billing-access.utils';
 import type { ProjectMilestoneEntity } from '../entities/project-milestone.entity';
 import type { ProjectTicketEntity } from '../entities/project-ticket.entity';
 import type { ProjectEntity } from '../entities/project.entity';

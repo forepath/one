@@ -91,4 +91,4 @@ Die Verzeichnisse `__fixtures__`, `.angular` und `.cache` werden bei der Erkennu
 
 ## Implementierung
 
-Plugin-Paket: `tools/graph` (`@forepath/graph`), unterlizenziert unter AGPL-3.0.
+Plugin-Paket: `tools/graph` (`@forepath/graph`), lizenziert unter AGPL-3.0.

@@ -1,0 +1,26 @@
+---
+id: add-cloud-provider
+name: Add a Cloud Provider
+description: Connect another company that rents servers
+---
+# Add a Cloud Provider
+
+1. **Read its API description** and the limits. Note sign-in, regions, types, images, prices, networks, and what happens with a deleted server.
+2. **Look at an existing one** with a similar sign-in, in both products: Decabill and Agenstra use the same providers.
+3. **Client:** one class that knows the format of the provider and returns our types. Every call has a time limit.
+4. **Provider:** create, show, delete, prices, networks. Creating twice with the same id must not create two servers, and deleting a missing server is a success.
+5. **Settings** for the credentials, with `defineSettings`. Credentials are never logged.
+6. **What it cannot do** is declared, so that the console does not offer it.
+7. **Simulator:** write a small server that answers like the provider, and test against it. Never order real servers without being asked.
+8. **Unit tests:** prices, error messages, limits, a server that is gone.
+9. **Documentation** in both languages, including which rights the credentials need.
+
+The library with the host API (`util-contributor-host`) is built at the start of the migration. Until it exists, new business code goes next to the existing code of its topic, in the folders and patterns of the rules.
+
+## Checks
+
+```bash
+npx nx run structure:check
+npx nx lint <project>
+npx nx test <project> --maxWorkers=1
+```

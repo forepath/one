@@ -301,6 +301,31 @@ describe('AgentGitCredentialsService', () => {
           "ssh-keyscan -p 2222 -- 'git.example.com' >> '/home/agenstra/.ssh/known_hosts'",
       );
     });
+
+    it('surfaces host-key preparation failures', async () => {
+      const privateKey = sshpk.generatePrivateKey('ed25519').toString('openssh');
+
+      for (let command = 0; command < 4; command++) dockerService.sendCommandToContainer.mockResolvedValueOnce('');
+
+      dockerService.sendCommandToContainer.mockRejectedValueOnce(new Error('ssh-keyscan failed'));
+
+      await expect(service.configureSshAccess('c1', 'git@github.com:user/repo.git', privateKey)).rejects.toThrow(
+        'ssh-keyscan failed',
+      );
+    });
+
+    it('uses the home directory of the container', async () => {
+      const privateKey = sshpk.generatePrivateKey('ed25519').toString('openssh');
+
+      dockerService.getContainerHomeDirectory.mockResolvedValueOnce('/custom/home');
+      await service.configureSshAccess('c1', 'git@github.com:user/repo.git', privateKey);
+
+      const commands = dockerService.sendCommandToContainer.mock.calls.map(([, command]) => command);
+
+      expect(commands[0]).toBe("mkdir -p '/custom/home/.ssh'");
+      expect(commands[4]).toEqual(['sh', '-c', expect.stringContaining(">> '/custom/home/.ssh/known_hosts'")]);
+      expect(commands[5]).toBe("chmod 600 '/custom/home/.ssh/known_hosts'");
+    });
   });
 
   describe('writeNetrcFile', () => {
@@ -327,6 +352,19 @@ describe('AgentGitCredentialsService', () => {
         BadRequestException,
       );
       expect(dockerService.sendCommandToContainer).not.toHaveBeenCalled();
+    });
+
+    it('keeps quotes in the values and uses the home directory of the container', async () => {
+      dockerService.getContainerHomeDirectory.mockResolvedValueOnce('/custom/home');
+      await service.writeNetrcFile('c1', 'https://github.com/a/b.git', { username: "user'name", token: "to'ken" });
+
+      const [[, write, content], [, restrict]] = dockerService.sendCommandToContainer.mock.calls;
+
+      expect(write).toBe(`sh -c "base64 -d > '/custom/home/.netrc'"`);
+      expect(restrict).toBe("chmod 600 '/custom/home/.netrc'");
+      expect(Buffer.from(content, 'base64').toString()).toBe(
+        "machine github.com\n  login user'name\n  password to'ken\n",
+      );
     });
 
     it('rejects missing credentials', async () => {

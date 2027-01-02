@@ -243,7 +243,7 @@ The legacy provider config file tree (`/clients/…/config`, `context=config`) h
 
 ## Implementation
 
-- Shared editor: `@forepath/agenstra/frontend/feature-agent-config` (`agenstra-agent-config-editor`)
+- Editor, files and settings labels: contributor `opencode` (`libs/domains/agenstra/contributors/opencode/console`)
 - Structured lists/forms for providers, MCP, commands, plugins, agents, references, permissions/policies, formatters, compaction, warming, media, websearch; raw JSON remains a full-overlay mode
 - Shared merge/heredity util: `@forepath/agenstra/shared/util-opencode-config`
 - Built-in LLM provider catalog: Postgres table `opencode_providers`, served by authenticated

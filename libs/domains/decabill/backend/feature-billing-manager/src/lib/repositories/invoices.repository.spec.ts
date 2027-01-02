@@ -1,6 +1,6 @@
+import { DocumentDeliveryChannel } from '@decabill/output-api';
 import { NotFoundException } from '@nestjs/common';
 
-import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 
 import { InvoicesRepository } from './invoices.repository';

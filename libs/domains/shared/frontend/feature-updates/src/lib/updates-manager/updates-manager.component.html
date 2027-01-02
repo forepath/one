@@ -124,6 +124,16 @@
                   }
                 </span>
               </ng-template>
+              <ng-template fpcTableCell="service-state" let-row>
+                @let service = serviceState(row.state);
+                <fpc-badge
+                  iconOnly
+                  [tone]="service.tone"
+                  [icon]="service.icon"
+                  [label]="row.problem ? service.label + ': ' + row.problem : service.label"
+                  data-testid="updates-service-state"
+                />
+              </ng-template>
               <ng-template fpcTableCell="host" let-row
                 ><span [attr.title]="row.hostname">{{ hostLabel(row.hostname) }}</span></ng-template
               >

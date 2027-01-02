@@ -1,14 +1,15 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
+import { type IntegratedStackModule } from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend';
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { shouldRunMigrations } from '@forepath/shared/backend/util-queue';
-import { Injectable, Logger, Optional, type OnApplicationBootstrap } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional, type OnApplicationBootstrap } from '@nestjs/common';
 
 import type { ScriptEntity } from '../entities/script.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { ScriptsEventsService } from '../notifications/scripts/scripts-events.service';
 import { ScriptsRepository } from '../repositories/scripts.repository';
-import { isUniqueConstraintViolation } from '../utils/postgres-unique-violation.util';
 
-import { BillingTenantService } from './billing-tenant.service';
-import { IntegratedStackRegistryService, type IntegratedStackModule } from './integrated-stack-registry.service';
+import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 
 /** Longest catalog key (billing_scripts.key is varchar(100)). */
 const MAX_SCRIPT_KEY_LENGTH = 100;
@@ -35,8 +36,8 @@ export class IntegratedScriptCatalogService implements OnApplicationBootstrap {
   constructor(
     private readonly scriptsRepository: ScriptsRepository,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
-    @Optional() private readonly tenants?: BillingTenantService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() @Inject(TENANTS) private readonly tenants?: TenantsApi,
+    @Optional() private readonly notifications?: ScriptsEventsService,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {

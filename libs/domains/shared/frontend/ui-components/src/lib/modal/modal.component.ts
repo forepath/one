@@ -17,12 +17,14 @@ import {
   OnDestroy,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 
 import { FPC_OVERLAY_PORTAL, FpcBodyPortal } from '../overlay/body-portal';
 
 import { FpcModalFooterDirective } from './modal-footer.directive';
+import { FpcModalStackService } from './modal-stack.service';
 
 export type FpcModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'fullscreen';
 
@@ -87,6 +89,7 @@ const MODAL_TRANSITION_MS = 150;
     '[class.fpc-modal--accent-primary]': 'accent() === "primary"',
     '[class.fpc-modal--accent-danger]': 'accent() === "danger"',
     '[class.fpc-modal--accent-warning]': 'accent() === "warning"',
+    '[class.fpc-modal--covered]': 'covered()',
   },
   templateUrl: './modal.component.html',
   styleUrl: './modal.component.scss',
@@ -97,6 +100,7 @@ export class FpcModalComponent implements OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  private readonly stack = inject(FpcModalStackService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** While open the modal host sits at `<body>` level, so no ancestor stacking context covers it. */
   private readonly portal = new FpcBodyPortal(this.document);
@@ -125,6 +129,12 @@ export class FpcModalComponent implements OnDestroy {
    */
   readonly guardClose = input(false, { transform: booleanAttribute });
 
+  /**
+   * Hides the other open modals while this one is open, without closing them: for a question that comes up while a
+   * form is open. The form keeps its input, and Escape only reaches this modal.
+   */
+  readonly coversOthers = input(false, { transform: booleanAttribute });
+
   readonly closed = output<void>();
   /** A user-initiated close attempt while `guardClose` is set. */
   readonly closeRequest = output<void>();
@@ -133,6 +143,7 @@ export class FpcModalComponent implements OnDestroy {
 
   /** Keeps the modal in the DOM while enter/exit transitions run. */
   protected readonly rendered = signal(false);
+  protected readonly covered = computed(() => this.stack.isCovered(this));
   /** Drives Bootstrap `.show` on backdrop + dialog after the first paint. */
   protected readonly shown = signal(false);
 
@@ -238,12 +249,12 @@ export class FpcModalComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.clearTransitionWork();
-    this.document.body.classList.remove('modal-open');
+    this.stack.remove(this);
   }
 
   @HostListener('document:keydown.escape')
   protected onEscape(): void {
-    if (this.open() && this.closeOnEscape() && this.closable()) {
+    if (this.open() && !this.covered() && this.closeOnEscape() && this.closable()) {
       this.requestClose();
     }
   }
@@ -271,7 +282,7 @@ export class FpcModalComponent implements OnDestroy {
 
     if (this.portalEnabled) this.portal.attach(this.host.nativeElement);
 
-    this.document.body.classList.add('modal-open');
+    this.stack.add(this, untracked(this.coversOthers));
 
     afterNextRender(
       () => {
@@ -301,7 +312,7 @@ export class FpcModalComponent implements OnDestroy {
 
     if (!this.rendered()) {
       this.portal.restore();
-      this.document.body.classList.remove('modal-open');
+      this.leaveStack();
 
       return;
     }
@@ -311,8 +322,14 @@ export class FpcModalComponent implements OnDestroy {
       this.transitionTimer = null;
       this.rendered.set(false);
       this.portal.restore();
-      this.document.body.classList.remove('modal-open');
+      this.leaveStack();
     }, MODAL_TRANSITION_MS);
+  }
+
+  private leaveStack(): void {
+    const focused = this.stack.remove(this);
+
+    if (focused) afterNextRender(() => focused.focus({ preventScroll: true }), { injector: this.injector });
   }
 
   private clearTransitionWork(): void {

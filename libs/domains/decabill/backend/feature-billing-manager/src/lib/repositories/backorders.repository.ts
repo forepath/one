@@ -1,19 +1,18 @@
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { BackorderEntity, BackorderStatus } from '../entities/backorder.entity';
-import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
-import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
+import { BACKORDERS_SEARCH } from '../search/subscriptions/subscriptions-search.constants';
 
 @Injectable()
 export class BackordersRepository {
   constructor(
     @InjectRepository(BackorderEntity)
     private readonly repository: Repository<BackorderEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   async findByIdOrThrow(id: string): Promise<BackorderEntity> {
@@ -39,14 +38,14 @@ export class BackordersRepository {
     search?: string,
     statuses?: BackorderStatus[],
   ): Promise<BackorderEntity[]> {
-    if (search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('backorders', search.trim(), {
+    if (search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('backorders', search.trim(), {
         tenantId: getRequiredTenantId(),
         limit,
         offset,
         extraFilters: statuses?.length ? { userId, status: statuses } : { userId },
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated.items;
@@ -68,7 +67,7 @@ export class BackordersRepository {
     }
 
     if (search?.trim()) {
-      applyBillingSearchIlike(qb, 'backorders', 'backorder', search);
+      filterBySearchText(qb, BACKORDERS_SEARCH, 'backorder', search);
     }
 
     return await qb.getMany();

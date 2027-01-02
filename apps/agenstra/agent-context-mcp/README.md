@@ -49,4 +49,4 @@ npx nx run agenstra-backend-agent-manager:worker-container-image   # copies the 
 
 ## License
 
-This application is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](./LICENSE) for the full text.
+This application is licensed under the **GNU Affero General Public License 3.0 (AGPL-3.0)** with an additional permission: you may combine it with our other parts, and extensions that only use the host API may have their own license. See [LICENSE](./LICENSE).

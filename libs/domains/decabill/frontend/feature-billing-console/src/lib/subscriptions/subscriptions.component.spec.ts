@@ -2,13 +2,13 @@ import { DatePipe } from '@angular/common';
 import { ApplicationRef, ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { OWN_CUSTOMER } from '@decabill/profiles-api';
 import {
   AvailabilityService,
   BackordersFacade,
   BackordersService,
   CART_SECRET_PLACEHOLDER,
   CartFacade,
-  CustomerProfileFacade,
   ServicePlansFacade,
   ServicePlansService,
   ServiceTypesFacade,
@@ -22,10 +22,13 @@ import {
   SubscriptionsService,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { MODAL_TRANSITION_MS } from '@forepath/shared/frontend/util-modal-flow';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 
-import { BILLING_MODAL_TRANSITION_MS } from '../billing-modal';
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
+import type { ContributorUiModule } from '../contributors/contributor-ui.types';
 
 import { SubscriptionsComponent } from './subscriptions.component';
 
@@ -64,6 +67,11 @@ function stub(overrides: Record<string, unknown> = {}): Record<string, unknown> 
     },
   });
 }
+
+/** A contributor with an own step for plans of domains. */
+const EXAMPLE_MODULE: ContributorUiModule = {
+  orderPlanFields: { domain: { ui: { key: 'example' }, load: jest.fn(), stepLabel: 'Example step' } },
+};
 
 describe('SubscriptionsComponent (bulk actions)', () => {
   let subscriptionsService: Record<string, jest.Mock>;
@@ -104,6 +112,7 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     TestBed.configureTestingModule({
       providers: [
         DatePipe,
+        { provide: CONTRIBUTOR_UI_MODULES, useValue: [EXAMPLE_MODULE] },
         { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn(), detectChanges: jest.fn() } },
         { provide: ENVIRONMENT, useValue: { billing: {}, cookieConsent: { urls: { terms: '', privacyPolicy: '' } } } },
         {
@@ -169,7 +178,17 @@ describe('SubscriptionsComponent (bulk actions)', () => {
         },
         { provide: ServiceTypesService, useValue: stub() },
         { provide: AvailabilityService, useValue: stub() },
-        { provide: CustomerProfileFacade, useValue: stub() },
+        {
+          provide: offeredToken(OWN_CUSTOMER),
+          useValue: {
+            profile$: of(null),
+            loading$: of(false),
+            isUpdating$: of(false),
+            isComplete$: of(false),
+            load: jest.fn(),
+            clear: jest.fn(),
+          },
+        },
         { provide: CartFacade, useValue: stub() },
         { provide: ShipmentsFacade, useValue: stub({ summary$: of(null), summaryFailed$: of(false) }) },
         {
@@ -262,33 +281,33 @@ describe('SubscriptionsComponent (bulk actions)', () => {
 
       chooser.onOrderTypeChosen('services');
       expect(openPlan).not.toHaveBeenCalled();
-      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      jest.advanceTimersByTime(MODAL_TRANSITION_MS);
       expect(openPlan).toHaveBeenCalledTimes(1);
 
       // Closing the wizard by hand swaps back to the chooser (once).
       chooser.orderTypeModalOpen.set(false);
       chooser.onOrderModalDismissed('services');
-      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      jest.advanceTimersByTime(MODAL_TRANSITION_MS);
       expect(chooser.orderTypeModalOpen()).toBe(true);
 
       chooser.orderTypeModalOpen.set(false);
       chooser.onOrderModalDismissed('services');
-      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      jest.advanceTimersByTime(MODAL_TRANSITION_MS);
       expect(chooser.orderTypeModalOpen()).toBe(false);
 
       chooser.onOrderTypeChosen('deliveryAddresses');
-      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      jest.advanceTimersByTime(MODAL_TRANSITION_MS);
       expect(chooser.deliveryAddressesModalOpen()).toBe(true);
       chooser.deliveryAddressesModalOpen.set(false);
       chooser.onDeliveryAddressesModalClosed();
-      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      jest.advanceTimersByTime(MODAL_TRANSITION_MS);
       expect(chooser.orderTypeModalOpen()).toBe(true);
 
       // Opened directly (tab button), closing does not bring up the chooser.
       chooser.orderTypeModalOpen.set(false);
       chooser.openDeliveryAddressesModal();
       chooser.onDeliveryAddressesModalClosed();
-      jest.advanceTimersByTime(BILLING_MODAL_TRANSITION_MS);
+      jest.advanceTimersByTime(MODAL_TRANSITION_MS);
       expect(chooser.orderTypeModalOpen()).toBe(false);
     } finally {
       jest.useRealTimers();
@@ -988,103 +1007,5 @@ describe('SubscriptionsComponent (bulk actions)', () => {
       }),
     );
     expect(cartFacade['addPlan']).not.toHaveBeenCalled();
-  });
-
-  it('profile: saves the buyer reference / e-invoice address normalized and blocks an invalid address', () => {
-    const profileFacade = TestBed.inject(CustomerProfileFacade) as unknown as Record<string, jest.Mock>;
-
-    component.profileForm = {
-      customerType: 'business',
-      country: 'DE',
-      buyerReference: ' 991-12345-67 ',
-      einvoiceEndpoint: 'invalid',
-    };
-    component.onSubmitProfile();
-    expect(profileFacade['updateCustomerProfile']).not.toHaveBeenCalled();
-
-    component.profileForm.einvoiceEndpoint = '';
-    component.onSubmitProfile();
-    expect(profileFacade['updateCustomerProfile']).toHaveBeenCalledWith(
-      expect.objectContaining({ buyerReference: '991-12345-67', einvoiceEndpoint: null }),
-    );
-    expect(profileFacade['updateCustomerProfile'].mock.calls[0][0]).not.toHaveProperty('einvoiceFormat');
-  });
-
-  it('profile: changes the billing currency only when it was changed and may change', () => {
-    const profileFacade = TestBed.inject(CustomerProfileFacade) as unknown as Record<string, jest.Mock>;
-
-    component.profileForm = { country: 'DE' };
-    component.profileCurrency = 'EUR';
-    component.profileCurrencyInitial = 'EUR';
-    component.onSubmitProfile();
-    expect(profileFacade['updateCustomerProfile'].mock.calls[0]).toHaveLength(1);
-
-    component.profileCurrency = 'USD';
-    component.onSubmitProfile();
-    expect(profileFacade['updateCustomerProfile'].mock.calls[1][1]).toBe('USD');
-
-    component.profileCurrencyChangeable = false;
-    component.onSubmitProfile();
-    expect(profileFacade['updateCustomerProfile'].mock.calls[2]).toHaveLength(1);
-  });
-
-  describe('profile modal opened before the profile loaded (deep link ?profile=true)', () => {
-    function useProfileStore(initial: { profile: unknown; loading: boolean; loaded: boolean }) {
-      const profile$ = new BehaviorSubject<unknown>(initial.profile);
-      const loading$ = new BehaviorSubject(initial.loading);
-      const loaded$ = new BehaviorSubject(initial.loaded);
-      const facade = TestBed.inject(CustomerProfileFacade) as unknown as Record<string, jest.Mock>;
-
-      facade['getCustomerProfile$'] = jest.fn(() => profile$);
-      facade['getCustomerProfileLoading$'] = jest.fn(() => loading$);
-      facade['getCustomerProfileLoaded$'] = jest.fn(() => loaded$);
-      facade['loadCustomerProfile'] = jest.fn(() => loading$.next(true));
-
-      return { profile$, loading$, loaded$, facade };
-    }
-
-    const stored = {
-      firstName: 'Ada',
-      city: 'Berlin',
-      email: 'ada@example.com',
-      notificationRouting: { invoicing: { email: 'ap@example.com', cc: ['c@example.com'] } },
-    };
-
-    it('waits for the load instead of filling the form from the initial empty state', () => {
-      const store = useProfileStore({ profile: null, loading: false, loaded: false });
-
-      component.openEditProfileModal();
-
-      // Initial state: nothing taken yet; the opener starts the load itself.
-      expect(component.profileForm.city).toBeUndefined();
-      expect(store.facade['loadCustomerProfile']).toHaveBeenCalledTimes(1);
-
-      store.profile$.next(stored);
-      store.loaded$.next(true);
-      store.loading$.next(false);
-
-      expect(component.profileForm).toEqual(
-        expect.objectContaining({ firstName: 'Ada', city: 'Berlin', email: 'ada@example.com' }),
-      );
-      expect(component.profileRouting.invoicing).toEqual({ email: 'ap@example.com', cc: ['c@example.com'] });
-    });
-
-    it('does not start a second load while one is running', () => {
-      const store = useProfileStore({ profile: null, loading: true, loaded: false });
-
-      component.openEditProfileModal();
-
-      expect(store.facade['loadCustomerProfile']).not.toHaveBeenCalled();
-      expect(component.profileForm.city).toBeUndefined();
-    });
-
-    it('fills the form right away when the profile is already loaded', () => {
-      const store = useProfileStore({ profile: stored, loading: false, loaded: true });
-
-      component.openEditProfileModal();
-
-      expect(store.facade['loadCustomerProfile']).not.toHaveBeenCalled();
-      expect(component.profileForm.city).toBe('Berlin');
-    });
   });
 });

@@ -1,5 +1,4 @@
 import {
-  DEPLOYMENT_PROVIDER_AUTH_TYPES,
   type ConnectionAuthType,
   type ConnectionTestStatus,
   type DeploymentProvider,
@@ -111,7 +110,8 @@ export function deploymentWorkflowState(
   return deploymentRunState({ status: workflow.lastRunStatus, conclusion: workflow.lastRunConclusion });
 }
 
-export function deploymentProviderLabel(provider: DeploymentProvider | string): string {
+/** Name of a pipeline. The built-in ones are translated, others bring their name from the server. */
+export function deploymentProviderLabel(provider: DeploymentProvider, name?: string): string {
   switch (provider) {
     case 'github':
       return $localize`:@@featureDeployments-providerGithub:GitHub Actions`;
@@ -120,12 +120,12 @@ export function deploymentProviderLabel(provider: DeploymentProvider | string): 
     case 'jenkins':
       return $localize`:@@featureDeployments-providerJenkins:Jenkins`;
     default:
-      return provider;
+      return name ?? provider;
   }
 }
 
 /** Bootstrap icon (without `bi-`) of a provider. */
-export function deploymentProviderIcon(provider: DeploymentProvider | string): string {
+export function deploymentProviderIcon(provider: DeploymentProvider): string {
   switch (provider) {
     case 'github':
       return 'github';
@@ -150,22 +150,21 @@ export function deploymentTriggerLabel(triggeredBy: DeploymentRunTriggerType): s
 /** Auth variant label; the token wording follows the provider (GitHub PAT, GitLab access token, Jenkins API token). */
 export function connectionAuthTypeLabel(authType: ConnectionAuthType, provider: DeploymentProvider): string {
   if (authType === 'app') {
-    return $localize`:@@featureDeploymentConnections-authApp:GitHub App`;
+    return provider === 'github'
+      ? $localize`:@@featureDeploymentConnections-authApp:GitHub App`
+      : $localize`:@@featureDeploymentConnections-authAppOther:App`;
   }
 
   switch (provider) {
+    case 'github':
+      return $localize`:@@featureDeploymentConnections-authTokenGithub:Personal access token`;
     case 'gitlab':
       return $localize`:@@featureDeploymentConnections-authTokenGitlab:Access token`;
     case 'jenkins':
       return $localize`:@@featureDeploymentConnections-authTokenJenkins:API token`;
     default:
-      return $localize`:@@featureDeploymentConnections-authTokenGithub:Personal access token`;
+      return $localize`:@@featureDeploymentConnections-token:Token`;
   }
-}
-
-/** Auth variants the provider supports (first = default). */
-export function connectionAuthTypesFor(provider: DeploymentProvider): readonly ConnectionAuthType[] {
-  return DEPLOYMENT_PROVIDER_AUTH_TYPES[provider];
 }
 
 /** Persisted result of the last connection test. */

@@ -1,20 +1,10 @@
-import {
-  AgenstraControllerContributorModule,
-  AgenstraManagerContributorModule,
-  AntivirusContributorModule,
-  BillingModule,
-  ContainerManagerContributorModule,
-  DecabillBillingContributorModule,
-  DigitalOceanContributorModule,
-  HetznerContributorModule,
-  InterconnectContributorModule,
-  NetworkManagerContributorModule,
-  UpdateManagerContributorModule,
-} from '@forepath/decabill/backend';
+import { BillingModule } from '@forepath/decabill/backend';
 
 import { BillingQueueModule } from '../queue/billing-queue.module';
 
 import { AppModule } from './app.module';
+
+class PackageModule {}
 
 function findBillingDynamicModule(
   imports: unknown[] | undefined,
@@ -49,41 +39,12 @@ describe('AppModule.register', () => {
     BillingModule.withContributors([]);
   });
 
-  it('includes first-party provider, Container Manager, and integrated stack modules for API and worker registrations', () => {
-    const app = AppModule.register([]);
-    const billing = findBillingDynamicModule(app.imports);
-
-    expect(billing?.imports).toEqual(
-      expect.arrayContaining([
-        HetznerContributorModule,
-        DigitalOceanContributorModule,
-        ContainerManagerContributorModule,
-        AntivirusContributorModule,
-        UpdateManagerContributorModule,
-        NetworkManagerContributorModule,
-        InterconnectContributorModule,
-        AgenstraControllerContributorModule,
-        AgenstraManagerContributorModule,
-        DecabillBillingContributorModule,
-      ]),
-    );
-
+  it('includes modules of packages for API and worker registrations', () => {
+    const app = AppModule.register([{ source: 'addon', sourceKey: 'acme', nestModule: PackageModule }]);
     const queue = BillingQueueModule.register();
-    const queueBilling = findBillingDynamicModule(queue.imports);
 
-    expect(queueBilling?.imports).toEqual(
-      expect.arrayContaining([
-        HetznerContributorModule,
-        DigitalOceanContributorModule,
-        ContainerManagerContributorModule,
-        AntivirusContributorModule,
-        UpdateManagerContributorModule,
-        NetworkManagerContributorModule,
-        InterconnectContributorModule,
-        AgenstraControllerContributorModule,
-        AgenstraManagerContributorModule,
-        DecabillBillingContributorModule,
-      ]),
-    );
+    for (const { imports } of [app, queue]) {
+      expect(findBillingDynamicModule(imports)?.imports).toEqual(expect.arrayContaining([PackageModule]));
+    }
   });
 });

@@ -1,0 +1,291 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template" target-language="de">
+    <body>
+      <trans-unit id="signing-keys-active" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-allKinds" datatype="html">
+        <source>All kinds</source>
+        <target>Alle Arten</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-colAlgorithm" datatype="html">
+        <source>Algorithm</source>
+        <target>Algorithmus</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-colCreated" datatype="html">
+        <source>Created</source>
+        <target>Erstellt</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-colFingerprint" datatype="html">
+        <source>Fingerprint</source>
+        <target>Fingerabdruck</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-colKind" datatype="html">
+        <source>Kind</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-colOwner" datatype="html">
+        <source>Owner</source>
+        <target>Inhaber</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-colRetired" datatype="html">
+        <source>Retired</source>
+        <target>Außer Dienst</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-colSubject" datatype="html">
+        <source>Subject</source>
+        <target>Antragsteller</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-colValidUntil" datatype="html">
+        <source>Valid until</source>
+        <target>Gültig bis</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-copyFingerprint" datatype="html">
+        <source>Copy fingerprint</source>
+        <target>Fingerabdruck kopieren</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-downloadFailed" datatype="html">
+        <source>The root certificates could not be downloaded.</source>
+        <target>Die Stammzertifikate konnten nicht heruntergeladen werden.</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-downloadRoots" datatype="html">
+        <source>Download root certificates</source>
+        <target>Stammzertifikate herunterladen</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-empty" datatype="html">
+        <source>No signing keys yet</source>
+        <target>Noch keine Signaturschlüssel</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-kindFilter" datatype="html">
+        <source>Kind</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-kindPlatformSeal" datatype="html">
+        <source>Platform seal</source>
+        <target>Plattformsiegel</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-kindSigner" datatype="html">
+        <source>Signer</source>
+        <target>Unterzeichner</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-kindTenantCa" datatype="html">
+        <source>Tenant root</source>
+        <target>Mandanten-Stammzertifikat</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-loadFailed" datatype="html">
+        <source>The signing keys could not be loaded.</source>
+        <target>Die Signaturschlüssel konnten nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-ownerExternal" datatype="html">
+        <source>External signer</source>
+        <target>Externer Unterzeichner</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-ownerTenant" datatype="html">
+        <source>Tenant</source>
+        <target>Mandant</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-ownerUser" datatype="html">
+        <source>Account</source>
+        <target>Konto</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-page-title" datatype="html">
+        <source>Signing keys</source>
+        <target>Signaturschlüssel</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-retired" datatype="html">
+        <source>Retired</source>
+        <target>Außer Dienst</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-rotate" datatype="html">
+        <source>Rotate platform key</source>
+        <target>Plattformschlüssel erneuern</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-rotateConfirm" datatype="html">
+        <source>Rotate</source>
+        <target>Erneuern</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-rotateFailed" datatype="html">
+        <source>The platform key could not be rotated.</source>
+        <target>Der Plattformschlüssel konnte nicht erneuert werden.</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-rotateMessage" datatype="html">
+        <source>The current platform seal key is retired and a new one seals all documents from now on. Documents sealed before keep verifying with the retired key.</source>
+        <target>Der aktuelle Plattformsiegel-Schlüssel wird außer Dienst gestellt und ein neuer versiegelt ab jetzt alle Dokumente. Bereits versiegelte Dokumente lassen sich weiterhin mit dem alten Schlüssel prüfen.</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-rotateTitle" datatype="html">
+        <source>Rotate the platform key?</source>
+        <target>Plattformschlüssel erneuern?</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-rotated" datatype="html">
+        <source>The platform key was rotated.</source>
+        <target>Der Plattformschlüssel wurde erneuert.</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-search" datatype="html">
+        <source>Search name, fingerprint or serial</source>
+        <target>Name, Fingerabdruck oder Seriennummer suchen</target>
+      </trans-unit>
+      <trans-unit id="signing-keys-title" datatype="html">
+        <source>Signing keys</source>
+        <target>Signaturschlüssel</target>
+      </trans-unit>
+      <trans-unit id="signing-setting-description-DOCUMENT_PLATFORM_KEY_ROTATION_DAYS" datatype="html">
+        <source>The platform seal key is replaced after this many days; retired keys keep verifying older documents.</source>
+        <target>Der Schlüssel des Plattformsiegels wird nach so vielen Tagen ersetzt; ausgemusterte Schlüssel prüfen ältere Dokumente weiterhin.</target>
+      </trans-unit>
+      <trans-unit id="signing-setting-description-DOCUMENT_SIGNER_KEY_VALIDITY_DAYS" datatype="html">
+        <source>A signer's personal key is renewed with the next signature after this many days.</source>
+        <target>Der persönliche Schlüssel eines Unterzeichners wird nach so vielen Tagen mit der nächsten Unterschrift erneuert.</target>
+      </trans-unit>
+      <trans-unit id="signing-setting-title-DOCUMENT_PLATFORM_KEY_ROTATION_DAYS" datatype="html">
+        <source>Platform seal key rotation (days)</source>
+        <target>Rotation des Plattformsiegels (Tage)</target>
+      </trans-unit>
+      <trans-unit id="signing-setting-title-DOCUMENT_SIGNER_KEY_VALIDITY_DAYS" datatype="html">
+        <source>Signer key validity (days)</source>
+        <target>Gültigkeit der Unterzeichnerschlüssel (Tage)</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-documentId" datatype="html">
+        <source>Document ID</source>
+        <target>Dokument-ID</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-file" datatype="html">
+        <source>File</source>
+        <target>Datei</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-fileLabel" datatype="html">
+        <source>Document (PDF)</source>
+        <target>Dokument (PDF)</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-fileTooLarge" datatype="html">
+        <source>The file is too large to verify.</source>
+        <target>Die Datei ist zu groß für die Prüfung.</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-idHint" datatype="html">
+        <source> 7 characters, printed in the footer of every page and on the protocol pages. </source>
+        <target> 7 Zeichen, gedruckt in der Fußzeile jeder Seite und auf den Protokollseiten. </target>
+      </trans-unit>
+      <trans-unit id="signing-verify-idLabel" datatype="html">
+        <source>Document ID</source>
+        <target>Dokument-ID</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-intro" datatype="html">
+        <source> Check whether a document was issued by us and has not been changed. Upload the PDF or enter the Document ID printed in its footer. </source>
+        <target> Prüfen Sie, ob ein Dokument von uns ausgestellt und seitdem nicht verändert wurde. Laden Sie das PDF hoch oder geben Sie die Dokument-ID aus der Fußzeile ein. </target>
+      </trans-unit>
+      <trans-unit id="signing-verify-kindOther" datatype="html">
+        <source>Other signature</source>
+        <target>Andere Signatur</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-kindSeal" datatype="html">
+        <source>Seal</source>
+        <target>Siegel</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-kindSigner" datatype="html">
+        <source>Signer</source>
+        <target>Unterzeichner</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-lookup" datatype="html">
+        <source>Check</source>
+        <target>Prüfen</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-lookupFound" datatype="html">
+        <source>Document ID <x id="documentId" equiv-text="lookup.documentId ?? &apos;&apos;"/> is registered here (registered <x id="registeredAt" equiv-text="registered"/>).</source>
+        <target>Die Dokument-ID <x id="documentId" equiv-text="lookup.documentId ?? &apos;&apos;"/> ist hier registriert (registriert <x id="registeredAt" equiv-text="registered"/>).</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-lookupNotFound" datatype="html">
+        <source>No document with this ID is registered here.</source>
+        <target>Unter dieser ID ist hier kein Dokument registriert.</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-lookupSigned" datatype="html">
+        <source>The registry entry is sealed.</source>
+        <target>Der Registereintrag ist versiegelt.</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-lookupUploadHint" datatype="html">
+        <source> To check that your copy is unchanged, upload the file. </source>
+        <target> Um zu prüfen, ob Ihre Kopie unverändert ist, laden Sie die Datei hoch. </target>
+      </trans-unit>
+      <trans-unit id="signing-verify-modes" datatype="html">
+        <source>Verification method</source>
+        <target>Prüfmethode</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-noSignatures" datatype="html">
+        <source> The file contains no signatures. </source>
+        <target> Die Datei enthält keine Signaturen. </target>
+      </trans-unit>
+      <trans-unit id="signing-verify-page" datatype="html">
+        <source>Verify document</source>
+        <target>Dokument prüfen</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-privacy" datatype="html">
+        <source> The file is only checked, it is not stored. </source>
+        <target> Die Datei wird nur geprüft, nicht gespeichert. </target>
+      </trans-unit>
+      <trans-unit id="signing-verify-registeredAt" datatype="html">
+        <source>Registered</source>
+        <target>Registriert</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-sha256" datatype="html">
+        <source>SHA-256</source>
+        <target>SHA-256</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-signatureInvalid" datatype="html">
+        <source>Invalid</source>
+        <target>Ungültig</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-signatureValid" datatype="html">
+        <source>Valid</source>
+        <target>Gültig</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-signatures" datatype="html">
+        <source>Signatures</source>
+        <target>Signaturen</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-tabFile" datatype="html">
+        <source>Upload file</source>
+        <target>Datei hochladen</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-tabId" datatype="html">
+        <source>Document ID</source>
+        <target>Dokument-ID</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-title" datatype="html">
+        <source>Verify a document</source>
+        <target>Dokument prüfen</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-verdictAuthentic" datatype="html">
+        <source>The document is authentic: it was issued here and has not been changed since.</source>
+        <target>Das Dokument ist echt: Es wurde hier ausgestellt und seitdem nicht verändert.</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-verdictInvalid" datatype="html">
+        <source>The signatures of the document are not valid.</source>
+        <target>Die Signaturen des Dokuments sind ungültig.</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-verdictModified" datatype="html">
+        <source>The document was changed after it was signed. Do not rely on its content.</source>
+        <target>Das Dokument wurde nach der Signatur verändert. Verlassen Sie sich nicht auf seinen Inhalt.</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-verdictUnknown" datatype="html">
+        <source>The document is not known here. It was not issued by this service or it is not the original file.</source>
+        <target>Das Dokument ist hier nicht bekannt. Es wurde nicht von diesem Dienst ausgestellt oder ist nicht die Originaldatei.</target>
+      </trans-unit>
+      <trans-unit id="signing-verify-verifyFile" datatype="html">
+        <source>Verify</source>
+        <target>Prüfen</target>
+      </trans-unit>
+      <trans-unit id="signing-navigationTitle" datatype="html">
+        <source>Document signing keys and root certificates</source>
+        <target>Signaturschlüssel und Stammzertifikate für Dokumente</target>
+      </trans-unit>
+      <trans-unit id="signing-navigation" datatype="html">
+        <source>Signing keys</source>
+        <target>Signaturschlüssel</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

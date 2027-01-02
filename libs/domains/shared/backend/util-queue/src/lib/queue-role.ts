@@ -51,21 +51,9 @@ export function shouldRunQueueWorkers(role: QueueRole = getQueueRole()): boolean
   return role === 'worker' || role === 'all';
 }
 
+/** Off unless `QUEUE_BULL_BOARD_ENABLED` is `true`, and only where HTTP is served (`api` or `all`). */
 export function shouldEnableBullBoard(role: QueueRole = getQueueRole()): boolean {
-  if (process.env.QUEUE_BULL_BOARD_ENABLED === 'false') {
-    return false;
-  }
-
-  // Bull Board HTTP is only served on API (or all-in-one) processes
-  if (role !== 'api' && role !== 'all') {
-    return false;
-  }
-
-  if (process.env.QUEUE_BULL_BOARD_ENABLED === 'true') {
-    return true;
-  }
-
-  return role === 'all';
+  return process.env.QUEUE_BULL_BOARD_ENABLED?.trim().toLowerCase() === 'true' && shouldRunApiHttp(role);
 }
 
 export function shouldRunMigrations(role: QueueRole = getQueueRole()): boolean {

@@ -1,0 +1,31 @@
+{
+  "name": "@agenstra/opencode-controller",
+  "version": "0.0.1",
+  "license": "BUSL-1.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "dependencies": {
+    "@forepath/agenstra/backend/util-contributor-host": "*",
+    "@forepath/agenstra/shared/util-opencode-config": "*",
+    "@forepath/agenstra/shared/util-opencode-mcp-servers": "*",
+    "@forepath/agenstra/shared/util-opencode-providers": "*",
+    "@forepath/shared/backend/util-access": "*",
+    "@forepath/shared/backend/util-queue": "*",
+    "@forepath/shared/backend/util-settings-overrides": "*",
+    "@nestjs/common": "11.2.11",
+    "@nestjs/typeorm": "11.0.3",
+    "@shared/backend/util-crypto": "0.0.1",
+    "class-validator": "0.15.1",
+    "express": "4.22.3",
+    "tslib": "2.8.1",
+    "typeorm": "1.1.3"
+  }
+}

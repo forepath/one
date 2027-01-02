@@ -1,4 +1,8 @@
-import type { ConnectionTestResult, DeploymentConnectionSummary } from '@forepath/agenstra/shared/util-opencode-config';
+import type {
+  ConnectionTestResult,
+  DeploymentConnectionSummary,
+  DeploymentProviderSummary,
+} from '@forepath/agenstra/shared/util-opencode-config';
 import { createReducer, on } from '@ngrx/store';
 
 import {
@@ -11,6 +15,7 @@ import {
   loadDeploymentConnections,
   loadDeploymentConnectionsFailure,
   loadDeploymentConnectionsSuccess,
+  loadDeploymentProvidersSuccess,
   saveDeploymentConnectionFailure,
   testDeploymentConnection,
   testDeploymentConnectionFailure,
@@ -22,6 +27,8 @@ import type { DeploymentConnectionsQuery } from './deployment-connections.types'
 
 export interface DeploymentConnectionsState {
   connections: DeploymentConnectionSummary[];
+  /** Installed pipelines. */
+  providers: DeploymentProviderSummary[];
   /** Query of the listed page (reloaded after create / delete). */
   query: DeploymentConnectionsQuery;
   /** Server paging without a total: a full page means there may be a next one. */
@@ -39,6 +46,7 @@ export interface DeploymentConnectionsState {
 
 export const initialDeploymentConnectionsState: DeploymentConnectionsState = {
   connections: [],
+  providers: [],
   query: {},
   hasNext: false,
   loading: false,
@@ -68,6 +76,7 @@ export const deploymentConnectionsReducer = createReducer(
     loading: false,
   })),
   on(loadDeploymentConnectionsFailure, (state, { error }) => ({ ...state, loading: false, error })),
+  on(loadDeploymentProvidersSuccess, (state, { providers }) => ({ ...state, providers })),
   on(createDeploymentConnection, updateDeploymentConnection, deleteDeploymentConnection, (state) => ({
     ...state,
     saving: true,

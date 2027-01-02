@@ -1,47 +1,59 @@
-import { UsersRepository } from '@forepath/identity/backend';
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
-
+import { DOCUMENT_TERMS, type DocumentTermsApi, normalizeDocumentNote } from '@decabill/documents-api';
+import {
+  DeliverableDocumentType,
+  DocumentDeliveryChannel,
+  OUTPUT_API,
+  type OutputApi,
+  type SpooledDeliveryChannel,
+} from '@decabill/output-api';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import {
+  CUSTOMER_CURRENCIES,
+  type CustomerCurrenciesApi,
+  customerReferencesFromPayload,
+  CUSTOMERS,
+  type CustomersApi,
+  resolveCustomerNamesByUserId,
+} from '@decabill/profiles-api';
+import {
+  TAX_CALCULATION,
+  TAX_CONTEXT,
+  type TaxCalculationApi,
+  TaxCategory,
+  type TaxContextApi,
+} from '@decabill/tax-currency-api';
 import {
   CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
   CustomerCloudAccountMode,
-} from '../../cloud-accounts/constants/customer-cloud.constants';
-import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { TaxCategory } from '../../constants/tax-category.constants';
+} from '@forepath/decabill/backend/util-contributor-host';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { UsersRepository } from '@forepath/identity/backend';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
+
 import type { PaginatedBillingAuditLogsResponseDto } from '../../dto/admin-billing.dto';
-import { shouldNotify, type MarkDocumentSentDto } from '../../dto/document-delivery.dto';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
+import { type MarkDocumentSentDto, shouldNotify } from '../../dto/document-delivery.dto';
 import { InventoryArticlesRepository } from '../../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../../inventory/utils/inventory-article-references.util';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
-import { mapOfferToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
-import { CustomerCurrencyService } from '../../services/customer-currency.service';
-import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
+import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
+import { OffersEventsService } from '../../notifications/offers/offers-events.service';
+import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
-import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
-import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.util';
-import { customerReferencesFromPayload } from '../../utils/customer-reference.utils';
-import { normalizeDocumentNote } from '../../utils/document-note.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type {
   AcceptAdminOfferDto,
-  DeclineAdminOfferDto,
-  IssueHeldOfferInvoiceDto,
-  OfferArticleLineDto,
   AdminOfferDetailResponseDto,
   AdminOfferListItemDto,
   ArchiveAdminOfferDto,
   CreateAdminOfferDto,
+  DeclineAdminOfferDto,
+  IssueHeldOfferInvoiceDto,
+  OfferArticleLineDto,
   OfferLineInputDto,
   OfferPlanTemplateLineDto,
   OfferProjectTemplateLineDto,
@@ -73,8 +85,7 @@ import {
 import { assertOfferCurrencySupported } from '../utils/offer-currency.util';
 import { buildOfferDraftDocumentTerms, mapAdminOfferDocumentTerms } from '../utils/offer-document-terms.util';
 import { buildOfferDraftInvoicing, mapAdminOfferInvoicing, mapHeldOfferInvoice } from '../utils/offer-invoicing.util';
-import { assertOfferRevocable } from '../utils/offer-mutability.util';
-import { assertOfferDeletable, assertOfferDraftEditable } from '../utils/offer-mutability.util';
+import { assertOfferDeletable, assertOfferDraftEditable, assertOfferRevocable } from '../utils/offer-mutability.util';
 
 import { OfferArchiveService } from './offer-archive.service';
 import { OfferConfirmationService } from './offer-confirmation.service';
@@ -82,8 +93,8 @@ import { OfferInvoiceReleaseService } from './offer-invoice-release.service';
 import { OfferInvoicingConfigService } from './offer-invoicing-config.service';
 import { OfferResponseService } from './offer-response.service';
 import {
-  SubscriptionOrderPreparationService,
   type PreparedPlanOrderContext,
+  SubscriptionOrderPreparationService,
 } from './subscription-order-preparation.service';
 
 interface BuiltOfferLine {
@@ -98,21 +109,21 @@ export class OffersAdminService {
     private readonly offersRepository: OffersRepository,
     private readonly offerLineItemsRepository: OfferLineItemsRepository,
     private readonly usersRepository: UsersRepository,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
     private readonly offerArchiveService: OfferArchiveService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
-    private readonly documentTermsConfig: BillingDocumentTermsConfigService,
+    private readonly billingNotificationPublisher: OffersEventsService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
-    @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
-    @Optional() private readonly billingEmailPublisher?: BillingEmailPublisher,
+    @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
+    @Optional() private readonly billingEmailPublisher?: OffersEmailsService,
     @Optional() private readonly offerResponseService?: OfferResponseService,
-    @Optional() private readonly documentDelivery?: DocumentDeliveryService,
-    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrencyService?: CustomerCurrenciesApi,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly offerConfirmationService?: OfferConfirmationService,
     @Optional() private readonly offerInvoiceReleaseService?: OfferInvoiceReleaseService,
@@ -183,7 +194,7 @@ export class OffersAdminService {
       'offer.created',
       await this.offersRepository.findByIdOrThrow(offer.id),
     );
-    this.billingSearchIndexService.scheduleUpsert(
+    this.searchIndex.scheduleUpsert(
       'offers',
       mapOfferToSearchDocument(await this.offersRepository.findByIdOrThrow(offer.id), getRequiredTenantId()),
     );
@@ -215,13 +226,18 @@ export class OffersAdminService {
     channel: SpooledDeliveryChannel,
     adminUserId?: string,
   ): Promise<AdminOfferDetailResponseDto> {
-    if (!this.documentDelivery) {
+    if (!this.output) {
       throw new BadRequestException('Document delivery is not available');
     }
 
     await this.assertStoredOfferCurrencySupported(id);
 
-    const { job } = await this.documentDelivery.spoolOffer(id, channel, adminUserId);
+    const job = await this.output.sendDocument({
+      documentType: DeliverableDocumentType.OFFER,
+      documentId: id,
+      channel,
+      adminUserId,
+    });
 
     return { ...(await this.offerArchiveService.afterDelivery(id)), spoolJobId: job.id };
   }
@@ -256,7 +272,7 @@ export class OffersAdminService {
 
     this.billingNotificationPublisher.publishOffer('offer.revoked', revoked);
     recordOfferTransition(OfferStatus.REVOKED);
-    this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(revoked, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('offers', mapOfferToSearchDocument(revoked, getRequiredTenantId()));
 
     return await this.get(id);
   }
@@ -314,11 +330,16 @@ export class OffersAdminService {
     channel: SpooledDeliveryChannel,
     adminUserId?: string,
   ): Promise<AdminOfferDetailResponseDto> {
-    if (!this.documentDelivery) {
+    if (!this.output) {
       throw new BadRequestException('Document delivery is not available');
     }
 
-    const { job } = await this.documentDelivery.spoolOrderConfirmation(id, channel, adminUserId);
+    const job = await this.output.sendDocument({
+      documentType: DeliverableDocumentType.ORDER_CONFIRMATION,
+      documentId: id,
+      channel,
+      adminUserId,
+    });
 
     return { ...(await this.get(id)), spoolJobId: job.id };
   }
@@ -409,7 +430,7 @@ export class OffersAdminService {
 
     this.billingNotificationPublisher.publishOffer('offer.expired', expired);
     recordOfferTransition(OfferStatus.EXPIRED);
-    this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(expired, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('offers', mapOfferToSearchDocument(expired, getRequiredTenantId()));
   }
 
   async update(id: string, dto: UpdateAdminOfferDto, adminUserId?: string): Promise<AdminOfferDetailResponseDto> {
@@ -547,7 +568,7 @@ export class OffersAdminService {
         issuerIsInEu: taxContext.treatment.issuerIsInEu,
         expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : null,
         billToOpenPositions: dto.billToOpenPositions ?? false,
-        ...buildOfferDraftDocumentTerms(dto),
+        ...buildOfferDraftDocumentTerms(dto, this.documentTerms),
         ...buildOfferDraftInvoicing(dto),
         note: normalizeDocumentNote(dto.note),
         ...customerReferencesFromPayload(dto.customerReferences),
@@ -761,7 +782,7 @@ export class OffersAdminService {
       lineItems: lines.map((line) => mapOfferLineItemToResponse(line, { includeInternal: true })),
       taxMode: offer.taxMode ?? null,
       taxNote: offer.taxNote ?? null,
-      ...mapAdminOfferDocumentTerms(offer, this.documentTermsConfig),
+      ...mapAdminOfferDocumentTerms(offer, this.documentTerms),
       note: offer.note ?? null,
       ...mapAdminOfferInvoicing(offer, this.offerInvoicingConfig),
       heldInvoices:

@@ -1,0 +1,59 @@
+<fpc-modal [(open)]="open" size="xl" [title]="title">
+  <div class="d-flex flex-column gap-3">
+    <fpc-item-card
+      class="d-block"
+      title="Print and sign"
+      i18n-title="@@documents-signing-paperStepsCard"
+      data-testid="document-signing-paper-steps-card"
+    >
+      <ol class="small ps-3 mb-0">
+        <li i18n="@@documents-signing-paperStepDownload">Download the document and print it.</li>
+        <li i18n="@@documents-signing-paperStepSign">Sign it by hand in the marked fields.</li>
+        <li i18n="@@documents-signing-paperStepUpload">Scan or photograph the signed pages and upload them here.</li>
+      </ol>
+      <div class="mt-3">
+        <fpc-button
+          variant="secondary"
+          size="sm"
+          [disabled]="!hasContent()"
+          (clicked)="download.emit()"
+          data-testid="document-signing-paper-download"
+        >
+          <i class="bi bi-download me-1" aria-hidden="true"></i>
+          <span i18n="@@documents-signing-downloadContent">Download PDF</span>
+        </fpc-button>
+      </div>
+    </fpc-item-card>
+    <framework-paper-signature-capture
+      idPrefix="signingPaper"
+      [fields]="fields()"
+      [disabled]="disabled()"
+      (captureChange)="capture.set($event)"
+    />
+    <fpc-item-card
+      class="d-block"
+      title="Confirmation"
+      i18n-title="@@documents-signing-paperConsentCard"
+      data-testid="document-signing-paper-consent-card"
+    >
+      <fpc-form-check
+        checkId="signingPaperConsent"
+        name="signingPaperConsent"
+        [checked]="consent()"
+        (checkedChange)="consent.set($event)"
+        i18n-label="@@documents-signing-paperConsent"
+        label="I confirm that the uploaded scan carries my handwritten signature."
+      />
+    </fpc-item-card>
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="!canSubmit()"
+      (clicked)="submitted.emit()"
+      data-testid="document-signing-paper-submit"
+      i18n="@@documents-signing-paperSubmit"
+      >Upload signature</fpc-button
+    >
+  </div>
+</fpc-modal>

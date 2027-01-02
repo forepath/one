@@ -1,31 +1,32 @@
+import { DOCUMENT_TERMS, type DocumentTermsApi, normalizeDocumentNote } from '@decabill/documents-api';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { customerReferencesFromPayload, CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
+import { TAX_CALCULATION, TAX_CONTEXT, type TaxCalculationApi, type TaxContextApi } from '@decabill/tax-currency-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { CostCenterResolverService } from '../cost-centers/services/cost-center-resolver.service';
 import { shouldNotify } from '../dto/document-delivery.dto';
-import type { CreateManualInvoiceDto, IssueManualInvoiceDto, UpdateManualInvoiceDto } from '../dto/manual-invoice.dto';
-import type { ManualInvoiceDetailResponseDto } from '../dto/manual-invoice.dto';
+import type {
+  CreateManualInvoiceDto,
+  IssueManualInvoiceDto,
+  ManualInvoiceDetailResponseDto,
+  UpdateManualInvoiceDto,
+} from '../dto/manual-invoice.dto';
 import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../inventory/utils/inventory-article-references.util';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { OfferInvoiceReleaseService } from '../offers/services/offer-invoice-release.service';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { customerReferencesFromPayload } from '../utils/customer-reference.utils';
-import { normalizeDocumentNote } from '../utils/document-note.utils';
-import { normalizeDeliveryTermsInput, normalizePaymentDueDaysInput } from '../utils/document-terms.utils';
 import { invoiceDeliveryFields, invoiceOfferHoldFields } from '../utils/invoice-delivery.util';
 import { assertDraftEditable, assertNotOfferHeldDraft, isOfferHeldDraft } from '../utils/invoice-mutability.util';
 import { mapManualInvoiceLineItemsToInputs } from '../utils/map-manual-invoice-line-items.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { CustomerProfilesService } from './customer-profiles.service';
 import { InvoiceIssuanceService } from './invoice-issuance.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
-import { InvoiceService, type CreateInvoiceDraftParams } from './invoice.service';
-import { TaxCalculationService } from './tax-calculation.service';
+import { type CreateInvoiceDraftParams, InvoiceService } from './invoice.service';
 
 @Injectable()
 export class ManualInvoiceService {
@@ -36,13 +37,14 @@ export class ManualInvoiceService {
     private readonly usersRepository: UsersRepository,
     private readonly invoiceService: InvoiceService,
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly customerProfilesService: CustomerProfilesService,
-    private readonly auditLog: BillingAuditLogService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     @Optional() private readonly costCenterResolver?: CostCenterResolverService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: InvoicesEventsService,
     @Optional() private readonly offerInvoiceRelease?: OfferInvoiceReleaseService,
   ) {}
 
@@ -196,7 +198,7 @@ export class ManualInvoiceService {
 
     assertNotOfferHeldDraft(invoice);
 
-    const profile = await this.customerProfilesService.getByUserId(invoice.userId);
+    const profile = await this.customerProfilesService.findByUserId(invoice.userId);
 
     if (!this.customerProfilesService.isProfileComplete(profile)) {
       throw new BadRequestException('Customer profile must be complete before issuing invoice');
@@ -206,8 +208,8 @@ export class ManualInvoiceService {
     const issued = await this.invoiceIssuanceService.issueDraft(invoiceRefId, {
       skipNotification: !notifyCustomer,
       terms: {
-        paymentDueDays: normalizePaymentDueDaysInput(dto?.dueInDays),
-        deliveryTerms: normalizeDeliveryTermsInput(dto ?? {}),
+        paymentDueDays: this.documentTerms.normalizePaymentDueDays(dto?.dueInDays),
+        deliveryTerms: this.documentTerms.normalizeDeliveryTerms(dto ?? {}),
       },
     });
 

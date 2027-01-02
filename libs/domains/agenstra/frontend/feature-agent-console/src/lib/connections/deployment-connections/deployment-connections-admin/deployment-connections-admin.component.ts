@@ -22,12 +22,19 @@ import {
   type ClientResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import {
+  AG_DL_DELETE,
+  AG_DL_EDIT,
+  AG_DL_TEST,
+  agBulkSummary,
+  agCopyIdItem,
+  resolveNamedDisplayLabel,
+} from '@forepath/agenstra/frontend/ui-texts';
+import {
   DEPLOYMENT_LIMITS,
-  DEPLOYMENT_PROVIDERS,
-  isDeploymentProvider,
   type ConnectionAuthType,
   type DeploymentConnectionSummary,
   type DeploymentProvider,
+  type DeploymentProviderSummary,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -60,20 +67,16 @@ import { debounceTime, distinctUntilChanged, firstValueFrom } from 'rxjs';
 
 import {
   connectionAuthTypeLabel,
-  connectionAuthTypesFor,
   connectionTestState,
-  deploymentProviderIcon,
   deploymentProviderLabel,
 } from '../../../deployments/deployment-labels';
-import { resolveNamedDisplayLabel } from '../../../display-name.util';
-import { AG_DL_DELETE, AG_DL_EDIT, AG_DL_TEST, agBulkSummary, agCopyIdItem } from '../../../shared/data-list';
 import {
-  deploymentConnectionBaseUrlRequired,
   deploymentConnectionCreateDto,
   deploymentConnectionFormError,
   deploymentConnectionFormFrom,
   deploymentConnectionUpdateDto,
   emptyDeploymentConnectionForm,
+  uninstalledDeploymentProvider,
   type DeploymentConnectionFormValue,
 } from '../deployment-connection-form';
 
@@ -82,9 +85,8 @@ const SEARCH_DEBOUNCE_MS = 300;
 const WORKSPACE_OPTIONS_LIMIT = 500;
 
 /**
- * Instance-wide CI/CD connections (`/connections/deployments`, instance admins). GitHub Actions (GitHub App or
- * personal access token, GitHub Enterprise via base URL), GitLab CI/CD (access token, self-managed via base URL) and
- * Jenkins (username + API token, base URL required). A connection is usable by all workspaces or by selected ones;
+ * Instance-wide CI/CD connections (`/connections/deployments`, instance admins). The server names the
+ * pipelines that are installed and what each of them needs. A connection is usable by all workspaces or by selected ones;
  * workspace admins build deployment workflows on top of it. Secrets are write-only.
  */
 @Component({
@@ -145,9 +147,7 @@ export class DeploymentConnectionsAdminComponent {
   readonly saveLabel = $localize`:@@featureDeploymentConnections-save:Save`;
   readonly createLabel = $localize`:@@featureDeploymentConnections-create:Create`;
   readonly limits = DEPLOYMENT_LIMITS;
-  readonly providers = DEPLOYMENT_PROVIDERS;
   readonly providerLabel = deploymentProviderLabel;
-  readonly providerIcon = deploymentProviderIcon;
   readonly authLabel = connectionAuthTypeLabel;
   readonly testState = connectionTestState;
 
@@ -176,7 +176,7 @@ export class DeploymentConnectionsAdminComponent {
     {
       id: 'provider',
       label: $localize`:@@featureDeploymentConnections-colProvider:Provider`,
-      value: (connection) => deploymentProviderLabel(connection.provider),
+      value: (connection) => deploymentProviderLabel(connection.provider, connection.providerName),
       priority: 1,
       sortable: false,
     },
@@ -226,6 +226,8 @@ export class DeploymentConnectionsAdminComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly connections = toSignal(this.facade.connections$, { initialValue: [] as DeploymentConnectionSummary[] });
+  /** The pipelines that are installed on the server. */
+  readonly providers = toSignal(this.facade.providers$, { initialValue: [] as DeploymentProviderSummary[] });
   readonly hasNext = toSignal(this.facade.hasNext$, { initialValue: false });
   readonly loading = toSignal(this.facade.loading$, { initialValue: false });
   readonly saving = toSignal(this.facade.saving$, { initialValue: false });
@@ -250,11 +252,14 @@ export class DeploymentConnectionsAdminComponent {
   // --- editor ---------------------------------------------------------------------------------------------------
   readonly editorOpen = signal(false);
   readonly editing = signal<DeploymentConnectionSummary | null>(null);
-  readonly form = signal<DeploymentConnectionFormValue>(emptyDeploymentConnectionForm());
+  readonly form = signal<DeploymentConnectionFormValue>(
+    emptyDeploymentConnectionForm(uninstalledDeploymentProvider(null)),
+  );
   private editorSubmitted = false;
-  readonly formError = computed(() => deploymentConnectionFormError(this.form(), this.editing()));
-  readonly authTypes = computed(() => connectionAuthTypesFor(this.form().provider));
-  readonly baseUrlRequired = computed(() => deploymentConnectionBaseUrlRequired(this.form().provider));
+  readonly formError = computed(() => deploymentConnectionFormError(this.form(), this.editing(), this.provider()));
+  readonly provider = computed(
+    () => this.installedProvider(this.form().provider) ?? uninstalledDeploymentProvider(this.editing()),
+  );
   /** Secrets may stay empty on edit while the auth type is unchanged (the stored ones are kept). */
   readonly secretsOptional = computed(() => {
     const editing = this.editing();
@@ -267,8 +272,10 @@ export class DeploymentConnectionsAdminComponent {
         return $localize`:@@featureDeploymentConnections-baseUrlHintGithub:Leave empty for github.com. GitHub Enterprise Server: https://github.example.com/api/v3`;
       case 'gitlab':
         return $localize`:@@featureDeploymentConnections-baseUrlHintGitlab:Leave empty for gitlab.com. Self-managed: https://gitlab.example.com`;
-      default:
+      case 'jenkins':
         return $localize`:@@featureDeploymentConnections-baseUrlHintJenkins:URL of the Jenkins controller, e.g. https://jenkins.example.com`;
+      default:
+        return null;
     }
   });
   readonly tokenHint = computed(() => {
@@ -277,8 +284,10 @@ export class DeploymentConnectionsAdminComponent {
         return $localize`:@@featureDeploymentConnections-tokenHintGitlab:Personal, group or project access token with the api scope.`;
       case 'jenkins':
         return $localize`:@@featureDeploymentConnections-tokenHintJenkins:API token of the Jenkins user (User › Security › API Token).`;
-      default:
+      case 'github':
         return $localize`:@@featureDeploymentConnections-tokenHintGithub:Fine-grained token with Actions (read and write) and Contents (read) access.`;
+      default:
+        return null;
     }
   });
   readonly appHint = $localize`:@@featureDeploymentConnections-appHint:The GitHub App needs Actions (read and write) and Contents (read) permissions and must be installed on the repositories.`;
@@ -311,6 +320,7 @@ export class DeploymentConnectionsAdminComponent {
   );
 
   constructor() {
+    this.facade.loadProviders();
     this.clientsFacade.loadClients({ limit: WORKSPACE_OPTIONS_LIMIT, offset: 0 });
 
     const debouncedSearch = toSignal(
@@ -374,6 +384,14 @@ export class DeploymentConnectionsAdminComponent {
       .subscribe(() => this.notify.success($localize`:@@featureDeploymentConnections-deleted:Connection deleted.`));
   }
 
+  providerIcon(key: string): string {
+    return this.installedProvider(key)?.icon ?? 'gear-wide-connected';
+  }
+
+  isInstalled(key: string): boolean {
+    return this.installedProvider(key) !== null;
+  }
+
   formatDate(value: string | null | undefined): string {
     return fpcFormatDateTime(value ?? null, this.locale, '—');
   }
@@ -400,7 +418,7 @@ export class DeploymentConnectionsAdminComponent {
 
   onProviderFilterChange(provider: string): void {
     this.page.set(1);
-    this.providerFilter.set(isDeploymentProvider(provider) ? provider : null);
+    this.providerFilter.set(provider || null);
   }
 
   onRefresh(): void {
@@ -438,7 +456,7 @@ export class DeploymentConnectionsAdminComponent {
   openCreate(): void {
     this.facade.clearError();
     this.editing.set(null);
-    this.form.set(emptyDeploymentConnectionForm());
+    this.form.set(emptyDeploymentConnectionForm(this.providers()[0] ?? uninstalledDeploymentProvider(null)));
     this.editorOpen.set(true);
   }
 
@@ -454,8 +472,10 @@ export class DeploymentConnectionsAdminComponent {
   }
 
   /** Another provider: its default auth type (only supported types are offered). */
-  onProviderChange(provider: string): void {
-    if (!isDeploymentProvider(provider) || this.editing()) {
+  onProviderChange(key: string): void {
+    const provider = this.installedProvider(key);
+
+    if (!provider || this.editing()) {
       return;
     }
 
@@ -478,9 +498,9 @@ export class DeploymentConnectionsAdminComponent {
     this.editorSubmitted = true;
 
     if (editing) {
-      this.facade.update(editing.id, deploymentConnectionUpdateDto(this.form()));
+      this.facade.update(editing.id, deploymentConnectionUpdateDto(this.form(), this.provider()));
     } else {
-      this.facade.create(deploymentConnectionCreateDto(this.form()));
+      this.facade.create(deploymentConnectionCreateDto(this.form(), this.provider()));
     }
   }
 
@@ -510,6 +530,10 @@ export class DeploymentConnectionsAdminComponent {
 
   onConfirmBulkDelete(): void {
     void this.runBulk(this.selectedConnections(), (connection) => firstValueFrom(this.service.delete(connection.id)));
+  }
+
+  private installedProvider(key: string): DeploymentProviderSummary | null {
+    return this.providers().find((provider) => provider.key === key) ?? null;
   }
 
   private async runBulk(

@@ -1,6 +1,6 @@
 import { ClientEntity } from '@forepath/identity/backend';
-import { OpenSearchService } from '@forepath/shared/backend/util-opensearch';
-import { Injectable, Logger } from '@nestjs/common';
+import { SEARCH_INDEX, type SearchFilters, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
@@ -10,8 +10,6 @@ import { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
-import { OpencodeMcpServerEntity } from '../entities/opencode-mcp-server.entity';
-import { OpencodeProviderEntity } from '../entities/opencode-provider.entity';
 import { StatisticsAgentEntity } from '../entities/statistics-agent.entity';
 import { StatisticsChatFilterDropEntity } from '../entities/statistics-chat-filter-drop.entity';
 import { StatisticsChatFilterFlagEntity } from '../entities/statistics-chat-filter-flag.entity';
@@ -37,18 +35,15 @@ import {
   mapFilterFlagToSearchDocument,
   mapImportConfigToSearchDocument,
   mapKnowledgeNodeToSearchDocument,
-  mapOpencodeMcpServerToSearchDocument,
-  mapOpencodeProviderToSearchDocument,
   mapTicketToSearchDocument,
   mapUserToSearchDocument,
 } from './agenstra-search-document.mapper';
+import { AgenstraSearchRecordsRegistry } from './agenstra-search-records.registry';
 import {
   AGENSTRA_SEARCH_ENTITY_TYPES,
-  AGENSTRA_SEARCH_INDEX_MAPPINGS,
   AGENSTRA_SEARCH_TEXT_FIELDS,
   type AgenstraReindexBatchResult,
   type AgenstraSearchDocument,
-  type AgenstraSearchEntityType,
   type AgenstraSearchIdsParams,
   type AgenstraSearchIdsResult,
 } from './agenstra-search.types';
@@ -56,10 +51,9 @@ import {
 @Injectable()
 export class AgenstraSearchIndexService {
   private readonly logger = new Logger(AgenstraSearchIndexService.name);
-  private readonly ensuredIndexes = new Set<string>();
 
   constructor(
-    private readonly openSearch: OpenSearchService,
+    @Inject(SEARCH_INDEX) private readonly index: SearchIndexApi,
     @InjectRepository(ClientEntity)
     private readonly clientsRepo: Repository<ClientEntity>,
     @InjectRepository(TicketEntity)
@@ -86,50 +80,38 @@ export class AgenstraSearchIndexService {
     private readonly entityEventsRepo: Repository<StatisticsEntityEventEntity>,
     @InjectRepository(StatisticsUserEntity)
     private readonly statisticsUsersRepo: Repository<StatisticsUserEntity>,
-    @InjectRepository(OpencodeProviderEntity)
-    private readonly opencodeProvidersRepo: Repository<OpencodeProviderEntity>,
-    @InjectRepository(OpencodeMcpServerEntity)
-    private readonly opencodeMcpServersRepo: Repository<OpencodeMcpServerEntity>,
     @InjectRepository(DeploymentConnectionEntity)
     private readonly deploymentConnectionsRepo: Repository<DeploymentConnectionEntity>,
     @InjectRepository(DeploymentWorkflowEntity)
     private readonly deploymentWorkflowsRepo: Repository<DeploymentWorkflowEntity>,
     @InjectRepository(DeploymentRunEntity)
     private readonly deploymentRunsRepo: Repository<DeploymentRunEntity>,
+    private readonly contributed: AgenstraSearchRecordsRegistry,
   ) {}
 
   isEnabled(): boolean {
-    return this.openSearch.isEnabled();
+    return this.index.isEnabled();
   }
 
-  listEntityTypes(): readonly AgenstraSearchEntityType[] {
-    return AGENSTRA_SEARCH_ENTITY_TYPES;
+  listEntityTypes(): string[] {
+    return [...AGENSTRA_SEARCH_ENTITY_TYPES, ...this.contributed.listEntityTypes()];
   }
 
-  async upsert(entityType: AgenstraSearchEntityType, document: AgenstraSearchDocument): Promise<void> {
-    if (!this.isEnabled()) {
-      return;
-    }
-
-    const index = await this.ensureEntityIndex(entityType);
-
-    await this.openSearch.indexDocument(index, document.id, {
-      ...document,
-      entityType,
-    });
+  knowsEntityType(entityType: string): boolean {
+    return isAgenstraSearchEntityType(entityType) || this.contributed.find(entityType) !== null;
   }
 
-  async delete(entityType: AgenstraSearchEntityType, id: string): Promise<void> {
-    if (!this.isEnabled()) {
-      return;
-    }
+  async upsert(entityType: string, document: AgenstraSearchDocument): Promise<void> {
+    const named: AgenstraSearchDocument = { ...document, entityType };
 
-    const index = await this.ensureEntityIndex(entityType);
-
-    await this.openSearch.deleteDocument(index, id);
+    await this.index.upsert(entityType, named);
   }
 
-  async upsertSafe(entityType: AgenstraSearchEntityType, document: AgenstraSearchDocument): Promise<void> {
+  async delete(entityType: string, id: string): Promise<void> {
+    await this.index.delete(entityType, id);
+  }
+
+  async upsertSafe(entityType: string, document: AgenstraSearchDocument): Promise<void> {
     try {
       await this.upsert(entityType, document);
     } catch (error) {
@@ -137,7 +119,7 @@ export class AgenstraSearchIndexService {
     }
   }
 
-  async deleteSafe(entityType: AgenstraSearchEntityType, id: string): Promise<void> {
+  async deleteSafe(entityType: string, id: string): Promise<void> {
     try {
       await this.delete(entityType, id);
     } catch (error) {
@@ -146,7 +128,7 @@ export class AgenstraSearchIndexService {
   }
 
   /** Bulk upsert documents; chunks to keep OpenSearch payloads bounded. */
-  async bulkUpsertSafe(entityType: AgenstraSearchEntityType, documents: AgenstraSearchDocument[]): Promise<void> {
+  async bulkUpsertSafe(entityType: string, documents: AgenstraSearchDocument[]): Promise<void> {
     if (!this.isEnabled() || documents.length === 0) {
       return;
     }
@@ -173,8 +155,7 @@ export class AgenstraSearchIndexService {
       return { ids: [], total: 0 };
     }
 
-    const index = await this.ensureEntityIndex(params.entityType);
-    const filters: Record<string, string | string[] | number | boolean | null | undefined> = {
+    const filters: SearchFilters = {
       ...(params.additionalFilters ?? {}),
     };
 
@@ -187,39 +168,26 @@ export class AgenstraSearchIndexService {
     }
 
     try {
-      const result = await this.openSearch.search({
-        index,
-        query: params.query,
-        fields: [...AGENSTRA_SEARCH_TEXT_FIELDS],
-        filters,
-        from: params.offset,
-        size: params.limit,
+      return await this.index.searchIdsOrThrow(params.entityType, params.query, {
+        fields: AGENSTRA_SEARCH_TEXT_FIELDS,
+        extraFilters: filters,
+        offset: params.offset,
+        limit: params.limit,
       });
-
-      return {
-        ids: result.hits.map((hit) => hit.id).filter((id) => id.length > 0),
-        total: result.total,
-      };
     } catch (error) {
       this.logger.warn(`Search query failed for ${params.entityType}: ${(error as Error).message}`);
       throw error;
     }
   }
 
-  async reindexBatch(
-    entityType: AgenstraSearchEntityType | string,
-    offset: number,
-    limit: number,
-  ): Promise<AgenstraReindexBatchResult> {
+  async reindexBatch(entityType: string, offset: number, limit: number): Promise<AgenstraReindexBatchResult> {
+    if (!this.knowsEntityType(entityType) || !this.isEnabled()) {
+      return { indexed: 0, hasMore: false };
+    }
+
     if (!isAgenstraSearchEntityType(entityType)) {
-      return { indexed: 0, hasMore: false };
+      return await this.reindexContributed(entityType, offset, limit);
     }
-
-    if (!this.isEnabled()) {
-      return { indexed: 0, hasMore: false };
-    }
-
-    await this.ensureEntityIndex(entityType);
 
     switch (entityType) {
       case 'clients':
@@ -246,10 +214,6 @@ export class AgenstraSearchIndexService {
         return await this.reindexImportConfigs(offset, limit);
       case 'users':
         return await this.reindexUsers(offset, limit);
-      case 'opencode-providers':
-        return await this.reindexOpencodeProviders(offset, limit);
-      case 'opencode-mcp-servers':
-        return await this.reindexOpencodeMcpServers(offset, limit);
       case 'deployment-connections':
         return await this.reindexDeploymentConnections(offset, limit);
       case 'deployment-workflows':
@@ -258,21 +222,12 @@ export class AgenstraSearchIndexService {
         return await this.reindexDeploymentRuns(offset, limit);
       case 'environments':
         // Proxied to agent-manager; live hooks index when available.
+        await this.bulkIndex(entityType, []);
+
         return { indexed: 0, hasMore: false };
       default:
         return { indexed: 0, hasMore: false };
     }
-  }
-
-  private async ensureEntityIndex(entityType: AgenstraSearchEntityType): Promise<string> {
-    const index = this.openSearch.indexName(entityType);
-
-    if (!this.ensuredIndexes.has(index)) {
-      await this.openSearch.ensureIndex(index, AGENSTRA_SEARCH_INDEX_MAPPINGS);
-      this.ensuredIndexes.add(index);
-    }
-
-    return index;
   }
 
   private normalizeClientIds(clientIds?: string | string[] | null): string[] {
@@ -285,20 +240,23 @@ export class AgenstraSearchIndexService {
     return [...new Set(values.map((value) => value?.trim()).filter((value): value is string => Boolean(value)))];
   }
 
-  private async bulkIndex(entityType: AgenstraSearchEntityType, documents: AgenstraSearchDocument[]): Promise<void> {
-    if (documents.length === 0) {
-      return;
-    }
-
-    const index = await this.ensureEntityIndex(entityType);
-
-    await this.openSearch.bulkUpsert(
-      index,
-      documents.map((document) => ({
-        id: document.id,
-        document: { ...document, entityType },
-      })),
+  private async bulkIndex(entityType: string, documents: AgenstraSearchDocument[]): Promise<void> {
+    await this.index.bulkUpsert(
+      entityType,
+      documents.map((document) => ({ ...document, entityType })),
     );
+  }
+
+  private async reindexContributed(
+    entityType: string,
+    offset: number,
+    limit: number,
+  ): Promise<AgenstraReindexBatchResult> {
+    const documents = (await this.contributed.find(entityType)?.listDocuments(offset, limit)) ?? [];
+
+    await this.bulkIndex(entityType, documents);
+
+    return { indexed: documents.length, hasMore: documents.length === limit };
   }
 
   private async originalClientIdMap(statisticsClientIds: string[]): Promise<Map<string, string>> {
@@ -569,36 +527,6 @@ export class AgenstraSearchIndexService {
     await this.bulkIndex(
       'users',
       rows.map((row) => mapUserToSearchDocument(row)),
-    );
-
-    return { indexed: rows.length, hasMore: rows.length === limit };
-  }
-
-  private async reindexOpencodeProviders(offset: number, limit: number): Promise<AgenstraReindexBatchResult> {
-    const rows = await this.opencodeProvidersRepo.find({
-      order: { id: 'ASC' },
-      skip: offset,
-      take: limit,
-    });
-
-    await this.bulkIndex(
-      'opencode-providers',
-      rows.map((row) => mapOpencodeProviderToSearchDocument(row)),
-    );
-
-    return { indexed: rows.length, hasMore: rows.length === limit };
-  }
-
-  private async reindexOpencodeMcpServers(offset: number, limit: number): Promise<AgenstraReindexBatchResult> {
-    const rows = await this.opencodeMcpServersRepo.find({
-      order: { name: 'ASC' },
-      skip: offset,
-      take: limit,
-    });
-
-    await this.bulkIndex(
-      'opencode-mcp-servers',
-      rows.map((row) => mapOpencodeMcpServerToSearchDocument(row)),
     );
 
     return { indexed: rows.length, hasMore: rows.length === limit };

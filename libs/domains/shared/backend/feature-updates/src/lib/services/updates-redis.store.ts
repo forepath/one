@@ -9,7 +9,13 @@ import {
   buildUpdatesReleaseKey,
   INSTANCE_HEARTBEAT_TTL_SECONDS,
 } from '../constants/updates.constants';
-import type { ReleaseSnapshot, ServiceInstanceRecord, UpdateCheckJobMeta } from '../interfaces/updates.interfaces';
+import type {
+  ReleaseSnapshot,
+  ServiceInstanceRecord,
+  StoredServiceInstance,
+  UpdateCheckJobMeta,
+} from '../interfaces/updates.interfaces';
+import { withServiceState } from '../utils/service-state.utils';
 
 /** Valkey/Redis-backed update state; the client library follows `CACHE_CLIENT` (GLIDE by default). */
 @Injectable()
@@ -148,7 +154,7 @@ export class UpdatesRedisStore implements OnModuleDestroy {
             continue;
           }
 
-          instances.push(JSON.parse(raw) as ServiceInstanceRecord);
+          instances.push(withServiceState(JSON.parse(raw) as StoredServiceInstance));
         }
       } while (cursor !== '0');
     } catch (error) {
@@ -174,7 +180,7 @@ export class UpdatesRedisStore implements OnModuleDestroy {
         return null;
       }
 
-      return JSON.parse(raw) as ServiceInstanceRecord;
+      return withServiceState(JSON.parse(raw) as StoredServiceInstance);
     } catch (error) {
       this.logger.warn(`Updates Redis getInstance failed: ${(error as Error).message}`);
 
@@ -182,7 +188,17 @@ export class UpdatesRedisStore implements OnModuleDestroy {
     }
   }
 
-  async upsertInstance(instance: ServiceInstanceRecord): Promise<void> {
+  async removeInstance(instanceId: string): Promise<void> {
+    const client = await this.ensureConnected();
+
+    try {
+      await client?.del(this.instanceKey(instanceId));
+    } catch (error) {
+      this.logger.warn(`Updates Redis removeInstance failed: ${(error as Error).message}`);
+    }
+  }
+
+  async upsertInstance(instance: StoredServiceInstance): Promise<void> {
     const client = await this.ensureConnected();
 
     if (!client) {

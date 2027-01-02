@@ -7,10 +7,8 @@
  * platform `agenstra` MCP server (`agenstra_deployments_*` tools).
  */
 
-/** CI/CD providers a deployment connection can target. */
-export const DEPLOYMENT_PROVIDERS = ['github', 'gitlab', 'jenkins'] as const;
-
-export type DeploymentProvider = (typeof DEPLOYMENT_PROVIDERS)[number];
+/** Key of the contributor that brings the pipeline, such as `github`. */
+export type DeploymentProvider = string;
 
 /**
  * Connection authentication variants, shared with Atlassian connections:
@@ -21,33 +19,23 @@ export const CONNECTION_AUTH_TYPES = ['app', 'token'] as const;
 
 export type ConnectionAuthType = (typeof CONNECTION_AUTH_TYPES)[number];
 
-/** Auth variants each deployment provider supports; the first entry is the default. */
-export const DEPLOYMENT_PROVIDER_AUTH_TYPES: Readonly<Record<DeploymentProvider, readonly ConnectionAuthType[]>> = {
-  github: ['app', 'token'],
-  gitlab: ['token'],
-  jenkins: ['token'],
-};
+/** A pipeline that is installed, with everything the form of a connection needs to know about it. */
+export interface DeploymentProviderSummary {
+  key: DeploymentProvider;
+  displayName: string;
+  /** Bootstrap icon without `bi-`. */
+  icon: string;
+  /** Ways to sign in; the first one is the default. */
+  authTypes: ConnectionAuthType[];
+  requiresBaseUrl: boolean;
+  requiresUsername: boolean;
+}
 
 /** Auth variants of Atlassian connections; the first entry is the default. */
 export const ATLASSIAN_CONNECTION_AUTH_TYPES: readonly ConnectionAuthType[] = ['app', 'token'];
 
-export function defaultDeploymentProviderAuthType(provider: DeploymentProvider): ConnectionAuthType {
-  return DEPLOYMENT_PROVIDER_AUTH_TYPES[provider][0];
-}
-
-export function isDeploymentProvider(value: unknown): value is DeploymentProvider {
-  return typeof value === 'string' && (DEPLOYMENT_PROVIDERS as readonly string[]).includes(value);
-}
-
 export function isConnectionAuthType(value: unknown): value is ConnectionAuthType {
   return typeof value === 'string' && (CONNECTION_AUTH_TYPES as readonly string[]).includes(value);
-}
-
-export function deploymentProviderSupportsAuthType(
-  provider: DeploymentProvider,
-  authType: ConnectionAuthType,
-): boolean {
-  return DEPLOYMENT_PROVIDER_AUTH_TYPES[provider].includes(authType);
 }
 
 /** Result of the last connection test (persisted so the admin console shows whether a connection works). */
@@ -109,6 +97,8 @@ export interface DeploymentConnectionSummary {
   id: string;
   label: string;
   provider: DeploymentProvider;
+  /** Name of the provider as its contributor gives it; the key when it is no longer installed. */
+  providerName?: string;
   /** API base URL for self-hosted instances (GitHub Enterprise, GitLab self-managed, Jenkins); null: provider default. */
   baseUrl: string | null;
   authType: ConnectionAuthType;
@@ -130,6 +120,8 @@ export interface DeploymentConnectionOption {
   id: string;
   label: string;
   provider: DeploymentProvider;
+  /** Name of the provider as its contributor gives it; the key when it is no longer installed. */
+  providerName?: string;
   lastTestStatus: ConnectionTestStatus;
 }
 
@@ -171,6 +163,8 @@ export interface DeploymentWorkflowSummary {
   clientId: string;
   connectionId: string;
   provider: DeploymentProvider;
+  /** Name of the provider as its contributor gives it; the key when it is no longer installed. */
+  providerName?: string;
   connectionLabel: string;
   name: string;
   description: string | null;

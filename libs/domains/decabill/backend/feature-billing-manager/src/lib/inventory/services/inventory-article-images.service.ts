@@ -1,8 +1,12 @@
 import { randomUUID } from 'crypto';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   PayloadTooLargeException,
@@ -10,14 +14,11 @@ import {
 } from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import {
   SHOP_ARTICLE_IMAGE_CONTENT_TYPES,
   SHOP_ARTICLE_IMAGE_MAX_BYTES,
   SHOP_ARTICLE_IMAGES_MAX,
 } from '../../shop/constants/shop.constants';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import {
   sanitizeFileName,
   sniffAttachmentType,
@@ -51,8 +52,8 @@ export class InventoryArticleImagesService {
     private readonly dataSource: DataSource,
     private readonly articlesRepository: InventoryArticlesRepository,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly realtime: InventoryRealtimeNotifier,
   ) {}
 

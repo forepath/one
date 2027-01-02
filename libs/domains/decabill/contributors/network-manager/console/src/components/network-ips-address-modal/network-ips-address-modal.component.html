@@ -1,0 +1,38 @@
+<fpc-modal
+  [closable]="!busy()"
+  [(open)]="open"
+  [title]="purpose() === 'block' ? t.block : t.allow"
+  [guardClose]="busy()"
+>
+  <div class="d-flex flex-column gap-3" data-testid="network-ips-address-form">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    <fpc-item-card [title]="t.address">
+      <fpc-form-field
+        forId="nmIpsAddress"
+        [label]="t.address"
+        [hint]="purpose() === 'block' ? t.blockAddressHint : t.allowAddressHint"
+        required
+      >
+        <fpc-form-control
+          controlId="nmIpsAddress"
+          name="nmIpsAddress"
+          [(ngModel)]="address"
+          [placeholder]="purpose() === 'block' ? '203.0.113.10' : '203.0.113.0/24'"
+          data-testid="network-ips-address"
+        />
+      </fpc-form-field>
+    </fpc-item-card>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="!isValid()"
+      (clicked)="submit()"
+      data-testid="network-ips-address-submit"
+      >{{ purpose() === 'block' ? t.block : t.allow }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

@@ -1,8 +1,10 @@
-import { Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { SERVICES, type ServicesApi } from '@forepath/decabill/backend/util-contributor-host';
+import { Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 
-import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
+import { SERVER_KEY_PINS } from '../servers/constants/servers.tokens';
+import type { ServerKeyPinsApi } from '../servers/types/server-key-pins.types';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { SshExecutorService, type SshHostKeyStore } from './ssh-executor.service';
 
 /**
@@ -14,8 +16,9 @@ import { SshExecutorService, type SshHostKeyStore } from './ssh-executor.service
 export class SshHostKeyPinService implements SshHostKeyStore, OnModuleInit {
   constructor(
     private readonly sshExecutor: SshExecutorService,
-    private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(SERVICES) private readonly services: ServicesApi,
+    @Inject(SERVER_KEY_PINS) private readonly pins: ServerKeyPinsApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
   ) {}
 
   onModuleInit(): void {
@@ -23,22 +26,22 @@ export class SshHostKeyPinService implements SshHostKeyStore, OnModuleInit {
   }
 
   async getPinnedFingerprint(subscriptionItemId: string): Promise<string | null> {
-    return await this.subscriptionItemsRepository.findSshHostKeyFingerprint(subscriptionItemId);
+    return await this.pins.findFingerprint(subscriptionItemId);
   }
 
   async pinFingerprint(subscriptionItemId: string, fingerprint: string): Promise<void> {
-    await this.subscriptionItemsRepository.pinSshHostKeyFingerprint(subscriptionItemId, fingerprint);
+    await this.pins.pin(subscriptionItemId, fingerprint);
   }
 
   /** Admin reset after a legitimate host key change: the next connection pins the server's current key. */
   async resetForItem(subscriptionId: string, itemId: string, actorUserId: string): Promise<void> {
-    const item = await this.subscriptionItemsRepository.findByIdAndSubscriptionId(itemId, subscriptionId);
+    const item = await this.services.findByIdAndSubscriptionId(itemId, subscriptionId);
 
     if (!item) {
       throw new NotFoundException('Subscription item not found');
     }
 
-    await this.subscriptionItemsRepository.clearSshHostKeyFingerprint(item.id);
+    await this.pins.clear(item.id);
     await this.auditLog.log({
       process: 'subscription.service.ssh_host_key_reset',
       level: 'warn',

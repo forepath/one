@@ -1,19 +1,18 @@
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
 import { AddonEntity } from '../entities/addon.entity';
-import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
+import { ADDONS_SEARCH } from '../search/catalog/catalog-search.constants';
 
 @Injectable()
 export class AddonsRepository {
   constructor(
     @InjectRepository(AddonEntity)
     private readonly repository: Repository<AddonEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   async findByIdOrThrow(id: string): Promise<AddonEntity> {
@@ -71,13 +70,13 @@ export class AddonsRepository {
   }
 
   async findAll(limit = 10, offset = 0, search?: string): Promise<AddonEntity[]> {
-    if (search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('addons', search.trim(), {
+    if (search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('addons', search.trim(), {
         tenantId: getRequiredTenantId(),
         limit,
         offset,
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated.items;
@@ -92,7 +91,7 @@ export class AddonsRepository {
       .skip(offset);
 
     if (search?.trim()) {
-      applyBillingSearchIlike(qb, 'addons', 'addon', search);
+      filterBySearchText(qb, ADDONS_SEARCH, 'addon', search);
     }
 
     return await qb.getMany();

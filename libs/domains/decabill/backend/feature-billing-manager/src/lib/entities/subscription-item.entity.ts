@@ -1,3 +1,4 @@
+import { ProvisioningStatus } from '@forepath/decabill/backend/util-contributor-host';
 import { createAes256GcmTransformer, createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import {
   Column,
@@ -14,15 +15,11 @@ import { withLegacyScriptKeys } from '../utils/legacy-script-keys.utils';
 import { ServiceTypeEntity } from './service-type.entity';
 import { SubscriptionEntity } from './subscription.entity';
 
+export { ProvisioningStatus };
+
 export enum ServiceSuspensionSource {
   ADMIN = 'admin',
   DUNNING = 'dunning',
-}
-
-export enum ProvisioningStatus {
-  PENDING = 'pending',
-  ACTIVE = 'active',
-  FAILED = 'failed',
 }
 
 @Entity('billing_subscription_items')

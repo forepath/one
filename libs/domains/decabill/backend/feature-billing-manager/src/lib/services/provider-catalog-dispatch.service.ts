@@ -1,14 +1,13 @@
-import { Injectable } from '@nestjs/common';
-
-import type { OsImageDto } from '../dto/os-image.dto';
-import type { ProviderLocationDto } from '../dto/provider-location.dto';
-import type { ServerTypeDto } from '../dto/server-type.dto';
-
 import type {
+  OsImageDto,
   ProviderAvailabilityParams,
   ProviderAvailabilityResult,
+  ProviderLocationDto,
   ServerTypeCatalogOptions,
-} from './provider-module-registry.service';
+  ServerTypeDto,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { Injectable } from '@nestjs/common';
+
 import { ProviderModuleRegistryService } from './provider-module-registry.service';
 import { ProviderRegistryService } from './provider-registry.service';
 

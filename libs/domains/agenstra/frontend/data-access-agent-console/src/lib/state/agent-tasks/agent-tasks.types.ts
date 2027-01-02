@@ -36,7 +36,7 @@ export interface AgentTaskResponseDto {
   cronExpression: string;
   /** IANA time zone the cron expression is evaluated in. */
   timezone: string;
-  /** OpenCode `provider/model` used for runs. */
+  /** Model as `provider/model` used for runs. */
   model: string;
   enabled: boolean;
   /** Agents of the workspace the runs may hand off work to (approved content; empty: no handoffs). */

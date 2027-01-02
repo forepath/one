@@ -18,6 +18,8 @@ Mit der Server-Bereitstellung können Sie automatisch:
 
 Ein eingebauter Provider ist verfügbar, sobald seine Zugangsdaten vollständig sind, als Umgebungsvariablen oder in den Einstellungen der Konsole (kein Neustart nötig). Provider ohne vollständige Zugangsdaten werden nicht aufgeführt, Anfragen dafür werden abgelehnt. Weitere Cloud-Backends lassen sich zur Laufzeit über [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) (`DYNAMIC_PROVISIONING_PROVIDERS`) hinzufügen.
 
+Alle eingebauten Provider verhalten sich gleich: Agenstra wartet bis zu 10 Minuten, bis ein neuer Server bereit ist. Ein Server, der nicht bereit wird, wird wieder entfernt, damit er nichts kostet.
+
 #### Hetzner
 
 - **Provider-Typ**: `hetzner`
@@ -83,7 +85,7 @@ erstellt (mit den oben genannten Zugangsdaten oder dem Token eines Bereitstellun
 Cloud-Konto des Betreibers in Rechnung gestellt, nicht dem anfragenden Benutzer.
 
 - Die Bereitstellungsroute unterliegt einem Rate Limit von **5 Requests pro Minute** und Client-IP; darüber hinaus antwortet sie mit **429**.
-- Zum Löschen des bereitgestellten Servers eines Workspaces (`DELETE /clients/{id}/provisioning`) ist Zugriff auf diesen Workspace erforderlich.
+- Zum Löschen des bereitgestellten Servers eines Workspaces (`DELETE /clients/{id}/provisioning`) sind dieselben Rechte nötig wie zum Löschen des Workspaces.
 - Betreiber, die mehr Kontrolle benötigen, sollten einschränken, wer `clients:write` besitzt, die Provider-Tokens dort nicht setzen,
   wo keine Bereitstellung gewünscht ist (der Provider ist dann nicht verfügbar), Ausgabenlimits bzw. Budgetwarnungen beim Provider nutzen
   und die bereitgestellten Server regelmäßig prüfen (z. B. in der Admin-Übersicht oder in der Konsole des Providers).
@@ -164,7 +166,7 @@ Der bereitgestellte Server stellt Folgendes bereit:
 
 Alle Konfigurationswerte werden auf dem bereitgestellten Server korrekt in die Datei docker-compose.yml eingesetzt:
 
-- **Authentifizierung**: `STATIC_API_KEY` oder `AUTHENTICATION_METHOD=oidc` mit `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_AUTHORIZED_PARTIES=<clientId>`
+- **Authentifizierung**: `STATIC_API_KEY` oder `AUTHENTICATION_METHOD=oidc` mit `OIDC_ISSUER`, `OIDC_TOKEN_VALIDATION=OFFLINE` und `OIDC_AUTHORIZED_PARTIES=<clientId>`. Das Client-Secret bleibt im Controller und gelangt nie auf den Server
 - **Git-Konfiguration**: `GIT_REPOSITORY_URL`, `GIT_USERNAME`, `GIT_TOKEN`, `GIT_PASSWORD`
 - **Agent-Image**: `AGENT_DEFAULT_IMAGE` (optionale Überschreibung des Worker-Images)
 - **Container-Isolation**: Der Manager verwendet seine Standardwerte (`AGENT_SANDBOX_RUNTIME=runsc-systrap`, `AGENT_SANDBOX_KVM_RUNTIME=runsc-kvm`, Prüfungen aktiviert); das gVisor-Release und seine SHA-512-Prüfsummen sind im erzeugten cloud-init-Skript fest vorgegeben (derselbe Schritt läuft für jeden Provider und für über Decabill bereitgestellte Agent-Manager-Hosts)
@@ -189,6 +191,8 @@ Das System:
 - löscht die Cloud-Serverinstanz
 - löscht die Client-Entität
 - löscht die Bereitstellungsreferenz
+
+Antwortet der Cloud-Provider nicht oder ist er nicht mehr verfügbar, wird der Workspace trotzdem gelöscht. Administratoren erhalten dann einen Hinweis mit der ID des Servers (Ereignis `client.deprovision_failed`), denn er läuft möglicherweise weiter und verursacht Kosten.
 
 **Warnung**: Dadurch werden der Server und alle zugehörigen Daten dauerhaft gelöscht.
 

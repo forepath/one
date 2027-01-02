@@ -1,16 +1,5 @@
+import { MeterAggregator } from '@forepath/decabill/backend/util-contributor-host';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from 'typeorm';
-
-export type MeterAggregator = 'max' | 'min' | 'avg' | 'first' | 'last' | 'sum' | 'sum_positive_deltas';
-
-export const METER_AGGREGATORS: MeterAggregator[] = [
-  'max',
-  'min',
-  'avg',
-  'first',
-  'last',
-  'sum',
-  'sum_positive_deltas',
-];
 
 @Entity('billing_meters')
 @Unique('uq_billing_meters_tenant_key', ['tenantId', 'key'])

@@ -1,3 +1,5 @@
+import { type SpoolJob } from '@decabill/output-api';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   Body,
@@ -15,18 +17,16 @@ import {
 } from '@nestjs/common';
 
 import { DatevExportScope } from '../constants/datev-export.constants';
+import { DatevPrintsService } from '../datev/services/datev-prints.service';
 import {
   TriggerDatevExportDto,
   type PaginatedAdminDatevExportsResponseDto,
   type TriggerDatevExportResponseDto,
 } from '../dto/admin-datev-export.dto';
 import type { AdminDatevExportListItemDto } from '../dto/admin-datev-export.dto';
+import { ViewTenantDto } from '../dto/view-tenant.dto';
 import { DatevExportEnabledGuard } from '../guards/datev-export-enabled.guard';
 import { DatevExportAdminService } from '../services/datev-export-admin.service';
-import { SpoolViewTenantDto } from '../spooler/spool-download.dto';
-import { SpoolDownloadService } from '../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 @Controller('admin/billing/datev-exports')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
@@ -35,7 +35,7 @@ import { getUserFromRequest, type RequestWithUser } from '../utils/billing-acces
 export class AdminDatevExportsController {
   constructor(
     private readonly datevExportAdminService: DatevExportAdminService,
-    private readonly spoolDownloads: SpoolDownloadService,
+    private readonly prints: DatevPrintsService,
   ) {}
 
   @Get()
@@ -64,12 +64,10 @@ export class AdminDatevExportsController {
   @HttpCode(202)
   async spoolDownload(
     @Param('exportId', ParseUUIDPipe) exportId: string,
-    @Body() dto: SpoolViewTenantDto,
+    @Body() dto: ViewTenantDto,
     @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(
-      await this.spoolDownloads.datevExport(exportId, dto.viewTenantId, getUserFromRequest(req).userId),
-    );
+  ): Promise<SpoolJob> {
+    return await this.prints.print(exportId, dto.viewTenantId, getUserFromRequest(req).userId);
   }
 
   @Get(':exportId/download')

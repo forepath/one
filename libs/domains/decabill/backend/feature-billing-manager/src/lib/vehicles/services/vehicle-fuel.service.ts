@@ -11,8 +11,8 @@ import { DataSource, type EntityManager } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../../accounting/ports/accounting-posting.port';
 import { InventoryNumberSequencesRepository } from '../../inventory/repositories/inventory-number-sequences.repository';
-import { toVehicleFuelEntryWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toVehicleFuelEntryWebhookPayload } from '../../notifications/vehicles/vehicles-event-payloads';
+import { VehiclesEventsService } from '../../notifications/vehicles/vehicles-events.service';
 import {
   VehicleEnergyType,
   VehicleEnergyUnit,
@@ -70,7 +70,7 @@ export class VehicleFuelService {
     private readonly dataSource: DataSource,
     private readonly vehicles: VehiclesService,
     private readonly numberSequences: InventoryNumberSequencesRepository,
-    @Optional() private readonly publisher?: BillingNotificationPublisher,
+    @Optional() private readonly publisher?: VehiclesEventsService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly posting?: AccountingPostingPort,
   ) {}
 

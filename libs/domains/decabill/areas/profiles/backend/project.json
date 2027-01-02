@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-profiles-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/profiles/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:area",
+    "area:profiles",
+    "license:agpl"
+  ],
+  "targets": {}
+}

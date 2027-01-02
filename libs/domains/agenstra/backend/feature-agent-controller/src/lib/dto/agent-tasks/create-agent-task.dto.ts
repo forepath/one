@@ -43,7 +43,7 @@ export class CreateAgentTaskDto {
   @MaxLength(AGENT_TASK_LIMITS.timezoneMaxLength)
   timezone?: string;
 
-  /** OpenCode `provider/model` used for runs. */
+  /** `provider/model` used for runs. */
   @IsString()
   @MaxLength(AGENT_TASK_LIMITS.modelMaxLength)
   @Matches(PREFERRED_MODEL_PATTERN)

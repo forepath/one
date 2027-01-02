@@ -1,8 +1,8 @@
+import { DEFAULT_ASSISTANT_TYPE, type StoredAgent } from '@agenstra/agents-api';
+import { ASSISTANTS, type AssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
 import { AGENT_GRAPH_LIMITS } from '@forepath/agenstra/shared/util-opencode-config';
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, Inject } from '@nestjs/common';
 
-import type { AgentEntity } from '../entities/agent.entity';
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
 import { DEFAULT_AGENT_WORKSPACE_ROOT, normalizeWorkspaceRoot } from '../utils/agent-file-path.utils';
 import type { AgentGraphListedEntry, AgentGraphParsedFile } from '../utils/agent-graph-builder.utils';
 import {
@@ -53,12 +53,12 @@ export class AgentGraphCollectorService {
 
   constructor(
     private readonly dockerService: DockerService,
-    private readonly providerFactory: AgentProviderFactory,
+    @Inject(ASSISTANTS) private readonly providerFactory: AssistantsApi,
   ) {}
 
-  workingDirectoryOf(agent: Pick<AgentEntity, 'agentType'>): string {
+  workingDirectoryOf(agent: Pick<StoredAgent, 'agentType'>): string {
     try {
-      const basePath = this.providerFactory.getProvider(agent.agentType || 'opencode').getBasePath?.();
+      const basePath = this.providerFactory.getProvider(agent.agentType || DEFAULT_ASSISTANT_TYPE).getBasePath?.();
 
       return normalizeWorkspaceRoot(basePath || DEFAULT_AGENT_WORKSPACE_ROOT);
     } catch {
@@ -67,7 +67,7 @@ export class AgentGraphCollectorService {
   }
 
   async collect(
-    agent: AgentEntity,
+    agent: StoredAgent,
     previous: Record<string, AgentGraphParsedFile> | null | undefined,
   ): Promise<AgentGraphCollection> {
     if (!agent.containerId) {

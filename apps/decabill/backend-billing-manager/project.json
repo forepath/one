@@ -3,19 +3,43 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/decabill/backend-billing-manager/src",
   "projectType": "application",
-  "tags": ["domain:decabill", "type:app", "scope:backend"],
+  "tags": ["domain:decabill", "type:app", "scope:backend", "license:agpl"],
   "implicitDependencies": [
     "shared-platform-authentication",
     "decabill-backend-feature-billing-manager",
-    "decabill-backend-node-agent"
+    "decabill-backend-node-agent",
+    "decabill-backend-list-included-addons"
   ],
   "targets": {
+    "api-description": {
+      "cache": true,
+      "executor": "nx:run-commands",
+      "inputs": [
+        "{workspaceRoot}/tools/api-description/**/*",
+        "{workspaceRoot}/libs/domains/decabill/**/spec/*.yaml"
+      ],
+      "outputs": ["{workspaceRoot}/dist/api-description/billing-manager"],
+      "options": {
+        "command": "node tools/api-description/merge.mjs billing-manager"
+      }
+    },
     "build": {
       "defaultConfiguration": "production",
       "configurations": {
         "development": {},
         "production": {}
-      }
+      },
+      "inputs": [
+        "production",
+        "^production",
+        {
+          "externalDependencies": ["webpack-cli"]
+        },
+        {
+          "env": "DECABILL_WITHOUT_ADDONS"
+        }
+      ],
+      "dependsOn": ["^build", "api-description"]
     },
     "prune-lockfile": {
       "dependsOn": ["build"],
@@ -128,16 +152,17 @@
       }
     },
     "openapi-client-js": {
+      "dependsOn": ["api-description"],
       "cache": true,
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/dist/clients/billing/js"],
       "options": {
-        "command": "npx @openapitools/openapi-generator-cli generate -i libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml -g typescript-axios -o dist/clients/billing-manager/js --additional-properties=npmName=@forepath/decabill-billing-manager-client,npmVersion=1.0.0,withInterfaces=true,axiosVersion=1.18.1 && cd dist/clients/billing-manager/js && npm install && npm run build"
+        "command": "npx @openapitools/openapi-generator-cli generate -i dist/api-description/billing-manager/openapi.yaml -g typescript-axios -o dist/clients/billing-manager/js --additional-properties=npmName=@forepath/decabill-billing-manager-client,npmVersion=1.0.0,withInterfaces=true,axiosVersion=1.18.1 && cd dist/clients/billing-manager/js && npm install && npm run build"
       },
       "configurations": {
         "test": {},
         "release": {
-          "command": "npx @openapitools/openapi-generator-cli generate -i libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml -g typescript-axios -o dist/clients/billing-manager/js --additional-properties=npmName=@forepath/decabill-billing-manager-client,npmVersion=$VERSION,withInterfaces=true,axiosVersion=1.18.1 && cd dist/clients/billing-manager/js && node -e \"const fs=require('fs');const pkg=JSON.parse(fs.readFileSync('package.json'));pkg.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(pkg,null,2));\" && npm install && npm run build && npm publish --tag \"${RELEASE_CHANNEL_TAG:?RELEASE_CHANNEL_TAG must be set}\""
+          "command": "npx @openapitools/openapi-generator-cli generate -i dist/api-description/billing-manager/openapi.yaml -g typescript-axios -o dist/clients/billing-manager/js --additional-properties=npmName=@forepath/decabill-billing-manager-client,npmVersion=$VERSION,withInterfaces=true,axiosVersion=1.18.1 && cd dist/clients/billing-manager/js && node -e \"const fs=require('fs');const pkg=JSON.parse(fs.readFileSync('package.json'));pkg.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(pkg,null,2));\" && npm install && npm run build && npm publish --tag \"${RELEASE_CHANNEL_TAG:?RELEASE_CHANNEL_TAG must be set}\""
         }
       },
       "defaultConfiguration": "test"
@@ -164,6 +189,23 @@
         ],
         "parallel": false
       }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": ["typescript"]
+        }
+      ],
+      "options": {
+        "command": "tsc --noEmit -p apps/decabill/backend-billing-manager/tsconfig.spec.json"
+      }
+    },
+    "test": {
+      "dependsOn": ["typecheck"]
     }
   }
 }

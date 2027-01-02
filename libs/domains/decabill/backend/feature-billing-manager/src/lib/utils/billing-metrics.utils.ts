@@ -33,16 +33,6 @@ export function recordOfferTransition(toStatus: string): void {
   recordBillingEvent('decabill.offers.transitions', { to_status: toStatus });
 }
 
-/** `decabill.spooler.jobs_finished{outcome}` with the final job status (completed, failed, cancelled). */
-export function recordSpoolJobFinished(outcome: string, tenantId?: string): void {
-  recordBillingEvent('decabill.spooler.jobs_finished', { outcome }, tenantId);
-}
-
-/** `decabill.postal.letters_submitted{provider_type}` (registered postal provider type). */
-export function recordPostalLetterSubmitted(providerType: string): void {
-  recordBillingEvent('decabill.postal.letters_submitted', { provider_type: providerType });
-}
-
 /** `decabill.promotions.redeemed` (no promotion code or id label). */
 export function recordPromotionRedeemed(): void {
   recordBillingEvent('decabill.promotions.redeemed', {});

@@ -75,7 +75,7 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
 
   let fixture: ComponentFixture<ProjectBoardComponent>;
   let service: { update: jest.Mock; delete: jest.Mock; list: jest.Mock };
-  let facade: Record<string, unknown> & { loadTickets: jest.Mock; update: jest.Mock };
+  let facade: Record<string, unknown> & { addComment: jest.Mock; loadTickets: jest.Mock; update: jest.Mock };
   let timeFacade: Record<string, unknown> & { loadTicketPage: jest.Mock };
   let notify: Record<string, jest.Mock>;
   const tickets = [ticket('a', 'Alpha'), ticket('b', 'Bravo', { status: 'draft' }), ticket('c', 'Charlie')];
@@ -104,6 +104,9 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
       boardRowsByStatus$: new BehaviorSubject(lanes),
       loadingList$: new BehaviorSubject(false),
       detail$: new BehaviorSubject(null),
+      comments$: new BehaviorSubject([]),
+      activity$: new BehaviorSubject([]),
+      addComment: jest.fn(),
       saving$: new BehaviorSubject(false),
       error$: new BehaviorSubject(null),
       mutationError$: new BehaviorSubject<string | null>(null),
@@ -374,6 +377,50 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
     expect(component.ticketPendingDelete()).toBeNull();
     expect(notify['success']).toHaveBeenCalledTimes(1);
     expect(notify['success']).toHaveBeenCalledWith('Ticket deleted.');
+  });
+
+  it('the ticket dialog saves title and comment, and shows comments and history', async () => {
+    await create();
+    const streams = facade as unknown as Record<string, BehaviorSubject<unknown>>;
+
+    streams['comments$'].next([
+      { id: '1', createdAt: '2026-10-01T10:00:00Z', userEmail: 'anna@example.com', body: 'Hi' },
+    ]);
+    streams['activity$'].next([
+      { id: '1', occurredAt: '2026-10-01T10:00:00Z', actionType: 'CREATED', actorEmail: 'ben@example.com' },
+    ]);
+    streams['detail$'].next({ ...tickets[0], tasks: { open: 0, done: 0, children: { open: 0, done: 0 } } });
+    fixture.componentInstance.detailModalOpen.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const dialog = document.body;
+    const click = (selector: string): void => {
+      dialog.querySelector<HTMLElement>(selector)?.click();
+      fixture.detectChanges();
+    };
+    const type = (selector: string, text: string): HTMLElement => {
+      const field = dialog.querySelector(selector) as HTMLInputElement;
+
+      field.value = text;
+      field.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      return field;
+    };
+
+    expect(dialog.querySelector('fpc-comments li')?.textContent).toContain('anna@example.com');
+    expect(dialog.querySelector('fpc-activity-list')?.textContent).toContain('ben@example.com');
+
+    type('fpc-comments textarea', ' Looks good ');
+    click('[data-testid="fpc-comments-add"] button');
+    expect(facade.addComment).toHaveBeenCalledWith('p-1', 'a', 'Looks good');
+
+    click('fpc-editable-text [role="button"]');
+    await fixture.whenStable();
+    type('fpc-editable-text input', 'New title').dispatchEvent(new Event('focusout', { bubbles: true }));
+    expect(facade.update).toHaveBeenCalledWith('p-1', 'a', { title: 'New title' });
   });
 
   it('toasts failed ticket mutations (the board has no inline mutation error)', async () => {

@@ -1,0 +1,23 @@
+// The panel grid already draws the line under the last row (no double border).
+:host ::ng-deep fpc-list-item:last-child::after {
+  display: none;
+}
+
+// Monospace, scrolls on its own.
+.antivirus-scan__output {
+  max-height: 24rem;
+  overflow: auto;
+  padding: var(--bs-card-spacer-y, 1rem) var(--bs-card-spacer-x, 1rem);
+  font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+// Long paths wrap instead of cutting off the actions.
+.antivirus-scan__path {
+  display: block;
+  min-width: 0;
+  word-break: break-all;
+}

@@ -1,4 +1,4 @@
-import { TaxCategory } from '../../constants/tax-category.constants';
+import { TaxCategory } from '@decabill/tax-currency-api';
 
 import { goodsWeightKg, splitShippingByTaxCategory } from './shipping-split.util';
 

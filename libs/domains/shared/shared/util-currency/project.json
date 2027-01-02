@@ -3,6 +3,20 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/shared/shared/util-currency/src",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:shared", "type:util"],
-  "targets": {}
+  "tags": ["domain:shared", "scope:shared", "type:util", "license:agpl"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/shared/util-currency",
+        "main": "libs/domains/shared/shared/util-currency/src/index.ts",
+        "tsConfig": "libs/domains/shared/shared/util-currency/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/shared/util-currency/*.md",
+          "libs/domains/shared/shared/util-currency/LICENSE"
+        ]
+      }
+    }
+  }
 }

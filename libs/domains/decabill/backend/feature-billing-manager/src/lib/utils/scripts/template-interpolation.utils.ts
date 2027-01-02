@@ -1,6 +1,6 @@
-import type { ScriptProvisioningMode } from '../../entities/script.entity';
+import { quoteYamlScalar } from '@forepath/decabill/backend/util-contributor-host';
 
-import { quoteYamlScalar } from './env.utils';
+import type { ScriptProvisioningMode } from '../../entities/script.entity';
 
 export type { ScriptProvisioningMode };
 

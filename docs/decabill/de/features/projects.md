@@ -211,7 +211,7 @@ Die Aufwandsabrechnung setzt **keine** Ticket- oder Meilenstein-Sperre voraus un
 sequenceDiagram
     participant Admin
     participant API as Billing Manager
-    participant Profile as CustomerProfilesService
+    participant Profile as Customers
     participant Invoice as InvoiceIssuanceService
     participant WS as Projekt-Board-Gateway
 

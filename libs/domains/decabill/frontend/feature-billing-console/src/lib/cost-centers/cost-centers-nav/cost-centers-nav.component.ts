@@ -1,35 +1,49 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
-import { FpcTabComponent, FpcTabGroupComponent } from '@forepath/shared/frontend/ui-components';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { type FpcSectionTab, FpcSectionTabsComponent } from '@forepath/shared/frontend/ui-components';
 
 export type CostCentersSection = 'overview' | 'journal' | 'statistics' | 'allocations' | 'assignments';
-
-export const COST_CENTERS_SECTION_LINKS: Record<CostCentersSection, string> = {
-  overview: '/administration/cost-centers',
-  journal: '/administration/cost-centers/journal',
-  statistics: '/administration/cost-centers/statistics',
-  allocations: '/administration/cost-centers/allocations',
-  assignments: '/administration/cost-centers/assignments',
-};
 
 /** Section tabs of the cost accounting pages. */
 @Component({
   selector: 'framework-cost-centers-nav',
   standalone: true,
-  imports: [FpcTabGroupComponent, FpcTabComponent],
+  imports: [FpcSectionTabsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cost-centers-nav.component.html',
 })
 export class CostCentersNavComponent {
   readonly active = input.required<CostCentersSection>();
 
-  private readonly router = inject(Router);
-
-  navigate(id: string | null): void {
-    const section = id as CostCentersSection | null;
-
-    if (section && section !== this.active() && COST_CENTERS_SECTION_LINKS[section]) {
-      void this.router.navigateByUrl(COST_CENTERS_SECTION_LINKS[section]);
-    }
-  }
+  protected readonly tabs: readonly FpcSectionTab[] = [
+    {
+      id: 'overview',
+      label: $localize`:@@featureCostCentersNav-overview:Cost centers`,
+      link: '/administration/cost-centers',
+      icon: 'diagram-3',
+    },
+    {
+      id: 'journal',
+      label: $localize`:@@featureCostCentersNav-journal:Journal`,
+      link: '/administration/cost-centers/journal',
+      icon: 'journal-text',
+    },
+    {
+      id: 'statistics',
+      label: $localize`:@@featureCostCentersNav-statistics:Statistics`,
+      link: '/administration/cost-centers/statistics',
+      icon: 'bar-chart-line',
+    },
+    {
+      id: 'allocations',
+      label: $localize`:@@featureCostCentersNav-allocations:Allocations`,
+      link: '/administration/cost-centers/allocations',
+      icon: 'shuffle',
+    },
+    {
+      id: 'assignments',
+      label: $localize`:@@featureCostCentersNav-assignments:Assignments`,
+      link: '/administration/cost-centers/assignments',
+      icon: 'link-45deg',
+    },
+  ];
 }

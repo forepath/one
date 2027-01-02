@@ -1,0 +1,14 @@
+{
+  "name": "agenstra-area-workspaces-controller",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/areas/workspaces/controller/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:backend",
+    "type:area",
+    "area:workspaces",
+    "license:agpl"
+  ],
+  "targets": {}
+}

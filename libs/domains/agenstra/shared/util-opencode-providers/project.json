@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/agenstra/shared/util-opencode-providers/src",
   "projectType": "library",
-  "tags": ["domain:agenstra", "scope:shared", "type:util"],
+  "tags": ["domain:agenstra", "scope:shared", "type:util", "license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -12,7 +12,10 @@
         "outputPath": "dist/libs/domains/agenstra/shared/util-opencode-providers",
         "main": "libs/domains/agenstra/shared/util-opencode-providers/src/index.ts",
         "tsConfig": "libs/domains/agenstra/shared/util-opencode-providers/tsconfig.lib.json",
-        "assets": ["libs/domains/agenstra/shared/util-opencode-providers/*.md"]
+        "assets": [
+          "libs/domains/agenstra/shared/util-opencode-providers/*.md",
+          "libs/domains/agenstra/shared/util-opencode-providers/LICENSE"
+        ]
       }
     }
   }

@@ -1,19 +1,25 @@
-import { RequireScopes } from '@forepath/identity/backend';
-import { BadRequestException, Controller, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
+import { normalizeNotificationRouting } from '@decabill/notifications-api';
+import {
+  type CustomerProfileResponse,
+  type CustomerRecord,
+  CUSTOMERS,
+  type CustomersApi,
+} from '@decabill/profiles-api';
+import { type RequestWithUser, getUserFromRequest } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
+import { BadRequestException, Controller, HttpCode, HttpStatus, Inject, Post, Req } from '@nestjs/common';
 
-import { normalizeNotificationRouting } from '../constants/notification-routing.constants';
-import { CustomerProfileResponseDto } from '../dto/customer-profile-response.dto';
-import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 import { AutoBillingService } from '../services/auto-billing.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
+@SignedIn()
 @Controller('customer-profile/auto-billing')
 @RequireScopes('customer_profile:write')
 export class CustomerAutoBillingController {
   constructor(
     private readonly autoBillingService: AutoBillingService,
     private readonly paymentProcessorFactory: PaymentProcessorFactory,
+    @Inject(CUSTOMERS) private readonly customers: CustomersApi,
   ) {}
 
   @Post('setup')
@@ -24,7 +30,7 @@ export class CustomerAutoBillingController {
   }
 
   @Post('enable')
-  async enable(@Req() req?: RequestWithUser): Promise<CustomerProfileResponseDto> {
+  async enable(@Req() req?: RequestWithUser): Promise<CustomerProfileResponse<Date>> {
     const userId = this.requireUserId(req);
     const profile = await this.autoBillingService.enableForUser(userId);
 
@@ -33,7 +39,7 @@ export class CustomerAutoBillingController {
 
   @Post('disable')
   @HttpCode(HttpStatus.OK)
-  async disable(@Req() req?: RequestWithUser): Promise<CustomerProfileResponseDto> {
+  async disable(@Req() req?: RequestWithUser): Promise<CustomerProfileResponse<Date>> {
     const userId = this.requireUserId(req);
     const profile = await this.autoBillingService.disableForUser(userId);
 
@@ -50,7 +56,7 @@ export class CustomerAutoBillingController {
     return userInfo.userId;
   }
 
-  private mapToResponse(row: CustomerProfileEntity): CustomerProfileResponseDto {
+  private mapToResponse(row: CustomerRecord): CustomerProfileResponse<Date> {
     const processorType = this.autoBillingService.resolveDefaultProcessorType();
     let supportsAutoPayment = false;
 
@@ -82,6 +88,7 @@ export class CustomerAutoBillingController {
       supportsAutoPayment,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      version: this.customers.versionOf(row),
     };
   }
 }

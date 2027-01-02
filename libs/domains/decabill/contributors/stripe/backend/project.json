@@ -1,0 +1,28 @@
+{
+  "name": "decabill-contributor-stripe-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/stripe/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:contributor",
+    "contributor:stripe",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/stripe/backend",
+        "main": "libs/domains/decabill/contributors/stripe/backend/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/stripe/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/stripe/backend/*.md",
+          "libs/domains/decabill/contributors/stripe/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
+import { CatalogPriceTargetType } from '@decabill/tax-currency-api';
 
 import { ProjectCostValuationService } from './project-cost-valuation.service';
 
@@ -23,7 +23,7 @@ describe('ProjectCostValuationService', () => {
       return [[], 0];
     }),
   };
-  const catalogPrices = { findForTargets: jest.fn() };
+  const catalogPrices = { listForTargets: jest.fn() };
   const fx = { findRate: jest.fn() };
   let service: ProjectCostValuationService;
 
@@ -33,7 +33,7 @@ describe('ProjectCostValuationService', () => {
     entries = [];
     trips = [];
     delete process.env.BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY;
-    catalogPrices.findForTargets.mockResolvedValue([]);
+    catalogPrices.listForTargets.mockResolvedValue(new Map());
     service = new ProjectCostValuationService(dataSource as never, catalogPrices as never, fx as never);
   });
 
@@ -56,13 +56,13 @@ describe('ProjectCostValuationService', () => {
       { id: 'e2', started_at: '2026-12-02T09:00:00Z', profile_id: 'ep2', rate: '110', rate_currency: 'USD' },
     ];
     trips = [{ id: 'trip1', started_at: '2026-12-03T07:00:00Z', profile_id: 'ep2', rate: '110', rate_currency: 'USD' }];
-    catalogPrices.findForTargets.mockResolvedValue([{ targetId: 'ep1', currency: 'EUR', amount: '90.0000' }]);
+    catalogPrices.listForTargets.mockResolvedValue(new Map([['ep1', [{ currency: 'EUR', amount: 90 }]]]));
     // 1.1 USD per EUR
     fx.findRate.mockResolvedValue({ rate: 1.1, rateDate: '2026-12-01', source: 'ecb' });
 
     const result = await service.valuePending({ tenantId: 't1' });
 
-    expect(catalogPrices.findForTargets).toHaveBeenCalledWith(
+    expect(catalogPrices.listForTargets).toHaveBeenCalledWith(
       CatalogPriceTargetType.EMPLOYEE_HOURLY_RATE,
       expect.any(Array),
       'EUR',

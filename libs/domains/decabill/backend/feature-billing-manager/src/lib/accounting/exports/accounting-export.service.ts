@@ -1,14 +1,14 @@
 import { PassThrough } from 'stream';
 
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
+import type { AccountingExportKind } from '@forepath/decabill/backend/util-contributor-host';
+import { neutralizeCsvCell } from '@forepath/shared/backend/util-security';
+import { Inject, BadRequestException, Injectable } from '@nestjs/common';
 import { ZipArchive } from 'archiver';
 import * as iconv from 'iconv-lite';
 import { DataSource } from 'typeorm';
 import { create } from 'xmlbuilder2';
 
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import { neutralizeCsvCell } from '../bank-import/parsers/csv-injection.util';
-import type { AccountingExportKind } from '../profiles/accounting-profile.types';
 import { AccountingConfigService } from '../services/accounting-config.service';
 import { AccountingReportsService, type TenantFilter } from '../services/accounting-reports.service';
 
@@ -69,7 +69,7 @@ export class AccountingExportService {
     private readonly dataSource: DataSource,
     private readonly config: AccountingConfigService,
     private readonly reports: AccountingReportsService,
-    private readonly issuer: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly issuer: IssuerProfilesApi,
   ) {}
 
   async export(kind: AccountingExportKind, from: string, to: string, tenant: TenantFilter): Promise<ExportFile> {

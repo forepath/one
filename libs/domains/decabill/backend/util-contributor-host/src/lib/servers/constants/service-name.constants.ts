@@ -1,0 +1,1 @@
+export const MAX_SERVICE_ALIAS_LENGTH = 255;

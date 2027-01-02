@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import type { InventoryMovementType } from '../constants/inventory.constants';
 import { InventoryMovementEntity } from '../entities/inventory-movement.entity';
 import { inventoryLikeTerm } from '../utils/inventory-query.utils';

@@ -1,29 +1,39 @@
-import { UsersRepository } from '@forepath/identity/backend';
-import { resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
-
-import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { parseMarkSentAt, shouldNotify, type MarkDocumentSentDto } from '../../dto/document-delivery.dto';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { mapOfferToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
 import {
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  documentTermsLayerFromFields,
+  toDocumentTermsColumns,
+} from '@decabill/documents-api';
+import { DeliverableDocumentType, DocumentDeliveryChannel, OUTPUT_API, type OutputApi } from '@decabill/output-api';
+import {
+  AUDIT_LOGS,
+  type AuditLogsApi,
   BILLING_DEFAULT_LANGUAGE_KEY,
-  BillingOutputLanguageService,
-} from '../../services/billing-output-language.service';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
-import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
-import { localizeTaxNote } from '../../services/tax-treatment.service';
-import { PreferredLetterService } from '../../spooler/preferred-letter.service';
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
+import {
+  localizeTaxNote,
+  TAX_CALCULATION,
+  TAX_CONTEXT,
+  type TaxCalculationApi,
+  type TaxContextApi,
+} from '@decabill/tax-currency-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { UsersRepository } from '@forepath/identity/backend';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { type OutputLanguage, resolveOutputLanguage } from '@forepath/shared/backend';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
+
+import { type MarkDocumentSentDto, parseMarkSentAt, shouldNotify } from '../../dto/document-delivery.dto';
+import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
+import { OffersEventsService } from '../../notifications/offers/offers-events.service';
+import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
-import { documentTermsLayerFromFields, toDocumentTermsColumns } from '../../utils/document-terms.utils';
 import { resolveManualSentAt } from '../../utils/manual-delivery.util';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { AdminOfferDetailResponseDto } from '../dto/offer.dto';
@@ -31,8 +41,7 @@ import type { OfferEntity } from '../entities/offer.entity';
 import { OfferLineItemsRepository } from '../repositories/offer-line-items.repository';
 import { OfferNumberSequencesRepository } from '../repositories/offer-number-sequences.repository';
 import { OffersRepository } from '../repositories/offers.repository';
-import { mapOfferLineItemToResponse } from '../utils/map-offer-line-items.util';
-import { offerStartPricesOf } from '../utils/map-offer-line-items.util';
+import { mapOfferLineItemToResponse, offerStartPricesOf } from '../utils/map-offer-line-items.util';
 import {
   assertOfferHasPdf,
   isOfferPastExpiry,
@@ -58,19 +67,19 @@ export class OfferArchiveService {
     private readonly offerNumberSequencesRepository: OfferNumberSequencesRepository,
     private readonly usersRepository: UsersRepository,
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
-    private readonly customerProfilesService: CustomerProfilesService,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly offerPdfService: OfferPdfService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
-    private readonly auditLog: BillingAuditLogService,
-    private readonly documentTermsConfig: BillingDocumentTermsConfigService,
+    private readonly billingEmailPublisher: OffersEmailsService,
+    private readonly billingNotificationPublisher: OffersEventsService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
-    @Optional() private readonly preferredLetter?: PreferredLetterService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   /** Output language frozen on archive: the customer's language (profile → tenant default → en). */
@@ -95,7 +104,7 @@ export class OfferArchiveService {
 
     assertOfferDraftEditable(offer);
 
-    const profile = await this.customerProfilesService.getByUserId(offer.userId);
+    const profile = await this.customerProfilesService.findByUserId(offer.userId);
 
     if (!this.customerProfilesService.isProfileComplete(profile)) {
       throw new BadRequestException('Customer profile must be complete before archiving offer');
@@ -167,7 +176,7 @@ export class OfferArchiveService {
       issuerCountry: taxContext.issuerCountry,
       issuerIsInEu: taxContext.treatment.issuerIsInEu,
       // Freeze the terms the customer is offered (draft override, else global default); they carry over to the invoice.
-      ...toDocumentTermsColumns(this.documentTermsConfig.resolveFor(language, documentTermsLayerFromFields(offer))),
+      ...toDocumentTermsColumns(this.documentTerms.resolveFor(language, documentTermsLayerFromFields(offer))),
       // Freeze when the customer is invoiced after acceptance (printed on the order confirmation).
       ...freezeInvoicing(this.offerInvoicingConfig.resolve(offer)),
     });
@@ -198,7 +207,7 @@ export class OfferArchiveService {
     if (notifyCustomer) {
       await this.billingEmailPublisher.publishOfferArchived(archived, pdfStorageKey);
       // Customers who prefer letters also get it posted (in addition to the email).
-      await this.preferredLetter?.sendIfPreferred({
+      await this.output?.sendPreferredLetter({
         documentType: DeliverableDocumentType.OFFER,
         documentId: id,
         documentNumber: allocated.number,
@@ -209,7 +218,7 @@ export class OfferArchiveService {
 
     this.billingNotificationPublisher.publishOffer('offer.archived', archived);
     recordOfferTransition(OfferStatus.ARCHIVED);
-    this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(archived, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('offers', mapOfferToSearchDocument(archived, getRequiredTenantId()));
 
     return await this.mapDetail(id);
   }
@@ -264,7 +273,7 @@ export class OfferArchiveService {
   async afterDelivery(id: string): Promise<AdminOfferDetailResponseDto> {
     const sent = await this.offersRepository.findByIdOrThrow(id);
 
-    this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(sent, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('offers', mapOfferToSearchDocument(sent, getRequiredTenantId()));
 
     return await this.mapDetail(id);
   }
@@ -364,7 +373,7 @@ export class OfferArchiveService {
   }
 
   private async ensurePdfStored(offer: OfferEntity): Promise<string> {
-    const profile = await this.customerProfilesService.getByUserId(offer.userId);
+    const profile = await this.customerProfilesService.findByUserId(offer.userId);
 
     if (!profile) {
       throw new NotFoundException('Customer profile required for offer PDF');
@@ -411,7 +420,7 @@ export class OfferArchiveService {
       lineItems: lines.map((line) => mapOfferLineItemToResponse(line, { includeInternal: true })),
       taxMode: offer.taxMode ?? null,
       taxNote: offer.taxNote ?? null,
-      ...mapAdminOfferDocumentTerms(offer, this.documentTermsConfig),
+      ...mapAdminOfferDocumentTerms(offer, this.documentTerms),
       note: offer.note ?? null,
       ...mapAdminOfferInvoicing(offer, this.offerInvoicingConfig),
       // Held invoices exist only for accepted offers; the offers admin service lists them on its detail.

@@ -1,8 +1,6 @@
-import { IS_PUBLIC_KEY } from '@forepath/identity/backend';
+import { IS_PUBLIC_KEY, REQUIRE_PASSWORD_SESSION_KEY, REQUIRE_SCOPES_KEY } from '@forepath/identity/backend';
 import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-
-import { REQUIRE_PASSWORD_SESSION_KEY, REQUIRE_SCOPES_KEY } from '../constants/pat.constants';
 
 import { PatScopesGuard } from './pat-scopes.guard';
 

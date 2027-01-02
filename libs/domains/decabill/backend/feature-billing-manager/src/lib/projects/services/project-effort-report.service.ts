@@ -1,10 +1,14 @@
+import {
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
 import { normalizeOutputLanguage, type OutputLanguage } from '@forepath/shared/backend/util-i18n';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import type { ProjectEffortReportRequestDto } from '../dto/project.dto';
 import type { ProjectTimeEntryEntity } from '../entities/project-time-entry.entity';
 import type { ProjectEntity } from '../entities/project.entity';
@@ -32,8 +36,8 @@ export class ProjectEffortReportService {
     private readonly timeEntriesRepository: ProjectTimeEntriesRepository,
     private readonly ticketsRepository: ProjectTicketsRepository,
     private readonly effortReportPdfService: ProjectEffortReportPdfService,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
-    @Optional() private readonly outputLanguage?: BillingOutputLanguageService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage?: OutputLanguageApi,
   ) {}
 
   /** Live reports: the language of the project's customer (no profile language: tenant default). */

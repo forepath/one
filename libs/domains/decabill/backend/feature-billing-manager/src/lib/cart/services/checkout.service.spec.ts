@@ -1,10 +1,10 @@
+import { EMPTY_CUSTOMER_REFERENCES } from '@decabill/profiles-api';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
 import { PROMOTION_INVALID_CODE_MESSAGE } from '../../constants/promotion.constants';
 import { SubscriptionStatus } from '../../entities/subscription.entity';
 import { SubscriptionBackorderedException } from '../../services/subscription-backordered.exception';
 import { ArticleOrderStatus } from '../../shop/constants/shop.constants';
-import { EMPTY_CUSTOMER_REFERENCES } from '../../utils/customer-reference.utils';
 import { CartItemKind, CheckoutComponentKind, CheckoutComponentStatus } from '../constants/cart.constants';
 import type { CartItemEntity } from '../entities/cart-item.entity';
 import type { CartEntity } from '../entities/cart.entity';
@@ -22,7 +22,7 @@ describe('CheckoutService', () => {
   let cartService: { mutate: jest.Mock; get: jest.Mock };
   let pricing: { build: jest.Mock };
   let dunning: { assertCustomerMayOrder: jest.Mock };
-  let profiles: { isProfileComplete: jest.Mock; getByUserId: jest.Mock };
+  let profiles: { isProfileComplete: jest.Mock; findByUserId: jest.Mock };
   let addresses: { resolveForOrder: jest.Mock };
   let articleOrders: { placeWithPromotions: jest.Mock };
   let articleOrdersRepository: { countUnconfirmedOrders: jest.Mock };
@@ -83,7 +83,7 @@ describe('CheckoutService', () => {
     };
     pricing = { build: jest.fn(async (_userId: string, c: CartEntity) => previewOf(c.items ?? [])) };
     dunning = { assertCustomerMayOrder: jest.fn() };
-    profiles = { isProfileComplete: jest.fn(() => true), getByUserId: jest.fn() };
+    profiles = { isProfileComplete: jest.fn(() => true), findByUserId: jest.fn() };
     addresses = { resolveForOrder: jest.fn() };
     articleOrders = {
       placeWithPromotions: jest.fn(async () => ({

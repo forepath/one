@@ -1,6 +1,6 @@
 import { CART_SECRET_PLACEHOLDER } from '@forepath/decabill/frontend/data-access-billing-console';
 
-import type { IntegratedOrderFormConfig } from '../plan-order-configurator/plan-order-requested-config.util';
+import type { IntegratedOrderFormConfig } from './plan-order-configurator/plan-order-requested-config.util';
 
 /**
  * Editing a plan line of the cart in the order wizard: the stored configuration prefills the form. Secret values come

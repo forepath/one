@@ -1,0 +1,14 @@
+{
+  "name": "agenstra-area-notifications-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/areas/notifications/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:frontend",
+    "type:area",
+    "area:notifications",
+    "license:busl"
+  ],
+  "targets": {}
+}

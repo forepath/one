@@ -1,3 +1,5 @@
+import { CONTAINER_RUNTIME, HOST_ISOLATION, type HostIsolationApi } from '@agenstra/containers-api';
+import containers from '@agenstra/containers-manager';
 import {
   DockerService,
   EGRESS_GUARD_CLI,
@@ -7,6 +9,8 @@ import {
   renderEgressGuardArtifacts,
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import { normalizeEffectiveEgressPolicy } from '@forepath/agenstra/shared/util-opencode-config';
+import type { Provider } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import Docker = require('dockerode');
 
 import { ISOLATION_LAB_LABEL } from '../../lib/isolation-lab.config';
@@ -19,16 +23,51 @@ export const LAB_WORKER_IMAGE = 'agenstra-isolation-lab-worker:local';
 /** Egress guard image built from the repository's Dockerfile.egress-guard (loaded into the lab VM). */
 export const LAB_EGRESS_GUARD_IMAGE = 'agenstra-isolation-lab-egress-guard:local';
 
+export interface LabManager {
+  docker: DockerService;
+  isolation: HostIsolationApi;
+}
+
 /**
- * The agent manager's real DockerService, talking to the lab VM's Docker through a tunnelled socket.
- * Everything the manager does on a host (runtime mapping, probes, guard creation) runs unchanged.
+ * The area `containers` of the agent manager, talking to the lab VM's Docker through a tunnelled socket. Everything the
+ * manager does on a host (runtime mapping, probes, guard creation) runs unchanged. Nothing starts by itself, so the
+ * check of the isolation levels only runs when a spec asks for it.
  */
-export function createLabDockerService(socketPath: string): DockerService {
-  const service = new DockerService();
+export async function createLabManager(socketPath: string): Promise<LabManager> {
+  const { settings, providers = [], provides = [] } = containers;
+  const moduleRef = await Test.createTestingModule({
+    providers: [
+      DockerService,
+      ...providers,
+      ...(settings && 'provider' in settings ? [settings.provider as Provider] : []),
+      ...provides.flatMap(({ token, implementation }) => [
+        implementation,
+        { provide: token as string, useExisting: implementation },
+      ]),
+    ],
+  })
+    .overrideProvider(CONTAINER_RUNTIME)
+    .useValue(new Docker({ socketPath }))
+    .compile();
 
-  (service as unknown as { docker: Docker }).docker = new Docker({ socketPath });
+  return { docker: moduleRef.get(DockerService), isolation: moduleRef.get<HostIsolationApi>(HOST_ISOLATION) };
+}
 
-  return service;
+/** Sets variables of the agent manager, which reads them on every use. Returns what puts the old values back. */
+export function setLabEnvironment(env: NodeJS.ProcessEnv, values: Record<string, string>): () => void {
+  const before = Object.keys(values).map((name) => [name, env[name]] as const);
+
+  Object.assign(env, values);
+
+  return () => {
+    for (const [name, value] of before) {
+      if (value === undefined) {
+        delete env[name];
+      } else {
+        env[name] = value;
+      }
+    }
+  };
 }
 
 /** Build the lab worker image inside the VM (pulled base image, no registry access needed afterwards). */

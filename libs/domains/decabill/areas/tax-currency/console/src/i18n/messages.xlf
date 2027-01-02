@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="tax-currency-colCurrency" datatype="html">
+        <source>Currency</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-colDate" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-colRate" datatype="html">
+        <source>Rate per 1 EUR</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-colSource" datatype="html">
+        <source>Source</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-currency" datatype="html">
+        <source>Currency</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-date" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-ecbStored" datatype="html">
+        <source>ECB reference rates fetched: <x id="count" equiv-text="count"/> rates stored.</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-empty" datatype="html">
+        <source>No exchange rates stored yet.</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-fetchEcb" datatype="html">
+        <source>Fetch ECB rates</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-fetchFailed" datatype="html">
+        <source>The ECB rates could not be fetched.</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-from" datatype="html">
+        <source>From</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-missingWarning" datatype="html">
+        <source>No current exchange rate (at most 14 days old) for <x id="currencies" equiv-text="currencies"/>. Amounts in these currencies are left out of converted totals until a rate exists.</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-notice-ossThresholdMessage" datatype="html">
+        <source>Cross-border B2C sales of <x id="year" equiv-text="notificationParam(event, &#x27;calendarYear&#x27;)"/> exceed <x id="threshold" equiv-text="format.money(notificationParam(event, &#x27;thresholdEur&#x27;), &#x27;EUR&#x27;)"/>. Destination country VAT applies from now on.</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-notice-ossThresholdTitle" datatype="html">
+        <source>OSS threshold exceeded</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-overviewFailed" datatype="html">
+        <source>The currencies could not be loaded.</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-page-title" datatype="html">
+        <source>Exchange rates</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-rate" datatype="html">
+        <source>Rate (units per 1 EUR)</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-rateCardTitle" datatype="html">
+        <source>Rate</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-rateSaved" datatype="html">
+        <source>Rate for <x id="currency" equiv-text="currency"/> on <x id="date" equiv-text="date"/> saved.</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-ratesFailed" datatype="html">
+        <source>The exchange rates could not be loaded.</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-saveFailed" datatype="html">
+        <source>The rate could not be saved.</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-searchPlaceholder" datatype="html">
+        <source>Search currency, source or date</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-setRate" datatype="html">
+        <source>Set rate</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-setting-description-BILLING_ACCOUNTING_ECB_RATES_URL" datatype="html">
+        <source>HTTPS URL of the ECB daily feed.</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-description-BILLING_ACCOUNTING_FX_CRON" datatype="html">
+        <source>Cron expression of the rate fetch.</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-description-BILLING_ACCOUNTING_FX_SOURCE" datatype="html">
+        <source>ECB reference rates or manual rates.</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-description-BILLING_DEFAULT_CURRENCY" datatype="html">
+        <source>Default currency for new billing profiles and landing page prices (ISO code).</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-description-BILLING_NON_EU_ISSUER_EU_B2B_CHARGE_VAT" datatype="html">
+        <source>Non-EU issuers charge customer-country VAT to EU businesses.</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-description-BILLING_OSS_REGISTERED" datatype="html">
+        <source>Always charges destination-country VAT for EU consumers.</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-description-BILLING_OSS_THRESHOLD_EUR" datatype="html">
+        <source>Cross-border EU B2C net threshold.</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-description-BILLING_TAX_RATE_REDUCED" datatype="html">
+        <source>Used when the EU tax table has no entry for the issuer country.</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-description-BILLING_TAX_RATE_STANDARD" datatype="html">
+        <source>Used when the EU tax table has no entry for the issuer country.</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-title-BILLING_ACCOUNTING_ECB_RATES_URL" datatype="html">
+        <source>ECB rates URL</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-title-BILLING_ACCOUNTING_FX_CRON" datatype="html">
+        <source>Rate fetch schedule</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-title-BILLING_ACCOUNTING_FX_SOURCE" datatype="html">
+        <source>Exchange rate source</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-title-BILLING_DEFAULT_CURRENCY" datatype="html">
+        <source>Default customer currency</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-title-BILLING_NON_EU_ISSUER_EU_B2B_CHARGE_VAT" datatype="html">
+        <source>Charge VAT to EU businesses</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-title-BILLING_OSS_REGISTERED" datatype="html">
+        <source>OSS registered</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-title-BILLING_OSS_THRESHOLD_EUR" datatype="html">
+        <source>OSS threshold (EUR)</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-title-BILLING_TAX_RATE_REDUCED" datatype="html">
+        <source>Reduced VAT rate (%)</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-setting-title-BILLING_TAX_RATE_STANDARD" datatype="html">
+        <source>Standard VAT rate (%)</source>
+        </trans-unit>
+      <trans-unit id="tax-currency-sourceManual" datatype="html">
+        <source>Manual</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-summaryFunctional" datatype="html">
+        <source>Functional currency</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-summaryInUse" datatype="html">
+        <source>Foreign currencies in use</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-summaryLatestEcb" datatype="html">
+        <source>Latest ECB rate</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-summaryMissing" datatype="html">
+        <source>Without current rate</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-title" datatype="html">
+        <source>Exchange rates</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-to" datatype="html">
+        <source>To</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-navigationTitle" datatype="html">
+        <source>Exchange rates</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-navigation" datatype="html">
+        <source>Exchange rates</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

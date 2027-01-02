@@ -1,6 +1,12 @@
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { PreloadAllModules, provideRouter, withPreloading, withRouterConfig } from '@angular/router';
+import {
+  ApplicationConfig,
+  EnvironmentInjector,
+  inject,
+  provideZoneChangeDetection,
+  runInInjectionContext,
+} from '@angular/core';
+import { PreloadAllModules, provideRouter, type Route, withPreloading, withRouterConfig } from '@angular/router';
 import {
   getBillingTenantInterceptor,
   resolveBillingTenantId,
@@ -20,6 +26,9 @@ import {
   resolveAuthorizationHeader$,
 } from '@forepath/identity/frontend';
 import { IDENTITY_AUTH_ENVIRONMENT, LOGIN_SUCCESS_REDIRECT_TARGET, provideOidc } from '@forepath/identity/frontend';
+import { PACKAGES_ENVIRONMENT } from '@forepath/packages-console';
+import { QUEUES_ENVIRONMENT } from '@forepath/queues-console';
+import { SETTINGS_ENVIRONMENT } from '@forepath/settings-console';
 import {
   ACTION_CENTER_ENVIRONMENT,
   ACTION_CENTER_SOCKET_AUTH,
@@ -28,8 +37,6 @@ import {
   NOTIFICATION_CENTER_ENVIRONMENT,
   NOTIFICATION_CENTER_SOCKET_AUTH,
 } from '@forepath/shared/frontend/data-access-notification-center';
-import { NOTIFICATION_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-notifications';
-import { SETTINGS_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-settings';
 import { UPDATES_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-updates';
 import { provideNotificationCenter } from '@forepath/shared/frontend/feature-notification-center';
 import {
@@ -43,14 +50,22 @@ import {
   provideFpcControlSize,
   provideFpcDensity,
   provideFpcOverlayPortal,
+  provideFpcConflictDialogLabels,
 } from '@forepath/shared/frontend/ui-components';
 import type { BaseEnvironment } from '@forepath/shared/frontend/util-configuration';
 import { createCookieConsentConfig } from '@forepath/shared/frontend/util-cookie-consent';
+import { LIVE_ENVIRONMENT, type LiveEnvironment } from '@forepath/shared/frontend/util-live';
 import { provideConsoleCanonicalUrl } from '@forepath/shared/frontend/util-meta';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { provideNgcCookieConsent } from 'ngx-cookieconsent';
 import { map } from 'rxjs';
+
+const loadRoutes = (): Promise<Route[]> => {
+  const injector = inject(EnvironmentInjector);
+
+  return import('./app.routes').then(({ loadAppRoutes }) => runInInjectionContext(injector, loadAppRoutes));
+};
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -152,21 +167,21 @@ export const appConfig: ApplicationConfig = {
       deps: [ENVIRONMENT],
     },
     {
-      provide: NOTIFICATION_ADMIN_ENVIRONMENT,
+      provide: SETTINGS_ENVIRONMENT,
       useFactory: (env: Environment) => ({
         apiUrl: env.billing.urls.restApi,
-        webhooksBasePath: 'admin/billing/webhooks',
-        applicationId: 'decabill' as const,
-        clientFilterEnabled: false,
+        basePath: 'admin/billing/settings',
       }),
       deps: [ENVIRONMENT],
     },
     {
-      provide: SETTINGS_ADMIN_ENVIRONMENT,
-      useFactory: (env: Environment) => ({
-        apiUrl: env.billing.urls.restApi,
-        settingsBasePath: 'admin/billing/settings',
-      }),
+      provide: PACKAGES_ENVIRONMENT,
+      useFactory: (env: Environment) => ({ apiUrl: env.billing.urls.restApi, basePath: 'admin/billing/packages' }),
+      deps: [ENVIRONMENT],
+    },
+    {
+      provide: QUEUES_ENVIRONMENT,
+      useFactory: (env: Environment) => ({ apiUrl: env.billing.urls.restApi, basePath: 'admin/billing/queues' }),
       deps: [ENVIRONMENT],
     },
     {
@@ -222,6 +237,21 @@ export const appConfig: ApplicationConfig = {
       deps: [ENVIRONMENT, OidcAuthService],
     },
     {
+      provide: LIVE_ENVIRONMENT,
+      useFactory: (env: Environment, oidcAuthService: OidcAuthService): LiveEnvironment => ({
+        url: resolveApiWebsocketUrl(env.billing.urls.websocket, 'live') ?? '',
+        headers: { 'X-Tenant': resolveBillingTenantId(env) },
+        authExtra: { tenantId: resolveBillingTenantId(env) },
+        resolveAuth: () =>
+          resolveAuthorizationHeader$(env.authentication.config, oidcAuthService).pipe(
+            map((authorization) =>
+              authorization ? createSocketAuthOption(env.authentication.config, authorization) : null,
+            ),
+          ),
+      }),
+      deps: [ENVIRONMENT, OidcAuthService],
+    },
+    {
       provide: LOGIN_SUCCESS_REDIRECT_TARGET,
       useValue: ['/'],
     },
@@ -249,20 +279,17 @@ export const appConfig: ApplicationConfig = {
       [
         {
           path: '',
-          loadChildren: () =>
-            import('@forepath/decabill/frontend/feature-billing-console').then((app) => app.billingConsoleRoutes),
+          loadChildren: () => loadRoutes(),
         },
         ...(environment.application.production
           ? [
               {
                 path: 'de',
-                loadChildren: () =>
-                  import('@forepath/decabill/frontend/feature-billing-console').then((app) => app.billingConsoleRoutes),
+                loadChildren: () => loadRoutes(),
               },
               {
                 path: 'en',
-                loadChildren: () =>
-                  import('@forepath/decabill/frontend/feature-billing-console').then((app) => app.billingConsoleRoutes),
+                loadChildren: () => loadRoutes(),
               },
             ]
           : []),
@@ -273,6 +300,15 @@ export const appConfig: ApplicationConfig = {
       withPreloading(PreloadAllModules),
     ),
     provideLocale(),
+    provideFpcConflictDialogLabels({
+      title: $localize`:@@conflictDialog-title:Changed in the meantime`,
+      text: $localize`:@@conflictDialog-text:Somebody else has changed this entry. Your change has not been saved yet.`,
+      field: $localize`:@@conflictDialog-field:Field`,
+      mine: $localize`:@@conflictDialog-mine:Your change`,
+      current: $localize`:@@conflictDialog-current:Saved now`,
+      discard: $localize`:@@conflictDialog-discard:Discard my changes`,
+      apply: $localize`:@@conflictDialog-apply:Apply my changes`,
+    }),
     // <link rel="canonical"> + robots per route: public sign-in pages indexable, everything else noindex.
     provideConsoleCanonicalUrl(environment.application.production),
   ],

@@ -1,0 +1,201 @@
+<fpc-item-card
+  class="d-block mb-3"
+  title="Endpoint"
+  i18n-title="@@featureNotifications-endpointCardTitle"
+  data-testid="webhook-form-card-endpoint"
+>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <fpc-form-field
+        [forId]="idPrefix() + 'Name'"
+        i18n-label="@@featureNotifications-nameLabel"
+        label="Name"
+        [required]="true"
+      >
+        <fpc-form-control
+          [controlId]="idPrefix() + 'Name'"
+          [ngModel]="value().name"
+          (ngModelChange)="change({ name: $event })"
+          [name]="idPrefix() + 'Name'"
+          required
+          [disabled]="disabled()"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-6">
+      <fpc-form-field
+        [forId]="idPrefix() + 'HttpMethod'"
+        i18n-label="@@featureNotifications-httpMethodLabel"
+        label="HTTP method"
+      >
+        <fpc-form-control
+          controlType="select"
+          [controlId]="idPrefix() + 'HttpMethod'"
+          [ngModel]="value().httpMethod"
+          (ngModelChange)="change({ httpMethod: $event })"
+          [name]="idPrefix() + 'HttpMethod'"
+          [disabled]="disabled()"
+        >
+          <option [value]="WebhookHttpMethod.POST">POST</option>
+          <option [value]="WebhookHttpMethod.GET">GET</option>
+        </fpc-form-control>
+      </fpc-form-field>
+    </div>
+    <div class="col-12">
+      <fpc-form-field
+        [forId]="idPrefix() + 'Url'"
+        i18n-label="@@featureNotifications-urlLabel"
+        label="URL"
+        [required]="true"
+      >
+        <fpc-form-control
+          [controlId]="idPrefix() + 'Url'"
+          [ngModel]="value().url"
+          (ngModelChange)="change({ url: $event })"
+          [name]="idPrefix() + 'Url'"
+          required
+          autocomplete="url"
+          [disabled]="disabled()"
+        />
+      </fpc-form-field>
+    </div>
+    @if (workspaces(); as options) {
+      <div class="col-12">
+        <fpc-form-field [forId]="idPrefix() + 'Client'" i18n-label="@@featureNotifications-clientLabel" label="Client">
+          <fpc-form-control
+            controlType="select"
+            [controlId]="idPrefix() + 'Client'"
+            [ngModel]="value().clientId"
+            (ngModelChange)="change({ clientId: $event })"
+            [name]="idPrefix() + 'Client'"
+            [disabled]="disabled()"
+          >
+            <option value="" i18n="@@featureNotifications-allClientsOption">All clients</option>
+            @for (workspace of options; track workspace.id) {
+              <option [value]="workspace.id">{{ workspace.label }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+    }
+    <div class="col-12">
+      <fpc-form-check
+        [checkId]="idPrefix() + 'Enabled'"
+        i18n-label="@@featureNotifications-enabledLabel"
+        label="Enabled"
+        [ngModel]="value().enabled"
+        (ngModelChange)="change({ enabled: $event })"
+        [name]="idPrefix() + 'Enabled'"
+        [disabled]="disabled()"
+      />
+    </div>
+  </div>
+</fpc-item-card>
+<fpc-item-card
+  class="d-block mb-3"
+  title="Security"
+  i18n-title="@@featureNotifications-securityCardTitle"
+  data-testid="webhook-form-card-security"
+>
+  <div class="row g-3">
+    <div class="col-12">
+      <fpc-form-field
+        [forId]="idPrefix() + 'AuthType'"
+        i18n-label="@@featureNotifications-authTypeLabel"
+        label="Authentication"
+      >
+        <fpc-form-control
+          controlType="select"
+          [controlId]="idPrefix() + 'AuthType'"
+          [ngModel]="value().authType"
+          (ngModelChange)="change({ authType: $event })"
+          [name]="idPrefix() + 'AuthType'"
+          [disabled]="disabled()"
+        >
+          <option [value]="WebhookAuthType.NONE" i18n="@@featureNotifications-authNone">None</option>
+          <option [value]="WebhookAuthType.AUTHORIZATION" i18n="@@featureNotifications-authAuthorization">
+            Authorization header
+          </option>
+          <option [value]="WebhookAuthType.CUSTOM_HEADER" i18n="@@featureNotifications-authCustomHeader">
+            Custom header
+          </option>
+          <option [value]="WebhookAuthType.QUERY_PARAM" i18n="@@featureNotifications-authQueryParam">
+            Query parameter
+          </option>
+        </fpc-form-control>
+      </fpc-form-field>
+    </div>
+    @if (needsAuthHeader(value().authType)) {
+      <div class="col-12">
+        <fpc-form-field
+          [forId]="idPrefix() + 'AuthHeaderName'"
+          i18n-label="@@featureNotifications-authHeaderNameLabel"
+          label="Header name"
+          [required]="true"
+        >
+          <fpc-form-control
+            [controlId]="idPrefix() + 'AuthHeaderName'"
+            [ngModel]="value().authHeaderName"
+            (ngModelChange)="change({ authHeaderName: $event })"
+            [name]="idPrefix() + 'AuthHeaderName'"
+            [disabled]="disabled()"
+          />
+        </fpc-form-field>
+      </div>
+    }
+    @if (needsAuthValue(value().authType)) {
+      <div class="col-12">
+        <fpc-form-field
+          [forId]="idPrefix() + 'AuthValue'"
+          i18n-label="@@featureNotifications-authValueLabel"
+          label="Auth value"
+          [required]="!hasAuthValue()"
+        >
+          <fpc-form-control
+            [controlId]="idPrefix() + 'AuthValue'"
+            inputType="password"
+            [ngModel]="value().authValue"
+            (ngModelChange)="change({ authValue: $event })"
+            [name]="idPrefix() + 'AuthValue'"
+            [placeholder]="hasAuthValue() ? keepAuthValuePlaceholder : ''"
+            [disabled]="disabled()"
+          />
+          @if (hasAuthValue()) {
+            <span fpcFormFieldHint i18n="@@featureNotifications-authValueKeepHint"
+              >Leave empty to keep the current value</span
+            >
+          }
+        </fpc-form-field>
+      </div>
+    }
+  </div>
+</fpc-item-card>
+<fpc-item-card
+  class="d-block"
+  title="Events"
+  i18n-title="@@featureNotifications-eventsCardTitle"
+  data-testid="webhook-form-card-events"
+>
+  <div class="row g-3">
+    <div class="col-12">
+      <fpc-label i18n="@@featureNotifications-subscribedEventsLabel" [required]="true">Subscribed events</fpc-label>
+      @if (eventsLoading()) {
+        <p class="form-text mb-0" i18n="@@featureNotifications-loadingEventTypes">Loading event types...</p>
+      } @else {
+        <fpc-check-picker
+          [idPrefix]="idPrefix() + '-event'"
+          emptyText="No event types available"
+          i18n-emptyText="@@featureNotifications-noEventTypes"
+          emptyIcon="bell"
+          [items]="events()"
+          [selected]="value().subscribedEvents"
+          (selectedChange)="change({ subscribedEvents: $event })"
+          [disabled]="disabled()"
+          [searchPlaceholder]="eventSearchPlaceholder"
+          [noMatchesText]="eventNoMatchesText"
+          [selectAllAriaLabel]="allEventsAriaLabel"
+        />
+      }
+    </div>
+  </div>
+</fpc-item-card>

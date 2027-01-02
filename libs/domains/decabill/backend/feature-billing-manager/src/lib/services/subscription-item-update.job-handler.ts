@@ -1,3 +1,4 @@
+import { resolveItemProvider } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import {
@@ -5,7 +6,6 @@ import {
   resolveItemCredentials,
 } from '../cloud-accounts/services/customer-cloud-credentials.service';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { ProvisioningServiceType, normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
 
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';

@@ -17,7 +17,7 @@ import {
   contributorAreaRows,
   type ContributorAreaRow,
 } from '../../contributors/contributor-ui.registry';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../../contributors/first-party-contributor-ui.modules';
+import { CONTRIBUTOR_UI_MODULES } from '../../contributors/contributor-ui.tokens';
 import { customerServiceState } from '../../shared/table-states';
 
 const PAGE_STORAGE_KEY = 'billing-console-sidebar-services-page';
@@ -42,7 +42,7 @@ export class SidebarAreasComponent {
   private readonly router = inject(Router);
   private readonly servicesFacade = inject(CustomerServicesFacade);
   private readonly navigationFacade = inject(ContributorNavigationFacade);
-  private readonly pages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).customer;
+  private readonly pages = collectContributorPages(inject(CONTRIBUTOR_UI_MODULES)).customer;
 
   protected readonly pageSize = CUSTOMER_SERVICES_PAGE_SIZE;
   protected readonly servicesLabel = $localize`:@@featureOverview-tabServices:Services`;

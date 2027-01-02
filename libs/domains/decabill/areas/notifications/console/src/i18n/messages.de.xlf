@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template" target-language="de">
+    <body>
+      <trans-unit id="notifications-customer-events-Hint" datatype="html">
+        <source>Receive live notifications about customers' services, payments and documents.</source>
+        <target>Live-Benachrichtigungen zu Services, Zahlungen und Dokumenten von Kunden erhalten.</target>
+      </trans-unit>
+      <trans-unit id="notifications-customer-events-Label" datatype="html">
+        <source>Customer events</source>
+        <target>Kundenereignisse</target>
+      </trans-unit>
+      <trans-unit id="notifications-customer-events-Off" datatype="html">
+        <source>You will no longer receive live notifications about customer events.</source>
+        <target>Sie erhalten keine Live-Benachrichtigungen zu Kundenereignissen mehr.</target>
+      </trans-unit>
+      <trans-unit id="notifications-customer-events-On" datatype="html">
+        <source>You will receive live notifications about customer events.</source>
+        <target>Sie erhalten Live-Benachrichtigungen zu Kundenereignissen.</target>
+      </trans-unit>
+      <trans-unit id="notifications-name" datatype="html">
+        <source>Notifications</source>
+        <target>Benachrichtigungen</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-addCc" datatype="html">
+        <source>Add CC</source>
+        <target>CC hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-cc" datatype="html">
+        <source>CC</source>
+        <target>CC</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-ccAdded" datatype="html">
+        <source>{label} added</source>
+        <target>{label} hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-ccEmpty" datatype="html">
+        <source>No carbon copies.</source>
+        <target>Keine Kopien.</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-ccRemoved" datatype="html">
+        <source>{label} removed</source>
+        <target>{label} entfernt</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-email" datatype="html">
+        <source>Email</source>
+        <target>E-Mail</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-hintContracts" datatype="html">
+        <source>Renewal reminders, price changes, cancellations and withdrawals.</source>
+        <target>Verlängerungserinnerungen, Preisänderungen, Kündigungen und Widerrufe.</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-hintDocuments" datatype="html">
+        <source>Signature requests, reminders, signed documents and document notices.</source>
+        <target>Signaturanfragen, Erinnerungen, signierte Dokumente und Dokumenthinweise.</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-hintInvoicing" datatype="html">
+        <source>Invoices, credit notes and partial credits.</source>
+        <target>Rechnungen, Gutschriften und Teilgutschriften.</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-hintPayments" datatype="html">
+        <source>Payment confirmations, failed payments and dunning notices.</source>
+        <target>Zahlungsbestätigungen, fehlgeschlagene Zahlungen und Mahnungen.</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-hintSales" datatype="html">
+        <source>Offers, order confirmations and shipment notices.</source>
+        <target>Angebote, Auftragsbestätigungen und Versandbenachrichtigungen.</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-hintService" datatype="html">
+        <source>Configuration changes, add-ons and access notices.</source>
+        <target>Konfigurationsänderungen, Add-ons und Zugriffshinweise.</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-removeCc" datatype="html">
+        <source>Remove {label}</source>
+        <target>{label} entfernen</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-removeRecipient" datatype="html">
+        <source>Remove custom recipient</source>
+        <target>Individuellen Empfänger entfernen</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-setRecipient" datatype="html">
+        <source>Set recipient</source>
+        <target>Empfänger festlegen</target>
+      </trans-unit>
+      <trans-unit id="notifications-routing-title" datatype="html">
+        <source>Custom notification routing</source>
+        <target>Individuelle Benachrichtigungsweiterleitung</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

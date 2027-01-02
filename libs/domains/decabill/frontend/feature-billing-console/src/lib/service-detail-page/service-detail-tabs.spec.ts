@@ -1,8 +1,3 @@
-import { CONTAINER_MANAGER_TAB_ID } from '../contributors/container-manager/container-manager.constants';
-import { collectContributorTabComponents, collectContributorTabLabels } from '../contributors/contributor-ui.registry';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
-
-import { SERVICE_DETAIL_TAB_REGISTRY } from './service-detail-addon-tab.registry';
 import { DETAILS_TAB_ID, resolveServiceDetailTabLabel } from './service-detail-tabs';
 
 jest.mock('../billing-country-options', () => ({
@@ -11,16 +6,9 @@ jest.mock('../billing-country-options', () => ({
 }));
 
 describe('service detail contributor UI host merge', () => {
-  it('registers Container Manager from first-party contributor modules', () => {
-    expect(SERVICE_DETAIL_TAB_REGISTRY[CONTAINER_MANAGER_TAB_ID]).toBeDefined();
-    expect(collectContributorTabComponents(FIRST_PARTY_CONTRIBUTOR_UI_MODULES)[CONTAINER_MANAGER_TAB_ID]).toBe(
-      SERVICE_DETAIL_TAB_REGISTRY[CONTAINER_MANAGER_TAB_ID],
-    );
-  });
-
   it('uses localized contributor names and falls back to the API label', () => {
     expect(resolveServiceDetailTabLabel({ id: DETAILS_TAB_ID, label: 'Details from API' }, 'Details')).toBe('Details');
-    expect(resolveServiceDetailTabLabel({ id: CONTAINER_MANAGER_TAB_ID, label: 'Containers' }, 'Details')).toBe(
+    expect(resolveServiceDetailTabLabel({ id: 'container-manager', label: 'Containers' }, 'Details')).toBe(
       'Containers',
     );
     expect(
@@ -28,12 +16,6 @@ describe('service detail contributor UI host merge', () => {
         'network-manager': 'Netzwerk',
       }),
     ).toBe('Netzwerk');
-    expect(collectContributorTabLabels(FIRST_PARTY_CONTRIBUTOR_UI_MODULES)).toMatchObject({
-      'dns-manager': 'DNS',
-      'container-manager': 'Containers',
-      'update-manager': 'Updates',
-      'network-manager': 'Network',
-    });
     expect(resolveServiceDetailTabLabel({ id: 'acme-ops', label: 'Acme Ops' }, 'Details')).toBe('Acme Ops');
   });
 });

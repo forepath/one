@@ -1,8 +1,8 @@
+import type { CustomerTaskView } from '@forepath/decabill/backend/util-contributor-host';
 import { ACTION_CENTER_ITEM_ID_PATTERN } from '@forepath/shared/backend';
 import { IsISO8601, IsOptional, Matches } from 'class-validator';
 
 import { CUSTOMER_TASK_TYPE_PATTERN } from './customer-tasks.constants';
-import type { CustomerTaskView } from './customer-tasks.types';
 
 export interface CustomerTaskListDto {
   items: CustomerTaskView[];

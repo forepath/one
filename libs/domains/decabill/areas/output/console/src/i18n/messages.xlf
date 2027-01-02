@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="output-jobs-cancelled" datatype="html">
+        <source>The job was cancelled.</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-colAttempts" datatype="html">
+        <source>Attempts</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-colCreated" datatype="html">
+        <source>Created</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-colError" datatype="html">
+        <source>Error</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-colFinished" datatype="html">
+        <source>Finished</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-colJob" datatype="html">
+        <source>Job</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-colKind" datatype="html">
+        <source>Type</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-colStatus" datatype="html">
+        <source>Status</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-colTarget" datatype="html">
+        <source>Output</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-empty" datatype="html">
+        <source>No printouts or sends yet</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-kindAccountingExport" datatype="html">
+        <source>Accounting export</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindAccountingImportFile" datatype="html">
+        <source>Bank import file</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindAccountingReceipt" datatype="html">
+        <source>Accounting receipt</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindAccountingVatReturn" datatype="html">
+        <source>VAT return export</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindCollectionCaseFile" datatype="html">
+        <source>Collection case file</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindCostCenterJournal" datatype="html">
+        <source>Cost center journal</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindDatevDownload" datatype="html">
+        <source>DATEV export</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindDocumentSend" datatype="html">
+        <source>Document send</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-kindDunningNotice" datatype="html">
+        <source>Dunning notice</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindEffortReport" datatype="html">
+        <source>Effort report</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-kindInvoiceDocument" datatype="html">
+        <source>Invoice document</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindLabels" datatype="html">
+        <source>Labels</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-kindMovement" datatype="html">
+        <source>Inventory document</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-kindOfferDocument" datatype="html">
+        <source>Offer document</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindSupplierInvoiceDocument" datatype="html">
+        <source>Supplier invoice document</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindVehicleAccidentReport" datatype="html">
+        <source>Accident report</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindVehicleAttachment" datatype="html">
+        <source>Vehicle document</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-kindVehicleLogbook" datatype="html">
+        <source>Logbook</source>
+      </trans-unit>
+      <trans-unit id="output-jobs-retried" datatype="html">
+        <source>The job was queued again.</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-statusCancelled" datatype="html">
+        <source>Cancelled</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-statusCompleted" datatype="html">
+        <source>Completed</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-statusFailed" datatype="html">
+        <source>Failed</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-statusProcessing" datatype="html">
+        <source>Processing</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-statusQueued" datatype="html">
+        <source>Queued</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-targetDownload" datatype="html">
+        <source>Download</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-targetEmail" datatype="html">
+        <source>Email</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-targetPostal" datatype="html">
+        <source>Letter</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-title" datatype="html">
+        <source>Spooler</source>
+        </trans-unit>
+      <trans-unit id="output-jobs-viewAll" datatype="html">
+        <source>All</source>
+        </trans-unit>
+      <trans-unit id="output-name" datatype="html">
+        <source>Spooler</source>
+        </trans-unit>
+      <trans-unit id="output-navigation" datatype="html">
+        <source>Spooler</source>
+        </trans-unit>
+      <trans-unit id="output-navigationTitle" datatype="html">
+        <source>Spooler: printouts and document sends</source>
+        </trans-unit>
+      <trans-unit id="output-notices-spoolJobFailedMessage" datatype="html">
+        <source>A spooler job (<x id="kind" equiv-text="notificationParam(event, &#x27;kind&#x27;)"/>) failed after <x id="attempts" equiv-text="notificationNumberParam(event, &#x27;attempts&#x27;)"/> attempts.</source>
+        </trans-unit>
+      <trans-unit id="output-notices-spoolJobFailedTitle" datatype="html">
+        <source>Spooler job failed</source>
+        </trans-unit>
+      <trans-unit id="output-settings-description-BILLING_DEFAULT_POSTAL_PROVIDER" datatype="html">
+        <source>Provider that prints and posts letters (built in: pingen).</source>
+        </trans-unit>
+      <trans-unit id="output-settings-description-BILLING_POSTAL_ADDRESS_POSITION" datatype="html">
+        <source>Window position of the envelope: left (DIN 5008) or right (Swiss envelopes).</source>
+        </trans-unit>
+      <trans-unit id="output-settings-description-BILLING_POSTAL_COVER_PAGE" datatype="html">
+        <source>Adds a cover page with the address in the envelope window (needed for Decabill documents).</source>
+        </trans-unit>
+      <trans-unit id="output-settings-description-BILLING_SPOOLER_RETENTION_DAYS" datatype="html">
+        <source>Finished spool jobs and their files are removed after this many days.</source>
+        </trans-unit>
+      <trans-unit id="output-settings-description-SPOOLER_COORDINATOR_INTERVAL" datatype="html">
+        <source>How often stuck spool jobs are re-queued and old ones removed (e.g. 60000 or 1m).</source>
+        </trans-unit>
+      <trans-unit id="output-settings-title-BILLING_DEFAULT_POSTAL_PROVIDER" datatype="html">
+        <source>Postal provider</source>
+        </trans-unit>
+      <trans-unit id="output-settings-title-BILLING_POSTAL_ADDRESS_POSITION" datatype="html">
+        <source>Address window</source>
+        </trans-unit>
+      <trans-unit id="output-settings-title-BILLING_POSTAL_COVER_PAGE" datatype="html">
+        <source>Cover page</source>
+        </trans-unit>
+      <trans-unit id="output-settings-title-BILLING_SPOOLER_RETENTION_DAYS" datatype="html">
+        <source>Spooler retention (days)</source>
+        </trans-unit>
+      <trans-unit id="output-settings-title-SPOOLER_COORDINATOR_INTERVAL" datatype="html">
+        <source>Spooler: interval</source>
+        </trans-unit>
+    </body>
+  </file>
+</xliff>

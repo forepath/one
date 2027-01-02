@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-profiles-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/profiles/api/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:shared",
+    "type:api",
+    "area:profiles",
+    "license:agpl"
+  ],
+  "targets": {}
+}

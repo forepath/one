@@ -1,3 +1,5 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   AGENT_GRAPH_LIMITS,
   type AgentGraphBuildStatus,
@@ -5,9 +7,9 @@ import {
   type AgentGraphWorkspaceSnapshotStatus,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import { ClientAgentCredentialEntity } from '@forepath/identity/backend';
-import { buildJobId, enqueueUnitJob, shouldRunApiHttp } from '@forepath/shared/backend/util-queue';
-import { InjectQueue } from '@nestjs/bullmq';
+import { buildJobId, JobEnqueuer, shouldRunApiHttp } from '@forepath/shared/backend/util-queue';
 import {
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -17,21 +19,16 @@ import {
   Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { Queue } from 'bullmq';
 import { In, Repository } from 'typeorm';
 
-import {
-  WORKSPACE_GRAPH_SNAPSHOT_UNIT_JOB_ID_NAMESPACE,
-  WORKSPACE_GRAPH_SNAPSHOT_UNIT_JOB_NAME,
-} from '../constants/workspace-graph-snapshot.constants';
+import { workspaceGraphSnapshotTarget } from '../constants/workspace-graph-snapshot.constants';
 import { ChatPlanEntity } from '../entities/chat-plan.entity';
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
 import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
 import { TicketEntity } from '../entities/ticket.entity';
 import { WorkspaceGraphSnapshotEntity } from '../entities/workspace-graph-snapshot.entity';
-import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { ClientsRepository } from '../repositories/clients.repository';
+import type { GraphEventType } from '../notifications/graphs/graphs-events.types';
+import { toGraphBuildFailedEvent } from '../notifications/graphs/graphs-events.utils';
 import { WorkspaceGraphSnapshotsRepository } from '../repositories/workspace-graph-snapshots.repository';
 import {
   buildWorkspaceSnapshotGraph,
@@ -89,7 +86,7 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
 
   constructor(
     private readonly snapshots: WorkspaceGraphSnapshotsRepository,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly graphProxy: ClientAgentGraphProxyService,
     @InjectRepository(ClientAgentCredentialEntity)
     private readonly credentialsRepo: Repository<ClientAgentCredentialEntity>,
@@ -103,8 +100,8 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
     private readonly plansRepo: Repository<ChatPlanEntity>,
     @Optional() private readonly agentProxy?: ClientAgentProxyService,
     @Optional() private readonly graphChanges?: WorkspaceGraphChangeNotifierService,
-    @Optional() @InjectQueue(AGENSTRA_CONTROLLER_QUEUE_NAME) private readonly controllerQueue?: Queue,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() private readonly jobs?: JobEnqueuer,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<GraphEventType>,
   ) {}
 
   onModuleInit(): void {
@@ -199,10 +196,10 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
 
       const builtAt = new Date(row.builtAt).getTime();
 
-      // With the controller queue the rebuild is a delayed BullMQ job (one per workspace across all controller
+      // With a queue the rebuild is a delayed BullMQ job (one per workspace across all controller
       // processes, survives restarts, runs in the worker role); without one (tests, queue-less setups) a local timer.
-      if (this.controllerQueue) {
-        await this.scheduleDirtyJob(this.controllerQueue, clientId, builtAt);
+      if (this.jobs) {
+        await this.scheduleDirtyJob(this.jobs, clientId, builtAt);
 
         return;
       }
@@ -263,9 +260,11 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
    * data, so the maximum wait holds across processes); a waiting one is about to read the latest state anyway; while
    * one runs, the change goes into a follow-up job.
    */
-  private async scheduleDirtyJob(queue: Queue, clientId: string, builtAt: number): Promise<void> {
+  private async scheduleDirtyJob(jobs: JobEnqueuer, clientId: string, builtAt: number): Promise<void> {
+    const queue = jobs.queue(workspaceGraphSnapshotTarget.queue);
+
     for (const followUp of [undefined, 'next'] as const) {
-      const jobId = buildJobId(WORKSPACE_GRAPH_SNAPSHOT_UNIT_JOB_ID_NAMESPACE, clientId, followUp);
+      const jobId = buildJobId(workspaceGraphSnapshotTarget.name, clientId, followUp);
       const existing = await queue.getJob(jobId);
       const state = existing ? await existing.getState() : undefined;
       const now = Date.now();
@@ -286,14 +285,11 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
         return;
       }
 
-      await enqueueUnitJob({
-        queue,
-        jobName: WORKSPACE_GRAPH_SNAPSHOT_UNIT_JOB_NAME,
-        payload: { clientId, since: now },
-        jobIdNamespace: WORKSPACE_GRAPH_SNAPSHOT_UNIT_JOB_ID_NAMESPACE,
-        jobIdParts: [clientId, followUp],
-        opts: { delay: this.dirtyDelay(now, now, builtAt), attempts: 1 },
-      });
+      await jobs.enqueue(
+        workspaceGraphSnapshotTarget,
+        { clientId, since: now, ...(followUp ? { followUp } : {}) },
+        { delayMs: this.dirtyDelay(now, now, builtAt) },
+      );
 
       return;
     }
@@ -301,7 +297,7 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
 
   /** Rebuild the snapshots of all workspaces (bounded by the build concurrency). */
   async rebuildAll(): Promise<{ built: number; failed: number }> {
-    const clientIds = await this.clientsRepository.findAllIds();
+    const clientIds = await this.clientsRepository.listIds();
     const results = await Promise.allSettled(clientIds.map((clientId) => this.build(clientId)));
     const failed = results.filter((result) => result.status === 'rejected' || result.value.status === 'failed').length;
 
@@ -576,11 +572,14 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
       const saved = await this.snapshots.upsert(clientId, { status: 'failed', error: message }).catch(() => undefined);
 
       // The error text is never published (it may carry worker hostnames).
-      this.notificationPublisher?.publishGraphBuildFailed({
-        clientId,
-        scope: 'workspace',
-        failedAt: new Date().toISOString(),
-      });
+      this.notificationPublisher?.publish(
+        'graph.build_failed',
+        toGraphBuildFailedEvent({
+          clientId,
+          scope: 'workspace',
+          failedAt: new Date().toISOString(),
+        }),
+      );
 
       return saved ? this.toStatus(saved) : { ...this.missingStatus(clientId), status: 'failed', error: message };
     }

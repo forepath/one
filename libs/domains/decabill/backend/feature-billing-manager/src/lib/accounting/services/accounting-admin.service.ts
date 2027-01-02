@@ -1,12 +1,22 @@
 import { createHash } from 'crypto';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { type FxUnconverted, type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
+import { isoToday } from '@forepath/decabill/backend/util-booking-date';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
-import { Brackets, DataSource, In, IsNull } from 'typeorm';
+import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
+import { Brackets, DataSource, In, IsNull, type EntityManager } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import { normalizeIban } from '../bank-import/bank-parse.utils';
 import { JournalEntryKind, JournalLinkRole, JournalSourceType } from '../constants/accounting.constants';
 import type { FinancialAccountDto, JournalLinkDto, ManualEntryDto } from '../dto/accounting.dto';
@@ -16,14 +26,11 @@ import { AccountingCsvMappingEntity } from '../entities/accounting-csv-mapping.e
 import { AccountingFinancialAccountEntity } from '../entities/accounting-financial-account.entity';
 import { AccountingJournalEntryEntity } from '../entities/accounting-journal-entry.entity';
 import { AccountingPostingIssueEntity } from '../entities/accounting-posting-issue.entity';
-import { isoToday } from '../utils/accounting-date.util';
-import { fromCents, toCents } from '../utils/accounting-money.util';
 import type { AccountingViewScope } from '../utils/accounting-scope.util';
 
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
-import { AccountingFxService, type FxUnconverted } from './accounting-fx.service';
 import { AccountingJournalService, type JournalLineInput } from './accounting-journal.service';
 import { AccountingReconciliationService } from './accounting-reconciliation.service';
 import { AccountingReferenceService } from './accounting-reference.service';
@@ -51,12 +58,12 @@ export class AccountingAdminService {
     private readonly journal: AccountingJournalService,
     private readonly reports: AccountingReportsService,
     private readonly reconciliation: AccountingReconciliationService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly references: AccountingReferenceService,
-    @Optional() private readonly fx?: AccountingFxService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   async overview(scope: AccountingViewScope) {
@@ -430,18 +437,17 @@ export class AccountingAdminService {
     storedFileId: string,
     scope: AccountingViewScope,
   ): Promise<{ buffer: Buffer; fileName: string }> {
-    const rows: Array<{ storage_key: string; tenant_id: string }> = await this.dataSource.query(
-      `SELECT storage_key, tenant_id FROM billing_stored_files WHERE id = $1 AND scope = $2`,
-      [storedFileId, FileStorageScope.accountingReceipts],
-    );
+    const receipt = await this.storedFileRegistry.findById(storedFileId, {
+      scopes: [FileStorageScope.accountingReceipts],
+    });
 
-    if (!rows[0] || (!scope.global && rows[0].tenant_id !== scope.requestTenantId)) {
+    if (!receipt || (!scope.global && receipt.tenantId !== scope.requestTenantId)) {
       throw new NotFoundException('Receipt not found');
     }
 
     return {
-      buffer: await this.fileStorage.readAccountingReceiptFile(rows[0].storage_key),
-      fileName: rows[0].storage_key
+      buffer: await this.fileStorage.readAccountingReceiptFile(receipt.storageKey),
+      fileName: receipt.storageKey
         .split('/')
         .pop()!
         .replace(/^[0-9a-f-]{36}-[0-9a-f]{12}-/, ''),

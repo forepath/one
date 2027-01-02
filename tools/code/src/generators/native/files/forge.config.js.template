@@ -20,7 +20,7 @@ module.exports = {
   packagerConfig: {
     asar: true,
     icon: resolveIconBasePath(),
-    extraResource: ['./server'],
+    extraResource: ['./server', './LICENSE'],
     ignore: [/^\/\.git/, /^\/node_modules\/\.cache/, /^\/\.vscode/, /^\/\.idea/, /^\/\.DS_Store/],
     prune: false,
   },

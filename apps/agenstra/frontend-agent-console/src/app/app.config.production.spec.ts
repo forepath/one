@@ -17,7 +17,7 @@ jest.mock('@forepath/agenstra/frontend/util-configuration', () => {
 
 const mockFeatureRoutes = [{ path: 'feature-agent-console-marker' }];
 
-jest.mock('@forepath/agenstra/frontend/feature-agent-console', () => ({ agentConsoleRoutes: mockFeatureRoutes }));
+jest.mock('./app.routes', () => ({ loadAppRoutes: async () => mockFeatureRoutes }));
 
 describe('appConfig (agent console, production build)', () => {
   beforeEach(() => {
@@ -32,7 +32,9 @@ describe('appConfig (agent console, production build)', () => {
     expect(routes.map((route) => route.path)).toEqual(['de', 'en', '']);
 
     for (const route of routes) {
-      await expect((route.loadChildren as () => Promise<Route[]>)()).resolves.toBe(mockFeatureRoutes);
+      await expect(TestBed.runInInjectionContext(route.loadChildren as () => Promise<Route[]>)).resolves.toBe(
+        mockFeatureRoutes,
+      );
     }
   });
 

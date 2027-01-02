@@ -26,6 +26,7 @@ import {
   type AgentResponseDto,
   type ClientResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { resolveNamedDisplayLabel } from '@forepath/agenstra/frontend/ui-texts';
 import {
   AGENT_GRAPH_VIEW_LAYERS,
   isAgentGraphViewLayer,
@@ -66,7 +67,6 @@ import {
 import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, debounceTime, distinctUntilChanged, filter, map, of, skip, switchMap } from 'rxjs';
 
-import { resolveNamedDisplayLabel } from '../../display-name.util';
 import { WorkspaceSwitchTableComponent } from '../../shared/workspace-switch-table/workspace-switch-table.component';
 import { AgentGraphCanvasComponent } from '../agent-graph-canvas/agent-graph-canvas.component';
 import {

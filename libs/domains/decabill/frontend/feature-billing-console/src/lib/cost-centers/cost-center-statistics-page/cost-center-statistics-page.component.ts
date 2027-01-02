@@ -9,6 +9,8 @@ import {
   type CostCenterStatistics,
   COST_CENTER_UNASSIGNED,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateRange } from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
 import {
   FpcAlertComponent,
   FpcFormControlComponent,
@@ -21,11 +23,9 @@ import {
   FpcSummaryBarComponent,
   FpcSummaryCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 
 import { accountingMoney, accountingToday, accountingYearStart } from '../../accounting/accounting-ui';
-import { formatBillingDateRange } from '../../billing-format';
-import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
-import { ThemeService } from '../../theme.service';
 import { CostCenterChartComponent } from '../cost-center-chart/cost-center-chart.component';
 import { CostCentersNavComponent } from '../cost-centers-nav/cost-centers-nav.component';
 import {

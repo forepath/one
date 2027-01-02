@@ -4,7 +4,7 @@ import {
   loadContributorNestModulesFromEnv,
 } from '@forepath/decabill/backend';
 import { configureTrustProxy, createOriginAllowlistMiddleware, getMtlsHttpsOptions } from '@forepath/identity/backend';
-import { createMcpBodyMiddleware } from '@forepath/identity/backend/feature-mcp';
+import { createMcpBodyMiddleware, registerMcpOpenApiDocument } from '@forepath/identity/backend/feature-mcp';
 import { assertProductionEncryptionKeyOrExit } from '@forepath/shared/backend';
 import {
   assertBullBoardAuthConfigured,
@@ -17,6 +17,7 @@ import {
   shouldRunApiHttp,
   shouldRunMigrations,
 } from '@forepath/shared/backend';
+import { reportPackages } from '@forepath/shared/backend/util-contributor-packages';
 import {
   CorrelationAwareConsoleLogger,
   createCorrelationIdMiddleware,
@@ -45,6 +46,8 @@ import axios from 'axios';
 import * as express from 'express';
 
 import { AppModule } from './app/app.module';
+import { loadPackages } from './packages/load-packages';
+import { createRegistrations } from './registrations';
 import { preloadBillingSettingsOverrides } from './settings-overrides.preload';
 import { typeormConfig } from './typeorm.config';
 
@@ -73,7 +76,17 @@ export async function bootstrap(): Promise<void> {
     appLogger.warn(`Environment variable ${legacyKey} is deprecated; use its Script equivalent instead`, 'LegacyEnv');
   }
 
-  await preloadBillingSettingsOverrides();
+  await preloadBillingSettingsOverrides(createRegistrations());
+
+  const installed = await loadPackages();
+
+  reportPackages(installed.packages, new Logger('Packages'));
+
+  const registrations = createRegistrations(installed);
+
+  if (installed.external.length > 0) await preloadBillingSettingsOverrides(registrations);
+
+  for (const [key, document] of registrations.openapi) registerMcpOpenApiDocument(key, document);
 
   const role = getQueueRole();
 
@@ -81,7 +94,7 @@ export async function bootstrap(): Promise<void> {
 
   const runHttp = shouldRunApiHttp(role) || shouldEnableBullBoard(role);
   const extra = await loadContributorNestModulesFromEnv();
-  const appModule = AppModule.register(extra);
+  const appModule = AppModule.register(extra, registrations);
 
   if (!runHttp) {
     const context = await NestFactory.createApplicationContext(appModule, { logger: appLogger });
@@ -98,7 +111,8 @@ export async function bootstrap(): Promise<void> {
   const scheme = httpsOptions ? 'https' : 'http';
   const httpLogger = new Logger('HTTP');
 
-  app.use('/api/webhooks/payments/stripe', express.raw({ type: 'application/json' }), (req, _res, next) => {
+  // The signature of a payment provider covers the raw body.
+  app.use('/api/webhooks/payments', express.raw({ type: () => true }), (req, _res, next) => {
     (req as express.Request & { rawBody?: Buffer }).rawBody = req.body as Buffer;
     next();
   });

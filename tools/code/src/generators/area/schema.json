@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "Area",
+  "title": "Area Generator",
+  "description": "Creates the libraries of one area in the fixed structure, with registration, test setup, lint rules, README and license",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "Key of the area in lower case with hyphens, such as offers",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "Which key?"
+    },
+    "domain": {
+      "type": "string",
+      "description": "Product domain, such as decabill or agenstra",
+      "x-prompt": "Which domain?"
+    },
+    "parts": {
+      "type": "string",
+      "description": "Comma-separated parts: backend, console, api. In Agenstra controller and manager instead of backend. Create only what is needed"
+    },
+    "license": {
+      "type": "string",
+      "enum": ["agpl", "busl", "source-available"],
+      "default": "agpl",
+      "description": "License group in tools/structure/layout.json. Anything but the default is a decision of the owners"
+    },
+    "consoleLicense": {
+      "type": "string",
+      "enum": ["agpl", "busl", "source-available"],
+      "description": "License of the console part, if it is not the one of the other parts"
+    },
+    "description": {
+      "type": "string",
+      "description": "One sentence for the README: what it is for"
+    }
+  },
+  "required": ["key", "domain"]
+}

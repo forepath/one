@@ -1,0 +1,325 @@
+paths:
+  /clients/provisioning/providers:
+    get:
+      summary: List available provisioning providers
+      operationId: listProvisioningProviders
+      security:
+        - bearerAuth: [clients:read]
+      responses:
+        '200':
+          description: Provisioning providers with complete credentials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProvisioningProviderInfo'
+  /clients/provisioning/providers/{providerType}/server-types:
+    get:
+      summary: Get available server types for a provisioning provider
+      operationId: getServerTypes
+      security:
+        - bearerAuth: [clients:read]
+      parameters:
+        - in: path
+          name: providerType
+          required: true
+          schema:
+            type: string
+            enum:
+              [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
+          description: The provisioning provider type (e.g., 'hetzner', 'digital-ocean')
+        - in: query
+          name: location
+          required: false
+          schema:
+            type: string
+            maxLength: 63
+          description: Location the types and prices are for (default - the provider's default location)
+      responses:
+        '200':
+          description: Array of server types with specifications and pricing
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServerType'
+        '400':
+          description: Provider unknown or without complete credentials
+  /clients/provisioning/providers/{providerType}/locations:
+    get:
+      summary: Get available geography options for a provisioning provider
+      operationId: getProviderLocations
+      security:
+        - bearerAuth: [clients:read]
+      parameters:
+        - in: path
+          name: providerType
+          required: true
+          schema:
+            type: string
+            enum:
+              [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
+          description: The provisioning provider type (e.g., 'hetzner', 'digital-ocean')
+      responses:
+        '200':
+          description: Array of locations/regions with human-readable labels
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProviderLocation'
+        '400':
+          description: Provider type not found or invalid
+  /clients/provisioning/provision:
+    post:
+      summary: Provision a new server and create a client
+      operationId: provisionServer
+      security:
+        - bearerAuth: [clients:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProvisionServerDto'
+      responses:
+        '429':
+          description: Too many requests (per-route rate limit)
+        '201':
+          description: Provisioned server with client information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProvisionedServerResponseDto'
+        '400':
+          description: Invalid request or provisioning failed
+  /clients/{id}/provisioning/info:
+    get:
+      summary: Get server information for a provisioned client
+      operationId: getServerInfo
+      security:
+        - bearerAuth: [clients:read]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The UUID of the client
+      responses:
+        '200':
+          description: Server information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerInfo'
+        '404':
+          description: No provisioning reference found for client or client not found
+  /clients/{id}/provisioning:
+    delete:
+      summary: Delete a provisioned server and its associated client
+      operationId: deleteProvisionedServer
+      security:
+        - bearerAuth: [clients:write]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The UUID of the client
+      responses:
+        '204':
+          description: Server and client deleted successfully
+        '400':
+          description: No provisioning reference found for client
+        '403':
+          description: Only workspace managers may delete the provisioned server (it also deletes the workspace)
+        '404':
+          description: Client not found
+
+components:
+  schemas:
+    ProvisioningProviderInfo:
+      type: object
+      required: [type, displayName]
+      properties:
+        type:
+          type: string
+          enum: [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
+          description: The unique provider type identifier (e.g., 'hetzner', 'digital-ocean')
+        displayName:
+          type: string
+          description: Human-readable display name (e.g., 'Hetzner', 'DigitalOcean')
+    ProviderLocation:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          description: Technical slug used for provisioning (e.g. fsn1, fra1)
+        name:
+          type: string
+          description: Human-readable display name from provider API or static fallback
+        city:
+          type: string
+          description: City when provided by the provider API (Hetzner)
+        country:
+          type: string
+          description: ISO country code when provided by the provider API
+    ServerType:
+      type: object
+      required: [id, name, cores, memory, disk]
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the server type (e.g., 'cx11', 'cpx11')
+        name:
+          type: string
+          description: Human-readable name (e.g., 'CX11', 'CPX11')
+        cores:
+          type: integer
+          description: Number of CPU cores
+        memory:
+          type: number
+          description: Amount of RAM in GB
+        disk:
+          type: integer
+          description: Disk size in GB
+        priceMonthly:
+          type: number
+          description: Price per month in EUR (or provider's currency)
+        priceHourly:
+          type: number
+          description: Price per hour in EUR (or provider's currency)
+        currency:
+          type: string
+          description: ISO 4217 currency of the prices (EUR when omitted)
+        description:
+          type: string
+          description: Additional description or notes
+    ProvisionServerDto:
+      type: object
+      required: [providerType, serverType, name, authenticationType]
+      properties:
+        providerType:
+          type: string
+          enum: [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
+          description: The provisioning provider type (e.g., 'hetzner', 'digital-ocean')
+        serverType:
+          type: string
+          description: Server type identifier (e.g., 'cx11', 'cpx11' for Hetzner; 's-1vcpu-1gb', 's-2vcpu-2gb' for DigitalOcean)
+        name:
+          type: string
+          description: Server name/label
+        description:
+          type: string
+          description: Optional description
+        location:
+          type: string
+          description: Location/datacenter identifier (e.g., 'nbg1', 'fsn1' for Hetzner; 'fra1', 'nyc3' for DigitalOcean)
+        authenticationType:
+          $ref: '#/components/schemas/AuthenticationType'
+        apiKey:
+          type: string
+          description: API key (optional, will be auto-generated if not provided for API_KEY type)
+        oidcClientId:
+          type: string
+          description: OIDC client ID (required for oidc authentication type)
+        oidcClientSecret:
+          type: string
+          writeOnly: true
+          description: OIDC client secret (required for oidc authentication type; never returned)
+        oidcIssuer:
+          type: string
+          format: uri
+          description: OIDC issuer (optional, defaults to the controller's OIDC_ISSUER; other issuers must pass the client endpoint SSRF policy)
+        oidcScope:
+          type: string
+          description: Optional space separated scopes for the client credentials grant
+        gitRepositorySetupMode:
+          type: string
+          enum: [clone, empty]
+          description: |
+            Default Git workspace setup for agents on the provisioned instance. `empty` runs `git init` without a remote;
+            omit git URL and credentials when using empty mode.
+        gitRepositoryUrl:
+          type: string
+          description: Optional Git repository URL for agent workspace (clone mode)
+        gitUsername:
+          type: string
+        gitToken:
+          type: string
+        gitPassword:
+          type: string
+        gitPrivateKey:
+          type: string
+        agentDefaultImage:
+          type: string
+        autoEnrichEnabledGlobal:
+          type: string
+          enum: ['true', 'false']
+          description: >
+            Sets AUTO_ENRICH_ENABLED_GLOBAL on the provisioned agent-manager (`false` disables prompt auto-enrichment
+            for that workspace unless a chat turn explicitly enables it).
+        autoEnrichVectorMaxCosineDistance:
+          type: number
+          minimum: 0
+          maximum: 2
+          description: >
+            Sets AUTO_ENRICH_VECTOR_MAX_COSINE_DISTANCE on the provisioned agent-manager (pgvector cosine distance `<=>`;
+            only knowledge chunks with distance <= this value qualify for vector auto-enrichment; default on controller is 1).
+    ProvisionedServerResponseDto:
+      allOf:
+        - $ref: '#/components/schemas/ClientResponseDto'
+        - type: object
+          required: [providerType, serverId, serverName, publicIp, serverStatus]
+          properties:
+            providerType:
+              type: string
+              enum:
+                [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
+              description: Provider type used for provisioning (e.g., 'hetzner', 'digital-ocean')
+            serverId:
+              type: string
+              description: Provider-specific server ID
+            serverName:
+              type: string
+              description: Server name
+            publicIp:
+              type: string
+              description: Public IP address of the server
+            privateIp:
+              type: string
+              description: Private IP address of the server (if applicable)
+            serverStatus:
+              type: string
+              description: Server status (e.g., 'running', 'starting')
+    ServerInfo:
+      type: object
+      required: [serverId, providerType]
+      properties:
+        serverId:
+          type: string
+          description: Provider-specific server ID
+        serverName:
+          type: string
+          description: Server name
+        publicIp:
+          type: string
+          description: Public IP address of the server
+        privateIp:
+          type: string
+          description: Private IP address of the server (if applicable)
+        serverStatus:
+          type: string
+          description: Server status (e.g., 'running', 'starting')
+        providerType:
+          type: string
+          enum: [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
+          description: Provider type used for provisioning (e.g., 'hetzner', 'digital-ocean')

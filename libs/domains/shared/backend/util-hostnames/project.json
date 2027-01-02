@@ -1,0 +1,22 @@
+{
+  "name": "shared-backend-util-hostnames",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/backend/util-hostnames/src",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:backend", "type:util", "license:agpl"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/backend/util-hostnames",
+        "main": "libs/domains/shared/backend/util-hostnames/src/index.ts",
+        "tsConfig": "libs/domains/shared/backend/util-hostnames/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/backend/util-hostnames/*.md",
+          "libs/domains/shared/backend/util-hostnames/LICENSE"
+        ]
+      }
+    }
+  }
+}

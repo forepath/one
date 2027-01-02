@@ -1,7 +1,8 @@
+import type { ExternalContextImportProvider } from '@forepath/agenstra/backend/util-contributor-host';
+
 import type { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
 import { ExternalImportProviderId } from '../entities/external-import.enums';
 import { ExternalImportProviderFactory } from '../providers/external-import-provider.factory';
-import type { ExternalContextImportProvider } from '../providers/external-import-provider.interface';
 
 import { ContextImportOrchestratorService } from './context-import-orchestrator.service';
 

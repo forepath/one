@@ -1,4 +1,6 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { CUSTOMER_CLOUD_ACCOUNT_WRITE_THROTTLE } from '@forepath/decabill/backend/util-contributor-host';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -17,7 +19,6 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   CreateCustomerCloudAccountDto,
   UpdateCustomerCloudAccountDto,
@@ -28,9 +29,6 @@ import {
   type CustomerCloudAccountServiceDto,
 } from '../dto/customer-cloud-account.dto';
 import { CustomerCloudAccountsService } from '../services/customer-cloud-accounts.service';
-
-/** Writes and verifications call the provider API: bounded per caller. */
-export const CUSTOMER_CLOUD_ACCOUNT_WRITE_THROTTLE = { default: { limit: 20, ttl: 60_000 } };
 
 function customerId(req: RequestWithUser): string {
   const user = getUserFromRequest(req);
@@ -43,6 +41,7 @@ function customerId(req: RequestWithUser): string {
 }
 
 /** The caller's own cloud provider accounts ("bring your own cloud"). Credentials are write-only. */
+@SignedIn()
 @Controller('customer-cloud-accounts')
 export class CustomerCloudAccountsController {
   constructor(private readonly accounts: CustomerCloudAccountsService) {}

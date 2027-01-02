@@ -29,7 +29,7 @@ Ordnen Sie Ihr geplantes Profil den **[Systemanforderungen](./system-requirement
 - [ ] PostgreSQL (pgvector) ist für das Profil dimensioniert (lokal ≥2 GiB / Produktion klein ≥4 GiB RAM; Festplatte gemäß [Systemanforderungen](./system-requirements.md#postgresql-pgvector))
 - [ ] Valkey 9 (oder Redis 7.2+) ist für die BullMQ-Historie dimensioniert (Produktion ≥1-2 GiB)
 - [ ] Die Rollen API, Worker und Scheduler sind für die Produktion getrennt (`QUEUE_ROLE`); **ein** Scheduler pro Valkey-Schlüsselpräfix
-- [ ] Die Worker-Parallelität (`QUEUE_WORKER_CONCURRENCY`) ist auf CPU und die Rate Limits des Embedding-Providers abgestimmt
+- [ ] Die Worker-Parallelität (`QUEUE_WORKER_CONCURRENCY_<QUEUE>`) ist auf CPU und die Rate Limits des Embedding-Providers abgestimmt
 - [ ] Speicherlimits für Container sind gesetzt: API (2-4 GiB), Worker (4-8 GiB in Produktion), Scheduler (≤1 GiB)
 
 ### Manager-Host und Agenten
@@ -83,7 +83,7 @@ Führen Sie diese Prüfung nach der Inbetriebnahme per Compose oder Orchestrieru
 - [ ] Beobachten Sie das Speicherwachstum von Valkey durch die aufbewahrte BullMQ-Historie; kürzen oder erweitern Sie bei Bedarf
 - [ ] Überwachen Sie die Docker-Statistiken der Manager-Hosts; stoppen Sie inaktive Agenten, um Arbeitsspeicher freizugeben
 - [ ] Prüfen Sie die Host-Dimensionierung erneut, wenn die Zahl gleichzeitiger Agenten oder der Wissensbestand wächst
-- [ ] Halten Sie `QUEUE_WORKER_CONCURRENCY` innerhalb der Rate Limits von Embedding und Providern
+- [ ] Halten Sie `QUEUE_WORKER_CONCURRENCY_<QUEUE>` innerhalb der Rate Limits von Embedding und Providern
 
 ### Zuverlässigkeit
 

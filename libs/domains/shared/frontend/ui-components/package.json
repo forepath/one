@@ -1,10 +1,11 @@
 {
   "name": "@forepath/shared/frontend/ui-components",
   "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
   "peerDependencies": {
-    "@angular/common": "^22.0.0",
-    "@angular/core": "^22.0.0",
-    "@angular/forms": "^22.0.0"
+    "@angular/common": "22.2.7",
+    "@angular/core": "22.2.7",
+    "@angular/forms": "22.2.7"
   },
   "sideEffects": false
 }

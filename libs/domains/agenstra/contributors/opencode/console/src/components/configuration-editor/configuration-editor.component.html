@@ -1,0 +1,263 @@
+@if (draft.loading()) {
+  <div class="agent-config-editor__loading">
+    <fpc-spinner />
+  </div>
+} @else {
+  <opencode-editor-notices />
+
+  <div
+    class="agent-config-editor__surface"
+    [class.agent-config-editor__surface--with-drift]="session.isDirty() && context.presentation() === 'modal'"
+  >
+    @if (session.isDirty() && context.presentation() === 'modal') {
+      <div class="agent-config-editor__drift bg-warning text-dark px-3 py-1 small">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        <span class="fw-bold" i18n="@@opencode-unsavedChanges">Unsaved changes</span>
+        <span i18n="@@opencode-unsavedChangesHint">Closing without saving will discard your edits.</span>
+      </div>
+    }
+
+    @if (session.mode() === 'raw') {
+      <opencode-raw-configuration />
+    } @else {
+      <fpc-tab-group
+        class="agent-config-editor__settings"
+        orientation="vertical"
+        [activeId]="settingsTab()"
+        ariaLabel="Configuration sections"
+        (activeIdChange)="settingsTab.set($event ?? 'general')"
+      >
+        <fpc-tab
+          id="general"
+          i18n-label="@@opencode-tabGeneral"
+          label="General"
+          i18n-section="@@opencode-sectionCore"
+          section="Core"
+          [actionIcon]="locks.tabLockActionIcon('general')"
+          [actionPressed]="locks.tabLockActionPressed('general')"
+          [actionAriaLabel]="locks.tabLockActionLabel('general')"
+          [actionTitle]="locks.tabLockActionLabel('general')"
+          (action)="locks.toggleTabLock('general')"
+        >
+          <opencode-general-section />
+        </fpc-tab>
+        <fpc-tab
+          id="models"
+          i18n-label="@@opencode-tabModels"
+          label="Models"
+          section="Core"
+          [actionIcon]="locks.tabLockActionIcon('models')"
+          [actionPressed]="locks.tabLockActionPressed('models')"
+          [actionAriaLabel]="locks.tabLockActionLabel('models')"
+          [actionTitle]="locks.tabLockActionLabel('models')"
+          (action)="locks.toggleTabLock('models')"
+        >
+          <opencode-models-section />
+        </fpc-tab>
+        <fpc-tab
+          id="providers"
+          i18n-label="@@opencode-tabProviders"
+          label="Providers"
+          section="Core"
+          [actionIcon]="locks.tabLockActionIcon('providers')"
+          [actionPressed]="locks.tabLockActionPressed('providers')"
+          [actionAriaLabel]="locks.tabLockActionLabel('providers')"
+          [actionTitle]="locks.tabLockActionLabel('providers')"
+          (action)="locks.toggleTabLock('providers')"
+        >
+          <opencode-providers-section />
+        </fpc-tab>
+        <fpc-tab
+          id="mcp"
+          i18n-label="@@opencode-tabMcp"
+          label="MCP"
+          i18n-section="@@opencode-sectionExtensions"
+          section="Extensions"
+          [actionIcon]="locks.tabLockActionIcon('mcp')"
+          [actionPressed]="locks.tabLockActionPressed('mcp')"
+          [actionAriaLabel]="locks.tabLockActionLabel('mcp')"
+          [actionTitle]="locks.tabLockActionLabel('mcp')"
+          (action)="locks.toggleTabLock('mcp')"
+        >
+          <opencode-mcp-section />
+        </fpc-tab>
+        <fpc-tab
+          id="skills"
+          i18n-label="@@opencode-tabSkills"
+          label="Skills & instructions"
+          section="Extensions"
+          [actionIcon]="locks.tabLockActionIcon('skills')"
+          [actionPressed]="locks.tabLockActionPressed('skills')"
+          [actionAriaLabel]="locks.tabLockActionLabel('skills')"
+          [actionTitle]="locks.tabLockActionLabel('skills')"
+          (action)="locks.toggleTabLock('skills')"
+        >
+          <opencode-skills-section />
+        </fpc-tab>
+        <fpc-tab
+          id="commands"
+          i18n-label="@@opencode-tabCommands"
+          label="Commands & plugins"
+          section="Extensions"
+          [actionIcon]="locks.tabLockActionIcon('commands')"
+          [actionPressed]="locks.tabLockActionPressed('commands')"
+          [actionAriaLabel]="locks.tabLockActionLabel('commands')"
+          [actionTitle]="locks.tabLockActionLabel('commands')"
+          (action)="locks.toggleTabLock('commands')"
+        >
+          <opencode-commands-section />
+          <opencode-plugins-section />
+        </fpc-tab>
+        <fpc-tab
+          id="agents"
+          i18n-label="@@opencode-tabAgents"
+          label="Agents"
+          section="Extensions"
+          [actionIcon]="locks.tabLockActionIcon('agents')"
+          [actionPressed]="locks.tabLockActionPressed('agents')"
+          [actionAriaLabel]="locks.tabLockActionLabel('agents')"
+          [actionTitle]="locks.tabLockActionLabel('agents')"
+          (action)="locks.toggleTabLock('agents')"
+        >
+          <opencode-agents-section />
+        </fpc-tab>
+        <fpc-tab
+          id="references"
+          i18n-label="@@opencode-tabReferences"
+          label="References"
+          section="Extensions"
+          [actionIcon]="locks.tabLockActionIcon('references')"
+          [actionPressed]="locks.tabLockActionPressed('references')"
+          [actionAriaLabel]="locks.tabLockActionLabel('references')"
+          [actionTitle]="locks.tabLockActionLabel('references')"
+          (action)="locks.toggleTabLock('references')"
+        >
+          <opencode-references-section />
+        </fpc-tab>
+        <fpc-tab
+          id="permissions"
+          i18n-label="@@opencode-tabPermissions"
+          label="Permissions & policies"
+          i18n-section="@@opencode-sectionSecurity"
+          section="Security"
+          [actionIcon]="locks.tabLockActionIcon('permissions')"
+          [actionPressed]="locks.tabLockActionPressed('permissions')"
+          [actionAriaLabel]="locks.tabLockActionLabel('permissions')"
+          [actionTitle]="locks.tabLockActionLabel('permissions')"
+          (action)="locks.toggleTabLock('permissions')"
+        >
+          <opencode-permissions-section />
+        </fpc-tab>
+        <fpc-tab
+          id="egress"
+          i18n-label="@@opencode-tabEgress"
+          label="Web traffic"
+          i18n-section="@@opencode-sectionSecurity"
+          section="Security"
+          [actionIcon]="locks.tabLockActionIcon('egress')"
+          [actionPressed]="locks.tabLockActionPressed('egress')"
+          [actionAriaLabel]="locks.tabLockActionLabel('egress')"
+          [actionTitle]="locks.tabLockActionLabel('egress')"
+          (action)="locks.toggleTabLock('egress')"
+        >
+          <opencode-egress-section />
+        </fpc-tab>
+        <fpc-tab
+          id="message_filters"
+          i18n-label="@@opencode-tabMessageFilters"
+          label="Message filters"
+          i18n-section="@@opencode-sectionSecurity"
+          section="Security"
+          [actionIcon]="locks.tabLockActionIcon('message_filters')"
+          [actionPressed]="locks.tabLockActionPressed('message_filters')"
+          [actionAriaLabel]="locks.tabLockActionLabel('message_filters')"
+          [actionTitle]="locks.tabLockActionLabel('message_filters')"
+          (action)="locks.toggleTabLock('message_filters')"
+        >
+          <opencode-message-filters-section />
+        </fpc-tab>
+        <fpc-tab
+          id="websearch"
+          i18n-label="@@opencode-tabWebsearch"
+          label="Websearch & network"
+          i18n-section="@@opencode-sectionRuntime"
+          section="Runtime"
+          [actionIcon]="locks.tabLockActionIcon('websearch')"
+          [actionPressed]="locks.tabLockActionPressed('websearch')"
+          [actionAriaLabel]="locks.tabLockActionLabel('websearch')"
+          [actionTitle]="locks.tabLockActionLabel('websearch')"
+          (action)="locks.toggleTabLock('websearch')"
+        >
+          <opencode-websearch-section />
+        </fpc-tab>
+        <fpc-tab
+          id="compaction"
+          i18n-label="@@opencode-tabCompaction"
+          label="Compaction"
+          section="Runtime"
+          [actionIcon]="locks.tabLockActionIcon('compaction')"
+          [actionPressed]="locks.tabLockActionPressed('compaction')"
+          [actionAriaLabel]="locks.tabLockActionLabel('compaction')"
+          [actionTitle]="locks.tabLockActionLabel('compaction')"
+          (action)="locks.toggleTabLock('compaction')"
+        >
+          <opencode-compaction-section />
+        </fpc-tab>
+        <fpc-tab
+          id="formatters"
+          i18n-label="@@opencode-tabFormatters"
+          label="Formatters & attachments"
+          section="Runtime"
+          [actionIcon]="locks.tabLockActionIcon('formatters')"
+          [actionPressed]="locks.tabLockActionPressed('formatters')"
+          [actionAriaLabel]="locks.tabLockActionLabel('formatters')"
+          [actionTitle]="locks.tabLockActionLabel('formatters')"
+          (action)="locks.toggleTabLock('formatters')"
+        >
+          <opencode-formatters-section />
+        </fpc-tab>
+        <fpc-tab
+          id="warming"
+          i18n-label="@@opencode-tabWarming"
+          label="Warming"
+          section="Runtime"
+          [actionIcon]="locks.tabLockActionIcon('warming')"
+          [actionPressed]="locks.tabLockActionPressed('warming')"
+          [actionAriaLabel]="locks.tabLockActionLabel('warming')"
+          [actionTitle]="locks.tabLockActionLabel('warming')"
+          (action)="locks.toggleTabLock('warming')"
+        >
+          <opencode-warming-section />
+        </fpc-tab>
+        <fpc-tab
+          id="overrides"
+          i18n-label="@@opencode-tabOverrides"
+          label="Overrides"
+          i18n-section="@@opencode-sectionAdvanced"
+          section="Advanced"
+          [actionIcon]="locks.tabLockActionIcon('overrides')"
+          [actionPressed]="locks.tabLockActionPressed('overrides')"
+          [actionAriaLabel]="locks.tabLockActionLabel('overrides')"
+          [actionTitle]="locks.tabLockActionLabel('overrides')"
+          (action)="locks.toggleTabLock('overrides')"
+        >
+          <opencode-overrides-section />
+        </fpc-tab>
+      </fpc-tab-group>
+    }
+  </div>
+
+  @if (context.presentation() === 'modal') {
+    <div class="agent-config-editor__actions mt-3 d-flex gap-2 justify-content-end">
+      <fpc-button
+        variant="primary"
+        [loading]="draft.saving()"
+        [disabled]="!session.canSave()"
+        i18n="@@opencode-save"
+        (clicked)="session.save()"
+      >
+        Save
+      </fpc-button>
+    </div>
+  }
+}

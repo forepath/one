@@ -1,13 +1,14 @@
 import { randomUUID } from 'crypto';
 
+import { BILLING_DEFAULT_LANGUAGE_KEY } from '@decabill/platform-api';
+import { AccountingAccountType } from '@forepath/decabill/backend/util-contributor-host';
 import { resolveOutputLanguage } from '@forepath/shared/backend';
+import { toCents, fromCents } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
-import { BILLING_DEFAULT_LANGUAGE_KEY } from '../../services/billing-output-language.service';
 import {
-  AccountingAccountType,
   AccountingPeriodStatus,
   CounterpartyType,
   JournalEntryKind,
@@ -20,7 +21,6 @@ import { AccountingEntryLinkEntity } from '../entities/accounting-entry-link.ent
 import { AccountingJournalEntryEntity } from '../entities/accounting-journal-entry.entity';
 import { AccountingJournalLineEntity } from '../entities/accounting-journal-line.entity';
 import { AccountingPeriodEntity } from '../entities/accounting-period.entity';
-import { toCents, fromCents } from '../utils/accounting-money.util';
 
 import { AccountingBooksCurrencyService } from './accounting-books-currency.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';

@@ -1,4 +1,6 @@
-import { AddonModuleRegistryService, type BillingAddonModule } from './addon-module-registry.service';
+import { type BillingAddonModule } from '@forepath/decabill/backend/util-contributor-host';
+
+import { AddonModuleRegistryService } from './addon-module-registry.service';
 
 describe('AddonModuleRegistryService', () => {
   const createModule = (key: string): BillingAddonModule => ({
@@ -34,5 +36,17 @@ describe('AddonModuleRegistryService', () => {
 
     expect(registry.get('antivirus')).toBe(second);
     expect(registry.list()).toHaveLength(1);
+  });
+
+  it('adds what a contributor declares next to its add-on', () => {
+    const registry = new AddonModuleRegistryService();
+
+    registry.register(createModule('antivirus'));
+    registry.extend('antivirus', ({ displayName }) => ({
+      serviceTabs: [{ id: 'scan', label: displayName, order: 1 }],
+    }));
+
+    expect(registry.get('antivirus')?.serviceTabs).toEqual([{ id: 'scan', label: 'ANTIVIRUS', order: 1 }]);
+    expect(() => registry.extend('missing', () => ({}))).toThrow(/has to declare its add-on/);
   });
 });

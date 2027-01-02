@@ -16,6 +16,7 @@ The webhook page of the billing console lists the endpoints with their state, me
 
 - **Readable event names:** the event picker of the create / edit dialog shows each event with a readable name, a one-sentence description and the raw event type (for example `ticket.comment.created`) underneath. The search matches the name, the description and the raw type. Deliveries and test results show the readable name; hover it for the raw type. Event types the console does not know yet are shown with a name derived from the type.
 - **Signing secret rotation:** **Rotate signing secret** in the row's context menu asks how long the old secret keeps working (immediately, 1 hour, 24 hours (default) or 7 days). During that overlap every delivery is signed with both secrets. The new secret is shown once with a copy button, together with the date until which the old secret stays valid; it cannot be displayed again after the dialog is closed.
+- **Changes at the same time:** if somebody else has changed the webhook in the meantime, the console shows both versions before anything is saved. API clients send the `version` of the webhook in the header `X-Entry-Version` and get 409 with the saved webhook; without the header the last change wins.
 
 ## Authentication modes
 
@@ -89,6 +90,8 @@ Migration `UnifyBillingWebhookEventNames1793800000000` rewrites stored endpoint 
 ## Event catalog
 
 Events are published from the **billing** service after successful mutations. Changes made inside a database transaction (settlements, bank reconciliation, postings, fiscal year and period locks) publish only after the transaction committed; nothing is published when it rolls back.
+
+Packages that you install can add events of their own. When a package is removed, existing subscriptions to its events stay, but nothing is sent for them.
 
 ### Billing and subscriptions
 
@@ -831,7 +834,7 @@ The migration `RemoveSensitiveEventsFromGetWebhooks1796240000000` removed these 
 
 ## Delivery and retries
 
-Deliveries are queued on the `billing` BullMQ queue. Each delivery is retried up to **3 times** with exponential backoff (starting at 5 seconds). Every attempt is logged in the delivery history with its attempt number. The endpoint `consecutive_failures` counter increments only after all retries for an event are exhausted. Endpoints auto-disable after **10** consecutive failed events.
+Deliveries are queued on the `webhooks` BullMQ queue. Each delivery is retried up to **3 times** with exponential backoff (starting at 5 seconds). Every attempt is logged in the delivery history with its attempt number. The endpoint `consecutive_failures` counter increments only after all retries for an event are exhausted. Endpoints auto-disable after **10** consecutive failed events.
 
 ## Delivery log retention
 

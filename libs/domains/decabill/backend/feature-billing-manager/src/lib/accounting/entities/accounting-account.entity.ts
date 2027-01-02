@@ -1,6 +1,5 @@
+import { AccountingAccountRole, AccountingAccountType } from '@forepath/decabill/backend/util-contributor-host';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-
-import { AccountingAccountRole, AccountingAccountType } from '../constants/accounting.constants';
 
 /** General-ledger account of a chart. */
 @Entity('billing_accounting_accounts')

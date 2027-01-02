@@ -1,11 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { OWN_CUSTOMER } from '@decabill/profiles-api';
 import {
   ContributorNavigationFacade,
   BackordersFacade,
   BillingDashboardSocketFacade,
-  CustomerProfileFacade,
   InvoicesFacade,
   ShipmentsFacade,
   ShopFacade,
@@ -15,6 +15,7 @@ import {
   SubscriptionsFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { of, throwError } from 'rxjs';
 
@@ -95,7 +96,17 @@ describe('OverviewComponent (cloud instances bulk actions)', () => {
         { provide: BillingDashboardSocketFacade, useValue: stub() },
         { provide: BackordersFacade, useValue: stub() },
         { provide: ProjectsFacade, useValue: stub() },
-        { provide: CustomerProfileFacade, useValue: stub() },
+        {
+          provide: offeredToken(OWN_CUSTOMER),
+          useValue: {
+            profile$: of(null),
+            loading$: of(false),
+            isUpdating$: of(false),
+            isComplete$: of(false),
+            load: jest.fn(),
+            clear: jest.fn(),
+          },
+        },
         { provide: InvoicesFacade, useValue: stub() },
         { provide: ShopFacade, useValue: stub() },
         { provide: ShipmentsFacade, useValue: stub({ summary$: of(null), summaryFailed$: of(false) }) },
@@ -156,7 +167,17 @@ describe('OverviewComponent (instances pager, X-12)', () => {
         { provide: BillingDashboardSocketFacade, useValue: stub() },
         { provide: BackordersFacade, useValue: stub() },
         { provide: ProjectsFacade, useValue: stub() },
-        { provide: CustomerProfileFacade, useValue: stub() },
+        {
+          provide: offeredToken(OWN_CUSTOMER),
+          useValue: {
+            profile$: of(null),
+            loading$: of(false),
+            isUpdating$: of(false),
+            isComplete$: of(false),
+            load: jest.fn(),
+            clear: jest.fn(),
+          },
+        },
         { provide: InvoicesFacade, useValue: stub() },
         { provide: ShopFacade, useValue: stub() },
         { provide: ShipmentsFacade, useValue: stub({ summary$: of(null), summaryFailed$: of(false) }) },
@@ -202,7 +223,17 @@ describe('OverviewComponent (tabs)', () => {
         { provide: BillingDashboardSocketFacade, useValue: stub({ connect }) },
         { provide: BackordersFacade, useValue: stub() },
         { provide: ProjectsFacade, useValue: stub() },
-        { provide: CustomerProfileFacade, useValue: stub() },
+        {
+          provide: offeredToken(OWN_CUSTOMER),
+          useValue: {
+            profile$: of(null),
+            loading$: of(false),
+            isUpdating$: of(false),
+            isComplete$: of(false),
+            load: jest.fn(),
+            clear: jest.fn(),
+          },
+        },
         { provide: InvoicesFacade, useValue: stub() },
         { provide: ShopFacade, useValue: stub() },
         { provide: ShipmentsFacade, useValue: stub({ summary$: of(null), summaryFailed$: of(false) }) },

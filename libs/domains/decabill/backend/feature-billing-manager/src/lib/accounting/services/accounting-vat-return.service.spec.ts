@@ -1,10 +1,11 @@
-import { TaxCodeKind } from '../constants/accounting.constants';
-import { DE_PROFILE } from '../profiles/countries/de.profile';
+import { TaxCodeKind } from '@forepath/decabill/backend/util-contributor-host';
+
+import { GERMAN_PROFILE } from '../testing/germany.testing';
 
 import { AccountingVatReturnService } from './accounting-vat-return.service';
 
 describe('AccountingVatReturnService', () => {
-  const config = { getConfig: jest.fn(() => ({ profile: DE_PROFILE, vatBasis: 'invoice' })) };
+  const config = { getConfig: jest.fn(() => ({ profile: GERMAN_PROFILE, vatBasis: 'invoice' })) };
   const dataSource = { query: jest.fn() };
   const service = new AccountingVatReturnService(
     dataSource as never,
@@ -14,7 +15,7 @@ describe('AccountingVatReturnService', () => {
     {} as never,
     {} as never,
   );
-  const ustva = DE_PROFILE.vatReturns.find((r) => r.key === 'DE-USTVA')!;
+  const ustva = GERMAN_PROFILE.vatReturns.find((r) => r.key === 'DE-USTVA')!;
   const box = (
     kind: TaxCodeKind,
     role: string,
@@ -92,13 +93,13 @@ describe('AccountingVatReturnService', () => {
     ]);
 
     const zm = await service.calculate(
-      DE_PROFILE.vatReturns.find((r) => r.key === 'DE-ZM')!,
+      GERMAN_PROFILE.vatReturns.find((r) => r.key === 'DE-ZM')!,
       '2026-01-01',
       '2026-03-31',
       {},
     );
     const oss = await service.calculate(
-      DE_PROFILE.vatReturns.find((r) => r.key === 'EU-OSS')!,
+      GERMAN_PROFILE.vatReturns.find((r) => r.key === 'EU-OSS')!,
       '2026-01-01',
       '2026-03-31',
       {},
@@ -176,7 +177,7 @@ describe('AccountingVatReturnService', () => {
     const make = (cfg: Record<string, unknown>) =>
       new AccountingVatReturnService(
         ds as never,
-        { getConfig: () => ({ profile: DE_PROFILE, vatBasis: 'invoice', ...cfg }) } as never,
+        { getConfig: () => ({ profile: GERMAN_PROFILE, vatBasis: 'invoice', ...cfg }) } as never,
         fiscalYears as never,
         journal as never,
         charts as never,
@@ -357,7 +358,7 @@ describe('AccountingVatReturnService', () => {
         new AccountingVatReturnService(
           computeDs as never,
           {
-            getConfig: () => ({ profile: DE_PROFILE, vatBasis: 'invoice', ...cfg }),
+            getConfig: () => ({ profile: GERMAN_PROFILE, vatBasis: 'invoice', ...cfg }),
             isFeatureAvailable: () => true,
           } as never,
           fiscalYears as never,

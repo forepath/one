@@ -1,5 +1,6 @@
+import { EMPTY_CUSTOMER_REFERENCES } from '@decabill/profiles-api';
+
 import { ProjectPricingModel } from '../../projects/entities/project.enums';
-import { EMPTY_CUSTOMER_REFERENCES } from '../../utils/customer-reference.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';

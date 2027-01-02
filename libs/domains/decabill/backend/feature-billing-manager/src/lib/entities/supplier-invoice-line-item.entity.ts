@@ -1,6 +1,5 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-
-import { TaxCategory } from '../constants/tax-category.constants';
 
 import { SupplierInvoiceEntity } from './supplier-invoice.entity';
 

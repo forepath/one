@@ -1,21 +1,44 @@
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
-
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
+import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import {
+  assertProviderAllowed,
   CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
   CustomerCloudAccountMode,
-  type SubscriptionPriceVariant,
+  fallbackServerTypeOf,
   normalizeCustomerCloudAccountMode,
-} from '../../cloud-accounts/constants/customer-cloud.constants';
-import type { CustomerCloudAccountEntity } from '../../cloud-accounts/entities/customer-cloud-account.entity';
-import { CustomerCloudAccountsService } from '../../cloud-accounts/services/customer-cloud-accounts.service';
-import { CustomerCloudCredentialsService } from '../../cloud-accounts/services/customer-cloud-credentials.service';
+  normalizeStoredProviderDefaults,
+  OS_IMAGE_CONFIG_KEY,
+  OS_IMAGE_PROVIDER_REF_CONFIG_KEY,
+  readRequestedOsImage,
+  resolvePlanAllowedProviders,
+  resolveServiceTypeAllowedProviders,
+  stripOsImageFromRequestedConfig,
+  stripOsImageInternalKeysFromConfig,
+  stripProviderFromRequestedConfig,
+  type SubscriptionPriceVariant,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { DEFAULT_CURRENCY, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable, Optional, Inject } from '@nestjs/common';
+
+import {
+  BILLING_BASE_PRICE_CONFIG_KEY,
+  BILLING_FIRST_BASE_PRICE_CONFIG_KEY,
+} from '../../catalog/constants/period-price.constants';
 import {
   addonPricingViewFor,
   ignoresInfrastructureBase,
   planPricingViewFor,
   priceVariantOf,
-} from '../../cloud-accounts/utils/customer-cloud-pricing.utils';
+} from '../../catalog/utils/customer-cloud-pricing.utils';
+import {
+  extractBillingBasePriceOverride,
+  extractFirstBillingBasePrice,
+  resolvePeriodTotalPrice,
+  resolveSubscriptionBillingBaseOverride,
+} from '../../catalog/utils/period-price.utils';
+import type { CustomerCloudAccountEntity } from '../../cloud-accounts/entities/customer-cloud-account.entity';
+import { CustomerCloudAccountsService } from '../../cloud-accounts/services/customer-cloud-accounts.service';
+import { CustomerCloudCredentialsService } from '../../cloud-accounts/services/customer-cloud-credentials.service';
 import type { CreateSubscriptionDto } from '../../dto/create-subscription.dto';
 import type { AddonEntity } from '../../entities/addon.entity';
 import { BillingIntervalType, type ServicePlanEntity } from '../../entities/service-plan.entity';
@@ -26,9 +49,7 @@ import { AddonOrderingService } from '../../services/addon-ordering.service';
 import { AddonRuntimeGuardService } from '../../services/addon-runtime-guard.service';
 import { AddonService } from '../../services/addon.service';
 import { AvailabilityService } from '../../services/availability.service';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { IntegratedStackRegistryService } from '../../services/integrated-stack-registry.service';
-import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { OsImageSelectionService } from '../../services/os-image-selection.service';
 import { PlanInfrastructurePriceService } from '../../services/plan-infrastructure-price.service';
 import { PricingService } from '../../services/pricing.service';
@@ -38,28 +59,18 @@ import { ProviderServerTypesService } from '../../services/provider-server-types
 import { ScriptService } from '../../services/script.service';
 import { NO_START_RATES, type OrderStartRates, StartRatesService } from '../../services/start-rates.service';
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
+import { stripPlatformControlledConfig } from '../../subscriptions/utils/requested-config.utils';
 import { assertAddonConfigsMatchSelection, assertAddonConfigsValid } from '../../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../../utils/addon-pricing.util';
 import { validateConfigSchema } from '../../utils/config-validation.utils';
-import { roundCurrencyAmount } from '../../utils/currency-amount.util';
 import {
   applyIntegratedStackOrderHooks,
   canonicalizeOrderServiceInConfig,
   provisioningServiceAllowlist,
 } from '../../utils/integrated-stack-order.utils';
-import {
-  OS_IMAGE_CONFIG_KEY,
-  OS_IMAGE_PROVIDER_REF_CONFIG_KEY,
-  readRequestedOsImage,
-  stripOsImageFromRequestedConfig,
-  stripOsImageInternalKeysFromConfig,
-} from '../../utils/os-image.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../../utils/pricing-tax.utils';
 import { isProviderUsable, resolveOrderProvider } from '../../utils/provider-availability.utils';
-import { fallbackServerTypeOf } from '../../utils/provider-defaults.utils';
-import { normalizeStoredProviderDefaults } from '../../utils/provider-env-defaults.utils';
 import {
   mirrorGeographyInConfig,
   readRequestedGeography,
@@ -69,32 +80,17 @@ import {
   stripGeographyFromRequestedConfig,
 } from '../../utils/provider-location.utils';
 import {
-  assertProviderAllowed,
-  resolvePlanAllowedProviders,
-  resolveServiceTypeAllowedProviders,
-  stripProviderFromRequestedConfig,
-} from '../../utils/provider-selection.utils';
-import {
   assertServerTypeAllowed,
   normalizeAllowedServerTypes,
   resolveDefaultServerTypeForProvider,
   stripServerTypeByProviderFromConfig,
   stripServerTypeFromRequestedConfig,
 } from '../../utils/provider-server-type.utils';
-import { stripPlatformControlledConfig } from '../../utils/requested-config.utils';
 import {
   applyResolvedProvisioningSelectionToConfig,
   resolveOrderProvisioningSelection,
 } from '../../utils/scripts/plan-provisioning-options.utils';
 import { normalizeProvisioningService } from '../../utils/scripts/script-dispatch.utils';
-import {
-  BILLING_BASE_PRICE_CONFIG_KEY,
-  BILLING_FIRST_BASE_PRICE_CONFIG_KEY,
-  extractBillingBasePriceOverride,
-  extractFirstBillingBasePrice,
-  resolvePeriodTotalPrice,
-  resolveSubscriptionBillingBaseOverride,
-} from '../../utils/server-type-billing.utils';
 
 export interface PreparedPlanOrderResult {
   effectiveConfig: Record<string, unknown>;
@@ -161,7 +157,7 @@ export interface OfferStartPrices {
 @Injectable()
 export class SubscriptionOrderPreparationService {
   constructor(
-    private readonly customerProfilesService: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly serviceTypesRepository: ServiceTypesRepository,
     private readonly addonService: AddonService,
@@ -169,8 +165,8 @@ export class SubscriptionOrderPreparationService {
     private readonly scriptService: ScriptService,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly addonChildren: AddonChildrenService,
@@ -377,7 +373,7 @@ export class SubscriptionOrderPreparationService {
     options?: PrepareForUserOptions,
   ): Promise<PreparedPlanOrderContext> {
     const throwOnUnavailable = options?.throwOnUnavailable !== false;
-    const profile = await this.customerProfilesService.getByUserId(userId);
+    const profile = await this.customerProfilesService.findByUserId(userId);
 
     if (!this.customerProfilesService.isProfileComplete(profile)) {
       throw new BadRequestException(

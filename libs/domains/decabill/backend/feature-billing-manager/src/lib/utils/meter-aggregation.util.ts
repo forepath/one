@@ -1,4 +1,5 @@
-import type { MeterAggregator } from '../entities/meter.entity';
+import type { MeterAggregator } from '@forepath/decabill/backend/util-contributor-host';
+
 import type { UsageAttachmentType } from '../entities/usage-record.entity';
 
 export type MeterUsageEntry = {

@@ -1,3 +1,4 @@
+import { WORKSPACES, WORKSPACE_ACCESS, type WorkspaceAccessApi, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   AGENT_GRAPH_LIMITS,
   type AgentGraphDocument,
@@ -16,14 +17,13 @@ import {
   ClientUsersRepository,
   ensureClientAccess,
   getUserFromRequest,
-  RequireScopes,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
+import { Inject, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentGraphProxyService } from '../services/client-agent-graph-proxy.service';
-import { ClientsService } from '../services/clients.service';
 import { WorkspaceGraphSnapshotService } from '../services/workspace-graph-snapshot.service';
 import { WorkspaceGraphViewService } from '../services/workspace-graph-view.service';
 import {
@@ -52,14 +52,15 @@ const CHATS_SCOPE = 'agent_chats:read';
  * limits them to the workspace's own environments. Graph data mirrors other resources, so PAT callers also need
  * the scopes of the mirrored resource (files, chats, tickets, knowledge).
  */
+@SignedIn()
 @Controller()
 export class ClientsGraphController {
   constructor(
     private readonly graphProxy: ClientAgentGraphProxyService,
     private readonly snapshots: WorkspaceGraphSnapshotService,
     private readonly views: WorkspaceGraphViewService,
-    private readonly clientsService: ClientsService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACE_ACCESS) private readonly clientsService: WorkspaceAccessApi,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

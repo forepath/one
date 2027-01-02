@@ -46,7 +46,7 @@ export class SessionRefreshController {
 
   constructor(private readonly userSessionService: UserSessionService) {}
 
-  @Public()
+  @Public({ reason: 'The access token may already have ended', protectedBy: 'refresh token, used once' })
   @Throttle(SESSION_REFRESH_THROTTLE)
   @Post('refresh')
   @HttpCode(HttpStatus.OK)

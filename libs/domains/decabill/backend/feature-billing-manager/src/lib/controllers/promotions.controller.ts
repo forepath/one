@@ -1,4 +1,6 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Body, Controller, Get, ParseIntPipe, Post, Query, Req } from '@nestjs/common';
 import { IsEnum, IsISO8601, IsNotEmpty, IsOptional, IsString, IsUUID, ValidateIf } from 'class-validator';
 
@@ -10,8 +12,6 @@ import type {
   ValidatePromotionDto,
 } from '../dto/promotion.dto';
 import { PromotionRedemptionService } from '../services/promotion-redemption.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
-import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 class ValidatePromotionBodyDto implements ValidatePromotionDto {
   @IsString()
@@ -52,6 +52,7 @@ class RedeemPromotionBodyDto implements RedeemPromotionDto {
   currency?: string;
 }
 
+@SignedIn()
 @Controller('promotions')
 @RequireScopes('promotions:read')
 export class PromotionsController {

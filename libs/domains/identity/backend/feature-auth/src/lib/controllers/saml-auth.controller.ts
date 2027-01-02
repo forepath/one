@@ -1,4 +1,5 @@
 import { Public } from '@forepath/identity/backend';
+import { RequireInteractiveSession } from '@forepath/shared/backend/util-access';
 import {
   BadRequestException,
   Body,
@@ -17,7 +18,6 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 
-import { RequireInteractiveSession } from '../decorators/require-scopes.decorator';
 import { LogoutDto } from '../dto/auth/logout.dto';
 import { SamlTokenExchangeDto } from '../dto/auth/saml-token-exchange.dto';
 import { type AuthenticatedUsersRequestUser, UsersAuthGuard } from '../guards/users-auth.guard';
@@ -42,7 +42,7 @@ export class SamlAuthController {
     private readonly authService: AuthService,
   ) {}
 
-  @Public()
+  @Public({ reason: 'Part of the sign-in', protectedBy: 'only starts the sign-in, and request limit' })
   @Throttle(SAML_THROTTLE)
   @Get('saml/login')
   async login(
@@ -69,7 +69,7 @@ export class SamlAuthController {
   }
 
   /** Assertion Consumer Service (HTTP-POST binding). Always redirects to the console callback. */
-  @Public()
+  @Public({ reason: 'Part of the sign-in', protectedBy: 'signature of the identity provider and single-use state' })
   @Throttle(SAML_THROTTLE)
   @Post('saml/acs')
   async assertionConsumerService(@Body() body: Record<string, unknown>, @Res() res: Response): Promise<void> {
@@ -80,7 +80,7 @@ export class SamlAuthController {
     res.redirect(HttpStatus.SEE_OTHER, location);
   }
 
-  @Public()
+  @Public({ reason: 'Part of the sign-in', protectedBy: 'single-use code and request limit' })
   @Throttle(SAML_THROTTLE)
   @Post('saml/token')
   @HttpCode(HttpStatus.OK)
@@ -91,7 +91,7 @@ export class SamlAuthController {
     return applySessionTransport(req, res, session, body);
   }
 
-  @Public()
+  @Public({ reason: 'The identity provider reads how to send its answers', protectedBy: 'contains no secrets' })
   @Get('saml/metadata')
   @Header('Content-Type', 'application/samlmetadata+xml; charset=utf-8')
   metadata(): string {

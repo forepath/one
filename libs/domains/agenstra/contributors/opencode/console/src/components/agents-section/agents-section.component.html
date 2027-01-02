@@ -1,0 +1,115 @@
+<h3
+  class="agent-config-editor__section-heading agent-config-editor__section-heading--with-lock"
+  opencodeLockHeading="/agents"
+>
+  <span i18n="@@opencode-agentsHeading">Agents</span>
+</h3>
+<opencode-configuration-map-list
+  [entries]="agentEntries()"
+  [entryTemplate]="agentEntryTpl"
+  [disabled]="draft.isLocked('/agents')"
+  emptyLabel="No agent overrides yet."
+  addLabel="Agent"
+  i18n-addLabel="@@opencode-addAgentLabel"
+  ariaLabel="Agents"
+  (add)="entries.addMapEntry('agents', $event, { mode: 'all' })"
+  (remove)="entries.removeMapEntry('agents', $event)"
+/>
+<ng-template #agentEntryTpl let-key>
+  <opencode-settings-row
+    title="Description"
+    description="Short help text shown in the UI"
+    [dirty]="entries.isMapEntryFieldDirty('agents', key, 'description')"
+  >
+    <fpc-form-control
+      [ngModel]="entries.mapEntryString('agents', key, 'description')"
+      (ngModelChange)="entries.setMapEntryString('agents', key, 'description', $event)"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Mode"
+    description="all, primary, or subagent"
+    [dirty]="entries.isMapEntryFieldDirty('agents', key, 'mode')"
+  >
+    <fpc-form-control
+      controlType="select"
+      [ngModel]="entries.mapEntryString('agents', key, 'mode')"
+      (ngModelChange)="entries.setMapEntryString('agents', key, 'mode', $event)"
+    >
+      <option value="">{{ defaultOptionLabel }}</option>
+      @for (mode of agentModes; track mode) {
+        <option [value]="mode">{{ agentModeLabel(mode) }}</option>
+      }
+    </fpc-form-control>
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Model"
+    description="provider/model"
+    [dirty]="entries.isMapEntryFieldDirty('agents', key, 'model')"
+  >
+    <opencode-provider-model-select
+      [inputId]="'agentConfig-agents-model-' + key"
+      [value]="entries.mapEntryString('agents', key, 'model')"
+      (valueChange)="entries.setMapEntryString('agents', key, 'model', $event)"
+      [providers]="providers.entryModelProviders()"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="System prompt"
+    description="Custom system prompt for this agent"
+    [dirty]="entries.isMapEntryFieldDirty('agents', key, 'system')"
+  >
+    <fpc-form-control
+      controlType="textarea"
+      [rows]="4"
+      [ngModel]="entries.mapEntryString('agents', key, 'system')"
+      (ngModelChange)="entries.setMapEntryString('agents', key, 'system', $event)"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Color"
+    description="Theme color or hex"
+    [dirty]="entries.isMapEntryFieldDirty('agents', key, 'color')"
+  >
+    <fpc-form-control
+      [ngModel]="entries.mapEntryString('agents', key, 'color')"
+      (ngModelChange)="entries.setMapEntryString('agents', key, 'color', $event)"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Steps"
+    description="Maximum tool/turn steps for this agent"
+    [dirty]="entries.isMapEntryFieldDirty('agents', key, 'steps')"
+  >
+    <fpc-form-control
+      controlType="input"
+      inputType="number"
+      [ngModel]="entries.mapEntryNumber('agents', key, 'steps') ?? ''"
+      (ngModelChange)="entries.setMapEntryNumber('agents', key, 'steps', $event)"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Disabled"
+    description="Disable this agent definition"
+    [dirty]="entries.isMapEntryFieldDirty('agents', key, 'disabled')"
+  >
+    <input
+      type="checkbox"
+      class="form-check-input"
+      [ngModel]="entries.mapEntryBoolean('agents', key, 'disabled')"
+      (ngModelChange)="entries.setMapEntryBoolean('agents', key, 'disabled', $event)"
+    />
+  </opencode-settings-row>
+  <opencode-settings-row
+    title="Hidden"
+    description="Hide from pickers but keep callable"
+    [dirty]="entries.isMapEntryFieldDirty('agents', key, 'hidden')"
+  >
+    <input
+      type="checkbox"
+      class="form-check-input"
+      [ngModel]="entries.mapEntryBoolean('agents', key, 'hidden')"
+      (ngModelChange)="entries.setMapEntryBoolean('agents', key, 'hidden', $event)"
+    />
+  </opencode-settings-row>
+</ng-template>

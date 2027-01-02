@@ -1,6 +1,7 @@
 import type { Server as HttpServer } from 'http';
 import { parse as parseUrl } from 'url';
 
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
@@ -8,19 +9,18 @@ import {
   type RequestWithUser,
   UserRole,
 } from '@forepath/identity/backend';
-import { resolveWebsocketCorsOriginEnv } from '@forepath/shared/shared/util-network-address';
-import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
-import type { Server as SocketIoServer } from 'socket.io';
-import WebSocket = require('ws');
-
-import { VNC_TICKET_SUBPROTOCOL_PREFIX, VNC_WEBSOCKET_PATH } from '../constants/vnc.constants';
-import { ClientsRepository } from '../repositories/clients.repository';
-import { ControllerVncTicketService } from '../services/controller-vnc-ticket.service';
 import {
   extractVncTicketFromProtocols,
   isAllowedWebsocketOrigin,
   selectVncWebsocketProtocol,
-} from '../utils/vnc-websocket.utils';
+} from '@forepath/shared/backend/util-vnc-websocket';
+import { resolveWebsocketCorsOriginEnv } from '@forepath/shared/shared/util-network-address';
+import { Inject, Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
+import type { Server as SocketIoServer } from 'socket.io';
+import WebSocket = require('ws');
+
+import { VNC_TICKET_SUBPROTOCOL_PREFIX, VNC_WEBSOCKET_PATH } from '../constants/vnc.constants';
+import { ControllerVncTicketService } from '../services/controller-vnc-ticket.service';
 
 import { ClientsGateway } from './clients.gateway';
 
@@ -41,7 +41,7 @@ export class VncGateway implements OnApplicationBootstrap, OnModuleDestroy {
   constructor(
     private readonly clientsGateway: ClientsGateway,
     private readonly controllerVncTicketService: ControllerVncTicketService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 
@@ -70,7 +70,7 @@ export class VncGateway implements OnApplicationBootstrap, OnModuleDestroy {
         return;
       }
 
-      if (!isAllowedWebsocketOrigin(request.headers.origin, resolveWebsocketCorsOriginEnv())) {
+      if (!isAllowedWebsocketOrigin(request.headers.origin, resolveWebsocketCorsOriginEnv(), process.env.NODE_ENV)) {
         this.logger.warn('Rejected controller VNC upgrade: Origin not allowed');
         socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
         socket.destroy();

@@ -13,17 +13,24 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AdminBillingService,
-  AdminDatevExportsFacade,
-  BillingCapabilitiesFacade,
-  isQueuedDatevExportEntry,
-  resolveBillingTenantDisplayName,
   type AdminDatevExportListEntry,
   type AdminDatevExportListItem,
+  AdminDatevExportsFacade,
+  BillingCapabilitiesFacade,
+  type DatevExportScope,
+  isQueuedDatevExportEntry,
+  resolveBillingTenantDisplayName,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import type { DatevExportScope } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  BillingTenantSwitchComponent,
+  type BillingTenantSwitchOption,
+} from '@forepath/decabill/frontend/feature-tenant-switch';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbBulkSummary, dbCopyIdItem, DB_DL_DOWNLOAD } from '@forepath/decabill/frontend/ui-texts';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -43,24 +50,18 @@ import {
   type FpcTableState,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
+import { requiredNumberInput } from '@forepath/shared/frontend/util-number-input';
 import { combineLatest, firstValueFrom, map } from 'rxjs';
 
-import { formatBillingDateTime } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import {
   getDatevExportScopeLabel,
   getDatevExportStatusBadgeTone,
   getDatevExportStatusLabel,
 } from '../billing-status-labels';
 import { resolveBillingAdminUserLabel } from '../billing-user-select';
-import { requiredNumberInput } from '../optional-number-input.util';
-import { dbBulkSummary, dbCopyIdItem, DB_DL_DOWNLOAD } from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
-import {
-  BillingTenantSwitchComponent,
-  type BillingTenantSwitchOption,
-} from '../shared/tenant-switch/tenant-switch.component';
 
 @Component({
   selector: 'framework-admin-datev-exports-page',
@@ -282,7 +283,7 @@ export class AdminDatevExportsPageComponent implements OnInit {
       async (item) => {
         const blob = await firstValueFrom(this.billingService.downloadDatevExport(item.id, viewTenantId));
 
-        this.saveBlob(blob, item.fileName?.trim() || `datev-export-${this.exportPrimaryTitle(item)}.zip`);
+        saveFile(blob, item.fileName?.trim() || `datev-export-${this.exportPrimaryTitle(item)}.zip`);
       },
       1,
     );
@@ -320,16 +321,6 @@ export class AdminDatevExportsPageComponent implements OnInit {
     return this.exportItem(item)?.completedAt ?? undefined;
   }
 
-  private saveBlob(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
-  }
-
   tenantTabLabel(tenantId: string): string {
     if (tenantId === this.homeTenantId) {
       return this.homeTenantTabLabel;
@@ -344,7 +335,7 @@ export class AdminDatevExportsPageComponent implements OnInit {
 
   openExportModal(): void {
     this.resetTriggerForm();
-    showBillingModal(this.exportModalOpen);
+    showModal(this.exportModalOpen);
   }
 
   onScopeTabChange(tabId: string | null): void {
@@ -443,7 +434,7 @@ export class AdminDatevExportsPageComponent implements OnInit {
   }
 
   private registerModalCloseWatcher(): void {
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.triggerLoading$,
       error$: this.triggerError$,
       open: this.exportModalOpen,

@@ -1,0 +1,80 @@
+<div class="antivirus-tab d-flex flex-column h-100 min-h-0">
+  @if (error(); as err) {
+    <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="antivirus-error" />
+  }
+
+  <div class="antivirus-tab__layout flex-grow-1 min-h-0">
+    @if (isDetailsVisible()) {
+      <div class="antivirus-tab__main min-h-0">
+        <div class="antivirus-tab__main-toolbar">
+          <fpc-button
+            variant="dark"
+            (clicked)="sidebarOpen.set(!sidebarOpen())"
+            [attr.aria-expanded]="sidebarOpen()"
+            aria-controls="antivirusSidebar"
+            class="d-lg-none"
+          >
+            <i class="bi bi-layout-sidebar me-1" aria-hidden="true"></i>
+            <span i18n="@@antivirus-showSections">Overview</span>
+          </fpc-button>
+        </div>
+
+        @if (sectionError(); as err) {
+          <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="antivirus-section-error" />
+        }
+
+        <div class="antivirus-tab__main-body overflow-auto" data-testid="antivirus-panels">
+          @switch (selection()?.type) {
+            @case ('status') {
+              <decabill-antivirus-status />
+            }
+            @case ('scan') {
+              <decabill-antivirus-scan (confirmationRequested)="ask($event)" />
+            }
+            @case ('quarantine') {
+              <decabill-antivirus-quarantine (confirmationRequested)="ask($event)" />
+            }
+            @case ('schedule') {
+              <decabill-antivirus-schedule />
+            }
+          }
+        </div>
+      </div>
+    }
+
+    @if (sidebarOpen() && isDetailsVisible()) {
+      <button
+        type="button"
+        class="antivirus-tab__backdrop d-lg-none"
+        (click)="sidebarOpen.set(false)"
+        i18n-aria-label="@@antivirus-closeSidebar"
+        aria-label="Close overview panel"
+      ></button>
+    }
+
+    <aside
+      id="antivirusSidebar"
+      class="antivirus-tab__sidebar"
+      [class.antivirus-tab__sidebar--open]="sidebarOpen()"
+      [class.antivirus-tab__sidebar--full]="!isDetailsVisible()"
+      aria-label="Antivirus"
+      i18n-aria-label="@@antivirus-title"
+    >
+      <decabill-antivirus-sidebar (opened)="open($event)" (scanRequested)="scanDialogOpen.set(true)" />
+    </aside>
+  </div>
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  [title]="confirmation()?.title ?? ''"
+  [message]="confirmation()?.message ?? ''"
+  [confirmLabel]="confirmation()?.confirmLabel ?? ''"
+  [danger]="confirmation()?.danger ?? false"
+  [warning]="!(confirmation()?.danger ?? false)"
+  (confirmed)="closeConfirmation(true)"
+  (cancelled)="closeConfirmation(false)"
+  data-testid="antivirus-confirm"
+/>
+
+<decabill-antivirus-scan-dialog [(open)]="scanDialogOpen" />

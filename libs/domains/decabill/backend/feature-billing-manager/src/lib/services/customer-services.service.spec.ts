@@ -1,5 +1,6 @@
+import { registerProviderKind } from '@forepath/decabill/backend/util-contributor-host';
+
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
-import { registerProviderKind } from '../utils/service-kind.utils';
 
 import { CustomerServicesService, MAX_SERVICE_LIST_LIMIT, SERVICE_STATE_MAX_AGE_MS } from './customer-services.service';
 

@@ -1,3 +1,5 @@
+import { DocumentDeliveryChannel, type SpoolJob } from '@decabill/output-api';
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -17,10 +19,6 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { SpoolDownloadService } from '../../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   DunningCaseListQueryDto,
   IssueDunningNoticeDto,
@@ -35,6 +33,7 @@ import {
 import { CollectionService } from '../services/collection.service';
 import { DunningConfigService } from '../services/dunning-config.service';
 import { DunningLevelsService } from '../services/dunning-levels.service';
+import { DunningPrintsService } from '../services/dunning-prints.service';
 import { DunningViewService } from '../services/dunning-view.service';
 import { DunningService } from '../services/dunning.service';
 
@@ -63,7 +62,7 @@ export class AdminDunningController {
     private readonly views: DunningViewService,
     private readonly config: DunningConfigService,
     private readonly collection: CollectionService,
-    private readonly spoolDownloads: SpoolDownloadService,
+    private readonly prints: DunningPrintsService,
   ) {}
 
   /** Tenant dunning setup at a glance (modes, interest rule, thresholds, collection availability). */
@@ -226,7 +225,7 @@ export class AdminDunningController {
     @Param('noticeId', new ParseUUIDPipe({ version: '4' })) noticeId: string,
     @Req() req?: RequestWithUser,
   ) {
-    const { job } = await this.dunning.sendNotice(noticeId, DocumentDeliveryChannel.EMAIL, adminUserId(req));
+    const job = await this.dunning.sendNotice(noticeId, DocumentDeliveryChannel.EMAIL, adminUserId(req));
 
     return { noticeId, spoolJobId: job.id };
   }
@@ -238,7 +237,7 @@ export class AdminDunningController {
     @Param('noticeId', new ParseUUIDPipe({ version: '4' })) noticeId: string,
     @Req() req?: RequestWithUser,
   ) {
-    const { job } = await this.dunning.sendNotice(noticeId, DocumentDeliveryChannel.LETTER, adminUserId(req));
+    const job = await this.dunning.sendNotice(noticeId, DocumentDeliveryChannel.LETTER, adminUserId(req));
 
     return { noticeId, spoolJobId: job.id };
   }
@@ -263,8 +262,8 @@ export class AdminDunningController {
   async spoolNoticePdf(
     @Param('noticeId', new ParseUUIDPipe({ version: '4' })) noticeId: string,
     @Req() req?: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spoolDownloads.dunningNotice(noticeId, adminUserId(req)));
+  ): Promise<SpoolJob> {
+    return await this.prints.printNotice(noticeId, adminUserId(req));
   }
 
   @Get('dunning/notices/:noticeId/pdf')

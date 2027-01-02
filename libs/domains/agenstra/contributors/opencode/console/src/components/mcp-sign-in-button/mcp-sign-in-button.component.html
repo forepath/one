@@ -1,0 +1,15 @@
+<fpc-button
+  [variant]="runtime.mcpAuthConnected(entryKey()) ? 'success' : 'secondary'"
+  iconOnly
+  [disabled]="runtime.mcpAuthButtonDisabled(entryKey())"
+  (clicked)="runtime.startMcpInteractiveAuth(entryKey())"
+  [attr.aria-label]="title()"
+  [title]="title()"
+>
+  <i
+    class="bi"
+    [class.bi-key]="!runtime.mcpAuthConnected(entryKey())"
+    [class.bi-check-lg]="runtime.mcpAuthConnected(entryKey())"
+    aria-hidden="true"
+  ></i>
+</fpc-button>

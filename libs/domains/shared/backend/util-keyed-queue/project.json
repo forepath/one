@@ -1,0 +1,22 @@
+{
+  "name": "shared-backend-util-keyed-queue",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/backend/util-keyed-queue/src",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:backend", "type:util", "license:agpl"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/backend/util-keyed-queue",
+        "main": "libs/domains/shared/backend/util-keyed-queue/src/index.ts",
+        "tsConfig": "libs/domains/shared/backend/util-keyed-queue/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/backend/util-keyed-queue/*.md",
+          "libs/domains/shared/backend/util-keyed-queue/LICENSE"
+        ]
+      }
+    }
+  }
+}

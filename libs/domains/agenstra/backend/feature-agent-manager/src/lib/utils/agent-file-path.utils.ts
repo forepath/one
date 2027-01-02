@@ -8,7 +8,7 @@ const CONTROL_CHARACTERS = /[\x01-\x1f\x7f]/;
 
 /**
  * System-scope roots trusted writers must never target: OS / runtime trees and the managed environment.
- * Root-installed layer files belong in agent-specific locations (e.g. `/opt/…`, `~/.config/opencode`).
+ * Root-installed layer files belong in agent-specific locations (e.g. `/opt/…`, `~/.config/<assistant>`).
  */
 export const PROTECTED_SYSTEM_PATH_ROOTS = [
   '/bin',
@@ -168,7 +168,7 @@ export function resolveWorkspaceFilePath(
 }
 
 /**
- * Resolve a path for trusted system writers (OpenCode layer files, context attachments).
+ * Resolve a path for trusted system writers (layer files of the assistant, context attachments).
  * Relative paths and absolute paths inside the workspace resolve to the workspace scope;
  * other absolute paths resolve to the system scope (never the filesystem root).
  * @throws BadRequestException for invalid paths

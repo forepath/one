@@ -1,0 +1,30 @@
+// The panels fill the scroll area of the tab: the grid stretches its last panel to the bottom of this element.
+:host {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+fpc-panel-grid {
+  flex: 1 0 auto;
+}
+
+// Lists in the panels: the panel grid already draws the line under the last row (no double border).
+.update-manager-packages ::ng-deep fpc-list-item:last-child::after {
+  display: none;
+}
+
+.update-manager-packages__name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.update-manager-packages__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  width: 100%;
+}

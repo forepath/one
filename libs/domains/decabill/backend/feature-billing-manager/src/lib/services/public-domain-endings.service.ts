@@ -1,27 +1,25 @@
-import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable } from '@nestjs/common';
-
+import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import {
+  type AddonInfrastructurePrice,
   CustomerCloudAccountMode,
   normalizeCustomerCloudAccountMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
+  serviceKindOf,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { isKnownCurrency, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable, Inject } from '@nestjs/common';
+
 import type { PublicDomainEndingDto, PublicDomainPriceDto } from '../dto/public-domain-endings.dto';
 import type { AddonEntity } from '../entities/addon.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
-import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { usablePlanProviders } from '../utils/provider-availability.utils';
-import { serviceKindOf } from '../utils/service-kind.utils';
 
 import { AddonChildrenService } from './addon-children.service';
-import type { AddonInfrastructurePrice } from './addon-module-registry.service';
 import { AddonOrderingService } from './addon-ordering.service';
 import { AddonService } from './addon.service';
 import { CustomerCatalogPricingService } from './customer-catalog-pricing.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { StartRatesService } from './start-rates.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 /** Price list of the domain endings that can be ordered, priced like the order itself. */
 @Injectable()
@@ -33,8 +31,8 @@ export class PublicDomainEndingsService {
     private readonly startRates: StartRatesService,
     private readonly addonChildren: AddonChildrenService,
     private readonly addons: AddonService,
-    private readonly taxes: TaxCalculationService,
-    private readonly taxContext: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxes: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly taxContext: TaxContextApi,
   ) {}
 
   /** One entry per ending; with several plans the cheapest one. Endings without a price in the currency are left out. */

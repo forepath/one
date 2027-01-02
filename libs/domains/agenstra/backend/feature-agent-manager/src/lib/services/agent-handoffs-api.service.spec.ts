@@ -1,3 +1,5 @@
+import { type AgentsApi } from '@agenstra/agents-api';
+import { type AssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   BadRequestException,
   ConflictException,
@@ -5,9 +7,6 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-
-import type { AgentProviderFactory } from '../providers/agent-provider.factory';
-import type { AgentsRepository } from '../repositories/agents.repository';
 
 import { AgentActiveTurnsService } from './agent-active-turns.service';
 import type { AgentChatSessionsService } from './agent-chat-sessions.service';
@@ -32,8 +31,8 @@ describe('AgentHandoffsApiService', () => {
     new AgentHandoffsApiService(
       turns,
       chatSessions as unknown as AgentChatSessionsService,
-      agentsRepository as unknown as AgentsRepository,
-      { getProvider: jest.fn().mockReturnValue(provider) } as unknown as AgentProviderFactory,
+      agentsRepository as unknown as AgentsApi,
+      { getProvider: jest.fn().mockReturnValue(provider) } as unknown as AssistantsApi,
     );
 
   beforeEach(() => {

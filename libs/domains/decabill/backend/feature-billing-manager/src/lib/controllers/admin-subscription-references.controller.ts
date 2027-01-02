@@ -1,3 +1,4 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, Param, ParseUUIDPipe, Put, Req } from '@nestjs/common';
 
@@ -5,7 +6,6 @@ import { UpdateDocumentReferencesDto } from '../dto/customer-reference.dto';
 import type { SubscriptionResponseDto } from '../dto/subscription-response.dto';
 import { SubscriptionReferencesService } from '../services/subscription-references.service';
 import { SubscriptionService } from '../services/subscription.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 /** The customer's references of any subscription of the tenant (used by its future invoices). */
 @Controller('admin/billing/subscriptions')

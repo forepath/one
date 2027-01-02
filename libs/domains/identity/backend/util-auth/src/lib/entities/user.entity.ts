@@ -1,20 +1,6 @@
+import { UserRole } from '@forepath/shared/backend/util-access';
 import { createAes256GcmTransformer } from '@shared/backend/util-crypto';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-
-/**
- * Canonical UserRole enum for all applications.
- * - USER: Regular user
- * - MANAGER: Administrative access like ADMIN, except tenant / system settings, identity apps and the
- *   accounts of other managers and admins (see `user-role.utils`)
- * - ADMIN: Administrator
- * - CONTROLLER: Controller-level access (used by agent-manager)
- */
-export enum UserRole {
-  USER = 'user',
-  MANAGER = 'manager',
-  ADMIN = 'admin',
-  CONTROLLER = 'controller',
-}
 
 /** External identity provider kinds that can be linked to a local user row. */
 export type ExternalIdentityProvider = 'oidc' | 'saml';

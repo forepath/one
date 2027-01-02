@@ -2,9 +2,8 @@ import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { AdminVehiclesService, VehiclesFacade } from '@forepath/decabill/frontend/data-access-billing-console';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { type ModalSwapState } from '@forepath/shared/frontend/util-modal-flow';
 import { BehaviorSubject, of } from 'rxjs';
-
-import { type BillingModalSwapState } from '../../billing-modal';
 
 import { VehicleAttachmentsComponent } from './vehicle-attachments.component';
 
@@ -109,7 +108,7 @@ describe('VehicleAttachmentsComponent', () => {
 
   it('swaps the delete confirmation with its host modal and marks the return as restoring', fakeAsync(() => {
     const hostOpen = signal(true);
-    const hostSwap: BillingModalSwapState = { suspended: false };
+    const hostSwap: ModalSwapState = { suspended: false };
     const component = create({ hostModalOpen: hostOpen, hostSwap }).componentInstance;
 
     component.askDelete(saved as never);

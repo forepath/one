@@ -1,16 +1,17 @@
 import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, type Params } from '@angular/router';
+import { PROFILE_DIRECTORY } from '@decabill/profiles-api';
 import {
   AdminBillingFacade,
   AdminBillingService,
   AdminInvoiceManagerFacade,
   AdminSupplierInvoiceManagerFacade,
   AdminSupplierInvoicesService,
-  AdminSupplierProfilesService,
   BillingCapabilitiesFacade,
   InvoicesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
 import { BehaviorSubject, map, of } from 'rxjs';
 
@@ -69,14 +70,14 @@ describe('AdminBillingPageComponent (embedded in a profile)', () => {
     invoiceFacade = { loadInvoices: jest.fn() };
     supplierFacade = { loadInvoices: jest.fn(), loadSummary: jest.fn() };
     authFacade = { loadUsers: jest.fn() };
-    supplierProfiles = { list: jest.fn(() => of({ items: [], total: 0 })) };
+    supplierProfiles = { listSuppliers: jest.fn(() => of({ items: [], total: 0 })) };
 
     TestBed.configureTestingModule({
       providers: [
         DatePipe,
         { provide: AdminBillingService, useValue: stub(billingService) },
         { provide: AdminSupplierInvoicesService, useValue: stub() },
-        { provide: AdminSupplierProfilesService, useValue: stub(supplierProfiles) },
+        { provide: offeredToken(PROFILE_DIRECTORY), useValue: stub(supplierProfiles) },
         { provide: AdminBillingFacade, useValue: stub(billingFacade) },
         {
           provide: AdminInvoiceManagerFacade,
@@ -165,7 +166,7 @@ describe('AdminBillingPageComponent (embedded in a profile)', () => {
     );
     expect(invoiceFacade['loadInvoices']).not.toHaveBeenCalled();
     expect(supplierFacade['loadSummary']).not.toHaveBeenCalled();
-    expect(supplierProfiles['list']).not.toHaveBeenCalled();
+    expect(supplierProfiles['listSuppliers']).not.toHaveBeenCalled();
 
     supplierFacade['loadInvoices'].mockClear();
     component.supplierInvoicePaging.reload();

@@ -1,22 +1,24 @@
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
-
-import { CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY } from '../../cloud-accounts/constants/customer-cloud.constants';
-import { shouldNotify } from '../../dto/document-delivery.dto';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { mapOfferToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
-import { CustomerReferencesService } from '../../services/customer-references.service';
-import { recordOfferTransition } from '../../utils/billing-metrics.utils';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
+  CUSTOMERS,
+  CUSTOMER_REFERENCES,
+  type CustomerReferencesApi,
   type CustomerReferencesPayload,
+  type CustomersApi,
   customerReferencesFromPayload,
   mergeCustomerReferences,
   toCustomerReferencesPayload,
-} from '../../utils/customer-reference.utils';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
+} from '@decabill/profiles-api';
+import { CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY } from '@forepath/decabill/backend/util-contributor-host';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
+
+import { shouldNotify } from '../../dto/document-delivery.dto';
+import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
+import { OffersEventsService } from '../../notifications/offers/offers-events.service';
+import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
+import { recordOfferTransition } from '../../utils/billing-metrics.utils';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferEntity } from '../entities/offer.entity';
@@ -104,14 +106,14 @@ export class OfferResponseService {
 
   constructor(
     private readonly offersRepository: OffersRepository,
-    private readonly customerProfilesService: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
     private readonly offerFulfillmentService: OfferFulfillmentService,
     private readonly offerConfirmationService: OfferConfirmationService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
-    private readonly auditLog: BillingAuditLogService,
-    @Optional() private readonly customerReferencesService?: CustomerReferencesService,
+    private readonly billingEmailPublisher: OffersEmailsService,
+    private readonly billingNotificationPublisher: OffersEventsService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferencesService?: CustomerReferencesApi,
     @Optional() private readonly orderPreparation?: SubscriptionOrderPreparationService,
     @Optional() private readonly offerLineItemsRepository?: OfferLineItemsRepository,
   ) {}
@@ -125,7 +127,7 @@ export class OfferResponseService {
       throw new BadRequestException('Offer has expired');
     }
 
-    const profile = await this.customerProfilesService.getByUserId(offer.userId);
+    const profile = await this.customerProfilesService.findByUserId(offer.userId);
 
     if (!this.customerProfilesService.isProfileComplete(profile)) {
       throw new BadRequestException('Customer profile must be complete before accepting offer');
@@ -197,7 +199,7 @@ export class OfferResponseService {
 
     this.billingNotificationPublisher.publishOffer('offer.accepted', accepted);
     recordOfferTransition(OfferStatus.ACCEPTED);
-    this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(accepted, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('offers', mapOfferToSearchDocument(accepted, getRequiredTenantId()));
 
     await this.offerFulfillmentService.fulfillAcceptedOffer(accepted.id, { skipInvoiceNotification: !notifyInvoices });
 
@@ -241,7 +243,7 @@ export class OfferResponseService {
 
     this.billingNotificationPublisher.publishOffer('offer.declined', declined);
     recordOfferTransition(OfferStatus.DECLINED);
-    this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(declined, getRequiredTenantId()));
+    this.searchIndex.scheduleUpsert('offers', mapOfferToSearchDocument(declined, getRequiredTenantId()));
 
     return declined;
   }

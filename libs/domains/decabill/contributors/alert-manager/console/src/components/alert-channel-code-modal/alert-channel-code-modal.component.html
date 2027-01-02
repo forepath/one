@@ -1,0 +1,31 @@
+<fpc-modal [(open)]="open" [title]="t.confirmAction" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="alert-channel-confirm">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    <p class="mb-0">
+      {{ t.confirmText }} <strong class="text-break">{{ channel()?.address }}</strong>
+    </p>
+    <fpc-form-field forId="alertChannelCode" [label]="t.code" required>
+      <fpc-form-control
+        controlId="alertChannelCode"
+        name="alertChannelCode"
+        autocomplete="one-time-code"
+        [(ngModel)]="code"
+        (keydown.enter)="confirmCode()"
+        data-testid="alert-channel-code"
+      />
+    </fpc-form-field>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button variant="secondary" [disabled]="busy()" (clicked)="requestCode()">{{ t.resend }}</fpc-button>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="!code.trim()"
+      (clicked)="confirmCode()"
+      data-testid="alert-channel-code-confirm"
+      >{{ t.confirm }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

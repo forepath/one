@@ -1,13 +1,16 @@
+import {
+  hasCompleteProviderCredentials,
+  registerProviderProvisioningDefaults,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { registerProviderLocationLabels } from '@forepath/shared/backend/util-provisioning-geography';
 import { BadRequestException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 
 import { BillingIntervalType } from '../entities/service-plan.entity';
-import * as providerAvailability from '../utils/provider-env-defaults.utils';
+import { germanTaxCalculation } from '../testing/tax-calculation.testing';
 
 import { PricingService } from './pricing.service';
 import { ProviderCatalogUnavailableException } from './provider-server-types.service';
 import { PublicPlanBuilderService } from './public-plan-builder.service';
-import { TaxCalculationService } from './tax-calculation.service';
-import { TaxRateConfigService } from './tax-rate-config.service';
 
 const PLAN_ID = '7f0c9c1e-5a51-4b55-9f7e-0d2c0b0f7a10';
 const image = (distribution: string, version: string, over = {}) => ({
@@ -129,7 +132,7 @@ function setup(planOverrides: Record<string, unknown> = {}) {
     mocks.planPrices as never,
     mocks.preview as never,
     new PricingService(),
-    new TaxCalculationService(new TaxRateConfigService()),
+    germanTaxCalculation,
     { resolveIssuerDefault: jest.fn().mockResolvedValue({}) } as never,
     {
       tenantDefaultCurrency: () => 'EUR',
@@ -149,12 +152,20 @@ function setup(planOverrides: Record<string, unknown> = {}) {
   return { service, plan, ...mocks };
 }
 
+jest.mock('@forepath/decabill/backend/util-contributor-host', () => ({
+  ...jest.requireActual('@forepath/decabill/backend/util-contributor-host'),
+  hasCompleteProviderCredentials: jest.fn(),
+}));
+
 describe('PublicPlanBuilderService', () => {
+  beforeAll(() => {
+    registerProviderProvisioningDefaults('aws', { region: 'eu-central-1', regions: ['eu-central-1', 'us-east-1'] });
+    registerProviderLocationLabels('aws', { 'eu-central-1': 'Frankfurt', 'us-east-1': 'Virginia' });
+  });
+
   beforeEach(() => {
     // Only Hetzner and Vultr have platform credentials.
-    jest
-      .spyOn(providerAvailability, 'hasCompleteProviderCredentials')
-      .mockImplementation((id: string) => id === 'hetzner' || id === 'vultr');
+    jest.mocked(hasCompleteProviderCredentials).mockImplementation((id: string) => id === 'hetzner' || id === 'vultr');
   });
 
   afterEach(() => jest.restoreAllMocks());

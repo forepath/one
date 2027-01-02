@@ -1,4 +1,4 @@
-import { formatBillingMoney } from '../billing-format';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 
 export interface PricingTaxRow {
   taxRate: number;

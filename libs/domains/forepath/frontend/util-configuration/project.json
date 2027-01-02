@@ -4,6 +4,11 @@
   "sourceRoot": "libs/domains/forepath/frontend/util-configuration/src",
   "prefix": "forepath",
   "projectType": "library",
-  "tags": ["domain:forepath", "scope:frontend", "type:util"],
+  "tags": [
+    "domain:forepath",
+    "scope:frontend",
+    "type:util",
+    "license:source-available"
+  ],
   "targets": {}
 }

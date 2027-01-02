@@ -7,16 +7,6 @@ export const CUSTOMER_TASK_TYPES = {
   domainNameserversRequired: 'domain.nameservers_required',
   cloudAccountInvalid: 'cloud_account.invalid',
   dnsAccountInvalid: 'dns_account.invalid',
-  antivirusThreats: 'service.antivirus_threats',
-  antivirusScannerDown: 'service.antivirus_scanner_down',
-  antivirusSignaturesOutdated: 'service.antivirus_signatures_outdated',
-  rebootRequired: 'service.reboot_required',
-  securityUpdatesPending: 'service.security_updates_pending',
-  interconnectLinkDown: 'service.interconnect_link_down',
-  appInstallationsFailing: 'service.app_installations_failing',
-  backupsFailed: 'service.backups_failed',
-  backupsOverdue: 'service.backups_overdue',
-  backupsNoTarget: 'service.backups_no_target',
 } as const;
 
 export const CUSTOMER_TASKS_PER_TYPE = 20;

@@ -1,7 +1,7 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Req } from '@nestjs/common';
 
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { ShippingZoneInputDto, type ShippingZoneDto } from '../dto/shipping.dto';
 import { ShippingAdminService } from '../services/shipping-admin.service';
 

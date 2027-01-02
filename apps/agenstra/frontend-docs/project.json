@@ -10,7 +10,12 @@
       "de": "apps/shared/frontend-docs/src/i18n/messages.de.xlf"
     }
   },
-  "tags": ["domain:agenstra", "type:app", "scope:frontend"],
+  "tags": [
+    "domain:agenstra",
+    "type:app",
+    "scope:frontend",
+    "license:source-available"
+  ],
   "targets": {
     "generate-docs": {
       "executor": "nx:run-commands",
@@ -25,7 +30,17 @@
     },
     "build": {
       "executor": "@angular/build:application",
-      "dependsOn": ["generate-docs"],
+      "dependsOn": [
+        "generate-docs",
+        {
+          "projects": [
+            "agenstra-backend-agent-controller",
+            "agenstra-backend-agent-manager",
+            "decabill-backend-billing-manager"
+          ],
+          "target": "api-description"
+        }
+      ],
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
@@ -52,18 +67,23 @@
           },
           {
             "glob": "**/*.yaml",
-            "input": "libs/domains/agenstra/backend/feature-agent-controller/spec",
+            "input": "dist/api-description/agent-controller",
             "output": "spec/agent-controller"
           },
           {
             "glob": "**/*.yaml",
-            "input": "libs/domains/agenstra/backend/feature-agent-manager/spec",
+            "input": "dist/api-description/agent-manager",
             "output": "spec/agent-manager"
           },
           {
             "glob": "**/*.yaml",
-            "input": "libs/domains/decabill/backend/feature-billing-manager/spec",
+            "input": "dist/api-description/billing-manager",
             "output": "spec/billing-manager"
+          },
+          {
+            "glob": "LICENSE",
+            "input": "apps/agenstra/frontend-docs",
+            "output": "/"
           }
         ],
         "styles": [
@@ -173,7 +193,17 @@
         "development": {
           "buildTarget": "agenstra-frontend-docs:build:development,en"
         }
-      }
+      },
+      "dependsOn": [
+        {
+          "projects": [
+            "agenstra-backend-agent-controller",
+            "agenstra-backend-agent-manager",
+            "decabill-backend-billing-manager"
+          ],
+          "target": "api-description"
+        }
+      ]
     },
     "extract-i18n-angular": {
       "executor": "@angular/build:extract-i18n",

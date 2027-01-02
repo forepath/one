@@ -1,5 +1,5 @@
 /**
- * Preamble for autonomous ticket runs: instructs structured OpenCode turn status.
+ * Preamble for autonomous ticket runs: instructs structured turn status.
  */
 import { AGENSTRA_AUTOMATION_TURN_STATUS_SCHEMA } from '@forepath/agenstra/shared/util-opencode-config';
 

@@ -1,12 +1,15 @@
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
 import { ExpressAdapter } from '@bull-board/express';
 import { BullBoardModule } from '@bull-board/nestjs';
-import { BullModule } from '@nestjs/bullmq';
+import { BullModule, getQueueToken } from '@nestjs/bullmq';
 import { DynamicModule, Inject, Injectable, Module, OnApplicationShutdown } from '@nestjs/common';
-import type { QueueOptions } from 'bullmq';
+import type { Queue, QueueOptions } from 'bullmq';
 
 import { createBullBoardAuthMiddlewareFromEnv } from './bull-board-auth';
 import { defaultRemoveOnComplete, defaultRemoveOnFail } from './job-retention';
+import { JobActivity } from './jobs/job-activity.service';
+import { JobEnqueuer } from './jobs/job-enqueuer.service';
+import { ScheduleRunsStore } from './jobs/schedule-runs.store';
 import { createBullMqConnection, type BullMqConnectionHandle } from './queue-client';
 import { readBullBoardPath, readQueueWorkerConcurrency, readRedisConnectionConfig } from './queue-connection.config';
 import { shouldEnableBullBoard, shouldRegisterRepeatableJobs, shouldRunQueueWorkers } from './queue-role';
@@ -27,6 +30,8 @@ class QueueConnectionShutdown implements OnApplicationShutdown {
 export interface SharedQueueModuleOptions {
   /** Queue names to register (processors attach via @Processor in app modules). */
   queueNames: string[];
+  /** Queues of the previous release that are still being emptied. They may also be in `queueNames`. */
+  legacyQueueNames?: string[];
   /** Default worker concurrency for @Processor classes in this app. */
   workerConcurrency?: number;
 }
@@ -38,6 +43,8 @@ export class SharedQueueModule {
     const handle = createBullMqConnection(redis);
     const { connection } = handle;
     const prefix = redis.keyPrefix;
+    const legacyQueueNames = options.legacyQueueNames ?? [];
+    const queueNames = [...new Set([...options.queueNames, ...legacyQueueNames])];
     const concurrency = options.workerConcurrency ?? readQueueWorkerConcurrency();
     const defaultJobOptions: QueueOptions['defaultJobOptions'] = {
       removeOnComplete: defaultRemoveOnComplete,
@@ -51,7 +58,7 @@ export class SharedQueueModule {
         prefix,
         defaultJobOptions,
       }),
-      ...options.queueNames.map((name) =>
+      ...queueNames.map((name) =>
         BullModule.registerQueue({
           name,
           connection,
@@ -61,9 +68,9 @@ export class SharedQueueModule {
       ),
     ];
     const imports: DynamicModule['imports'] = [...bullImports];
-    const moduleExports: DynamicModule['exports'] = [BullModule];
+    const moduleExports: DynamicModule['exports'] = [BullModule, JobActivity, JobEnqueuer, ScheduleRunsStore];
 
-    if (shouldEnableBullBoard() && options.queueNames.length > 0) {
+    if (shouldEnableBullBoard() && queueNames.length > 0) {
       imports.push(
         BullBoardModule.forRoot({
           route: readBullBoardPath(),
@@ -71,7 +78,7 @@ export class SharedQueueModule {
           middleware: createBullBoardAuthMiddlewareFromEnv(),
         }),
         BullBoardModule.forFeature(
-          ...options.queueNames.map((name) => ({
+          ...queueNames.map((name) => ({
             name,
             adapter: BullMQAdapter,
           })),
@@ -91,6 +98,18 @@ export class SharedQueueModule {
         },
         { provide: QUEUE_CONNECTION_HANDLE, useValue: handle },
         QueueConnectionShutdown,
+        JobActivity,
+        ScheduleRunsStore,
+        {
+          provide: JobEnqueuer,
+          useFactory: (activity: JobActivity, ...queues: Queue[]) =>
+            new JobEnqueuer(
+              queues.slice(0, options.queueNames.length),
+              queues.slice(options.queueNames.length, options.queueNames.length + legacyQueueNames.length),
+              activity,
+            ),
+          inject: [JobActivity, ...[...options.queueNames, ...legacyQueueNames].map((name) => getQueueToken(name))],
+        },
       ],
     };
   }

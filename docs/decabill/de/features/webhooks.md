@@ -16,6 +16,7 @@ Die Webhook-Seite der Billing Console listet die Endpunkte mit Status, Methode u
 
 - **Lesbare Event-Namen:** Die Event-Auswahl im Dialog zum Anlegen / Bearbeiten zeigt jedes Event mit einem lesbaren Namen, einer Beschreibung in einem Satz und darunter dem rohen Event-Typ (z. B. `ticket.comment.created`). Die Suche durchsucht Namen, Beschreibung und rohen Typ. Zustellungen und Testergebnisse zeigen den lesbaren Namen; fahren Sie mit der Maus darüber, um den rohen Typ zu sehen. Event-Typen, die die Console noch nicht kennt, werden mit einem aus dem Typ abgeleiteten Namen angezeigt.
 - **Erneuern des Signaturgeheimnisses:** **Signaturgeheimnis erneuern** im Kontextmenü der Zeile fragt, wie lange das alte Geheimnis weiter gilt (sofort, 1 Stunde, 24 Stunden (Standard) oder 7 Tage). Während dieser Überschneidung wird jede Zustellung mit beiden Geheimnissen signiert. Das neue Geheimnis wird einmal mit einer Kopierschaltfläche angezeigt, zusammen mit dem Datum, bis zu dem das alte Geheimnis gültig bleibt; nach dem Schließen des Dialogs lässt es sich nicht erneut anzeigen.
+- **Gleichzeitige Änderungen:** Hat jemand anderes den Webhook inzwischen geändert, zeigt die Konsole beide Stände, bevor etwas gespeichert wird. API-Clients senden die `version` des Webhooks im Header `X-Entry-Version` und erhalten 409 mit dem gespeicherten Webhook; ohne den Header gilt die letzte Änderung.
 
 ## Authentifizierungsmodi
 
@@ -89,6 +90,8 @@ Die Migration `UnifyBillingWebhookEventNames1793800000000` schreibt gespeicherte
 ## Event-Katalog
 
 Events veröffentlicht der **Billing**-Service nach erfolgreichen Änderungen. Änderungen innerhalb einer Datenbanktransaktion (Verrechnungen, Bankabgleich, Buchungen, Sperren von Geschäftsjahren und Perioden) werden erst nach dem Commit der Transaktion veröffentlicht; bei einem Rollback wird nichts veröffentlicht.
+
+Installierte Pakete können eigene Events mitbringen. Wird ein Paket entfernt, bleiben bestehende Abonnements seiner Events erhalten, es wird dafür aber nichts mehr gesendet.
 
 ### Abrechnung und Abonnements
 
@@ -831,7 +834,7 @@ Die Migration `RemoveSensitiveEventsFromGetWebhooks1796240000000` hat diese Even
 
 ## Zustellung und Wiederholungen
 
-Zustellungen werden in die BullMQ-Queue `billing` eingereiht. Jede Zustellung wird bis zu **3-mal** mit exponentiellem Backoff wiederholt (beginnend bei 5 Sekunden). Jeder Versuch wird mit seiner Versuchsnummer im Zustellverlauf protokolliert. Der Zähler `consecutive_failures` des Endpunkts erhöht sich erst, wenn alle Wiederholungen für ein Event ausgeschöpft sind. Endpunkte werden nach **10** aufeinanderfolgenden fehlgeschlagenen Events automatisch deaktiviert.
+Zustellungen werden in die BullMQ-Queue `webhooks` eingereiht. Jede Zustellung wird bis zu **3-mal** mit exponentiellem Backoff wiederholt (beginnend bei 5 Sekunden). Jeder Versuch wird mit seiner Versuchsnummer im Zustellverlauf protokolliert. Der Zähler `consecutive_failures` des Endpunkts erhöht sich erst, wenn alle Wiederholungen für ein Event ausgeschöpft sind. Endpunkte werden nach **10** aufeinanderfolgenden fehlgeschlagenen Events automatisch deaktiviert.
 
 ## Aufbewahrung des Zustellprotokolls
 

@@ -45,7 +45,7 @@ describe('AgentEgressService', () => {
     repository = {
       findById: jest.fn(),
       update: jest.fn().mockResolvedValue({}),
-      findAllWithEgressGuards: jest.fn().mockResolvedValue([]),
+      listWithEgressGuards: jest.fn().mockResolvedValue([]),
     };
     service = new AgentEgressService(repository as never, docker as never);
   });
@@ -430,7 +430,7 @@ describe('AgentEgressService', () => {
       { id: 'orphan', labels: {}, createdAt: new Date(0) },
       { id: 'fresh', labels: {}, createdAt: new Date() },
     ]);
-    repository.findAllWithEgressGuards.mockResolvedValue([{ egressGuardContainerId: 'referenced' }]);
+    repository.listWithEgressGuards.mockResolvedValue([{ egressGuardContainerId: 'referenced' }]);
 
     await expect(service.removeOrphanedGuards()).resolves.toBe(1);
     expect(docker.deleteContainer).toHaveBeenCalledTimes(1);

@@ -1,15 +1,4 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
-
-import { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 export type NodeAgentStatus = 'awaiting_enrollment' | 'enrolled' | 'revoked';
 
@@ -30,10 +19,6 @@ export class NodeAgentEntity {
 
   @Column({ type: 'uuid', name: 'subscription_item_id' })
   subscriptionItemId!: string;
-
-  @ManyToOne(() => SubscriptionItemEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'subscription_item_id' })
-  subscriptionItem?: SubscriptionItemEntity;
 
   @Column({ type: 'varchar', length: 32, name: 'status', default: 'awaiting_enrollment' })
   status!: NodeAgentStatus;

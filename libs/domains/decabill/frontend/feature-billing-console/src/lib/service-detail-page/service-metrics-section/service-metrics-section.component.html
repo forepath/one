@@ -13,7 +13,7 @@
         <span class="visually-hidden" i18n="@@featureServiceMetrics-loading">Loading metrics…</span>
       </span>
     }
-    <framework-metric-range-selector [range]="range()" (rangeChange)="setRange($event)" />
+    <decabill-metric-range-selector [range]="range()" (rangeChange)="setRange($event)" />
   </div>
 
   @if (error(); as message) {
@@ -29,7 +29,7 @@
           i18n-title="@@featureServiceMetrics-pendingChart"
           data-testid="service-metrics-placeholder"
         >
-          <div class="chart-section__chart"><framework-empty-chart [height]="chartHeight" /></div>
+          <div class="chart-section__chart"><fpc-empty-chart [height]="chartHeight" /></div>
         </fpc-panel>
       }
     </fpc-panel-grid>
@@ -88,7 +88,7 @@
           >
             <fpc-badge fpcPanelTitlePrefix size="sm" color="secondary">{{ sourceLabel(source) }}</fpc-badge>
             <div class="chart-section__chart">
-              <framework-empty-chart
+              <fpc-empty-chart
                 [height]="chartHeight"
                 i18n-message="@@featureServiceMetrics-noData"
                 message=" No data for this time range yet. "

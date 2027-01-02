@@ -6,6 +6,7 @@ import { catchError, concatMap, map, type Observable, of, switchMap, withLatestF
 import { AdminShipmentsService } from '../../services/shipments.service';
 import type {
   Shipment,
+  ShipmentCarrier,
   ShipmentCarrierCostDto,
   ShipmentCarrierDataDto,
   ShipmentsListParams,
@@ -38,6 +39,15 @@ export const loadAdminShipmentsSummarySuccess = createAction(
   '[Admin Shipments] Load Summary Success',
   props<{ summary: ShipmentsSummary }>(),
 );
+export const loadShipmentCarriers = createAction('[Admin Shipments] Load Carriers');
+export const loadShipmentCarriersSuccess = createAction(
+  '[Admin Shipments] Load Carriers Success',
+  props<{ carriers: ShipmentCarrier[] }>(),
+);
+export const loadShipmentCarriersFailure = createAction(
+  '[Admin Shipments] Load Carriers Failure',
+  props<{ error: string }>(),
+);
 export const mutateAdminShipment = createAction(
   '[Admin Shipments] Mutate',
   props<{ mutation: AdminShipmentMutation }>(),
@@ -60,6 +70,7 @@ export interface AdminShipmentsState {
   loading: boolean;
   error: string | null;
   summary: ShipmentsSummary | null;
+  carriers: ShipmentCarrier[];
   mutating: boolean;
   mutationError: string | null;
   /** Last list query: actions reload with it (a shipped / delivered / deleted row may leave the filtered list). */
@@ -72,6 +83,7 @@ export const initialAdminShipmentsState: AdminShipmentsState = {
   loading: false,
   error: null,
   summary: null,
+  carriers: [],
   mutating: false,
   mutationError: null,
   params: null,
@@ -88,6 +100,8 @@ export const adminShipmentsReducer = createReducer(
   })),
   on(loadAdminShipmentsFailure, (state, { error }) => ({ ...state, loading: false, error })),
   on(loadAdminShipmentsSummarySuccess, (state, { summary }) => ({ ...state, summary })),
+  on(loadShipmentCarriersSuccess, (state, { carriers }) => ({ ...state, carriers })),
+  on(loadShipmentCarriersFailure, (state, { error }) => ({ ...state, mutationError: error })),
   on(mutateAdminShipment, (state) => ({ ...state, mutating: true, mutationError: null })),
   on(mutateAdminShipmentSuccess, (state, { kind, id, shipment }) => {
     if (kind === 'delete') {
@@ -120,6 +134,7 @@ export const selectAdminShipmentsTotal = createSelector(selectAdminShipmentsStat
 export const selectAdminShipmentsLoading = createSelector(selectAdminShipmentsState, (state) => state.loading);
 export const selectAdminShipmentsError = createSelector(selectAdminShipmentsState, (state) => state.error);
 export const selectAdminShipmentsSummary = createSelector(selectAdminShipmentsState, (state) => state.summary);
+export const selectShipmentCarriers = createSelector(selectAdminShipmentsState, (state) => state.carriers);
 export const selectAdminShipmentsMutating = createSelector(selectAdminShipmentsState, (state) => state.mutating);
 export const selectAdminShipmentsMutationError = createSelector(
   selectAdminShipmentsState,
@@ -180,6 +195,20 @@ export const loadAdminShipmentsSummary$ = createEffect(
   { functional: true },
 );
 
+export const loadShipmentCarriers$ = createEffect(
+  (actions$ = inject(Actions), service = inject(AdminShipmentsService)) =>
+    actions$.pipe(
+      ofType(loadShipmentCarriers),
+      switchMap(() =>
+        service.listCarriers().pipe(
+          map((carriers) => loadShipmentCarriersSuccess({ carriers })),
+          catchError((error) => of(loadShipmentCarriersFailure({ error: normalizeInventoryError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
 export const mutateAdminShipment$ = createEffect(
   (actions$ = inject(Actions), service = inject(AdminShipmentsService)) =>
     actions$.pipe(
@@ -227,6 +256,7 @@ export class AdminShipmentsFacade {
   readonly loading$ = this.store.select(selectAdminShipmentsLoading);
   readonly error$ = this.store.select(selectAdminShipmentsError);
   readonly summary$ = this.store.select(selectAdminShipmentsSummary);
+  readonly carriers$ = this.store.select(selectShipmentCarriers);
   readonly mutating$ = this.store.select(selectAdminShipmentsMutating);
   readonly mutationError$ = this.store.select(selectAdminShipmentsMutationError);
   /** Emits when a change finished successfully. */
@@ -238,6 +268,10 @@ export class AdminShipmentsFacade {
 
   loadSummary(): void {
     this.store.dispatch(loadAdminShipmentsSummary());
+  }
+
+  loadCarriers(): void {
+    this.store.dispatch(loadShipmentCarriers());
   }
 
   mutate(mutation: AdminShipmentMutation): void {

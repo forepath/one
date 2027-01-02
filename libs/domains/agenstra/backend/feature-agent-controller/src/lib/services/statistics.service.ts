@@ -1,13 +1,13 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { ClientUserRole, UserRole } from '@forepath/identity/backend';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { FilterDropDirection } from '../entities/statistics-chat-filter-drop.entity';
 import { FilterFlagDirection } from '../entities/statistics-chat-filter-flag.entity';
 import { ChatDirection, StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
 import type { StatisticsEgressEventEntity } from '../entities/statistics-egress-event.entity';
 import { StatisticsEntityEventType, StatisticsEntityType } from '../entities/statistics-entity-event.entity';
-import { ClientsRepository } from '../repositories/clients.repository';
 import {
   StatisticsSecurityRepository,
   type NewStatisticsEgressEvent,
@@ -40,7 +40,7 @@ export class StatisticsService {
 
   constructor(
     private readonly statisticsRepository: StatisticsRepository,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly searchIndex: AgenstraSearchIndexService,
     private readonly securityRepository: StatisticsSecurityRepository,
   ) {}

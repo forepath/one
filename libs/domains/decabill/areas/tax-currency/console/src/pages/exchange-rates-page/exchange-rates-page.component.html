@@ -1,0 +1,7 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="exchange-rates-page">
+  <fpc-page-header [title]="title" />
+  <decabill-exchange-rate-summary />
+  <decabill-exchange-rate-list (added)="isFormOpen.set(true)" />
+</div>
+
+<decabill-exchange-rate-modal [(open)]="isFormOpen" />

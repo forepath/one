@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-search-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/search/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:frontend",
+    "type:area",
+    "area:search",
+    "license:busl"
+  ],
+  "targets": {}
+}

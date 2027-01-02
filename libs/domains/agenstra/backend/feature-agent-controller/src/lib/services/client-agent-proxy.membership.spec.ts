@@ -1,12 +1,13 @@
 import { NotFoundException } from '@nestjs/common';
 import axios from 'axios';
 
-import { ClientAgentMembershipService } from './client-agent-membership.service';
+import { AgentManagerClient, ClientAgentMembershipService } from '../testing/agent-manager.testing';
+
 import { ClientAgentProxyService } from './client-agent-proxy.service';
 
 jest.mock('axios');
-jest.mock('../utils/client-endpoint-security', () => ({
-  ...jest.requireActual('../utils/client-endpoint-security'),
+jest.mock('../../../../../areas/workspaces/controller/src/utils/client-endpoint-security.utils', () => ({
+  ...jest.requireActual('../../../../../areas/workspaces/controller/src/utils/client-endpoint-security.utils'),
   validateClientEndpointWithDnsOrThrow: jest.fn().mockResolvedValue(undefined),
 }));
 
@@ -36,15 +37,17 @@ describe('ClientAgentProxyService workspace membership', () => {
     } as never);
     credentials = { saveCredentials: jest.fn(), deleteCredentials: jest.fn() };
     service = new ClientAgentProxyService(
-      { getAccessToken: jest.fn() } as never,
-      {
-        findByIdOrThrow: jest.fn().mockResolvedValue({
-          id: clientId,
-          endpoint: 'http://manager:3000',
-          authenticationType: 'api_key',
-          apiKey: 'key',
-        }),
-      } as never,
+      new AgentManagerClient(
+        {
+          getById: jest.fn().mockResolvedValue({
+            id: clientId,
+            endpoint: 'http://manager:3000',
+            authenticationType: 'api_key',
+            apiKey: 'key',
+          }),
+        } as never,
+        { getAccessToken: jest.fn() } as never,
+      ),
       credentials as never,
       {
         recordEntityCreated: jest.fn().mockResolvedValue(undefined),

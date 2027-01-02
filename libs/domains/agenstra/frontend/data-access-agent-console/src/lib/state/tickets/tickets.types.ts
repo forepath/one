@@ -41,7 +41,7 @@ export interface TicketResponseDto {
   createdByEmail?: string | null;
   /** Preferred workspace agent for chat/AI when viewing this ticket. */
   preferredChatAgentId?: string | null;
-  /** Preferred OpenCode `provider/model` for chat/AI on this ticket. */
+  /** Preferred model as `provider/model` for chat/AI on this ticket. */
   preferredChatModel?: string | null;
   /** True when autonomous prototyping is enabled for this ticket. */
   automationEligible: boolean;

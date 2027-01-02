@@ -12,6 +12,7 @@ import {
   type DunningLevelsView,
   type DunningLevelTranslations,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { OUTPUT_LANGUAGE_CODES, type OutputLanguageCode } from '@forepath/decabill/frontend/ui-address-form';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -25,13 +26,9 @@ import {
   FpcTabComponent,
   FpcTabGroupComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 import { finalize } from 'rxjs';
 
-import {
-  OUTPUT_LANGUAGE_CODES,
-  type OutputLanguageCode,
-} from '../../document-delivery/output-language-field/output-language-field.component';
-import { numberInputValue } from '../../optional-number-input.util';
 import { dunningErrorMessage } from '../dunning.util';
 
 /** Texts of a level in one language (empty: the default text applies). */

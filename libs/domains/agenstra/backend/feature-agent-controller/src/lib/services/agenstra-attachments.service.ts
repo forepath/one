@@ -1,8 +1,10 @@
 import { randomUUID } from 'crypto';
 import * as path from 'path';
 
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, Injectable, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
@@ -15,8 +17,8 @@ import { KnowledgePageActivityEntity } from '../entities/knowledge-page-activity
 import { TicketActivityEntity } from '../entities/ticket-activity.entity';
 import { TicketEntity } from '../entities/ticket.entity';
 import { TicketActionType, TicketActorType } from '../entities/ticket.enums';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { ClientsRepository } from '../repositories/clients.repository';
+import type { AttachmentEventType } from '../notifications/chat/chat-events.types';
+import { toAttachmentEvent } from '../notifications/chat/chat-events.utils';
 
 import { ClientAgentFileSystemProxyService } from './client-agent-file-system-proxy.service';
 
@@ -49,10 +51,10 @@ export class AgenstraAttachmentsService {
     private readonly ticketActivityRepo: Repository<TicketActivityEntity>,
     @InjectRepository(KnowledgePageActivityEntity)
     private readonly knowledgeActivityRepo: Repository<KnowledgePageActivityEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly fileStorage: FileStorageService,
     private readonly fileSystemProxy: ClientAgentFileSystemProxyService,
-    private readonly notificationPublisher: AgenstraNotificationPublisher,
+    @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher: AgenstraEventsApi<AttachmentEventType>,
   ) {}
 
   async uploadForTicket(ticketId: string, file: UploadedAttachmentFile | undefined, userId?: string | null) {
@@ -95,7 +97,7 @@ export class AgenstraAttachmentsService {
   }
 
   async uploadForChat(clientId: string, file: UploadedAttachmentFile | undefined, userId?: string | null) {
-    await this.clientsRepository.findByIdOrThrow(clientId);
+    await this.clientsRepository.getById(clientId);
 
     return await this.store(AgenstraAttachmentOwnerType.CHAT, randomUUID(), clientId, file, userId);
   }
@@ -117,7 +119,7 @@ export class AgenstraAttachmentsService {
 
     await this.attachmentRepo.remove(row);
     await this.recordAttachmentActivity(dto, userId ?? null, 'removed');
-    this.notificationPublisher.publishAttachment('attachment.deleted', dto);
+    this.notificationPublisher.publish('attachment.deleted', toAttachmentEvent(dto));
   }
 
   async getForOwner(
@@ -300,7 +302,7 @@ export class AgenstraAttachmentsService {
     const dto = this.toDto(row);
 
     await this.recordAttachmentActivity(dto, userId ?? null, 'added');
-    this.notificationPublisher.publishAttachment('attachment.created', dto);
+    this.notificationPublisher.publish('attachment.created', toAttachmentEvent(dto));
 
     return dto;
   }

@@ -1,19 +1,40 @@
 import { randomUUID } from 'crypto';
 
+import {
+  findReferenceDocumentType,
+  ReferenceDocumentOwner,
+  REFERENCE_DOCUMENTS,
+  type ReferenceDocumentsApi,
+} from '@decabill/documents-api';
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
+import {
+  normalizeCustomerReference,
+  normalizeCustomerReferenceDate,
+  SUPPLIERS,
+  type SuppliersApi,
+} from '@decabill/profiles-api';
+import {
+  TaxCategory,
+  EinvoiceTaxCategoryCode,
+  TaxMode,
+  maxUnconverted,
+  type ExchangeRatesApi,
+  EXCHANGE_RATES,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+} from '@decabill/tax-currency-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, type EntityManager } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
-import { ReferenceDocumentOwner } from '../constants/customer-reference.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import { SupplierDocumentSource } from '../constants/supplier-document-source.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
-import { EinvoiceTaxCategoryCode, TaxMode } from '../constants/tax-mode.constants';
 import type {
   CreateSupplierInvoiceDto,
   IssueSupplierInvoiceDto,
@@ -25,29 +46,19 @@ import type {
 } from '../dto/supplier-invoice.dto';
 import type { SupplierInvoiceLineItemEntity } from '../entities/supplier-invoice-line-item.entity';
 import { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { PurchasingEventsService } from '../notifications/purchasing/purchasing-events.service';
 import { SupplierInvoiceLineItemsRepository } from '../repositories/supplier-invoice-line-items.repository';
 import { SupplierInvoiceNumberSequencesRepository } from '../repositories/supplier-invoice-number-sequences.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
-import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
-import { normalizeCustomerReference, normalizeCustomerReferenceDate } from '../utils/customer-reference.utils';
-import { maxUnconverted } from '../utils/fx-report.util';
 import { mapSupplierInvoiceLineItemsToInputs } from '../utils/map-supplier-invoice-line-items.util';
 import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 import { resolvePaymentReceivedAt } from '../utils/resolve-payment-received-at.util';
 import { assertSupplierInvoiceDraftEditable } from '../utils/supplier-invoice-mutability.util';
 import { buildSupplierInvoicePdfStorageKey } from '../utils/supplier-invoice-pdf-storage.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
 import { DocumentSettlementService } from './document-settlement.service';
-import { ReferenceDocumentsService, sniffReferenceDocumentType } from './reference-documents.service';
-import { StoredFileRegistryService } from './stored-file-registry.service';
 import { SupplierContractsService } from './supplier-contracts.service';
 import { SupplierInvoicePdfService } from './supplier-invoice-pdf.service';
-import { SupplierProfilesService } from './supplier-profiles.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 const MARK_PAID_ALLOWED: InvoiceStatus[] = [InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE];
 /** Supplier invoice documents: PDF (incl. hybrid ZUGFeRD / Factur-X) or e-invoice XML, detected from the content. */
@@ -69,22 +80,23 @@ export class SupplierInvoicesAdminService {
   constructor(
     private readonly supplierInvoicesRepository: SupplierInvoicesRepository,
     private readonly supplierInvoiceLineItemsRepository: SupplierInvoiceLineItemsRepository,
-    private readonly supplierProfilesRepository: SupplierProfilesRepository,
-    private readonly supplierProfilesService: SupplierProfilesService,
+    @Inject(SUPPLIERS) private readonly supplierProfilesRepository: SuppliersApi,
     private readonly supplierContractsService: SupplierContractsService,
     private readonly supplierInvoiceNumberSequencesRepository: SupplierInvoiceNumberSequencesRepository,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly billingIssuerConfigService: BillingIssuerConfigService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfigService: IssuerProfilesApi,
     private readonly supplierInvoicePdfService: SupplierInvoicePdfService,
     private readonly fileStorage: FileStorageService,
-    private readonly auditLog: BillingAuditLogService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    private readonly billingNotificationPublisher: PurchasingEventsService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
-    @Optional() private readonly referenceDocuments?: ReferenceDocumentsService,
+    @Optional()
+    @Inject(REFERENCE_DOCUMENTS)
+    private readonly referenceDocuments?: ReferenceDocumentsApi<Buffer, EntityManager>,
   ) {}
 
   async list(params: {
@@ -110,7 +122,7 @@ export class SupplierInvoicesAdminService {
     return {
       ...detail,
       supportingDocuments: this.referenceDocuments
-        ? await this.referenceDocuments.list(ReferenceDocumentOwner.SUPPLIER_INVOICE, id, { isAdmin: true })
+        ? await this.referenceDocuments.listByOwner(ReferenceDocumentOwner.SUPPLIER_INVOICE, id, { isAdmin: true })
         : [],
     };
   }
@@ -164,7 +176,7 @@ export class SupplierInvoicesAdminService {
     adminUserId: string,
     document?: UploadedSupplierDocument,
   ): Promise<SupplierInvoiceDetailResponseDto> {
-    const supplier = await this.supplierProfilesRepository.findByIdOrThrow(dto.supplierId);
+    const supplier = await this.supplierProfilesRepository.getById(dto.supplierId);
     const contractId = await this.resolveContractId(dto.supplierId, dto.contractNumber);
     const invoiceNumber = await this.resolveManualInvoiceNumber(dto.invoiceNumber, dto.supplierId);
     const totals = this.computeTotals(dto.lineItems, supplier.country);
@@ -218,7 +230,7 @@ export class SupplierInvoicesAdminService {
 
     assertSupplierInvoiceDraftEditable(invoice);
 
-    const supplier = await this.supplierProfilesRepository.findByIdOrThrow(invoice.supplierId);
+    const supplier = await this.supplierProfilesRepository.getById(invoice.supplierId);
     const contractId =
       dto.contractNumber === undefined
         ? invoice.contractId
@@ -281,10 +293,7 @@ export class SupplierInvoicesAdminService {
     await this.supplierInvoiceLineItemsRepository.deleteByInvoiceId(id);
     await this.supplierInvoicesRepository.delete(id);
     // Supporting documents of a deleted draft are not kept (the stored files stay in the signed registry).
-    await this.dataSource.query(
-      `DELETE FROM billing_reference_documents WHERE owner_type = $1 AND owner_id = $2 AND tenant_id = $3`,
-      [ReferenceDocumentOwner.SUPPLIER_INVOICE, id, getRequiredTenantId()],
-    );
+    await this.referenceDocuments?.deleteByOwner(ReferenceDocumentOwner.SUPPLIER_INVOICE, id);
 
     await this.auditLog.log({
       process: 'supplier_invoice.delete',
@@ -315,7 +324,7 @@ export class SupplierInvoicesAdminService {
       throw new BadRequestException('Issue date, due date, and line items are required to issue');
     }
 
-    const supplier = await this.supplierProfilesRepository.findByIdOrThrow(invoice.supplierId);
+    const supplier = await this.supplierProfilesRepository.getById(invoice.supplierId);
     const invoiceNumber = await this.resolveIssueInvoiceNumber(invoice, dto, issueDate);
     const references = { ...supplierInvoiceReferences(invoice), ...supplierInvoiceReferences(dto ?? {}, true) };
     const issuedAt = new Date();
@@ -554,7 +563,7 @@ export class SupplierInvoicesAdminService {
     // Regenerated PDFs previously used lifecycle issuedAt as the printed issue date.
     // Rebuild generated documents on download so the calendar issueDate is shown.
     if (invoice.documentSource === SupplierDocumentSource.GENERATED && invoice.status !== InvoiceStatus.DRAFT) {
-      const supplier = await this.supplierProfilesRepository.findByIdOrThrow(invoice.supplierId);
+      const supplier = await this.supplierProfilesRepository.getById(invoice.supplierId);
 
       this.billingIssuerConfigService.assertConfigured();
       await this.supplierInvoicePdfService.generateAndStore(
@@ -617,7 +626,7 @@ export class SupplierInvoicesAdminService {
       throw new BadRequestException('Document exceeds maximum allowed size');
     }
 
-    const detected = sniffReferenceDocumentType(document.buffer);
+    const detected = findReferenceDocumentType(document.buffer);
 
     if (!detected || !ALLOWED_SUPPLIER_DOCUMENT_TYPES.has(detected)) {
       throw new BadRequestException('Unsupported document type: upload a PDF or an XML e-invoice');
@@ -717,7 +726,7 @@ export class SupplierInvoicesAdminService {
     taxMode: TaxMode;
     taxCountryCode: string | null;
     resolvedTaxRate?: number;
-    lines: ReturnType<TaxCalculationService['computeLines']>['lines'];
+    lines: ReturnType<TaxCalculationApi['computeLines']>['lines'];
   } {
     for (const line of lineItems) {
       if (line.taxCategory === TaxCategory.CUSTOM && (line.taxRate == null || !Number.isFinite(line.taxRate))) {
@@ -751,7 +760,7 @@ export class SupplierInvoicesAdminService {
 
   private async persistLineItems(
     invoiceId: string,
-    lines: ReturnType<TaxCalculationService['computeLines']>['lines'],
+    lines: ReturnType<TaxCalculationApi['computeLines']>['lines'],
     inputs?: Array<{
       ledgerAccountNumber?: string | null;
       capitalizeAsAsset?: boolean;

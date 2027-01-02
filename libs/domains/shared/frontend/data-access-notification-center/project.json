@@ -4,6 +4,11 @@
   "sourceRoot": "libs/domains/shared/frontend/data-access-notification-center/src",
   "prefix": "shared",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:frontend", "type:data-access"],
+  "tags": [
+    "domain:shared",
+    "scope:frontend",
+    "type:data-access",
+    "license:agpl"
+  ],
   "targets": {}
 }

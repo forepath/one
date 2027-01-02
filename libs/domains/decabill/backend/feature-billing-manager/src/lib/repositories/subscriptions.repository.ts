@@ -1,14 +1,13 @@
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import type { CustomerRecord } from '@decabill/profiles-api';
+import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Not, Repository } from 'typeorm';
+import { In, IsNull, Not, Repository } from 'typeorm';
 
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
 import type { PlanCommercialPricingSnapshot } from '../queue/plan-price-migrate.payload';
-import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
-import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
+import { SUBSCRIPTIONS_SEARCH } from '../search/subscriptions/subscriptions-search.constants';
 
 /** Aliases of the subscription's services, for the ILIKE search. */
 const SERVICE_NAMES_OF_SUBSCRIPTION_SQL =
@@ -23,7 +22,7 @@ export interface AdminSubscriptionListParams {
 
 export interface SubscriptionWithBillingProfile {
   subscription: SubscriptionEntity;
-  profile: CustomerProfileEntity;
+  profile: CustomerRecord;
 }
 
 @Injectable()
@@ -31,7 +30,7 @@ export class SubscriptionsRepository {
   constructor(
     @InjectRepository(SubscriptionEntity)
     private readonly repository: Repository<SubscriptionEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   async findByIdOrThrow(id: string): Promise<SubscriptionEntity> {
@@ -76,7 +75,7 @@ export class SubscriptionsRepository {
       return null;
     }
 
-    const profile = (row as SubscriptionEntity & { profile?: CustomerProfileEntity }).profile;
+    const profile = (row as SubscriptionEntity & { profile?: CustomerRecord }).profile;
 
     if (!profile) {
       return null;
@@ -86,14 +85,14 @@ export class SubscriptionsRepository {
   }
 
   async findAllByUser(userId: string, limit = 10, offset = 0, search?: string): Promise<SubscriptionEntity[]> {
-    if (search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('subscriptions', search.trim(), {
+    if (search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('subscriptions', search.trim(), {
         tenantId: getRequiredTenantId(),
         limit,
         offset,
         extraFilters: { userId },
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated.items;
@@ -112,7 +111,7 @@ export class SubscriptionsRepository {
 
     if (search?.trim()) {
       qb.leftJoin('billing_service_plans', 'plan', 'plan.id = subscription.plan_id');
-      applyBillingSearchIlike(qb, 'subscriptions', 'subscription', search, {
+      filterBySearchText(qb, SUBSCRIPTIONS_SEARCH, 'subscription', search, {
         planName: 'plan.name',
         serviceNames: SERVICE_NAMES_OF_SUBSCRIPTION_SQL,
         userEmail: 'user.email',
@@ -135,14 +134,14 @@ export class SubscriptionsRepository {
   }
 
   async findAllForAdmin(params: AdminSubscriptionListParams): Promise<{ items: SubscriptionEntity[]; total: number }> {
-    if (params.search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('subscriptions', params.search.trim(), {
+    if (params.search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('subscriptions', params.search.trim(), {
         tenantId: getRequiredTenantId(),
         limit: params.limit,
         offset: params.offset,
         extraFilters: params.userId ? { userId: params.userId } : undefined,
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated;
@@ -161,7 +160,7 @@ export class SubscriptionsRepository {
 
     if (params.search?.trim()) {
       qb.leftJoin('billing_service_plans', 'plan', 'plan.id = subscription.plan_id');
-      applyBillingSearchIlike(qb, 'subscriptions', 'subscription', params.search, {
+      filterBySearchText(qb, SUBSCRIPTIONS_SEARCH, 'subscription', params.search, {
         planName: 'plan.name',
         serviceNames: SERVICE_NAMES_OF_SUBSCRIPTION_SQL,
         userEmail: 'user.email',

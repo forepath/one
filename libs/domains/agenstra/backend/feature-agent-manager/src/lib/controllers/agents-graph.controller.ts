@@ -1,3 +1,4 @@
+import { AGENTS, type AgentsApi } from '@agenstra/agents-api';
 import {
   AGENT_GRAPH_LIMITS,
   type AgentGraphDocument,
@@ -11,6 +12,7 @@ import {
   type AgentGraphSearchResponse,
   type AgentGraphStatus,
 } from '@forepath/agenstra/shared/util-opencode-config';
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -22,6 +24,7 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  Inject,
 } from '@nestjs/common';
 
 import {
@@ -36,7 +39,6 @@ import {
   parseAgentGraphQuery,
   parseAgentGraphRelativePath,
 } from '../dto/agent-graph.dto';
-import { AgentsRepository } from '../repositories/agents.repository';
 import { AgentGraphCollectorService } from '../services/agent-graph-collector.service';
 import { AgentGraphReferencesService } from '../services/agent-graph-references.service';
 import { AgentGraphService } from '../services/agent-graph.service';
@@ -45,13 +47,14 @@ import { AgentGraphService } from '../services/agent-graph.service';
  * Environment graphs for the agent-controller (user-facing API; protected by the manager's global auth guards).
  * The controller enforces workspace membership and user scopes before proxying here.
  */
+@ServiceAccess()
 @Controller('agents/:agentId/graph')
 export class AgentsGraphController {
   constructor(
     private readonly graphs: AgentGraphService,
     private readonly promptReferences: AgentGraphReferencesService,
     private readonly collector: AgentGraphCollectorService,
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
   ) {}
 
   /** One page of the environment graph (`offset` / `limit`; `nextOffset` names the next page). */
@@ -205,6 +208,7 @@ export class AgentsGraphController {
 }
 
 /** Workspace composition: the controller passes the environments it verified as members of one workspace. */
+@ServiceAccess()
 @Controller('graphs')
 export class AgentGraphsComposeController {
   constructor(private readonly graphs: AgentGraphService) {}

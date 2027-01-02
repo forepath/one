@@ -1,3 +1,4 @@
+import { DEFAULT_ASSISTANT_TYPE } from '@forepath/agenstra/backend/feature-agent-manager';
 import { AuthenticationType, ClientUserRole } from '@forepath/identity/backend';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -166,8 +167,9 @@ export class StatisticsRepository {
 
   async upsertStatisticsClient(
     originalClientId: string,
-    data: { name: string; endpoint: string; authenticationType: AuthenticationType },
+    data: { name: string; endpoint: string; authenticationType: string },
   ): Promise<StatisticsClientEntity> {
+    const authenticationType = data.authenticationType as AuthenticationType;
     let entity = await this.statisticsClients.findOne({ where: { originalClientId } });
 
     if (!entity) {
@@ -175,7 +177,7 @@ export class StatisticsRepository {
         originalClientId,
         name: data.name,
         endpoint: data.endpoint,
-        authenticationType: data.authenticationType,
+        authenticationType,
       });
 
       return await this.statisticsClients.save(entity);
@@ -183,7 +185,7 @@ export class StatisticsRepository {
 
     entity.name = data.name;
     entity.endpoint = data.endpoint;
-    entity.authenticationType = data.authenticationType;
+    entity.authenticationType = authenticationType;
 
     return await this.statisticsClients.save(entity);
   }
@@ -205,7 +207,7 @@ export class StatisticsRepository {
       entity = this.statisticsAgents.create({
         originalAgentId,
         statisticsClientId,
-        agentType: data?.agentType ?? 'opencode',
+        agentType: data?.agentType ?? DEFAULT_ASSISTANT_TYPE,
         name: data?.name,
         description: data?.description,
       });

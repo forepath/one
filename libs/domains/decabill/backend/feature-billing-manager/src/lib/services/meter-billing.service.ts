@@ -1,12 +1,22 @@
+import {
+  CatalogPriceTargetType,
+  CURRENCY_PRICING,
+  type CurrencyPricingApi,
+  CUSTOMER_CLOUD_CATALOG_TARGET,
+} from '@decabill/tax-currency-api';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
+import { isCustomerCloudVariant, type MeterAggregator } from '@forepath/decabill/backend/util-contributor-host';
 import type { OutputLanguage } from '@forepath/shared/backend';
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, Optional } from '@nestjs/common';
+import {
+  DEFAULT_CURRENCY,
+  minBillableAmount,
+  normalizeCurrency,
+  roundCurrencyAmount,
+} from '@forepath/shared/shared/util-currency';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
-import { isCustomerCloudVariant } from '../cloud-accounts/constants/customer-cloud.constants';
-import { CatalogPriceTargetType, CUSTOMER_CLOUD_CATALOG_TARGET } from '../constants/catalog-price.constants';
 import type { MeterHistorySeriesDto, SubscriptionMeterHistoryDto } from '../dto/meter-history.dto';
 import type { SubscriptionMeterSummaryDto } from '../dto/meter-response.dto';
-import type { MeterAggregator } from '../entities/meter.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import type { UsageAttachmentType } from '../entities/usage-record.entity';
@@ -16,7 +26,6 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { ServiceTypeMetersRepository } from '../repositories/service-type-meters.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { UsageRecordsRepository } from '../repositories/usage-records.repository';
-import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { DEFAULT_LINE_LANGUAGE, lineText } from '../utils/line-text.util';
 import {
   aggregateMeterValues,
@@ -29,8 +38,6 @@ import {
   usageOfChargedPeriod,
 } from '../utils/meter-aggregation.util';
 import { formatMeterHistoryPeriodBucket, fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
-
-import { CurrencyPriceUnavailableException, CurrencyPricingService } from './currency-pricing.service';
 
 export type MeterChargeLine = {
   description: string;
@@ -62,7 +69,7 @@ type EffectivePlanMeterLink = {
     key: string;
     name: string;
     unitLabel?: string | null;
-    aggregator: import('../entities/meter.entity').MeterAggregator;
+    aggregator: MeterAggregator;
     defaultUnitPriceNet: string;
     defaultIncludedUsage?: string;
     isActive: boolean;
@@ -85,7 +92,7 @@ export class MeterBillingService {
     private readonly addonMetersRepository: AddonMetersRepository,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
     private readonly usageRecordsRepository: UsageRecordsRepository,
-    @Optional() private readonly currencyPricing?: CurrencyPricingService,
+    @Optional() @Inject(CURRENCY_PRICING) private readonly currencyPricing?: CurrencyPricingApi,
   ) {}
 
   /**

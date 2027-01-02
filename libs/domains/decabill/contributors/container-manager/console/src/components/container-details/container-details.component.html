@@ -1,0 +1,123 @@
+<fpc-panel-grid stretchLast [columns]="2" data-testid="container-manager-panels">
+  <fpc-panel [title]="container().name" [span]="2" data-testid="container-manager-container">
+    <div fpcPanelActions class="d-flex align-items-center gap-2">
+      <fpc-badge size="sm" [tone]="state().tone">{{ state().label }}</fpc-badge>
+      <fpc-button-group size="sm" [ariaLabel]="actionsLabel">
+        <decabill-container-copy-button [value]="container().name" />
+        <fpc-button
+          variant="secondary"
+          iconOnly
+          [title]="locked() ?? limitsLabel"
+          [ariaLabel]="limitsLabel"
+          [disabled]="!actions.containerLimits(container()) || tab.isPending('container', container().id)"
+          (clicked)="actions.openLimits(actions.containerLimits(container()))"
+          data-testid="container-manager-limits"
+        >
+          <i class="bi bi-speedometer2" aria-hidden="true"></i>
+        </fpc-button>
+        @if (!isRunning()) {
+          <fpc-button
+            class="fpc-action-solid"
+            variant="success"
+            iconOnly
+            [title]="locked() ?? startLabel"
+            [ariaLabel]="startLabel"
+            [disabled]="!!locked() || tab.isPending('container', container().id)"
+            (clicked)="actions.runContainerAction(container(), 'start')"
+            data-testid="container-manager-start"
+          >
+            <i class="bi bi-play-fill" aria-hidden="true"></i>
+          </fpc-button>
+        } @else {
+          <fpc-button
+            class="fpc-action-solid"
+            variant="danger"
+            iconOnly
+            [title]="locked() ?? stopLabel"
+            [ariaLabel]="stopLabel"
+            [disabled]="!!locked() || tab.isPending('container', container().id)"
+            (clicked)="actions.runContainerAction(container(), 'stop')"
+            data-testid="container-manager-stop"
+          >
+            <i class="bi bi-stop-fill" aria-hidden="true"></i>
+          </fpc-button>
+        }
+        <fpc-button
+          class="fpc-action-solid"
+          variant="warning"
+          iconOnly
+          [title]="locked() ?? restartLabel"
+          [ariaLabel]="restartLabel"
+          [disabled]="!!locked() || tab.isPending('container', container().id)"
+          (clicked)="actions.runContainerAction(container(), 'restart')"
+          data-testid="container-manager-restart"
+        >
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+        </fpc-button>
+      </fpc-button-group>
+    </div>
+    <fpc-key-value-list [items]="facts()" [columns]="2">
+      <ng-template fpcKeyValue="image">
+        @if (imageRef(); as ref) {
+          <a href="" class="text-break" (click)="$event.preventDefault(); tab.open(ref)">{{ container().image }}</a>
+        } @else {
+          <span class="text-break">{{ container().image }}</span>
+        }
+      </ng-template>
+      <ng-template fpcKeyValue="compose">
+        <decabill-container-compose-link [name]="container().composeProject" />
+        @if (container().composeService) {
+          <span class="text-body-secondary"> ({{ container().composeService }})</span>
+        }
+      </ng-template>
+    </fpc-key-value-list>
+  </fpc-panel>
+
+  @if (container().stats) {
+    <fpc-panel title="Resource usage" i18n-title="@@container-manager-statsTitle" [span]="2">
+      <decabill-container-usage [container]="container()" />
+    </fpc-panel>
+  }
+
+  <!-- Monitoring like the Details tab: range selector in the sticky header, one nested panel per chart. -->
+  <fpc-panel title="Monitoring" i18n-title="@@container-manager-monitoringSection" [span]="2" flush>
+    <decabill-metric-range-selector fpcPanelActions [range]="statsRange()" (rangeChange)="setStatsRange($event)" />
+    <decabill-container-monitoring />
+  </fpc-panel>
+
+  <fpc-panel title="Networks" i18n-title="@@container-manager-groupNetworks" flush>
+    <decabill-container-resource-row-list [rows]="tab.rowsOf('network', networkIds())" />
+  </fpc-panel>
+  <fpc-panel title="Volumes" i18n-title="@@container-manager-groupVolumes" flush>
+    <decabill-container-resource-row-list [rows]="tab.rowsOf('volume', volumeNames())" />
+  </fpc-panel>
+
+  <fpc-panel title="Container logs" i18n-title="@@container-manager-logsTitle" [span]="2" flush>
+    @if (logsCollectedAt(); as collectedAt) {
+      <span fpcPanelActions class="small text-body-secondary fw-normal">
+        <span i18n="@@container-manager-collectedAt">Collected</span>
+        {{ collectedAt | fpcDate: 'datetime' }}
+      </span>
+    }
+    @if (loadingLogs() && logLines().length === 0) {
+      <div class="d-flex align-items-center gap-2 text-body-secondary p-3">
+        <fpc-spinner size="sm" />
+        <span i18n="@@container-manager-loadingLogs">Loading logs...</span>
+      </div>
+    } @else if (logLines().length === 0) {
+      <fpc-empty-state
+        size="sm"
+        icon="terminal"
+        i18n-message="@@container-manager-noLogs"
+        message="No log output yet."
+      />
+    } @else {
+      @if (logsTruncated()) {
+        <p class="small text-body-secondary mb-0 px-3 pt-3" i18n="@@container-manager-logsTruncated">
+          Showing the most recent log chunk; older lines were truncated.
+        </p>
+      }
+      <decabill-log-output look="panel" live [text]="logLines()" [ariaLabel]="container().name + ' logs'" />
+    }
+  </fpc-panel>
+</fpc-panel-grid>

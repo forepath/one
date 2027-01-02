@@ -1,0 +1,4 @@
+GET /health: public, protected by only returns the state and the time
+POST /public/contact-requests: public, guards TurnstileGuard, limit 5 per 60 s, protected by captcha and request limit
+POST /public/content-reports: public, guards TurnstileGuard, limit 5 per 60 s, protected by captcha and request limit
+POST /public/vulnerability-reports: public, guards TurnstileGuard, limit 5 per 60 s, protected by captcha and request limit

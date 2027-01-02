@@ -43,11 +43,14 @@ services:
       AGENT_CONTEXT_MCP_MANAGER_URL: ${AGENT_CONTEXT_MCP_MANAGER_URL:-http://agent-manager-api:3000/api}
       # Required (>= 32 characters) for the context MCP when NODE_ENV is production; development falls back to ENCRYPTION_KEY
       AGENT_CONTEXT_TOKEN_SECRET: ${AGENT_CONTEXT_TOKEN_SECRET:-}
-      # Dynamic provider plugins (pipeline / chat filters; OpenCode is the only agent harness)
+      # Packages with assistants or chat filters, and the older list of chat filters
       DYNAMIC_CHAT_FILTERS: ${DYNAMIC_CHAT_FILTERS:-}
       DYNAMIC_PROVIDERS_FAIL_FAST: ${DYNAMIC_PROVIDERS_FAIL_FAST:-false}
       DYNAMIC_PROVIDER_PLUGIN_PATH: ${DYNAMIC_PROVIDER_PLUGIN_PATH:-}
       DYNAMIC_PROVIDER_PLUGIN_INSTALL: ${DYNAMIC_PROVIDER_PLUGIN_INSTALL:-}
+      AGENSTRA_CONTRIBUTORS: ${AGENSTRA_CONTRIBUTORS:-}
+      AGENSTRA_CONTRIBUTORS_CONFIRMED: ${AGENSTRA_CONTRIBUTORS_CONFIRMED:-}
+      CONTRIBUTOR_TRUSTED_KEYS: ${CONTRIBUTOR_TRUSTED_KEYS:-}
       # Database configuration
       DB_HOST: ${DB_HOST:-postgres}
       DB_PORT: ${DB_PORT:-5432}

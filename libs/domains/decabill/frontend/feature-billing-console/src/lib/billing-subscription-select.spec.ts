@@ -1,11 +1,11 @@
 import type { SubscriptionResponse } from '@forepath/decabill/frontend/data-access-billing-console';
+import { getUnavailableLabel } from '@forepath/decabill/frontend/ui-texts';
 
 import {
   filterBillingAdminSubscriptions,
   getBillingAdminSubscriptionPlanLabel,
   getBillingAdminSubscriptionPrimaryLabel,
 } from './billing-subscription-select';
-import { getUnavailableLabel } from './named-label.util';
 
 describe('billing-subscription-select', () => {
   const subscriptions: SubscriptionResponse[] = [

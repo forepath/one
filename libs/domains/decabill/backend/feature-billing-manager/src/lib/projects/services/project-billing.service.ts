@@ -1,42 +1,44 @@
-import { outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
-import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
+import { DeliverableDocumentType, DocumentDeliveryChannel, OUTPUT_API, type OutputApi } from '@decabill/output-api';
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi, hasCustomerReferences, pickCustomerReferences } from '@decabill/profiles-api';
+import { EUR_LIMITS, type EurLimitsApi } from '@decabill/tax-currency-api';
+import {
+  type LineItemInput,
+  TAX_CALCULATION,
+  TAX_CONTEXT,
+  type TaxCalculationApi,
+  TaxCategory,
+  type TaxContextApi,
+} from '@decabill/tax-currency-api';
+import { type OutputLanguage, outputFormatter } from '@forepath/shared/backend';
+import { formatCurrencyAmount, minBillableAmount } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, ConflictException, Inject, Injectable, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
-import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
-import { TaxCategory } from '../../constants/tax-category.constants';
 import { shouldNotify } from '../../dto/document-delivery.dto';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { InvoicesEmailsService } from '../../notifications/invoices/invoices-emails.service';
+import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
-import { EurLimitService } from '../../services/eur-limit.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
-import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { InvoiceService } from '../../services/invoice.service';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
-import type { LineItemInput } from '../../services/tax-calculation.service';
-import { PreferredLetterService } from '../../spooler/preferred-letter.service';
-import { formatCurrencyAmount, minBillableAmount } from '../../utils/currency-amount.util';
-import { hasCustomerReferences, pickCustomerReferences } from '../../utils/customer-reference.utils';
-import { customerLineLanguage, DEFAULT_LINE_LANGUAGE, lineText } from '../../utils/line-text.util';
+import { DEFAULT_LINE_LANGUAGE, customerLineLanguage, lineText } from '../../utils/line-text.util';
 import { mapManualInvoiceLineItemsToInputs } from '../../utils/map-manual-invoice-line-items.util';
+import { unconvertedEurLimits } from '../../utils/unconverted-eur-limits.utils';
 import type { BillProjectTimeDto, BillProjectTimeResponseDto, ProjectUnbilledTimeBoundsDto } from '../dto/project.dto';
 import type { ProjectTimeEntryEntity } from '../entities/project-time-entry.entity';
 import type { ProjectEntity } from '../entities/project.entity';
 import { ProjectPricingModel } from '../entities/project.enums';
 import { ProjectTimeEntriesRepository } from '../repositories/project-time-entries.repository';
-import { ProjectsRepository, type ProjectTravelTripRow } from '../repositories/projects.repository';
+import { type ProjectTravelTripRow, ProjectsRepository } from '../repositories/projects.repository';
 import { withProjectBillTimeLock } from '../utils/project-bill-time-lock.util';
 import { resolveProjectBillTimeRange } from '../utils/project-bill-time-range.utils';
 import { formatProjectEffortReportRange } from '../utils/project-effort-report-format.util';
 import {
+  type ProjectTimeCharge,
   computeProjectTimeCharge,
   projectChargesTravel,
   toProjectPricingTerms,
-  type ProjectTimeCharge,
 } from '../utils/project-pricing.utils';
 
 import { ProjectBillingTermsService, projectInBillingTerms } from './project-billing-terms.service';
@@ -44,7 +46,6 @@ import { ProjectBoardSummaryService } from './project-board-summary.service';
 import { ProjectEffortReportService } from './project-effort-report.service';
 
 /** Without the injected service (unit tests) limits compare unconverted amounts. */
-const UNCONVERTED_LIMITS = new EurLimitService();
 
 @Injectable()
 export class ProjectBillingService {
@@ -54,20 +55,20 @@ export class ProjectBillingService {
     private readonly timeEntriesRepository: ProjectTimeEntriesRepository,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly invoicesRepository: InvoicesRepository,
-    private readonly customerProfilesService: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
     private readonly invoiceService: InvoiceService,
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
-    private readonly auditLog: BillingAuditLogService,
+    private readonly billingEmailPublisher: InvoicesEmailsService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly projectBoardSummary: ProjectBoardSummaryService,
     private readonly projectEffortReportService: ProjectEffortReportService,
-    @Optional() private readonly preferredLetter?: PreferredLetterService,
-    @Optional() private readonly eurLimits?: EurLimitService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
+    @Optional() @Inject(EUR_LIMITS) private readonly eurLimits?: EurLimitsApi,
+    @Optional() private readonly notifications?: ProjectsEventsService,
     @Optional() private readonly billingTerms?: ProjectBillingTermsService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   async getUnbilledTimeBounds(projectId: string): Promise<ProjectUnbilledTimeBoundsDto> {
@@ -110,7 +111,7 @@ export class ProjectBillingService {
   ): Promise<BillProjectTimeResponseDto> {
     const { from, to } = resolveProjectBillTimeRange(new Date(dto.from), new Date(dto.to));
     const project = await this.projectsRepository.findByIdOrThrow(projectId);
-    const profile = await this.customerProfilesService.getByUserId(project.userId);
+    const profile = await this.customerProfilesService.findByUserId(project.userId);
 
     if (!this.customerProfilesService.isProfileComplete(profile)) {
       throw new BadRequestException('Assigned customer profile is incomplete');
@@ -193,7 +194,7 @@ export class ProjectBillingService {
     }
 
     // The minimum payable amount is in EUR: the project currency is compared at today's rate.
-    const limits = this.eurLimits ?? UNCONVERTED_LIMITS;
+    const limits = this.eurLimits ?? unconvertedEurLimits;
 
     if (totals.totalGross > 0 && !(await limits.meetsMinCheckoutPayment(totals.totalGross, lockedProject.currency))) {
       const minimum = await limits.minCheckoutPaymentIn(lockedProject.currency);
@@ -292,7 +293,7 @@ export class ProjectBillingService {
 
     if (notifyCustomer) {
       // Customers who prefer letters also get it posted (in addition to the email).
-      await this.preferredLetter?.sendIfPreferred({
+      await this.output?.sendPreferredLetter({
         documentType: DeliverableDocumentType.INVOICE,
         documentId: issued.id,
         documentNumber: issued.invoiceNumber ?? issued.id,

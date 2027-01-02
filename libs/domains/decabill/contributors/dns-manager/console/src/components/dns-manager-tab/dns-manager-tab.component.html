@@ -1,0 +1,178 @@
+<div class="d-flex flex-column flex-grow-1 min-h-0" data-testid="dns-manager-tab">
+  @if (error(); as message) {
+    <fpc-alert [flush]="true" variant="danger" [message]="message" />
+  }
+  @if (overview(); as o) {
+    <!-- Title bar like the other tabs' sections: zone picker and zone actions on the right. -->
+    <fpc-lane-header class="dns-manager-tab__header" flush data-testid="dns-manager-grants">
+      <span fpcLaneHeaderTitle i18n="@@dns-manager-domainsTitle">Domains</span>
+      <div fpcLaneHeaderActions class="d-flex flex-wrap align-items-center gap-2">
+        @if (grants().length > 0) {
+          <fpc-form-control
+            class="dns-manager-tab__grant-select"
+            controlType="select"
+            controlId="dnsGrantSelect"
+            name="dnsGrantSelect"
+            [ariaLabel]="zoneSelectLabel"
+            [ngModel]="selectedGrant()?.id"
+            (ngModelChange)="selectGrant($event)"
+            data-testid="dns-grant-select"
+          >
+            @for (grant of grants(); track grant.id) {
+              <option [value]="grant.id">{{ grant.root }} ({{ kindLabels[grant.scope] }})</option>
+            }
+          </fpc-form-control>
+        }
+        <!-- Add / remove as one group, like the server start / stop / restart buttons. -->
+        @if (selectedGrant() || addKinds().length > 0 || canRemoveGrant(selectedGrant())) {
+          <fpc-button-group size="sm" [ariaLabel]="domainActionsLabel" data-testid="dns-domain-actions">
+            @if (selectedGrant()) {
+              <fpc-button
+                variant="secondary"
+                iconOnly
+                [title]="rootCopied() ? copiedLabel : copyDomainLabel"
+                [ariaLabel]="copyDomainLabel"
+                [disabled]="!selectedGrant()"
+                (clicked)="copySelectedRoot()"
+                data-testid="dns-copy-domain"
+              >
+                <i
+                  class="bi"
+                  [class.bi-clipboard]="!rootCopied()"
+                  [class.bi-check2]="rootCopied()"
+                  aria-hidden="true"
+                ></i>
+              </fpc-button>
+            }
+            @if (addKinds().length > 0) {
+              <fpc-button
+                variant="primary"
+                iconOnly
+                [disabled]="mutating()"
+                [title]="addDomainLabel"
+                [ariaLabel]="addDomainLabel"
+                (clicked)="addDomainOpen.set(true)"
+                data-testid="dns-add-domain-open"
+              >
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              </fpc-button>
+            }
+            @if (canRemoveGrant(selectedGrant())) {
+              <fpc-button
+                class="fpc-action-solid"
+                variant="danger"
+                iconOnly
+                [disabled]="mutating()"
+                [title]="removeGrantTitle"
+                [ariaLabel]="removeGrantTitle"
+                (clicked)="openRemoveGrant()"
+                data-testid="dns-grant-remove"
+              >
+                <i class="bi bi-trash" aria-hidden="true"></i>
+              </fpc-button>
+            }
+          </fpc-button-group>
+        }
+      </div>
+    </fpc-lane-header>
+
+    @if (selectedGrant(); as grant) {
+      <!-- Grant badges and actions; a writable zone needs no badge (read-only shows by the missing record actions). -->
+      @if (adminMode() || grant.zone.status !== 'active') {
+        <div
+          class="d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom small"
+          data-testid="dns-grant-info"
+        >
+          @if (adminMode()) {
+            <fpc-badge size="sm" tone="info" i18n="@@dns-manager-customerAccess"
+              >Customer: {{ accessLabels[grant.access] }}</fpc-badge
+            >
+          }
+          @if (grant.zone.status !== 'active') {
+            <fpc-badge
+              size="sm"
+              [tone]="grant.zone.status === 'pending' ? 'warning' : 'danger'"
+              i18n="@@dns-manager-zonePending"
+              >Waiting for delegation</fpc-badge
+            >
+          }
+          <span class="flex-grow-1"></span>
+          @if (adminMode()) {
+            <fpc-button
+              size="sm"
+              variant="outline-secondary"
+              [disabled]="mutating()"
+              (clicked)="toggleAccess()"
+              data-testid="dns-grant-toggle-access"
+            >
+              <span i18n="@@dns-manager-toggleAccess">Switch customer access</span>
+            </fpc-button>
+          }
+        </div>
+      }
+      @if (grant.zone.status === 'pending' && grant.zone.nameservers.length > 0) {
+        <fpc-alert
+          [flush]="true"
+          variant="info"
+          [message]="nameserversMessage(grant)"
+          data-testid="dns-grant-nameservers"
+        />
+      }
+
+      <div class="dns-manager-tab__details px-3 py-2 border-bottom">
+        <fpc-key-value-list [items]="detailItems()" [columns]="2" data-testid="dns-grant-details" />
+      </div>
+
+      <decabill-dns-records-table
+        [target]="recordTarget()"
+        [writable]="writable()"
+        [subdomain]="grant.scope === 'subdomain'"
+        [providerTypes]="o.capabilities.recordTypes"
+        [proxied]="o.capabilities.proxied"
+      />
+    } @else if (!loading()) {
+      <fpc-empty-state
+        icon="globe2"
+        i18n-message="@@dns-manager-noGrants"
+        message="No zones are available for this service yet."
+        data-testid="dns-manager-empty"
+      />
+    }
+  }
+</div>
+
+<decabill-dns-add-domain-dialog
+  [(open)]="addDomainOpen"
+  [subscriptionId]="subscriptionId()"
+  [itemId]="itemId()"
+  [adminMode]="adminMode()"
+  (added)="showAdded($event)"
+/>
+
+<fpc-modal [(open)]="removeGrantOpen" [title]="removeGrantTitle" data-testid="dns-remove-grant-modal">
+  @if (selectedGrant(); as grant) {
+    @if (grant.scope === 'subdomain') {
+      <p i18n="@@dns-manager-removeSubdomainMessage">
+        Remove {{ grant.root }}? All records under this subdomain are deleted.
+      </p>
+    } @else {
+      <p i18n="@@dns-manager-unassignZoneMessage">
+        Remove {{ grant.root }} from this service? The domain and its records stay on the Domains page.
+      </p>
+    }
+  }
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" />
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="danger"
+      [disabled]="mutating()"
+      [loading]="mutating()"
+      (clicked)="confirmRemoveGrant()"
+      data-testid="dns-remove-grant-confirm"
+    >
+      <span i18n="@@dns-manager-remove">Remove</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

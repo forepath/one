@@ -1,0 +1,33 @@
+<fpc-modal size="lg" [(open)]="open" [title]="title" data-testid="container-manager-redeploy-modal">
+  <p i18n="@@container-manager-redeployText">
+    Validates the current files and recreates the containers of {{ name() }}, even without changes.
+  </p>
+  <fpc-item-card
+    class="d-block"
+    title="Options"
+    i18n-title="@@container-manager-redeployOptionsCardTitle"
+    data-testid="container-manager-redeploy-options-card"
+  >
+    <div class="d-flex flex-column gap-1">
+      <fpc-form-check
+        checkId="cmRedeployPull"
+        name="cmRedeployPull"
+        [(ngModel)]="pull"
+        i18n-label="@@container-manager-optionPull"
+        label="Pull newer images first"
+      />
+      <fpc-form-check
+        checkId="cmRedeployRenew"
+        name="cmRedeployRenew"
+        [(ngModel)]="renewVolumes"
+        i18n-label="@@container-manager-optionRenewVolumes"
+        label="Recreate anonymous volumes (their data is lost)"
+      />
+    </div>
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button variant="warning" (clicked)="submit()" data-testid="container-manager-redeploy-submit">
+      <span i18n="@@container-manager-redeploy">Redeploy</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

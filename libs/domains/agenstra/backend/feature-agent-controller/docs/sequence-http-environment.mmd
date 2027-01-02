@@ -1,6 +1,6 @@
 sequenceDiagram
     participant Client as HTTP Client
-    participant API as ClientsController<br/>(/api/clients/:id/agents/:agentId/environment)
+    participant API as ClientAgentEnvironmentVariablesController<br/>(/api/clients/:id/agents/:agentId/environment)
     participant Proxy as ClientAgentEnvironmentVariablesProxyService
     participant Repo as ClientsRepository
     participant Service as ClientsService

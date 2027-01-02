@@ -1,7 +1,6 @@
 import { formatNumber } from '@angular/common';
+import { DEFAULT_BILLING_CURRENCY } from '@forepath/decabill/frontend/ui-billing-format';
 import { fpcFormatMoney, type FpcKeyValueItem } from '@forepath/shared/frontend/ui-components';
-
-import { DEFAULT_BILLING_CURRENCY } from '../billing-format';
 
 /** Tax breakdown of an invoice document as key-value rows ("19%" → "€12.34", DB-03 money format). */
 export function invoiceTaxItems(

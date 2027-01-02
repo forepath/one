@@ -1,7 +1,8 @@
-import { PromotionAdvantageType, PromotionRedemptionStatus } from '../constants/promotion.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
+import { TaxCategory } from '@decabill/tax-currency-api';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
 
-import { CurrencyPriceUnavailableException } from './currency-pricing.service';
+import { PromotionAdvantageType, PromotionRedemptionStatus } from '../constants/promotion.constants';
+
 import { PromotionApplicationService } from './promotion-application.service';
 
 describe('PromotionApplicationService', () => {

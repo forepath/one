@@ -1,3 +1,4 @@
+import type { AgentEgressStatus } from '@agenstra/agents-api';
 import type {
   EffectiveEgressPolicy,
   EffectiveMessageFilterRule,
@@ -6,8 +7,6 @@ import type {
   EgressRule,
   PlatformPolicyLayer,
 } from '@forepath/agenstra/shared/util-opencode-config';
-
-import type { AgentEgressStatus } from '../entities/agent.entity';
 
 /** Live guard container details (only on the dedicated egress endpoint). */
 export class AgentEgressGuardRuntimeDto {

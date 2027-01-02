@@ -1,3 +1,8 @@
+import { DOCUMENT_TERMS } from '@decabill/documents-api';
+import { CUSTOMER_CURRENCIES } from '@decabill/profiles-api';
+import { CURRENCY_PRICING } from '@decabill/tax-currency-api';
+import { TAX_CALCULATION, TAX_CONTEXT } from '@decabill/tax-currency-api';
+import { registerProviderKind } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
@@ -5,23 +10,19 @@ import { DataSource } from 'typeorm';
 import { BillingIntervalType, ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlanPriceVariantsRepository } from '../repositories/service-plan-price-variants.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
-import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
-import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
-import { CustomerCurrencyService } from '../services/customer-currency.service';
-import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
 import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
-import { TaxCalculationService } from '../services/tax-calculation.service';
-import { TaxRateConfigService } from '../services/tax-rate-config.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
-import { registerProviderKind } from '../utils/service-kind.utils';
+import { registerTestClouds } from '../testing/clouds.testing';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
+import { germanTaxCalculation } from '../testing/tax-calculation.testing';
 
 import { PublicServicePlanOfferingsController } from './public-service-plan-offerings.controller';
 
-const savedHetznerToken = process.env['HETZNER_API_TOKEN'];
+const savedHetznerToken = process.env['HETZNER_API_'];
 
 beforeAll(() => {
   process.env['HETZNER_API_TOKEN'] = 'test-token';
@@ -36,6 +37,8 @@ afterAll(() => {
 });
 
 describe('PublicServicePlanOfferingsController', () => {
+  beforeAll(() => registerTestClouds());
+
   const planRow = {
     id: '11111111-1111-4111-8111-111111111111',
     serviceTypeId: '22222222-2222-4222-8222-222222222222',
@@ -58,8 +61,8 @@ describe('PublicServicePlanOfferingsController', () => {
   const currencyProviders = [
     CustomerCatalogPricingService,
     { provide: DataSource, useValue: { query: jest.fn() } },
-    { provide: CurrencyPricingService, useValue: currencyPricing },
-    { provide: CustomerCurrencyService, useValue: customerCurrency },
+    { provide: CURRENCY_PRICING, useValue: currencyPricing },
+    { provide: CUSTOMER_CURRENCIES, useValue: customerCurrency },
   ];
 
   beforeEach(async () => {
@@ -81,11 +84,10 @@ describe('PublicServicePlanOfferingsController', () => {
           useValue: { findAllActiveWithServiceType },
         },
         { provide: PricingService, useValue: { calculate } },
-        TaxRateConfigService,
-        TaxCalculationService,
-        BillingDocumentTermsConfigService,
+        { provide: TAX_CALCULATION, useValue: germanTaxCalculation },
+        { provide: DOCUMENT_TERMS, useValue: new DocumentTermsStub() },
         {
-          provide: InvoiceTaxContextService,
+          provide: TAX_CONTEXT,
           useValue: {
             resolveIssuerDefault: jest.fn().mockResolvedValue({
               treatment: {
@@ -204,11 +206,10 @@ describe('PublicServicePlanOfferingsController', () => {
           useValue: { findAllActiveWithServiceType },
         },
         { provide: PricingService, useValue: { calculate } },
-        TaxRateConfigService,
-        TaxCalculationService,
-        BillingDocumentTermsConfigService,
+        { provide: TAX_CALCULATION, useValue: germanTaxCalculation },
+        { provide: DOCUMENT_TERMS, useValue: new DocumentTermsStub() },
         {
-          provide: InvoiceTaxContextService,
+          provide: TAX_CONTEXT,
           useValue: {
             resolveIssuerDefault: jest.fn().mockResolvedValue({
               treatment: {
@@ -350,11 +351,10 @@ describe('PublicServicePlanOfferingsController', () => {
             useValue: { findAllActiveWithServiceType },
           },
           { provide: PricingService, useValue: { calculate } },
-          TaxRateConfigService,
-          TaxCalculationService,
-          BillingDocumentTermsConfigService,
+          { provide: TAX_CALCULATION, useValue: germanTaxCalculation },
+          { provide: DOCUMENT_TERMS, useValue: new DocumentTermsStub() },
           {
-            provide: InvoiceTaxContextService,
+            provide: TAX_CONTEXT,
             useValue: {
               resolveIssuerDefault: jest.fn().mockResolvedValue({
                 treatment: {

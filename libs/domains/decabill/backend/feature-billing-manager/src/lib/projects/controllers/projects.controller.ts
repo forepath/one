@@ -1,7 +1,7 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Query, Req } from '@nestjs/common';
 
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import type {
   PaginatedProjectsResponseDto,
   ProjectResponseDto,
@@ -10,6 +10,7 @@ import type {
 } from '../dto/project.dto';
 import { ProjectsService } from '../services/projects.service';
 
+@SignedIn()
 @Controller('projects')
 @RequireScopes('projects:read')
 export class ProjectsController {

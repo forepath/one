@@ -1,9 +1,10 @@
+import type { AddonImplementationType } from '@forepath/decabill/backend/util-contributor-host';
 import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from 'typeorm';
 
 import { BillingIntervalType } from './service-plan.entity';
 
-export type AddonImplementationType = 'module' | 'script';
+export type { AddonImplementationType };
 
 @Entity('billing_addons')
 @Unique('uq_billing_addons_tenant_key', ['tenantId', 'key'])

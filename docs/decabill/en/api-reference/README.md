@@ -15,7 +15,7 @@ The billing manager exposes all billing, subscription, invoice, catalog, and adm
 - **View in Swagger Editor**: [Open in Swagger Editor](https://editor.swagger.io/?url=https://docs.decabill.com/spec/billing-manager/openapi.yaml)
 - **Download**: [openapi.yaml](/spec/billing-manager/openapi.yaml)
 
-Canonical source in the monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml`
+Canonical source in the monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml`. Areas and contributors add their own `src/spec/` files, which the build merges.
 
 The HTTP API includes:
 
@@ -41,6 +41,12 @@ Unless documented as public, operations require authentication:
 Send **`X-Tenant`** on every request for multi-tenant deployments. Invalid tenant ids return **400**.
 
 See **[Authentication](../features/authentication.md)**.
+
+### Protection against overwriting
+
+Entries that you can edit contain a `version`. Documents, document templates and building blocks call it `entryVersion`, because their `version` is the published one. Send it back in the header **`X-Entry-Version`** when you change or delete the entry. If somebody else has changed it meanwhile, nothing is saved and the answer is **409** with the code `ENTRY_CHANGED` and the current entry. Without the header, nothing is compared, so existing integrations keep working. The routes that support the header name it in the OpenAPI specification.
+
+The code `ENTRY_BUSY` means that another change to the same entry takes unusually long. Try again shortly.
 
 ### Admin manual invoices and customer profiles
 
@@ -115,7 +121,7 @@ Static API key authentication is **not** sufficient for dashboard or project boa
 - **View in AsyncAPI Studio**: [Open in AsyncAPI Studio](https://studio.asyncapi.com/?url=https://docs.decabill.com/spec/billing-manager/asyncapi.yaml)
 - **Download**: [asyncapi.yaml](/spec/billing-manager/asyncapi.yaml)
 
-Canonical source in the monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml`
+Canonical source in the monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml`. Areas and contributors add their own `src/spec/` files, which the build merges.
 
 ### Dashboard status (`billing`)
 
@@ -153,6 +159,16 @@ See **[Project Board](../features/project-board.md)**.
 | Server to client | `notificationState` | A change of the user's stored notifications (`{ action: 'read' \| 'read_all' \| 'removed' \| 'cleared', ids? }`) |
 
 Namespace: **`socket/notifications`** (env: `NOTIFICATIONS_WEBSOCKET_NAMESPACE`). Interactive console sessions only (personal access tokens, app tokens and the static API key are refused); rooms are joined on the server side. Admins and managers switch customer events with `GET` / `PATCH /notification-preferences`. The stored history (30 days, at most 500 per user) is served by `GET /in-app-notifications`, `POST /in-app-notifications/read` and `DELETE /in-app-notifications[/{id}]` (scopes `notifications:read` / `notifications:write`); see [Notifications](../features/notifications.md#stored-history).
+
+### Live updates namespace (`live`)
+
+The console opens one Socket.IO connection per browser tab to **`socket/live`**. When an entry changes, no matter whether by a person, a background job or a webhook, the console gets a notice and loads the entry again through the REST API. The connection never carries contents.
+
+- **Client to server**: `watch` with `{ watches: [{ area, id? }] }` is the complete list of what the open page shows. The answer names the areas that the account may watch.
+- **Server to client**: `changed` with `{ changes: [{ area, id?, action }] }`, where `action` is `created`, `updated` or `deleted`. Without an `id`, several entries of the area have changed.
+- **Access**: an account only learns about entries that it may read. Access tokens need `websocket:live:read` and the read scope of the area. The session is checked every 30 seconds and right after a change of role or a lock.
+- **Without a connection**, open pages load again every 60 seconds.
+- **Several API processes** share the notices through the key-value store.
 
 ## Using the Specifications
 

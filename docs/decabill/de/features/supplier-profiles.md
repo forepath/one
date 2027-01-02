@@ -48,6 +48,10 @@ Ein Klick auf eine Zeile unter **Administration → Lieferantenprofile** öffnet
 
 `GET /admin/billing/supplier-profiles/{id}/overview` (`supplier_profile:admin`, Admins und Manager) liefert `profileId`, `trust` (`score`, `level`, `updatedAt`; ein veralteter Snapshot wird vorher aktualisiert) und `counts`.
 
+## Gleichzeitige Änderungen
+
+Liste und Detailseite zeigen Änderungen anderer Personen von selbst. Offene Dialoge behalten das Eingegebene. Hat jemand anderes den Lieferanten inzwischen gespeichert, zeigt die Konsole beide Stände, bevor etwas gespeichert wird. API-Clients senden `version` (bei benutzerdefinierten Daten `customDataVersion`) im Header `X-Entry-Version` und erhalten **409** mit dem gespeicherten Profil. Ohne den Header gilt die letzte Änderung.
+
 ## Benutzerdefinierte Daten (nur Admins)
 
 Betreiber können beliebige Schlüssel-Wert-Paare als Strings für Integrationen hinterlegen (ERP-IDs, Lieferantencodes und Ähnliches).

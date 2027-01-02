@@ -18,6 +18,7 @@ import {
   type VehicleTripType,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -31,10 +32,9 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 
 import { BillingAdminUserSelectComponent } from '../../billing-admin-user-select/billing-admin-user-select.component';
-import { formatBillingDateTime } from '../../billing-format';
-import { numberInputValue } from '../../optional-number-input.util';
 import {
   emptyVehicleLocation,
   vehicleLocation,

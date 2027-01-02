@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/shared/shared/util-otel-core/src",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:shared", "type:util"],
+  "tags": ["domain:shared", "scope:shared", "type:util", "license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -12,7 +12,10 @@
         "outputPath": "dist/libs/domains/shared/shared/util-otel-core",
         "main": "libs/domains/shared/shared/util-otel-core/src/index.ts",
         "tsConfig": "libs/domains/shared/shared/util-otel-core/tsconfig.lib.json",
-        "assets": ["libs/domains/shared/shared/util-otel-core/*.md"]
+        "assets": [
+          "libs/domains/shared/shared/util-otel-core/*.md",
+          "libs/domains/shared/shared/util-otel-core/LICENSE"
+        ]
       }
     }
   }

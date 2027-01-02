@@ -6,7 +6,13 @@ import type {
   LandingConfigWithRestApi,
 } from '@forepath/shared/frontend/util-configuration';
 
-export type DecabillBillingWebsocket = 'billing' | 'projects' | 'inventory' | 'action-center' | 'notifications';
+export type DecabillBillingWebsocket =
+  | 'billing'
+  | 'projects'
+  | 'inventory'
+  | 'action-center'
+  | 'notifications'
+  | 'live';
 
 export interface DecabillBillingConsoleEnvironment extends BaseEnvironment {
   billing: ApiConfigWithWebsocket<DecabillBillingWebsocket>;

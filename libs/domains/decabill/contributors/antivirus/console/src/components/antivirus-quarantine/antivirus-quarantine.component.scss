@@ -1,0 +1,11 @@
+// The panel grid already draws the line under the last row (no double border).
+:host ::ng-deep fpc-list-item:last-child::after {
+  display: none;
+}
+
+// Long paths wrap instead of cutting off the actions.
+.antivirus-quarantine__path {
+  display: block;
+  min-width: 0;
+  word-break: break-all;
+}

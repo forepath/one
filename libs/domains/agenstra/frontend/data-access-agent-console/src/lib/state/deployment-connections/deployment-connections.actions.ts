@@ -1,4 +1,8 @@
-import type { ConnectionTestResult, DeploymentConnectionSummary } from '@forepath/agenstra/shared/util-opencode-config';
+import type {
+  ConnectionTestResult,
+  DeploymentConnectionSummary,
+  DeploymentProviderSummary,
+} from '@forepath/agenstra/shared/util-opencode-config';
 import { createAction, props } from '@ngrx/store';
 
 import type {
@@ -20,6 +24,13 @@ export const loadDeploymentConnectionsSuccess = createAction(
 export const loadDeploymentConnectionsFailure = createAction(
   '[Deployment Connections] Load Failure',
   props<{ error: string }>(),
+);
+
+export const loadDeploymentProviders = createAction('[Deployment Connections] Load Providers');
+
+export const loadDeploymentProvidersSuccess = createAction(
+  '[Deployment Connections] Load Providers Success',
+  props<{ providers: DeploymentProviderSummary[] }>(),
 );
 
 export const createDeploymentConnection = createAction(

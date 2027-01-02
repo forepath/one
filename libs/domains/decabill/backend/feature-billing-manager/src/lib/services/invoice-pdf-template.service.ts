@@ -1,26 +1,31 @@
+import {
+  deliveryTermsFromColumns,
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  normalizeDocumentNote,
+} from '@decabill/documents-api';
+import {
+  DEFAULT_DOCUMENT_BRANDING,
+  DOCUMENT_BRANDING,
+  type DocumentBranding,
+  type DocumentBrandingApi,
+  type IssuerProfile,
+} from '@decabill/platform-api';
+import { type CustomerRecord, customerReferenceDisplayRows } from '@decabill/profiles-api';
+import { localizeTaxNote } from '@decabill/tax-currency-api';
 import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
-import { Injectable, Optional } from '@nestjs/common';
+import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import { AccountingConfigService } from '../accounting/services/accounting-config.service';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../i18n/billing-messages';
 import { loadInvoicePdfTemplate } from '../templates/invoice-pdf-template.loader';
-import { resolveCountryDisplayName } from '../utils/country-display-name.util';
-import { customerReferenceDisplayRows } from '../utils/customer-reference.utils';
-import { normalizeDocumentNote } from '../utils/document-note.utils';
-import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } from '../utils/document-terms.utils';
 import { buildEpcQrDataUri } from '../utils/epc-qr.util';
 import { formatPaymentReference } from '../utils/payment-reference.util';
 
-import {
-  type BillingDocumentBranding,
-  BillingDocumentBrandingConfigService,
-  DEFAULT_DOCUMENT_BRANDING,
-} from './billing-document-branding-config.service';
-import type { BillingIssuerConfig } from './billing-issuer-config.service';
 import {
   documentEnumLabel,
   documentLanguageOf,
@@ -28,29 +33,28 @@ import {
   formatDocumentDate,
   formatServicePeriod,
 } from './invoice-pdf-amount.util';
-import type { InvoicePdfPresentationOptions } from './invoice-pdf-presentation.util';
-import { buildInvoicePdfPresentation } from './invoice-pdf-presentation.util';
+import { buildInvoicePdfPresentation, type InvoicePdfPresentationOptions } from './invoice-pdf-presentation.util';
 import type {
   InvoicePdfAddressView,
   InvoicePdfPaymentDetailsView,
   InvoicePdfViewModel,
 } from './invoice-pdf-view.model';
-import { localizeTaxNote } from './tax-treatment.service';
 
 @Injectable()
 export class InvoicePdfTemplateService {
   private readonly compiledTemplate = billingPdfHandlebars.compile(loadInvoicePdfTemplate());
 
   constructor(
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     @Optional() private readonly accountingConfig?: AccountingConfigService,
-    @Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService,
+    @Optional() @Inject(DOCUMENT_BRANDING) private readonly brandingConfig?: DocumentBrandingApi,
   ) {}
 
   buildHtml(
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
-    buyer: CustomerProfileEntity,
+    issuer: IssuerProfile,
+    buyer: CustomerRecord,
     presentation: InvoicePdfPresentationOptions = buildInvoicePdfPresentation(invoice),
     authenticityShortSha?: string,
   ): string {
@@ -62,8 +66,8 @@ export class InvoicePdfTemplateService {
   buildViewModel(
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
-    buyer: CustomerProfileEntity,
+    issuer: IssuerProfile,
+    buyer: CustomerRecord,
     presentation: InvoicePdfPresentationOptions = buildInvoicePdfPresentation(invoice),
     authenticityShortSha?: string,
   ): InvoicePdfViewModel {
@@ -93,9 +97,11 @@ export class InvoicePdfTemplateService {
         : undefined;
     const paymentTerms =
       presentation.paymentTermsText ??
-      (presentation.includeDocumentTerms ? formatPaymentTerms(invoice.paymentDueDays, lang) : undefined);
+      (presentation.includeDocumentTerms
+        ? this.documentTerms.formatPaymentTerms(invoice.paymentDueDays, lang)
+        : undefined);
     const deliveryTerms = presentation.includeDocumentTerms
-      ? formatDeliveryTerms(deliveryTermsFromColumns(invoice), lang)
+      ? this.documentTerms.formatDeliveryTerms(deliveryTermsFromColumns(invoice), lang)
       : undefined;
     const note = normalizeDocumentNote(presentation.note);
 
@@ -147,14 +153,14 @@ export class InvoicePdfTemplateService {
     };
   }
 
-  resolveBranding(withLogo: boolean): BillingDocumentBranding {
+  resolveBranding(withLogo: boolean): DocumentBranding {
     const branding = this.brandingConfig?.getBranding() ?? DEFAULT_DOCUMENT_BRANDING;
 
     return withLogo ? branding : { accentColor: branding.accentColor };
   }
 
   buildIssuerAddress(
-    issuer: BillingIssuerConfig,
+    issuer: IssuerProfile,
     language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
   ): InvoicePdfAddressView {
     const countryLine = resolveCountryDisplayName(issuer.country, language);
@@ -174,7 +180,7 @@ export class InvoicePdfTemplateService {
   }
 
   buildBuyerAddress(
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     invoice?: InvoiceEntity,
     language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
   ): InvoicePdfAddressView {
@@ -212,7 +218,7 @@ export class InvoicePdfTemplateService {
     };
   }
 
-  buildPaymentDetails(issuer: BillingIssuerConfig): InvoicePdfPaymentDetailsView | undefined {
+  buildPaymentDetails(issuer: IssuerProfile): InvoicePdfPaymentDetailsView | undefined {
     const bank = issuer.bank?.trim();
     const iban = issuer.iban?.trim();
     const bic = issuer.bic?.trim();

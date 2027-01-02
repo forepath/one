@@ -1,0 +1,19 @@
+{
+  "name": "@agenstra/notifications-controller",
+  "version": "0.0.1",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@agenstra/notifications-api": "*",
+    "@forepath/agenstra/backend/util-contributor-host": "*",
+    "@forepath/notification-delivery-api": "*",
+    "@forepath/shared/backend/util-contributors": "*",
+    "@nestjs/common": "11.2.11",
+    "@nestjs/typeorm": "11.0.3",
+    "express": "4.22.3",
+    "typeorm": "1.1.3"
+  }
+}

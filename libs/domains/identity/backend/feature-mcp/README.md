@@ -12,8 +12,8 @@ Remote MCP server of the product APIs (Agenstra controller, Decabill billing man
   rate limit applies as for any other request.
 - `/api/mcp-settings` lets administrators switch the server off, narrow the access and read the activity.
 
-Access types: `GET` = read, `DELETE` = delete, everything else = write. Override with `x-mcp-access: read | delete` in
-the OpenAPI document (previews are reads, irreversible actions such as voiding an invoice are deletes). `x-mcp-delete-when: [force]` turns a call into a delete when its body sets one of the listed options; `volumes.startEmpty` means the option in any entry of a list or object.
+Access types: `GET` = read, `DELETE` = delete, everything else = write. Override with `x-mcp-access: read | delete | none` in
+the OpenAPI document (previews are reads, irreversible actions such as voiding an invoice are deletes, `none` leaves a route out). `x-mcp-delete-when: [force]` turns a call into a delete when its body sets one of the listed options; `volumes.startEmpty` means the option in any entry of a list or object.
 
 Limits count per user, not per token, so that more tokens do not buy more capacity.
 

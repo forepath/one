@@ -122,14 +122,14 @@ HTTP **3100** (REST `/api/`, Socket.IO namespaces under `/socket/`, VNC `/socket
 
 ### Controller Worker (`QUEUE_ROLE=worker`)
 
-Processes unit jobs: context import, **knowledge embedding reindex**, egress event ingestion, isolation capability refresh, autonomous ticket automation. Default **`QUEUE_WORKER_CONCURRENCY=5`**.
+Processes unit jobs: context import, **knowledge embedding reindex**, egress event ingestion, isolation capability refresh, autonomous ticket automation. Every queue has its own number of parallel jobs (see [Queues](./background-jobs.md#queues)).
 
 | Profile         | vCPU | Memory limit | Notes                                             |
 | --------------- | ---- | ------------ | ------------------------------------------------- |
 | Local / staging | 1    | 2 GiB        | Lower concurrency on laptops                      |
 | Production      | 2-4  | 4-8 GiB      | Embedding and import batches are CPU/memory heavy |
 
-Scale worker replicas horizontally. Keep **`QUEUE_WORKER_CONCURRENCY`** aligned with CPU and embedding provider rate limits.
+Scale worker replicas horizontally. Keep **`QUEUE_WORKER_CONCURRENCY_<QUEUE>`** aligned with CPU and embedding provider rate limits.
 
 ### Controller Scheduler (`QUEUE_ROLE=scheduler`)
 

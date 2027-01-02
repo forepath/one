@@ -25,7 +25,14 @@ import {
   type PromotionRedemptionResponse,
   type PromotionSubscriptionEligibility,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  formatBillingDateRange,
+  formatBillingDateTime,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import { dbBulkSummary, dbCopyIdItem, DB_DL_EDIT } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -47,10 +54,10 @@ import {
   type FpcMultiSelectOption,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
+import { numberInputValue, requiredNumberInput } from '@forepath/shared/frontend/util-number-input';
 import { catchError, combineLatest, firstValueFrom, map, of } from 'rxjs';
 
-import { formatBillingDateRange, formatBillingDateTime, formatBillingMoney } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
 import {
   getPromotionFreeDaysLabel,
@@ -59,15 +66,12 @@ import {
   getPromotionRedemptionContextLabel,
   getPromotionRedemptionTargetLabel,
 } from '../billing-status-labels';
-import { numberInputValue, requiredNumberInput } from '../optional-number-input.util';
 import {
   CatalogCurrencyPricesComponent,
   catalogPriceRows,
   catalogPricesPayload,
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
-import { dbBulkSummary, dbCopyIdItem, DB_DL_EDIT } from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { activeState, redemptionState } from '../shared/table-states';
 
@@ -300,7 +304,7 @@ export class AdminPromotionsPageComponent implements OnInit {
     this.serviceTypesFacade.loadServiceTypes();
     this.loadShopArticles();
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.creating$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -311,7 +315,7 @@ export class AdminPromotionsPageComponent implements OnInit {
         this.paging.reload();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.updating$,
       error$: this.mutationError$,
       open: this.editModalOpen,
@@ -348,7 +352,7 @@ export class AdminPromotionsPageComponent implements OnInit {
     this.selectedArticleOptions.set([]);
     this.createCurrencyPrices = [];
     this.facade.clearMutationError();
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
   }
 
   /** Explicit fixed amounts in other currencies being edited (create / edit form). */
@@ -393,7 +397,7 @@ export class AdminPromotionsPageComponent implements OnInit {
     this.editCurrencyPrices = catalogPriceRows(promotion.prices);
     this.onAdvantageTypeChange(this.editForm);
     this.facade.clearMutationError();
-    showBillingModal(this.editModalOpen);
+    showModal(this.editModalOpen);
   }
 
   openRedemptionsModal(promotion: AdminPromotionResponse): void {
@@ -401,7 +405,7 @@ export class AdminPromotionsPageComponent implements OnInit {
     this.redemptionsPage.set(1);
     this.redemptionsPromotionId.set(promotion.id);
     this.redemptionsOpenCount.update((count) => count + 1);
-    showBillingModal(this.redemptionsModalOpen);
+    showModal(this.redemptionsModalOpen);
   }
 
   submitCreate(): void {

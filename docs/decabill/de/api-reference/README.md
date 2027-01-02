@@ -15,7 +15,7 @@ Der Billing Manager stellt alle Vorgänge zu Abrechnung, Abonnements, Rechnungen
 - **Im Swagger Editor ansehen**: [Im Swagger Editor öffnen](https://editor.swagger.io/?url=https://docs.decabill.com/spec/billing-manager/openapi.yaml)
 - **Herunterladen**: [openapi.yaml](/spec/billing-manager/openapi.yaml)
 
-Maßgebliche Quelle im Monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml`
+Maßgebliche Quelle im Monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml`. Bereiche und Contributors ergänzen eigene Dateien in `src/spec/`, der Build führt sie zusammen.
 
 Die HTTP-API umfasst:
 
@@ -41,6 +41,12 @@ Sofern ein Vorgang nicht als öffentlich dokumentiert ist, ist eine Authentifizi
 Senden Sie in mandantenfähigen Bereitstellungen bei jedem Request den Header **`X-Tenant`** mit. Ungültige Mandanten-IDs führen zu **400**.
 
 Siehe **[Authentifizierung](../features/authentication.md)**.
+
+### Schutz vor Überschreiben
+
+Einträge, die Sie bearbeiten können, enthalten eine `version`. Bei Dokumenten, Dokumentvorlagen und Bausteinen heißt sie `entryVersion`, weil deren `version` die veröffentlichte ist. Senden Sie diese beim Ändern oder Löschen im Header **`X-Entry-Version`** zurück. Hat inzwischen jemand anderes den Eintrag geändert, wird nichts gespeichert. Die Antwort ist dann **409** mit dem Code `ENTRY_CHANGED` und dem aktuellen Eintrag. Ohne den Header wird nichts verglichen, bestehende Integrationen funktionieren also weiter. Welche Routen den Header unterstützen, steht in der OpenAPI-Spezifikation.
+
+Der Code `ENTRY_BUSY` bedeutet, dass eine andere Änderung am selben Eintrag ungewöhnlich lange dauert. Versuchen Sie es kurz danach erneut.
 
 ### Manuelle Rechnungen und Kundenprofile in der Administration
 
@@ -115,7 +121,7 @@ Eine Authentifizierung mit statischem API-Schlüssel reicht für die Streams von
 - **In AsyncAPI Studio ansehen**: [In AsyncAPI Studio öffnen](https://studio.asyncapi.com/?url=https://docs.decabill.com/spec/billing-manager/asyncapi.yaml)
 - **Herunterladen**: [asyncapi.yaml](/spec/billing-manager/asyncapi.yaml)
 
-Maßgebliche Quelle im Monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml`
+Maßgebliche Quelle im Monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml`. Bereiche und Contributors ergänzen eigene Dateien in `src/spec/`, der Build führt sie zusammen.
 
 ### Dashboard-Status (`billing`)
 
@@ -153,6 +159,16 @@ Siehe **[Projekt-Board](../features/project-board.md)**.
 | Server zum Client | `notificationState` | Eine Änderung der gespeicherten Benachrichtigungen der Person (`{ action: 'read' \| 'read_all' \| 'removed' \| 'cleared', ids? }`) |
 
 Namespace: **`socket/notifications`** (Umgebungsvariable: `NOTIFICATIONS_WEBSOCKET_NAMESPACE`). Nur interaktive Konsolensitzungen (persönliche Zugriffstoken, App-Token und der statische API-Schlüssel werden abgelehnt); die Räume werden serverseitig zugewiesen. Admins und Manager schalten Kundenereignisse mit `GET` / `PATCH /notification-preferences`. Den gespeicherten Verlauf (30 Tage, höchstens 500 pro Person) liefern `GET /in-app-notifications`, `POST /in-app-notifications/read` und `DELETE /in-app-notifications[/{id}]` (Scopes `notifications:read` / `notifications:write`); siehe [Benachrichtigungen](../features/notifications.md#gespeicherter-verlauf).
+
+### Namespace für Live-Updates (`live`)
+
+Die Konsole öffnet pro Browser-Tab eine Socket.IO-Verbindung zu **`socket/live`**. Ändert sich ein Eintrag, egal ob durch eine Person, einen Hintergrund-Job oder einen Webhook, bekommt die Konsole einen Hinweis und lädt den Eintrag über die REST-API neu. Inhalte laufen nie über diese Verbindung.
+
+- **Client zu Server**: `watch` mit `{ watches: [{ area, id? }] }` ist die vollständige Liste dessen, was die offene Seite zeigt. Die Antwort nennt die Bereiche, die das Konto beobachten darf.
+- **Server zu Client**: `changed` mit `{ changes: [{ area, id?, action }] }`, wobei `action` `created`, `updated` oder `deleted` ist. Ohne `id` haben sich mehrere Einträge des Bereichs geändert.
+- **Zugriff**: Ein Konto erfährt nur von Einträgen, die es lesen darf. Zugriffstoken brauchen `websocket:live:read` und den Lese-Scope des Bereichs. Die Sitzung wird alle 30 Sekunden und direkt nach einer Rollenänderung oder Sperre geprüft.
+- **Ohne Verbindung** laden offene Seiten alle 60 Sekunden neu.
+- **Mehrere API-Prozesse** teilen die Hinweise über den Key-Value-Store.
 
 ## Die Spezifikationen verwenden
 

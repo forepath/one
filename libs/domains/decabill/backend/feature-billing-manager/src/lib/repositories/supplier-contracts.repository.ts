@@ -1,9 +1,9 @@
+import { applySupplierTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { SupplierContractEntity } from '../entities/supplier-contract.entity';
-import { applySupplierTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class SupplierContractsRepository {
@@ -15,7 +15,7 @@ export class SupplierContractsRepository {
   async findByIdOrThrow(id: string): Promise<SupplierContractEntity> {
     const entity = await this.repository
       .createQueryBuilder('contract')
-      .innerJoin('contract.supplier', 'supplier')
+      .innerJoin('billing_supplier_profiles', 'supplier', 'supplier.id = contract.supplier_id')
       .where('contract.id = :id', { id })
       .andWhere('supplier.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
       .getOne();
@@ -30,7 +30,7 @@ export class SupplierContractsRepository {
   async findBySupplierAndNumber(supplierId: string, contractNumber: string): Promise<SupplierContractEntity | null> {
     return await this.repository
       .createQueryBuilder('contract')
-      .innerJoin('contract.supplier', 'supplier')
+      .innerJoin('billing_supplier_profiles', 'supplier', 'supplier.id = contract.supplier_id')
       .where('contract.supplier_id = :supplierId', { supplierId })
       .andWhere('contract.contract_number = :contractNumber', { contractNumber })
       .andWhere('supplier.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
@@ -40,7 +40,7 @@ export class SupplierContractsRepository {
   async searchBySupplier(supplierId: string, search?: string, limit = 20): Promise<SupplierContractEntity[]> {
     const qb = this.repository
       .createQueryBuilder('contract')
-      .innerJoin('contract.supplier', 'supplier')
+      .innerJoin('billing_supplier_profiles', 'supplier', 'supplier.id = contract.supplier_id')
       .where('contract.supplier_id = :supplierId', { supplierId })
       .orderBy('contract.contractNumber', 'ASC')
       .take(limit);
@@ -58,7 +58,7 @@ export class SupplierContractsRepository {
   async countBySupplierId(supplierId: string): Promise<number> {
     const qb = this.repository
       .createQueryBuilder('contract')
-      .innerJoin('contract.supplier', 'supplier')
+      .innerJoin('billing_supplier_profiles', 'supplier', 'supplier.id = contract.supplier_id')
       .where('contract.supplier_id = :supplierId', { supplierId });
 
     applySupplierTenantFilter(qb, 'supplier');

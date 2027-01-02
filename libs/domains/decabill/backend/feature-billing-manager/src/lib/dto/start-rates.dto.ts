@@ -1,7 +1,7 @@
+import { type CatalogPriceDto } from '@decabill/tax-currency-api';
+import { CatalogPriceInputDto } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import { IsArray, IsNumberString, IsOptional, ValidateIf, ValidateNested } from 'class-validator';
-
-import { type CatalogPriceDto, CatalogPriceInputDto } from './catalog-price.dto';
 
 /** Setup fee and first rate of the standard price set, in the item's base currency; null removes one. */
 export interface StartRatesInput {

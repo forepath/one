@@ -1,5 +1,5 @@
 import type { VcsService } from '@forepath/agenstra/frontend/data-access-agent-console';
-import type { ReferenceComboboxLoader } from '@forepath/agenstra/frontend/feature-agent-config';
+import type { ReferenceComboboxLoader } from '@forepath/agenstra/frontend/ui-reference-combobox';
 import { map } from 'rxjs';
 
 /** The environment an automation run starts in: the chat environment when it may run, else the first allowed one. */

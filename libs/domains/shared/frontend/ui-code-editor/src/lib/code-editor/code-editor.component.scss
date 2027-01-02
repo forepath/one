@@ -1,0 +1,37 @@
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.fpc-code-editor__toolbar {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.fpc-code-editor__text {
+  min-height: 0;
+
+  ::ng-deep {
+    ngx-monaco-editor {
+      display: block;
+      flex: 1 1 auto;
+      height: auto !important;
+      min-height: 0;
+    }
+
+    .editor-container,
+    .monaco-editor {
+      height: 100% !important;
+    }
+  }
+}
+
+:host(.fpc-code-editor--framed) {
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}

@@ -1,0 +1,14 @@
+{
+  "name": "agenstra-area-containers-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/areas/containers/api/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:shared",
+    "type:api",
+    "area:containers",
+    "license:agpl"
+  ],
+  "targets": {}
+}

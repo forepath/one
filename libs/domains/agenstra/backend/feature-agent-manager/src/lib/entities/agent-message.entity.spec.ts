@@ -1,5 +1,4 @@
 import { AgentMessageEntity } from './agent-message.entity';
-import { AgentEntity } from './agent.entity';
 
 describe('AgentMessageEntity', () => {
   it('should create an instance', () => {
@@ -50,30 +49,6 @@ describe('AgentMessageEntity', () => {
     message.updatedAt = new Date();
 
     expect(message.actor).toBe('user');
-  });
-
-  it('should support relationship to AgentEntity', () => {
-    const agent = new AgentEntity();
-
-    agent.id = 'agent-uuid-123';
-    agent.name = 'Test Agent';
-    agent.hashedPassword = 'hashed-password';
-    agent.createdAt = new Date();
-    agent.updatedAt = new Date();
-
-    const message = new AgentMessageEntity();
-
-    message.id = 'test-uuid';
-    message.agentId = 'agent-uuid-123';
-    message.agent = agent;
-    message.actor = 'user';
-    message.message = 'Test message';
-    message.createdAt = new Date();
-    message.updatedAt = new Date();
-
-    expect(message.agent).toBe(agent);
-    expect(message.agent.id).toBe('agent-uuid-123');
-    expect(message.agent.name).toBe('Test Agent');
   });
 
   it('should handle long message content', () => {

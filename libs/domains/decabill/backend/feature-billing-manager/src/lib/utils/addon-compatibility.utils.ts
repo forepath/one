@@ -1,4 +1,4 @@
-import { addonModuleKindsOf, providerKindOf } from './service-kind.utils';
+import { addonModuleKindsOf, providerKindOf } from '@forepath/decabill/backend/util-contributor-host';
 
 export interface AddonProviderCompatibility {
   compatibleProviders: string[];

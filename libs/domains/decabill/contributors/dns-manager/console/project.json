@@ -1,0 +1,24 @@
+{
+  "name": "decabill-contributor-dns-manager-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/dns-manager/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:frontend",
+    "type:contributor",
+    "contributor:dns-manager",
+    "license:busl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "dependsOn": ["^build"],
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "options": {
+        "project": "libs/domains/decabill/contributors/dns-manager/console/ng-package.json",
+        "tsConfig": "libs/domains/decabill/contributors/dns-manager/console/tsconfig.lib.json"
+      }
+    }
+  }
+}

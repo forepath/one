@@ -1,14 +1,18 @@
+import type { CollectionProvider } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { DEFAULT_COLLECTION_PROVIDER } from '../constants/collection.constants';
 
-import type { CollectionProvider } from './collection-provider.interface';
-
-/** Registry of collection providers (built-in `manual` plus `DYNAMIC_COLLECTION_PROVIDERS`), like `PostalProviderFactory`. */
+/** Registry of collection providers (contributors and `DYNAMIC_COLLECTION_PROVIDERS`), like `PostalProviderFactory`. */
 @Injectable()
 export class CollectionProviderFactory {
   private readonly logger = new Logger(CollectionProviderFactory.name);
   private readonly providers = new Map<string, CollectionProvider>();
+
+  /** From a contributor. A package from the older `DYNAMIC_*` variable with the same type keeps replacing it. */
+  contribute(provider: CollectionProvider): void {
+    if (!this.providers.has(provider.getType())) this.registerProvider(provider);
+  }
 
   registerProvider(provider: CollectionProvider): void {
     const type = provider.getType();

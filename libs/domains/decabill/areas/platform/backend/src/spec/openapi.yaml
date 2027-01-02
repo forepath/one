@@ -1,0 +1,331 @@
+paths:
+  /admin/billing/settings:
+    description: Admins only (not available to managers).
+    get:
+      tags: [Admin Billing]
+      summary: Overridable settings with their effective sources (admin only)
+      description: 'Resolution: tenant override, then the override for all tenants, then the environment variable.'
+      operationId: listBillingSettings
+      security:
+        - bearerAuth: [settings:admin]
+      parameters:
+        - name: level
+          in: query
+          required: false
+          schema: { type: string, enum: [global, tenant] }
+          description: '`global` (all tenants) is allowed for tenants in `TENANTS_ALLOW_GLOBAL_VIEWS` only; default `global` for them, else `tenant`'
+        - name: viewTenantId
+          in: query
+          required: false
+          schema: { type: string, maxLength: 64 }
+          description: Tenant to configure; other tenants only for tenants in `TENANTS_ALLOW_GLOBAL_VIEWS`
+      responses:
+        '200':
+          description: Settings of the requested level
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsOverviewResponse'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin access required or level / tenant not allowed
+  /admin/billing/settings/{settingKey}:
+    put:
+      tags: [Admin Billing]
+      summary: Override one setting (value encrypted at rest)
+      operationId: upsertBillingSetting
+      security:
+        - bearerAuth: [settings:admin]
+      parameters:
+        - name: settingKey
+          in: path
+          required: true
+          schema: { type: string }
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` of the setting as the caller has read it. Without the header nothing is compared.
+        - name: level
+          in: query
+          required: false
+          schema: { type: string, enum: [global, tenant] }
+          description: '`global` (all tenants) is allowed for tenants in `TENANTS_ALLOW_GLOBAL_VIEWS` only; default `tenant`'
+        - name: viewTenantId
+          in: query
+          required: false
+          schema: { type: string, maxLength: 64 }
+          description: Tenant to configure; other tenants only for tenants in `TENANTS_ALLOW_GLOBAL_VIEWS`
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpsertSettingRequest'
+      responses:
+        '200':
+          description: Updated setting
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingStateView'
+        '400':
+          description: Invalid value or setting not overridable per tenant; also a write or reset of `BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY`, `BILLING_ACCOUNTING_ENABLED` or an issuer prerequisite (`BILLING_ISSUER_NAME`, `_ADDRESS_LINE1`, `_POSTAL_CODE`, `_CITY`, `_COUNTRY`) that would leave tenants sharing the books with different functional currencies (the message names the setting and the tenants per currency)
+        '403':
+          description: Admin access required or level / tenant not allowed
+        '404':
+          description: Unknown setting or tenant
+        '409':
+          description: Somebody else has changed the setting in the meantime (`code` is `ENTRY_CHANGED`, `current` is the setting as it is now). Nothing is saved.
+    delete:
+      tags: [Admin Billing]
+      summary: Reset one setting to its default (removes the override)
+      operationId: resetBillingSetting
+      security:
+        - bearerAuth: [settings:admin]
+      parameters:
+        - name: settingKey
+          in: path
+          required: true
+          schema: { type: string }
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` of the setting as the caller has read it. Without the header nothing is compared.
+        - name: level
+          in: query
+          required: false
+          schema: { type: string, enum: [global, tenant] }
+          description: '`global` (all tenants) is allowed for tenants in `TENANTS_ALLOW_GLOBAL_VIEWS` only; default `tenant`'
+        - name: viewTenantId
+          in: query
+          required: false
+          schema: { type: string, maxLength: 64 }
+          description: Tenant to configure; other tenants only for tenants in `TENANTS_ALLOW_GLOBAL_VIEWS`
+      responses:
+        '200':
+          description: Setting after the reset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingStateView'
+        '403':
+          description: Admin access required or level / tenant not allowed
+        '404':
+          description: Unknown setting or tenant
+        '409':
+          description: Somebody else has changed the setting in the meantime (`code` is `ENTRY_CHANGED`, `current` is the setting as it is now). Nothing is saved.
+  /admin/billing/capabilities:
+    get:
+      tags: [Admin Billing]
+      summary: Billing feature capabilities for admin UI (admin only)
+      operationId: getAdminBillingCapabilities
+      security:
+        - bearerAuth: [billing:admin]
+      responses:
+        '200':
+          description: Feature flags for the current request tenant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BillingCapabilitiesResponse'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Admin access required
+
+components:
+  schemas:
+    BillingCapabilitiesResponse:
+      type: object
+      required:
+        [
+          datevExportEnabled,
+          unifiedExportAllowed,
+          globalViewsAllowed,
+          viewableTenants,
+          fileSigningEnabled,
+          accountingEnabled,
+          accountingGlobalAccess,
+          accountingCountry,
+          accountingMissingPrerequisites,
+          einvoiceFormats,
+          einvoiceDefaultFormat,
+          postalDelivery,
+        ]
+      properties:
+        datevExportEnabled:
+          type: boolean
+          description: Mirrors BILLING_DATEV_EXPORT_ENABLED
+        unifiedExportAllowed:
+          type: boolean
+          description: True when unified export is enabled and request tenant is in TENANTS_ALLOW_GLOBAL_VIEWS
+        globalViewsAllowed:
+          type: boolean
+          description: True when request tenant is in TENANTS_ALLOW_GLOBAL_VIEWS (cross-tenant admin tabs)
+        viewableTenants:
+          type: array
+          items: { type: string }
+          description: Tenant ids available as admin view tabs; all configured tenants when globalViewsAllowed, else the request tenant only
+        fileSigningEnabled:
+          type: boolean
+          description: True when BILLING_FILE_SIGNING_SECRET is configured
+        accountingEnabled:
+          type: boolean
+          description: Accounting enabled with its prerequisites (BILLING_ACCOUNTING_ENABLED and a complete issuer)
+        accountingGlobalAccess:
+          type: boolean
+          description: Entity-wide accounting functions available (accounting enabled and request tenant in TENANTS_ALLOW_GLOBAL_VIEWS)
+        accountingCountry:
+          type: string
+          nullable: true
+          description: ISO country of the active accounting profile; null when accounting is disabled
+        accountingMissingPrerequisites:
+          type: array
+          items: { type: string }
+          description: Env prerequisites missing for accounting (empty when enabled or not requested)
+        einvoiceFormats:
+          type: array
+          description: Selectable e-invoice formats
+          items:
+            type: object
+            required: [format, label]
+            properties:
+              format: { $ref: '#/components/schemas/EInvoiceFormat' }
+              label: { type: string }
+        einvoiceDefaultFormat:
+          $ref: '#/components/schemas/EInvoiceFormat'
+        postalDelivery:
+          type: object
+          required: [available, provider, providerName]
+          description: |
+            Whether documents can be sent as letters in the request tenant: the default postal provider
+            (`BILLING_DEFAULT_POSTAL_PROVIDER`, default `pingen`) is registered and configured for the tenant.
+          properties:
+            available: { type: boolean }
+            provider:
+              type: string
+              nullable: true
+              description: Provider type (e.g. `pingen`); null when not available
+            providerName:
+              type: string
+              nullable: true
+              description: Display name (e.g. `Pingen`); null when not available
+    SettingStateView:
+      type: object
+      description: One overridable setting (environment variable) as seen from a level. Values of `secret` settings are never returned.
+      required:
+        [
+          key,
+          category,
+          type,
+          scope,
+          sensitive,
+          restartRequired,
+          value,
+          hasOverride,
+          inheritedValue,
+          hasInheritedValue,
+          inheritedSource,
+          effectiveSource,
+          version,
+        ]
+      properties:
+        key:
+          {
+            type: string,
+            description: Environment variable name,
+            example: SMTP_HOST,
+          }
+        category: { type: string, example: email }
+        type:
+          type: string
+          enum:
+            [
+              string,
+              text,
+              secret,
+              boolean,
+              integer,
+              number,
+              enum,
+              url,
+              email,
+              cron,
+              timezone,
+              duration,
+              list,
+              image,
+              color,
+            ]
+        scope:
+          type: string
+          enum: [global, tenant]
+          description: '`tenant` settings can also be overridden per tenant'
+        sensitive: { type: boolean }
+        restartRequired:
+          {
+            type: boolean,
+            description: Read at startup; overrides apply after a restart,
+          }
+        options: { type: array, items: { type: string } }
+        min: { type: number }
+        max: { type: number }
+        defaultValue:
+          { type: string, description: Built-in fallback when nothing is set }
+        maxLength:
+          {
+            type: integer,
+            description: Maximum value length (`image` settings; base64 data URI),
+          }
+        value:
+          {
+            type: string,
+            nullable: true,
+            description: Override stored at the viewed level (null for secrets),
+          }
+        hasOverride: { type: boolean }
+        inheritedValue:
+          {
+            type: string,
+            nullable: true,
+            description: Value applying after a reset (null for secrets),
+          }
+        hasInheritedValue: { type: boolean }
+        inheritedSource: { type: string, enum: [global, environment, default] }
+        effectiveSource:
+          { type: string, enum: [tenant, global, environment, default] }
+        version:
+          type: string
+          description: Changes with the override of this level, `0` without one. Send it back in `X-Entry-Version` to save or reset.
+    SettingsOverviewResponse:
+      type: object
+      required:
+        [
+          level,
+          tenantId,
+          homeTenantId,
+          canManageGlobal,
+          viewableTenants,
+          categories,
+          settings,
+        ]
+      properties:
+        level: { type: string, enum: [global, tenant] }
+        tenantId: { type: string, nullable: true }
+        homeTenantId: { type: string, nullable: true }
+        canManageGlobal: { type: boolean }
+        viewableTenants: { type: array, items: { type: string } }
+        categories: { type: array, items: { type: string } }
+        settings:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/SettingStateView' },
+          }
+    UpsertSettingRequest:
+      type: object
+      required: [value]
+      properties:
+        value: { type: string, maxLength: 65536 }

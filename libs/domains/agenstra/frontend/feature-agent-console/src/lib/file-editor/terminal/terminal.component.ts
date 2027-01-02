@@ -19,9 +19,8 @@ import {
   FpcDropdownComponent,
   FpcDropdownItemComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import { type ITheme, Terminal } from '@xterm/xterm';
-
-import { ThemeService } from '../../theme.service';
 
 interface TerminalSession {
   sessionId: string;

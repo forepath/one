@@ -31,7 +31,7 @@ describe('AgentsEgressController', () => {
 
   beforeEach(() => {
     agents = {
-      findByIdOrThrow: jest.fn().mockResolvedValue({
+      getById: jest.fn().mockResolvedValue({
         id: 'agent-1',
         egressPolicy: { mode: 'enforce' },
         messageFilters: [{ name: 'A', pattern: 'a', action: 'drop', source: 'global' }],

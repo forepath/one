@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import type {
   DeploymentBranchSummary,
   DeploymentConnectionOption,
@@ -11,13 +12,15 @@ import type {
 } from '@forepath/agenstra/shared/util-opencode-config';
 import {
   ClientUsersRepository,
-  RequireScopes,
   ensureClientAccess,
   ensureWorkspaceManagementAccess,
   getUserFromRequest,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import {
+  Inject,
   Body,
   Controller,
   Delete,
@@ -42,7 +45,6 @@ import {
   TriggerDeploymentRunDto,
   UpdateDeploymentWorkflowDto,
 } from '../dto/deployments';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { DeploymentRunsService } from '../services/deployment-runs.service';
 import { DeploymentWorkflowsService } from '../services/deployment-workflows.service';
 
@@ -58,12 +60,13 @@ const DEPLOYMENT_WORKFLOW_APPROVAL_FILTER = { pending: 'pending', approved: 'app
  * Workflows proposed or changed by an environment (MCP) are pending until a workspace admin approves them (`approval`,
  * or saving the complete editor form with `PUT`); nobody can start runs of a pending workflow.
  */
+@SignedIn()
 @Controller('clients/:clientId/deployments')
 export class ClientDeploymentsController {
   constructor(
     private readonly workflows: DeploymentWorkflowsService,
     private readonly runs: DeploymentRunsService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

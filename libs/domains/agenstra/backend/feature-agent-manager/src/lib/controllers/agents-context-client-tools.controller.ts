@@ -7,7 +7,7 @@ import {
   serializeClientToolArguments,
   type AgentClientToolCallResponse,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Public } from '@forepath/identity/backend';
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -45,7 +45,7 @@ function canonicalArguments(raw: unknown): string | undefined {
  * run on the API client's side (e.g. with side effects in another system), so a process in the worker that read the
  * ticket can never trigger a call by itself.
  */
-@Public()
+@ServiceAccess('token of the agent')
 @Controller(`${AGENSTRA_CONTEXT_API_ROUTE}/${AGENSTRA_CLIENT_TOOLS_API_SEGMENT}`)
 export class AgentsContextClientToolsController {
   constructor(

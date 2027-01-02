@@ -1,6 +1,23 @@
 /** Health tone of a tree node (a coloured dot before the label). */
 export type FpcTreeStatus = 'success' | 'warning' | 'danger' | 'info' | 'secondary';
 
+/** Background of a tree node. */
+export type FpcTreeTone = 'info' | 'success' | 'warning';
+
+/** Keys a tree can pass on (`commands`). */
+export type FpcTreeCommand = 'copy' | 'cut' | 'paste' | 'delete' | 'rename';
+
+/** A name that is being typed in the tree: for a new node, or for the one that is renamed. */
+export interface FpcTreeDraft {
+  /** The new node gets this parent. `null` = top level. */
+  parentId: string | null;
+  /** Id of the node that is renamed. */
+  renameId?: string;
+  value?: string;
+  icon?: string;
+  placeholder?: string;
+}
+
 /** One node of `fpc-tree`. Children may load lazily: set `hasChildren` and leave `children` undefined. */
 export interface FpcTreeNode<T = unknown> {
   id: string;
@@ -18,8 +35,12 @@ export interface FpcTreeNode<T = unknown> {
   /** Secondary text after the label (muted). */
   hint?: string | null;
   children?: readonly FpcTreeNode<T>[];
-  /** Expandable although `children` is not loaded yet (the tree emits `expandRequest`). */
+  /** Expandable although `children` is empty or not loaded yet (the tree then emits `expandRequest`). */
   hasChildren?: boolean;
+  /** Children are being loaded: a spinner takes the place of the arrow. */
+  loading?: boolean;
+  /** Coloured background, such as for the open file or for what was cut. */
+  tone?: FpcTreeTone | null;
   disabled?: boolean;
   data?: T;
 }
@@ -38,7 +59,7 @@ export interface FpcTreeRow<T = unknown> {
 }
 
 export function fpcTreeExpandable(node: FpcTreeNode): boolean {
-  return (node.children?.length ?? 0) > 0 || (!!node.hasChildren && node.children === undefined);
+  return (node.children?.length ?? 0) > 0 || !!node.hasChildren;
 }
 
 /** The rows a user sees: depth-first, children only below expanded nodes. */

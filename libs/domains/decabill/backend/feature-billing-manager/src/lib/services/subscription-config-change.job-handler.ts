@@ -1,26 +1,26 @@
+import { resolveItemProvider } from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import { BILLING_BASE_PRICE_CONFIG_KEY } from '../catalog/constants/period-price.constants';
 import {
   CustomerCloudCredentialsService,
   resolveItemCredentials,
   resolveItemProviderDefaults,
 } from '../cloud-accounts/services/customer-cloud-credentials.service';
 import { CONFIG_CHANGE_ERROR_CODES } from '../constants/config-change-error.constants';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionConfigChangeEntity } from '../entities/subscription-config-change.entity';
 import type { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionStatus, type SubscriptionEntity } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionConfigChangesRepository } from '../repositories/subscription-config-changes.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolveProvisioningRegion } from '../utils/provider-location.utils';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
-import { BILLING_BASE_PRICE_CONFIG_KEY } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
@@ -67,8 +67,8 @@ export class SubscriptionConfigChangeJobHandler {
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly addonLifecycleService: AddonLifecycleService,
     private readonly configChangeBillingService: SubscriptionConfigChangeBillingService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
     @Optional() private readonly setupFees?: SubscriptionSetupFeeService,
   ) {}

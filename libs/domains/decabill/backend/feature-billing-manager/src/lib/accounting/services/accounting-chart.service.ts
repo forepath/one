@@ -1,15 +1,19 @@
+import {
+  AccountingAccountRole,
+  AccountingAccountType,
+  type ChartTemplate,
+  TaxCodeKind,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { publishAfterCommit } from '@forepath/shared/backend/util-database';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { publishAfterCommit } from '../../notifications/publish-after-commit';
-import { AccountingAccountRole, AccountingAccountType, TaxCodeKind } from '../constants/accounting.constants';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
 import { AccountingChartEntity } from '../entities/accounting-chart.entity';
 import { AccountingJournalLineEntity } from '../entities/accounting-journal-line.entity';
 import { AccountingTaxCodeEntity } from '../entities/accounting-tax-code.entity';
-import type { ChartTemplate } from '../profiles/accounting-profile.types';
-import { CHART_TEMPLATES } from '../profiles/accounting-profiles.registry';
+import { AccountingCountriesService } from '../profiles/accounting-countries.service';
 
 export interface AccountInput {
   number: string;
@@ -56,11 +60,12 @@ export class AccountingChartService {
 
   constructor(
     private readonly dataSource: DataSource,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    private readonly countries: AccountingCountriesService,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   /** Best-effort webhook (`publishAfterCommit` when a transaction manager is given). */
-  private notify(manager: EntityManager | null, publish: (publisher: BillingNotificationPublisher) => void): void {
+  private notify(manager: EntityManager | null, publish: (publisher: AccountingEventsService) => void): void {
     const publisher = this.notifications;
 
     if (publisher) {
@@ -69,7 +74,7 @@ export class AccountingChartService {
   }
 
   listTemplates(): ChartTemplate[] {
-    return Object.values(CHART_TEMPLATES);
+    return this.countries.listTemplates();
   }
 
   async listCharts(manager?: EntityManager): Promise<AccountingChartEntity[]> {
@@ -100,7 +105,7 @@ export class AccountingChartService {
     options: { code?: string; name?: string } = {},
     manager?: EntityManager,
   ): Promise<AccountingChartEntity> {
-    const template = CHART_TEMPLATES[templateKey];
+    const template = this.countries.findTemplate(templateKey);
 
     if (!template) {
       throw new BadRequestException(`Unknown chart template ${templateKey}`);
@@ -290,7 +295,7 @@ export class AccountingChartService {
 
     const chart = await this.getChart(chartId, manager);
     const templateAccount = chart.templateKey
-      ? CHART_TEMPLATES[chart.templateKey]?.accounts.find((account) => account.role === role)
+      ? this.countries.findTemplate(chart.templateKey)?.accounts.find((account) => account.role === role)
       : undefined;
 
     if (!templateAccount) {

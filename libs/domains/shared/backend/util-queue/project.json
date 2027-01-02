@@ -3,6 +3,20 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/shared/backend/util-queue/src",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:backend", "type:util"],
-  "targets": {}
+  "tags": ["domain:shared", "scope:backend", "type:util", "license:agpl"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/backend/util-queue",
+        "main": "libs/domains/shared/backend/util-queue/src/index.ts",
+        "tsConfig": "libs/domains/shared/backend/util-queue/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/backend/util-queue/*.md",
+          "libs/domains/shared/backend/util-queue/LICENSE"
+        ]
+      }
+    }
+  }
 }

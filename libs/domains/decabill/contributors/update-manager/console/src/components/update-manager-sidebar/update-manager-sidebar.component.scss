@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.update-manager-sidebar__header {
+  flex-shrink: 0;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.update-manager-sidebar__list {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.update-manager-sidebar__row-title,
+.update-manager-sidebar__row-meta {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

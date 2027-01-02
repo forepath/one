@@ -1,7 +1,16 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi, SUPPLIERS, type SuppliersApi } from '@decabill/profiles-api';
+import {
+  EXCHANGE_RATES,
+  type ExchangeRatesApi,
+  type FxUnconverted,
+  maxUnconverted,
+  mergeUnconverted,
+} from '@decabill/tax-currency-api';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend';
-import { BadRequestException, ForbiddenException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Inject, Injectable, Optional } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
 
-import { AccountingFxService, type FxUnconverted } from '../accounting/services/accounting-fx.service';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import type {
   AdminOverviewGroupBy,
@@ -18,22 +27,16 @@ import { ProjectStatus, ProjectTicketStatus } from '../projects/entities/project
 import { ProjectTicketsRepository } from '../projects/repositories/project-tickets.repository';
 import { ProjectsRepository } from '../projects/repositories/projects.repository';
 import { ProjectStatisticsService } from '../projects/services/project-statistics.service';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
-import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
 import { ShipmentStatus } from '../shipments/constants/shipment.constants';
 import { ShipmentsRepository } from '../shipments/repositories/shipments.repository';
 import { ARTICLE_ORDER_AWAITING_DISPATCH_STATUSES, ArticleOrderStatus } from '../shop/constants/shop.constants';
 import { ArticleOrdersRepository } from '../shop/repositories/article-orders.repository';
-import { resolveAdminViewTenant } from '../utils/admin-view-tenant.util';
-import { maxUnconverted, mergeUnconverted } from '../utils/fx-report.util';
 import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 
 import { BillingAdminService } from './billing-admin.service';
-import { BillingTenantService } from './billing-tenant.service';
-import { TenantsGlobalViewsConfigService } from './tenants-global-views-config.service';
 
 /** `viewTenantId` value of the cross-tenant view (every configured tenant plus the combined numbers). */
 export const ADMIN_OVERVIEW_ALL_TENANTS = 'all';
@@ -144,19 +147,18 @@ interface OverviewTenantFigures {
 @Injectable()
 export class AdminOverviewService {
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
-    private readonly tenants: BillingTenantService,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
     private readonly billingAdminService: BillingAdminService,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly subscriptionsRepository: SubscriptionsRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
-    private readonly supplierProfilesRepository: SupplierProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
+    @Inject(SUPPLIERS) private readonly supplierProfilesRepository: SuppliersApi,
     private readonly supplierInvoicesRepository: SupplierInvoicesRepository,
     private readonly offersRepository: OffersRepository,
     private readonly projectsRepository: ProjectsRepository,
     private readonly projectTicketsRepository: ProjectTicketsRepository,
     private readonly inventoryArticlesService: InventoryArticlesService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     private readonly articleOrdersRepository: ArticleOrdersRepository,
     private readonly shipmentsRepository: ShipmentsRepository,
     @Optional() private readonly projectStatistics?: ProjectStatisticsService,
@@ -207,7 +209,7 @@ export class AdminOverviewService {
     const requested = viewTenantId?.trim();
 
     if (requested === ADMIN_OVERVIEW_ALL_TENANTS) {
-      if (!this.globalViews.isGlobalViewsAllowedForTenant(requestTenantId)) {
+      if (!this.tenants.isGlobalViewsAllowed(requestTenantId)) {
         throw new ForbiddenException('Cross-tenant admin views are not allowed for this tenant');
       }
 
@@ -217,7 +219,7 @@ export class AdminOverviewService {
       return { scope: 'all', tenantIds };
     }
 
-    const tenantId = resolveAdminViewTenant(this.globalViews, requested);
+    const tenantId = this.tenants.resolveViewTenant(requested);
 
     if (tenantId !== requestTenantId && !this.tenants.isValidTenant(tenantId)) {
       throw new BadRequestException('Unknown tenant');
@@ -299,8 +301,8 @@ export class AdminOverviewService {
       this.subscriptionsRepository.countByStatus(SubscriptionStatus.PENDING_BACKORDER),
       this.invoicesRepository.countByStatus(InvoiceStatus.OVERDUE),
       this.invoicesRepository.countPaidInPeriod(range.from, range.to),
-      this.customerProfilesRepository.findAll(1, 0),
-      this.supplierProfilesRepository.findAll(1, 0),
+      this.customerProfilesRepository.countAll(),
+      this.supplierProfilesRepository.countAll(),
       this.supplierInvoicesRepository.summaryStats(currency),
       this.offersRepository.countByStatus(OfferStatus.DRAFT),
       this.offersRepository.countByStatus(OfferStatus.ARCHIVED),
@@ -314,7 +316,7 @@ export class AdminOverviewService {
       this.shipmentsRepository.countDeliveredInPeriod(range.from, range.to),
     ]);
     const counts: AdminOverviewMetricsDto = {
-      customerCount: customers.total,
+      customerCount: customers,
       subscriptionCount: billingSummary.subscriptionsCount,
       activeSubscriptionCount: billingSummary.activeSubscriptionsCount,
       pendingBackorderSubscriptionCount,
@@ -324,7 +326,7 @@ export class AdminOverviewService {
       unbilledTotal: 0,
       revenueInPeriod: 0,
       paidInvoiceCountInPeriod,
-      supplierCount: suppliers.total,
+      supplierCount: suppliers,
       openPayableCount: payables.openCount,
       openPayableTotal: 0,
       expenseInPeriod: 0,

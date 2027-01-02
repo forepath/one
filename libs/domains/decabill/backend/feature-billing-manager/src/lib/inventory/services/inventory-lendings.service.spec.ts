@@ -1,7 +1,7 @@
 import { UserRole } from '@forepath/identity/backend';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
+import { createTestOutputLanguage } from '../../testing/output-language.testing';
 import { InventoryLendingStatus, InventoryMovementType } from '../constants/inventory.constants';
 
 import { InventoryLendingsService } from './inventory-lendings.service';
@@ -76,7 +76,7 @@ describe('InventoryLendingsService', () => {
     realtime as never,
     auditLog as never,
     notifications as never,
-    new BillingOutputLanguageService(customerProfilesRepository as never, employeeProfilesRepository as never),
+    createTestOutputLanguage(customerProfilesRepository, employeeProfilesRepository),
   );
 
   beforeEach(() => {

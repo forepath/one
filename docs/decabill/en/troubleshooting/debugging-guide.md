@@ -164,7 +164,7 @@ Use browser DevTools Network tab or a Socket.IO client with:
 
 ### Worker Performance
 
-- Tune `QUEUE_WORKER_CONCURRENCY` for CPU and external API limits
+- Tune `QUEUE_WORKER_CONCURRENCY_<QUEUE>` for CPU and external API limits
 - Scale horizontally with additional worker containers
 - Watch Valkey memory as job history accumulates (jobs are not auto-removed)
 

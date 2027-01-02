@@ -18,6 +18,8 @@ Server provisioning enables you to automatically:
 
 A built-in provider is available once its credentials are complete, as environment variables or in the console settings (no restart needed). Providers without complete credentials are not listed, and requests for them are rejected. Additional cloud backends can be added at runtime via [Dynamic provider plugins](./dynamic-provider-plugins.md) (`DYNAMIC_PROVISIONING_PROVIDERS`).
 
+All built-in providers work the same way: Agenstra waits up to 10 minutes until a new server is ready. A server that does not get ready is removed again, so that it does not cost anything.
+
 #### Hetzner
 
 - **Provider Type**: `hetzner`
@@ -83,7 +85,7 @@ carry it); there is **no per-user quota**. Every provisioned server is created w
 operator's cloud account, not to the requesting user.
 
 - The provisioning route is rate limited to **5 requests per minute** per client IP; beyond that it answers **429**.
-- Deleting a workspace's provisioned server (`DELETE /clients/{id}/provisioning`) requires access to that workspace.
+- Deleting a workspace's provisioned server (`DELETE /clients/{id}/provisioning`) needs the same rights as deleting the workspace.
 - Operators who need tighter control should limit who holds `clients:write`, leave the provider tokens unset where
   provisioning is not wanted (the provider is then unavailable), use provider-side spending limits / budget alerts,
   and review provisioned servers regularly (for example in the admin overview or the provider console).
@@ -164,7 +166,7 @@ The provisioned server exposes:
 
 All configuration values are properly interpolated into the docker-compose.yml file on the provisioned server:
 
-- **Authentication**: `STATIC_API_KEY` or `AUTHENTICATION_METHOD=oidc` with `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_AUTHORIZED_PARTIES=<clientId>`
+- **Authentication**: `STATIC_API_KEY` or `AUTHENTICATION_METHOD=oidc` with `OIDC_ISSUER`, `OIDC_TOKEN_VALIDATION=OFFLINE` and `OIDC_AUTHORIZED_PARTIES=<clientId>`. The client secret stays in the controller and never reaches the server
 - **Git Configuration**: `GIT_REPOSITORY_URL`, `GIT_USERNAME`, `GIT_TOKEN`, `GIT_PASSWORD`
 - **Agent Image**: `AGENT_DEFAULT_IMAGE` (optional override for worker image)
 - **Container isolation**: the manager uses its defaults (`AGENT_SANDBOX_RUNTIME=runsc-systrap`, `AGENT_SANDBOX_KVM_RUNTIME=runsc-kvm`, probes enabled); the gVisor release and its SHA-512 checksums are pinned in the generated cloud-init script (the same step runs for every provider and for Decabill-provisioned agent manager hosts)
@@ -189,6 +191,8 @@ The system will:
 - Delete the cloud server instance
 - Delete the client entity
 - Delete the provisioning reference
+
+If the cloud provider does not answer or is no longer available, the workspace is deleted anyway. Administrators then get a notice with the ID of the server (event `client.deprovision_failed`), because it may still run and cost money.
 
 **Warning**: This will permanently delete the server and all associated data.
 

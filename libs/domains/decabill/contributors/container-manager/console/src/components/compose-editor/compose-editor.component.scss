@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  flex: 1 0 auto;
+}
+
+// The actions stick to the bottom of the scrolling area like the footer of a dialog.
+.compose-editor ::ng-deep .fpc-panel__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--fpc-z-sticky-local, 2);
+  background-color: var(--bs-body-bg);
+}
+
+.compose-editor__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  width: 100%;
+}

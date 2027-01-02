@@ -1,11 +1,11 @@
-import { ConflictException, Injectable, Optional } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { Inject, ConflictException, Injectable, Optional } from '@nestjs/common';
 
 import { SubscriptionStatus, type SubscriptionEntity } from '../../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { SubscriptionsEventsService } from '../../notifications/subscriptions/subscriptions-events.service';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingScheduleService, scheduleColumns } from '../../services/billing-schedule.service';
 import { SubscriptionPeriodChargeService } from '../../services/subscription-period-charge.service';
 import { SubscriptionSetupFeeService } from '../../services/subscription-setup-fee.service';
@@ -27,8 +27,8 @@ export class SubscriptionConfirmationService {
     private readonly periodCharges: SubscriptionPeriodChargeService,
     private readonly subscriptionService: SubscriptionService,
     private readonly subscriptionShop: SubscriptionShopService,
-    private readonly notifications: BillingNotificationPublisher,
-    private readonly auditLog: BillingAuditLogService,
+    private readonly notifications: SubscriptionsEventsService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly subscriptionItems: SubscriptionItemsRepository,
     @Optional() private readonly setupFees?: SubscriptionSetupFeeService,
   ) {}

@@ -1,3 +1,5 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
@@ -6,6 +8,7 @@ import {
   UsersRepository,
   usesStaticCredential,
 } from '@forepath/identity/backend';
+import { boundedPageLimit, boundedPageOffset } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
   ConflictException,
@@ -45,8 +48,8 @@ import {
 } from '../entities/knowledge-node.enums';
 import { KnowledgePageActivityEntity } from '../entities/knowledge-page-activity.entity';
 import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { ClientsRepository } from '../repositories/clients.repository';
+import type { KnowledgeEventType } from '../notifications/knowledge/knowledge-events.types';
+import { toKnowledgeNodeEvent, toKnowledgeRelationEvent } from '../notifications/knowledge/knowledge-events.utils';
 import { mapKnowledgeNodeToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
@@ -61,7 +64,6 @@ import {
   type ContentPrincipal,
   isAgentContentWriter,
 } from '../utils/agent-content-writer.utils';
-import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
 
 import { KnowledgeEmbeddingIndexService } from './embeddings/knowledge-embedding-index.service';
 import { ExternalImportSyncMarkerService } from './external-import-sync-marker.service';
@@ -84,7 +86,7 @@ export class KnowledgeTreeService {
     private readonly knowledgePageActivityRepo: Repository<KnowledgePageActivityEntity>,
     @InjectRepository(AgenstraAttachmentEntity)
     private readonly attachmentRepo: Repository<AgenstraAttachmentEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly usersRepository: UsersRepository,
     private readonly ticketsService: TicketsService,
@@ -94,7 +96,7 @@ export class KnowledgeTreeService {
     private readonly searchIndex: AgenstraSearchIndexService,
     @Inject(forwardRef(() => ExternalImportSyncMarkerService))
     private readonly externalImportSyncMarkerService: ExternalImportSyncMarkerService,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<KnowledgeEventType>,
   ) {}
 
   /** Webhook: knowledge node lifecycle (metadata only; page content is never included). */
@@ -102,17 +104,20 @@ export class KnowledgeTreeService {
     type: 'knowledge_node.created' | 'knowledge_node.updated' | 'knowledge_node.deleted',
     node: KnowledgeNodeEntity,
   ): void {
-    this.notificationPublisher?.publishKnowledgeNode(type, {
-      id: node.id,
-      clientId: node.clientId,
-      nodeType: node.nodeType,
-      title: node.title,
-      parentId: node.parentId ?? null,
-      sortOrder: node.sortOrder,
-      longSha: node.longSha ?? null,
-      createdAt: node.createdAt,
-      updatedAt: node.updatedAt,
-    });
+    this.notificationPublisher?.publish(
+      type,
+      toKnowledgeNodeEvent({
+        id: node.id,
+        clientId: node.clientId,
+        nodeType: node.nodeType,
+        title: node.title,
+        parentId: node.parentId ?? null,
+        sortOrder: node.sortOrder,
+        longSha: node.longSha ?? null,
+        createdAt: node.createdAt,
+        updatedAt: node.updatedAt,
+      }),
+    );
   }
 
   private async assertClientAccess(clientId: string, req?: ContentPrincipal): Promise<void> {
@@ -1186,7 +1191,7 @@ export class KnowledgeTreeService {
     );
 
     this.emitKnowledgeRelationChanged(relation.clientId, relation.sourceType, relation.sourceId);
-    this.notificationPublisher?.publishKnowledgeRelation('knowledge_relation.created', relation);
+    this.notificationPublisher?.publish('knowledge_relation.created', toKnowledgeRelationEvent(relation));
 
     if (relation.sourceType === KnowledgeRelationSourceType.PAGE) {
       await this.appendPageActivity(
@@ -1251,7 +1256,7 @@ export class KnowledgeTreeService {
     await this.assertClientAccess(relation.clientId, req);
     await this.knowledgeRelationRepo.delete(id);
     this.emitKnowledgeRelationChanged(relation.clientId, relation.sourceType, relation.sourceId);
-    this.notificationPublisher?.publishKnowledgeRelation('knowledge_relation.deleted', relation);
+    this.notificationPublisher?.publish('knowledge_relation.deleted', toKnowledgeRelationEvent(relation));
 
     if (relation.sourceType === KnowledgeRelationSourceType.PAGE) {
       await this.appendPageActivity(

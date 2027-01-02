@@ -184,6 +184,23 @@ describe('SubscriptionItemsRepository', () => {
     expect(await repository.findLiveProvisionedWithActiveModule('', 'interconnect')).toEqual([]);
   });
 
+  it('findAllRunningWithActiveModule returns running services of all customers of the tenant', async () => {
+    const items = [{ id: 'item-1' }];
+
+    mockGetMany.mockResolvedValue(items);
+
+    await expect(runWithTenantId('acme', () => repository.findAllRunningWithActiveModule('example'))).resolves.toEqual(
+      items,
+    );
+    expect(mockWhere).toHaveBeenCalledWith("item.provisioning_status = 'active'");
+    expect(mockAndWhere).toHaveBeenCalledWith('item.suspended_at IS NULL');
+    expect(mockAndWhere).toHaveBeenCalledWith(expect.stringContaining('addon.module_key = :moduleKey'), {
+      moduleKey: 'example',
+    });
+    expect(mockAndWhere).toHaveBeenCalledWith('user.tenant_id = :tenantId', { tenantId: 'acme' });
+    expect(mockTake).not.toHaveBeenCalled();
+  });
+
   it('findPendingProvisioningIds returns ids of all pending items on active subscriptions', async () => {
     mockGetRawMany.mockResolvedValue([{ id: 'item-1' }, { id: 'item-2' }]);
 

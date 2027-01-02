@@ -1,0 +1,14 @@
+{
+  "name": "agenstra-area-notifications-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/areas/notifications/api/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:shared",
+    "type:api",
+    "area:notifications",
+    "license:agpl"
+  ],
+  "targets": {}
+}

@@ -1,8 +1,9 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { CUSTOMER_CLOUD_ACCOUNT_WRITE_THROTTLE } from '@forepath/decabill/backend/util-contributor-host';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   AdminUpdateCustomerCloudAccountDto,
   type CustomerCloudAccountChoiceDto,
@@ -11,8 +12,6 @@ import {
   type CustomerCloudAccountServiceDto,
 } from '../dto/customer-cloud-account.dto';
 import { CustomerCloudAccountsService } from '../services/customer-cloud-accounts.service';
-
-import { CUSTOMER_CLOUD_ACCOUNT_WRITE_THROTTLE } from './customer-cloud-accounts.controller';
 
 /**
  * Cloud accounts of any customer of the tenant: read, verify and lock only. Admins never see or change the

@@ -15,9 +15,6 @@ jest.mock('@forepath/shared/backend/util-http-context', () => ({
   runWithTenantId,
 }));
 
-jest.mock('../accounting/services/accounting-fx.service', () => ({
-  AccountingFxService: class AccountingFxService {},
-}));
 jest.mock('../repositories/invoices.repository', () => ({ InvoicesRepository: class InvoicesRepository {} }));
 jest.mock('../repositories/subscriptions.repository', () => ({
   SubscriptionsRepository: class SubscriptionsRepository {},
@@ -25,17 +22,8 @@ jest.mock('../repositories/subscriptions.repository', () => ({
 jest.mock('../repositories/open-positions.repository', () => ({
   OpenPositionsRepository: class OpenPositionsRepository {},
 }));
-jest.mock('../repositories/customer-profiles.repository', () => ({
-  CustomerProfilesRepository: class CustomerProfilesRepository {},
-}));
-jest.mock('../repositories/supplier-profiles.repository', () => ({
-  SupplierProfilesRepository: class SupplierProfilesRepository {},
-}));
 jest.mock('../repositories/supplier-invoices.repository', () => ({
   SupplierInvoicesRepository: class SupplierInvoicesRepository {},
-}));
-jest.mock('../repositories/postal-letters.repository', () => ({
-  PostalLettersRepository: class PostalLettersRepository {},
 }));
 jest.mock('../repositories/promotions.repository', () => ({ PromotionsRepository: class PromotionsRepository {} }));
 jest.mock('../offers/repositories/offers.repository', () => ({ OffersRepository: class OffersRepository {} }));
@@ -43,16 +31,12 @@ jest.mock('../dunning/repositories/dunning.repositories', () => ({
   DunningCasesRepository: class DunningCasesRepository {},
   CollectionCasesRepository: class CollectionCasesRepository {},
 }));
-jest.mock('../spooler/spool-jobs.repository', () => ({ SpoolJobsRepository: class SpoolJobsRepository {} }));
 jest.mock('../inventory/services/inventory-articles.service', () => ({
   InventoryArticlesService: class InventoryArticlesService {},
 }));
 jest.mock('../vehicles/services/vehicles.service', () => ({ VehiclesService: class VehiclesService {} }));
 jest.mock('../cost-centers/services/cost-centers-admin.service', () => ({
   CostCentersAdminService: class CostCentersAdminService {},
-}));
-jest.mock('./stored-file-registry.service', () => ({
-  StoredFileRegistryService: class StoredFileRegistryService {},
 }));
 jest.mock('./invoice-creation.service', () => ({ InvoiceCreationService: class InvoiceCreationService {} }));
 jest.mock('../projects/repositories/projects.repository', () => ({ ProjectsRepository: class ProjectsRepository {} }));
@@ -84,6 +68,22 @@ jest.mock('../projects/entities/project.enums', () => ({
   },
 }));
 
+import { CostCentersMetrics } from '../metrics/collectors/cost-centers.metrics';
+import { DunningMetrics } from '../metrics/collectors/dunning.metrics';
+import { InventoryMetrics } from '../metrics/collectors/inventory.metrics';
+import { InvoicesMetrics } from '../metrics/collectors/invoices.metrics';
+import { LettersMetrics } from '../metrics/collectors/letters.metrics';
+import { OffersMetrics } from '../metrics/collectors/offers.metrics';
+import { ProfilesMetrics } from '../metrics/collectors/profiles.metrics';
+import { ProjectsMetrics } from '../metrics/collectors/projects.metrics';
+import { PromotionsMetrics } from '../metrics/collectors/promotions.metrics';
+import { SpoolerMetrics } from '../metrics/collectors/spooler.metrics';
+import { SubscriptionsMetrics } from '../metrics/collectors/subscriptions.metrics';
+import { SupplierInvoicesMetrics } from '../metrics/collectors/supplier-invoices.metrics';
+import { VehiclesMetrics } from '../metrics/collectors/vehicles.metrics';
+import type { MetricsCollector } from '../metrics/metrics-collector.types';
+import { TenantGaugesService } from '../metrics/tenant-gauges.service';
+
 import { BillingMetricsCollectorService } from './billing-metrics-collector.service';
 
 describe('BillingMetricsCollectorService', () => {
@@ -111,37 +111,56 @@ describe('BillingMetricsCollectorService', () => {
   const supplierInvoicesRepository = { summaryStats: jest.fn() };
   const dunningCasesRepository = { countByStatus: jest.fn() };
   const collectionCasesRepository = { countByStatus: jest.fn() };
-  const spoolJobsRepository = { countByStatus: jest.fn() };
-  const postalLettersRepository = { countByStatus: jest.fn() };
+  const output = { countJobs: jest.fn(), countLetters: jest.fn() };
   const inventoryArticlesService = { summary: jest.fn() };
   const vehiclesService = { countByStatus: jest.fn(), summary: jest.fn() };
   const costCentersAdminService = { countByState: jest.fn() };
   const storedFileRegistry = { countPendingBackfill: jest.fn() };
   const promotionsRepository = { countActive: jest.fn() };
-  const createService = () =>
-    new BillingMetricsCollectorService(
-      invoicesRepository as never,
-      subscriptionsRepository as never,
-      openPositionsRepository as never,
-      invoiceCreationService as never,
-      projectsRepository as never,
-      projectTicketsRepository as never,
-      projectTimeEntriesRepository as never,
-      fx as never,
-      customerProfilesRepository as never,
-      supplierProfilesRepository as never,
-      offersRepository as never,
-      supplierInvoicesRepository as never,
-      dunningCasesRepository as never,
-      collectionCasesRepository as never,
-      spoolJobsRepository as never,
-      postalLettersRepository as never,
-      inventoryArticlesService as never,
-      vehiclesService as never,
-      costCentersAdminService as never,
+  const createService = () => {
+    const gauges = new TenantGaugesService();
+    const collectors = new Map<unknown, MetricsCollector>([
+      [
+        InvoicesMetrics,
+        new InvoicesMetrics(
+          gauges,
+          invoicesRepository as never,
+          openPositionsRepository as never,
+          invoiceCreationService as never,
+          fx as never,
+        ),
+      ],
+      [SubscriptionsMetrics, new SubscriptionsMetrics(gauges, subscriptionsRepository as never)],
+      [
+        ProfilesMetrics,
+        new ProfilesMetrics(gauges, customerProfilesRepository as never, supplierProfilesRepository as never),
+      ],
+      [PromotionsMetrics, new PromotionsMetrics(gauges, promotionsRepository as never)],
+      [
+        ProjectsMetrics,
+        new ProjectsMetrics(
+          gauges,
+          projectsRepository as never,
+          projectTicketsRepository as never,
+          projectTimeEntriesRepository as never,
+        ),
+      ],
+      [OffersMetrics, new OffersMetrics(gauges, fx as never, offersRepository as never)],
+      [SupplierInvoicesMetrics, new SupplierInvoicesMetrics(gauges, fx as never, supplierInvoicesRepository as never)],
+      [DunningMetrics, new DunningMetrics(gauges, dunningCasesRepository as never, collectionCasesRepository as never)],
+      [SpoolerMetrics, new SpoolerMetrics(gauges, output as never)],
+      [LettersMetrics, new LettersMetrics(gauges, output as never)],
+      [InventoryMetrics, new InventoryMetrics(gauges, inventoryArticlesService as never)],
+      [VehiclesMetrics, new VehiclesMetrics(gauges, vehiclesService as never)],
+      [CostCentersMetrics, new CostCentersMetrics(gauges, costCentersAdminService as never)],
+    ]);
+
+    return new BillingMetricsCollectorService(
+      { get: (type: unknown) => collectors.get(type) } as never,
+      gauges,
       storedFileRegistry as never,
-      promotionsRepository as never,
     );
+  };
   const collect = async (service: BillingMetricsCollectorService) =>
     await (service as unknown as { collectMetrics: () => Promise<void> }).collectMetrics();
   const tenant = { tenant_id: 'tenant-a' };
@@ -184,8 +203,8 @@ describe('BillingMetricsCollectorService', () => {
     });
     dunningCasesRepository.countByStatus.mockResolvedValue({ due: 3, active: 5, closed: 7 });
     collectionCasesRepository.countByStatus.mockResolvedValue({ submitted: 1 });
-    spoolJobsRepository.countByStatus.mockResolvedValue({ queued: 2, failed: 1 });
-    postalLettersRepository.countByStatus.mockResolvedValue({ sent: 4 });
+    output.countJobs.mockResolvedValue({ queued: 2, failed: 1 });
+    output.countLetters.mockResolvedValue({ sent: 4 });
     inventoryArticlesService.summary.mockResolvedValue({
       warehouseCount: 2,
       compartmentCount: 9,

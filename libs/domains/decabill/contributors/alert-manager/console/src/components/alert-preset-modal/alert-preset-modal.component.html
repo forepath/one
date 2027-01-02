@@ -1,0 +1,112 @@
+<fpc-modal [closable]="!busy()" size="lg" [(open)]="open" [title]="title()" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="alert-preset-form">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    @if (readOnly()) {
+      <fpc-alert flush variant="info" [message]="t.readOnly" />
+    } @else if (preset()?.services?.length) {
+      <fpc-alert flush variant="info" [message]="t.rollout" />
+    }
+    <fpc-item-card [title]="t.preset">
+      <div class="d-flex flex-column gap-3">
+        @if (adminMode() && !preset()) {
+          <fpc-form-field forId="alertPresetAudience" [label]="t.audience">
+            <fpc-form-control
+              controlType="select"
+              controlId="alertPresetAudience"
+              name="alertPresetAudience"
+              [ngModel]="audience"
+              (ngModelChange)="setAudience($event)"
+              data-testid="alert-preset-audience"
+            >
+              <option value="everyone">{{ t.everyone }}</option>
+              <option value="customer">{{ t.oneCustomer }}</option>
+            </fpc-form-control>
+          </fpc-form-field>
+          @if (audience === 'customer') {
+            <fpc-form-field forId="alertPresetCustomer" [label]="t.customer" required>
+              <ng-container
+                decabillCustomerSelect
+                inputId="alertPresetCustomer"
+                [selectedUserId]="userId"
+                (selectedUserIdChange)="setUser($event || '')"
+              />
+            </fpc-form-field>
+          }
+        }
+        <fpc-form-field forId="alertPresetName" [label]="t.name" required>
+          <fpc-form-control
+            controlId="alertPresetName"
+            name="alertPresetName"
+            [disabled]="readOnly()"
+            [(ngModel)]="name"
+            data-testid="alert-preset-name"
+          />
+        </fpc-form-field>
+        <fpc-form-field forId="alertPresetDescription" [label]="t.description">
+          <fpc-form-control
+            controlId="alertPresetDescription"
+            name="alertPresetDescription"
+            [disabled]="readOnly()"
+            [(ngModel)]="description"
+          />
+        </fpc-form-field>
+        @if (!readOnly() && services().length > 0) {
+          <fpc-form-field forId="alertPresetExample" [label]="t.example" [hint]="t.exampleHint">
+            <fpc-form-control
+              controlType="select"
+              controlId="alertPresetExample"
+              name="alertPresetExample"
+              [ngModel]="exampleItemId"
+              (ngModelChange)="setExample($event)"
+              data-testid="alert-preset-example"
+            >
+              <option value="">{{ t.exampleNone }}</option>
+              @for (service of services(); track service.itemId) {
+                <option [value]="service.itemId">{{ service.serviceName }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        }
+      </div>
+    </fpc-item-card>
+    <fpc-list-editor
+      layout="rows"
+      [label]="t.rules"
+      [addLabel]="t.addRule"
+      [emptyText]="t.noRules"
+      emptyIcon="bell"
+      [itemLabel]="ruleLabel"
+      [max]="maxRules"
+      [newItem]="newRule"
+      [disabled]="readOnly()"
+      [(items)]="rules"
+      data-testid="alert-preset-rules"
+    >
+      <ng-template fpcListEditorItem [fpcListEditorItemOf]="rules" let-rule let-index="index">
+        <decabill-alert-rule-fields
+          class="d-block"
+          [idPrefix]="'alertPresetRule' + index"
+          [form]="rule"
+          [datasets]="datasets()"
+          [channels]="channels()"
+          [chooseChannels]="chooseChannels()"
+          [disabled]="readOnly() || busy()"
+        />
+      </ng-template>
+    </fpc-list-editor>
+  </div>
+  @if (!readOnly()) {
+    <ng-container *fpcModalFooter>
+      <fpc-button
+        variant="primary"
+        [loading]="busy()"
+        [disabled]="!canSave()"
+        (clicked)="save()"
+        data-testid="alert-preset-save"
+        >{{ t.save }}</fpc-button
+      >
+    </ng-container>
+  }
+</fpc-modal>

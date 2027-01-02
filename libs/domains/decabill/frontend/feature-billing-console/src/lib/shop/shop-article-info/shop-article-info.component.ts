@@ -15,10 +15,10 @@ import {
   type ShopArticle,
   type ShopArticleImage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import { FpcBadgeComponent, FpcSpinnerComponent } from '@forepath/shared/frontend/ui-components';
 import { Subscription } from 'rxjs';
 
-import { formatBillingMoney } from '../../billing-format';
 import { formatInventoryQuantity, inventoryUnitLabel } from '../../inventory/inventory-labels';
 import { loadShopArticleImageDataUrl } from '../shop-article-image';
 import {

@@ -1,3 +1,4 @@
+import { SERVICES, type ServicesApi } from '@forepath/decabill/backend/util-contributor-host';
 import {
   isEnrollmentToken,
   NODE_AGENT_MIN_PROTOCOL_VERSION,
@@ -8,10 +9,9 @@ import {
   type EnrollmentResponse,
 } from '@forepath/decabill/shared/util-node-agent-protocol';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
+import { ServersEventsService } from '../../notifications/servers/servers-events.service';
 import { nodeAgentEnrollmentTtlMinutes } from '../node-agent.settings';
 import { NodeAgentsRepository } from '../repositories/node-agents.repository';
 
@@ -40,8 +40,8 @@ export class NodeAgentEnrollmentService {
   constructor(
     private readonly agents: NodeAgentsRepository,
     private readonly serverKeys: NodeAgentServerKeyService,
-    private readonly items: SubscriptionItemsRepository,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Inject(SERVICES) private readonly items: ServicesApi,
+    @Optional() private readonly notifications?: ServersEventsService,
   ) {}
 
   async createEnrollment(subscriptionItemId: string, now = new Date()): Promise<CreatedEnrollment> {

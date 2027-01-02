@@ -1,0 +1,113 @@
+<h3
+  class="agent-config-editor__section-heading agent-config-editor__section-heading--with-lock"
+  opencodeLockHeading="/egress/network_allow"
+>
+  <span i18n="@@opencode-egressNetworkHeading">Non-web exceptions</span>
+</h3>
+<div class="agent-config-editor__section-toolbar">
+  <fpc-button
+    variant="secondary"
+    iconOnly
+    [disabled]="draft.isLocked('/egress/network_allow')"
+    (clicked)="policy.addEgressNetworkRule()"
+    ariaLabel="Add network exception"
+    i18n-ariaLabel="@@opencode-addEgressNetworkRule"
+  >
+    <i class="bi bi-plus" aria-hidden="true"></i>
+  </fpc-button>
+</div>
+@for (rule of policy.inheritedEgressNetworkRules(); track $index) {
+  <div class="small mb-1 font-monospace d-flex flex-wrap align-items-center gap-2">
+    <span>{{ rule['protocol'] }}/{{ rule['ports'] }}</span>
+    <i class="bi bi-arrow-right text-body-secondary" aria-hidden="true"></i>
+    <span>{{ policy.egressNetworkDestinations(rule) }}</span>
+    <fpc-badge color="secondary" i18n="@@opencode-inheritedBadge">Inherited</fpc-badge>
+  </div>
+}
+@if (policy.egressNetworkRuleEntries().length === 0 && policy.inheritedEgressNetworkRules().length === 0) {
+  <div class="agent-config-editor__empty">
+    <fpc-empty-state size="sm" message="No network exceptions." i18n-message="@@opencode-egressNetworkEmpty" />
+  </div>
+} @else if (policy.egressNetworkRuleEntries().length > 0) {
+  <fpc-list [flush]="true" ariaLabel="Network exceptions">
+    @for (rule of policy.egressNetworkRuleEntries(); track rule.__index) {
+      <fpc-list-item variant="condensed" [dirty]="rule.__dirty">
+        <span fpcListItemTitle class="font-monospace">
+          {{ rule['protocol'] }}/{{ rule['ports'] }}
+          @if (rule.__deleted) {
+            <fpc-badge color="warning" class="ms-2" i18n="@@opencode-removedBadge">Removed</fpc-badge>
+          }
+        </span>
+        <span fpcListItemMeta class="font-monospace">{{ policy.egressNetworkDestinations(rule) }}</span>
+        <div fpcListItemActions class="d-flex gap-1">
+          <fpc-button
+            variant="danger"
+            iconOnly
+            [disabled]="draft.isLocked('/egress/network_allow') || rule.__deleted"
+            (clicked)="lists.removeRule('egress.network_allow', rule.__index)"
+            ariaLabel="Remove"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </fpc-button>
+        </div>
+        @if (!rule.__deleted) {
+          <div class="w-100">
+            <opencode-settings-row
+              i18n-title="@@opencode-fieldEgressProtocol"
+              title="Protocol"
+              [dirty]="lists.isRuleFieldDirty('egress.network_allow', rule.__index, 'protocol')"
+            >
+              <fpc-form-control
+                controlType="select"
+                [ngModel]="$any(rule['protocol'])"
+                (ngModelChange)="lists.updateRuleField('egress.network_allow', rule.__index, 'protocol', $event)"
+                [disabled]="draft.isLocked('/egress/network_allow')"
+              >
+                @for (protocol of protocols; track protocol) {
+                  <option [value]="protocol">{{ protocol }}</option>
+                }
+              </fpc-form-control>
+            </opencode-settings-row>
+            <opencode-settings-row
+              i18n-title="@@opencode-fieldEgressPorts"
+              title="Ports"
+              i18n-description="@@opencode-fieldEgressPortsHelp"
+              description="Single port (22) or range (1000-2000)"
+              [dirty]="lists.isRuleFieldDirty('egress.network_allow', rule.__index, 'ports')"
+            >
+              <fpc-form-control
+                [ngModel]="$any(rule['ports'])"
+                (ngModelChange)="lists.updateRuleField('egress.network_allow', rule.__index, 'ports', $event)"
+                [disabled]="draft.isLocked('/egress/network_allow')"
+              />
+            </opencode-settings-row>
+            <opencode-settings-row
+              i18n-title="@@opencode-fieldEgressDestinations"
+              title="Destinations"
+              i18n-description="@@opencode-fieldEgressDestinationsHelp"
+              description="IP addresses or CIDRs, comma separated"
+              [dirty]="lists.isRuleFieldDirty('egress.network_allow', rule.__index, 'destinations')"
+            >
+              <fpc-form-control
+                [ngModel]="policy.egressNetworkDestinations(rule)"
+                (ngModelChange)="policy.updateEgressNetworkDestinations(rule.__index, $event)"
+                [disabled]="draft.isLocked('/egress/network_allow')"
+              />
+            </opencode-settings-row>
+            <opencode-settings-row
+              i18n-title="@@opencode-fieldEgressDescription"
+              title="Description"
+              [dirty]="lists.isRuleFieldDirty('egress.network_allow', rule.__index, 'description')"
+            >
+              <fpc-form-control
+                [ngModel]="$any(rule['description'] ?? '')"
+                (ngModelChange)="lists.updateRuleField('egress.network_allow', rule.__index, 'description', $event)"
+                [disabled]="draft.isLocked('/egress/network_allow')"
+              />
+            </opencode-settings-row>
+          </div>
+        }
+      </fpc-list-item>
+    }
+  </fpc-list>
+}

@@ -1,28 +1,10 @@
-import { collectContributorTabComponents } from '../contributors/contributor-ui.registry';
-import type { ServiceDetailTabComponent } from '../contributors/contributor-ui.types';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
+import { inject } from '@angular/core';
 
-export type { ServiceDetailTabComponent } from '../contributors/contributor-ui.types';
+import { collectContributorLazyTabs } from '../contributors/contributor-ui.registry';
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
+import type { LazyServiceTab } from '../contributors/contributor-ui.types';
 
-/** @deprecated Prefer ServiceDetailTabComponent */
-export type ServiceDetailAddonTabComponent = ServiceDetailTabComponent;
-
-/**
- * Frontend registry: tab id -> component.
- * Merged from compile-time first-party contributor UI modules.
- */
-export const SERVICE_DETAIL_TAB_REGISTRY: Record<string, ServiceDetailTabComponent> = collectContributorTabComponents(
-  FIRST_PARTY_CONTRIBUTOR_UI_MODULES,
-);
-
-/** @deprecated Prefer SERVICE_DETAIL_TAB_REGISTRY */
-export const SERVICE_DETAIL_ADDON_TAB_REGISTRY = SERVICE_DETAIL_TAB_REGISTRY;
-
-export function resolveServiceDetailTabComponent(tabId: string): ServiceDetailTabComponent | null {
-  return SERVICE_DETAIL_TAB_REGISTRY[tabId] ?? null;
-}
-
-/** @deprecated Prefer resolveServiceDetailTabComponent */
-export function resolveServiceDetailAddonTabComponent(tabId: string): ServiceDetailTabComponent | null {
-  return resolveServiceDetailTabComponent(tabId);
+/** Service tabs of the contributors by tab id. They load when somebody opens them. Needs an injection context. */
+export function injectServiceTabs(): Readonly<Record<string, LazyServiceTab>> {
+  return collectContributorLazyTabs(inject(CONTRIBUTOR_UI_MODULES));
 }

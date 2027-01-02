@@ -21,7 +21,7 @@ Dieses Dokument beschreibt die wichtigsten Laufzeitkomponenten von Decabill, ihr
 - REST-Controller für Abonnements, Rechnungen, Servicekatalog, Kundenprofil, Abrechnungsverwaltung und öffentliche Angebote
 - Socket.IO-Namespace **billing** für den Serverstatus im Dashboard
 - TypeORM-Entitäten und -Migrationen (Abrechnungstabellen plus Identity-Migrationen, die beim Start mitgeliefert werden)
-- BullMQ-Queue **`billing`** mit Koordinator- und Einzel-Jobs (siehe Job-Registry in der App)
+- BullMQ-Queues, eine je Art der Arbeit, mit Koordinator- und Einzel-Jobs (siehe [Hintergrund-Jobs](../deployment/background-jobs.md#queues))
 - Erstellung von Stripe-Checkout-Sessions und Verarbeitung am Webhook-Endpunkt
 - Provider-Integrationen (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) für Verfügbarkeitsprüfungen und Bereitstellung
 - Erzeugung von Rechnungs-PDFs (HTML-Vorlage im ZUGFeRD-Stil) und Ablage im Dateisystem

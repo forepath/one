@@ -1,4 +1,5 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { getAuthenticatedUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -15,8 +16,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import type { RequestWithUser } from '../../utils/billing-access.utils';
-import { getAuthenticatedUserFromRequest } from '../../utils/billing-access.utils';
 import {
   CreateProjectTicketCommentDto,
   CreateProjectTicketDto,
@@ -30,6 +29,7 @@ import { ProjectTicketsService } from '../services/project-tickets.service';
 
 const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+@SignedIn()
 @Controller('projects/:projectId/tickets')
 export class ProjectTicketsController {
   constructor(private readonly ticketsService: ProjectTicketsService) {}

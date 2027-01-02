@@ -42,6 +42,10 @@ The account panel on the Overview tab shows the employee's account (login email,
 
 Demoting the account to a regular user shows an extra warning: the employee profile is kept and shown as **Former**. Deleting the account is refused with `409` while invoices, subscriptions or DNS domains reference it. A deleted account keeps its employee profile (shown as **Former**).
 
+## Changes at the same time
+
+The list and the detail page show changes of other people by themselves. Only full administrators receive these notices. Open dialogs keep what was typed. If somebody else has saved the employee in the meantime, the console shows both versions before anything is saved. API clients send `version` (for custom data `customDataVersion`) in the header `X-Entry-Version` and get **409** with the saved profile. Without the header the last change wins. Hourly cost rates in other currencies are not part of the version.
+
 ## Internal hourly cost rate
 
 An employee profile can carry the employee's **internal hourly cost rate** (net): what an hour of this employee costs the company. It is HR data, admin-only like the profile, and is never billed or booked.

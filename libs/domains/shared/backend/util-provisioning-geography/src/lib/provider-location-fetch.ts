@@ -1,87 +1,19 @@
 import { recordSharedCounter } from '@forepath/shared/backend/util-otel';
-import axios from 'axios';
 
-import type { ProviderLocationDto } from './provider-location.types';
+/** Asks a provider for its locations and counts whether that worked. */
+export async function countLocationRequest<T>(provider: string, request: () => Promise<T>): Promise<T> {
+  const count = (outcome: 'success' | 'failed') =>
+    recordSharedCounter('provisioning_geography.catalog_fetch_total', { provider, outcome });
 
-const HETZNER_API_BASE = 'https://api.hetzner.cloud/v1';
-const DIGITALOCEAN_API_BASE = 'https://api.digitalocean.com/v2';
-
-interface HetznerLocationResponse {
-  id: number;
-  name: string;
-  description?: string;
-  country: string;
-  city: string;
-  latitude: number;
-  longitude: number;
-}
-
-interface DigitalOceanRegionResponse {
-  name: string;
-  slug: string;
-  available: boolean;
-}
-
-function mapHetznerLocation(location: HetznerLocationResponse): ProviderLocationDto {
-  const city = location.city?.trim();
-  const description = location.description?.trim();
-  const name = city || description || location.name;
-
-  return {
-    id: location.name,
-    name,
-    city: city || undefined,
-    country: location.country?.trim() || undefined,
-  };
-}
-
-function mapDigitalOceanRegion(region: DigitalOceanRegionResponse): ProviderLocationDto {
-  const name = region.name?.trim() || region.slug;
-
-  return {
-    id: region.slug,
-    name,
-  };
-}
-
-export async function fetchHetznerLocations(apiToken: string): Promise<ProviderLocationDto[]> {
   try {
-    const response = await axios.get<{ locations: HetznerLocationResponse[] }>(`${HETZNER_API_BASE}/locations`, {
-      headers: { Authorization: `Bearer ${apiToken}` },
-    });
+    const locations = await request();
 
-    recordSharedCounter('provisioning_geography.catalog_fetch_total', {
-      provider: 'hetzner',
-      outcome: 'success',
-    });
+    count('success');
 
-    return (response.data.locations ?? []).map(mapHetznerLocation);
+    return locations;
   } catch (error) {
-    recordSharedCounter('provisioning_geography.catalog_fetch_total', {
-      provider: 'hetzner',
-      outcome: 'failed',
-    });
-    throw error;
-  }
-}
+    count('failed');
 
-export async function fetchDigitalOceanRegions(apiToken: string): Promise<ProviderLocationDto[]> {
-  try {
-    const response = await axios.get<{ regions: DigitalOceanRegionResponse[] }>(`${DIGITALOCEAN_API_BASE}/regions`, {
-      headers: { Authorization: `Bearer ${apiToken}` },
-    });
-
-    recordSharedCounter('provisioning_geography.catalog_fetch_total', {
-      provider: 'digitalocean',
-      outcome: 'success',
-    });
-
-    return (response.data.regions ?? []).filter((region) => region.available).map(mapDigitalOceanRegion);
-  } catch (error) {
-    recordSharedCounter('provisioning_geography.catalog_fetch_total', {
-      provider: 'digitalocean',
-      outcome: 'failed',
-    });
     throw error;
   }
 }

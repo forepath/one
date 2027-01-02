@@ -4,10 +4,11 @@
   "sourceRoot": "libs/domains/shared/frontend/ui-components/src",
   "prefix": "fpc",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:frontend", "type:ui"],
+  "tags": ["domain:shared", "scope:frontend", "type:ui", "license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/angular:ng-packagr-lite",
+      "dependsOn": ["^build"],
       "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
       "defaultConfiguration": "production",
       "options": {

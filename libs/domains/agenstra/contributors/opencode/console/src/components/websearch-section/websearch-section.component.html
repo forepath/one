@@ -1,0 +1,45 @@
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-websearchHeading">Websearch</h3>
+<opencode-settings-row
+  title="Enable websearch"
+  description="Allow the agent to use web search tools"
+  [dirty]="isWebsearchDirty()"
+>
+  <input
+    type="checkbox"
+    class="form-check-input"
+    [ngModel]="websearchEnabled()"
+    (ngModelChange)="setWebsearchEnabled($event)"
+    [disabled]="draft.isLocked('/websearch')"
+  />
+</opencode-settings-row>
+@if (websearchEnabled()) {
+  <opencode-settings-row title="Provider" description="Search backend provider id" path="websearch.provider">
+    <fpc-form-control
+      controlType="select"
+      [ngModel]="draft.stringValue('websearch.provider')"
+      (ngModelChange)="setWebsearchProvider($event)"
+      [disabled]="draft.isLocked('/websearch')"
+    >
+      <option value="">{{ defaultOptionLabel }}</option>
+      @for (provider of searchProviders; track provider) {
+        <option [value]="provider">{{ provider }}</option>
+      }
+    </fpc-form-control>
+  </opencode-settings-row>
+}
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-networkHeading">Network (secrets)</h3>
+@for (key of networkKeys; track key) {
+  <opencode-settings-row
+    [title]="key"
+    [forId]="'agentConfigNetwork_' + key"
+    [description]="secrets.secretSet(key) ? 'Set (enter new value to rotate, clear to remove)' : 'Not set'"
+    [dirty]="secrets.isSecretDirty(key)"
+  >
+    <fpc-form-control
+      [controlId]="'agentConfigNetwork_' + key"
+      inputType="password"
+      [ngModel]="secrets.secretDrafts()[key] ?? ''"
+      (ngModelChange)="secrets.setSecretDraft(key, $event)"
+    />
+  </opencode-settings-row>
+}

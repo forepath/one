@@ -1,4 +1,5 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -21,7 +22,6 @@ import { Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 import type { Response } from 'express';
 
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { canViewInternalPricing } from '../../utils/internal-pricing-visibility.util';
 import type { UploadedVehicleFile } from '../../vehicles/services/vehicle-accidents.service';
 import { SHOP_ARTICLE_IMAGE_MAX_BYTES, SHOP_ARTICLE_IMAGES_MAX } from '../constants/shop.constants';
@@ -56,6 +56,7 @@ export class UpdateServicePlanImageDto {
  * Catalog pictures of service plans: managed by admins and managers, read by everyone who can read the catalog
  * (customers only for active plans).
  */
+@SignedIn()
 @Controller('service-plans/:planId/images')
 export class ServicePlanImagesController {
   constructor(private readonly images: ServicePlanImagesService) {}

@@ -1,0 +1,40 @@
+<fpc-modal [closable]="!busy()" [(open)]="open" [title]="t.test" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="backup-target-test">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" data-testid="backup-target-test-error" />
+    } @else if (isVerified()) {
+      <fpc-alert flush variant="success" [message]="t.testOk" data-testid="backup-target-test-ok" />
+    }
+    @if (services()?.length === 0) {
+      <p class="mb-0">{{ t.noServices }}</p>
+    } @else {
+      <p class="mb-0">{{ t.testIntro }}</p>
+      <fpc-form-field forId="btTestService" [label]="t.testVia">
+        <fpc-form-control
+          controlType="select"
+          controlId="btTestService"
+          name="btTestService"
+          [disabled]="busy() || !services()"
+          [(ngModel)]="testItemId"
+          data-testid="btTestService"
+        >
+          @for (entry of services(); track entry.subscriptionItemId) {
+            <option [value]="entry.subscriptionItemId" [selected]="entry.subscriptionItemId === testItemId">
+              {{ entry.serviceName }}
+            </option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    }
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="!testItemId"
+      (clicked)="test()"
+      data-testid="backup-target-test-run"
+      >{{ t.test }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

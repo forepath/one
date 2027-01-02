@@ -1,0 +1,101 @@
+<fpc-modal
+  [(open)]="open"
+  size="lg"
+  [scrollable]="true"
+  i18n-title="@@featureAdminProfiles-trustModalTitle"
+  title="Customer trust score"
+>
+  @if (error(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-profiles-mutation-error" />
+  }
+  @if (loading()) {
+    <div class="d-flex justify-content-center align-items-center py-4">
+      <fpc-spinner variant="primary" />
+    </div>
+  } @else if (detail(); as trustDetail) {
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Customer"
+      i18n-title="@@featureAdminProfiles-trustCustomerCardTitle"
+      data-testid="admin-profiles-trust-summary-card"
+    >
+      <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start">
+        <div>
+          <div class="text-body-secondary small" i18n="@@featureAdminProfiles-trustFor">Trust score for</div>
+          <div class="fw-semibold">{{ name() || '-' }}</div>
+        </div>
+        <div class="text-end">
+          <div class="display-6 mb-1">{{ trustDetail.score }}</div>
+          <div class="d-inline-flex align-items-center gap-2" [ngClass]="textClass(trustDetail.level)">
+            <span class="trust-traffic-light" aria-hidden="true">
+              <span
+                class="trust-traffic-light__light trust-traffic-light__light--green"
+                [class.is-active]="trustDetail.level === 'green'"
+              ></span>
+              <span
+                class="trust-traffic-light__light trust-traffic-light__light--yellow"
+                [class.is-active]="trustDetail.level === 'yellow'"
+              ></span>
+              <span
+                class="trust-traffic-light__light trust-traffic-light__light--red"
+                [class.is-active]="trustDetail.level === 'red'"
+              ></span>
+            </span>
+            <span>
+              <i class="bi me-1" [ngClass]="iconClass(trustDetail.level)" aria-hidden="true"></i>
+              {{ levelLabel(trustDetail.level) }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="small text-body-secondary mt-3 d-flex flex-wrap gap-3">
+        <span>
+          <strong i18n="@@featureAdminProfiles-trustBaseScore">Base score:</strong> {{ trustDetail.baseScore }}
+        </span>
+        <span>
+          <strong i18n="@@featureAdminProfiles-trustComputedAt">Computed:</strong>
+          {{ formatDate(trustDetail.computedAt) }}
+        </span>
+      </div>
+    </fpc-item-card>
+
+    <fpc-item-card
+      class="d-block"
+      flush
+      title="Trust factors"
+      i18n-title="@@featureAdminProfiles-trustFactors"
+      data-testid="admin-profiles-trust-factors-card"
+    >
+      <fpc-data-table
+        nested
+        [ariaLabel]="factorsLabel"
+        [columns]="columns"
+        [rows]="trustDetail.factors"
+        paging="client"
+        persistKey="decabill-customer-trust-factors"
+        [searchable]="false"
+        data-testid="admin-profiles-trust-factors"
+      >
+        <ng-template fpcTableCell="points" let-row>
+          <span class="fw-semibold text-nowrap" [ngClass]="pointsClass(row.points)">{{
+            formatPoints(row.points)
+          }}</span>
+        </ng-template>
+      </fpc-data-table>
+    </fpc-item-card>
+  } @else {
+    <fpc-alert flush variant="dark" i18n="@@featureAdminProfiles-trustUnavailable"
+      >Trust details are currently unavailable.</fpc-alert
+    >
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      (clicked)="recompute.emit()"
+      [disabled]="refreshing()"
+      i18n="@@featureAdminProfiles-trustRecompute"
+    >
+      Recompute
+    </fpc-button>
+  </div>
+</fpc-modal>

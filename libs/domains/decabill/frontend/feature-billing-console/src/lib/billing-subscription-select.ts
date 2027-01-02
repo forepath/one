@@ -1,6 +1,5 @@
 import type { SubscriptionResponse } from '@forepath/decabill/frontend/data-access-billing-console';
-
-import { resolveNamedLabel } from './named-label.util';
+import { resolveNamedLabel } from '@forepath/decabill/frontend/ui-texts';
 
 export function getBillingAdminSubscriptionPrimaryLabel(subscription: SubscriptionResponse): string {
   const number = subscription.number?.trim();

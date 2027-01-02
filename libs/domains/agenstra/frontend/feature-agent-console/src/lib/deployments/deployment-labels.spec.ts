@@ -1,6 +1,5 @@
 import {
   connectionAuthTypeLabel,
-  connectionAuthTypesFor,
   connectionTestState,
   deploymentLogFileName,
   deploymentProviderIcon,
@@ -81,8 +80,10 @@ describe('deployment labels', () => {
     expect(deploymentTriggerLabel('external')).toBe('Provider');
     expect(connectionAuthTypeLabel('app', 'github')).toBe('GitHub App');
     expect(connectionAuthTypeLabel('token', 'jenkins')).toBe('API token');
-    expect(connectionAuthTypesFor('github')).toEqual(['app', 'token']);
-    expect(connectionAuthTypesFor('gitlab')).toEqual(['token']);
+    expect(connectionAuthTypeLabel('app', 'bitbucket')).toBe('App');
+    expect(connectionAuthTypeLabel('token', 'bitbucket')).toBe('Token');
+    expect(deploymentProviderLabel('bitbucket', 'Bitbucket')).toBe('Bitbucket');
+    expect(deploymentProviderLabel('bitbucket')).toBe('bitbucket');
   });
 
   it('maps the persisted connection test status', () => {

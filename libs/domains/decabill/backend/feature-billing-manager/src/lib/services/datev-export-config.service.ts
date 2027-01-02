@@ -1,14 +1,13 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { DEFAULT_TENANT, areTenantsNumbersShared, envCronOrDefault } from '@forepath/shared/backend';
 import {
   GLOBAL_SETTINGS_SCOPE,
   getTenantSettingOverride,
   resolveSettingValue,
 } from '@forepath/shared/backend/util-settings-overrides';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
-import { parseBooleanEnv } from '../utils/datev-format.util';
-
-import { TenantsGlobalViewsConfigService } from './tenants-global-views-config.service';
+import { isDatevExportEnabled, parseBooleanEnv } from '../utils/datev-format.util';
 
 export interface DatevTenantExportConfig {
   consultantNumber: string;
@@ -85,7 +84,7 @@ export class DatevExportConfigService implements OnModuleInit {
   /** Set while resolving synchronously for the consolidated export (see `resolveForTenant`). */
   private consolidatedResolution = false;
 
-  constructor(private readonly tenantsGlobalViewsConfig: TenantsGlobalViewsConfigService) {}
+  constructor(@Inject(TENANTS) private readonly tenantsGlobalViewsConfig: TenantsApi) {}
 
   onModuleInit(): void {
     this.tenantOverrides = this.parseTenantConfigJson(process.env.BILLING_DATEV_TENANT_CONFIG);
@@ -93,7 +92,7 @@ export class DatevExportConfigService implements OnModuleInit {
   }
 
   isEnabled(): boolean {
-    return parseBooleanEnv('BILLING_DATEV_EXPORT_ENABLED', true);
+    return isDatevExportEnabled();
   }
 
   isUnifiedExportEnabled(): boolean {
@@ -101,11 +100,11 @@ export class DatevExportConfigService implements OnModuleInit {
   }
 
   getUnifiedExportAllowedTenants(): readonly string[] {
-    return this.tenantsGlobalViewsConfig.getAllowedTenants();
+    return this.tenantsGlobalViewsConfig.listGlobalViewTenants();
   }
 
   isUnifiedExportAllowedForTenant(tenantId: string): boolean {
-    return this.isUnifiedExportEnabled() && this.tenantsGlobalViewsConfig.isGlobalViewsAllowedForTenant(tenantId);
+    return this.isUnifiedExportEnabled() && this.tenantsGlobalViewsConfig.isGlobalViewsAllowed(tenantId);
   }
 
   getExportTimezone(): string {

@@ -1,14 +1,3 @@
-/** Saves a downloaded file (notice PDF, case file) under the given name. */
-export function saveDunningBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
-
 /** Readable message of a failed request (Nest error body, validation message list, or the HTTP error text). */
 export function dunningErrorMessage(error: unknown, fallback = 'Request failed'): string {
   const failure = error as { error?: { message?: string | string[] }; message?: string } | null;

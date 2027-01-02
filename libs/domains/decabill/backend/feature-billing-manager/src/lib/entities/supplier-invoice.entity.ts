@@ -1,13 +1,12 @@
+import { CustomerType, type SupplierRecord } from '@decabill/profiles-api';
+import { EinvoiceTaxCategoryCode, TaxMode } from '@decabill/tax-currency-api';
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
-import { CustomerType } from '../constants/customer-type.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SupplierDocumentSource } from '../constants/supplier-document-source.constants';
-import { EinvoiceTaxCategoryCode, TaxMode } from '../constants/tax-mode.constants';
 
 import { SupplierContractEntity } from './supplier-contract.entity';
 import { SupplierInvoiceLineItemEntity } from './supplier-invoice-line-item.entity';
-import { SupplierProfileEntity } from './supplier-profile.entity';
 
 @Entity('billing_supplier_invoices')
 export class SupplierInvoiceEntity {
@@ -17,9 +16,8 @@ export class SupplierInvoiceEntity {
   @Column({ type: 'uuid', name: 'supplier_id' })
   supplierId!: string;
 
-  @ManyToOne(() => SupplierProfileEntity, { onDelete: 'RESTRICT' })
-  @JoinColumn({ name: 'supplier_id' })
-  supplier?: SupplierProfileEntity;
+  /** No column: only there when a query reads the supplier along. */
+  supplier?: SupplierRecord;
 
   @Column({ type: 'uuid', name: 'contract_id', nullable: true })
   contractId?: string | null;

@@ -1,8 +1,8 @@
-import { Injectable, Logger, NotFoundException, OnModuleDestroy } from '@nestjs/common';
+import { AGENT_ASSISTANTS, type AgentAssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
+import { Injectable, Logger, NotFoundException, OnModuleDestroy, Inject } from '@nestjs/common';
 import WebSocket = require('ws');
 
 import { VNC_WEBSOCKIFY_PORT } from '../constants/vnc.constants';
-import { OpenCodeClientFactory } from '../providers/opencode/opencode-client.factory';
 
 import { DockerService } from './docker.service';
 
@@ -28,7 +28,7 @@ export class VncBridgeService implements OnModuleDestroy {
 
   constructor(
     private readonly dockerService: DockerService,
-    private readonly openCodeClientFactory: OpenCodeClientFactory,
+    @Inject(AGENT_ASSISTANTS) private readonly assistants: AgentAssistantsApi,
   ) {}
 
   onModuleDestroy(): void {
@@ -48,7 +48,7 @@ export class VncBridgeService implements OnModuleDestroy {
 
     const httpBase = await this.dockerService.resolveContainerHttpBaseUrl(containerId, VNC_WEBSOCKIFY_PORT);
     const wsUrl = httpBase.replace(/^http/i, 'ws');
-    const { authorization } = await this.openCodeClientFactory.resolveConnection(agentId, containerId);
+    const authorization = await this.assistants.getAuthorization(agentId, containerId);
 
     await new Promise<void>((resolve, reject) => {
       const upstream = new WebSocket(wsUrl, {

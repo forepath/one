@@ -1,6 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-
-import { formatBillingDate } from '../billing-format';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
 
 /** Next occurrence of a billing day (1-28) from `now`; `null` outside 1-28. */
 export function nextBillingDate(value: number, now: Date = new Date()): Date | null {

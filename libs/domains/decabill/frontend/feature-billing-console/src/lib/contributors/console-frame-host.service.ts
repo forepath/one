@@ -1,0 +1,108 @@
+import { computed, inject, Injectable, type Signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { OWN_CUSTOMER, OWN_EMPLOYEE } from '@decabill/profiles-api';
+import {
+  BillingCapabilitiesFacade,
+  CartFacade,
+  ContributorNavigationFacade,
+  CustomerServicesFacade,
+  OffersFacade,
+} from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  type ConsoleFrameHostApi,
+  type ConsoleNavItem,
+  type NavigationPart,
+  offeredToken,
+} from '@forepath/decabill/frontend/util-contributor-host';
+import { map } from 'rxjs';
+
+import { NAVIGATION_PARTS } from '../navigation/navigation-parts';
+
+import { collectContributorPages, contributorPageNavItems } from './contributor-ui.registry';
+import { CONTRIBUTOR_UI_MODULES } from './contributor-ui.tokens';
+
+/** What the frame of the console needs from the business areas of this library. */
+@Injectable()
+export class ConsoleFrameHostService implements ConsoleFrameHostApi {
+  private readonly contributors = inject(CONTRIBUTOR_UI_MODULES);
+  private readonly capabilities = inject(BillingCapabilitiesFacade);
+  private readonly cart = inject(CartFacade);
+  private readonly contributorNavigation = inject(ContributorNavigationFacade);
+  private readonly customerProfile = inject(offeredToken(OWN_CUSTOMER));
+  private readonly customerServices = inject(CustomerServicesFacade);
+  private readonly employeeProfile = inject(offeredToken(OWN_EMPLOYEE));
+  private readonly offers = inject(OffersFacade);
+  private readonly pages = collectContributorPages(this.contributors);
+  private readonly areGlobalViewsAllowed = toSignal(this.capabilities.globalViewsAllowed$, { initialValue: false });
+  private readonly isDatevExportEnabled = toSignal(this.capabilities.datevExportEnabled$, { initialValue: false });
+  private readonly isAccountingEnabled = toSignal(this.capabilities.accountingEnabled$, { initialValue: false });
+
+  readonly functions = computed(() => ({
+    areGlobalViewsAllowed: this.areGlobalViewsAllowed(),
+    isDatevExportEnabled: this.isDatevExportEnabled(),
+    isAccountingEnabled: this.isAccountingEnabled(),
+  }));
+  readonly contributorItems = {
+    modules: this.toItems('customer'),
+    admin: this.toItems('admin'),
+  };
+  readonly customerNumber = toSignal(
+    this.customerProfile.profile$.pipe(map((profile) => profile?.customerNumber?.trim() || null)),
+    { initialValue: null },
+  );
+  readonly employeeNumber = toSignal(this.employeeProfile.employeeNumber$, { initialValue: null });
+  readonly hasOpenOffers = toSignal(this.offers.getPendingBadgeCount$().pipe(map((count) => count > 0)), {
+    initialValue: false,
+  });
+  readonly isCartOpen$ = this.cart.panelOpen$;
+
+  listNavigation(): readonly NavigationPart[] {
+    return [...NAVIGATION_PARTS, ...this.contributors.flatMap(({ navigation = [] }) => navigation)].map((part) =>
+      part(),
+    );
+  }
+
+  closeCart(): void {
+    this.cart.close();
+  }
+
+  openSession(): void {
+    this.customerProfile.load();
+    this.offers.loadOffersSummary({ silent: true });
+    this.contributorNavigation.load();
+    this.cart.connect();
+  }
+
+  closeSession(): void {
+    this.customerProfile.clear();
+    this.offers.clearOffers();
+    this.contributorNavigation.clear();
+    this.customerServices.clear();
+    this.cart.disconnect();
+  }
+
+  disconnect(): void {
+    this.cart.disconnect();
+  }
+
+  openAdministration(): void {
+    this.capabilities.loadCapabilities();
+  }
+
+  loadEmployee(): void {
+    this.employeeProfile.load();
+  }
+
+  clearEmployee(): void {
+    this.employeeProfile.clear();
+  }
+
+  private toItems(area: 'customer' | 'admin'): Signal<ConsoleNavItem[]> {
+    const entries$ =
+      area === 'customer' ? this.contributorNavigation.customerEntries$ : this.contributorNavigation.adminEntries$;
+
+    return toSignal(entries$.pipe(map((entries) => contributorPageNavItems(entries, this.pages[area], area))), {
+      initialValue: [],
+    });
+  }
+}

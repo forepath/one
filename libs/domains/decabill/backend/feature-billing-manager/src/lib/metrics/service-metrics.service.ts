@@ -1,4 +1,20 @@
-import { ForbiddenException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import {
+  buildMetricQuery,
+  isLiveAccessibleSubscriptionStatus,
+  type MetricChart,
+  type MetricQuery,
+  type MetricRange,
+  METRICS_SOURCE_UNAVAILABLE,
+  type MetricSourceType,
+  resolveItemProvider,
+  sanitizeMetricCharts,
+  type ServiceMetricsResponse,
+  type ServiceMetricsSource,
+  SUSPENDED_SERVICE_MESSAGE,
+  NOTICES,
+  type NoticesApi,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { ForbiddenException, Injectable, Logger, NotFoundException, Optional, Inject } from '@nestjs/common';
 
 import {
   CustomerCloudCredentialsService,
@@ -9,28 +25,15 @@ import type { SubscriptionItemEntity } from '../entities/subscription-item.entit
 import { NodeAgentMetricSamplesRepository } from '../node-agents/repositories/node-agent-misc.repositories';
 import { NodeAgentsRepository } from '../node-agents/repositories/node-agents.repository';
 import { nodeAgentChartsFromSamples } from '../node-agents/utils/node-agent-metrics.utils';
-import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { ProviderModuleRegistryService } from '../services/provider-module-registry.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
-import { SUSPENDED_SERVICE_MESSAGE } from '../services/service-suspension.service';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
-import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
-import type { AddonMetricSampleEntity } from './addon-metric-sample.entity';
 import { AddonMetricSamplesRepository } from './addon-metric-samples.repository';
-import type {
-  MetricChart,
-  MetricQuery,
-  MetricRange,
-  MetricSourceType,
-  ServiceMetricsResponse,
-  ServiceMetricsSource,
-} from './service-metrics.types';
-import { buildMetricQuery, METRICS_SOURCE_UNAVAILABLE, sanitizeMetricCharts } from './service-metrics.utils';
+import { chartsFromSamples } from './metric-charts.utils';
 
 const SOURCE_TIMEOUT_MS = 20_000;
 const CACHE_TTL_MS = 60_000;
@@ -43,42 +46,6 @@ export interface ServiceMetricsActor {
 
 /** Which sources to read (key as in `ServiceMetricsSource`); sources left out are not asked at all. */
 export type ServiceMetricsSourceFilter = (sourceType: MetricSourceType, sourceKey: string) => boolean;
-
-/** Script add-on samples (one row per series and run) as standard charts. Exported for tests. */
-export function chartsFromSamples(samples: AddonMetricSampleEntity[]): MetricChart[] {
-  const charts = new Map<string, MetricChart & { seriesMap: Map<string, Array<[number, number]>> }>();
-
-  for (const sample of samples) {
-    let chart = charts.get(sample.chartKey);
-
-    if (!chart) {
-      chart = {
-        key: sample.chartKey,
-        title: sample.chartTitle,
-        unit: sample.unit as never,
-        series: [],
-        seriesMap: new Map(),
-      };
-      charts.set(sample.chartKey, chart);
-    }
-
-    chart.title = sample.chartTitle;
-
-    if (!chart.seriesMap.has(sample.seriesKey)) {
-      chart.seriesMap.set(sample.seriesKey, []);
-      chart.series.push({ key: sample.seriesKey, label: sample.seriesLabel, points: [] });
-    }
-
-    chart.seriesMap.get(sample.seriesKey)?.push([sample.collectedAt.getTime(), sample.value]);
-  }
-
-  return sanitizeMetricCharts(
-    [...charts.values()].map(({ seriesMap, ...chart }) => ({
-      ...chart,
-      series: chart.series.map((series) => ({ ...series, points: seriesMap.get(series.key) ?? [] })),
-    })),
-  );
-}
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -117,7 +84,7 @@ export class ServiceMetricsService {
     private readonly samplesRepository: AddonMetricSamplesRepository,
     @Optional() private readonly nodeAgentSamples?: NodeAgentMetricSamplesRepository,
     @Optional() private readonly nodeAgents?: NodeAgentsRepository,
-    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+    @Optional() @Inject(NOTICES) private readonly notificationSink?: NoticesApi,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 

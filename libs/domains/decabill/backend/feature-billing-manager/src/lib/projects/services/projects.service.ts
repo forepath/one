@@ -1,7 +1,7 @@
+import { toCustomerReferencesPayload } from '@decabill/profiles-api';
+import type { UserInfoFromRequest } from '@forepath/decabill/backend/util-billing-access';
 import { Injectable, Optional } from '@nestjs/common';
 
-import type { UserInfoFromRequest } from '../../utils/billing-access.utils';
-import { toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 import type {
   PaginatedProjectsResponseDto,
   ProjectListItemDto,

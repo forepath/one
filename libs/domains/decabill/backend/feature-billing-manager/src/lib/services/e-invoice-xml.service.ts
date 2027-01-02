@@ -1,28 +1,34 @@
-import { Injectable } from '@nestjs/common';
+import {
+  deliveryTermsFromColumns,
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  normalizeDocumentNote,
+} from '@decabill/documents-api';
+import type { IssuerProfile } from '@decabill/platform-api';
+import type { CustomerRecord } from '@decabill/profiles-api';
+import { localizeTaxNote } from '@decabill/tax-currency-api';
+import { Inject, Injectable } from '@nestjs/common';
 import { create } from 'xmlbuilder2';
 import type { XMLBuilder } from 'xmlbuilder2/lib/interfaces';
 
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { BILLING_MESSAGES } from '../i18n/billing-messages';
-import { normalizeDocumentNote } from '../utils/document-note.utils';
-import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } from '../utils/document-terms.utils';
 
-import type { BillingIssuerConfig } from './billing-issuer-config.service';
 import { assertCustomerPostalAddress, resolveCustomerPostalAddress } from './customer-postal-address.util';
 import type { EInvoiceDocumentOptions } from './e-invoice-document-options';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
 import type { InvoicingPeriod } from './invoicing-period.util';
-import { localizeTaxNote } from './tax-treatment.service';
 
 @Injectable()
 export class EInvoiceXmlService {
+  constructor(@Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi) {}
+
   buildEn16931Xml(
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
-    buyer: CustomerProfileEntity,
+    issuer: IssuerProfile,
+    buyer: CustomerRecord,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
     documentOptions: EInvoiceDocumentOptions,
@@ -73,7 +79,7 @@ export class EInvoiceXmlService {
     }
 
     const deliveryTermsNote = documentOptions.includeDocumentTerms
-      ? formatDeliveryTerms(deliveryTermsFromColumns(invoice), language)
+      ? this.documentTerms.formatDeliveryTerms(deliveryTermsFromColumns(invoice), language)
       : undefined;
 
     if (deliveryTermsNote) {
@@ -415,7 +421,7 @@ export class EInvoiceXmlService {
     const description =
       documentOptions.paymentTermsDescription ??
       (documentOptions.includeDocumentTerms
-        ? formatPaymentTerms(invoice.paymentDueDays, documentLanguageOf(invoice))
+        ? this.documentTerms.formatPaymentTerms(invoice.paymentDueDays, documentLanguageOf(invoice))
         : undefined);
     const dueDate = documentOptions.includeDueDate ? this.toDate(invoice.dueDate) : undefined;
 
@@ -498,7 +504,7 @@ export class EInvoiceXmlService {
     return date.toISOString().slice(0, 10).replace(/-/g, '');
   }
 
-  private appendPaymentMeans(settlement: XMLBuilder, issuer: BillingIssuerConfig): XMLBuilder {
+  private appendPaymentMeans(settlement: XMLBuilder, issuer: IssuerProfile): XMLBuilder {
     const iban = this.normalizeIban(issuer.iban);
 
     if (!iban) {

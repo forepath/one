@@ -1,7 +1,5 @@
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { isAdministrativeRole } from '@forepath/identity/backend';
-
-import type { RequestWithUser } from './billing-access.utils';
-import { getUserFromRequest } from './billing-access.utils';
 
 /**
  * Commercial internals (provider base price, margins, per-period plan articles) are for administrators only.

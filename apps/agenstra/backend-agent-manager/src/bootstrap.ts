@@ -1,10 +1,13 @@
 import {
+  AGENSTRA_MANAGER_APPLICATION,
   WORKSPACE_CONFIGURATION_ENV_BY_SETTING,
   WorkspaceConfigurationOverrideEntity,
   type WorkspaceConfigurationSettingKey,
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import { configureTrustProxy, createOriginAllowlistMiddleware, getMtlsHttpsOptions } from '@forepath/identity/backend';
 import { assertProductionEncryptionKeyOrExit } from '@forepath/shared/backend';
+import { reportPackages } from '@forepath/shared/backend/util-contributor-packages';
+import { contributorMigrationsOf, runContributorMigrations } from '@forepath/shared/backend/util-contributors';
 import {
   CorrelationAwareConsoleLogger,
   CorrelationAwareSocketIoAdapter,
@@ -32,6 +35,8 @@ import * as express from 'express';
 import { DataSource } from 'typeorm';
 
 import { AppModule } from './app/app.module';
+import { loadPackages } from './packages/load-packages';
+import { createRegistrations } from './registrations';
 import { typeormConfig, typeormConfigForConfigurationOverrides } from './typeorm.config';
 
 /**
@@ -109,9 +114,15 @@ export async function bootstrap(): Promise<void> {
 
   await preloadWorkspaceConfigurationOverrides();
 
+  const { packages, external } = await loadPackages();
+
+  // There is no page for packages here, so the log is the only place that names those that are left out.
+  reportPackages(packages, new Logger('Packages'));
+
+  const registrations = createRegistrations(external);
   // Opt-in native TLS listener requesting client certificates (AUTHENTICATION_METHOD=mtls + MTLS_SERVER_CERT/KEY).
   const httpsOptions = getMtlsHttpsOptions();
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create(AppModule.register(registrations), {
     logger: appLogger,
     bodyParser: false,
     httpsOptions,
@@ -190,6 +201,12 @@ export async function bootstrap(): Promise<void> {
   } else if (typeormConfig.synchronize) {
     Logger.log('ℹ️  Schema synchronization enabled - migrations skipped');
   }
+
+  await runContributorMigrations(
+    app.get(DataSource),
+    contributorMigrationsOf(registrations.startOrder, AGENSTRA_MANAGER_APPLICATION),
+    new Logger('ContributorMigrations'),
+  );
 
   const globalPrefix = 'api';
   const otelExcludes = getOtelMetricsGlobalPrefixExcludes();

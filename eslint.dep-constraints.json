@@ -5,7 +5,10 @@
       "type:feature",
       "type:util",
       "type:data-access",
-      "type:ui"
+      "type:ui",
+      "type:area",
+      "type:contributor",
+      "type:api"
     ]
   },
   {
@@ -14,7 +17,8 @@
       "type:feature",
       "type:util",
       "type:data-access",
-      "type:ui"
+      "type:ui",
+      "type:api"
     ]
   },
   {
@@ -23,7 +27,29 @@
   },
   {
     "sourceTag": "type:data-access",
-    "onlyDependOnLibsWithTags": ["type:util", "type:data-access"]
+    "onlyDependOnLibsWithTags": ["type:util", "type:data-access", "type:api"]
+  },
+  {
+    "sourceTag": "type:area",
+    "onlyDependOnLibsWithTags": [
+      "type:api",
+      "type:feature",
+      "type:util",
+      "type:data-access",
+      "type:ui"
+    ]
+  },
+  {
+    "sourceTag": "type:contributor",
+    "onlyDependOnLibsWithTags": ["type:api", "type:util", "type:ui"]
+  },
+  {
+    "sourceTag": "type:list",
+    "onlyDependOnLibsWithTags": ["type:contributor", "type:util"]
+  },
+  {
+    "sourceTag": "type:api",
+    "onlyDependOnLibsWithTags": ["type:api", "type:util"]
   },
   {
     "sourceTag": "type:util",
@@ -94,6 +120,22 @@
       "domain:decabill",
       "domain:identity",
       "domain:shared"
+    ]
+  },
+  {
+    "sourceTag": "license:agpl",
+    "onlyDependOnLibsWithTags": ["license:agpl"]
+  },
+  {
+    "sourceTag": "license:busl",
+    "onlyDependOnLibsWithTags": ["license:agpl", "license:busl"]
+  },
+  {
+    "sourceTag": "license:source-available",
+    "onlyDependOnLibsWithTags": [
+      "license:agpl",
+      "license:busl",
+      "license:source-available"
     ]
   }
 ]

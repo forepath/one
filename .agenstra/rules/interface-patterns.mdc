@@ -1,0 +1,22 @@
+---
+id: interface-patterns
+name: Interface Patterns
+description: How pages, lists, dialogs and texts look in both consoles
+globs: ["libs/domains/**/frontend/**/*.{ts,html,scss}", "libs/domains/**/console/**/*.{ts,html,scss}", "apps/**/frontend-*/**/*"]
+alwaysApply: false
+---
+# Interface Patterns
+
+- **Pages and tabs** show normal table lists. Groups of cards are only used in dialogs, except for the module overview.
+- **Tabs** have no icons. **Counters** are quiet numbers at the end of a row, not badges, and never on headings.
+- **Choosing several entries:** always `fpc-check-picker`, with a label above it.
+- **Dialogs:** the footer contains only actions and no "Cancel". A dialog that only shows something has no footer. While it is saving, it cannot be closed.
+- **Lists edited row by row** have a small plus in their header.
+- **Charts** without data show an empty chart, not a text. They keep their height, so nothing jumps while loading.
+- **Rows** have one line, long texts end with an ellipsis, and states are shown as an icon with a label for screen readers.
+
+## Texts
+
+- No center dots as separators. Use commas or brackets.
+- Every text has an `i18n` id or uses `$localize`. Add new units to `messages.xlf` and `messages.de.xlf` directly. Never run `extract-i18n` for the consoles, because it drops texts that are still used.
+- User documentation is in `docs/<domain>/en` and `docs/<domain>/de`. Both change in the same commit.

@@ -1,8 +1,7 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
-import { TaxCategory } from '../../constants/tax-category.constants';
-import { TaxCalculationService } from '../../services/tax-calculation.service';
-import { TaxRateConfigService } from '../../services/tax-rate-config.service';
+import { germanTaxCalculation } from '../../testing/tax-calculation.testing';
 import { ProjectPricingModel } from '../entities/project.enums';
 
 import { buildProjectTravelLines, ProjectBillingService } from './project-billing.service';
@@ -28,13 +27,13 @@ describe('ProjectBillingService', () => {
   const subscriptionsRepository = { findByIdOrThrow: jest.fn() };
   const invoicesRepository = { update: jest.fn() };
   const customerProfilesService = {
-    getByUserId: jest.fn(),
+    findByUserId: jest.fn(),
     isProfileComplete: jest.fn(),
   };
   const invoiceService = { createDraft: jest.fn(), voidInvoice: jest.fn() };
   const invoiceIssuanceService = { issueDraft: jest.fn() };
   const billingEmailPublisher = { publishInvoiceIssued: jest.fn().mockResolvedValue(true) };
-  const taxCalculationService = new TaxCalculationService(new TaxRateConfigService());
+  const taxCalculationService = germanTaxCalculation;
   const invoiceTaxContextService = {
     resolveForUser: jest.fn().mockResolvedValue({
       treatment: {
@@ -106,7 +105,7 @@ describe('ProjectBillingService', () => {
 
   it('rejects when customer profile incomplete', async () => {
     projectsRepository.findByIdOrThrow.mockResolvedValue(project);
-    customerProfilesService.getByUserId.mockResolvedValue(null);
+    customerProfilesService.findByUserId.mockResolvedValue(null);
     customerProfilesService.isProfileComplete.mockReturnValue(false);
 
     await expect(service.billUnbilledTime('p1', 'admin-1', { from, to })).rejects.toThrow(BadRequestException);
@@ -114,7 +113,7 @@ describe('ProjectBillingService', () => {
 
   it('rejects when subscription does not belong to project user', async () => {
     projectsRepository.findByIdOrThrow.mockResolvedValue(project);
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     subscriptionsRepository.findByIdOrThrow.mockResolvedValue({ id: 'sub-1', userId: 'other-user' });
 
@@ -125,7 +124,7 @@ describe('ProjectBillingService', () => {
 
   it('rejects when no unbilled entries in range', async () => {
     projectsRepository.findByIdOrThrow.mockResolvedValue(project);
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([]);
 
@@ -149,7 +148,7 @@ describe('ProjectBillingService', () => {
       ...project,
       hourlyRateNet: 0.5,
     });
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([{ id: 'e1', durationMinutes: 60 }]);
 
@@ -161,7 +160,7 @@ describe('ProjectBillingService', () => {
 
   it('bills unbilled entries within range', async () => {
     projectsRepository.findByIdOrThrow.mockResolvedValue(project);
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([
       { id: 'e1', durationMinutes: 60 },
@@ -262,7 +261,7 @@ describe('ProjectBillingService', () => {
     );
 
     projectsRepository.findByIdOrThrow.mockResolvedValue(project);
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([{ id: 'e1', durationMinutes: 60 }]);
     invoiceService.createDraft.mockResolvedValue({ id: 'draft-1' });
@@ -296,7 +295,7 @@ describe('ProjectBillingService', () => {
 
   it('bills silently with notifyCustomer false (no email, sentAt unset)', async () => {
     projectsRepository.findByIdOrThrow.mockResolvedValue(project);
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([{ id: 'e1', durationMinutes: 60 }]);
     invoiceService.createDraft.mockResolvedValue({ id: 'draft-1' });
@@ -324,7 +323,7 @@ describe('ProjectBillingService', () => {
 
   it('voids duplicate invoice when entries were billed concurrently', async () => {
     projectsRepository.findByIdOrThrow.mockResolvedValue(project);
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([
       { id: 'e1', durationMinutes: 60 },
@@ -350,7 +349,7 @@ describe('ProjectBillingService', () => {
 
   it('combines custom line items with generated time line', async () => {
     projectsRepository.findByIdOrThrow.mockResolvedValue(project);
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     subscriptionsRepository.findByIdOrThrow.mockResolvedValue({ id: 'sub-1', userId: 'u1' });
     timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([{ id: 'e1', durationMinutes: 60 }]);
@@ -413,7 +412,7 @@ describe('ProjectBillingService', () => {
 
   describe('pricing models', () => {
     const issueMocks = (): void => {
-      customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+      customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile' });
       customerProfilesService.isProfileComplete.mockReturnValue(true);
       invoiceService.createDraft.mockResolvedValue({ id: 'draft-1' });
       invoiceIssuanceService.issueDraft.mockResolvedValue({
@@ -615,7 +614,7 @@ describe('ProjectBillingService', () => {
       billedAt: null,
     });
     const issueMocks = (): void => {
-      customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+      customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile' });
       customerProfilesService.isProfileComplete.mockReturnValue(true);
       invoiceService.createDraft.mockResolvedValue({ id: 'draft-1' });
       invoiceIssuanceService.issueDraft.mockResolvedValue({
@@ -735,7 +734,7 @@ describe('ProjectBillingService', () => {
 
     it('rejects when neither time entries nor trips are in range', async () => {
       projectsRepository.findByIdOrThrow.mockResolvedValue(travelProject);
-      customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile' });
+      customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile' });
       customerProfilesService.isProfileComplete.mockReturnValue(true);
       timeEntriesRepository.findUnbilledByProjectInRangeForUpdate.mockResolvedValue([]);
 

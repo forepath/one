@@ -1,6 +1,5 @@
+import { AGENTS } from '@agenstra/agents-api';
 import { Test } from '@nestjs/testing';
-
-import { AgentsRepository } from '../repositories/agents.repository';
 
 import { DockerService } from './docker.service';
 import { WorkspaceChangeNotifierService } from './workspace-change-notifier.service';
@@ -26,7 +25,7 @@ describe('WorkspaceInotifySupervisor.parseInotifyLine', () => {
           WorkspaceInotifySupervisor,
           WorkspaceChangeNotifierService,
           {
-            provide: AgentsRepository,
+            provide: AGENTS,
             useValue: { findById: jest.fn().mockResolvedValue({ containerId: 'container' }) },
           },
           {
@@ -85,7 +84,7 @@ describe('WorkspaceInotifySupervisor.parseInotifyLine', () => {
           WorkspaceInotifySupervisor,
           WorkspaceChangeNotifierService,
           {
-            provide: AgentsRepository,
+            provide: AGENTS,
             useValue: { findById: jest.fn().mockResolvedValue({ containerId: 'container' }) },
           },
           { provide: DockerService, useValue: { startStreamingExec } },

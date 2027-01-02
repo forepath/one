@@ -1,9 +1,11 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { CUSTOMER_CURRENCIES, type CustomerCurrenciesApi } from '@decabill/profiles-api';
+import { CatalogPriceTargetType, CURRENCY_PRICING, type CurrencyPricingApi } from '@decabill/tax-currency-api';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
-import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import {
   PROMOTION_INVALID_CODE_MESSAGE,
   PromotionAdvantageType,
@@ -13,13 +15,13 @@ import {
 import type { PromotionRedemptionResponseDto, PromotionValidationResponseDto } from '../dto/promotion.dto';
 import type { PromotionRedemptionEntity } from '../entities/promotion-redemption.entity';
 import type { PromotionEntity } from '../entities/promotion.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { PromotionsEventsService } from '../notifications/promotions/promotions-events.service';
+import { PROMOTION_PLANS, PROMOTION_SUBSCRIPTIONS } from '../promotions/constants/promotions.tokens';
+import type { PromotionSubscriptionsApi } from '../promotions/types/promotion-subscriptions.types';
+import type { PromotionPlansApi } from '../promotions/types/promotion-targets.types';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
 import { PromotionsRepository } from '../repositories/promotions.repository';
-import { ServicePlansRepository } from '../repositories/service-plans.repository';
-import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { recordPromotionRedeemed } from '../utils/billing-metrics.utils';
-import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import {
   buildActivePromotionDisplay,
   buildAdvantageAmounts,
@@ -31,13 +33,7 @@ import {
   resolveValidatedBenefitStart,
 } from '../utils/promotion-advantage.util';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { CurrencyPriceUnavailableException, CurrencyPricingService } from './currency-pricing.service';
-import { CustomerCurrencyService } from './customer-currency.service';
-import { PricingService } from './pricing.service';
-import { PromotionValidationService } from './promotion-validation.service';
-import type { ResolvedPromotionTarget } from './promotion-validation.service';
-import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
+import { PromotionValidationService, type ResolvedPromotionTarget } from './promotion-validation.service';
 
 @Injectable()
 export class PromotionRedemptionService {
@@ -46,14 +42,12 @@ export class PromotionRedemptionService {
     private readonly promotionValidationService: PromotionValidationService,
     private readonly promotionsRepository: PromotionsRepository,
     private readonly promotionRedemptionsRepository: PromotionRedemptionsRepository,
-    private readonly subscriptionsRepository: SubscriptionsRepository,
-    private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly pricingService: PricingService,
-    private readonly subscriptionChargePeriodService: SubscriptionChargePeriodService,
-    private readonly auditLog: BillingAuditLogService,
-    @Optional() private readonly currencyPricing?: CurrencyPricingService,
-    @Optional() private readonly customerCurrency?: CustomerCurrencyService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Inject(PROMOTION_SUBSCRIPTIONS) private readonly subscriptions: PromotionSubscriptionsApi,
+    @Inject(PROMOTION_PLANS) private readonly plans: PromotionPlansApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Optional() @Inject(CURRENCY_PRICING) private readonly currencyPricing?: CurrencyPricingApi<EntityManager>,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency?: CustomerCurrenciesApi,
+    @Optional() private readonly notifications?: PromotionsEventsService,
   ) {}
 
   /**
@@ -184,7 +178,7 @@ export class PromotionRedemptionService {
         throw new BadRequestException(PROMOTION_INVALID_CODE_MESSAGE);
       }
 
-      const subscription = await this.subscriptionsRepository.findByIdOrThrow(subscriptionId);
+      const subscription = await this.subscriptions.findByIdOrThrow(subscriptionId);
       const currency = await this.redemptionCurrency(userId, subscription.currency);
 
       // A redemption is bound to the currency of its subscription; credit validated in another one is not converted.
@@ -387,7 +381,7 @@ export class PromotionRedemptionService {
     const isFixed = promotion.advantageType === PromotionAdvantageType.FIXED_AMOUNT_NET;
     // The currency the code would be redeemed in: the subscription's, else the customer's billing currency.
     const targetSubscription =
-      isFixed && target.subscriptionId ? await this.subscriptionsRepository.findById(target.subscriptionId) : null;
+      isFixed && target.subscriptionId ? await this.subscriptions.findById(target.subscriptionId) : null;
     const currency = isFixed ? await this.redemptionCurrency(userId, targetSubscription?.currency) : undefined;
     const fixedAmount = isFixed && currency ? await this.fixedAmountIn(promotion, currency) : undefined;
     const preview = computeBenefitWindow(promotion, new Date(), fixedAmount);
@@ -430,22 +424,11 @@ export class PromotionRedemptionService {
     }
 
     if (redemptionContext === PromotionRedemptionContext.EXISTING && target.subscriptionId) {
-      const subscription = await this.subscriptionsRepository.findByIdOrThrow(target.subscriptionId);
-      const plan = planPricingViewFor(
-        subscriptionPlan(await this.servicePlansRepository.findByIdOrThrow(target.planId), subscription),
-        subscription.priceVariant,
-      );
-      const pricing = await this.pricingService.calculate(plan);
-      const chargePeriod = await this.subscriptionChargePeriodService.resolveChargePeriod(
-        subscription,
-        plan,
-        pricing.totalPrice,
-        { until: new Date() },
-      );
+      const chargePeriod = await this.subscriptions.findOpenChargePeriod(target.subscriptionId, target.planId);
 
       if (chargePeriod) {
-        response.chargePeriodStart = chargePeriod.periodStart.toISOString();
-        response.chargePeriodEnd = chargePeriod.periodEnd.toISOString();
+        response.chargePeriodStart = chargePeriod.start.toISOString();
+        response.chargePeriodEnd = chargePeriod.end.toISOString();
       }
     }
 
@@ -460,10 +443,10 @@ export class PromotionRedemptionService {
     }
 
     const subscription = redemption.subscriptionId
-      ? await this.subscriptionsRepository.findById(redemption.subscriptionId)
+      ? await this.subscriptions.findById(redemption.subscriptionId)
       : null;
     const articleOrderNumber = redemption.articleOrderId ? redemption.articleOrder?.orderNumber : undefined;
-    const plan = subscription ? await this.servicePlansRepository.findById(subscription.planId) : undefined;
+    const plan = subscription ? await this.plans.findById(subscription.planId) : undefined;
     const currency = normalizeCurrency(redemption.currency);
     const fixedAmount = await this.redeemedFixedAmount(promotion, redemption, currency);
     const display = buildActivePromotionDisplay(redemption, currency, fixedAmount);

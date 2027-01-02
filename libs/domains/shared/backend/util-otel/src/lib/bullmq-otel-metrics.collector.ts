@@ -91,10 +91,11 @@ export class BullMqOtelMetricsCollector implements OnModuleInit, OnModuleDestroy
   private async pollJobCounts(): Promise<void> {
     for (const queue of this.queues) {
       try {
-        const counts = await queue.getJobCounts(...JOB_STATES);
+        const counts = await queue.getJobCounts(...JOB_STATES, 'prioritized');
 
         this.queueMetrics.set(queue.name, {
-          waiting: counts['waiting'] ?? 0,
+          // Jobs with a priority wait in a list of their own.
+          waiting: (counts['waiting'] ?? 0) + (counts['prioritized'] ?? 0),
           active: counts['active'] ?? 0,
           delayed: counts['delayed'] ?? 0,
           paused: counts['paused'] ?? 0,

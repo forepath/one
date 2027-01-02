@@ -1,3 +1,4 @@
+import { resolvePlatformSecurityPolicy } from '@forepath/agenstra/shared/util-opencode-config';
 import { BadRequestException } from '@nestjs/common';
 
 import { ClientAgentEgressController, parseEgressDestination } from './client-agent-egress.controller';
@@ -29,20 +30,17 @@ describe('ClientAgentEgressController', () => {
   const clientId = '11111111-1111-4111-8111-111111111111';
   const agentId = '22222222-2222-4222-8222-222222222222';
   const clientAgentProxy = { getClientAgentEgress: jest.fn().mockResolvedValue({ agentId }) };
-  const agentConfigProxy = { get: jest.fn().mockResolvedValue({ config: {}, overrides: {} }) };
-  const opencodeConfigService = {
-    getLayerConfigs: jest.fn().mockResolvedValue({
-      global: { egress: { mode: 'enforce', deny_hosts: ['example.org'] } },
-      workspace: {},
-    }),
-    composeStoredLayer: jest.fn().mockReturnValue({ egress: { allow_hosts: ['github.com'] } }),
-    resolvePlatformPolicy: jest.requireActual('../services/opencode-config.service').OpencodeConfigService.prototype
-      .resolvePlatformPolicy,
+  const assistantConfigurations = {
+    buildPlatformPolicy: jest.fn(async () =>
+      resolvePlatformSecurityPolicy([
+        { source: 'global', overlay: { egress: { mode: 'enforce', deny_hosts: ['example.org'] } } },
+        { source: 'environment', overlay: { egress: { allow_hosts: ['github.com'] } } },
+      ]),
+    ),
   };
   const controller = new ClientAgentEgressController(
     clientAgentProxy as never,
-    agentConfigProxy as never,
-    opencodeConfigService as never,
+    assistantConfigurations as never,
     {} as never,
     {} as never,
   );
@@ -62,6 +60,7 @@ describe('ClientAgentEgressController', () => {
       mode: 'enforce',
       scheme: 'https',
     });
+    expect(assistantConfigurations.buildPlatformPolicy).toHaveBeenCalledWith(clientId, agentId);
     await expect(controller.evaluate(clientId, agentId, { destination: 'gitlab.com' })).resolves.toEqual(
       expect.objectContaining({ decision: 'blocked', rule: 'not_allowlisted' }),
     );

@@ -10,7 +10,12 @@
       "de": "apps/decabill/frontend-landingpage/src/i18n/messages.de.xlf"
     }
   },
-  "tags": ["domain:decabill", "type:app", "scope:frontend"],
+  "tags": [
+    "domain:decabill",
+    "type:app",
+    "scope:frontend",
+    "license:source-available"
+  ],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
@@ -30,6 +35,11 @@
           {
             "glob": "**/*",
             "input": "apps/decabill/frontend-landingpage/public"
+          },
+          {
+            "glob": "LICENSE",
+            "input": "apps/decabill/frontend-landingpage",
+            "output": "/"
           }
         ],
         "styles": [

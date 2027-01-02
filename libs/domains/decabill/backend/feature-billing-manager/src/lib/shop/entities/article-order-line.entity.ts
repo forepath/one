@@ -1,6 +1,5 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-
-import { TaxCategory } from '../../constants/tax-category.constants';
 
 import { ArticleOrderEntity } from './article-order.entity';
 

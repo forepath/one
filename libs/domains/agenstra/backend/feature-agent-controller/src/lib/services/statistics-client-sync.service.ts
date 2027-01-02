@@ -1,7 +1,7 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { AuthenticationType } from '@forepath/identity/backend';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { StatisticsRepository } from '../repositories/statistics.repository';
 
 /**
@@ -14,14 +14,14 @@ export class StatisticsClientSyncService {
   private readonly logger = new Logger(StatisticsClientSyncService.name);
 
   constructor(
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly statisticsRepository: StatisticsRepository,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
     try {
       this.logger.log('🔄 Syncing clients to statistics mirror table...');
-      const clients = await this.clientsRepository.findAllForStatisticsSync();
+      const clients = await this.clientsRepository.listForStatistics();
 
       for (const client of clients) {
         await this.statisticsRepository.upsertStatisticsClient(client.id, {

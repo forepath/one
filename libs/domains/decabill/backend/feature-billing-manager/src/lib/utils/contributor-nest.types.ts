@@ -1,10 +1,12 @@
+import {
+  CONTRIBUTOR_JOB_KEY_PATTERN,
+  type ContributorJobSource,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { REQUIRE_SCOPES_KEY } from '@forepath/identity/backend';
 import type { Type } from '@nestjs/common';
 import { MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
 import { BILLING_PAT_SCOPES } from '../auth/billing-pat.scopes';
-
-import { CONTRIBUTOR_JOB_KEY_PATTERN, type ContributorJobSource } from './contributor-job.types';
 
 export type ContributorNestSource = ContributorJobSource;
 

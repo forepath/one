@@ -5,6 +5,7 @@ import { formatFiles, generateFiles, OverwriteStrategy, Tree, updateJson } from 
 
 import { KeycloakThemeGeneratorSchema } from './schema';
 import { resolveDomainAppPaths } from '../utils/domain-app-paths';
+import { applyLicense } from '../utils/license';
 
 export async function keycloakThemeGenerator(tree: Tree, options: KeycloakThemeGeneratorSchema) {
   const { projectName, appRoot } = resolveDomainAppPaths(options.name, 'keycloak-theme', options, 'shared');
@@ -103,6 +104,8 @@ export async function keycloakThemeGenerator(tree: Tree, options: KeycloakThemeG
       },
     },
   }));
+
+  applyLicense(tree, appRoot, options.license);
 
   await formatFiles(tree);
 }

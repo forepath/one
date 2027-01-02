@@ -1,0 +1,14 @@
+{
+  "name": "shared-area-notification-delivery-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/areas/notification-delivery/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:shared",
+    "scope:frontend",
+    "type:area",
+    "area:notification-delivery",
+    "license:agpl"
+  ],
+  "targets": {}
+}

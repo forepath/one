@@ -410,6 +410,10 @@ jobs:
             sleep 10
           done
 
+      # Some contributors are also built as packages, the way other publishers ship theirs
+      - name: Build contributor packages
+        run: npx nx affected --target=pack-contributor --parallel=1
+
       - name: Run SBOM generation
         env:
           VERSION: 0.0.0-SNAPSHOT

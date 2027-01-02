@@ -1,8 +1,10 @@
-import { DeliveryTermsCode } from '../constants/document-terms.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
+import { DeliveryTermsCode } from '@decabill/documents-api';
+import type { CustomerRecord } from '@decabill/profiles-api';
+import { TaxCategory } from '@decabill/tax-currency-api';
+
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
 
 import {
   buildCreditNoteDocumentOptions,
@@ -15,7 +17,7 @@ import {
 import { EInvoiceXmlService } from './e-invoice-xml.service';
 
 describe('EInvoiceXmlService', () => {
-  const service = new EInvoiceXmlService();
+  const service = new EInvoiceXmlService(new DocumentTermsStub());
   const invoice = {
     id: 'inv-1',
     invoiceNumber: 'INV-2026-00001',
@@ -61,7 +63,7 @@ describe('EInvoiceXmlService', () => {
     postalCode: '20095',
     city: 'Hamburg',
     country: 'DE',
-  } as CustomerProfileEntity;
+  } as CustomerRecord;
 
   it('builds EN 16931 XML with invoice and party data', () => {
     const xml = service.buildEn16931Xml(
@@ -248,7 +250,7 @@ describe('EInvoiceXmlService', () => {
       {
         ...buyer,
         company: 'Buyer AG',
-      } as CustomerProfileEntity,
+      } as CustomerRecord,
       purchaseOrderReference,
       invoicingPeriod,
       buildInvoiceDocumentOptions(invoice),
@@ -289,7 +291,7 @@ describe('EInvoiceXmlService', () => {
       {
         ...buyer,
         addressLine2: 'Floor 3',
-      } as CustomerProfileEntity,
+      } as CustomerRecord,
       purchaseOrderReference,
       invoicingPeriod,
       buildInvoiceDocumentOptions(invoice),
@@ -307,7 +309,7 @@ describe('EInvoiceXmlService', () => {
         {
           ...buyer,
           postalCode: undefined,
-        } as CustomerProfileEntity,
+        } as CustomerRecord,
         purchaseOrderReference,
         invoicingPeriod,
         buildInvoiceDocumentOptions(invoice),

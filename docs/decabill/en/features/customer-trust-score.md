@@ -157,7 +157,7 @@ The events fire only when a stored level changes, not on the first computation o
 
 ## Extensibility
 
-The scoring engine uses a provider registry. Today Decabill registers the built-in providers `internal_billing` (customers), `internal_supplier` (suppliers), `internal_employee` (employees) and `account_security` (customers and employees). Additional providers can be added later for external credit systems, remote address validation, or other risk signals without replacing the admin API or snapshot model.
+The trust score is calculated in the area `profiles`. Every business area that knows something about a profile contributes factors (`PROFILE_CONTRIBUTIONS` of `@decabill/profiles-api`), for example invoices, subscriptions, supplier invoices, vehicles and the security of the account. Other risk signals, such as external credit systems, can be added the same way without changing the admin API.
 
 ## Related
 

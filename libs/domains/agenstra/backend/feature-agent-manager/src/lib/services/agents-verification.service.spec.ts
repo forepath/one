@@ -1,19 +1,16 @@
+import { AGENT_DETAILS, AGENTS, type StoredAgent } from '@agenstra/agents-api';
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { AgentEntity } from '../entities/agent.entity';
-import { AgentsRepository } from '../repositories/agents.repository';
-
 import { AgentsVerificationService } from './agents-verification.service';
-import { AgentsService } from './agents.service';
 import { DockerService } from './docker.service';
 
 describe('AgentsVerificationService', () => {
   let service: AgentsVerificationService;
-  const agentsService = { findOne: jest.fn() };
-  const agentsRepository = { findByIdOrThrow: jest.fn() };
+  const agentDetails = { getDetails: jest.fn() };
+  const agentsRepository = { getById: jest.fn() };
   const dockerService = { sendCommandToContainer: jest.fn() };
-  const agent: AgentEntity = {
+  const agent: StoredAgent = {
     id: 'a1',
     name: 'A',
     description: '',
@@ -30,8 +27,8 @@ describe('AgentsVerificationService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AgentsVerificationService,
-        { provide: AgentsService, useValue: agentsService },
-        { provide: AgentsRepository, useValue: agentsRepository },
+        { provide: AGENT_DETAILS, useValue: agentDetails },
+        { provide: AGENTS, useValue: agentsRepository },
         { provide: DockerService, useValue: dockerService },
       ],
     }).compile();
@@ -40,8 +37,8 @@ describe('AgentsVerificationService', () => {
   });
 
   it('returns results with exit codes', async () => {
-    agentsService.findOne.mockResolvedValue({});
-    agentsRepository.findByIdOrThrow.mockResolvedValue(agent);
+    agentDetails.getDetails.mockResolvedValue({});
+    agentsRepository.getById.mockResolvedValue(agent);
     dockerService.sendCommandToContainer.mockResolvedValue('ok\n__EXIT:0\n');
 
     const res = await service.runVerifierCommands('a1', {
@@ -60,8 +57,8 @@ describe('AgentsVerificationService', () => {
 
     it('clears the timeout once the command finishes', async () => {
       jest.useFakeTimers();
-      agentsService.findOne.mockResolvedValue({});
-      agentsRepository.findByIdOrThrow.mockResolvedValue(agent);
+      agentDetails.getDetails.mockResolvedValue({});
+      agentsRepository.getById.mockResolvedValue(agent);
       dockerService.sendCommandToContainer.mockResolvedValue('ok\n__EXIT:0\n');
 
       await service.runVerifierCommands('a1', {
@@ -77,8 +74,8 @@ describe('AgentsVerificationService', () => {
 
     it('still rejects a command that outlasts the timeout', async () => {
       jest.useFakeTimers();
-      agentsService.findOne.mockResolvedValue({});
-      agentsRepository.findByIdOrThrow.mockResolvedValue(agent);
+      agentDetails.getDetails.mockResolvedValue({});
+      agentsRepository.getById.mockResolvedValue(agent);
       dockerService.sendCommandToContainer.mockReturnValue(new Promise<string>(() => undefined));
 
       const pending = service.runVerifierCommands('a1', { commands: [{ cmd: 'sleep 10' }], timeoutMs: 5000 });
@@ -91,8 +88,8 @@ describe('AgentsVerificationService', () => {
   });
 
   it('rejects commands with shell metacharacters', async () => {
-    agentsService.findOne.mockResolvedValue({});
-    agentsRepository.findByIdOrThrow.mockResolvedValue(agent);
+    agentDetails.getDetails.mockResolvedValue({});
+    agentsRepository.getById.mockResolvedValue(agent);
     await expect(
       service.runVerifierCommands('a1', {
         commands: [{ cmd: 'echo bad; rm -rf /' }],

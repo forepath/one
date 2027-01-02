@@ -5,6 +5,7 @@ import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 import { OfferStatus } from '../offers/constants/offer-status.constants';
 import { ProjectStatus, ProjectTicketStatus } from '../projects/entities/project.enums';
+import { createTestTenants } from '../testing/tenants.testing';
 
 import { ADMIN_OVERVIEW_ALL_TENANTS, AdminOverviewService } from './admin-overview.service';
 
@@ -26,8 +27,8 @@ function inCurrency(amount: number, currency: string): number {
 }
 
 describe('AdminOverviewService', () => {
-  const globalViews = { isGlobalViewsAllowedForTenant: jest.fn() };
-  const tenants = { getConfiguredTenants: jest.fn(), isValidTenant: jest.fn() };
+  const views = { isGlobalViewsAllowed: jest.fn(), getConfiguredTenants: jest.fn(), isValidTenant: jest.fn() };
+  const tenants = createTestTenants(views);
   const seenTenants: string[] = [];
   const billingAdminService = {
     getGlobalSummary: jest.fn(async (currency: string) => {
@@ -59,9 +60,9 @@ describe('AdminOverviewService', () => {
   };
   const subscriptionsRepository = { countByStatus: jest.fn(async () => 1) };
   const customerProfilesRepository = {
-    findAll: jest.fn(async () => ({ items: [], total: tenantFixture().customers })),
+    countAll: jest.fn(async () => tenantFixture().customers),
   };
-  const supplierProfilesRepository = { findAll: jest.fn(async () => ({ items: [], total: 2 })) };
+  const supplierProfilesRepository = { countAll: jest.fn(async () => 2) };
   const supplierInvoicesRepository = {
     summaryStats: jest.fn(async (currency: string) => ({
       openCount: 1,
@@ -127,7 +128,6 @@ describe('AdminOverviewService', () => {
     countDeliveredInPeriod: jest.fn(async () => 4),
   };
   const service = new AdminOverviewService(
-    globalViews as never,
     tenants as never,
     billingAdminService as never,
     invoicesRepository as never,
@@ -150,7 +150,7 @@ describe('AdminOverviewService', () => {
 
     for (const key of Object.keys(CURRENCIES)) delete CURRENCIES[key];
 
-    globalViews.isGlobalViewsAllowedForTenant.mockReturnValue(false);
+    tenants.isGlobalViewsAllowed.mockReturnValue(false);
     tenants.getConfiguredTenants.mockReturnValue(['default', 'acme']);
     tenants.isValidTenant.mockImplementation((id: string) => ['default', 'acme'].includes(id));
   });
@@ -250,7 +250,7 @@ describe('AdminOverviewService', () => {
   });
 
   it('runs the queries of a foreign tenant in that tenant context with global access', async () => {
-    globalViews.isGlobalViewsAllowedForTenant.mockReturnValue(true);
+    tenants.isGlobalViewsAllowed.mockReturnValue(true);
 
     const result = await runWithTenantId('default', () => service.getOverview({ viewTenantId: 'acme' }));
 
@@ -261,7 +261,7 @@ describe('AdminOverviewService', () => {
   });
 
   it('rejects an unknown foreign tenant with global access', async () => {
-    globalViews.isGlobalViewsAllowedForTenant.mockReturnValue(true);
+    tenants.isGlobalViewsAllowed.mockReturnValue(true);
 
     await expect(runWithTenantId('default', () => service.getOverview({ viewTenantId: 'ghost' }))).rejects.toThrow(
       BadRequestException,
@@ -269,7 +269,7 @@ describe('AdminOverviewService', () => {
   });
 
   it('returns every configured tenant and the combined sums for all tenants', async () => {
-    globalViews.isGlobalViewsAllowedForTenant.mockReturnValue(true);
+    tenants.isGlobalViewsAllowed.mockReturnValue(true);
 
     const result = await runWithTenantId('default', () =>
       service.getOverview({
@@ -297,7 +297,7 @@ describe('AdminOverviewService', () => {
   });
 
   it('shows each tenant in its own currency and combines them in the viewer currency', async () => {
-    globalViews.isGlobalViewsAllowedForTenant.mockReturnValue(true);
+    tenants.isGlobalViewsAllowed.mockReturnValue(true);
     CURRENCIES['acme'] = 'CHF';
 
     const result = await runWithTenantId('default', () =>
@@ -331,7 +331,7 @@ describe('AdminOverviewService', () => {
   });
 
   it('includes the request tenant in all tenants even when it is not configured', async () => {
-    globalViews.isGlobalViewsAllowedForTenant.mockReturnValue(true);
+    tenants.isGlobalViewsAllowed.mockReturnValue(true);
     tenants.getConfiguredTenants.mockReturnValue(['acme']);
 
     const result = await runWithTenantId('default', () =>
@@ -374,7 +374,6 @@ describe('AdminOverviewService', () => {
       }),
     };
     const withProjects = new AdminOverviewService(
-      globalViews as never,
       tenants as never,
       billingAdminService as never,
       invoicesRepository as never,

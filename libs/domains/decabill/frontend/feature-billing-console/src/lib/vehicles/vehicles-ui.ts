@@ -23,10 +23,10 @@ import type {
   VehicleTripType,
   VehicleType,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { billingLocale } from '@forepath/decabill/frontend/ui-billing-format';
 import type { FpcBadgeTone, FpcTableState } from '@forepath/shared/frontend/ui-components';
 
 import { accountingDonutChart, accountingMonthLabel, accountingSeriesChart } from '../accounting/accounting-ui';
-import { billingLocale } from '../billing-format';
 
 /** Pseudo tenant id of the read-only aggregate of all tenants. */
 export const VEHICLES_ALL_TENANTS = 'all';
@@ -649,16 +649,7 @@ export function formatDuration(minutes: number | null | undefined): string {
   return hours > 0 ? `${hours} h ${String(rest).padStart(2, '0')} min` : `${rest} min`;
 }
 
-/** File size `1.2 MB`. */
-export function formatFileSize(bytes: number | null | undefined): string {
-  if (!bytes || bytes < 0) return '0 B';
-
-  if (bytes < 1024) return `${bytes} B`;
-
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toLocaleString(billingLocale(), { maximumFractionDigits: 0 })} KB`;
-
-  return `${(bytes / 1024 / 1024).toLocaleString(billingLocale(), { maximumFractionDigits: 1 })} MB`;
-}
+export { formatFileSize } from '@forepath/decabill/frontend/ui-billing-format';
 
 /** ISO date-time → `datetime-local` input value (local time, minutes). */
 export function toLocalInput(value: string | Date | null | undefined): string {
@@ -699,17 +690,6 @@ export function textOrNull(value: string | null | undefined): string | null {
   const text = (value ?? '').trim();
 
   return text ? text : null;
-}
-
-/** Saves a downloaded file. */
-export function saveVehicleBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
 }
 
 // ---- Charts ----

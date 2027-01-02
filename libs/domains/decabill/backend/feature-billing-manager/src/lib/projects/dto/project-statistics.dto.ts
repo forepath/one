@@ -1,6 +1,6 @@
+import type { FxUnconverted } from '@decabill/tax-currency-api';
 import { IsDateString, IsEnum, IsIn, IsOptional, IsUUID } from 'class-validator';
 
-import type { FxUnconverted } from '../../accounting/services/accounting-fx.service';
 import { ProjectPricingModel, ProjectStatus } from '../entities/project.enums';
 
 export const PROJECT_STATISTICS_GROUP_BY = ['day', 'week', 'month'] as const;

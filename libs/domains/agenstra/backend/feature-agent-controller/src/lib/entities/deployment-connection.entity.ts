@@ -2,20 +2,9 @@ import type {
   ConnectionAuthType,
   ConnectionTestStatus,
   DeploymentConnectionWorkspaceAccess,
-  DeploymentProvider,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import { createAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-
-/**
- * Secret part of a deployment connection, stored as JSON in the AES-256-GCM encrypted `credentials` column.
- * - `token`: `token` (GitHub / GitLab access token, Jenkins API token)
- * - `app`: `privateKey` (GitHub App PEM)
- */
-export interface DeploymentConnectionSecrets {
-  token?: string;
-  privateKey?: string;
-}
 
 /**
  * Instance-wide CI/CD connection (admin managed, `/connections/deployments`). Workspaces build deployment workflows on
@@ -30,8 +19,9 @@ export class DeploymentConnectionEntity {
   @Column({ type: 'varchar', length: 200, name: 'label' })
   label!: string;
 
+  /** Key of the pipeline. */
   @Column({ type: 'varchar', length: 32, name: 'provider' })
-  provider!: DeploymentProvider;
+  provider!: string;
 
   /** Self-hosted API base URL; null: provider default (api.github.com, gitlab.com). Required for Jenkins. */
   @Column({ type: 'varchar', length: 512, name: 'base_url', nullable: true })
@@ -52,7 +42,7 @@ export class DeploymentConnectionEntity {
   @Column({ type: 'varchar', length: 320, name: 'username', nullable: true })
   username?: string | null;
 
-  /** JSON of {@link DeploymentConnectionSecrets}, encrypted at rest. */
+  /** JSON of `DeploymentConnectionSecrets`, encrypted at rest. */
   @Column({ type: 'text', name: 'credentials', transformer: createAes256GcmTransformer() })
   credentials!: string;
 

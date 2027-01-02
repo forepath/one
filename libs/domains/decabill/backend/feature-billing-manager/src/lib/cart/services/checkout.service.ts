@@ -1,8 +1,21 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import {
+  CUSTOMERS,
+  CUSTOMER_REFERENCES,
+  type CustomerReferenceSnapshot,
+  type CustomerReferencesApi,
+  type CustomersApi,
+  EMPTY_CUSTOMER_REFERENCES,
+  pickCustomerReferences,
+  toCustomerReferencesPayload,
+} from '@decabill/profiles-api';
+import type { UserInfoFromRequest } from '@forepath/decabill/backend/util-billing-access';
 import { assertPatScopes } from '@forepath/identity/backend';
 import {
   BadRequestException,
   ConflictException,
   HttpException,
+  Inject,
   Injectable,
   Logger,
   Optional,
@@ -12,10 +25,7 @@ import {
 import { PROMOTION_INVALID_CODE_MESSAGE } from '../../constants/promotion.constants';
 import { DunningOrderGateService } from '../../dunning/services/dunning-order-gate.service';
 import { SubscriptionStatus } from '../../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { CustomerProfilesService } from '../../services/customer-profiles.service';
-import { CustomerReferencesService } from '../../services/customer-references.service';
+import { ShopEventsService } from '../../notifications/shop/shop-events.service';
 import { PromotionValidationService } from '../../services/promotion-validation.service';
 import { SubscriptionBackorderedException } from '../../services/subscription-backordered.exception';
 import { SubscriptionService } from '../../services/subscription.service';
@@ -23,13 +33,6 @@ import { ArticleOrderStatus, UNCONFIRMED_ORDERS_MAX_PER_USER } from '../../shop/
 import { ArticleOrdersRepository } from '../../shop/repositories/article-orders.repository';
 import { ArticleOrdersService } from '../../shop/services/article-orders.service';
 import { DeliveryAddressesService } from '../../shop/services/delivery-addresses.service';
-import type { UserInfoFromRequest } from '../../utils/billing-access.utils';
-import {
-  type CustomerReferenceSnapshot,
-  EMPTY_CUSTOMER_REFERENCES,
-  pickCustomerReferences,
-  toCustomerReferencesPayload,
-} from '../../utils/customer-reference.utils';
 import { assertDomainOrderConfirmed } from '../../utils/domain-plan.utils';
 import { CartItemKind, CheckoutComponentKind, CheckoutComponentStatus } from '../constants/cart.constants';
 import type {
@@ -71,15 +74,15 @@ export class CheckoutService {
     private readonly cartService: CartService,
     private readonly pricing: CartPricingService,
     private readonly dunningOrderGate: DunningOrderGateService,
-    private readonly customerProfiles: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfiles: CustomersApi,
     private readonly deliveryAddresses: DeliveryAddressesService,
     private readonly articleOrders: ArticleOrdersService,
     private readonly articleOrdersRepository: ArticleOrdersRepository,
     private readonly subscriptionService: SubscriptionService,
     private readonly promotionValidation: PromotionValidationService,
-    private readonly notifications: BillingNotificationPublisher,
-    private readonly auditLog: BillingAuditLogService,
-    @Optional() private readonly customerReferences?: CustomerReferencesService,
+    private readonly notifications: ShopEventsService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferences?: CustomerReferencesApi,
   ) {}
 
   /**
@@ -205,7 +208,7 @@ export class CheckoutService {
   ): Promise<CartResponseDto> {
     await this.dunningOrderGate.assertCustomerMayOrder(userId);
 
-    if (!this.customerProfiles.isProfileComplete(await this.customerProfiles.getByUserId(userId))) {
+    if (!this.customerProfiles.isProfileComplete(await this.customerProfiles.findByUserId(userId))) {
       throw new BadRequestException('A complete billing profile is required to order');
     }
 

@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import type { SpooledDeliveryChannel } from '@decabill/output-api';
 import { Store } from '@ngrx/store';
 import { take } from 'rxjs';
 
@@ -14,7 +15,7 @@ import type {
   RevokeAdminOfferDto,
   UpdateAdminOfferDto,
 } from '../../types/offers.types';
-import type { MarkDocumentSentDto, SpooledDeliveryChannel } from '../../types/spooler.types';
+import type { MarkDocumentSentDto } from '../../types/spooler.types';
 
 import {
   acceptAdminOffer,

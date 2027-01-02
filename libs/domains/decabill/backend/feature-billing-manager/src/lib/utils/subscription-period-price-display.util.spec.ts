@@ -1,13 +1,13 @@
-import { CurrencyPriceUnavailableException } from '../services/currency-pricing.service';
-import { TaxCalculationService } from '../services/tax-calculation.service';
-import { TaxRateConfigService } from '../services/tax-rate-config.service';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
+
+import { germanTaxCalculation } from '../testing/tax-calculation.testing';
 
 import { BILLING_CURRENCY_PRICING_CONFIG_KEY } from './subscription-currency-pricing.util';
 import { resolvePeriodTotalPriceInCurrency } from './subscription-period-price-display.util';
 
 describe('resolvePeriodTotalPriceInCurrency', () => {
   const plan = { id: 'plan-1', taxCategory: 'standard' } as never;
-  const taxCalculationService = new TaxCalculationService(new TaxRateConfigService());
+  const taxCalculationService = germanTaxCalculation;
   const computeOptions = {
     taxTreatment: {
       taxMode: 'domestic_vat',

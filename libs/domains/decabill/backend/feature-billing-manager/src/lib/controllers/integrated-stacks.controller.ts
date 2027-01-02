@@ -2,8 +2,8 @@ import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend'
 import { Body, Controller, Get, Optional, Param, Put } from '@nestjs/common';
 
 import { IntegratedStackChildAddonsResponseDto, UpdateChildAddonsDto } from '../dto/child-addons.dto';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
-import { AddonChildrenService } from '../services/addon-children.service';
+import { ScriptsEventsService } from '../notifications/scripts/scripts-events.service';
+import { IntegratedStackSettingsService } from '../scripts/services/integrated-stack-settings.service';
 import { sanitizeContributorSourceKey } from '../utils/contributor-nest.types';
 
 /**
@@ -14,14 +14,14 @@ import { sanitizeContributorSourceKey } from '../utils/contributor-nest.types';
 @RequireScopes('catalog:admin')
 export class IntegratedStacksController {
   constructor(
-    private readonly addonChildrenService: AddonChildrenService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    private readonly stackSettings: IntegratedStackSettingsService,
+    @Optional() private readonly notifications?: ScriptsEventsService,
   ) {}
 
   @Get()
   @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
   async list(): Promise<IntegratedStackChildAddonsResponseDto[]> {
-    return await this.addonChildrenService.listIntegratedStacks();
+    return await this.stackSettings.list();
   }
 
   @Put(':key/child-addons')
@@ -38,12 +38,12 @@ export class IntegratedStacksController {
       stackKey = '';
     }
 
-    const view = await this.addonChildrenService.updateIntegratedStackChildAddons(
+    const view = await this.stackSettings.updateChildAddons(
       stackKey,
       dto.childAddonIds ?? [],
       dto.mandatoryChildAddonIds ?? [],
     );
-    const script = await this.addonChildrenService.integratedScriptOf(stackKey);
+    const script = await this.stackSettings.findScript(stackKey);
 
     if (script) {
       this.notifications?.publishScript('script.updated', script);

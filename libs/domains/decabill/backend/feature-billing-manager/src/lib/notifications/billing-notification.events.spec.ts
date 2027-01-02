@@ -10,13 +10,15 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
     expect(new Set(BILLING_NOTIFICATION_EVENTS).size).toBe(BILLING_NOTIFICATION_EVENTS.length);
   });
 
+  // The events of contributors are checked in the application, which knows all of them
   it('lists every catalog event in the OpenAPI DecabillWebhookEventType enum', () => {
     const spec = readFileSync(join(__dirname, '../../../spec/openapi.yaml'), 'utf8');
     const block =
       spec.split('    DecabillWebhookEventType:\n')[1]?.split('\n    WebhookEventTypeResponseDto:')[0] ?? '';
     const documented = [...block.matchAll(/^ {8}- ([a-z_.]+)$/gm)].map((match) => match[1]);
 
-    expect([...documented].sort()).toEqual([...BILLING_NOTIFICATION_EVENTS].sort());
+    expect(documented).toEqual(expect.arrayContaining([...BILLING_NOTIFICATION_EVENTS]));
+    expect(new Set(documented).size).toBe(documented.length);
   });
 
   it('follows the shared webhook event naming convention', () => {
@@ -38,13 +40,7 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
 
   it('includes cross-application sync events', () => {
     expect(BILLING_NOTIFICATION_EVENTS).toEqual(
-      expect.arrayContaining([
-        'invoice.paid',
-        'customer_profile.created',
-        'customer_profile.updated',
-        'customer_profile.deleted',
-        'supplier_creditor.allocated',
-      ]),
+      expect.arrayContaining(['invoice.paid', 'supplier_creditor.allocated']),
     );
   });
 
@@ -77,7 +73,6 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
         'auto_billing.enabled',
         'auto_billing.disabled',
         'payment_method.attached',
-        'customer_trust.level_changed',
         'payment.auto_initiated',
         'payment.auto_retry_scheduled',
         'payment.auto_exhausted',
@@ -115,15 +110,11 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
         'application.update_check_failed',
         'application.instance_outdated',
         'application.dependency_health_changed',
-        'search.reindex.started',
-        'search.reindex.completed',
-        'search.reindex.failed',
-        'search.document.sync_failed',
       ]),
     );
   });
 
-  it('includes send, letter, spool job and accounting events', () => {
+  it('includes send and accounting events', () => {
     expect(BILLING_NOTIFICATION_EVENTS).toEqual(
       expect.arrayContaining([
         'invoice.sent',
@@ -131,15 +122,6 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
         'offer.updated',
         'offer.deleted',
         'dunning_notice.sent',
-        'letter.submitted',
-        'letter.sent',
-        'letter.delivered',
-        'letter.undeliverable',
-        'letter.action_required',
-        'letter.canceled',
-        'spool_job.completed',
-        'spool_job.failed',
-        'spool_job.canceled',
         'accounting.journal_entry.posted',
         'accounting.journal_entry.reversed',
         'accounting.posting_issue.created',
@@ -169,7 +151,7 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
     );
   });
 
-  it('includes catalog CRUD, promotion, draft, warehouse, backorder, setting, file and fleet follow-up events', () => {
+  it('includes catalog CRUD, promotion, draft, warehouse, backorder, file and fleet follow-up events', () => {
     expect(BILLING_NOTIFICATION_EVENTS).toEqual(
       expect.arrayContaining([
         'service_type.created',
@@ -202,9 +184,6 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
         'backorder.fulfilled',
         'backorder.canceled',
         'dunning_level.updated',
-        'setting.updated',
-        'setting.deleted',
-        'file.created',
         'vehicle.fuel_entry.updated',
         'vehicle.maintenance.created',
         'vehicle.maintenance.updated',

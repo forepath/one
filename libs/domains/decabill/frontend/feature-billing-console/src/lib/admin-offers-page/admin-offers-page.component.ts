@@ -15,14 +15,29 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { documentNoteToInput } from '@decabill/documents-api';
+import {
+  documentTermsFormFromTerms,
+  documentTermsFormToInput,
+  emptyDocumentTermsForm,
+  isDocumentTermsFormValid,
+  type DocumentTermsFormModel,
+  type EffectiveDocumentTerms,
+} from '@decabill/documents-api';
+import {
+  type CustomerReferenceScope,
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  hasReferencesInput,
+  isCustomerReferencesFormValid,
+  REFERENCE_REGISTRY,
+} from '@decabill/profiles-api';
 import {
   AdminOffersFacade,
   BillingCapabilitiesFacade,
   AdminBillingService,
   AdminOffersService,
-  CustomerReferencesService,
-  type CustomerReferenceScope,
-  type EffectiveDocumentTerms,
   fillPeriodSeriesPoints,
   type AdminOfferDetailResponse,
   type AdminOfferListItem,
@@ -32,7 +47,40 @@ import {
   type OfferLineResponse,
   type OfferStatisticsSeriesPoint,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  BILLING_CHART_RESPONSIVE,
+  billingChartTimeAxis,
+  DEFAULT_BILLING_CURRENCY,
+  formatBillingDateRange,
+  formatBillingDateTime,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
+import {
+  type CustomerLabelSource,
+  DB_DL_ARCHIVE,
+  DB_DL_DELETE,
+  DB_DL_DOWNLOAD_PDF,
+  DB_DL_EDIT,
+  DB_DL_PREVIEW,
+  DB_DL_SEND,
+  type DbBulkResult,
+  dbBulkSummary,
+  dbCopyIdItem,
+  getCustomerLabel,
+  getCustomerSecondaryLabel,
+  getUnnumberedOfferLabel,
+} from '@forepath/decabill/frontend/ui-texts';
+import {
+  LinkedDocumentsDirective,
+  offeredToken,
+  ReferenceFieldsDirective,
+  ReferenceOrderFieldsDirective,
+  ReferenceSummaryDirective,
+} from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -79,6 +127,8 @@ import {
   FpcMoneyPipe,
   FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import type {
   ApexAxisChartSeries,
   ApexChart,
@@ -93,50 +143,16 @@ import { NgApexchartsModule } from 'ng-apexcharts';
 import { finalize, firstValueFrom, type Observable, of, switchMap } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
-import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
-import {
-  DEFAULT_BILLING_CURRENCY,
-  formatBillingDateRange,
-  formatBillingDateTime,
-  formatBillingMoney,
-} from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getOfferStatusBadgeTone, getOfferStatusLabel, getUnavailableLabel } from '../billing-status-labels';
-import { CustomerReferencesFieldsComponent } from '../customer-references/customer-references-fields/customer-references-fields.component';
-import { CustomerReferencesOrderFormComponent } from '../customer-references/customer-references-order-form/customer-references-order-form.component';
-import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
-import {
-  customerReferencesFormToInput,
-  customerReferencesToForm,
-  emptyCustomerReferencesForm,
-  hasCustomerReferences,
-  isCustomerReferencesFormValid,
-  referencesErrorMessage,
-  uploadOrderReferenceDocument,
-} from '../customer-references/customer-references.util';
+import { referencesErrorMessage } from '../customer-references/references-error.utils';
 import {
   DeliveryChoiceComponent,
   type DeliveryChoice,
 } from '../document-delivery/delivery-choice/delivery-choice.component';
-import { DocumentNoteFieldComponent } from '../document-note/document-note-field/document-note-field.component';
-import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
-import { documentNoteToInput } from '../document-note/document-note.util';
-import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields/document-terms-fields.component';
-import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
-import {
-  documentTermsFormFromTerms,
-  documentTermsFormToInput,
-  emptyDocumentTermsForm,
-  isDocumentTermsFormValid,
-  type DocumentTermsFormModel,
-} from '../document-terms/document-terms.util';
-import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
-import {
-  getCustomerLabel,
-  getCustomerSecondaryLabel,
-  getUnnumberedOfferLabel,
-  type CustomerLabelSource,
-} from '../named-label.util';
+import { DocumentNoteFieldDirective } from '../documents/directives/document-note-field.directive';
+import { DocumentNoteSummaryDirective } from '../documents/directives/document-note-summary.directive';
+import { DocumentTermsFieldsDirective } from '../documents/directives/document-terms-fields.directive';
+import { DocumentTermsSummaryDirective } from '../documents/directives/document-terms-summary.directive';
 import { OfferInvoicingFieldsComponent } from '../offer-invoicing/offer-invoicing-fields/offer-invoicing-fields.component';
 import {
   emptyOfferInvoicingForm,
@@ -146,31 +162,17 @@ import {
   offerInvoicingFormToDto,
   type OfferInvoicingFormModel,
 } from '../offer-invoicing/offer-invoicing.util';
-import {
-  buildCloudAccountSelections,
-  cloudAccountSelectionsComplete,
-} from '../plan-order-configurator/customer-cloud-order.util';
-import { OfferCloudAccountChoicesComponent } from '../plan-order-configurator/offer-cloud-account-choices/offer-cloud-account-choices.component';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
-import {
-  DB_DL_ARCHIVE,
-  DB_DL_DELETE,
-  dbBulkSummary,
-  dbCopyIdItem,
-  type DbBulkResult,
-  DB_DL_DOWNLOAD_PDF,
-  DB_DL_EDIT,
-  DB_DL_PREVIEW,
-  DB_DL_SEND,
-} from '../shared/data-list';
 import { billingDownloadErrorMessage } from '../shared/download-error';
-import { EmptyChartComponent } from '../shared/empty-chart/empty-chart.component';
-import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { invoiceTaxItems } from '../shared/invoice-totals';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { OfferLineStartPricesComponent } from '../shared/offer-line-start-prices/offer-line-start-prices.component';
 import { dbServerPaging } from '../shared/server-paging';
 import { offerState } from '../shared/table-states';
+import {
+  buildCloudAccountSelections,
+  cloudAccountSelectionsComplete,
+} from '../subscriptions/plan-order-configurator/customer-cloud-order.util';
+import { OfferCloudAccountChoicesComponent } from '../subscriptions/plan-order-configurator/offer-cloud-account-choices/offer-cloud-account-choices.component';
 
 import {
   createEmptyOfferFormLine,
@@ -202,14 +204,14 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
   selector: 'framework-admin-offers-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     OfferCloudAccountChoicesComponent,
     OfferLineStartPricesComponent,
     FpcCollapsibleCardComponent,
-    LinkedDocumentsComponent,
-    CustomerReferencesFieldsComponent,
-    CustomerReferencesOrderFormComponent,
-    CustomerReferencesSummaryComponent,
+    LinkedDocumentsDirective,
+    ReferenceFieldsDirective,
+    ReferenceOrderFieldsDirective,
+    ReferenceSummaryDirective,
     DeliveryChoiceComponent,
     FxNoticeComponent,
     FpcMoneyPipe,
@@ -219,11 +221,11 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
     BillingAdminUserSelectComponent,
     AdminOfferLineEditorComponent,
     PricingTotalsSummaryComponent,
-    DocumentTermsFieldsComponent,
+    DocumentTermsFieldsDirective,
     OfferInvoicingFieldsComponent,
-    DocumentTermsSummaryComponent,
-    DocumentNoteFieldComponent,
-    DocumentNoteSummaryComponent,
+    DocumentTermsSummaryDirective,
+    DocumentNoteFieldDirective,
+    DocumentNoteSummaryDirective,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcBoardLaneComponent,
@@ -275,7 +277,7 @@ export class AdminOffersPageComponent implements OnInit {
   private readonly facade = inject(AdminOffersFacade);
   private readonly notify = inject(NotifyService);
   private readonly adminOffersService = inject(AdminOffersService);
-  private readonly customerReferencesService = inject(CustomerReferencesService);
+  private readonly customerReferencesService = inject(offeredToken(REFERENCE_REGISTRY));
   private readonly adminBillingService = inject(AdminBillingService);
   private readonly capabilitiesFacade = inject(BillingCapabilitiesFacade);
   private readonly datePipe = inject(DatePipe);
@@ -717,7 +719,7 @@ export class AdminOffersPageComponent implements OnInit {
         error: () => undefined,
       });
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.creating$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -727,13 +729,13 @@ export class AdminOffersPageComponent implements OnInit {
         this.createLineItems = [createEmptyOfferFormLine()];
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.updating$,
       error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.deleting$,
       error$: this.mutationError$,
       open: this.deleteModalOpen,
@@ -1108,7 +1110,7 @@ export class AdminOffersPageComponent implements OnInit {
       this.facade.acceptOffer(offer.id, {
         notifyCustomer: this.acceptNotifyCustomer,
         notifyInvoices: this.acceptNotifyInvoices,
-        ...(hasCustomerReferences(input) ? { customerReferences: input } : {}),
+        ...(hasReferencesInput(input) ? { customerReferences: input } : {}),
         ...(cloudAccountSelections ? { cloudAccountSelections } : {}),
       });
     };
@@ -1121,12 +1123,7 @@ export class AdminOffersPageComponent implements OnInit {
 
     this.acceptUploading.set(true);
     this.acceptError.set(null);
-    uploadOrderReferenceDocument(
-      this.customerReferencesService,
-      { kind: 'admin', userId: offer.userId },
-      input,
-      document,
-    ).subscribe({
+    this.customerReferencesService.storeOrder({ kind: 'admin', userId: offer.userId }, input, document).subscribe({
       next: () => {
         this.acceptUploading.set(false);
         accept();
@@ -1232,7 +1229,7 @@ export class AdminOffersPageComponent implements OnInit {
     this.createUserId = this.embeddedUserId() ?? '';
     this.createLineItems = [createEmptyOfferFormLine()];
     this.facade.clearMutationError();
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
     queueMicrotask(() => this.createOfferUserSelect?.reset());
   }
 
@@ -1253,7 +1250,7 @@ export class AdminOffersPageComponent implements OnInit {
     this.editReferences.set(emptyCustomerReferencesForm());
     this.editReferenceRequired = false;
     this.facade.clearMutationError();
-    showBillingModal(this.editModalOpen);
+    showModal(this.editModalOpen);
 
     this.adminOffersService
       .get(offer.id)
@@ -1286,14 +1283,14 @@ export class AdminOffersPageComponent implements OnInit {
   openDeleteModal(offer: AdminOfferListItem): void {
     this.selectedOffer = offer;
     this.facade.clearMutationError();
-    showBillingModal(this.deleteModalOpen);
+    showModal(this.deleteModalOpen);
   }
 
   openAuditHistory(offer: AdminOfferListItem): void {
     this.auditPage.set(1);
     this.auditOfferId.set(offer.id);
     this.auditOpenCount.update((count) => count + 1);
-    showBillingModal(this.auditHistoryModalOpen);
+    showModal(this.auditHistoryModalOpen);
   }
 
   openPreview(offer: AdminOfferListItem): void {
@@ -1301,7 +1298,7 @@ export class AdminOffersPageComponent implements OnInit {
 
     this.previewLoading.set(true);
     this.previewDetail.set(null);
-    showBillingModal(this.previewOfferModalOpen);
+    showModal(this.previewOfferModalOpen);
     this.adminOffersService
       .get(offer.id)
       .pipe(
@@ -1488,13 +1485,7 @@ export class AdminOffersPageComponent implements OnInit {
   private downloadPdfBlob(source: Observable<Blob>, filename: string): void {
     source.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-
-        anchor.href = url;
-        anchor.download = filename;
-        anchor.click();
-        URL.revokeObjectURL(url);
+        saveFile(blob, filename);
       },
       error: (error: unknown) => this.notify.error(billingDownloadErrorMessage(error)),
     });

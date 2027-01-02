@@ -29,7 +29,7 @@ Map your intended profile to **[System Requirements](./system-requirements.md)**
 - [ ] PostgreSQL (pgvector) sized for profile (local ≥2 GiB / production small ≥4 GiB RAM; disk per [System Requirements](./system-requirements.md#postgresql-pgvector))
 - [ ] Valkey 9 (or Redis 7.2+) sized for BullMQ history (production ≥1-2 GiB)
 - [ ] API, worker, and scheduler roles split for production (`QUEUE_ROLE`); **one** scheduler per Valkey key prefix
-- [ ] Worker concurrency (`QUEUE_WORKER_CONCURRENCY`) aligned with CPU and embedding provider rate limits
+- [ ] Worker concurrency (`QUEUE_WORKER_CONCURRENCY_<QUEUE>`) aligned with CPU and embedding provider rate limits
 - [ ] Container memory limits set on API (2-4 GiB), worker (4-8 GiB production), scheduler (≤1 GiB)
 
 ### Manager host and agents
@@ -83,7 +83,7 @@ Run after Compose or orchestrated bring-up. Prefer staging before production.
 - [ ] Watch Valkey memory growth from retained BullMQ history; trim or expand as needed
 - [ ] Monitor manager host Docker stats; stop idle agents to reclaim memory
 - [ ] Revisit host sizing when concurrent agent count or knowledge corpus grows
-- [ ] Keep `QUEUE_WORKER_CONCURRENCY` within embedding/provider rate limits
+- [ ] Keep `QUEUE_WORKER_CONCURRENCY_<QUEUE>` within embedding/provider rate limits
 
 ### Reliability
 

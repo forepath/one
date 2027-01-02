@@ -19,12 +19,10 @@ describe('OpenAiCompatibleService', () => {
   let remoteAgents: { sendVisibleChatTurn: jest.Mock };
   let clientAgentProxy: { listClientAgentModels: jest.Mock; getClientAgent: jest.Mock };
   let chatsProxy: { get: jest.Mock };
-  let effectiveConfigSync: { buildPlatformPolicy: jest.Mock };
+  let assistantConfigurations: { buildPlatformPolicy: jest.Mock };
   let statistics: { recordChatFilterDrop: jest.Mock; recordChatFilterFlag: jest.Mock };
   let notifications: {
-    publishChatMessage: jest.Mock;
-    publishAgentChatFailed: jest.Mock;
-    publishMessageFilterTriggered: jest.Mock;
+    publish: jest.Mock;
   };
   let consoleStatus: { onAgentChatActivity: jest.Mock };
   let service: OpenAiCompatibleService;
@@ -36,22 +34,20 @@ describe('OpenAiCompatibleService', () => {
       getClientAgent: jest.fn().mockResolvedValue({ id: agentId, primaryChatId: chatId }),
     };
     chatsProxy = { get: jest.fn() };
-    effectiveConfigSync = { buildPlatformPolicy: jest.fn().mockResolvedValue({ messageFilters: [] }) };
+    assistantConfigurations = { buildPlatformPolicy: jest.fn().mockResolvedValue({ messageFilters: [] }) };
     statistics = {
       recordChatFilterDrop: jest.fn().mockResolvedValue(undefined),
       recordChatFilterFlag: jest.fn().mockResolvedValue(undefined),
     };
     notifications = {
-      publishChatMessage: jest.fn(),
-      publishAgentChatFailed: jest.fn(),
-      publishMessageFilterTriggered: jest.fn(),
+      publish: jest.fn(),
     };
     consoleStatus = { onAgentChatActivity: jest.fn().mockResolvedValue(undefined) };
     service = new OpenAiCompatibleService(
       remoteAgents as any,
       clientAgentProxy as any,
       chatsProxy as any,
-      effectiveConfigSync as any,
+      assistantConfigurations as any,
       statistics as any,
       notifications as any,
       consoleStatus as any,
@@ -151,7 +147,7 @@ describe('OpenAiCompatibleService', () => {
     });
 
     it('allows live deltas without rewriting outgoing filters', async () => {
-      effectiveConfigSync.buildPlatformPolicy.mockResolvedValue({
+      assistantConfigurations.buildPlatformPolicy.mockResolvedValue({
         messageFilters: [
           rule({ action: 'flag' }),
           rule({ direction: 'incoming', action: 'drop' }),
@@ -167,13 +163,13 @@ describe('OpenAiCompatibleService', () => {
       ['an outgoing drop rule', { direction: 'outgoing', action: 'drop' }],
       ['a bidirectional drop rule', { direction: 'bidirectional', action: 'drop' }],
     ])('streams filtered answers only with %s', async (_label, overrides) => {
-      effectiveConfigSync.buildPlatformPolicy.mockResolvedValue({ messageFilters: [rule(overrides)] });
+      assistantConfigurations.buildPlatformPolicy.mockResolvedValue({ messageFilters: [rule(overrides)] });
 
       await expect(service.canStreamDeltas(clientId, agentId)).resolves.toBe(false);
     });
 
     it('fails closed when the policy cannot be resolved', async () => {
-      effectiveConfigSync.buildPlatformPolicy.mockRejectedValue(new Error('manager down'));
+      assistantConfigurations.buildPlatformPolicy.mockRejectedValue(new Error('manager down'));
 
       await expect(service.canStreamDeltas(clientId, agentId)).resolves.toBe(false);
     });
@@ -198,21 +194,27 @@ describe('OpenAiCompatibleService', () => {
           correlationId: expect.stringMatching(/^openai:/),
         }),
       );
-      expect(notifications.publishChatMessage).toHaveBeenNthCalledWith(1, clientId, {
-        agentId,
-        direction: 'incoming',
-        source: 'user',
-        message: 'hello',
-        userId: 'user-1',
-        chatId,
+      expect(notifications.publish).toHaveBeenNthCalledWith(1, 'chat_message.created', {
+        clientId: clientId,
+        data: {
+          agentId,
+          direction: 'incoming',
+          source: 'user',
+          message: 'hello',
+          userId: 'user-1',
+          chatId,
+        },
       });
-      expect(notifications.publishChatMessage).toHaveBeenNthCalledWith(2, clientId, {
-        agentId,
-        direction: 'outgoing',
-        source: 'agent',
-        message: 'answer',
-        userId: 'user-1',
-        chatId,
+      expect(notifications.publish).toHaveBeenNthCalledWith(2, 'chat_message.created', {
+        clientId: clientId,
+        data: {
+          agentId,
+          direction: 'outgoing',
+          source: 'agent',
+          message: 'answer',
+          userId: 'user-1',
+          chatId,
+        },
       });
       expect(consoleStatus.onAgentChatActivity).toHaveBeenCalledWith(clientId, agentId, chatId);
     });
@@ -222,7 +224,7 @@ describe('OpenAiCompatibleService', () => {
 
       await service.runTurn(turn);
 
-      expect(notifications.publishChatMessage).toHaveBeenCalledTimes(1);
+      expect(notifications.publish.mock.calls.map(([type]) => type)).toEqual(['chat_message.created']);
     });
 
     it('records filter results like the console gateway', async () => {
@@ -261,14 +263,19 @@ describe('OpenAiCompatibleService', () => {
         'user-1',
         undefined,
       );
-      expect(notifications.publishMessageFilterTriggered).toHaveBeenCalledTimes(2);
-      expect(notifications.publishMessageFilterTriggered).toHaveBeenCalledWith(
-        clientId,
+      const types = notifications.publish.mock.calls.map(([type]) => type);
+
+      expect(types.filter((type) => type === 'message_filter.triggered')).toHaveLength(2);
+      expect(notifications.publish).toHaveBeenCalledWith(
+        'message_filter.triggered',
         expect.objectContaining({
-          direction: 'incoming',
-          status: 'dropped',
-          filterDisplayName: 'Secrets',
-          userId: 'user-1',
+          clientId: clientId,
+          data: expect.objectContaining({
+            direction: 'incoming',
+            status: 'dropped',
+            filterDisplayName: 'Secrets',
+            userId: 'user-1',
+          }),
         }),
       );
     });
@@ -276,13 +283,16 @@ describe('OpenAiCompatibleService', () => {
     it('publishes agent.chat_failed on agent errors, not on unknown chats or aborts', async () => {
       remoteAgents.sendVisibleChatTurn.mockRejectedValueOnce(new BadGatewayException('The agent failed to answer'));
       await expect(service.runTurn(turn)).rejects.toBeInstanceOf(BadGatewayException);
-      expect(notifications.publishAgentChatFailed).toHaveBeenCalledWith(clientId, {
-        agentId,
-        message: 'The agent failed to answer',
-        code: 'CHAT_ERROR',
+      expect(notifications.publish).toHaveBeenCalledWith('agent.chat_failed', {
+        clientId: clientId,
+        data: {
+          agentId,
+          message: 'The agent failed to answer',
+          code: 'CHAT_ERROR',
+        },
       });
 
-      notifications.publishAgentChatFailed.mockClear();
+      notifications.publish.mockClear();
       remoteAgents.sendVisibleChatTurn.mockRejectedValueOnce(new NotFoundException('Chat session not found'));
       await expect(service.runTurn(turn)).rejects.toBeInstanceOf(NotFoundException);
 
@@ -293,7 +303,7 @@ describe('OpenAiCompatibleService', () => {
       await expect(service.runTurn({ ...turn, signal: controller.signal })).rejects.toBeInstanceOf(
         RemoteChatTurnAbortedError,
       );
-      expect(notifications.publishAgentChatFailed).not.toHaveBeenCalled();
+      expect(notifications.publish).not.toHaveBeenCalledWith('agent.chat_failed', expect.anything());
     });
   });
 });

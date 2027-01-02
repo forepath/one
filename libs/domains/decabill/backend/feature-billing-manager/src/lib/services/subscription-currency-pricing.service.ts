@@ -1,28 +1,35 @@
+import {
+  catalogPriceDecimals,
+  CatalogPriceTargetType,
+  CURRENCY_PRICING,
+  type CurrencyPricingApi,
+  roundToDecimals,
+} from '@decabill/tax-currency-api';
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
+import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { type EntityManager } from 'typeorm';
 
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
-import { toBookingDate } from '../accounting/utils/accounting-date.util';
+import { BILLING_BASE_PRICE_CONFIG_KEY } from '../catalog/constants/period-price.constants';
 import {
   addonCatalogTarget,
   ignoresInfrastructureBase,
   planCatalogTarget,
-} from '../cloud-accounts/utils/customer-cloud-pricing.utils';
-import { CatalogPriceTargetType, catalogPriceDecimals, roundToDecimals } from '../constants/catalog-price.constants';
+} from '../catalog/utils/customer-cloud-pricing.utils';
+import {
+  resolveSubscriptionBillingBaseOverride,
+  type SubscriptionItemBillingContext,
+} from '../catalog/utils/period-price.utils';
 import type { AddonEntity } from '../entities/addon.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
-import {
-  BILLING_BASE_PRICE_CONFIG_KEY,
-  resolveSubscriptionBillingBaseOverride,
-  type SubscriptionItemBillingContext,
-} from '../utils/server-type-billing.utils';
 import {
   type SubscriptionCurrencyPricingSnapshot,
   withSubscriptionCurrencyPricing,
 } from '../utils/subscription-currency-pricing.util';
 
-import { CurrencyPriceUnavailableException, CurrencyPricingService } from './currency-pricing.service';
 import { PricingService } from './pricing.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 
@@ -44,9 +51,9 @@ function sameBase(left: number, right: number): boolean {
 @Injectable()
 export class SubscriptionCurrencyPricingService {
   constructor(
-    private readonly currencyPricing: CurrencyPricingService,
+    @Inject(CURRENCY_PRICING) private readonly currencyPricing: CurrencyPricingApi,
     private readonly pricingService: PricingService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     private readonly providerServerTypesService: ProviderServerTypesService,
   ) {}
 

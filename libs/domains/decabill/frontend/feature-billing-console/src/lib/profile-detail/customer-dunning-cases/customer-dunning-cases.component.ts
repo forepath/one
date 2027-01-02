@@ -1,20 +1,19 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AdminDunningService, type DunningCaseListItem } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_RESUME, dbCopyIdItem, getUnnumberedInvoiceLabel } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { fpcCopyText, type FpcMenuItem, type FpcTableColumn } from '@forepath/shared/frontend/ui-components';
 import type { Observable } from 'rxjs';
 
-import { formatBillingDate, formatBillingMoney } from '../../billing-format';
 import {
   AdminInvoiceDunningModalComponent,
   type InvoiceDunningForm,
 } from '../../dunning/admin-invoice-dunning-modal/admin-invoice-dunning-modal.component';
 import { CollectionCaseModalComponent } from '../../dunning/collection-case-modal/collection-case-modal.component';
-import { getUnnumberedInvoiceLabel } from '../../named-label.util';
-import { dbCopyIdItem, DB_DL_RESUME } from '../../shared/data-list';
 import { dunningState } from '../../shared/table-states';
-import { profileActionErrorMessage } from '../profile-account-actions/profile-account-actions.component';
+import { profileActionErrorMessage } from '../profile-action-error.util';
 import { appUrl } from '../profile-detail.util';
 import {
   ProfileRelatedListComponent,

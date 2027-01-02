@@ -1,11 +1,10 @@
+import { type AgentDetailsApi, type AgentsApi } from '@agenstra/agents-api';
+import { type AssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
 import { AGENT_CLIENT_TOOL_REQUEST_EVENT, CLIENT_TOOL_LIMITS } from '@forepath/agenstra/shared/util-opencode-config';
 import { HttpException, NotFoundException } from '@nestjs/common';
 import type { Socket } from 'socket.io';
 
-import type { AgentProviderFactory } from '../providers/agent-provider.factory';
 import type { ChatFilterFactory } from '../providers/chat-filter.factory';
-import type { OpenCodePtyService } from '../providers/opencode/opencode-pty.service';
-import type { AgentsRepository } from '../repositories/agents.repository';
 import type { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
 import { AgentClientToolsApiService } from '../services/agent-client-tools-api.service';
 import type { AgentContextMcpService } from '../services/agent-context-mcp.service';
@@ -14,7 +13,7 @@ import type { AgentGitStateBroadcastService } from '../services/agent-git-state-
 import type { AgentMessageEventsService } from '../services/agent-message-events.service';
 import type { AgentMessagesService } from '../services/agent-messages.service';
 import type { AgentSessionHydrationService } from '../services/agent-session-hydration.service';
-import type { AgentsService } from '../services/agents.service';
+import type { AgentTerminalsService } from '../services/agent-terminals.service';
 import type { DockerService } from '../services/docker.service';
 import { PromptContextComposerService } from '../services/prompt-context-composer.service';
 import type { WorkspaceChangeNotifierService } from '../services/workspace-change-notifier.service';
@@ -62,16 +61,16 @@ describe('AgentsGateway client tools', () => {
       toParseableStrings: jest.fn().mockReturnValue([]),
     };
     gateway = new AgentsGateway(
-      { findOne: jest.fn().mockResolvedValue(agent) } as unknown as AgentsService,
-      { findById: jest.fn().mockResolvedValue(agent) } as unknown as AgentsRepository,
+      { getDetails: jest.fn().mockResolvedValue(agent) } as unknown as AgentDetailsApi,
+      { findById: jest.fn().mockResolvedValue(agent) } as unknown as AgentsApi,
       {} as DockerService,
-      { closeAll: jest.fn() } as unknown as OpenCodePtyService,
+      { closeAll: jest.fn() } as unknown as AgentTerminalsService,
       messages as unknown as AgentMessagesService,
       { persistEvent: jest.fn() } as unknown as AgentMessageEventsService,
       {
         resolveSessionForChat: jest.fn().mockResolvedValue({ id: 'chat-1', resumeSessionSuffix: '' }),
       } as unknown as AgentChatSessionsService,
-      { getProvider: jest.fn().mockReturnValue(provider) } as unknown as AgentProviderFactory,
+      { getProvider: jest.fn().mockReturnValue(provider) } as unknown as AssistantsApi,
       { getFiltersByDirection: jest.fn().mockReturnValue([]) } as unknown as ChatFilterFactory,
       new PromptContextComposerService(),
       { consumePendingSummary: jest.fn() } as unknown as AgentSessionHydrationService,
@@ -84,7 +83,6 @@ describe('AgentsGateway client tools', () => {
         registerFileUpdateBroadcaster: jest.fn(),
         notifyRebuildRequired: jest.fn(),
       } as unknown as WorkspaceChangeNotifierService,
-      undefined,
       undefined,
       undefined,
       tickets,

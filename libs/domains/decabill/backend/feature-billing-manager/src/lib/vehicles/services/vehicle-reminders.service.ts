@@ -1,11 +1,9 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
-import {
-  toVehicleLicenceCheckReminderWebhookPayload,
-  toVehicleMaintenanceReminderWebhookPayload,
-} from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { toVehicleLicenceCheckReminderWebhookPayload } from '../../notifications/vehicles/vehicles-event-payloads';
+import { toVehicleMaintenanceReminderWebhookPayload } from '../../notifications/vehicles/vehicles-event-payloads';
+import { VehiclesEventsService } from '../../notifications/vehicles/vehicles-events.service';
 import {
   VEHICLE_POSITION_RETENTION_DAYS_DEFAULT,
   VEHICLE_POSITION_RETENTION_DAYS_SETTING,
@@ -43,7 +41,7 @@ export class VehicleRemindersService {
 
   constructor(
     private readonly dataSource: DataSource,
-    @Optional() private readonly publisher?: BillingNotificationPublisher,
+    @Optional() private readonly publisher?: VehiclesEventsService,
   ) {}
 
   /** Runs inside the tenant context (tenant settings apply). */

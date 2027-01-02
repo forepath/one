@@ -1,5 +1,7 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { FpcTreeActionsDirective } from './tree-actions.directive';
 import { FpcTreeComponent, FpcTreeContextMenuEvent } from './tree.component';
 import { FpcTreeNode } from './tree.model';
 
@@ -148,4 +150,169 @@ describe('FpcTreeComponent', () => {
     fixture.detectChanges();
     expect(host.querySelector('.fpc-tree__empty')?.textContent).toContain('No resources');
   });
+
+  describe('with several selected nodes', () => {
+    const row = (id: string): HTMLElement => host.querySelector(`[data-node-id="${id}"]`)!;
+    const click = (id: string, init: MouseEventInit = {}): void => {
+      row(id).dispatchEvent(new MouseEvent('click', { bubbles: true, ...init }));
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('multiple', true);
+      fixture.componentRef.setInput('expanded', ['cluster']);
+      fixture.detectChanges();
+    });
+
+    it('selects by click, Ctrl and Shift', () => {
+      const activated: string[] = [];
+
+      tree.nodeActivate.subscribe((node) => activated.push(node.id));
+      click('site:a');
+      click('site:b', { ctrlKey: true });
+      expect(tree.selectedIds()).toEqual(['site:a', 'site:b']);
+      expect(activated).toEqual(['site:a']);
+
+      click('cluster', { shiftKey: true });
+      expect(tree.selectedIds()).toEqual(['cluster', 'site:a', 'site:b']);
+      expect(host.querySelectorAll('[aria-selected="true"]')).toHaveLength(3);
+
+      host.querySelector<HTMLElement>('[role="tree"]')!.click();
+      expect(tree.selectedIds()).toEqual([]);
+    });
+
+    it('selects with the keyboard', () => {
+      host.querySelector<HTMLElement>('[role="tree"]')!.dispatchEvent(new FocusEvent('focus'));
+      key('ArrowDown');
+      key(' ');
+      key('ArrowDown', { shiftKey: true });
+      expect(tree.selectedIds()).toEqual(['site:a', 'site:b']);
+    });
+
+    it('forgets nodes that are hidden by closing', () => {
+      click('site:a');
+      row('cluster').querySelector<HTMLElement>('.fpc-tree__twisty')!.click();
+      expect(tree.selectedIds()).toEqual([]);
+    });
+
+    it('opens the menu for the selection, or for a node outside of it', () => {
+      click('site:a');
+      click('site:b', { ctrlKey: true });
+      row('site:a').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      expect(tree.selectedIds()).toEqual(['site:a', 'site:b']);
+
+      click('site:a');
+      row('site:b').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      expect(tree.selectedIds()).toEqual(['site:b']);
+    });
+  });
+
+  it('opens and closes by a click when wanted', () => {
+    fixture.componentRef.setInput('toggleOnActivate', true);
+    rows()[0].click();
+    expect(tree.expanded()).toEqual(['cluster']);
+  });
+
+  it('passes on only the keys the page asked for', () => {
+    const commands: string[] = [];
+
+    tree.commandRequest.subscribe((command) => commands.push(command));
+    key('c', { ctrlKey: true });
+    fixture.componentRef.setInput('commands', ['copy', 'delete', 'rename']);
+    key('c', { ctrlKey: true });
+    key('v', { ctrlKey: true });
+    key('c');
+    key('Backspace');
+    key('F2');
+    expect(commands).toEqual(['copy', 'delete', 'rename']);
+  });
+
+  describe('name field', () => {
+    const field = (): HTMLInputElement | null => host.querySelector('[data-testid="fpc-tree-draft"]');
+    const ids = (): (string | null)[] =>
+      Array.from(host.querySelectorAll('.fpc-tree__row')).map((row) => row.getAttribute('data-node-id'));
+
+    it('stands below its parent and saves a name', () => {
+      const saved: string[] = [];
+      const cancelled = jest.fn();
+
+      tree.draftSave.subscribe((name) => saved.push(name));
+      tree.draftCancel.subscribe(cancelled);
+      fixture.componentRef.setInput('expanded', ['cluster']);
+      fixture.componentRef.setInput('draft', { parentId: 'site:a', placeholder: 'File name' });
+      fixture.detectChanges();
+
+      expect(ids()).toEqual(['cluster', 'site:a', null, 'site:b']);
+      field()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(saved).toEqual([]);
+
+      field()!.value = ' new.ts ';
+      field()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(saved).toEqual(['new.ts']);
+
+      field()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(cancelled).toHaveBeenCalledTimes(1);
+    });
+
+    it('takes the place of the renamed node, and is skipped by the arrow keys', () => {
+      fixture.componentRef.setInput('expanded', ['cluster']);
+      fixture.componentRef.setInput('draft', { parentId: 'cluster', renameId: 'site:a', value: 'Site A' });
+      fixture.detectChanges();
+
+      expect(ids()).toEqual(['cluster', null, 'site:b']);
+      expect(field()!.value).toBe('Site A');
+      host.querySelector<HTMLElement>('[role="tree"]')!.dispatchEvent(new FocusEvent('focus'));
+      key('ArrowDown');
+      expect(host.querySelector('.fpc-tree__row--active')?.getAttribute('data-node-id')).toBe('site:b');
+    });
+
+    it('shows in an empty tree, but not for a parent that is gone', () => {
+      fixture.componentRef.setInput('nodes', []);
+      fixture.componentRef.setInput('draft', { parentId: null });
+      fixture.detectChanges();
+      expect(field()).not.toBeNull();
+
+      fixture.componentRef.setInput('draft', { parentId: 'gone' });
+      fixture.detectChanges();
+      expect(field()).toBeNull();
+    });
+  });
+
+  it('shows loading nodes, background and that an open branch is empty', () => {
+    fixture.componentRef.setInput('nodes', [
+      { id: 'a', label: 'a', hasChildren: true, children: [], loading: true, tone: 'info' },
+    ]);
+    fixture.componentRef.setInput('expanded', ['a']);
+    fixture.detectChanges();
+
+    expect(rows()[0].querySelector('fpc-spinner')).not.toBeNull();
+    expect(rows()[0].classList).toContain('fpc-tree__row--info');
+    expect(rows()[0].getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
+@Component({
+  selector: 'fpc-tree-host',
+  standalone: true,
+  imports: [FpcTreeActionsDirective, FpcTreeComponent],
+  template: `<fpc-tree [nodes]="nodes" (nodeActivate)="activated($event)">
+    <ng-template fpcTreeActions let-node
+      ><button type="button" (click)="pressed(node.id)">{{ node.label }}</button></ng-template
+    >
+  </fpc-tree>`,
+})
+class TreeHostComponent {
+  readonly nodes = nodes;
+  readonly activated = jest.fn();
+  readonly pressed = jest.fn();
+}
+
+it('has buttons in its rows that do not choose the row', () => {
+  const fixture = TestBed.createComponent(TreeHostComponent);
+
+  fixture.detectChanges();
+  (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.fpc-tree__actions button')!.click();
+
+  expect(fixture.componentInstance.pressed).toHaveBeenCalledWith('cluster');
+  expect(fixture.componentInstance.activated).not.toHaveBeenCalled();
 });

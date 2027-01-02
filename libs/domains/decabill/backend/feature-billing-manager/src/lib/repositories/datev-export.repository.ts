@@ -1,13 +1,12 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { DatevExportScope, DatevExportStatus } from '../constants/datev-export.constants';
 import { DatevExportEntity } from '../entities/datev-export.entity';
-import { hydrateEntitiesBySearchIds } from '../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
+import { DATEV_EXPORTS_SEARCH } from '../search/datev/datev-search.constants';
 
 export interface DatevExportListParams {
   scope: DatevExportScope;
@@ -23,7 +22,7 @@ export class DatevExportRepository {
   constructor(
     @InjectRepository(DatevExportEntity)
     private readonly repository: Repository<DatevExportEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   async findById(id: string): Promise<DatevExportEntity | null> {
@@ -49,13 +48,13 @@ export class DatevExportRepository {
   async findAllForAdmin(params: DatevExportListParams): Promise<{ items: DatevExportEntity[]; total: number }> {
     const search = params.search?.trim();
 
-    if (search && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('datev-exports', search, {
+    if (search && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('datev-exports', search, {
         tenantId: getRequiredTenantId(),
         limit: params.limit,
         offset: params.offset,
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated;
@@ -73,7 +72,7 @@ export class DatevExportRepository {
     }
 
     if (search) {
-      applyBillingSearchIlike(qb, 'datev-exports', 'export', search);
+      filterBySearchText(qb, DATEV_EXPORTS_SEARCH, 'export', search);
     }
 
     const total = await qb.getCount();

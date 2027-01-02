@@ -1,11 +1,10 @@
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { applyProjectTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { filterBySearchText, loadBySearchIds, SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 
-import { hydrateEntitiesBySearchIds } from '../../search/billing-search-hydrate.util';
-import { applyBillingSearchIlike } from '../../search/billing-search-ilike.util';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
-import { applyProjectTenantFilter, getRequiredTenantId } from '../../utils/tenant-query.utils';
+import { PROJECTS_SEARCH } from '../../search/projects/projects-search.constants';
 import { ProjectEntity } from '../entities/project.entity';
 import { ProjectStatus } from '../entities/project.enums';
 
@@ -58,7 +57,7 @@ export class ProjectsRepository {
   constructor(
     @InjectRepository(ProjectEntity)
     private readonly repository: Repository<ProjectEntity>,
-    @Optional() private readonly billingSearchIndexService?: BillingSearchIndexService,
+    @Optional() @Inject(SEARCH_INDEX) private readonly searchIndex?: SearchIndexApi,
   ) {}
 
   async findByIdOrThrow(id: string): Promise<ProjectEntity> {
@@ -91,14 +90,14 @@ export class ProjectsRepository {
     offset: number,
     search?: string,
   ): Promise<{ items: ProjectEntity[]; total: number }> {
-    if (search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('projects', search.trim(), {
+    if (search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('projects', search.trim(), {
         tenantId: getRequiredTenantId(),
         limit,
         offset,
         extraFilters: { userId },
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated;
@@ -113,7 +112,7 @@ export class ProjectsRepository {
       .orderBy('project.updatedAt', 'DESC');
 
     if (search?.trim()) {
-      applyBillingSearchIlike(qb, 'projects', 'project', search);
+      filterBySearchText(qb, PROJECTS_SEARCH, 'project', search);
     }
 
     const total = await qb.getCount();
@@ -127,14 +126,14 @@ export class ProjectsRepository {
     offset: number,
     options?: { search?: string; userId?: string },
   ): Promise<{ items: ProjectEntity[]; total: number }> {
-    if (options?.search?.trim() && this.billingSearchIndexService) {
-      const lookup = await this.billingSearchIndexService.searchIds('projects', options.search.trim(), {
+    if (options?.search?.trim() && this.searchIndex) {
+      const lookup = await this.searchIndex.searchIds('projects', options.search.trim(), {
         tenantId: getRequiredTenantId(),
         limit,
         offset,
         extraFilters: options.userId ? { userId: options.userId } : undefined,
       });
-      const hydrated = await hydrateEntitiesBySearchIds(this.repository, lookup);
+      const hydrated = await loadBySearchIds(lookup, (ids) => this.repository.findBy({ id: In(ids) }));
 
       if (hydrated) {
         return hydrated;
@@ -150,7 +149,7 @@ export class ProjectsRepository {
     }
 
     if (options?.search?.trim()) {
-      applyBillingSearchIlike(qb, 'projects', 'project', options.search);
+      filterBySearchText(qb, PROJECTS_SEARCH, 'project', options.search);
     }
 
     const total = await qb.getCount();

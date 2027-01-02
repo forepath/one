@@ -260,3 +260,22 @@ export function fpcPlural(
 
   return form.replace('{count}', fpcFormatNumber(count, locale));
 }
+
+const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
+
+/** A file size or traffic in steps of 1024: `812 B`, `1.5 KB`, `24 MB`. */
+export function fpcFormatBytes(bytes: number | null | undefined, locale: string, fallback = ''): string {
+  if (bytes === null || bytes === undefined || !Number.isFinite(bytes)) return fallback;
+
+  let value = Math.max(0, bytes);
+  let unit = 0;
+
+  while (value >= 1024 && unit < BYTE_UNITS.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+
+  const maximumFractionDigits = unit === 0 || value >= 10 ? 0 : 1;
+
+  return `${numberFormat(locale, { maximumFractionDigits }).format(value)} ${BYTE_UNITS[unit]}`;
+}

@@ -1,0 +1,60 @@
+<!-- Steps aside while the dialog about local data is open. -->
+<fpc-modal
+  [closable]="!busy()"
+  size="lg"
+  [open]="open() && !questions.current()"
+  (openChange)="open.set($event)"
+  [title]="t.title"
+  [guardClose]="busy()"
+  data-testid="app-installation-settings"
+>
+  <div class="d-flex flex-column gap-3">
+    @if (error(); as message) {
+      <fpc-alert class="mb-0" variant="danger" [message]="message" />
+    }
+    @if (settlingText(installation(), 'change'); as text) {
+      <fpc-alert class="mb-0" variant="info" [message]="text" data-testid="app-installation-settings-settling" />
+    }
+    @if (template(); as current) {
+      <decabill-app-install-settings
+        [template]="current"
+        [values]="values"
+        [installation]="installation()"
+        [regenerate]="regenerate"
+        (changed)="revision.set(revision() + 1)"
+      />
+      <decabill-app-install-access
+        [entryServer]="entryServer()"
+        [template]="current"
+        [overview]="overview()"
+        [swarm]="!!installation().swarm"
+        [hostOptions]="hostOptions()"
+        [bindings]="bindings"
+        [installation]="installation()"
+        (changed)="revision.set(revision() + 1)"
+      />
+      <decabill-app-install-resources
+        [template]="current"
+        [hostOptions]="hostOptions()"
+        [bindings]="bindings"
+        [installation]="installation()"
+        [limits]="limits"
+        (changed)="revision.set(revision() + 1)"
+      />
+    } @else {
+      <fpc-spinner size="sm" />
+    }
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="busy() || !valid()"
+      (clicked)="save()"
+      data-testid="app-installation-settings-save"
+      >{{ t.save }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>
+
+<ng-container [decabillOfferedDialog]="volumesDialog" [context]="volumesQuestion()" />

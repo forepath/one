@@ -1,0 +1,172 @@
+<!-- One "add domain" flow: the user picks the kind (subdomain of an offered zone, own domain, admin grant). -->
+<fpc-modal [(open)]="open" size="lg" [title]="title" data-testid="dns-add-domain-modal">
+  @if (addKinds().length > 1) {
+    <div class="mb-3">
+      <fpc-button-group [ariaLabel]="addKindLabel" data-testid="dns-add-kind">
+        @for (kind of addKinds(); track kind) {
+          <fpc-button
+            [variant]="kind === addKind() ? 'primary' : 'secondary'"
+            [ariaPressed]="kind === addKind()"
+            (clicked)="setAddKind(kind)"
+            [attr.data-testid]="'dns-add-kind-' + kind"
+            >{{ kindLabels[kind] }}</fpc-button
+          >
+        }
+      </fpc-button-group>
+    </div>
+  }
+  <fpc-item-card
+    class="d-block"
+    title="Domain"
+    i18n-title="@@dns-manager-addDomainCardTitle"
+    data-testid="dns-add-domain-card"
+  >
+    @switch (addKind()) {
+      @case ('subdomain') {
+        <fpc-form-field forId="dnsClaimZone" i18n-label="@@dns-manager-zone" label="Zone" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="dnsClaimZone"
+            [ngModel]="claimZoneId()"
+            (ngModelChange)="setClaimZone($event)"
+            name="dnsClaimZone"
+          >
+            @for (offer of claimableOffers(); track offer.zoneId) {
+              <option [value]="offer.zoneId">{{ offer.zoneName }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+        @if (selectedOffer(); as offer) {
+          <p class="small text-body-secondary">{{ modeLabels[offer.labelMode] }}</p>
+          <!-- "Generate" only fills in a free name and holds it for this service; "Add subdomain" creates it. -->
+          <fpc-form-field forId="dnsClaimLabel" i18n-label="@@dns-manager-subdomain" label="Subdomain">
+            <fpc-input-group>
+              <fpc-form-control
+                controlId="dnsClaimLabel"
+                [ngModel]="claimLabel()"
+                (ngModelChange)="setClaimLabel($event)"
+                name="dnsClaimLabel"
+                [placeholder]="offer.labelMode === 'generated' ? '' : 'my-shop'"
+                [readOnly]="offer.labelMode === 'generated'"
+                data-testid="dns-claim-label"
+              />
+              @if (offer.labelMode !== 'custom') {
+                <fpc-button
+                  fpcInputGroupSuffix
+                  variant="secondary"
+                  [disabled]="busy() || generating()"
+                  [loading]="generating()"
+                  (clicked)="generateClaimLabel()"
+                  data-testid="dns-claim-generate"
+                >
+                  <span i18n="@@dns-manager-generate">Generate</span>
+                </fpc-button>
+              }
+            </fpc-input-group>
+          </fpc-form-field>
+          @if (claimLabel().trim()) {
+            <p class="small font-monospace mb-1">{{ claimLabel().trim().toLowerCase() }}.{{ offer.zoneName }}</p>
+          }
+          @if (claimHeldUntil(); as until) {
+            <p class="small text-body-secondary mb-0" data-testid="dns-claim-held" i18n="@@dns-manager-heldUntil">
+              Reserved for you until {{ until | date: 'shortTime' }}. It is only added when you click Add subdomain.
+            </p>
+          }
+        }
+      }
+      @case ('own') {
+        @if (open()) {
+          <decabill-dns-own-domain-form
+            [existing]="overview()?.availableDomains ?? []"
+            [operatorAllowed]="operatorDomainsAllowed()"
+            [accountsAllowed]="accountDomainsAllowed()"
+            (valueChange)="ownDomain.set($event)"
+          />
+        }
+      }
+      @case ('grant') {
+        <fpc-form-field forId="dnsAdminGrantZone" i18n-label="@@dns-manager-zone" label="Zone" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="dnsAdminGrantZone"
+            [(ngModel)]="adminGrantZoneId"
+            name="dnsAdminGrantZone"
+          >
+            @for (zone of adminZones(); track zone.id) {
+              <option [value]="zone.id">{{ zone.name }} ({{ zone.kind }})</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+        @if (adminGrantZone()?.kind === 'platform') {
+          <fpc-form-field
+            forId="dnsAdminGrantLabel"
+            i18n-label="@@dns-manager-subdomainOptional"
+            label="Subdomain (empty: generated)"
+          >
+            <fpc-form-control controlId="dnsAdminGrantLabel" [(ngModel)]="adminGrantLabel" name="dnsAdminGrantLabel" />
+          </fpc-form-field>
+        }
+        <fpc-form-field
+          forId="dnsAdminGrantAccess"
+          i18n-label="@@dns-manager-customerAccessLabel"
+          label="Customer access"
+        >
+          <fpc-form-control
+            controlType="select"
+            controlId="dnsAdminGrantAccess"
+            [(ngModel)]="adminGrantAccess"
+            name="dnsAdminGrantAccess"
+          >
+            <option value="write">{{ accessLabels.write }}</option>
+            <option value="read">{{ accessLabels.read }}</option>
+          </fpc-form-control>
+        </fpc-form-field>
+      }
+    }
+  </fpc-item-card>
+  @if (error(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" />
+  }
+  @if (errorLink(); as link) {
+    <a class="small" [routerLink]="link" (click)="open.set(false)" data-testid="dns-add-domain-error-link">
+      <span i18n="@@dns-manager-errorOpen">Open it there</span>
+    </a>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    @switch (addKind()) {
+      @case ('subdomain') {
+        <fpc-button
+          variant="primary"
+          [disabled]="busy() || !claimLabel().trim()"
+          [loading]="busy()"
+          (clicked)="submitClaim()"
+          data-testid="dns-claim-submit"
+        >
+          <span i18n="@@dns-manager-claimSubmit">Add subdomain</span>
+        </fpc-button>
+      }
+      @case ('own') {
+        <fpc-button
+          variant="primary"
+          [disabled]="busy() || !ownDomain()"
+          [loading]="busy()"
+          (clicked)="submitOwnDomain()"
+          data-testid="dns-own-domain-submit"
+        >
+          <span i18n="@@dns-manager-addDomain">Add domain</span>
+        </fpc-button>
+      }
+      @case ('grant') {
+        <fpc-button
+          variant="primary"
+          [disabled]="busy() || !adminGrantZoneId()"
+          [loading]="busy()"
+          (clicked)="submitAdminGrant()"
+          data-testid="dns-admin-grant-submit"
+        >
+          <span i18n="@@dns-manager-grantSubmit">Grant</span>
+        </fpc-button>
+      }
+    }
+  </div>
+</fpc-modal>

@@ -1,7 +1,10 @@
+import {
+  AccountingAccountRole as R,
+  type ProcessorBalanceTransaction,
+} from '@forepath/decabill/backend/util-contributor-host';
+
 import { SettlementDocumentType } from '../../constants/settlement.constants';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
-import type { ProcessorBalanceTransaction } from '../../payment-processors/payment-processor.interface';
-import { AccountingAccountRole as R } from '../constants/accounting.constants';
 import { AccountingBankImportEntity } from '../entities/accounting-bank-import.entity';
 import { AccountingBankTransactionEntity } from '../entities/accounting-bank-transaction.entity';
 import { AccountingFinancialAccountEntity } from '../entities/accounting-financial-account.entity';
@@ -441,6 +444,20 @@ describe('AccountingProcessorSyncService', () => {
 
     expect(accountRepo.findOne).not.toHaveBeenCalled();
     expect(accountRepo.save).not.toHaveBeenCalled();
+  });
+
+  it('fetches one account for its own job and reports a failure', async () => {
+    expect(await service.findAccountIds()).toEqual(['fa-stripe']);
+
+    processor.listBalanceTransactions!.mockRejectedValueOnce(new Error('Stripe unavailable'));
+    await expect(service.syncAccountById('fa-stripe')).resolves.toBeUndefined();
+    expect(processor.listBalanceTransactions).toHaveBeenCalledTimes(1);
+
+    await service.syncAccountById('deleted');
+    expect(processor.listBalanceTransactions).toHaveBeenCalledTimes(1);
+
+    config.isEnabled.mockReturnValue(false);
+    expect(await service.findAccountIds()).toEqual([]);
   });
 
   it('does nothing while accounting is disabled', async () => {

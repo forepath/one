@@ -1,0 +1,8 @@
+{
+  "name": "decabill-backend-list-included-addons",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/backend/list-included-addons/src",
+  "projectType": "library",
+  "tags": ["domain:decabill", "scope:backend", "type:list", "license:busl"],
+  "targets": {}
+}

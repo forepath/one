@@ -1,0 +1,6 @@
+// Two columns from tablets on.
+.antivirus-schedule__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0 1rem;
+}

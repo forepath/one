@@ -3,7 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/shared/mcp-devkit/src",
   "projectType": "application",
-  "tags": ["type:app", "scope:backend"],
+  "tags": ["type:app", "scope:backend", "license:agpl"],
   "implicitDependencies": ["code"],
   "targets": {
     "build": {
@@ -17,7 +17,13 @@
         "bundle": false,
         "main": "apps/shared/mcp-devkit/src/main.ts",
         "tsConfig": "apps/shared/mcp-devkit/tsconfig.app.json",
-        "assets": [],
+        "assets": [
+          {
+            "glob": "LICENSE",
+            "input": "apps/shared/mcp-devkit",
+            "output": "."
+          }
+        ],
         "generatePackageJson": true,
         "esbuildOptions": {
           "sourcemap": true,

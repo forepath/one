@@ -1,10 +1,10 @@
+import type { CustomerRecord } from '@decabill/profiles-api';
+import { resolveNumberScopeKey } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../notifications/accounting/accounting-events.service';
 import { DatevDebtorAccountsRepository } from '../repositories/datev-debtor-accounts.repository';
-import { resolveNumberScopeKey } from '../utils/number-scope.utils';
 
 import type { DatevTenantExportConfig } from './datev-export-config.service';
 
@@ -24,7 +24,7 @@ function isUniqueConstraintViolation(error: unknown): boolean {
 export class DatevDebtorAccountService {
   constructor(
     private readonly debtorAccountsRepository: DatevDebtorAccountsRepository,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: AccountingEventsService,
   ) {}
 
   async resolveDebtorNumber(tenantId: string, userId: string, config: DatevTenantExportConfig): Promise<number> {
@@ -71,7 +71,7 @@ export class DatevDebtorAccountService {
     throw new Error(`Failed to allocate debtor number for tenant ${tenantId}`);
   }
 
-  formatDebtorDisplayName(profile: CustomerProfileEntity): string {
+  formatDebtorDisplayName(profile: CustomerRecord): string {
     if (profile.company?.trim()) {
       return profile.company.trim();
     }

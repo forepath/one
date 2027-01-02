@@ -1,0 +1,41 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="admin-signing-keys-page">
+  <fpc-page-header [title]="title">
+    <fpc-button
+      fpcPageHeaderActions
+      variant="outline-secondary"
+      iconOnly
+      [ariaLabel]="downloadLabel"
+      [title]="downloadLabel"
+      [loading]="facade.isDownloadingRoots()"
+      (clicked)="facade.downloadRootCertificates()"
+      data-testid="signing-keys-download-roots"
+    >
+      <i class="bi bi-download" aria-hidden="true"></i>
+    </fpc-button>
+    <fpc-button
+      fpcPageHeaderActions
+      variant="outline-secondary"
+      iconOnly
+      [ariaLabel]="rotateLabel"
+      [title]="rotateLabel"
+      [disabled]="facade.isRotating()"
+      (clicked)="isRotateOpen.set(true)"
+      data-testid="signing-keys-rotate"
+    >
+      <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-page-header>
+
+  <decabill-signing-key-list />
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="isRotateOpen"
+  [title]="rotateTitle"
+  [message]="rotateMessage"
+  [confirmLabel]="rotateConfirmLabel"
+  warning
+  [busy]="facade.isRotating()"
+  (confirmed)="facade.rotatePlatformKey()"
+  data-testid="signing-keys-rotate-dialog"
+/>

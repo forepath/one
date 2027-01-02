@@ -1,8 +1,8 @@
+import { type WorkspaceAccessApi } from '@agenstra/workspaces-api';
 import { REQUIRE_SCOPES_KEY, UserRole, type RequestWithUser } from '@forepath/identity/backend';
 import { ForbiddenException } from '@nestjs/common';
 
 import type { AdminOverviewService } from '../services/admin-overview.service';
-import type { ClientsService } from '../services/clients.service';
 
 import { AdminOverviewController } from './admin-overview.controller';
 
@@ -17,7 +17,7 @@ describe('AdminOverviewController', () => {
     clientsService = { getAccessibleClientIds: jest.fn().mockResolvedValue(['c1', 'c2']) };
     overviewService = { getOverview: jest.fn().mockResolvedValue({ scope: 'all' }) };
     controller = new AdminOverviewController(
-      clientsService as unknown as ClientsService,
+      clientsService as unknown as WorkspaceAccessApi,
       overviewService as unknown as AdminOverviewService,
     );
   });

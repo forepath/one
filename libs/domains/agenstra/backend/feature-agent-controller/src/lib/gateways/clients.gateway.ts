@@ -1,3 +1,14 @@
+import type { Agent } from 'node:http';
+
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import {
+  AGENT_MANAGER_SOCKETS,
+  WORKSPACES,
+  WORKSPACE_AGENTS,
+  type AgentManagerSocketsApi,
+  type WorkspaceAgentsApi,
+  type WorkspacesApi,
+} from '@agenstra/workspaces-api';
 import {
   AGENT_DEPLOYMENT_REQUEST_EVENT,
   AGENT_HANDOFF_REQUEST_EVENT,
@@ -5,7 +16,6 @@ import {
   isAgentTaskResumeSessionSuffix,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import {
-  AuthenticationType,
   ClientAgentCredentialsRepository,
   ClientUsersRepository,
   type RequestWithUser,
@@ -20,9 +30,10 @@ import {
   socketRoomsForUser,
   socketScopeDeniedMessage,
 } from '@forepath/identity/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { createCorrelationAwareSocketIoClient } from '@forepath/shared/backend/util-http-context';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
-import { BadRequestException, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Logger, Optional } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -46,8 +57,12 @@ import type { ChatPlanContextInjectionJson } from '../entities/chat-plan.entity'
 import { FilterDropDirection } from '../entities/statistics-chat-filter-drop.entity';
 import { FilterFlagDirection } from '../entities/statistics-chat-filter-flag.entity';
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { ClientsRepository } from '../repositories/clients.repository';
+import type { AgentChatEventType, ChatMessageEventType } from '../notifications/chat/chat-events.types';
+import {
+  toAgentChatProblemEvent,
+  toChatMessageEvent,
+  toMessageFilterEvent,
+} from '../notifications/chat/chat-events.utils';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
 import { AgenstraAttachmentsService } from '../services/agenstra-attachments.service';
 import { AgentConsoleStatusService } from '../services/agent-console-status.service';
@@ -65,11 +80,9 @@ import { ChatPlanChatSyncService } from '../services/chat-plan-chat-sync.service
 import { ChatPlanOrchestratorService } from '../services/chat-plan-orchestrator.service';
 import { ChatPlanRealtimeService } from '../services/chat-plan-realtime.service';
 import { ChatPlanService } from '../services/chat-plan.service';
-import { ClientAgentMembershipService } from '../services/client-agent-membership.service';
 import { ClientAutomationChatRealtimeService } from '../services/client-automation-chat-realtime.service';
 import { CLIENT_CHAT_PLAN_EVENTS } from '../services/client-chat-plan.constants';
 import { ClientWorkspaceConfigurationOverridesProxyService } from '../services/client-workspace-configuration-overrides-proxy.service';
-import { ClientsService } from '../services/clients.service';
 import { DeploymentRealtimeRelayService } from '../services/deployment-realtime-relay.service';
 import { DeploymentRealtimeService } from '../services/deployment-realtime.service';
 import { KnowledgeTreeService } from '../services/knowledge-tree.service';
@@ -78,12 +91,6 @@ import { TicketAutomationChatSyncService } from '../services/ticket-automation-c
 import { TicketBoardRealtimeService } from '../services/ticket-board-realtime.service';
 import { TicketsService } from '../services/tickets.service';
 import { extractChatOutputUsage } from '../utils/chat-output-usage.utils';
-import {
-  createPinnedSocketAgent,
-  getClientEndpointTlsPolicy,
-  validateClientEndpointWithDnsOrThrow,
-} from '../utils/client-endpoint-security';
-import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-authorization';
 import { buildRemoteAgentsSocketUrl } from '../utils/remote-manager-url.utils';
 
 interface SetClientPayload {
@@ -144,6 +151,11 @@ const CLIENT_ENVIRONMENT_PROGRESS_EVENT = 'environmentProgress';
  * Handles WebSocket connections, authentication, and client context setup.
  * Authenticates sessions exclusively against the database-backed client management system.
  */
+@LiveConnection({
+  access: 'signedIn',
+  inbound: CLIENTS_SOCKET_INBOUND_SCOPES,
+  outbound: CLIENTS_SOCKET_OUTBOUND_SCOPES,
+})
 @WebSocketGateway({
   namespace: process.env.WEBSOCKET_NAMESPACE || 'socket/clients',
   cors: {
@@ -188,8 +200,8 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
   >();
 
   constructor(
-    private readonly clientsService: ClientsService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(AGENT_MANAGER_SOCKETS) private readonly agentManagers: AgentManagerSocketsApi<Agent>,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly clientAgentCredentialsRepository: ClientAgentCredentialsRepository,
     private readonly socketAuthService: SocketAuthService,
@@ -205,7 +217,8 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
     private readonly autoContextResolverService: AutoContextResolverService,
     private readonly workspaceConfigurationOverridesProxy: ClientWorkspaceConfigurationOverridesProxyService,
     private readonly agentConsoleStatusService: AgentConsoleStatusService,
-    private readonly notificationPublisher: AgenstraNotificationPublisher,
+    @Inject(AGENSTRA_EVENTS)
+    private readonly notificationPublisher: AgenstraEventsApi<AgentChatEventType | ChatMessageEventType>,
     private readonly workspaceSearchIndex: WorkspaceSearchIndexService,
     private readonly attachmentsService: AgenstraAttachmentsService,
     @Optional() private readonly agentContextRequests?: AgentContextRequestHandlerService,
@@ -213,7 +226,7 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
     @Optional() private readonly agentTaskRealtime?: AgentTaskRealtimeService,
     @Optional() private readonly agentTaskChatSync?: AgentTaskChatSyncService,
     @Optional() private readonly agentHandoffRequests?: AgentHandoffRequestHandlerService,
-    @Optional() private readonly agentMembership?: ClientAgentMembershipService,
+    @Optional() @Inject(WORKSPACE_AGENTS) private readonly agentMembership?: WorkspaceAgentsApi,
     @Optional() private readonly agentDeploymentRequests?: AgentDeploymentRequestHandlerService,
     @Optional() private readonly deploymentRealtime?: DeploymentRealtimeService,
     @Optional() private readonly deploymentRealtimeRelay?: DeploymentRealtimeRelayService,
@@ -357,7 +370,7 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
 
       await this.joinClientRooms(socket, clientId);
 
-      const client = await this.clientsRepository.findByIdOrThrow(clientId as string);
+      const client = await this.clientsRepository.getById(clientId as string);
 
       this.selectedClientBySocket.set(socket.id, clientId);
 
@@ -379,10 +392,9 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
 
       // establish remote socket connection to the client's agents namespace
       // Resolve once up front so misconfigured credentials fail fast (same error handling as before).
-      await this.getAuthHeader(clientId);
+      await this.agentManagers.getAuthorization(clientId);
 
-      await validateClientEndpointWithDnsOrThrow(client.endpoint);
-      const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
+      await this.agentManagers.assertAddress(client.endpoint);
       const remoteUrl = this.buildAgentsWsUrl(client.endpoint);
       const remote = createCorrelationAwareSocketIoClient(remoteUrl, {
         transports: ['websocket'],
@@ -390,7 +402,7 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
         // authenticates each handshake and OIDC client-credentials tokens expire, so a static header would make
         // reconnects fail after token expiry.
         auth: (callback: (data: Record<string, string>) => void) => {
-          this.getAuthHeader(clientId).then(
+          this.agentManagers.getAuthorization(clientId).then(
             (authorization) => callback({ Authorization: authorization }),
             (error: unknown) => {
               this.logger.warn(
@@ -400,9 +412,8 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
             },
           );
         },
-        rejectUnauthorized: tlsPolicy.rejectUnauthorized,
         // Pin every (re)connect to a validated public address (DNS rebinding).
-        agent: createPinnedSocketAgent(remoteUrl, tlsPolicy.rejectUnauthorized),
+        ...this.agentManagers.secure(remoteUrl, this.logger),
         reconnection: true,
         reconnectionAttempts: parseInt(process.env.SOCKET_RECONNECTION_ATTEMPTS || '5'),
         reconnectionDelay: 1000,
@@ -488,22 +499,31 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
             code === 'ACP_PERMISSION_DENIED' ||
             (typeof message === 'string' && message.includes('permission denied'))
           ) {
-            this.notificationPublisher.publishAgentPermissionDenied(currentClientId, {
-              agentId: lastAgentId,
-              message,
-            });
+            this.notificationPublisher.publish(
+              'agent.permission_denied',
+              toAgentChatProblemEvent(currentClientId, {
+                agentId: lastAgentId,
+                message,
+              }),
+            );
           } else if (code === 'AGENT_SESSION_FAILED' || code === 'ACP_SESSION_FAILED') {
-            this.notificationPublisher.publishAgentSessionFailed(currentClientId, {
-              agentId: lastAgentId,
-              message,
-              code,
-            });
+            this.notificationPublisher.publish(
+              'agent.session_failed',
+              toAgentChatProblemEvent(currentClientId, {
+                agentId: lastAgentId,
+                message,
+                code,
+              }),
+            );
           } else if (code === 'CHAT_ERROR') {
-            this.notificationPublisher.publishAgentChatFailed(currentClientId, {
-              agentId: lastAgentId,
-              message,
-              code,
-            });
+            this.notificationPublisher.publish(
+              'agent.chat_failed',
+              toAgentChatProblemEvent(currentClientId, {
+                agentId: lastAgentId,
+                message,
+                code,
+              }),
+            );
           }
         } else if (event === 'chatEnhanceResult' && currentClientId && lastAgentId && args.length > 0) {
           const data = args[0] as { success?: boolean; data?: Record<string, unknown> };
@@ -560,14 +580,17 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
               .recordChatOutput(currentClientId, lastAgentId, wordCount, charCount, userId, undefined, usage)
               .catch(() => undefined);
 
-            this.notificationPublisher.publishChatMessage(currentClientId, {
-              agentId: lastAgentId,
-              direction: 'outgoing',
-              source: 'agent',
-              message: text,
-              userId: userId ?? null,
-              chatId: typeof payload?.chatId === 'string' ? payload.chatId : null,
-            });
+            this.notificationPublisher.publish(
+              'chat_message.created',
+              toChatMessageEvent(currentClientId, {
+                agentId: lastAgentId,
+                direction: 'outgoing',
+                source: 'agent',
+                message: text,
+                userId: userId ?? null,
+                chatId: typeof payload?.chatId === 'string' ? payload.chatId : null,
+              }),
+            );
 
             void this.agentConsoleStatusService
               .onAgentChatActivity(
@@ -647,17 +670,20 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
               )
               .catch(() => undefined);
 
-            this.notificationPublisher.publishMessageFilterTriggered(currentClientId, {
-              agentId: lastAgentId,
-              direction: direction === FilterDropDirection.OUTGOING ? 'outgoing' : 'incoming',
-              status: 'dropped',
-              filterType: matchedFilter?.type ?? 'unknown',
-              filterDisplayName: matchedFilter?.displayName ?? 'Unknown Filter',
-              reason: matchedFilter?.reason ?? null,
-              wordCount,
-              charCount,
-              userId: userId ?? null,
-            });
+            this.notificationPublisher.publish(
+              'message_filter.triggered',
+              toMessageFilterEvent(currentClientId, {
+                agentId: lastAgentId,
+                direction: direction === FilterDropDirection.OUTGOING ? 'outgoing' : 'incoming',
+                status: 'dropped',
+                filterType: matchedFilter?.type ?? 'unknown',
+                filterDisplayName: matchedFilter?.displayName ?? 'Unknown Filter',
+                reason: matchedFilter?.reason ?? null,
+                wordCount,
+                charCount,
+                userId: userId ?? null,
+              }),
+            );
           } else if (payload?.status === 'filtered') {
             const flagDirection =
               payload.direction === 'outgoing' ? FilterFlagDirection.OUTGOING : FilterFlagDirection.INCOMING;
@@ -694,18 +720,21 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
               )
               .catch(() => undefined);
 
-            this.notificationPublisher.publishMessageFilterTriggered(currentClientId, {
-              agentId: lastAgentId,
-              direction: flagDirection === FilterFlagDirection.OUTGOING ? 'outgoing' : 'incoming',
-              status: 'filtered',
-              filterType: matchedFilter?.type ?? 'unknown',
-              filterDisplayName: matchedFilter?.displayName ?? 'Unknown Filter',
-              reason: matchedFilter?.reason ?? null,
-              wordCount,
-              charCount,
-              userId: userId ?? null,
-              messagePreview: msg || this.lastChatMessageBySocket.get(socket.id) || null,
-            });
+            this.notificationPublisher.publish(
+              'message_filter.triggered',
+              toMessageFilterEvent(currentClientId, {
+                agentId: lastAgentId,
+                direction: flagDirection === FilterFlagDirection.OUTGOING ? 'outgoing' : 'incoming',
+                status: 'filtered',
+                filterType: matchedFilter?.type ?? 'unknown',
+                filterDisplayName: matchedFilter?.displayName ?? 'Unknown Filter',
+                reason: matchedFilter?.reason ?? null,
+                wordCount,
+                charCount,
+                userId: userId ?? null,
+                messagePreview: msg || this.lastChatMessageBySocket.get(socket.id) || null,
+              }),
+            );
           }
         }
 
@@ -1633,14 +1662,17 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
         this.statisticsService
           .recordChatInput(clientId, agentId, wordCount, charCount, userInfo?.userId)
           .catch(() => undefined);
-        this.notificationPublisher.publishChatMessage(clientId, {
-          agentId,
-          direction: 'incoming',
-          source: 'user',
-          message,
-          userId: userInfo?.userId ?? null,
-          chatId: typeof chatId === 'string' ? chatId : null,
-        });
+        this.notificationPublisher.publish(
+          'chat_message.created',
+          toChatMessageEvent(clientId, {
+            agentId,
+            direction: 'incoming',
+            source: 'user',
+            message,
+            userId: userInfo?.userId ?? null,
+            chatId: typeof chatId === 'string' ? chatId : null,
+          }),
+        );
         this.lastAgentIdBySocket.set(socket.id, agentId);
         this.lastChatMessageBySocket.set(socket.id, message);
         remote.emit(event, sanitizedPayload);
@@ -2158,28 +2190,6 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
 
       this.logger.warn(`Chat plan hydrate failed for agent ${agentId}: ${message}`);
     });
-  }
-
-  private async getAuthHeader(clientId: string): Promise<string> {
-    const client = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    if (client.authenticationType === AuthenticationType.API_KEY) {
-      if (!client.apiKey) throw new BadRequestException('API key not configured for client');
-
-      return `Bearer ${client.apiKey}`;
-    }
-
-    if (client.authenticationType === AuthenticationType.OIDC) {
-      const token = await this.clientsService.getAccessToken(clientId);
-
-      return `Bearer ${token}`;
-    }
-
-    if (client.authenticationType === AuthenticationType.MTLS) {
-      return createClientMtlsAuthorizationHeader(client);
-    }
-
-    throw new BadRequestException(`Unsupported authentication type`);
   }
 
   private buildAgentsWsUrl(endpoint: string): string {

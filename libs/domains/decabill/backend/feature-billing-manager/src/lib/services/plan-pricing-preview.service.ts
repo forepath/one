@@ -1,48 +1,54 @@
-import { DEFAULT_CURRENCY } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
-
 import {
+  type ResolvedInvoiceTaxContext,
+  type ComputeLinesOptions,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+  type TaxContextApi,
+  TAX_CONTEXT,
+} from '@decabill/tax-currency-api';
+import {
+  type AddonInfrastructurePrice,
   CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
   CustomerCloudAccountMode,
-  type SubscriptionPriceVariant,
   normalizeCustomerCloudAccountMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
-import { CustomerCloudCredentialsService } from '../cloud-accounts/services/customer-cloud-credentials.service';
+  normalizeStoredProviderDefaults,
+  resolvePlanAllowedProviders,
+  resolveServiceTypeAllowedProviders,
+  type SubscriptionPriceVariant,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { DEFAULT_CURRENCY, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable, Optional, Inject } from '@nestjs/common';
+
 import {
   addonPricingViewFor,
   ignoresInfrastructureBase,
   planPricingViewFor,
   priceVariantOf,
-} from '../cloud-accounts/utils/customer-cloud-pricing.utils';
+} from '../catalog/utils/customer-cloud-pricing.utils';
+import { CustomerCloudCredentialsService } from '../cloud-accounts/services/customer-cloud-credentials.service';
 import type { PricingPreviewDto } from '../dto/pricing-preview.dto';
 import type { AddonEntity } from '../entities/addon.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
-import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { firstBillingPeriodFrom, firstPeriodDays } from '../utils/first-billing-period.util';
 import { firstRateEnd } from '../utils/first-rate.util';
 import { mergeOrderAddonIds } from '../utils/plan-addons.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../utils/pricing-tax.utils';
 import { resolveOrderProvider } from '../utils/provider-availability.utils';
-import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { readRequestedGeography } from '../utils/provider-location.utils';
-import { resolvePlanAllowedProviders, resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 import { resolveDefaultServerTypeForProvider } from '../utils/provider-server-type.utils';
 
 import { AddonChildrenService } from './addon-children.service';
-import type { AddonInfrastructurePrice } from './addon-module-registry.service';
 import { AddonOrderingService } from './addon-ordering.service';
 import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { AddonService } from './addon.service';
 import { CustomerCatalogPricingService } from './customer-catalog-pricing.service';
-import { InvoiceTaxContextService, type ResolvedInvoiceTaxContext } from './invoice-tax-context.service';
 import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService, type PricingResult } from './pricing.service';
 import { StartRatesService } from './start-rates.service';
-import { TaxCalculationService, type ComputeLinesOptions } from './tax-calculation.service';
 
 export type PlanPricingPreviewRequest = { planId: string } & Pick<
   PricingPreviewDto,
@@ -83,8 +89,8 @@ export interface StartPriceTotals {
 export class PlanPricingPreviewService {
   constructor(
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly serviceTypesRepository: ServiceTypesRepository,
     private readonly planPrices: PlanInfrastructurePriceService,

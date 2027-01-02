@@ -22,8 +22,8 @@
         data-testid="shipment-carrier"
       >
         <option value="" i18n="@@featureShipmentsAdmin-carrierNone">Not set</option>
-        @for (carrier of carriers; track carrier) {
-          <option [value]="carrier">{{ carrierLabel(carrier) }}</option>
+        @for (option of options(); track option.code) {
+          <option [value]="option.code">{{ option.label }}</option>
         }
       </fpc-form-control>
     </fpc-form-field>

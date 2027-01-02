@@ -91,4 +91,4 @@ The generator indexes **paths and API metadata only**. It skips sensitive path n
 
 ## Implementation
 
-Plugin package: `tools/graph` (`@forepath/graph`), sublicensed under AGPL-3.0.
+Plugin package: `tools/graph` (`@forepath/graph`), licensed under AGPL-3.0.

@@ -13,13 +13,19 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { OWN_CUSTOMER } from '@decabill/profiles-api';
 import {
-  CustomerProfileFacade,
   mutateDeliveryAddressSuccess,
   ShopFacade,
   type DeliveryAddress,
   type DeliveryAddressInput,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  AddressFormComponent,
+  type AddressValue,
+  isAddressComplete,
+} from '@forepath/decabill/frontend/ui-address-form';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -34,6 +40,11 @@ import {
   FpcSpinnerComponent,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import {
+  restoreUnderlyingModal,
+  swapToOverlayModal,
+  type ModalSwapState,
+} from '@forepath/shared/frontend/util-modal-flow';
 import { filter, take } from 'rxjs';
 
 import {
@@ -41,24 +52,13 @@ import {
   DEFAULT_BILLING_COUNTRY_CODE,
   type BillingCountryOption,
 } from '../../billing-country-options';
-import {
-  restoreUnderlyingBillingModal,
-  swapToOverlayBillingModal,
-  type BillingModalSwapState,
-} from '../../billing-modal';
 import { DeliveryAddressLinesComponent } from '../delivery-address-lines/delivery-address-lines.component';
 
 /** Form model of one delivery address (strings, as the inputs bind them). */
-interface DeliveryAddressForm {
+interface DeliveryAddressForm extends AddressValue {
   label: string;
   recipientName: string;
   company: string;
-  addressLine1: string;
-  addressLine2: string;
-  postalCode: string;
-  city: string;
-  state: string;
-  country: string;
   phone: string;
   isDefault: boolean;
 }
@@ -98,6 +98,7 @@ function optionalText(value: string): string | null {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AddressFormComponent,
     FpcItemCardComponent,
     DeliveryAddressLinesComponent,
     AsyncPipe,
@@ -118,7 +119,7 @@ function optionalText(value: string): string | null {
 })
 export class DeliveryAddressesModalComponent {
   private readonly shopFacade = inject(ShopFacade);
-  private readonly customerProfileFacade = inject(CustomerProfileFacade);
+  private readonly customerProfileFacade = inject(offeredToken(OWN_CUSTOMER));
   private readonly destroyRef = inject(DestroyRef);
 
   readonly open = model(false);
@@ -128,7 +129,7 @@ export class DeliveryAddressesModalComponent {
   readonly loading$ = this.shopFacade.deliveryAddressesLoading$;
   readonly saving = toSignal(this.shopFacade.deliveryAddressSaving$, { initialValue: false });
   readonly error$ = this.shopFacade.deliveryAddressesError$;
-  readonly customerProfile = toSignal(this.customerProfileFacade.getCustomerProfile$(), { initialValue: null });
+  readonly customerProfile = toSignal(this.customerProfileFacade.profile$, { initialValue: null });
 
   readonly countryOptions: BillingCountryOption[] = BILLING_COUNTRY_OPTIONS;
 
@@ -143,7 +144,7 @@ export class DeliveryAddressesModalComponent {
 
     return address ? this.addressTitle(address) : null;
   });
-  private readonly deleteSwap: BillingModalSwapState = { suspended: false };
+  private readonly deleteSwap: ModalSwapState = { suspended: false };
   form: DeliveryAddressForm = emptyForm(false);
 
   readonly modalTitle = computed(() =>
@@ -244,13 +245,11 @@ export class DeliveryAddressesModalComponent {
   }
 
   isFormValid(): boolean {
-    return Boolean(
-      this.form.recipientName.trim() &&
-        this.form.addressLine1.trim() &&
-        this.form.postalCode.trim() &&
-        this.form.city.trim() &&
-        this.form.country.trim(),
-    );
+    return this.form.recipientName.trim() !== '' && isAddressComplete(this.form);
+  }
+
+  patchAddress(address: AddressValue): void {
+    this.form = { ...this.form, ...address };
   }
 
   submit(): void {
@@ -295,7 +294,7 @@ export class DeliveryAddressesModalComponent {
     }
 
     this.pendingDelete.set(address);
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.open,
       overlayOpen: this.deleteConfirmOpen,
       swapState: this.deleteSwap,
@@ -321,7 +320,7 @@ export class DeliveryAddressesModalComponent {
     }
 
     this.pendingDelete.set(null);
-    restoreUnderlyingBillingModal({ underlyingOpen: this.open, swapState: this.deleteSwap });
+    restoreUnderlyingModal({ underlyingOpen: this.open, swapState: this.deleteSwap });
   }
 
   onModalClosed(): void {
@@ -334,12 +333,11 @@ export class DeliveryAddressesModalComponent {
     this.shopFacade.loadDeliveryAddresses();
 
     // The prefill needs the billing profile; load it once when the store has none yet.
-    this.customerProfileFacade
-      .getCustomerProfile$()
+    this.customerProfileFacade.profile$
       .pipe(
         take(1),
         filter((profile) => !profile),
       )
-      .subscribe(() => this.customerProfileFacade.loadCustomerProfile());
+      .subscribe(() => this.customerProfileFacade.load());
   }
 }

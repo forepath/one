@@ -15,7 +15,11 @@ export interface RenderedEmailBodies {
   text: string;
 }
 
+/** Handlebars sources by template key, for templates that are no files of the application. */
+export type EmailTemplateSources = Readonly<Record<string, RenderedEmailBodies>>;
+
 export interface EmailRenderOptions {
+  templates?: EmailTemplateSources;
   /** Catalog for the `{{t}}` helper (localized templates). */
   messages?: MessageCatalog;
   /** Output language; exposed to templates as `lang` (default `en`). */
@@ -55,8 +59,8 @@ export class EmailTemplateRendererService {
     this.ensureLayoutRegistered(environment, roots, rootsKey);
 
     const renderContext = { ...context, [OUTPUT_LANGUAGE_CONTEXT_KEY]: language };
-    const html = this.compile(environment, roots, rootsKey, templateKey, 'html')(renderContext);
-    let text = this.compile(environment, roots, rootsKey, templateKey, 'text')(renderContext);
+    const html = this.compile(environment, roots, rootsKey, templateKey, 'html', options.templates)(renderContext);
+    let text = this.compile(environment, roots, rootsKey, templateKey, 'text', options.templates)(renderContext);
     const companyName = typeof context.companyName === 'string' ? context.companyName.trim() : '';
     const companyFrom = parseCompanyFrom(context.companyFrom);
 
@@ -98,12 +102,15 @@ export class EmailTemplateRendererService {
     rootsKey: string,
     templateKey: string,
     variant: 'html' | 'text',
+    sources: EmailTemplateSources = {},
   ): Handlebars.TemplateDelegate {
     const key = `${rootsKey}::${templateKey}::${variant}`;
     let template = environment.compiled.get(key);
 
     if (!template) {
-      template = environment.handlebars.compile(loadEmailTemplate(roots, templateKey, variant));
+      template = environment.handlebars.compile(
+        sources[templateKey]?.[variant] ?? loadEmailTemplate(roots, templateKey, variant),
+      );
       environment.compiled.set(key, template);
     }
 

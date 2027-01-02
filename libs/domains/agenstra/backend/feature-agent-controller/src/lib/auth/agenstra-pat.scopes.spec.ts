@@ -48,11 +48,14 @@ describe('AGENSTRA_PAT_SCOPES', () => {
       'websocket:status:read',
       'websocket:status:write',
       'websocket:tickets:read',
+      'websocket:live:read',
       'websocket:pages:read',
       'websocket:vnc:write',
       'users:admin',
       'webhooks:admin',
       'updates:admin',
+      'queues:read',
+      'queues:admin',
       'mcp:write',
     ]);
   });

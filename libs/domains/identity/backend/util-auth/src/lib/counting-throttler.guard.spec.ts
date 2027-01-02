@@ -1,5 +1,6 @@
 import { duplexPair } from 'node:stream';
 
+import { markExchangedPat, markInternalMcpConnection } from '@forepath/shared/backend/util-access';
 import { ExecutionContext } from '@nestjs/common';
 import { ThrottlerException, ThrottlerGuard, type ThrottlerLimitDetail } from '@nestjs/throttler';
 
@@ -11,7 +12,6 @@ jest.mock('@forepath/shared/backend/util-otel/metrics', () => ({
 
 import { BullBoardSkippingThrottlerGuard } from './bull-board-throttler.guard';
 import { CountingThrottlerGuard } from './counting-throttler.guard';
-import { markExchangedPat, markInternalMcpConnection } from './internal-mcp-request';
 
 describe('CountingThrottlerGuard', () => {
   const context = {} as ExecutionContext;

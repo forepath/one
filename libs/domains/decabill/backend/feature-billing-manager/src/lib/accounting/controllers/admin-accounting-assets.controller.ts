@@ -1,9 +1,20 @@
+import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
-import { Body, Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Inject,
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   AccountingDateRangeQueryDto,
   CreateAssetDto,
@@ -20,9 +31,9 @@ import { assertGlobalAccounting } from '../utils/accounting-scope.util';
 @UseGuards(AccountingEnabledGuard)
 export class AdminAccountingAssetsController {
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly assets: AccountingFixedAssetService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
   ) {}
 
   @Get()

@@ -1,0 +1,30 @@
+{
+  "name": "@decabill/platform",
+  "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "dependencies": {
+    "@decabill/platform-api": "*",
+    "@forepath/decabill/backend/util-contributor-host": "*",
+    "@forepath/decabill/backend/util-tenant-query": "*",
+    "@forepath/settings-api": "*",
+    "@forepath/shared/backend/util-access": "*",
+    "@forepath/shared/backend/util-contributors": "*",
+    "@forepath/shared/backend/util-http-context": "*",
+    "@forepath/shared/backend/util-settings-overrides": "*",
+    "@nestjs/common": "11.2.11",
+    "@nestjs/typeorm": "11.0.3",
+    "@shared/backend/util-crypto": "0.0.1",
+    "class-validator": "0.15.1",
+    "typeorm": "1.1.3"
+  }
+}

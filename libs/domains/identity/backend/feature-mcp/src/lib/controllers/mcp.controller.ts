@@ -5,6 +5,7 @@ import {
   getExchangedPatUserId,
   MCP_ACCESS_SCOPE,
   RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend/util-http-context';
 import {
@@ -46,6 +47,7 @@ const FORWARDED_HEADERS = /^(accept|last-event-id|mcp-.+)$/;
  * counted per user before the guards run. The token needs {@link MCP_ACCESS_SCOPE} on top of the scopes of what it runs.
  */
 @SetMetadata(MCP_EXCLUDED_CONTROLLER, true)
+@SignedIn()
 @Controller('mcp')
 @RequireScopes(MCP_ACCESS_SCOPE)
 @Throttle({ default: { limit: MCP_REQUESTS_PER_MINUTE, ttl: 60_000 } })

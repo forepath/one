@@ -1,18 +1,27 @@
 import { hostname } from 'os';
 
-import type { InstanceDependencyHealth } from '@forepath/shared/backend';
-import { getInstalledVersion, resolveInstanceId, resolveServiceRole } from '@forepath/shared/backend';
+import {
+  getInstalledVersion,
+  type InstanceDependencyHealth,
+  resolveInstanceId,
+  resolveServiceRole,
+} from '@forepath/shared/backend';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
 import { InstanceStatusResponseDto } from '../dto/instance-status-response.dto';
 
+import { WaitingLinesService } from './waiting-lines.service';
+
 @Injectable()
 export class InstanceStatusService implements OnModuleInit {
   private startedAt = new Date();
 
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly waitingLines: WaitingLinesService,
+  ) {}
 
   onModuleInit(): void {
     this.startedAt = new Date();
@@ -36,6 +45,7 @@ export class InstanceStatusService implements OnModuleInit {
       startedAt: this.startedAt.toISOString(),
       uptimeSeconds,
       dependencies: await this.probeDependencies(),
+      waitingLines: this.waitingLines.overview(),
     };
   }
 

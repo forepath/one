@@ -1,0 +1,47 @@
+@switch (tab()) {
+  @case ('time') {
+    @if (userId()) {
+      <framework-employee-time-entries [profileId]="recordId()" [employeeUserId]="userId()" />
+    }
+  }
+  @case ('trips') {
+    @if (userId()) {
+      <framework-vehicle-trips-list
+        class="d-flex flex-column flex-grow-1 min-h-0"
+        [driverUserId]="userId()"
+        [driverName]="name()"
+      />
+    }
+  }
+  @case ('fuel') {
+    @if (userId()) {
+      <framework-vehicle-fuel-list
+        class="d-flex flex-column flex-grow-1 min-h-0"
+        [driverUserId]="userId()"
+        [driverName]="name()"
+      />
+    }
+  }
+  @case ('accidents') {
+    @if (userId()) {
+      <framework-vehicle-accidents-list
+        class="d-flex flex-column flex-grow-1 min-h-0"
+        [driverUserId]="userId()"
+        [driverName]="name()"
+      />
+    }
+  }
+  @case ('licences') {
+    @if (userId()) {
+      <framework-employee-licence-checks [driverUserId]="userId()" [driverName]="name()" />
+    }
+  }
+  @case ('lendings') {
+    @if (userId()) {
+      <framework-employee-lendings [borrowerUserId]="userId()" />
+    }
+  }
+  @case ('documents') {
+    <ng-container decabillLinkedDocuments linkType="employee_profile" [targetId]="recordId()" [nested]="false" />
+  }
+}

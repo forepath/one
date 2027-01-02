@@ -1,7 +1,7 @@
 {
   "name": "backend-billing-manager",
   "version": "0.0.0",
-  "license": "BUSL-1.1-or-later",
+  "license": "AGPL-3.0-or-later",
   "private": true,
   "dependencies": {
     "@aws-sdk/client-cloudwatch": "3.1173.0",

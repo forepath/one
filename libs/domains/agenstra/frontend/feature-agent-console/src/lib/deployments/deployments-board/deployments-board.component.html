@@ -198,7 +198,7 @@
             <span class="d-flex align-items-center gap-2 min-w-0">
               <i
                 class="bi bi-{{ providerIcon(row.provider) }} flex-shrink-0"
-                [title]="providerLabel(row.provider)"
+                [title]="providerLabel(row.provider, row.providerName)"
                 aria-hidden="true"
               ></i>
               <span class="text-truncate" [title]="row.name">{{ row.name }}</span>
@@ -349,7 +349,7 @@
                 <span class="d-inline-flex flex-wrap align-items-center gap-2">
                   <span>{{ workflow.connectionLabel }}</span>
                   <fpc-badge color="secondary" [icon]="providerIcon(workflow.provider)">{{
-                    providerLabel(workflow.provider)
+                    providerLabel(workflow.provider, workflow.providerName)
                   }}</fpc-badge>
                 </span>
               </dd>
@@ -803,7 +803,7 @@
           <span class="d-inline-flex flex-wrap align-items-center gap-2">
             <span>{{ workflow.connectionLabel }}</span>
             <fpc-badge color="secondary" [icon]="providerIcon(workflow.provider)">{{
-              providerLabel(workflow.provider)
+              providerLabel(workflow.provider, workflow.providerName)
             }}</fpc-badge>
           </span>
         </dd>

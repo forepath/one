@@ -1,0 +1,17 @@
+{
+  "name": "@decabill/notifications-console",
+  "version": "0.0.1",
+  "license": "BUSL-1.1",
+  "private": true,
+  "sideEffects": false,
+  "dependencies": {
+    "@angular/common": "22.2.7",
+    "@angular/core": "22.2.7",
+    "@decabill/notifications-api": "0.0.1",
+    "@forepath/decabill/frontend/util-contributor-host": "0.0.1",
+    "@forepath/shared/frontend/ui-components": "0.0.1",
+    "@ngrx/effects": "22.0.1",
+    "@ngrx/store": "22.0.1",
+    "rxjs": "7.8.2"
+  }
+}

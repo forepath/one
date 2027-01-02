@@ -7,7 +7,7 @@ sequenceDiagram
     participant Proxy as ClientAgentProxyService
     participant Mgr as Agent Manager<br/>(GET /api/egress/events)
     participant Stats as StatisticsService
-    participant Pub as AgenstraNotificationPublisher
+    participant Pub as AgenstraEventsService
     participant DB as Database
 
     Note over Sched,DB: egress-events-ingest.coordinator / .unit (EGRESS_EVENTS_INGEST_INTERVAL_MS, default 30s)

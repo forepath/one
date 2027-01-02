@@ -1,5 +1,6 @@
 import { posix } from 'node:path';
 
+import type { AgentImplicitContextNames } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   AGENSTRA_WORKSPACE_MOUNT_ROOT,
   AGENT_GRAPH_LIMITS,
@@ -12,76 +13,20 @@ import {
 import type { ContextInjectionPayload } from '../types/context-injection.types';
 
 import { deriveAgentContextItems } from './agent-context-items.utils';
-import type { AgentGraphLayerData } from './agent-graph-builder.utils';
-import { assignAgentGraphCommunities } from './agent-graph-builder.utils';
+import { type AgentGraphLayerData, assignAgentGraphCommunities } from './agent-graph-builder.utils';
 
 /**
  * Prompt reference graphs: which context a prompt had explicitly (attached), implicitly (available) and what the turn
  * actually read (used) or changed (modified). Only references are recorded, never content: ids, names and paths.
  */
 
-/** Names of the implicitly loaded OpenCode configuration (no values: secrets / commands never leave the config). */
-export interface AgentGraphImplicitContext {
-  instructions: string[];
-  skills: string[];
-  mcpServers: string[];
-  commands: string[];
-  agents: string[];
-  plugins: string[];
+/** Names of the implicitly loaded configuration (no values: secrets / commands never leave the config). */
+export interface AgentGraphImplicitContext extends AgentImplicitContextNames {
   capturedAt: string;
 }
 
 const MAX_IMPLICIT_ENTRIES = 100;
 const SHA_PATTERN = /^[0-9a-f]{7,64}$/i;
-
-function names(value: unknown): string[] {
-  if (Array.isArray(value)) {
-    return value
-      .map((entry) => {
-        if (typeof entry === 'string') {
-          return entry;
-        }
-
-        if (entry && typeof entry === 'object') {
-          const record = entry as Record<string, unknown>;
-          const name = record['name'] ?? record['path'] ?? record['id'];
-
-          return typeof name === 'string' ? name : undefined;
-        }
-
-        return undefined;
-      })
-      .filter((entry): entry is string => !!entry && entry.length <= 300)
-      .slice(0, MAX_IMPLICIT_ENTRIES);
-  }
-
-  if (value && typeof value === 'object') {
-    return Object.entries(value as Record<string, unknown>)
-      .filter(
-        ([, entry]) => !(entry && typeof entry === 'object' && (entry as Record<string, unknown>)['disabled'] === true),
-      )
-      .map(([key]) => key)
-      .slice(0, MAX_IMPLICIT_ENTRIES);
-  }
-
-  return [];
-}
-
-/** Summarize an effective OpenCode configuration (v2 layered keys and OpenCode wire keys) by names only. */
-export function summarizeAgentGraphImplicitContext(
-  effective: Record<string, unknown>,
-  capturedAt = new Date(),
-): AgentGraphImplicitContext {
-  return {
-    instructions: names(effective['instructions']),
-    skills: names(effective['skills']),
-    mcpServers: names(effective['mcp'] ?? effective['mcp_servers']),
-    commands: names(effective['commands'] ?? effective['command']),
-    agents: names(effective['agents'] ?? effective['agent']),
-    plugins: names(effective['plugins'] ?? effective['plugin']),
-    capturedAt: capturedAt.toISOString(),
-  };
-}
 
 function reference(
   kind: AgentGraphReferenceKind,

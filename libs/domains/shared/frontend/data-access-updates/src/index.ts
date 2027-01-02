@@ -1,5 +1,6 @@
 export * from './lib/tokens/updates-admin-environment';
 export * from './lib/types/updates.types';
+export * from './lib/labels/service.labels';
 export * from './lib/services/updates.service';
 export * from './lib/state/admin-updates/admin-updates.actions';
 export * from './lib/state/admin-updates/admin-updates.reducer';

@@ -84,7 +84,7 @@ VALKEY_KEY_PREFIX=decabill-billing
 # Queue (local all-in-one)
 QUEUE_ROLE=all
 QUEUE_BULL_BOARD_ENABLED=true
-QUEUE_BULL_BOARD_PASSWORD=bullmq
+QUEUE_BULL_BOARD_PASSWORD=choose-a-password
 
 # Authentication (choose one)
 AUTHENTICATION_METHOD=api-key
@@ -218,7 +218,7 @@ nx build decabill-frontend-docs
 When `QUEUE_ROLE=all` or `api` with `QUEUE_BULL_BOARD_ENABLED=true`:
 
 - URL: `http://localhost:3200/admin/queues`
-- Default credentials: `admin` / `bullmq` (override via env)
+- Credentials: `QUEUE_BULL_BOARD_USERNAME` (default `admin`) and your `QUEUE_BULL_BOARD_PASSWORD`
 
 See **[Background Jobs](./background-jobs.md)**.
 

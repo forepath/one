@@ -1,37 +1,39 @@
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
+import {
+  CUSTOMER_CLOUD_TEARDOWN_MAX_ATTEMPTS,
+  isDomainProvider,
+  resolveItemProvider as resolveSubscriptionItemProvider,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { openPositionCurrency } from '@forepath/shared/shared/util-currency';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
-import { CUSTOMER_CLOUD_TEARDOWN_MAX_ATTEMPTS } from '../cloud-accounts/constants/customer-cloud.constants';
 import { CustomerCloudAccountNoticesService } from '../cloud-accounts/services/customer-cloud-account-notices.service';
 import {
   CustomerCloudCredentialsService,
   resolveItemCredentials,
 } from '../cloud-accounts/services/customer-cloud-credentials.service';
+import { HostnameReservationService } from '../dns/services/hostname-reservation.service';
 import { LeasedHostnameDnsService } from '../dns/services/leased-hostname-dns.service';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import type { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { type SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
 import { NodeAgentAdminService } from '../node-agents/services/node-agent-admin.service';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { ScriptDeliveryService } from '../servers/services/script-delivery.service';
 import { SubscriptionShippingService } from '../shipping/services/subscription-shipping.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
-import { openPositionCurrency } from '../utils/currency-amount.util';
+import { ServerTeardownService } from '../subscriptions/services/server-teardown.service';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
-import { resolveItemProvider as resolveSubscriptionItemProvider } from '../utils/provider-selection.utils';
-import { isDomainProvider } from '../utils/service-kind.utils';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
-import { BillingOutputLanguageService } from './billing-output-language.service';
 import { CustomerBillingLockService } from './customer-billing-lock.service';
-import { HostnameReservationService } from './hostname-reservation.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
-import { ScriptDeliveryService } from './script-delivery.service';
-import { ServerTeardownService } from './server-teardown.service';
 import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
 import { WithdrawalRefundService } from './withdrawal-refund.service';
 
@@ -54,8 +56,8 @@ export class SubscriptionTeardownService {
     private readonly hostnameReservationService: HostnameReservationService,
     private readonly serviceHostnameDnsService: ServiceHostnameDnsService,
     private readonly withdrawalRefundService: WithdrawalRefundService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
     private readonly addonLifecycleService: AddonLifecycleService,
     private readonly serverTeardown: ServerTeardownService,
     private readonly chargePeriods: SubscriptionChargePeriodService,
@@ -63,7 +65,7 @@ export class SubscriptionTeardownService {
     @Optional() private readonly subscriptionShipping?: SubscriptionShippingService,
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
     @Optional() private readonly nodeAgentAdmin?: NodeAgentAdminService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
     @Optional() private readonly leasedHostnameDns?: LeasedHostnameDnsService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
     @Optional() private readonly cloudAccountNotices?: CustomerCloudAccountNoticesService,

@@ -1,7 +1,6 @@
 import {
   AgentChatSessionEntity,
   AgentEgressEventEntity,
-  AgentEntity,
   AgentDirectoryIndexEntity,
   AgentEnvironmentVariableEntity,
   AgentGraphEntity,
@@ -12,6 +11,8 @@ import {
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import { CorrelationAwareTypeOrmLogger } from '@forepath/shared/backend/util-http-context';
 import { DataSource, DataSourceOptions } from 'typeorm';
+
+import { AREAS } from './areas';
 
 function parseTypeOrmLogLevelsFromEnv(
   raw: string | undefined,
@@ -42,7 +43,6 @@ export const typeormConfig: DataSourceOptions = {
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_DATABASE || 'agent_manager',
   entities: [
-    AgentEntity,
     AgentDirectoryIndexEntity,
     AgentGraphEntity,
     AgentGraphPromptEntity,
@@ -52,6 +52,7 @@ export const typeormConfig: DataSourceOptions = {
     AgentMessageEntity,
     AgentMessageEventEntity,
     WorkspaceConfigurationOverrideEntity,
+    ...AREAS.flatMap(({ entities = [] }) => entities),
   ],
   // Migration paths:
   // - In development with TypeScript: use path from workspace root

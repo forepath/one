@@ -1,0 +1,47 @@
+{
+  "name": "decabill-contributor-antivirus-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/antivirus/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:contributor",
+    "contributor:antivirus",
+    "license:busl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/antivirus/backend",
+        "main": "libs/domains/decabill/contributors/antivirus/backend/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/antivirus/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/antivirus/backend/*.md",
+          "libs/domains/decabill/contributors/antivirus/backend/LICENSE",
+          {
+            "input": "libs/domains/decabill/contributors/antivirus/backend/src",
+            "glob": "{i18n,spec,templates}/**/!(*.ts)",
+            "output": "./src"
+          }
+        ]
+      }
+    },
+    "pack-contributor": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "build",
+        {
+          "projects": ["decabill-contributor-antivirus-console"],
+          "target": "build"
+        }
+      ],
+      "cache": false,
+      "options": {
+        "command": "rm -rf tmp/contributor-packages/antivirus && npx nx run release-integrity:contributor-package -- create --from dist/libs/domains/decabill/contributors/antivirus/backend --console dist/libs/domains/decabill/contributors/antivirus/console --description libs/domains/decabill/contributors/antivirus/backend/contributor.json --version 0.0.0 --out tmp/contributor-packages/antivirus"
+      }
+    }
+  }
+}

@@ -1,8 +1,8 @@
+import { WORKSPACES, WORKSPACE_ACCESS } from '@agenstra/workspaces-api';
 import { ClientUsersRepository, UserRole } from '@forepath/identity/backend';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { TicketAutomationRunsStatusRepository } from '../repositories/ticket-automation-runs-status.repository';
 import { UserChatSessionReadStateRepository } from '../repositories/user-chat-session-read-state.repository';
 import { UserEnvironmentReadStateRepository } from '../repositories/user-environment-read-state.repository';
@@ -12,7 +12,6 @@ import { AgentConsoleStatusService } from './agent-console-status.service';
 import { ClientAgentMessagesProxyService } from './client-agent-messages-proxy.service';
 import { ClientAgentProxyService } from './client-agent-proxy.service';
 import { ClientAgentVcsProxyService } from './client-agent-vcs-proxy.service';
-import { ClientsService } from './clients.service';
 
 const PRIMARY_CHAT_ID = 'chat-primary';
 const USER_CHAT_ID = 'chat-user';
@@ -79,8 +78,8 @@ describe('AgentConsoleStatusService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AgentConsoleStatusService,
-        { provide: ClientsService, useValue: clientsService },
-        { provide: ClientsRepository, useValue: clientsRepository },
+        { provide: WORKSPACE_ACCESS, useValue: clientsService },
+        { provide: WORKSPACES, useValue: clientsRepository },
         { provide: ClientUsersRepository, useValue: clientUsersRepository },
         { provide: UserEnvironmentReadStateRepository, useValue: readStateRepository },
         { provide: UserChatSessionReadStateRepository, useValue: chatReadStateRepository },

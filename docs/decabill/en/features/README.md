@@ -326,6 +326,18 @@ Toasts for results and live events, kept in a notification center behind the bel
 
 Admin read-only virtual tree of invoice, supplier, and DATEV files with per-tenant and unified views gated by `TENANTS_ALLOW_GLOBAL_VIEWS`.
 
+### [Packages](./packages.md)
+
+Check additional packages before they run inside the application, and confirm those without a trusted signature.
+
+### [Building packages](./building-packages.md)
+
+How developers write a package: one description, the rules, and how the package is created.
+
+### [Queues](./queues.md)
+
+State of background jobs, schedules and services (administrators)
+
 ### [Webhooks](./webhooks.md)
 
 Tenant-scoped outbound webhook endpoints for billing lifecycle events with signed HTTPS deliveries.
@@ -621,7 +633,7 @@ Optional Prometheus metrics scrape and OTLP export for the billing manager. Disa
 - Kill switch via `OTEL_ENABLED`
 - Prometheus exposition at `/otel/metrics` (outside `/api`)
 - HTTP Basic auth for scrapers
-- BullMQ queue job gauges for the billing queue
+- BullMQ job gauges per queue
 - Host and runtime metrics
 
 ## Feature Relationships

@@ -1,4 +1,13 @@
+import type {
+  HostIsolationCapabilitiesDto as ReportedCapabilities,
+  IsolationLevel,
+  IsolationLevelCapabilityDto,
+  IsolationRuntimeState,
+} from '@agenstra/containers-api';
+
 import type { AgentTypeCapabilities } from '../agents/agents.types';
+
+export type { IsolationLevel, IsolationLevelCapabilityDto, IsolationRuntimeState };
 
 // Types based on OpenAPI spec
 /** How the controller authenticates against the workspace's agent-manager. */
@@ -20,52 +29,12 @@ export interface AgentTypeInfo {
   capabilities: AgentTypeCapabilities;
 }
 
-/**
- * Container isolation level of an environment:
- * `microvm` = KVM microVM with its own guest kernel (launcher container on `runc`),
- * `sandboxed-kvm` = gVisor on its KVM platform (`runsc-kvm`, hardware virtualization),
- * `sandboxed` = gVisor (`runsc-systrap`), `standard` = Docker's default runtime (`runc`).
- */
-export type IsolationLevel = 'standard' | 'sandboxed' | 'sandboxed-kvm' | 'microvm';
-
-/** Runtime state of an isolation level on a workspace host (derived from real runtime probes). */
-export type IsolationRuntimeState =
-  | 'ready'
-  | 'unsupported'
-  | 'installation-failed'
-  | 'probe-failed'
-  | 'disabled-by-admin';
-
-export interface IsolationLevelCapabilityDto {
-  /** Strength rank (`1` = standard, `2` = sandboxed, `3` = sandboxed-kvm, `4` = microvm). */
-  rank: number;
-  /** Docker runtime name used for this level (`runc`, `runsc-systrap`, `runsc-kvm`). */
-  runtime: string;
-  state: IsolationRuntimeState;
-  /** Stable machine-readable reason when the level is not `ready`. */
-  reasonCode?: string | null;
-  /** Short operator-facing explanation. */
-  reason?: string | null;
-}
-
-export interface IsolationLevelsDto {
-  standard: IsolationLevelCapabilityDto;
-  sandboxed: IsolationLevelCapabilityDto;
-  /** Optional: agent controllers that predate the level do not report it. */
-  'sandboxed-kvm'?: IsolationLevelCapabilityDto;
-  /** Optional: agent controllers that predate the level do not report it. */
-  microvm?: IsolationLevelCapabilityDto;
-}
+/** Older agent controllers do not report the levels above `sandboxed`. */
+export type IsolationLevelsDto = Record<'standard' | 'sandboxed', IsolationLevelCapabilityDto> &
+  Partial<Record<'sandboxed-kvm' | 'microvm', IsolationLevelCapabilityDto>>;
 
 /** Raw isolation capability record reported by the agent manager (`config.isolation`). */
-export interface HostIsolationCapabilitiesDto {
-  revision: string;
-  probedAt: string | null;
-  probing: boolean;
-  levels: IsolationLevelsDto;
-  recommendedLevel: IsolationLevel | null;
-  availableLevels: IsolationLevel[];
-}
+export type HostIsolationCapabilitiesDto = Omit<ReportedCapabilities, 'levels'> & { levels: IsolationLevelsDto };
 
 /** Container isolation summary of a workspace host (`GET /clients/:id/isolation`). */
 export interface ClientIsolationSummaryDto {

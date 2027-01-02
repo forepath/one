@@ -52,6 +52,11 @@ export class MessageCatalog {
     return new MessageCatalog(merged);
   }
 
+  /** This catalog and more messages. Keys that exist already are refused. */
+  with(...owners: LanguageMessageCatalogs[]): MessageCatalog {
+    return MessageCatalog.merge(this.catalogs, ...owners);
+  }
+
   has(key: string): boolean {
     return key in (this.catalogs[FALLBACK_OUTPUT_LANGUAGE] ?? {});
   }

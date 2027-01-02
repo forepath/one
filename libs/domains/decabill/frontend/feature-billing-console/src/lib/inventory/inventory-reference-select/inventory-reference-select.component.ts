@@ -10,13 +10,14 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { PROFILE_DIRECTORY } from '@decabill/profiles-api';
 import {
   AdminBillingService,
-  AdminCustomerProfilesService,
   AdminOffersService,
   AdminProjectsService,
   AdminSupplierInvoicesService,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { FpcBadgeComponent, FpcTypeaheadSelectComponent } from '@forepath/shared/frontend/ui-components';
 import {
   catchError,
@@ -105,7 +106,7 @@ export class InventoryReferenceSelectComponent {
   private readonly offers = inject(AdminOffersService);
   private readonly supplierInvoices = inject(AdminSupplierInvoicesService);
   private readonly projects = inject(AdminProjectsService);
-  private readonly customers = inject(AdminCustomerProfilesService);
+  private readonly customers = inject(offeredToken(PROFILE_DIRECTORY));
   private readonly destroyRef = inject(DestroyRef);
 
   readonly placeholder = $localize`:@@featureInventoryReference-placeholder:Search invoice, offer, project, customer…`;
@@ -223,7 +224,7 @@ export class InventoryReferenceSelectComponent {
         ),
       ),
       safe(
-        this.customers.list(page).pipe(
+        this.customers.listCustomers(page).pipe(
           map((response) =>
             response.items
               .filter((customer) => nonEmpty(customer.customerNumber))

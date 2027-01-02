@@ -1,0 +1,3194 @@
+paths:
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager:
+    get:
+      summary: 'Backups of a service'
+      operationId: backupsServiceOverview
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'Plans with their state, next and last backup, and the state of the tools on the server.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupServiceOverview'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager/content-options:
+    get:
+      summary: 'What a plan can select'
+      operationId: backupsContentOptions
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'Compose projects, volumes and applications, read live from the server (null: not available right now).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupContentOptions'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager/setup:
+    post:
+      summary: 'Install the backup tools again'
+      operationId: backupsRetrySetup
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Runs in the background; the overview shows the result.'
+      responses:
+        '202':
+          description: 'Accepted'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager/plans:
+    post:
+      summary: 'Create a plan'
+      operationId: backupsCreatePlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'At most 20 plans per service. Without `targetId` the backups follow the default target.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackupPlanInput'
+      responses:
+        '201':
+          description: 'Created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupPlan'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager/plans/{planId}:
+    put:
+      summary: 'Change a plan'
+      operationId: backupsUpdatePlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Replaces the plan. A new schedule counts from now.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackupPlanInput'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupPlan'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete a plan'
+      operationId: backupsDeletePlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Its backups stay listed and restorable.'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager/plans/{planId}/run:
+    post:
+      summary: 'Back up now'
+      operationId: backupsRunPlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Queues a backup of the plan.'
+      responses:
+        '202':
+          description: 'Accepted'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string, format: uuid }
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/backup-manager/recovery-kit:
+    post:
+      summary: 'Recovery kit'
+      operationId: backupsRecoveryKit
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Folders and encryption passwords of the backup sets, to open them with restic without Decabill. Needs the account password and the second factor (accounts with a local password). Login data of the targets is never part of it. Only for the customer, never for admins.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackupRecoveryKitRequest'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRecoveryKit'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/services:
+    get:
+      summary: 'Services with backups'
+      operationId: backupsListServices
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'For filters, connection tests and restore destinations.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BackupServiceRow'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/targets:
+    get:
+      summary: 'Backup targets'
+      operationId: backupsListTargets
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'Credentials are never returned; `storedCredentials` names what is stored.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: 'Add a target'
+      operationId: backupsCreateTarget
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'The first target of a customer becomes the default. Customers get 403 `ADDON_NOT_OFFERED` when no active plan offers the add-on and none of their services has it.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBackupTarget'
+      responses:
+        '201':
+          description: 'Created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/targets/{id}:
+    get:
+      summary: 'One target'
+      operationId: backupsGetTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'One backup target.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: 'Change a target'
+      operationId: backupsUpdateTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Omitted credentials stay. A changed address needs the login data again (`credentials_required`). SFTP: leave out `config.hostKeys` to keep the pinned host keys (host and port unchanged); an empty list removes them, and the next connection trusts the key the server shows. Customers get 403 `ADDON_NOT_OFFERED` when no active plan offers the add-on and none of their services has it.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBackupTarget'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Remove a target'
+      operationId: backupsDeleteTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Forgets the target and the backups listed on it; the data on the target stays. Refused while a plan names it (`target_in_use`) or a backup or restore runs (`target_busy`).'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/targets/{id}/default:
+    post:
+      summary: 'Make a target the default'
+      operationId: backupsSetDefaultTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Plans without an own target follow with their next backup. Customers get 403 `ADDON_NOT_OFFERED` when no active plan offers the add-on and none of their services has it.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/targets/{id}/test:
+    post:
+      summary: 'Test the connection'
+      operationId: backupsTestTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Writes, reads and deletes a small file from the server of the named service. The result is in `status` and `lastError`.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestBackupTarget'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/backups:
+    get:
+      summary: 'Backups'
+      operationId: backupsList
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 100 }
+          description: 'Part of the service or plan name.'
+        - name: subscriptionItemId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this service.'
+        - name: planId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this plan.'
+        - name: status
+          in: query
+          required: false
+          schema:
+            {
+              type: string,
+              enum: [queued, running, succeeded, warning, failed, canceled],
+            }
+          description: 'Only this status.'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+          description: 'Page size.'
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+          description: 'Rows to skip.'
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'Newest first, including failed attempts and backups of ended services.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupList'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/backups/{id}:
+    get:
+      summary: 'One backup'
+      operationId: backupsGet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'With log, contents and database exports.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupDetail'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete a backup'
+      operationId: backupsDelete
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: keepData
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+          description: 'Only remove the entry.'
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'The data is removed in the background through a server of the customer. With `keepData=true` only the entry goes (needed when no server can reach the target).'
+      responses:
+        '202':
+          description: 'Accepted'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/backups/{id}/cancel:
+    post:
+      summary: 'Cancel a backup'
+      operationId: backupsCancel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Stops a queued or running backup.'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/backups/{id}/browse:
+    get:
+      summary: 'Content of a backup'
+      operationId: backupsBrowse
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: path
+          in: query
+          required: false
+          schema: { type: string, maxLength: 4096, default: / }
+          description: 'Absolute folder.'
+        - name: viaItemId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Service whose server reads the backup (default: the backed-up one).'
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'One folder, read live through a server of the customer (at most 1000 entries).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupBrowse'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/backups/{id}/restore:
+    post:
+      summary: 'Restore a backup'
+      operationId: backupsRestore
+      x-mcp-access: delete
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'To the same or another service of the same customer. What gets overwritten is backed up first unless `safetyBackup` is false. Restoring the entire server needs the same operating system version, keeps network, boot and SSH settings and restarts the server.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBackupRestore'
+      responses:
+        '202':
+          description: 'Accepted'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRestore'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/restores:
+    get:
+      summary: 'Restores'
+      operationId: backupsListRestores
+      parameters:
+        - name: subscriptionItemId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this service.'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+          description: 'Page size.'
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+          description: 'Rows to skip.'
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'Newest first.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRestoreList'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/restores/{id}:
+    get:
+      summary: 'One restore'
+      operationId: backupsGetRestore
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:read
+      description: 'With log.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRestore'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /contributor/addon/backup-manager/restores/{id}/cancel:
+    post:
+      summary: 'Cancel a restore'
+      operationId: backupsCancelRestore
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:write
+      description: 'Only before it started to change the server.'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/backup-manager:
+    get:
+      summary: 'Backups of a service (any customer)'
+      operationId: backupsAdminServiceOverview
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Plans with their state, next and last backup, and the state of the tools on the server.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupServiceOverview'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/backup-manager/content-options:
+    get:
+      summary: 'What a plan can select (any customer)'
+      operationId: backupsAdminContentOptions
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Compose projects, volumes and applications, read live from the server (null: not available right now).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupContentOptions'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/backup-manager/setup:
+    post:
+      summary: 'Install the backup tools again (any customer)'
+      operationId: backupsAdminRetrySetup
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Runs in the background; the overview shows the result.'
+      responses:
+        '202':
+          description: 'Accepted'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/backup-manager/plans:
+    post:
+      summary: 'Create a plan (any customer)'
+      operationId: backupsAdminCreatePlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'At most 20 plans per service. Without `targetId` the backups follow the default target.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackupPlanInput'
+      responses:
+        '201':
+          description: 'Created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupPlan'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/backup-manager/plans/{planId}:
+    put:
+      summary: 'Change a plan (any customer)'
+      operationId: backupsAdminUpdatePlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Replaces the plan. A new schedule counts from now.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackupPlanInput'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupPlan'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete a plan (any customer)'
+      operationId: backupsAdminDeletePlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Its backups stay listed and restorable.'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/backup-manager/plans/{planId}/run:
+    post:
+      summary: 'Back up now (any customer)'
+      operationId: backupsAdminRunPlan
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: planId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Queues a backup of the plan.'
+      responses:
+        '202':
+          description: 'Accepted'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string, format: uuid }
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/services:
+    get:
+      summary: 'Services with backups (any customer)'
+      operationId: backupsAdminListServices
+      parameters:
+        - name: userId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this customer.'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'For filters, connection tests and restore destinations. `userId` is required.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BackupServiceRow'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/targets:
+    get:
+      summary: 'Backup targets (any customer)'
+      operationId: backupsAdminListTargets
+      parameters:
+        - name: userId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this customer.'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Credentials are never returned; `storedCredentials` names what is stored.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: 'Add a target (any customer)'
+      operationId: backupsAdminCreateTarget
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'The first target of a customer becomes the default. `userId` names the customer.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBackupTarget'
+      responses:
+        '201':
+          description: 'Created'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/targets/{id}:
+    get:
+      summary: 'One target (any customer)'
+      operationId: backupsAdminGetTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'One backup target.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: 'Change a target (any customer)'
+      operationId: backupsAdminUpdateTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Omitted credentials stay. A changed address needs the login data again (`credentials_required`).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBackupTarget'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Remove a target (any customer)'
+      operationId: backupsAdminDeleteTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Forgets the target and the backups listed on it; the data on the target stays. Refused while a plan names it (`target_in_use`) or a backup or restore runs (`target_busy`).'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/targets/{id}/default:
+    post:
+      summary: 'Make a target the default (any customer)'
+      operationId: backupsAdminSetDefaultTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Plans without an own target follow with their next backup.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/targets/{id}/test:
+    post:
+      summary: 'Test the connection (any customer)'
+      operationId: backupsAdminTestTarget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Writes, reads and deletes a small file from the server of the named service. The result is in `status` and `lastError`.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestBackupTarget'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupTarget'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/backups:
+    get:
+      summary: 'Backups (any customer)'
+      operationId: backupsAdminList
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 100 }
+          description: 'Part of the service or plan name.'
+        - name: subscriptionItemId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this service.'
+        - name: planId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this plan.'
+        - name: status
+          in: query
+          required: false
+          schema:
+            {
+              type: string,
+              enum: [queued, running, succeeded, warning, failed, canceled],
+            }
+          description: 'Only this status.'
+        - name: userId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this customer.'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+          description: 'Page size.'
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+          description: 'Rows to skip.'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Newest first, including failed attempts and backups of ended services.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupList'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/backups/{id}:
+    get:
+      summary: 'One backup (any customer)'
+      operationId: backupsAdminGet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'With log, contents and database exports.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupDetail'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: 'Delete a backup (any customer)'
+      operationId: backupsAdminDelete
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: keepData
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+          description: 'Only remove the entry.'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'The data is removed in the background through a server of the customer. With `keepData=true` only the entry goes (needed when no server can reach the target).'
+      responses:
+        '202':
+          description: 'Accepted'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/backups/{id}/cancel:
+    post:
+      summary: 'Cancel a backup (any customer)'
+      operationId: backupsAdminCancel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Stops a queued or running backup.'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/backups/{id}/browse:
+    get:
+      summary: 'Content of a backup (any customer)'
+      operationId: backupsAdminBrowse
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: path
+          in: query
+          required: false
+          schema: { type: string, maxLength: 4096, default: / }
+          description: 'Absolute folder.'
+        - name: viaItemId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Service whose server reads the backup (default: the backed-up one).'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'One folder, read live through a server of the customer (at most 1000 entries).'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupBrowse'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/backups/{id}/restore:
+    post:
+      summary: 'Restore a backup (any customer)'
+      operationId: backupsAdminRestore
+      x-mcp-access: delete
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'To the same or another service of the same customer. What gets overwritten is backed up first unless `safetyBackup` is false. Restoring the entire server needs the same operating system version, keeps network, boot and SSH settings and restarts the server.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBackupRestore'
+      responses:
+        '202':
+          description: 'Accepted'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRestore'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/restores:
+    get:
+      summary: 'Restores (any customer)'
+      operationId: backupsAdminListRestores
+      parameters:
+        - name: subscriptionItemId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this service.'
+        - name: userId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: 'Only this customer.'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+          description: 'Page size.'
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+          description: 'Rows to skip.'
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Newest first.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRestoreList'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/restores/{id}:
+    get:
+      summary: 'One restore (any customer)'
+      operationId: backupsAdminGetRestore
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'With log.'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupRestore'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/contributor/addon/backup-manager/restores/{id}/cancel:
+    post:
+      summary: 'Cancel a restore (any customer)'
+      operationId: backupsAdminCancelRestore
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      security:
+        - bearerAuth:
+            - backups:admin
+      description: 'Only before it started to change the server.'
+      responses:
+        '204':
+          description: 'Done'
+        '400':
+          description: 'Invalid input'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not allowed or suspended service'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Not possible right now (`code` names the reason)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    BackupTargetConfig:
+      type: object
+      description: 'Settings of a target; only the fields of its type are kept.'
+      properties:
+        host: { type: string, maxLength: 253, description: 'SFTP, FTPS, FTP.' }
+        port: { type: integer, minimum: 1, maximum: 65535 }
+        username: { type: string, maxLength: 255 }
+        path:
+          { type: string, maxLength: 512, description: 'Folder on the target.' }
+        endpoint:
+          {
+            type: string,
+            maxLength: 512,
+            description: 'S3: URL of the storage service (empty: AWS).',
+          }
+        region: { type: string, maxLength: 64 }
+        bucket: { type: string, maxLength: 255 }
+        accessKeyId: { type: string, maxLength: 255 }
+        pathStyle: { type: boolean }
+        url: { type: string, maxLength: 1024, description: 'WebDAV.' }
+        hostKeys:
+          {
+            type: array,
+            maxItems: 10,
+            items: { type: string },
+            description: 'SFTP: pinned host keys, one `type key` per entry. Only these are accepted. When a target is changed without this field, the pinned keys stay as long as host and port are the same; with another host or port they are removed. An empty list removes them (unpins): the next connection then trusts and pins whatever key the server shows. Only send an empty list for that.',
+          }
+        implicitTls:
+          { type: boolean, description: 'FTPS: TLS from the first byte.' }
+    BackupTargetCredentials:
+      type: object
+      description: 'Login data (write-only, stored encrypted).'
+      properties:
+        password: { type: string, writeOnly: true, maxLength: 1024 }
+        privateKey:
+          {
+            type: string,
+            writeOnly: true,
+            maxLength: 16384,
+            description: 'SFTP: PEM or OpenSSH format.',
+          }
+        passphrase: { type: string, writeOnly: true, maxLength: 1024 }
+        secretAccessKey:
+          { type: string, writeOnly: true, maxLength: 1024, description: 'S3.' }
+    CreateBackupTarget:
+      type: object
+      description: 'New backup target.'
+      required: [name, type, config, credentials]
+      properties:
+        name: { type: string, maxLength: 100 }
+        type: { type: string, enum: [s3, sftp, ftps, ftp, webdav] }
+        config: { $ref: '#/components/schemas/BackupTargetConfig' }
+        credentials: { $ref: '#/components/schemas/BackupTargetCredentials' }
+        isDefault: { type: boolean }
+        userId:
+          {
+            type: string,
+            format: uuid,
+            description: 'Admins only: the customer.',
+          }
+    UpdateBackupTarget:
+      type: object
+      description: 'Changes of a target; omitted parts stay.'
+      properties:
+        name: { type: string, maxLength: 100 }
+        config: { $ref: '#/components/schemas/BackupTargetConfig' }
+        credentials: { $ref: '#/components/schemas/BackupTargetCredentials' }
+    TestBackupTarget:
+      type: object
+      description: 'The service whose server tests the connection.'
+      required: [subscriptionItemId]
+      properties:
+        subscriptionItemId: { type: string, format: uuid }
+    BackupTarget:
+      type: object
+      description: 'Backup target (never with credentials).'
+      required:
+        [
+          id,
+          userId,
+          name,
+          type,
+          config,
+          storedCredentials,
+          unencrypted,
+          hostKeyFingerprints,
+          isDefault,
+          status,
+          lastVerifiedAt,
+          lastError,
+          planCount,
+          backupCount,
+          createdAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        name: { type: string }
+        type: { type: string, enum: [s3, sftp, ftps, ftp, webdav] }
+        config: { $ref: '#/components/schemas/BackupTargetConfig' }
+        storedCredentials: { type: array, items: { type: string } }
+        unencrypted:
+          {
+            type: boolean,
+            description: 'Login data or contents travel unencrypted.',
+          }
+        hostKeyFingerprints: { type: array, items: { type: string } }
+        isDefault: { type: boolean }
+        status: { type: string, enum: [unverified, verified, failed] }
+        lastVerifiedAt: { type: string, format: date-time, nullable: true }
+        lastError:
+          {
+            type: string,
+            nullable: true,
+            description: 'One of the `BackupErrorCode` values.',
+          }
+        planCount: { type: integer }
+        backupCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+    BackupErrorCode:
+      type: string
+      enum:
+        [
+          target_missing,
+          target_unreachable,
+          target_login_failed,
+          target_host_key_mismatch,
+          target_not_writable,
+          target_certificate_invalid,
+          set_missing,
+          wrong_password,
+          tools_missing,
+          server_unreachable,
+          server_busy,
+          nothing_to_back_up,
+          backup_failed,
+          check_failed,
+          no_space,
+          os_mismatch,
+          project_exists,
+          docker_missing,
+          swarm_task_running,
+          swarm_member,
+          volume_conflict,
+          volume_incomplete,
+          database_closed,
+          restore_failed,
+          safety_backup_failed,
+          interrupted,
+          timeout,
+        ]
+    BackupSchedule:
+      type: object
+      description: 'When backups start.'
+      required: [frequency, time, timezone]
+      properties:
+        frequency: { type: string, enum: [hourly, daily, weekly, monthly] }
+        everyHours: { type: integer, enum: [1, 2, 3, 4, 6, 8, 12] }
+        time:
+          {
+            type: string,
+            pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$',
+            description: 'In `timezone`; hourly: only the minute counts.',
+          }
+        weekday:
+          { type: integer, minimum: 1, maximum: 7, description: '1 = Monday.' }
+        dayOfMonth: { type: integer, minimum: 1, maximum: 28 }
+        timezone: { type: string, maxLength: 64, example: Europe/Berlin }
+    BackupContents:
+      type: object
+      description: 'What is backed up. `entireServer` includes everything else.'
+      required: [entireServer, paths, excludes, projects, volumes, applications]
+      properties:
+        entireServer: { type: boolean }
+        paths:
+          {
+            type: array,
+            maxItems: 64,
+            items: { type: string },
+            description: 'Absolute folders or files.',
+          }
+        excludes:
+          {
+            type: array,
+            maxItems: 64,
+            items: { type: string },
+            description: 'Patterns to leave out.',
+          }
+        projects:
+          {
+            type: array,
+            maxItems: 64,
+            items: { type: string },
+            description: 'Compose projects (Containers add-on).',
+          }
+        volumes:
+          {
+            type: array,
+            maxItems: 64,
+            items: { type: string },
+            description: 'Docker volumes (Containers add-on).',
+          }
+        applications:
+          {
+            type: array,
+            maxItems: 64,
+            items: { type: string },
+            description: 'Installation ids of the Application Store.',
+          }
+    BackupRetention:
+      type: object
+      description: 'How many daily, weekly and monthly backups stay.'
+      required: [daily, weekly, monthly]
+      properties:
+        daily: { type: integer, minimum: 0, maximum: 365 }
+        weekly: { type: integer, minimum: 0, maximum: 260 }
+        monthly: { type: integer, minimum: 0, maximum: 120 }
+    BackupPlanInput:
+      type: object
+      description: 'Backup plan.'
+      required:
+        [
+          name,
+          enabled,
+          mode,
+          fullInterval,
+          schedule,
+          contents,
+          retention,
+          stopContainers,
+        ]
+      properties:
+        name: { type: string, maxLength: 100 }
+        enabled: { type: boolean }
+        targetId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: 'Null: the default target.',
+          }
+        mode:
+          {
+            type: string,
+            enum: [incremental, full],
+            description: 'full: every backup is an independent, complete copy.',
+          }
+        fullInterval:
+          {
+            type: string,
+            enum: [never, weekly, monthly, quarterly],
+            description: 'How often an incremental plan starts a new, independent copy.',
+          }
+        schedule: { $ref: '#/components/schemas/BackupSchedule' }
+        contents: { $ref: '#/components/schemas/BackupContents' }
+        retention: { $ref: '#/components/schemas/BackupRetention' }
+        stopContainers:
+          {
+            type: boolean,
+            description: 'Stop containers while their files are copied. Not together with pauseContainers.',
+          }
+        pauseContainers:
+          {
+            type: boolean,
+            description: 'Pause containers for a moment for a consistent copy (like the state after a power cut; database exports stay the main backup of databases). Not together with stopContainers. Omitted: stays as it is, false for new plans.',
+          }
+        maxPauseSeconds:
+          {
+            type: integer,
+            minimum: 5,
+            maximum: 300,
+            description: 'Longest pause; the containers go on afterwards in any case. Omitted: stays as it is, 60 for new plans.',
+          }
+    BackupPlan:
+      type: object
+      description: 'Backup plan with its state.'
+      required:
+        [
+          id,
+          subscriptionId,
+          subscriptionItemId,
+          name,
+          enabled,
+          targetId,
+          mode,
+          fullInterval,
+          schedule,
+          contents,
+          retention,
+          stopContainers,
+          pauseContainers,
+          maxPauseSeconds,
+          effectiveTargetId,
+          effectiveTargetName,
+          state,
+          nextRunAt,
+          lastRunAt,
+          lastSuccessAt,
+          lastError,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        subscriptionId: { type: string, format: uuid }
+        subscriptionItemId: { type: string, format: uuid }
+        name: { type: string, maxLength: 100 }
+        enabled: { type: boolean }
+        targetId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: 'Null: the default target.',
+          }
+        mode:
+          {
+            type: string,
+            enum: [incremental, full],
+            description: 'full: every backup is an independent, complete copy.',
+          }
+        fullInterval:
+          {
+            type: string,
+            enum: [never, weekly, monthly, quarterly],
+            description: 'How often an incremental plan starts a new, independent copy.',
+          }
+        schedule: { $ref: '#/components/schemas/BackupSchedule' }
+        contents: { $ref: '#/components/schemas/BackupContents' }
+        retention: { $ref: '#/components/schemas/BackupRetention' }
+        stopContainers:
+          {
+            type: boolean,
+            description: 'Stop containers while their files are copied. Not together with pauseContainers.',
+          }
+        pauseContainers:
+          {
+            type: boolean,
+            description: 'Pause containers for a moment for a consistent copy (like the state after a power cut; database exports stay the main backup of databases). Not together with stopContainers.',
+          }
+        maxPauseSeconds:
+          {
+            type: integer,
+            minimum: 5,
+            maximum: 300,
+            description: 'Longest pause; the containers go on afterwards in any case.',
+          }
+        effectiveTargetId: { type: string, format: uuid, nullable: true }
+        effectiveTargetName: { type: string, nullable: true }
+        state:
+          {
+            type: string,
+            enum:
+              [
+                ok,
+                waiting_target,
+                disabled,
+                never_run,
+                failed,
+                overdue,
+                running,
+              ],
+          }
+        nextRunAt: { type: string, format: date-time, nullable: true }
+        lastRunAt: { type: string, format: date-time, nullable: true }
+        lastSuccessAt: { type: string, format: date-time, nullable: true }
+        lastError:
+          {
+            type: string,
+            nullable: true,
+            description: 'One of the `BackupErrorCode` values.',
+          }
+    BackupServiceOverview:
+      type: object
+      description: 'Backups of one service.'
+      required:
+        [
+          userId,
+          subscriptionId,
+          subscriptionItemId,
+          serviceName,
+          hasTarget,
+          toolsStatus,
+          containerManager,
+          applicationStore,
+          suspended,
+          plans,
+        ]
+      properties:
+        userId:
+          { type: string, format: uuid, description: Customer of the service. }
+        subscriptionId: { type: string, format: uuid }
+        subscriptionItemId: { type: string, format: uuid }
+        serviceName: { type: string }
+        hasTarget: { type: boolean }
+        toolsStatus:
+          { type: string, enum: [installing, ready, failed, unknown] }
+        containerManager: { type: boolean }
+        applicationStore: { type: boolean }
+        suspended: { type: boolean }
+        plans:
+          { type: array, items: { $ref: '#/components/schemas/BackupPlan' } }
+    BackupContentOptions:
+      type: object
+      description: 'Selectable contents (null: not available).'
+      required: [projects, volumes, applications]
+      properties:
+        projects:
+          {
+            type: array,
+            nullable: true,
+            items:
+              {
+                type: object,
+                properties:
+                  {
+                    name: { type: string },
+                    owner: { type: string, nullable: true },
+                    running: { type: boolean },
+                  },
+              },
+          }
+        volumes:
+          {
+            type: array,
+            nullable: true,
+            items:
+              {
+                type: object,
+                properties:
+                  { name: { type: string }, inUse: { type: boolean } },
+              },
+          }
+        applications:
+          {
+            type: array,
+            nullable: true,
+            items:
+              {
+                type: object,
+                properties:
+                  {
+                    id: { type: string, format: uuid },
+                    name: { type: string },
+                    project: { type: string },
+                  },
+              },
+          }
+    BackupServiceRow:
+      type: object
+      description: 'Service with backups.'
+      required: [subscriptionId, subscriptionItemId, serviceName]
+      properties:
+        subscriptionId: { type: string, format: uuid }
+        subscriptionItemId: { type: string, format: uuid }
+        serviceName: { type: string }
+    Backup:
+      type: object
+      description: 'One backup.'
+      required:
+        [
+          id,
+          userId,
+          subscriptionId,
+          subscriptionItemId,
+          serviceName,
+          serviceAvailable,
+          planId,
+          planName,
+          targetId,
+          targetName,
+          kind,
+          trigger,
+          mode,
+          status,
+          contents,
+          filesTotal,
+          bytesTotal,
+          bytesAdded,
+          progress,
+          warnings,
+          error,
+          deleting,
+          queuedAt,
+          startedAt,
+          finishedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        subscriptionId: { type: string, format: uuid }
+        subscriptionItemId: { type: string, format: uuid }
+        serviceName: { type: string }
+        serviceAvailable:
+          {
+            type: boolean,
+            description: 'False: the service ended; the backup can be restored to another service.',
+          }
+        planId: { type: string, format: uuid, nullable: true }
+        planName: { type: string, nullable: true }
+        targetId: { type: string, format: uuid, nullable: true }
+        targetName: { type: string, nullable: true }
+        kind:
+          {
+            type: string,
+            enum: [backup, safety],
+            description: 'safety: made before a restore.',
+          }
+        trigger: { type: string, enum: [schedule, manual, restore] }
+        mode:
+          {
+            type: string,
+            enum: [incremental, full],
+            description: 'full: every backup is an independent, complete copy.',
+          }
+        status:
+          {
+            type: string,
+            enum: [queued, running, succeeded, warning, failed, canceled],
+            description: 'warning: usable, but parts are missing (see `warnings`).',
+          }
+        contents: { $ref: '#/components/schemas/BackupContents' }
+        filesTotal: { type: integer, nullable: true }
+        bytesTotal: { type: integer, nullable: true }
+        bytesAdded: { type: integer, nullable: true }
+        progress: { type: integer, nullable: true, minimum: 0, maximum: 100 }
+        warnings: { type: array, items: { type: string } }
+        error:
+          {
+            type: string,
+            nullable: true,
+            description: 'One of the `BackupErrorCode` values.',
+          }
+        deleting: { type: boolean }
+        queuedAt: { type: string, format: date-time }
+        startedAt: { type: string, format: date-time, nullable: true }
+        finishedAt: { type: string, format: date-time, nullable: true }
+    BackupDetail:
+      allOf:
+        - $ref: '#/components/schemas/Backup'
+        - type: object
+          properties:
+            log: { type: string, nullable: true }
+            system:
+              type: object
+              nullable: true
+              properties:
+                id: { type: string, nullable: true }
+                version: { type: string, nullable: true }
+                arch: { type: string, nullable: true }
+            containersStopped: { type: boolean }
+            pausedSeconds:
+              {
+                type: integer,
+                nullable: true,
+                description: 'How long containers were paused for the copy (null: not at all). A warning pause_* says that the copy is not consistent.',
+              }
+            projects:
+              {
+                type: array,
+                items:
+                  {
+                    type: object,
+                    properties:
+                      {
+                        name: { type: string },
+                        volumes: { type: array, items: { type: string } },
+                      },
+                  },
+              }
+            volumes: { type: array, items: { type: string } }
+            volumeLabels:
+              {
+                type: object,
+                additionalProperties: { type: string },
+                description: 'Readable names of locked swarm volumes, by volume name.',
+              }
+            looseContainers: { type: array, items: { type: string } }
+            dumps:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: string }
+                  engine: { type: string, enum: [postgres, mysql, mongodb] }
+                  container: { type: string, nullable: true }
+                  project: { type: string, nullable: true }
+                  file: { type: string }
+    BackupList:
+      type: object
+      description: 'Page of backups.'
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Backup' } }
+        total: { type: integer }
+    BackupBrowse:
+      type: object
+      description: 'One folder of a backup.'
+      required: [path, entries, truncated]
+      properties:
+        path: { type: string }
+        entries:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                properties:
+                  {
+                    name: { type: string },
+                    path: { type: string },
+                    type: { type: string, enum: [dir, file, symlink, other] },
+                    size: { type: integer, nullable: true },
+                    modifiedAt:
+                      { type: string, format: date-time, nullable: true },
+                  },
+              },
+          }
+        truncated: { type: boolean }
+    CreateBackupRestore:
+      type: object
+      description: 'What to restore and where.'
+      required: [subscriptionItemId, scope, entries]
+      properties:
+        subscriptionItemId:
+          {
+            type: string,
+            format: uuid,
+            description: 'Destination service of the same customer.',
+          }
+        scope: { type: string, enum: [server, files, volumes, projects, dump] }
+        entries:
+          {
+            type: array,
+            maxItems: 64,
+            items: { type: string },
+            description: 'Paths, volume or project names, or export ids; empty for the server.',
+          }
+        folder:
+          {
+            type: string,
+            nullable: true,
+            maxLength: 1024,
+            description: 'Files and exports: restore below this folder.',
+          }
+        importDatabases:
+          {
+            type: boolean,
+            description: 'Import the database exports instead of keeping the copied files (default: true unless containers were stopped for the backup).',
+          }
+        overwrite:
+          {
+            type: boolean,
+            default: false,
+            description: 'Replace projects and volumes that exist on the destination.',
+          }
+        safetyBackup: { type: boolean, default: true }
+    BackupRestore:
+      type: object
+      description: 'One restore.'
+      required:
+        [
+          id,
+          userId,
+          runId,
+          subscriptionId,
+          subscriptionItemId,
+          serviceName,
+          sourceServiceName,
+          selection,
+          safetyRunId,
+          status,
+          warnings,
+          error,
+          log,
+          queuedAt,
+          startedAt,
+          finishedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        runId: { type: string, format: uuid }
+        subscriptionId: { type: string, format: uuid }
+        subscriptionItemId: { type: string, format: uuid }
+        serviceName: { type: string }
+        sourceServiceName: { type: string, nullable: true }
+        selection:
+          {
+            type: object,
+            properties:
+              {
+                scope: { type: string },
+                entries: { type: array, items: { type: string } },
+                folder: { type: string, nullable: true },
+                importDatabases: { type: boolean },
+                overwrite: { type: boolean },
+              },
+          }
+        safetyRunId: { type: string, format: uuid, nullable: true }
+        status:
+          {
+            type: string,
+            enum:
+              [
+                waiting,
+                queued,
+                running,
+                finishing,
+                succeeded,
+                warning,
+                failed,
+                canceled,
+              ],
+            description: 'waiting: the safety backup runs; finishing: the server restarts.',
+          }
+        warnings: { type: array, items: { type: string } }
+        error:
+          {
+            type: string,
+            nullable: true,
+            description: 'One of the `BackupErrorCode` values.',
+          }
+        log: { type: string, nullable: true }
+        queuedAt: { type: string, format: date-time }
+        startedAt: { type: string, format: date-time, nullable: true }
+        finishedAt: { type: string, format: date-time, nullable: true }
+    BackupRestoreList:
+      type: object
+      description: 'Page of restores.'
+      required: [items, total]
+      properties:
+        items:
+          { type: array, items: { $ref: '#/components/schemas/BackupRestore' } }
+        total: { type: integer }
+    BackupRecoveryKitRequest:
+      type: object
+      description: 'Account confirmation.'
+      properties:
+        currentPassword: { type: string, writeOnly: true, maxLength: 512 }
+        code: { type: string, maxLength: 32, description: 'Second factor.' }
+        method: { type: string }
+        webauthn: { type: object, additionalProperties: true }
+    BackupRecoveryKit:
+      type: object
+      description: 'Everything needed to open the backups without Decabill, except the login of the target.'
+      required:
+        [serviceName, subscriptionItemId, createdAt, resticVersion, sets]
+      properties:
+        serviceName: { type: string }
+        subscriptionItemId: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        resticVersion: { type: string }
+        sets:
+          {
+            type: array,
+            items:
+              {
+                type: object,
+                properties:
+                  {
+                    targetName: { type: string },
+                    targetType: { type: string },
+                    config: { $ref: '#/components/schemas/BackupTargetConfig' },
+                    folder: { type: string },
+                    password: { type: string },
+                    createdAt: { type: string, format: date-time },
+                  },
+              },
+          }

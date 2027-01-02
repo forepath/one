@@ -1,10 +1,11 @@
+import { AccountingAccountRole as R, AccountingAccountType } from '@forepath/decabill/backend/util-contributor-host';
+import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
+import { addDays } from '@forepath/shared/shared/util-iso-dates';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import {
-  AccountingAccountRole as R,
-  AccountingAccountType,
   FiscalYearStatus,
   JournalEntryKind,
   JournalLinkRole,
@@ -13,8 +14,6 @@ import {
 } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
 import { AccountingFiscalYearEntity } from '../entities/accounting-fiscal-year.entity';
-import { addDays } from '../utils/accounting-date.util';
-import { fromCents, toCents } from '../utils/accounting-money.util';
 
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
@@ -38,7 +37,7 @@ export class AccountingClosingService {
     private readonly fiscalYears: AccountingFiscalYearService,
     private readonly charts: AccountingChartService,
     private readonly journal: AccountingJournalService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   /** Preview: balances and the mapping that would be used (unmapped accounts listed). */

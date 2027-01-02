@@ -25,7 +25,14 @@ import {
   type AccountingVatStatistics,
   spoolJobErrorMessage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  formatBillingDate,
+  formatBillingDateRange,
+  formatBillingDateTime,
+} from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -51,13 +58,11 @@ import {
   FpcTabGroupComponent,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { firstValueFrom } from 'rxjs';
 
-import { formatBillingDate, formatBillingDateRange, formatBillingDateTime } from '../../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
-import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
-import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import {
   accountingMoney,
@@ -65,7 +70,6 @@ import {
   accountingSeriesChart,
   accountingToday,
   emptyAccountingResource,
-  saveAccountingBlob,
   vatStatusState,
 } from '../accounting-ui';
 
@@ -96,7 +100,7 @@ export function vatPeriodBounds(
   selector: 'framework-accounting-vat-returns-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     CommonModule,
     FormsModule,
     NgApexchartsModule,
@@ -292,8 +296,8 @@ export class AccountingVatReturnsPageComponent implements OnInit {
 
     const base = { loading$: this.facade.mutating$, error$: this.facade.mutationError$, destroyRef: this.destroyRef };
 
-    watchBillingMutationModalClose({ ...base, open: this.submitOpen });
-    watchBillingMutationModalClose({ ...base, open: this.payOpen });
+    watchMutationModalClose({ ...base, open: this.submitOpen });
+    watchMutationModalClose({ ...base, open: this.payOpen });
     // Failures of page actions (compute) become toasts; the submit / pay dialogs show theirs inline.
     watchMutationFeedback({ ...base, notify: this.notify, inline: () => this.submitOpen() || this.payOpen() });
   }
@@ -427,7 +431,7 @@ export class AccountingVatReturnsPageComponent implements OnInit {
     this.filingReference = '';
     this.submitNote = '';
     this.facade.clearMutation();
-    showBillingModal(this.submitOpen);
+    showModal(this.submitOpen);
   }
 
   submit(): void {
@@ -452,7 +456,7 @@ export class AccountingVatReturnsPageComponent implements OnInit {
     // Signed like the result: positive = payment to the tax office, negative = refund received.
     this.payAmount = row?.resultAmount == null ? null : accountingNumber(row.resultAmount);
     this.facade.clearMutation();
-    showBillingModal(this.payOpen);
+    showModal(this.payOpen);
   }
 
   pay(): void {
@@ -478,7 +482,7 @@ export class AccountingVatReturnsPageComponent implements OnInit {
     try {
       const blob = await firstValueFrom(this.service.downloadVatReturnCsv(row.id));
 
-      saveAccountingBlob(blob, `${row.definitionKey}_${row.periodStart}_${row.periodEnd}.csv`);
+      saveFile(blob, `${row.definitionKey}_${row.periodStart}_${row.periodEnd}.csv`);
     } catch (error) {
       this.notify.error(
         spoolJobErrorMessage(error) ??

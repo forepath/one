@@ -1,0 +1,23 @@
+@if (overview(); as ov) {
+  <fpc-panel-grid stretchLast [columns]="2" data-testid="network-manager-panels">
+    <fpc-panel [title]="title" [span]="2" flush data-testid="network-manager-policy">
+      <fpc-data-table
+        nested
+        [ariaLabel]="title"
+        [columns]="columns"
+        [rows]="ov.policyRules"
+        [rowId]="rowId"
+        emptyIcon="signpost-split"
+      >
+        <span fpcDataTableEmpty>
+          <fpc-empty-state
+            size="sm"
+            icon="signpost-split"
+            i18n-message="@@network-manager-noPolicyRules"
+            message="No policy rules."
+          />
+        </span>
+      </fpc-data-table>
+    </fpc-panel>
+  </fpc-panel-grid>
+}

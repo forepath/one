@@ -1,6 +1,5 @@
-import type { BillingIssuerConfig } from '../services/billing-issuer-config.service';
-
-import { resolveCountryDisplayName } from './country-display-name.util';
+import type { IssuerProfile } from '@decabill/platform-api';
+import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
 
 export interface PublicWithdrawalAddresseeView {
   name: string;
@@ -9,7 +8,7 @@ export interface PublicWithdrawalAddresseeView {
   email?: string;
 }
 
-export function mapBillingIssuerToAddressee(issuer: BillingIssuerConfig): PublicWithdrawalAddresseeView | null {
+export function mapBillingIssuerToAddressee(issuer: IssuerProfile): PublicWithdrawalAddresseeView | null {
   const { name, vatId, addressLine1, postalCode, city, country, email } = issuer;
 
   if (!name?.trim() || !addressLine1?.trim() || !postalCode?.trim() || !city?.trim()) {
@@ -29,6 +28,6 @@ export function mapBillingIssuerToAddressee(issuer: BillingIssuerConfig): Public
   };
 }
 
-export function isBillingIssuerConfiguredForPublicDisplay(issuer: BillingIssuerConfig): boolean {
+export function isBillingIssuerConfiguredForPublicDisplay(issuer: IssuerProfile): boolean {
   return mapBillingIssuerToAddressee(issuer) !== null;
 }

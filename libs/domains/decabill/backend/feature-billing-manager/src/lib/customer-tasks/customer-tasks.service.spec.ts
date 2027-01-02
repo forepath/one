@@ -1,9 +1,9 @@
+import type { CustomerTask } from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend';
 
 import { CustomerTaskChecksRepository } from './customer-task-checks.repository';
 import { CustomerTasksController } from './customer-tasks.controller';
 import { CustomerTasksService } from './customer-tasks.service';
-import type { CustomerTask } from './customer-tasks.types';
 import { customerTaskScopeKey } from './customer-tasks.utils';
 
 const now = new Date('2026-12-31T12:00:00Z');

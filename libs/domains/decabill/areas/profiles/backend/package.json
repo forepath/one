@@ -1,0 +1,40 @@
+{
+  "name": "@decabill/profiles",
+  "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "dependencies": {
+    "@decabill/notifications-api": "*",
+    "@decabill/platform-api": "*",
+    "@decabill/profiles-api": "*",
+    "@decabill/search-api": "0.0.1",
+    "@decabill/tax-currency-api": "0.0.1",
+    "@forepath/decabill/backend/util-billing-access": "*",
+    "@forepath/decabill/backend/util-contributor-host": "*",
+    "@forepath/decabill/backend/util-tenant-query": "*",
+    "@forepath/search-index-api": "0.0.1",
+    "@forepath/shared/backend/util-access": "*",
+    "@forepath/shared/backend/util-contributors": "*",
+    "@forepath/shared/backend/util-database": "*",
+    "@forepath/shared/backend/util-http-context": "*",
+    "@forepath/shared/backend/util-live": "*",
+    "@forepath/shared/backend/util-queue": "*",
+    "@forepath/shared/shared/util-currency": "*",
+    "@nestjs/common": "11.2.11",
+    "@nestjs/core": "11.2.11",
+    "@nestjs/typeorm": "11.0.3",
+    "@shared/backend/util-crypto": "0.0.1",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "typeorm": "1.1.3"
+  }
+}

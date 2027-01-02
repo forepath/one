@@ -16,6 +16,7 @@ describe('DeploymentConnectionsController', () => {
 
   beforeEach(() => {
     service = {
+      listProviders: jest.fn().mockReturnValue([]),
       findAll: jest.fn().mockResolvedValue([]),
       findOne: jest.fn().mockResolvedValue({ id: ID }),
       create: jest.fn().mockResolvedValue({ id: ID }),
@@ -36,6 +37,7 @@ describe('DeploymentConnectionsController', () => {
   it('lets managers use every route like admins', async () => {
     const manager = { user: { id: 'manager-1', roles: [UserRole.MANAGER] } } as unknown as RequestWithUser;
 
+    controller.listProviders(manager);
     await controller.list(manager);
     await controller.get(ID, manager);
     await controller.create({ label: 'x', provider: 'gitlab' }, manager);
@@ -48,6 +50,7 @@ describe('DeploymentConnectionsController', () => {
   });
 
   it('rejects non-admin users on every route', async () => {
+    expect(() => controller.listProviders(user)).toThrow(ForbiddenException);
     await expect(controller.list(user)).rejects.toBeInstanceOf(ForbiddenException);
     await expect(controller.get(ID, user)).rejects.toBeInstanceOf(ForbiddenException);
     await expect(controller.create({ label: 'x', provider: 'gitlab' }, user)).rejects.toBeInstanceOf(

@@ -1,8 +1,7 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { socketBroadcastRooms } from '@forepath/identity/backend';
 import { Injectable, Logger } from '@nestjs/common';
 import type { Server } from 'socket.io';
-
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 
 import type { InventoryEventName } from './inventory-realtime.constants';
 

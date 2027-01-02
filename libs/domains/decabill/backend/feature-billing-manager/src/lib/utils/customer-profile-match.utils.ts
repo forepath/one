@@ -1,4 +1,4 @@
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
+import type { CustomerRecord } from '@decabill/profiles-api';
 
 export const SUBSCRIPTION_NUMBER_PATTERN = /^SUB-\d{6}$/;
 
@@ -17,7 +17,7 @@ export function isValidSubscriptionNumber(value: string): boolean {
 }
 
 export function matchesCustomerProfile(
-  profile: Pick<CustomerProfileEntity, 'firstName' | 'lastName' | 'company' | 'email'>,
+  profile: Pick<CustomerRecord, 'firstName' | 'lastName' | 'company' | 'email'>,
   input: { customerName: string; email: string; company?: string },
 ): boolean {
   const profileEmail = normalizeText(profile.email);

@@ -1,6 +1,7 @@
+import { AccountingAccountType } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
-import { AccountingAccountType, JournalEntryKind, JournalSourceType } from '../constants/accounting.constants';
+import { JournalEntryKind, JournalSourceType } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
 import { AccountingEntryLinkEntity } from '../entities/accounting-entry-link.entity';
 import { AccountingJournalEntryEntity } from '../entities/accounting-journal-entry.entity';

@@ -4,12 +4,11 @@ import { TestBed } from '@angular/core/testing';
 import { ROUTER_CONFIGURATION, Route, Router } from '@angular/router';
 import { ENVIRONMENT, environment, LocaleService } from '@forepath/decabill/frontend/util-configuration';
 import { appSession, IDENTITY_AUTH_ENVIRONMENT, LOGIN_SUCCESS_REDIRECT_TARGET } from '@forepath/identity/frontend';
+import { SETTINGS_ENVIRONMENT } from '@forepath/settings-console';
 import {
   ACTION_CENTER_ENVIRONMENT,
   ACTION_CENTER_SOCKET_AUTH,
 } from '@forepath/shared/frontend/data-access-action-center';
-import { NOTIFICATION_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-notifications';
-import { SETTINGS_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-settings';
 import { UPDATES_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-updates';
 import {
   FPC_CONTROL_SIZE,
@@ -19,6 +18,7 @@ import {
   FPC_SCROLL_CHEVRONS_LABELS,
   FPC_STEP_STRIP_LABELS,
 } from '@forepath/shared/frontend/ui-components';
+import { LIVE_ENVIRONMENT } from '@forepath/shared/frontend/util-live';
 import { Store } from '@ngrx/store';
 import { StoreDevtools } from '@ngrx/store-devtools';
 import { NgcCookieConsentConfig, NgcCookieConsentService } from 'ngx-cookieconsent';
@@ -26,11 +26,10 @@ import { firstValueFrom, type Observable } from 'rxjs';
 
 import { appConfig, withRuntimeEnvironment } from './app.config';
 
-// The real feature library is the whole console; a marker proves the lazy route imports the right
-// library and export.
+// The real routes load the whole console; a marker proves that the lazy route imports the right file and export.
 const mockFeatureRoutes = [{ path: 'feature-billing-console-marker' }];
 
-jest.mock('@forepath/decabill/frontend/feature-billing-console', () => ({ billingConsoleRoutes: mockFeatureRoutes }));
+jest.mock('./app.routes', () => ({ loadAppRoutes: async () => mockFeatureRoutes }));
 
 describe('withRuntimeEnvironment', () => {
   function configure(cookieConsentEnabled: boolean) {
@@ -117,15 +116,9 @@ describe('appConfig (billing console)', () => {
     });
 
     it('points the admin areas at the billing API', () => {
-      expect(TestBed.inject(NOTIFICATION_ADMIN_ENVIRONMENT)).toEqual({
+      expect(TestBed.inject(SETTINGS_ENVIRONMENT)).toEqual({
         apiUrl: restApi,
-        webhooksBasePath: 'admin/billing/webhooks',
-        applicationId: 'decabill',
-        clientFilterEnabled: false,
-      });
-      expect(TestBed.inject(SETTINGS_ADMIN_ENVIRONMENT)).toEqual({
-        apiUrl: restApi,
-        settingsBasePath: 'admin/billing/settings',
+        basePath: 'admin/billing/settings',
       });
       expect(TestBed.inject(UPDATES_ADMIN_ENVIRONMENT)).toEqual({
         apiUrl: restApi,
@@ -156,6 +149,18 @@ describe('appConfig (billing console)', () => {
 
       expect(typeof option).toBe('function');
       expect(JSON.stringify(await new Promise((resolve) => option(resolve)))).toContain('session-jwt');
+    });
+
+    it('signs the live updates in with the current session', async () => {
+      const live = TestBed.inject(LIVE_ENVIRONMENT);
+
+      expect(live).toMatchObject({
+        url: expect.stringContaining('/socket/live'),
+        headers: { 'X-Tenant': tenantId },
+        authExtra: { tenantId },
+      });
+      appSession.establish({ access_token: 'session-jwt', expires_in: 900 });
+      expect(typeof (await firstValueFrom(live.resolveAuth()))).toBe('function');
     });
 
     it('redirects to the start page after login', () => {
@@ -241,7 +246,9 @@ describe('appConfig (billing console)', () => {
       const routes = TestBed.inject(Router).config;
 
       expect(routes.map((route) => route.path)).toEqual(['']);
-      await expect((routes[0].loadChildren as () => Promise<Route[]>)()).resolves.toBe(mockFeatureRoutes);
+      await expect(TestBed.runInInjectionContext(routes[0].loadChildren as () => Promise<Route[]>)).resolves.toBe(
+        mockFeatureRoutes,
+      );
     });
 
     it('inherits route params into child routes', () => {

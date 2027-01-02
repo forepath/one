@@ -1,8 +1,12 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { IsNull, Not } from 'typeorm';
 
+import { ProvidersOfAccountsService } from '../../contributor-host/cloud-accounts/providers-of-accounts.service';
+import { ServiceTypesOfAccountsService } from '../../contributor-host/cloud-accounts/service-types-of-accounts.service';
+import { ServicesOfAccountsService } from '../../contributor-host/cloud-accounts/services-of-accounts.service';
 import { ServiceTypeEntity } from '../../entities/service-type.entity';
 import { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
+import { registerTestClouds } from '../../testing/clouds.testing';
 import {
   CustomerCloudAccountEntity,
   CustomerCloudAccountServiceTypeEntity,
@@ -11,7 +15,7 @@ import {
 import { CustomerCloudAccountsService } from './customer-cloud-accounts.service';
 import { CustomerCloudCredentialsService } from './customer-cloud-credentials.service';
 
-jest.mock('../../utils/tenant-query.utils', () => ({ getRequiredTenantId: () => 'default' }));
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({ getRequiredTenantId: () => 'default' }));
 
 function queryBuilder(result: { many?: unknown[]; count?: number }) {
   const qb: Record<string, jest.Mock> = {};
@@ -27,6 +31,8 @@ function queryBuilder(result: { many?: unknown[]; count?: number }) {
 }
 
 describe('CustomerCloudAccountsService', () => {
+  beforeAll(() => registerTestClouds());
+
   const hetzner = {
     id: 'hetzner',
     displayName: 'Hetzner',
@@ -77,7 +83,7 @@ describe('CustomerCloudAccountsService', () => {
           : entity === SubscriptionItemEntity
             ? items
             : entity === ServiceTypeEntity
-              ? { createQueryBuilder: () => serviceTypes }
+              ? { createQueryBuilder: () => serviceTypes, find: async () => [] }
               : {};
     const dataSource = {
       getRepository: repositoryFor,
@@ -90,9 +96,16 @@ describe('CustomerCloudAccountsService', () => {
       dataSource as never,
       { findByIdForTenant: jest.fn(async () => ({ id: 'user-1' })) } as never,
       { log } as never,
-      { getProviders: () => [hetzner], getProvider: (id: string) => (id === 'hetzner' ? hetzner : undefined) } as never,
-      { get: (id: string) => (id === 'hetzner' ? { verifyCredentials, provision: jest.fn() } : undefined) } as never,
-      { getServerInfo } as never,
+      new ProvidersOfAccountsService(
+        {
+          getProviders: () => [hetzner],
+          getProvider: (id: string) => (id === 'hetzner' ? hetzner : undefined),
+        } as never,
+        { get: (id: string) => (id === 'hetzner' ? { verifyCredentials, provision: jest.fn() } : undefined) } as never,
+        { getServerInfo } as never,
+      ),
+      new ServiceTypesOfAccountsService(dataSource as never),
+      new ServicesOfAccountsService(dataSource as never),
       new CustomerCloudCredentialsService(dataSource as never),
       { publish } as never,
       { credentialsRejected, lockChanged } as never,
@@ -218,7 +231,7 @@ describe('CustomerCloudAccountsService', () => {
 
   it('blocks deleting accounts with running services', async () => {
     accounts.findOne.mockResolvedValue({ id: 'acc-1', userId: 'user-1', providerId: 'hetzner', credentials: {} });
-    query.mockResolvedValueOnce([{ count: '2' }]);
+    query.mockResolvedValueOnce([{ account_id: 'acc-1', count: '2' }]);
 
     await expect(service.delete('user-1', 'acc-1', { isAdmin: false })).rejects.toBeInstanceOf(ConflictException);
     expect(accounts.delete).not.toHaveBeenCalled();

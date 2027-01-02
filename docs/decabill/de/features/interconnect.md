@@ -6,8 +6,9 @@ Eigenes Decabill-Add-on-Modul, das die Server eines Kunden (und externe Geräte 
 
 Interconnect ist ein **in sich geschlossener eigener Contributor**:
 
-- **Backend** (`contributors/interconnect`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen und der Definition des Add-on-Moduls. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Navigationseinträge, benötigte Module, Bereitschaft, Jobs, Einstellungen, `getServiceSummary`, `getMetrics`). Alle Änderungen am Server laufen über die interne API des Add-ons [Netzwerk](./network-manager.md#interne-modul-api).
-- **Konsole** (`contributors/interconnect`): das Konsolenmodul von Interconnect mit Service-Tab, den Seiten **Netzwerke** für Kunden und Admins (als `pages` für den Navigationseintrag `networks` registriert), NgRx-Store, HTTP-Service, Schlüsselhilfen im Browser, Typen und den Bezeichnungen seiner Einstellungen.
+- **Backend** (`libs/domains/decabill/contributors/interconnect/backend`): eine eigene Bibliothek mit Controllern, Services, Entities, Repositories, Einstellungen, Jobs, E-Mails und einer Stammdatei (`interconnect.contributor.ts`), die alles nennt, was sie beiträgt. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Navigationseinträge, benötigte Module, Bereitschaft, Jobs, Einstellungen, `getServiceSummary`, `getMetrics`). Alle Änderungen am Server laufen über die interne API des Add-ons [Netzwerk](./network-manager.md#interne-modul-api).
+- **Konsole** (`libs/domains/decabill/contributors/interconnect/console`): eine eigene Bibliothek mit der Stammdatei `interconnect.contributor-ui.ts`, dem Service-Tab, den Seiten **Netzwerke** für Kunden und Admins (`routes` für den Navigationseintrag `networks`), NgRx-Store, HTTP-Service, Schlüsselhilfen im Browser, Typen und den Bezeichnungen seiner Einstellungen.
+- **API** (`libs/domains/decabill/contributors/interconnect/api`): die Schnittstelle `InterconnectApi` hinter dem Token `INTERCONNECT_API`, über die andere Add-ons etwas in Netzen betreiben.
 
 ## Übersicht
 
@@ -148,7 +149,7 @@ Add-ons können für eigene Zwecke Ports zwischen Mitgliedern öffnen, zum Beisp
 
 ### Zusammenspiel mit dem Add-on Netzwerk
 
-Interconnect fasst Firewall und Netzwerkkonfiguration des Servers nie selbst an. Jede Änderung am Server ist eine eigene Änderung über `NetworkManagerModuleApi.applyOwnedChange` (Besitzermodul `interconnect`, Referenz = ID der Verbindung oder des Mitglieds) und nutzt damit die Sperre je Service, die Sperre auf dem Server `/run/decabill-network-change.lock`, Commit-Confirm mit automatischer Rücknahme und den Änderungsverlauf des Add-ons Netzwerk (Arten `interconnect.*`). Das Add-on Netzwerk hält für Interconnect:
+Interconnect fasst Firewall und Netzwerkkonfiguration des Servers nie selbst an. Jede Änderung am Server ist eine eigene Änderung über `NetworkManagerApi.applyOwnedChange` (Besitzermodul `interconnect`, Referenz = ID der Verbindung oder des Mitglieds) und nutzt damit die Sperre je Service, die Sperre auf dem Server `/run/decabill-network-change.lock`, Commit-Confirm mit automatischer Rücknahme und den Änderungsverlauf des Add-ons Netzwerk (Arten `interconnect.*`). Das Add-on Netzwerk hält für Interconnect:
 
 - eingehende Freigaben für den UDP-Port jeder WireGuard- und VXLAN-Verbindung (Quelle: die Underlay-Adresse der Gegenseite) und für GRE (Protokoll `gre`) bei GRE- und gretap-Verbindungen,
 - das Annehmen von Verkehr auf `dic-*`-Schnittstellen (bei firewalld mit genauen Schnittstellennamen, da firewalld keine Platzhalter kennt),

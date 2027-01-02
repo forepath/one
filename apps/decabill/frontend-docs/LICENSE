@@ -1,13 +1,13 @@
-Source-Available License - No Permission Granted Except Viewing
+Source-Available License - Viewing and Contributing Only
 
 Copyright (c) 2025 IPvX UG (haftungsbeschränkt).
 All rights reserved.
 
 This software is provided on a source-available basis only. You may view the
 source code solely to understand how the software works. No other rights are
-granted.
+granted, except for the one at the end of the list.
 
-Except for the single permission to view the source code, you may not, in
+Except for viewing the source code and for the exception below, you may not, in
 whole or in part:
 
 - Copy, reproduce, or duplicate the software in any form.
@@ -22,10 +22,14 @@ whole or in part:
 - Reverse-engineer, decompile, disassemble, or otherwise attempt to derive
   functionality beyond what is visible in the source.
 
+As the only exception, you may copy, modify, build and run the software on your
+own computer to prepare a contribution to the repository from which you got it,
+and submit that contribution there. Any other use needs our written permission.
+
 Any attempt to exercise rights not expressly granted above is prohibited and
 constitutes a violation of this license.
 
-The software is provided “as is”, without any warranty of any kind, express or
+The software is provided "as is", without any warranty of any kind, express or
 implied. In no event shall the copyright holder be liable for any damages
 arising from the possession, viewing, or prohibited use of the software.
 

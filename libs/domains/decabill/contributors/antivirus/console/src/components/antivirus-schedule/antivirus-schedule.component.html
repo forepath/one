@@ -1,0 +1,91 @@
+<fpc-panel-grid stretchLast [columns]="2">
+  <fpc-panel title="Scheduled scans" i18n-title="@@antivirus-scheduleRow" [span]="2" data-testid="antivirus-schedule">
+    <p class="small text-body-secondary" i18n="@@antivirus-scheduleText">
+      The server runs scheduled scans on its own (server time). Results appear here, and infected files are reported by
+      email.
+    </p>
+    <div class="antivirus-schedule__form">
+      <fpc-form-field forId="avFrequency" i18n-label="@@antivirus-frequencyLabel" label="Frequency">
+        <fpc-form-control
+          controlType="select"
+          controlId="avFrequency"
+          name="avFrequency"
+          [(ngModel)]="form.scheduleFrequency"
+          data-testid="antivirus-schedule-frequency"
+        >
+          <option value="off" i18n="@@antivirus-scheduleOff">Off</option>
+          <option value="daily" i18n="@@antivirus-frequencyDaily">Daily</option>
+          <option value="weekly" i18n="@@antivirus-frequencyWeekly">Weekly</option>
+        </fpc-form-control>
+      </fpc-form-field>
+      @if (form.scheduleFrequency() === 'weekly') {
+        <fpc-form-field forId="avWeekday" i18n-label="@@antivirus-weekdayLabel" label="Day">
+          <fpc-form-control
+            controlType="select"
+            controlId="avWeekday"
+            name="avWeekday"
+            [(ngModel)]="form.scheduleWeekday"
+            data-testid="antivirus-schedule-weekday"
+          >
+            @for (day of weekdays; track day.value) {
+              <option [value]="day.value">{{ day.label }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      }
+      @if (form.scheduleFrequency() !== 'off') {
+        <fpc-form-field forId="avTime" i18n-label="@@antivirus-timeLabel" label="Time">
+          <fpc-form-control
+            controlId="avTime"
+            name="avTime"
+            inputType="time"
+            [(ngModel)]="form.scheduleTime"
+            data-testid="antivirus-schedule-time"
+          />
+        </fpc-form-field>
+        <fpc-form-field forId="avScheduleTarget" i18n-label="@@antivirus-targetLabel" label="Scan">
+          <fpc-form-control
+            controlType="select"
+            controlId="avScheduleTarget"
+            name="avScheduleTarget"
+            [(ngModel)]="form.scheduleTarget"
+            data-testid="antivirus-schedule-target"
+          >
+            <option value="full" i18n="@@antivirus-targetFull">Whole system</option>
+            <option value="paths" i18n="@@antivirus-targetPaths">Selected folders</option>
+          </fpc-form-control>
+        </fpc-form-field>
+      }
+    </div>
+    @if (form.scheduleFrequency() !== 'off' && form.scheduleTarget() === 'paths') {
+      <fpc-form-field
+        forId="avSchedulePaths"
+        i18n-label="@@antivirus-pathsLabel"
+        label="Folders (one per line)"
+        [error]="pathsError()"
+      >
+        <fpc-form-control
+          controlType="textarea"
+          controlId="avSchedulePaths"
+          name="avSchedulePaths"
+          [rows]="4"
+          controlClass="font-monospace"
+          placeholder="/var/www"
+          [(ngModel)]="form.schedulePaths"
+          data-testid="antivirus-schedule-paths"
+        />
+      </fpc-form-field>
+    }
+    <div fpcPanelFooter class="d-flex justify-content-end gap-2 w-100">
+      <fpc-button
+        variant="primary"
+        [disabled]="!isValid() || pendingKey() === 'schedule'"
+        [loading]="pendingKey() === 'schedule'"
+        (clicked)="save()"
+        data-testid="antivirus-schedule-save"
+      >
+        <span i18n="@@antivirus-save">Save</span>
+      </fpc-button>
+    </div>
+  </fpc-panel>
+</fpc-panel-grid>

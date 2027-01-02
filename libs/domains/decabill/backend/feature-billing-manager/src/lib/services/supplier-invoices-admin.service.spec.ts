@@ -18,8 +18,7 @@ describe('SupplierInvoicesAdminService', () => {
     createMany: jest.fn(),
     deleteByInvoiceId: jest.fn(),
   };
-  const supplierProfilesRepository = { findByIdOrThrow: jest.fn() };
-  const supplierProfilesService = { isProfileComplete: jest.fn() };
+  const supplierProfilesRepository = { getById: jest.fn() };
   const supplierContractsService = { getOrCreateByNumber: jest.fn() };
   const supplierInvoiceNumberSequencesRepository = { nextInvoiceNumber: jest.fn() };
   const taxCalculationService = {
@@ -61,12 +60,12 @@ describe('SupplierInvoicesAdminService', () => {
   const manager = { getRepository: jest.fn(() => entityRepository) };
   const dataSource = { transaction: jest.fn(async (work: (m: typeof manager) => Promise<unknown>) => work(manager)) };
   const documentSettlementService = { listForDocument: jest.fn().mockResolvedValue([]), apply: jest.fn() };
+  const referenceDocuments = { listByOwner: jest.fn(async () => [{ id: 'note' }]), deleteByOwner: jest.fn() };
   const postingPort = { onSupplierInvoiceIssued: jest.fn(), onSupplierInvoiceVoided: jest.fn() };
   const service = new SupplierInvoicesAdminService(
     supplierInvoicesRepository as never,
     supplierInvoiceLineItemsRepository as never,
     supplierProfilesRepository as never,
-    supplierProfilesService as never,
     supplierContractsService as never,
     supplierInvoiceNumberSequencesRepository as never,
     taxCalculationService as never,
@@ -80,6 +79,7 @@ describe('SupplierInvoicesAdminService', () => {
     documentSettlementService as never,
     { functionalCurrency: () => 'EUR' } as never,
     postingPort as never,
+    referenceDocuments as never,
   );
   const draftInvoice = {
     id: 'inv-1',
@@ -98,7 +98,7 @@ describe('SupplierInvoicesAdminService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    supplierProfilesRepository.findByIdOrThrow.mockResolvedValue({ id: 'supplier-1', country: 'DE' });
+    supplierProfilesRepository.getById.mockResolvedValue({ id: 'supplier-1', country: 'DE' });
     supplierInvoicesRepository.findByIdOrThrow.mockImplementation(async () => ({
       ...draftInvoice,
       lineItems: [{ description: 'Line', lineGross: 119, position: 0 }],
@@ -301,5 +301,15 @@ describe('SupplierInvoicesAdminService', () => {
         expect.any(Buffer),
       );
     });
+  });
+
+  it('shows the supporting documents, and deletes them with the draft', async () => {
+    supplierInvoicesRepository.findByIdOrThrow.mockResolvedValue(draftInvoice);
+
+    await expect(service.getById('inv-1')).resolves.toMatchObject({ supportingDocuments: [{ id: 'note' }] });
+    expect(referenceDocuments.listByOwner).toHaveBeenCalledWith('supplier_invoice', 'inv-1', { isAdmin: true });
+
+    await service.deleteDraft('inv-1', 'admin-1');
+    expect(referenceDocuments.deleteByOwner).toHaveBeenCalledWith('supplier_invoice', 'inv-1');
   });
 });

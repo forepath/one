@@ -9,6 +9,7 @@ import {
 import type { Response } from 'express';
 
 import { setRuntimeConfigCspOrigins } from './csp-runtime-origins';
+import { addHtmlAdditions } from './html-additions';
 import { markOtelRouteGroup } from './otel-route-group';
 import {
   type CachedStaticFile,
@@ -78,7 +79,12 @@ export async function buildHtmlCachedFileWithRuntimeConfig(
 
   // Always text/html: SSR cache keys like `ssr:/path` have no `.html` extension, and
   // deriving MIME from the path would yield application/octet-stream (browser download).
-  return createCachedStaticFile(absolutePath, Buffer.from(injectedHtml, 'utf8'), mtimeMs, HTML_CONTENT_TYPE);
+  return createCachedStaticFile(
+    absolutePath,
+    Buffer.from(addHtmlAdditions(injectedHtml), 'utf8'),
+    mtimeMs,
+    HTML_CONTENT_TYPE,
+  );
 }
 
 /**

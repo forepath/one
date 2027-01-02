@@ -1,8 +1,6 @@
 import { DestroyRef } from '@angular/core';
-import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { NotifyService, watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import { Observable } from 'rxjs';
-
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 
 /** Pending flag and failure of one mutation of the chat page. */
 export interface ChatMutationStreams {

@@ -1,0 +1,17 @@
+@if (!isEmpty()) {
+  @let chart = options();
+  <apx-chart
+    [series]="chart.series"
+    [chart]="chart.chart"
+    [labels]="chart.labels"
+    [colors]="chart.colors"
+    [dataLabels]="chart.dataLabels"
+    [legend]="chart.legend"
+    [tooltip]="chart.tooltip"
+    [responsive]="chart.responsive"
+  />
+} @else if (loading()) {
+  <fpc-empty-state size="sm" loading />
+} @else {
+  <fpc-empty-chart kind="donut" [message]="emptyText()" [height]="height()" />
+}

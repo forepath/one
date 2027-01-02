@@ -2,7 +2,7 @@
 
 # Email notifications (Agenstra)
 
-Identity transactional emails (confirmation, password reset) are delivered asynchronously via BullMQ (`email-deliver` on the `agent-controller` queue).
+Identity transactional emails (confirmation, password reset) are delivered asynchronously via BullMQ (`email-deliver` on the `emails` queue).
 
 ## Transport
 
@@ -28,13 +28,13 @@ If no company name is resolved, header and footer are omitted.
 
 ## Wiring
 
-- `AgenstraNotificationsModule` registers the email channel with identity templates and subjects
-- `IdentityEmailBridgeModule` provides `IDENTITY_EMAIL_DISPATCHER` for `UsersService` / `AuthService`
+- The area `notification-delivery` has the email channel with the identity templates and subjects
+- The area `notifications` (`libs/domains/agenstra/areas/notifications/controller`) provides `IDENTITY_EMAIL_DISPATCHER` for `UsersService` / `AuthService`
 - Worker: `ControllerJobsProcessor` handles `email-deliver`
 
 ## Templates
 
-- Location: `feature-notifications/src/lib/templates/`
+- Location: `libs/domains/shared/areas/notification-delivery/backend/src/templates/`
 - Files: `{name}.template.html` + `{name}.template.txt`
 - Subjects: `IDENTITY_EMAIL_SUBJECTS` in TypeScript
 - Style: neutral invoice-aligned layout partial (`email-layout.partial.html`); no sign-offs

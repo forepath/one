@@ -1,19 +1,20 @@
+import type {
+  DeliveryTermsCode,
+  DocumentTermsColumns,
+  DocumentTermsInput,
+  EffectiveDocumentTerms,
+} from '@decabill/documents-api';
+import type { NotificationRouting } from '@decabill/notifications-api';
+import type { DocumentDeliveryChannel, PostalAvailability } from '@decabill/output-api';
 // Types based on OpenAPI spec for Billing Service API
 
 import type { CatalogCurrencyPrice, CatalogPrice, StartRatesInput, StartRatesResponse } from './catalog-prices.types';
 import type { CustomerCloudAccountMode, CustomerCloudPricingMode } from './customer-cloud-accounts.types';
 import type { CustomerReferences, CustomerReferencesInput } from './customer-references.types';
-import type {
-  DeliveryTermsCode,
-  DocumentTerms,
-  DocumentTermsInput,
-  EffectiveDocumentTerms,
-} from './document-terms.types';
 import type { ServicePlanInventoryArticle } from './inventory.types';
 import type { NodeAgentSummary } from './node-agent.types';
-import type { NotificationRouting } from './notification-routing.types';
 import type { DeliveryAddressSnapshot, OrderHandling } from './shop.types';
-import type { CustomerDeliveryPreference, DocumentDeliveryChannel, PostalDeliveryCapability } from './spooler.types';
+import type { CustomerDeliveryPreference } from './spooler.types';
 
 // Enums
 /** `once`: charged a single time at activation; the plan runs until cancelled. */
@@ -817,7 +818,7 @@ export interface ServicePlanImage {
   createdAt: string;
 }
 
-export interface ServicePlanResponse extends DocumentTerms {
+export interface ServicePlanResponse extends DocumentTermsColumns {
   id: string;
   serviceTypeId: string | null;
   name: string;
@@ -2255,7 +2256,7 @@ export interface BillingCapabilitiesResponse {
   /** Issuer default e-invoice format. */
   einvoiceDefaultFormat: string;
   /** Documents can be sent as letters (postal provider configured for the tenant). Absent on older backends. */
-  postalDelivery?: PostalDeliveryCapability;
+  postalDelivery?: PostalAvailability;
 }
 
 export interface BillingEinvoiceFormatOption {
@@ -2326,70 +2327,6 @@ export interface TriggerDatevExportDto {
   scope?: DatevExportScope;
   viewTenantId?: string;
   force?: boolean;
-}
-
-export type AdminFileManagerView = 'tenant' | 'unified';
-
-export type AdminFileManagerEntryType = 'file' | 'directory';
-
-export interface AdminFileManagerEntry {
-  name: string;
-  path: string;
-  type: AdminFileManagerEntryType;
-  size?: number;
-  contentType?: string;
-  scope?: string;
-  updatedAt?: string;
-  id?: string;
-  shas?: { short: string; long: string };
-  contentHashes?: { md5: string; sha1: string; sha256: string; sha512: string };
-  byteSize?: number;
-  signature?: {
-    status: 'signed' | 'pending';
-    alg?: string;
-    version?: string;
-    value?: string;
-    signedAt?: string;
-    tenantId?: string;
-  };
-}
-
-export interface AdminFileManagerListResponse {
-  path: string;
-  view: AdminFileManagerView;
-  viewTenantId?: string;
-  entries: AdminFileManagerEntry[];
-}
-
-export interface AdminFileManagerListParams {
-  path?: string;
-  view?: AdminFileManagerView;
-  viewTenantId?: string;
-}
-
-export type AdminFileVerifyVerdict = 'authentic' | 'unknown' | 'unsigned' | 'signing_disabled';
-
-export interface AdminFileVerifyMatch {
-  id: string;
-  shas: { short: string; long: string };
-  tenantId: string;
-  scope: string;
-  storageKey: string;
-  virtualPath: string;
-  signature?: {
-    status: 'signed' | 'pending';
-    alg?: string;
-    version?: string;
-    value?: string;
-    signedAt?: string;
-    tenantId?: string;
-  };
-}
-
-export interface AdminFileVerifyResponse {
-  verdict: AdminFileVerifyVerdict;
-  contentSha256?: string;
-  match?: AdminFileVerifyMatch;
 }
 
 export interface TriggerDatevExportResponse {

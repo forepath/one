@@ -1,5 +1,27 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { CatalogPriceTargetType } from '@decabill/tax-currency-api';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import {
+  allowedProvidersEqual,
+  assertProvidersCompatible,
+  CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
+  getProvidersEnvDefaultFieldKeys,
+  getProvidersEnvDefaultFields,
+  hasCompleteProviderCredentials,
+  isRegionOfProvider,
+  maskProviderDefaultsForResponse,
+  normalizeAllowedProviders,
+  normalizeStoredProviderDefaults,
+  OsImageDto,
+  ProviderDetailDto,
+  ProviderLocationDto,
+  resolvePrimaryProvider,
+  resolveServiceTypeAllowedProviders,
+  sanitizeProviderDefaults,
+  ServerTypeDto,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
+import { isPostgresForeignKeyViolation } from '@forepath/shared/backend/util-database';
 import { DEFAULT_CURRENCY } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
@@ -18,23 +40,18 @@ import {
   Req,
 } from '@nestjs/common';
 
-import { CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY } from '../cloud-accounts/constants/customer-cloud.constants';
+import { ignoresInfrastructureBase, planPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
 import { CustomerCloudCredentialsService } from '../cloud-accounts/services/customer-cloud-credentials.service';
-import { ignoresInfrastructureBase, planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { CreateServiceTypeDto } from '../dto/create-service-type.dto';
 import { AttachedMeterResponseDto } from '../dto/meter-response.dto';
 import { AttachMeterDto, UpdateAttachedMeterDto } from '../dto/meter.dto';
-import { OsImageDto } from '../dto/os-image.dto';
-import { ProviderDetailDto } from '../dto/provider-detail.dto';
-import { ProviderLocationDto } from '../dto/provider-location.dto';
-import { ServerTypeDto } from '../dto/server-type.dto';
 import { ServiceTypeResponseDto } from '../dto/service-type-response.dto';
 import { UpdateServiceTypeDto } from '../dto/update-service-type.dto';
 import { ServiceTypeEntity } from '../entities/service-type.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { CatalogEventsService } from '../notifications/catalog/catalog-events.service';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
+import { isUsablePrice } from '../servers/utils/provider-price.utils';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { MeterService } from '../services/meter.service';
@@ -45,29 +62,11 @@ import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { withProvisioningServiceEnum } from '../utils/integrated-stack-order.utils';
 import { canViewInternalPricing } from '../utils/internal-pricing-visibility.util';
-import { isPostgresForeignKeyViolation } from '../utils/postgres-foreign-key-violation.util';
-import { isRegionOfProvider } from '../utils/provider-defaults.utils';
-import {
-  getProvidersEnvDefaultFieldKeys,
-  getProvidersEnvDefaultFields,
-  hasCompleteProviderCredentials,
-  maskProviderDefaultsForResponse,
-  normalizeStoredProviderDefaults,
-  sanitizeProviderDefaults,
-} from '../utils/provider-env-defaults.utils';
-import {
-  allowedProvidersEqual,
-  assertProvidersCompatible,
-  normalizeAllowedProviders,
-  resolvePrimaryProvider,
-  resolveServiceTypeAllowedProviders,
-} from '../utils/provider-selection.utils';
 import { allowsAnyServerType } from '../utils/provider-server-type.utils';
-import { isUsablePrice } from '../utils/server-type-billing.utils';
 
+@SignedIn()
 @Controller('service-types')
 export class ServiceTypesController {
   constructor(
@@ -76,7 +75,7 @@ export class ServiceTypesController {
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly providerLocationsService: ProviderLocationsService,
     private readonly meterService: MeterService,
-    private readonly notificationPublisher: BillingNotificationPublisher,
+    private readonly notificationPublisher: CatalogEventsService,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly pricingService: PricingService,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,

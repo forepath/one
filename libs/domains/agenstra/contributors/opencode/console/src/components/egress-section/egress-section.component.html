@@ -1,0 +1,138 @@
+@if (context.layer() === 'agent' && policy.egressStatus(); as status) {
+  <div class="agent-config-editor__egress-status mb-3" data-testid="agent-config-egress-status">
+    <span class="fw-medium" i18n="@@opencode-egressStatusLabel">Guard status:</span>
+    <fpc-badge
+      class="ms-2"
+      [color]="status.status === 'active' ? 'success' : status.status === 'failed' ? 'danger' : 'secondary'"
+      >{{ status.status }}</fpc-badge
+    >
+    <span class="text-body-secondary small ms-2">{{ status.mode }}</span>
+    @if (status.appliedAt) {
+      <span class="text-body-secondary small ms-2" i18n="@@opencode-egressAppliedAt"
+        >applied {{ status.appliedAt | date: 'short' }}</span
+      >
+    }
+    @if (status.lastError) {
+      <fpc-alert flush variant="danger" [message]="status.lastError" />
+    }
+  </div>
+}
+
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-egressModeHeading">Mode</h3>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldEgressMode"
+  title="Filtering mode"
+  forId="agentConfigEgressMode"
+  i18n-description="@@opencode-fieldEgressModeHelp"
+  description="off, monitor (log only), enforce (apply lists), offline (block all)"
+  path="egress.mode"
+>
+  <fpc-form-control
+    controlId="agentConfigEgressMode"
+    controlType="select"
+    [ngModel]="draft.stringValue('egress.mode')"
+    (ngModelChange)="policy.setEgressMode($event)"
+    [disabled]="draft.isLocked('/egress/mode')"
+  >
+    <option value="" i18n="@@opencode-inheritOption">(inherit)</option>
+    @for (mode of modes; track mode) {
+      <option [value]="mode">{{ mode }}</option>
+    }
+  </fpc-form-control>
+  <div class="form-text" data-testid="agent-config-egress-effective-mode">
+    <span i18n="@@opencode-effectiveValue">Effective:</span>
+    {{ policy.egressScalarHint('mode').value }}
+    @if (policy.egressScalarHint('mode').source; as source) {
+      <fpc-badge color="light" class="border ms-1">{{ source }}</fpc-badge>
+    }
+  </div>
+</opencode-settings-row>
+@for (flag of flags; track flag.key) {
+  <opencode-settings-row
+    [title]="flag.title"
+    [forId]="'agentConfigEgress_' + flag.key"
+    [description]="flag.help"
+    [path]="'egress.' + flag.key"
+  >
+    <fpc-form-control
+      [controlId]="'agentConfigEgress_' + flag.key"
+      controlType="select"
+      [ngModel]="policy.egressBooleanSelectValue(flag.key)"
+      (ngModelChange)="policy.setEgressBoolean(flag.key, $event)"
+      [disabled]="draft.isLocked('/egress/' + flag.key)"
+    >
+      <option value="" i18n="@@opencode-inheritOption">(inherit)</option>
+      <option value="true" i18n="@@opencode-yesOption">yes</option>
+      <option value="false" i18n="@@opencode-noOption">no</option>
+    </fpc-form-control>
+    <div class="form-text">
+      <span i18n="@@opencode-effectiveValue">Effective:</span>
+      {{ policy.egressScalarHint(flag.hint).value }}
+      @if (policy.egressScalarHint(flag.hint).source; as source) {
+        <fpc-badge color="light" class="border ms-1">{{ source }}</fpc-badge>
+      }
+    </div>
+  </opencode-settings-row>
+}
+
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-egressHostsHeading">Destinations</h3>
+@for (list of destinationLists; track list.key) {
+  <opencode-settings-row
+    [title]="list.title"
+    [forId]="'agentConfigEgress_' + list.key"
+    [description]="list.help"
+    [path]="'egress.' + list.key"
+  >
+    @if (policy.inheritedEgressItems(list.key).length) {
+      <div class="mb-2" [attr.data-testid]="'agent-config-egress-inherited-' + list.key">
+        @for (item of policy.inheritedEgressItems(list.key); track item) {
+          <fpc-badge color="secondary" class="me-1 mb-1 font-monospace">{{ item }}</fpc-badge>
+        }
+        <span class="text-body-secondary small" i18n="@@opencode-inheritedReadOnly">(inherited, read-only)</span>
+      </div>
+    }
+    <fpc-form-control
+      [controlId]="'agentConfigEgress_' + list.key"
+      controlType="textarea"
+      [rows]="4"
+      [ngModel]="draft.stringListValue('egress.' + list.key)"
+      (ngModelChange)="values.setStringList('egress.' + list.key, $event)"
+      [disabled]="draft.isLocked('/egress/' + list.key)"
+    />
+  </opencode-settings-row>
+}
+
+<opencode-network-rules />
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-egressTesterHeading">Test a destination</h3>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldEgressTester"
+  title="Hostname or URL"
+  forId="agentConfigEgressTester"
+  i18n-description="@@opencode-fieldEgressTesterHelp"
+  description="Uses the effective policy, including unsaved changes"
+>
+  <fpc-form-control
+    controlId="agentConfigEgressTester"
+    placeholder="https://registry.npmjs.org/"
+    [ngModel]="policy.egressTestInput()"
+    (ngModelChange)="policy.egressTestInput.set($event)"
+  />
+  @if (policy.egressTestResult(); as result) {
+    <div class="mt-2 d-flex flex-wrap align-items-center gap-2" data-testid="agent-config-egress-test-result">
+      <fpc-badge
+        [color]="result.decision === 'allowed' ? 'success' : result.decision === 'blocked' ? 'danger' : 'warning'"
+        >{{ result.decision }}</fpc-badge
+      >
+      <span class="font-monospace small">{{ result.host }}</span>
+      @if (result.rule) {
+        <span class="small">{{ result.rule }}</span>
+      }
+      @if (result.matchedEntry) {
+        <span class="small font-monospace">{{ result.matchedEntry }}</span>
+      }
+      @if (result.source) {
+        <fpc-badge color="light" class="border">{{ result.source }}</fpc-badge>
+      }
+    </div>
+  }
+</opencode-settings-row>

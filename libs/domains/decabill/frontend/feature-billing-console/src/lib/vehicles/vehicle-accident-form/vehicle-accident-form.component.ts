@@ -20,6 +20,8 @@ import {
   type VehicleAccidentWitness,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -35,13 +37,12 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { type ModalSwapState } from '@forepath/shared/frontend/util-modal-flow';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 import { firstValueFrom } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../../billing-admin-user-select/billing-admin-user-select.component';
-import { formatBillingMoney } from '../../billing-format';
-import { type BillingModalSwapState } from '../../billing-modal';
-import { numberInputValue } from '../../optional-number-input.util';
-import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { billingDownloadErrorMessage } from '../../shared/download-error';
 import { VehicleAttachmentsComponent } from '../vehicle-attachments/vehicle-attachments.component';
 import {
@@ -57,7 +58,6 @@ import {
   accidentStatusState,
   emptyVehicleResource,
   fromLocalInput,
-  saveVehicleBlob,
   textOrNull,
   toLocalInput,
   VEHICLE_ACCIDENT_FAULTS,
@@ -261,7 +261,7 @@ export class VehicleAccidentFormComponent {
   readonly open = model(false);
   readonly photosLabel = $localize`:@@featureVehiclesAccident-sectionPhotos:Photos and documents`;
   /** Swap state shared with the attachments list, whose dialogs swap with this modal. */
-  readonly attachmentsSwap: BillingModalSwapState = { suspended: false };
+  readonly attachmentsSwap: ModalSwapState = { suspended: false };
   /** Accident to edit (`null` = new report). */
   readonly accidentId = input<string | null>(null);
   readonly vehicleId = input<string | null>(null);
@@ -470,7 +470,7 @@ export class VehicleAccidentFormComponent {
         this.service.downloadAccidentReport(accident.id, this.viewTenantId() ?? undefined),
       );
 
-      saveVehicleBlob(blob, `accident-report-${accident.accidentNumber}.pdf`);
+      saveFile(blob, `accident-report-${accident.accidentNumber}.pdf`);
     } catch (error) {
       this.downloadError.set(billingDownloadErrorMessage(error));
     } finally {

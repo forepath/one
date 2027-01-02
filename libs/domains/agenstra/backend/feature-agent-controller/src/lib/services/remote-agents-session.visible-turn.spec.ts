@@ -1,6 +1,5 @@
 import { EventEmitter } from 'events';
 
-import { AuthenticationType } from '@forepath/identity/backend';
 import {
   BadGatewayException,
   BadRequestException,
@@ -50,17 +49,16 @@ jest.mock('@forepath/shared/backend/util-http-context', () => ({
   }),
 }));
 
-jest.mock('../utils/client-endpoint-security', () => ({
-  validateClientEndpointWithDnsOrThrow: jest.fn().mockResolvedValue(undefined),
-  getClientEndpointTlsPolicy: jest.fn().mockReturnValue({ rejectUnauthorized: true }),
-  createPinnedSocketAgent: jest.fn().mockReturnValue({ pinned: true }),
-}));
-
 describe('RemoteAgentsSessionService.sendVisibleChatTurn', () => {
   const clientId = '00000000-0000-4000-8000-000000000010';
   const agentId = '00000000-0000-4000-8000-000000000020';
   const chatId = '00000000-0000-4000-8000-000000000030';
   const otherChatId = '00000000-0000-4000-8000-000000000031';
+  const agentManagers = {
+    getAuthorization: jest.fn(async () => 'Bearer key'),
+    assertAddress: jest.fn(async () => undefined),
+    secure: jest.fn(() => ({ rejectUnauthorized: true, agent: { pinned: true } })),
+  };
   let service: RemoteAgentsSessionService;
   let statistics: { recordChatInput: jest.Mock; recordChatOutput: jest.Mock };
   let credentials: { findByClientAndAgent: jest.Mock };
@@ -71,14 +69,12 @@ describe('RemoteAgentsSessionService.sendVisibleChatTurn', () => {
     credentials = { findByClientAndAgent: jest.fn().mockResolvedValue({ password: 'pw' }) };
     service = new RemoteAgentsSessionService(
       {
-        findByIdOrThrow: jest.fn().mockResolvedValue({
+        getById: jest.fn().mockResolvedValue({
           id: clientId,
           endpoint: 'http://manager:3000/api',
-          authenticationType: AuthenticationType.API_KEY,
-          apiKey: 'key',
         }),
       } as any,
-      {} as any,
+      agentManagers as any,
       credentials as any,
       statistics as any,
     );

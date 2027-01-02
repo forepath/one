@@ -7,14 +7,14 @@ import {
 
 describe('AgentGraphService startup rebuild', () => {
   const env = { ...process.env };
-  let agentsRepository: { findAllWithContainers: jest.Mock; findById: jest.Mock };
+  let agentsRepository: { listWithContainers: jest.Mock; findById: jest.Mock };
   let service: AgentGraphService;
   let build: jest.SpyInstance;
 
   beforeEach(() => {
     jest.useFakeTimers();
     agentsRepository = {
-      findAllWithContainers: jest.fn().mockResolvedValue([{ id: 'a1' }, { id: 'a2' }]),
+      listWithContainers: jest.fn().mockResolvedValue([{ id: 'a1' }, { id: 'a2' }]),
       findById: jest.fn(),
     };
     service = new AgentGraphService(
@@ -53,7 +53,7 @@ describe('AgentGraphService startup rebuild', () => {
 
     service.onApplicationBootstrap();
     await jest.advanceTimersByTimeAsync(4_999);
-    expect(agentsRepository.findAllWithContainers).not.toHaveBeenCalled();
+    expect(agentsRepository.listWithContainers).not.toHaveBeenCalled();
 
     await jest.advanceTimersByTimeAsync(1);
     expect(build).toHaveBeenCalledTimes(2);
@@ -65,7 +65,7 @@ describe('AgentGraphService startup rebuild', () => {
     service.onApplicationBootstrap();
     await jest.advanceTimersByTimeAsync(10 * 60_000);
 
-    expect(agentsRepository.findAllWithContainers).not.toHaveBeenCalled();
+    expect(agentsRepository.listWithContainers).not.toHaveBeenCalled();
   });
 });
 

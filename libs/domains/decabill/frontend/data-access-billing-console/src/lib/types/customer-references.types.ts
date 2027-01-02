@@ -1,4 +1,4 @@
-import type { NotificationRoute } from './notification-routing.types';
+import type { NotificationRoute } from '@decabill/notifications-api';
 
 /**
  * The customer's references ("your reference"): purchase order (BT-13, with its order date), contract (BT-12),

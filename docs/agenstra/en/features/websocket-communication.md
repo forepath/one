@@ -17,6 +17,16 @@ Agenstra uses WebSocket (Socket.IO) for real-time bidirectional communication. T
 
 On the controller, Socket.IO namespaces **`socket/clients`**, **`socket/tickets`**, **`socket/pages`** (knowledge), **`socket/status`** and **`socket/notifications`** share the HTTP **`PORT`** (default 3100) with REST (`/api/`) and VNC (`/socket/vnc`). Engine.IO path is `/socket.io/`.
 
+### Live updates (`socket/live` namespace)
+
+The console opens one Socket.IO connection per browser tab to **`socket/live`**. When an entry changes, no matter whether by a person, a background job or a webhook, the console gets a notice and loads the entry again through the REST API. The connection never carries contents.
+
+- **Client to server**: `watch` with `{ watches: [{ area, id? }] }` is the complete list of what the open page shows. The answer names the areas that the account may watch.
+- **Server to client**: `changed` with `{ changes: [{ area, id?, action }] }`, where `action` is `created`, `updated` or `deleted`. Without an `id`, several entries of the area have changed.
+- **Access**: an account only learns about entries that it may read. Access tokens need `websocket:live:read` and the read scope of the area. The session is checked every 30 seconds and right after a change of role or a lock.
+- **Without a connection**, open pages load again every 60 seconds.
+- **Several API processes** share the notices through the key-value store.
+
 ## Authentication
 
 WebSocket connections to the controller require authentication. Pass the `Authorization` header in the handshake (same as HTTP):

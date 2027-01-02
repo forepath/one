@@ -8,10 +8,10 @@ import type {
   ServicePlanArticleMode,
   ShopStockStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import type { FpcBadgeTone, FpcTableState } from '@forepath/shared/frontend/ui-components';
 
 import { getCountryDisplayName } from '../billing-country-options';
-import { formatBillingMoney } from '../billing-format';
 
 /** Labels and badge tones of the shop (article orders, plan articles, stock status, delivery addresses). */
 

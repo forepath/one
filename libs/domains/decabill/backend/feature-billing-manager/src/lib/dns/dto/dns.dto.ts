@@ -1,3 +1,9 @@
+import {
+  DNS_LABEL_MODES,
+  DNS_ZONE_KINDS,
+  type DnsLabelMode,
+  type DnsZoneKind,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -11,8 +17,6 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-
-import { DNS_LABEL_MODES, DNS_ZONE_KINDS, type DnsLabelMode, type DnsZoneKind } from '../constants/dns.constants';
 
 /** Admin: create a zone (adopt an existing provider zone, look it up by name or create it at the provider). */
 export class CreateDnsZoneDto {

@@ -1,10 +1,7 @@
 import * as path from 'path';
 
-import {
-  type DockerService,
-  EGRESS_GUARD_PROXY_URL,
-  IsolationCapabilitiesService,
-} from '@forepath/agenstra/backend/feature-agent-manager';
+import type { HostIsolationApi } from '@agenstra/containers-api';
+import { type DockerService, EGRESS_GUARD_PROXY_URL } from '@forepath/agenstra/backend/feature-agent-manager';
 
 import {
   buildIsolationLabMicrovmScenarios,
@@ -16,9 +13,10 @@ import {
 import { REPO_ROOT, requireLabKvm, runHostScript } from './harness/lab-host';
 import {
   applyLabGuardPolicy,
-  createLabDockerService,
+  createLabManager,
   execInLabContainer,
   LAB_EGRESS_GUARD_IMAGE,
+  setLabEnvironment,
   waitForLabGuard,
 } from './harness/manager';
 import { buildLabMicrovmImages, LAB_MICROVM_GUEST_IMAGE, LAB_MICROVM_IMAGE } from './harness/microvm';
@@ -36,19 +34,6 @@ const LABELS = { [ISOLATION_LAB_LABEL]: 'run' };
 const GUARDED_WORKER_CAP_DROP = ['NET_ADMIN', 'NET_RAW'];
 const AGENT_UID = '10001';
 
-class LabIsolationCapabilitiesService extends IsolationCapabilitiesService {
-  constructor(
-    docker: DockerService,
-    private readonly labEnv: NodeJS.ProcessEnv,
-  ) {
-    super(docker);
-  }
-
-  protected override get env(): NodeJS.ProcessEnv {
-    return this.labEnv;
-  }
-}
-
 /** HTTP(S) request with Python's urllib (honours HTTP(S)_PROXY); `proxy=false` uses the transparent path. */
 function fetch(url: string, proxy = true): string {
   const opener = proxy ? 'u.build_opener()' : 'u.build_opener(u.ProxyHandler({}))';
@@ -64,13 +49,14 @@ function fetch(url: string, proxy = true): string {
 describe('isolation lab: microvm level', () => {
   let vm: LabVm;
   let docker: DockerService;
+  let isolation: HostIsolationApi;
   let kvm = false;
   let contextIp = '';
   let hostKernel = '';
-  const previousNetwork = process.env['AGENT_DOCKER_NETWORK'];
+  let restoreEnvironment: () => void = () => undefined;
 
   beforeAll(async () => {
-    process.env['AGENT_DOCKER_NETWORK'] = ISOLATION_LAB_AGENT_NETWORK;
+    restoreEnvironment = setLabEnvironment(process.env, { AGENT_DOCKER_NETWORK: ISOLATION_LAB_AGENT_NETWORK });
 
     await buildLabMicrovmImages();
     await hostDocker(
@@ -105,7 +91,7 @@ describe('isolation lab: microvm level', () => {
     await vm.loadImage(LAB_MICROVM_GUEST_IMAGE);
     await vm.loadImage(LAB_MICROVM_IMAGE);
     await vm.loadImage(LAB_EGRESS_GUARD_IMAGE);
-    docker = createLabDockerService(await vm.dockerSocket());
+    ({ docker, isolation } = await createLabManager(await vm.dockerSocket()));
     await docker.ensureNetworkExists(ISOLATION_LAB_AGENT_NETWORK);
     hostKernel = (await vm.execOrThrow('uname -r')).trim();
 
@@ -120,11 +106,7 @@ describe('isolation lab: microvm level', () => {
   }, VM_BOOT_TIMEOUT);
 
   afterAll(async () => {
-    if (previousNetwork === undefined) {
-      delete process.env['AGENT_DOCKER_NETWORK'];
-    } else {
-      process.env['AGENT_DOCKER_NETWORK'] = previousNetwork;
-    }
+    restoreEnvironment();
 
     await vm?.stop();
   });
@@ -136,7 +118,7 @@ describe('isolation lab: microvm level', () => {
         return;
       }
 
-      const service = new LabIsolationCapabilitiesService(docker, {
+      const restore = setLabEnvironment(process.env, {
         AGENT_DOCKER_NETWORK: ISOLATION_LAB_AGENT_NETWORK,
         AGENT_EGRESS_GUARD_ENABLED: 'true',
         AGENT_ISOLATION_PROBE_IMAGE: LAB_MICROVM_GUEST_IMAGE,
@@ -148,9 +130,9 @@ describe('isolation lab: microvm level', () => {
 
       try {
         // The other levels are committed first; the microvm probe completes in the background.
-        await service.probe();
+        await isolation.probe();
 
-        const capabilities = await service.whenMicrovmProbed();
+        const capabilities = await isolation.whenMicrovmProbed();
 
         expect(capabilities.levels.microvm).toEqual({ rank: 4, runtime: 'runc', state: 'ready' });
         expect(capabilities.recommendedLevel).toBe('microvm');
@@ -158,7 +140,7 @@ describe('isolation lab: microvm level', () => {
         // The probe leaves nothing behind.
         expect((await vm.execOrThrow(`docker ps -aq --filter label=io.agenstra.isolation-probe`)).trim()).toBe('');
       } finally {
-        service.onModuleDestroy();
+        restore();
       }
     },
     SCENARIO_TIMEOUT,

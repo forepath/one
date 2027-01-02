@@ -1,0 +1,14 @@
+{
+  "name": "agenstra-area-provisioning-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/areas/provisioning/api/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:shared",
+    "type:api",
+    "area:provisioning",
+    "license:agpl"
+  ],
+  "targets": {}
+}

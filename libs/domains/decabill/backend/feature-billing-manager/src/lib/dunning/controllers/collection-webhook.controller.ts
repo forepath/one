@@ -31,7 +31,7 @@ export class CollectionWebhookController {
 
   constructor(private readonly collection: CollectionService) {}
 
-  @Public()
+  @Public({ reason: 'The collection agency reports changes', protectedBy: 'signature of the sender' })
   @Post(':provider')
   @HttpCode(200)
   async handle(@Param('provider') provider: string, @Req() req: RawBodyRequest): Promise<{ received: boolean }> {

@@ -1,8 +1,15 @@
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import {
+  ApplicationConfig,
+  EnvironmentInjector,
+  inject,
+  provideZoneChangeDetection,
+  runInInjectionContext,
+} from '@angular/core';
 import {
   PreloadAllModules,
   provideRouter,
+  type Route,
   RouteReuseStrategy,
   withPreloading,
   withRouterConfig,
@@ -26,6 +33,9 @@ import {
   provideOidc,
   resolveAuthorizationHeader$,
 } from '@forepath/identity/frontend';
+import { PACKAGES_ENVIRONMENT } from '@forepath/packages-console';
+import { QUEUES_ENVIRONMENT } from '@forepath/queues-console';
+import { SETTINGS_ENVIRONMENT } from '@forepath/settings-console';
 import {
   ACTION_CENTER_ENVIRONMENT,
   ACTION_CENTER_SOCKET_AUTH,
@@ -34,8 +44,6 @@ import {
   NOTIFICATION_CENTER_ENVIRONMENT,
   NOTIFICATION_CENTER_SOCKET_AUTH,
 } from '@forepath/shared/frontend/data-access-notification-center';
-import { NOTIFICATION_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-notifications';
-import { SETTINGS_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-settings';
 import { UPDATES_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-updates';
 import { provideNotificationCenter } from '@forepath/shared/frontend/feature-notification-center';
 import {
@@ -48,13 +56,21 @@ import {
   provideFpcControlSize,
   provideFpcDensity,
   provideFpcOverlayPortal,
+  provideFpcConflictDialogLabels,
 } from '@forepath/shared/frontend/ui-components';
+import { LIVE_ENVIRONMENT, type LiveEnvironment } from '@forepath/shared/frontend/util-live';
 import { provideConsoleCanonicalUrl } from '@forepath/shared/frontend/util-meta';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { map } from 'rxjs';
 
 import { ComponentReuseStrategy } from './strategies/component-reuse.strategy';
+
+const loadRoutes = (): Promise<Route[]> => {
+  const injector = inject(EnvironmentInjector);
+
+  return import('./app.routes').then(({ loadAppRoutes }) => runInInjectionContext(injector, loadAppRoutes));
+};
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -150,21 +166,21 @@ export const appConfig: ApplicationConfig = {
       deps: [ENVIRONMENT],
     },
     {
-      provide: NOTIFICATION_ADMIN_ENVIRONMENT,
+      provide: SETTINGS_ENVIRONMENT,
       useFactory: (env: Environment) => ({
         apiUrl: env.console.urls.restApi,
-        webhooksBasePath: 'admin/webhooks',
-        applicationId: 'agenstra' as const,
-        clientFilterEnabled: true,
+        basePath: 'admin/settings',
       }),
       deps: [ENVIRONMENT],
     },
     {
-      provide: SETTINGS_ADMIN_ENVIRONMENT,
-      useFactory: (env: Environment) => ({
-        apiUrl: env.console.urls.restApi,
-        settingsBasePath: 'admin/settings',
-      }),
+      provide: PACKAGES_ENVIRONMENT,
+      useFactory: (env: Environment) => ({ apiUrl: env.console.urls.restApi, basePath: 'admin/packages' }),
+      deps: [ENVIRONMENT],
+    },
+    {
+      provide: QUEUES_ENVIRONMENT,
+      useFactory: (env: Environment) => ({ apiUrl: env.console.urls.restApi, basePath: 'admin/queues' }),
       deps: [ENVIRONMENT],
     },
     {
@@ -216,6 +232,19 @@ export const appConfig: ApplicationConfig = {
       deps: [ENVIRONMENT, OidcAuthService],
     },
     {
+      provide: LIVE_ENVIRONMENT,
+      useFactory: (env: Environment, oidcAuthService: OidcAuthService): LiveEnvironment => ({
+        url: resolveApiWebsocketUrl(env.console.urls.websocket, 'live') ?? '',
+        resolveAuth: () =>
+          resolveAuthorizationHeader$(env.authentication.config, oidcAuthService).pipe(
+            map((authorization) =>
+              authorization ? createSocketAuthOption(env.authentication.config, authorization) : null,
+            ),
+          ),
+      }),
+      deps: [ENVIRONMENT, OidcAuthService],
+    },
+    {
       provide: LOGIN_SUCCESS_REDIRECT_TARGET,
       useValue: ['/'],
     },
@@ -242,20 +271,17 @@ export const appConfig: ApplicationConfig = {
           ? [
               {
                 path: 'de',
-                loadChildren: () =>
-                  import('@forepath/agenstra/frontend/feature-agent-console').then((app) => app.agentConsoleRoutes),
+                loadChildren: () => loadRoutes(),
               },
               {
                 path: 'en',
-                loadChildren: () =>
-                  import('@forepath/agenstra/frontend/feature-agent-console').then((app) => app.agentConsoleRoutes),
+                loadChildren: () => loadRoutes(),
               },
             ]
           : []),
         {
           path: '',
-          loadChildren: () =>
-            import('@forepath/agenstra/frontend/feature-agent-console').then((app) => app.agentConsoleRoutes),
+          loadChildren: () => loadRoutes(),
         },
       ],
       withRouterConfig({ paramsInheritanceStrategy: 'always' }),
@@ -266,6 +292,15 @@ export const appConfig: ApplicationConfig = {
     // Custom RouteReuseStrategy to reuse component instances when navigating between routes with the same component
     { provide: RouteReuseStrategy, useClass: ComponentReuseStrategy },
     provideLocale(),
+    provideFpcConflictDialogLabels({
+      title: $localize`:@@conflictDialog-title:Changed in the meantime`,
+      text: $localize`:@@conflictDialog-text:Somebody else has changed this entry. Your change has not been saved yet.`,
+      field: $localize`:@@conflictDialog-field:Field`,
+      mine: $localize`:@@conflictDialog-mine:Your change`,
+      current: $localize`:@@conflictDialog-current:Saved now`,
+      discard: $localize`:@@conflictDialog-discard:Discard my changes`,
+      apply: $localize`:@@conflictDialog-apply:Apply my changes`,
+    }),
     // <link rel="canonical"> + robots per route: public sign-in pages indexable, everything else noindex.
     provideConsoleCanonicalUrl(environment.application.production),
   ],

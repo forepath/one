@@ -17,7 +17,7 @@ Enthält eine [Abonnement](./subscriptions.md)-Bestellung einen [Servicetyp](./s
 
 ## Unterstützte Provider
 
-Die eingebauten Provider Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure und dataforest sind **Contributor-Nest-Module** unter `contributors/<provider>`. Jedes registriert in `onModuleInit` Provider-Metadaten und Laufzeit-Hooks (`provision`, Lebenszyklus, Katalog). Alle teilen sich `compatibilityGroup: host-cloud-init`, sodass ein Servicetyp sie als austauschbare Optionen anbieten kann (siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md)). Der Host-Code verteilt die Aufrufe über `ProvisioningDispatchService` und `ProviderCatalogDispatchService` (unbekannte Provider-IDs oder fehlende Hooks führen zu einem **sicheren Abbruch**).
+Die eingebauten Provider Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure und dataforest sind **Contributoren** mit einer eigenen Bibliothek (`libs/domains/shared/contributors/<provider>/backend`). Jeder beschreibt den Provider und bringt einen Client für dessen API mit. Agenstra nutzt dieselben. Alle teilen sich `compatibilityGroup: host-cloud-init`, sodass ein Servicetyp sie als austauschbare Optionen anbieten kann (siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md)). Der Host-Code verteilt die Aufrufe über `ProvisioningDispatchService` und `ProviderCatalogDispatchService` (unbekannte Provider-IDs oder fehlende Hooks führen zu einem **sicheren Abbruch**).
 
 Ein Provider ist nur mit einem vollständigen Satz Zugangsdaten nutzbar, siehe [Nutzbare Provider](./customer-provider-selection.md#nutzbare-provider).
 
@@ -28,6 +28,7 @@ Ein Provider ist nur mit einem vollständigen Satz Zugangsdaten nutzbar, siehe [
 - **Konfigurationsschlüssel:** `location` oder `region`, `serverType` (erforderlich), optional `firewallId`
 - **Servertypen:** Werden live aus `GET /service-types/providers/hetzner/server-types` geladen
 - **Betriebssystem-Images:** System-Images aus `GET /service-types/providers/hetzner/os-images` (Image-Referenz = kanonische ID, z. B. `ubuntu-26.04`)
+- **Firewall:** Die Firewall aus `firewallId` ist Teil der Anfrage, die den Server erstellt
 
 #### DigitalOcean
 
@@ -36,6 +37,7 @@ Ein Provider ist nur mit einem vollständigen Satz Zugangsdaten nutzbar, siehe [
 - **Konfigurationsschlüssel:** `region` (erforderlich), `serverType` (erforderlich)
 - **Servertypen:** Werden live aus `GET /service-types/providers/digital-ocean/server-types` geladen
 - **Betriebssystem-Images:** Distributions-Images aus `GET /service-types/providers/digital-ocean/os-images` (Image-Referenz = Slug, z. B. `ubuntu-26-04-x64`)
+- **Verfügbarkeit:** Wird wie bei den anderen Providern vor einer Bestellung je Region geprüft
 
 #### Vultr
 

@@ -1,0 +1,41 @@
+<fpc-page-header [title]="title">
+  <fpc-button
+    fpcPageHeaderActions
+    variant="dark"
+    iconOnly
+    [title]="reloadTitle"
+    [ariaLabel]="reloadTitle"
+    (clicked)="facade.loadPackages()"
+  >
+    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+  </fpc-button>
+</fpc-page-header>
+
+<fpc-section-container>
+  @if (facade.error(); as error) {
+    <fpc-alert flush variant="danger" [message]="error" />
+  }
+  @if (facade.unconfirmedCount() > 0) {
+    <fpc-alert
+      flush
+      variant="warning"
+      message="Some packages have no trusted signature. Check where they come from before you allow them."
+      i18n-message="@@packages-unconfirmedHint"
+      data-testid="packages-unconfirmed"
+    />
+  }
+  @if (facade.packages(); as packages) {
+    <shared-package-list [packages]="packages" (confirmRequested)="selectedChecksum.set($event.checksum)" />
+  } @else if (!facade.error()) {
+    <div class="d-flex justify-content-center align-items-center p-4">
+      <fpc-spinner variant="primary" label="Loading packages..." i18n-label="@@packages-loading" />
+    </div>
+  }
+</fpc-section-container>
+
+<shared-confirm-package-dialog
+  [selected]="selected()"
+  [isBusy]="facade.isConfirming()"
+  (confirmed)="facade.confirmPackage($event)"
+  (closed)="selectedChecksum.set(null)"
+/>

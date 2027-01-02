@@ -1,0 +1,71 @@
+<fpc-modal size="lg" [(open)]="open" [title]="title" data-testid="network-manager-route-modal">
+  <fpc-item-card class="d-block" title="Route" i18n-title="@@network-manager-routeCardTitle">
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmRouteDestination"
+          i18n-label="@@network-manager-colDestination"
+          label="Destination"
+          required
+        >
+          <fpc-form-control
+            controlId="nmRouteDestination"
+            name="nmRouteDestination"
+            [(ngModel)]="form().destination"
+            placeholder="10.20.0.0/16"
+            data-testid="network-manager-route-destination"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmRouteGateway" i18n-label="@@network-manager-colGateway" label="Gateway">
+          <fpc-form-control
+            controlId="nmRouteGateway"
+            name="nmRouteGateway"
+            [(ngModel)]="form().gateway"
+            placeholder="10.0.0.1"
+            data-testid="network-manager-route-gateway"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmRouteInterface" i18n-label="@@network-manager-colInterface" label="Interface">
+          <fpc-form-control
+            controlType="select"
+            controlId="nmRouteInterface"
+            name="nmRouteInterface"
+            [(ngModel)]="form().interface"
+          >
+            <option value="" i18n="@@network-manager-interfaceAuto">Automatic</option>
+            @for (name of interfaces(); track name) {
+              <option [value]="name">{{ name }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmRouteMetric" i18n-label="@@network-manager-colMetric" label="Metric">
+          <fpc-form-control
+            controlId="nmRouteMetric"
+            name="nmRouteMetric"
+            [(ngModel)]="form().metric"
+            placeholder="100"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <p class="small text-body-secondary mt-3 mb-0" i18n="@@network-manager-routeHint">
+    Needs a gateway or an interface. The default route cannot be changed; routes are kept after reboots.
+  </p>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!isValid()"
+      (clicked)="submit()"
+      data-testid="network-manager-route-submit"
+    >
+      <span i18n="@@network-manager-addRoute">Add route</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

@@ -5,6 +5,7 @@ import {
   type Shipment,
   type ShipmentItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -19,9 +20,8 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal } from '@forepath/shared/frontend/util-modal-flow';
 
-import { formatBillingDateTime } from '../../billing-format';
-import { showBillingModal } from '../../billing-modal';
 import { formatInventoryQuantity } from '../../inventory/inventory-labels';
 import { dbServerPaging } from '../../shared/server-paging';
 import { DeliveryAddressLinesComponent } from '../../shop/delivery-address-lines/delivery-address-lines.component';
@@ -221,6 +221,6 @@ export class CustomerShipmentsTabComponent {
 
   openDetails(shipment: Shipment): void {
     this.selected.set(shipment);
-    showBillingModal(this.detailsOpen);
+    showModal(this.detailsOpen);
   }
 }

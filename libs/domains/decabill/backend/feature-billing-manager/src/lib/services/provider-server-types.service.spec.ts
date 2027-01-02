@@ -1,7 +1,6 @@
+import { EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
 import { ProviderCatalogUnavailableException, ProviderServerTypesService } from './provider-server-types.service';
@@ -22,7 +21,7 @@ describe('ProviderServerTypesService', () => {
       providers: [
         ProviderServerTypesService,
         { provide: ProviderCatalogDispatchService, useValue: catalogDispatch },
-        { provide: AccountingFxService, useValue: fx },
+        { provide: EXCHANGE_RATES, useValue: fx },
       ],
     }).compile();
 

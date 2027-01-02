@@ -1,3 +1,4 @@
+import type { PaymentProcessor } from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { BadRequestException } from '@nestjs/common';
 
@@ -5,9 +6,8 @@ import { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { PaymentAttemptStatus } from '../entities/payment-attempt.entity';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
-import type { PaymentProcessor } from '../payment-processors/payment-processor.interface';
+import { eurLimitsOf } from '../testing/prices.testing';
 
-import { EurLimitService } from './eur-limit.service';
 import { PaymentOrchestrationService } from './payment-orchestration.service';
 
 describe('PaymentOrchestrationService', () => {
@@ -30,6 +30,10 @@ describe('PaymentOrchestrationService', () => {
   };
   const customerProfilesRepository = {
     findByUserId: jest.fn(),
+  };
+  const tenants = {
+    getFrontendUrlForTenant: (tenantId: string) =>
+      tenantId === 'acme' ? 'https://billing.acme.com' : 'http://localhost:4202',
   };
   const auditLog = {
     log: jest.fn(),
@@ -95,6 +99,8 @@ describe('PaymentOrchestrationService', () => {
       customerProfilesRepository as never,
       factory,
       auditLog as never,
+      tenants as never,
+      billingNotificationPublisher as never,
       billingNotificationPublisher as never,
       billingEmailPublisher as never,
       autoBillingService as never,
@@ -158,13 +164,15 @@ describe('PaymentOrchestrationService', () => {
         customerProfilesRepository as never,
         factory,
         auditLog as never,
+        tenants as never,
+        billingNotificationPublisher as never,
         billingNotificationPublisher as never,
         billingEmailPublisher as never,
         autoBillingService as never,
         customerTrustScoreService as never,
         documentSettlementService as never,
         undefined,
-        new EurLimitService(fx as never),
+        eurLimitsOf(fx),
       );
 
       invoicesRepository.findByIdAndSubscriptionId.mockResolvedValue({
@@ -248,9 +256,6 @@ describe('PaymentOrchestrationService', () => {
     });
 
     it('uses tenant-specific stripe return urls', async () => {
-      process.env['BILLING_FRONTEND_URL'] = 'http://localhost:4202';
-      process.env['TENANT_FRONTEND_URLS'] = 'acme=https://billing.acme.com';
-
       invoicesRepository.findByIdAndSubscriptionId.mockResolvedValue({
         id: 'inv-1',
         subscriptionId: 'sub-1',

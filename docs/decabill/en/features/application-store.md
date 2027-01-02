@@ -8,9 +8,10 @@ Customers open the **Application Store** and **Applications** areas from the das
 
 The Application Store is a **self-contained first-party contributor**:
 
-- **Backend** (`contributors/application-store`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. Deployments go through the internal module API of the [Containers add-on](./container-manager.md#owned-projects), hostnames through the [DNS add-on](./dns-manager.md#owned-records) and firewall openings through the [Network add-on](./network-manager.md#internal-module-api).
+- **Backend** (`libs/domains/decabill/contributors/application-store/backend`): a library of its own with controllers, services, entities, repositories, settings, jobs and one root file (`application-store.contributor.ts`) that declares everything it adds. Deployments go through the internal module API of the [Containers add-on](./container-manager.md#owned-projects), hostnames through the [DNS add-on](./dns-manager.md#owned-records) and firewall openings through the [Network add-on](./network-manager.md#internal-module-api).
 - **Shared format library** (`libs/domains/decabill/shared/util-app-store`): manifest schema, value expressions, `.env` rendering, the policy lint and the compose renderer (browser safe, used by the billing manager and the console).
-- **Console** (`contributors/application-store`): the service tab, the store, the installations and repositories pages, the install wizard, setting labels and notifications. The advanced mode hands drafts to the Containers add-on through a neutral compose draft handoff; nothing outside the folder knows the store.
+- **API** (`libs/domains/decabill/contributors/application-store/api`): the interface `ApplicationStoreApi` behind the token `APPLICATION_STORE_API`, which other add-ons use.
+- **Console** (`libs/domains/decabill/contributors/application-store/console`): a library of its own with the root file `application-store.contributor-ui.ts`, the service tab, the store, the installations and repositories pages, the install wizard, setting labels and notifications. The advanced mode hands drafts to the console part of the Containers add-on (`CONTAINER_MANAGER_CONSOLE`); nothing outside the library knows the store.
 
 ## Overview
 

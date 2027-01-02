@@ -1,9 +1,0 @@
-{
-  "name": "shared-frontend-data-access-settings",
-  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/domains/shared/frontend/data-access-settings/src",
-  "prefix": "shared",
-  "projectType": "library",
-  "tags": ["domain:shared", "scope:frontend", "type:data-access"],
-  "targets": {}
-}

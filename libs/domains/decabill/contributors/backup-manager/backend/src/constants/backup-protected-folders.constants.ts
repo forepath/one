@@ -1,0 +1,91 @@
+import { BACKUP_CACHE_DIR, BACKUP_STATE_DIR, BACKUP_TOOLS_DIR } from './backup-host.constants';
+
+/**
+ * Stays as it is on the destination server of an entire-server restore: boot, kernel modules, network, host identity,
+ * SSH access and everything Decabill manages. Anything else would cut the server off or keep it from starting.
+ */
+export const RESTORE_PROTECTED_ETC = [
+  'fstab',
+  'crypttab',
+  'mdadm',
+  'mdadm.conf',
+  'lvm',
+  'network',
+  'netplan',
+  'NetworkManager',
+  'systemd/network',
+  'systemd/resolved.conf*',
+  'sysconfig/network',
+  'sysconfig/network-scripts',
+  'resolv.conf',
+  'hostname',
+  'hosts',
+  'machine-id',
+  'ssh',
+  'cloud',
+  'default/grub',
+  'default/grub.d',
+  'grub.d',
+  'grub2.cfg',
+  'grub2-efi.cfg',
+  'kernel',
+  'dracut.conf*',
+  'initramfs-tools',
+  'udev/rules.d/70-persistent-*',
+  'wireguard',
+  'decabill*',
+  'systemd/system/decabill*',
+  'systemd/system/*.wants/decabill*',
+  'systemd/system/*.requires/decabill*',
+  'sysctl.d/*decabill*',
+] as const;
+
+export const RESTORE_PROTECTED_USR = [
+  'lib/modules',
+  'lib/firmware',
+  'lib/systemd/system/decabill*',
+  'local/sbin/decabill*',
+  'local/bin/decabill*',
+  'local/lib/decabill*',
+] as const;
+
+export const RESTORE_PROTECTED_ROOT = [
+  '/boot',
+  '/etc',
+  '/usr',
+  '/bin',
+  '/sbin',
+  '/lib',
+  '/lib32',
+  '/lib64',
+  '/libx32',
+  '/mnt/*',
+  '/media/*',
+  '/root/.ssh',
+  '/opt/decabill*',
+  '/var/lib/decabill*',
+  '/var/lib/cloud',
+  '/var/lib/dhcp',
+  '/var/lib/dhclient',
+  '/var/lib/NetworkManager',
+  '/var/lib/systemd/random-seed',
+  '/.autorelabel',
+] as const;
+
+/** Never part of an entire-server backup: kernel file systems, scratch space and our own working files. */
+export const BACKUP_SERVER_EXCLUDES = [
+  '/proc/*',
+  '/sys/*',
+  '/dev/*',
+  '/run/*',
+  '/tmp/*',
+  '/var/tmp/*',
+  '/lost+found',
+  '/swapfile',
+  '/swap.img',
+  '/var/log/journal/*',
+  '/var/lib/containerd/*',
+  BACKUP_CACHE_DIR,
+  BACKUP_TOOLS_DIR,
+  BACKUP_STATE_DIR,
+] as const;

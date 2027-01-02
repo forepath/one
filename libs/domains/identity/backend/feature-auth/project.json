@@ -3,6 +3,24 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/identity/backend/feature-auth/src",
   "projectType": "library",
-  "tags": ["domain:identity", "scope:backend", "type:feature"],
-  "targets": {}
+  "tags": ["domain:identity", "scope:backend", "type:feature", "license:agpl"],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": ["typescript"]
+        }
+      ],
+      "options": {
+        "command": "tsc --noEmit -p libs/domains/identity/backend/feature-auth/tsconfig.spec.json"
+      }
+    },
+    "test": {
+      "dependsOn": ["typecheck"]
+    }
+  }
 }

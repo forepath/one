@@ -477,7 +477,7 @@
           label="Price currency"
           [hint]="baseCurrencyHint"
         >
-          <framework-currency-select
+          <decabill-currency-select
             [inputId]="prefix + 'AddonBaseCurrency'"
             [currency]="addonBaseCurrency(form)"
             (currencyChange)="setAddonBaseCurrency(form, $event)"

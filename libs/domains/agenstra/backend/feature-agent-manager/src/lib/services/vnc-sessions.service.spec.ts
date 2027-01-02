@@ -4,7 +4,7 @@ import { VncSessionsService } from './vnc-sessions.service';
 
 describe('VncSessionsService', () => {
   const agentsRepository = {
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const dockerService = {
     getContainerStatus: jest.fn(),
@@ -20,7 +20,7 @@ describe('VncSessionsService', () => {
   });
 
   it('mints a ticket for a running agent container', async () => {
-    agentsRepository.findByIdOrThrow.mockResolvedValue({
+    agentsRepository.getById.mockResolvedValue({
       id: 'agent-1',
       containerId: 'container-1',
     });
@@ -36,13 +36,13 @@ describe('VncSessionsService', () => {
   });
 
   it('rejects when container id is missing', async () => {
-    agentsRepository.findByIdOrThrow.mockResolvedValue({ id: 'agent-1', containerId: null });
+    agentsRepository.getById.mockResolvedValue({ id: 'agent-1', containerId: null });
 
     await expect(service.createSession('agent-1')).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('rejects when container is not running', async () => {
-    agentsRepository.findByIdOrThrow.mockResolvedValue({
+    agentsRepository.getById.mockResolvedValue({
       id: 'agent-1',
       containerId: 'container-1',
     });

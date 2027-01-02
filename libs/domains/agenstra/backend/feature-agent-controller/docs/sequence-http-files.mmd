@@ -1,6 +1,6 @@
 sequenceDiagram
     participant Client as HTTP Client
-    participant API as ClientsController<br/>(/api/clients/:id/agents/:agentId/files)
+    participant API as ClientAgentFilesController<br/>(/api/clients/:id/agents/:agentId/files)
     participant FileProxy as ClientAgentFileSystemProxyService
     participant Remote as Agent Manager<br/>(client endpoint)
 

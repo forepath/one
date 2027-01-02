@@ -1,4 +1,10 @@
 import {
+  AGENT_MANAGER,
+  type AgentManagerApi,
+  LONG_CALL_TIMEOUT_MS,
+  type RelativeAgentManagerCall,
+} from '@agenstra/workspaces-api';
+import {
   CommitDto,
   CreateBranchDto,
   GitBranchDto,
@@ -12,18 +18,9 @@ import {
   StageFilesDto,
   UnstageFilesDto,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import { AuthenticationType } from '@forepath/identity/backend';
-import { BadRequestException, forwardRef, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import axios, { AxiosError, AxiosRequestConfig } from 'axios';
-
-import { ClientsRepository } from '../repositories/clients.repository';
-import { getClientEndpointTlsPolicy, validateClientEndpointWithDnsOrThrow } from '../utils/client-endpoint-security';
-import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-authorization';
-import { buildClientProxyRequestHeaders } from '../utils/client-proxy-request-headers';
-import { describeUpstreamFailure } from '../utils/upstream-error-log.utils';
+import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 
 import { AgentConsoleStatusService } from './agent-console-status.service';
-import { ClientsService } from './clients.service';
 
 /**
  * Service for proxying agent VCS requests to client endpoints.
@@ -34,8 +31,7 @@ export class ClientAgentVcsProxyService {
   private readonly logger = new Logger(ClientAgentVcsProxyService.name);
 
   constructor(
-    private readonly clientsService: ClientsService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(AGENT_MANAGER) private readonly manager: AgentManagerApi,
     @Inject(forwardRef(() => AgentConsoleStatusService))
     private readonly agentConsoleStatusService: AgentConsoleStatusService,
   ) {}
@@ -56,132 +52,21 @@ export class ClientAgentVcsProxyService {
     return result;
   }
 
-  /**
-   * Get authentication header for a client.
-   * @param clientId - The UUID of the client
-   * @returns Authorization header value
-   * @throws BadRequestException if client authentication is not properly configured
-   */
-  private async getAuthHeader(clientId: string): Promise<string> {
-    const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    if (clientEntity.authenticationType === AuthenticationType.API_KEY) {
-      if (!clientEntity.apiKey) {
-        throw new BadRequestException('API key is not configured for this client');
-      }
-
-      return `Bearer ${clientEntity.apiKey}`;
-    } else if (clientEntity.authenticationType === AuthenticationType.OIDC) {
-      const token = await this.clientsService.getAccessToken(clientId);
-
-      return `Bearer ${token}`;
-    } else if (clientEntity.authenticationType === AuthenticationType.MTLS) {
-      return createClientMtlsAuthorizationHeader(clientEntity);
-    } else {
-      throw new BadRequestException(`Unsupported authentication type: ${clientEntity.authenticationType}`);
-    }
-  }
-
-  /**
-   * Build the base URL for agent VCS API requests.
-   * @param endpoint - The client's endpoint URL
-   * @param agentId - The UUID of the agent
-   * @returns The base URL for agent VCS API requests
-   */
-  private buildAgentManagerResourceUrl(endpoint: string, agentId: string, resource: 'vcs' | 'automation'): string {
-    const baseUrl = endpoint.replace(/\/$/, '');
-
-    return `${baseUrl}/api/agents/${agentId}/${resource}`;
-  }
-
-  /**
-   * Make an HTTP request to the client's agent-manager service for VCS operations.
-   * @param clientId - The UUID of the client
-   * @param agentId - The UUID of the agent
-   * @param config - Axios request configuration
-   * @returns The response data
-   * @throws NotFoundException if client or agent is not found
-   * @throws BadRequestException if request fails
-   */
   private async makeRequest<T>(
     clientId: string,
     agentId: string,
-    config: AxiosRequestConfig,
+    { url = '', ...call }: RelativeAgentManagerCall,
     resource: 'vcs' | 'automation' = 'vcs',
   ): Promise<T> {
-    const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    await validateClientEndpointWithDnsOrThrow(clientEntity.endpoint);
-    const authHeader = await this.getAuthHeader(clientId);
-    const baseUrl = this.buildAgentManagerResourceUrl(clientEntity.endpoint, agentId, resource);
-    const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
-
-    try {
-      this.logger.debug(
-        `Proxying VCS request to ${baseUrl}${config.url || ''} for client ${clientId}, agent ${agentId}`,
-      );
-
-      const response = await axios.request<T>({
-        ...config,
-        url: config.url ? `${baseUrl}${config.url}` : baseUrl,
-        headers: buildClientProxyRequestHeaders(config.headers, authHeader),
-        validateStatus: (status) => status < 500, // Don't throw on 4xx errors
-        timeout: process.env.REQUEST_TIMEOUT ? parseInt(process.env.REQUEST_TIMEOUT) : 600000, // 10 minutes timeout for long-running processes
-        httpsAgent: baseUrl.startsWith('https://')
-          ? new (require('https').Agent)({
-              rejectUnauthorized: tlsPolicy.rejectUnauthorized,
-            })
-          : undefined,
-      });
-
-      // Handle error responses
-      if (response.status >= 400) {
-        const errorMessage = (response.data as { message?: string })?.message || 'Request failed';
-
-        this.logger.error(
-          `Request to ${baseUrl}${config.url || ''} failed with status ${response.status}: ${errorMessage}`,
-        );
-
-        if (response.status === 404) {
-          throw new NotFoundException(errorMessage);
-        } else if (response.status === 400) {
-          throw new BadRequestException(errorMessage);
-        } else {
-          throw new BadRequestException(`Request failed: ${errorMessage}`);
-        }
-      }
-
-      return response.data;
-    } catch (error) {
-      if (error instanceof NotFoundException || error instanceof BadRequestException) {
-        throw error;
-      }
-
-      const axiosError = error as AxiosError;
-
-      if (axiosError.response) {
-        const errorMessage =
-          (axiosError.response.data as { message?: string })?.message || axiosError.message || 'Request failed';
-
-        this.logger.error(
-          describeUpstreamFailure(`${baseUrl}${config.url || ''}`, axiosError.response.status, errorMessage),
-        );
-
-        if (axiosError.response.status === 404) {
-          throw new NotFoundException(errorMessage);
-        } else if (axiosError.response.status === 400) {
-          throw new BadRequestException(errorMessage);
-        } else {
-          throw new BadRequestException(`Request failed: ${errorMessage}`);
-        }
-      } else if (axiosError.request) {
-        this.logger.error(`No response received from ${baseUrl}${config.url || ''}: ${axiosError.message}`);
-        throw new BadRequestException(`Failed to connect to client endpoint: ${axiosError.message}`);
-      } else {
-        this.logger.error(`Error setting up request to ${baseUrl}${config.url || ''}: ${axiosError.message}`);
-        throw new BadRequestException(`Request setup failed: ${axiosError.message}`);
-      }
-    }
+    return await this.manager.request<T>(
+      clientId,
+      {
+        ...call,
+        path: `/agents/${agentId}/${resource}${url}`,
+        defaultTimeout: LONG_CALL_TIMEOUT_MS,
+      },
+      { logger: this.logger, announce: { subject: 'VCS request', agentId } },
+    );
   }
 
   /**

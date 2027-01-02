@@ -1,11 +1,11 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
+import { type DocumentDeliveryChannel } from '@decabill/output-api';
+import { CustomerType } from '@decabill/profiles-api';
+import { EinvoiceTaxCategoryCode, TaxMode } from '@decabill/tax-currency-api';
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 import { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
-import { CustomerType } from '../constants/customer-type.constants';
-import type { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
-import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import { EinvoiceTaxCategoryCode, TaxMode } from '../constants/tax-mode.constants';
 import type { DunningStatus } from '../dunning/constants/dunning.constants';
 import { ProjectEntity } from '../projects/entities/project.entity';
 

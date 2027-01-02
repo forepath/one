@@ -18,7 +18,7 @@ import {
   type AgentGraphReferencesResponse,
   type AgentGraphSearchResponse,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Public } from '@forepath/identity/backend';
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   Controller,
   ForbiddenException,
@@ -56,12 +56,12 @@ const MAX_SEARCH_ENVIRONMENTS = 25;
 /**
  * Agent-facing graph API used by the worker `agenstra` MCP server (`agenstra_graph_*` tools).
  *
- * Same trust model as the task / handoff APIs: user auth guards are bypassed (`@Public`), callers authenticate with
+ * Same trust model as the task / handoff APIs: user auth guards are bypassed (`@ServiceAccess`), callers authenticate with
  * the per-agent context token, and every request is bound to the authenticated agent. Which environments it may read
  * is decided by {@link AgentGraphAccessService} (own environment, environments visible below `/opt/workspace`, prompt
  * references only for the own environment and workspace peers).
  */
-@Public()
+@ServiceAccess('token of the agent')
 @Controller(`${AGENSTRA_CONTEXT_API_ROUTE}/${AGENSTRA_GRAPH_API_SEGMENT}`)
 export class AgentsGraphContextController {
   constructor(

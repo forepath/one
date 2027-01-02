@@ -1,0 +1,13 @@
+{
+  "name": "@decabill/notifications-api",
+  "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@forepath/notification-delivery-api": "0.0.1",
+    "@forepath/shared/shared/util-contributor-contract": "0.0.1"
+  }
+}

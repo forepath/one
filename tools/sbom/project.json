@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "tools/sbom",
-  "tags": ["type:tool", "scope:sbom"],
+  "tags": ["type:tool", "scope:sbom", "license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -17,7 +17,8 @@
             "input": "tools/sbom/executors/sbom",
             "glob": "schema.json",
             "output": "executors/sbom"
-          }
+          },
+          "tools/sbom/LICENSE"
         ]
       }
     }

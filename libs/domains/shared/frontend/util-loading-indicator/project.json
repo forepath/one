@@ -4,6 +4,6 @@
   "sourceRoot": "libs/domains/shared/frontend/util-loading-indicator/src",
   "prefix": "shared",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:frontend", "type:util"],
+  "tags": ["domain:shared", "scope:frontend", "type:util", "license:agpl"],
   "targets": {}
 }

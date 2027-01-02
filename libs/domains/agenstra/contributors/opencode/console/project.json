@@ -1,0 +1,24 @@
+{
+  "name": "agenstra-contributor-opencode-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/contributors/opencode/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:frontend",
+    "type:contributor",
+    "contributor:opencode",
+    "license:busl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "dependsOn": ["^build"],
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "options": {
+        "project": "libs/domains/agenstra/contributors/opencode/console/ng-package.json",
+        "tsConfig": "libs/domains/agenstra/contributors/opencode/console/tsconfig.lib.json"
+      }
+    }
+  }
+}

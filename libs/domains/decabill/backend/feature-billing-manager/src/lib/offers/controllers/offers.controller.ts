@@ -1,4 +1,5 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -14,7 +15,6 @@ import {
 } from '@nestjs/common';
 
 import { DunningOrderGateService } from '../../dunning/services/dunning-order-gate.service';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   AcceptOfferDto,
   type CustomerOfferDetailResponseDto,
@@ -33,6 +33,7 @@ function customerOffersWindow(limit?: number, offset?: number): { limit: number;
   };
 }
 
+@SignedIn()
 @Controller('offers')
 export class OffersController {
   constructor(

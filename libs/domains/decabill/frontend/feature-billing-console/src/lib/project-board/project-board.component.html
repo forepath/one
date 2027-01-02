@@ -20,32 +20,30 @@
   }
 
   @if (view() === 'lanes') {
-    <fpc-tab-group
-      class="d-md-none flex-shrink-0"
-      [activeId]="selectedLane()"
-      (activeIdChange)="onSelectedLaneTabChange($event)"
+    <!-- Search and filters are those of the table -->
+    <fpc-lane-board
+      testId="project-board"
+      [lanes]="boardLanes"
+      [rows]="(ticketsBoardRowsByStatus$ | async) ? laneTableRows() : null"
+      [filteredLanes]="filteredLanes()"
+      [columns]="laneColumns"
+      [rowId]="ticketRowId"
+      [activeRowId]="detail()?.id ?? null"
+      [rowMenu]="ticketRowMenu"
+      [rowDraggable]="isAdmin ? laneRowDraggable : false"
+      [dropGroup]="laneDropGroup"
+      [loading]="(loadingList$ | async) === true"
+      emptyText="Drop tickets here"
+      i18n-emptyText="@@featureProjectBoard-dropHere"
+      noMatchText="No search results"
+      i18n-noMatchText="@@featureProjectBoard-noMatchingTickets"
+      [(selectedLane)]="selectedLane"
+      (rowActivate)="onLaneRowActivate($event)"
+      (rowAction)="onTicketRowAction($event.row, $event.item.id)"
+      (rowMove)="onLaneRowMove($event)"
     >
-      @for (status of lanes; track status) {
-        <fpc-tab [id]="status" [label]="laneLabel(status)" />
-      }
-    </fpc-tab-group>
-
-    <!-- Lanes view (user): lane names → one sticky search / filter strip for all lanes → lane bodies
-         (like a table: thead → search → rows). Search + filters are the table view's query state. -->
-    <div class="project-board__lanes d-flex flex-column flex-grow-1 min-h-0" data-testid="project-board-lanes-view">
-      <fpc-section-row
-        class="project-board__lane-heads d-none d-md-flex"
-        [nowrap]="true"
-        data-testid="project-board-lane-heads"
-      >
-        @for (status of lanes; track status) {
-          <fpc-section-column>
-            <fpc-lane-header flush [title]="laneLabel(status)" />
-          </fpc-section-column>
-        }
-      </fpc-section-row>
       <fpc-list-toolbar
-        class="project-board__lanes-toolbar flex-shrink-0"
+        fpcLaneBoardToolbar
         [(open)]="ticketFiltersOpen"
         [activeCount]="laneFiltersActive()"
         [chips]="laneChips()"
@@ -92,102 +90,39 @@
           >
         }
       </fpc-list-toolbar>
-
-      @if (loadingList$ | async) {
-        <div class="d-flex justify-content-center py-5">
-          <fpc-spinner variant="primary" />
-        </div>
-      } @else if (ticketsBoardRowsByStatus$ | async; as byStatus) {
-        <fpc-section-row class="flex-grow-1" [nowrap]="true" data-testid="project-board-lanes">
-          @for (status of lanes; track status) {
-            <fpc-section-column class="d-md-flex" [class.d-none]="selectedLane() !== status">
-              <fpc-board-lane class="h-100" [scrollBody]="false" [ariaLabel]="laneLabel(status)">
-                <!-- One stacked data table per lane (shared table pattern): State · Ticket / Priority · Subtasks,
-                     ⋮ row menu like the table view; admins drag unlocked cards between lanes (`dropGroup`), the whole
-                     lane body (an empty one too) is the drop zone. The lane body scrolls only when its cards overflow. -->
-                <fpc-data-table
-                  class="project-board__lane-table flex-grow-1 min-h-0"
-                  [ariaLabel]="laneLabel(status)"
-                  [columns]="laneColumns"
-                  [rows]="laneTableRows()[status]"
-                  [rowId]="ticketRowId"
-                  [activeRowId]="detail()?.id ?? null"
-                  stacked
-                  [searchable]="false"
-                  [showColumnChooser]="false"
-                  [clientSort]="false"
-                  [filtered]="false"
-                  [virtualThreshold]="laneVirtualThreshold"
-                  [rowMenu]="ticketRowMenu"
-                  (rowAction)="onTicketRowAction($event.row, $event.item.id)"
-                  (rowActivate)="onLaneRowActivate($event)"
-                  [dropGroup]="laneDropGroup"
-                  [dropData]="status"
-                  [rowDraggable]="isAdmin ? laneRowDraggable : false"
-                  (rowDrop)="onLaneRowDrop($event)"
-                  [attr.data-lane]="status"
-                  data-testid="project-board-lane-table"
-                >
-                  <div fpcDataTableEmpty class="project-board__empty-lane">
-                    @if (byStatus[status].length === 0) {
-                      <fpc-empty-state
-                        size="sm"
-                        icon="arrow-down-circle"
-                        message="Drop tickets here"
-                        i18n-message="@@featureProjectBoard-dropHere"
-                      />
-                    } @else {
-                      <fpc-empty-state
-                        size="sm"
-                        icon="search"
-                        message="No search results"
-                        i18n-message="@@featureProjectBoard-noMatchingTickets"
-                      />
-                    }
-                  </div>
-                  <ng-template fpcTableCell="ticket" let-row>
-                    <span
-                      class="project-board__ticket-cell d-inline-flex align-items-center gap-2"
-                      [class.project-board__ticket-cell--nested]="row.depth > 0"
-                      [title]="row.ticket.title"
-                    >
-                      @if (row.depth > 0) {
-                        <i class="bi bi-arrow-return-right text-body-secondary" aria-hidden="true"></i>
-                      }
-                      @if (row.ticket.shas.short) {
-                        <small class="text-body-secondary flex-shrink-0">{{ row.ticket.shas.short }}</small>
-                      }
-                      <span class="text-truncate">{{ row.ticket.title }}</span>
-                      @if (row.ticket.locked) {
-                        <fpc-badge tone="neutral" icon="lock-fill" [iconOnly]="true" [label]="lockedTicketLabel()" />
-                      }
-                    </span>
-                  </ng-template>
-                  <ng-template fpcTableCell="priority" let-row>
-                    <fpc-badge [tone]="ticketPriorityBadgeTone(row.ticket.priority)">{{
-                      priorityLabel(row.ticket.priority)
-                    }}</fpc-badge>
-                  </ng-template>
-                  <ng-template fpcTableCell="subtasks" let-row>
-                    @if (row.ticket.subtaskCounts; as sc) {
-                      @if (sc.open + sc.done > 0) {
-                        <span
-                          i18n-title="@@featureProjectBoard-subtaskCountTitle"
-                          title="Direct subtasks (done / total)"
-                          ><i class="bi bi-diagram-3 me-1" aria-hidden="true"></i>{{ sc.done }}/{{
-                            sc.open + sc.done
-                          }}</span
-                        >
-                      }
-                    }
-                  </ng-template>
-                </fpc-data-table>
-              </fpc-board-lane>
-            </fpc-section-column>
+      <ng-template fpcTableCell="ticket" let-row>
+        <span
+          class="project-board__ticket-cell d-inline-flex align-items-center gap-2"
+          [class.project-board__ticket-cell--nested]="row.depth > 0"
+          [title]="row.ticket.title"
+        >
+          @if (row.depth > 0) {
+            <i class="bi bi-arrow-return-right text-body-secondary" aria-hidden="true"></i>
           }
-        </fpc-section-row>
-      }
-    </div>
+          @if (row.ticket.shas.short) {
+            <small class="text-body-secondary flex-shrink-0">{{ row.ticket.shas.short }}</small>
+          }
+          <span class="text-truncate">{{ row.ticket.title }}</span>
+          @if (row.ticket.locked) {
+            <fpc-badge tone="neutral" icon="lock-fill" [iconOnly]="true" [label]="lockedTicketLabel()" />
+          }
+        </span>
+      </ng-template>
+      <ng-template fpcTableCell="priority" let-row>
+        <fpc-badge [tone]="ticketPriorityBadgeTone(row.ticket.priority)">{{
+          priorityLabel(row.ticket.priority)
+        }}</fpc-badge>
+      </ng-template>
+      <ng-template fpcTableCell="subtasks" let-row>
+        @if (row.ticket.subtaskCounts; as sc) {
+          @if (sc.open + sc.done > 0) {
+            <span i18n-title="@@featureProjectBoard-subtaskCountTitle" title="Direct subtasks (done / total)"
+              ><i class="bi bi-diagram-3 me-1" aria-hidden="true"></i>{{ sc.done }}/{{ sc.open + sc.done }}</span
+            >
+          }
+        }
+      </ng-template>
+    </fpc-lane-board>
   } @else {
     <!-- Table view: State · Ticket (short hash + title) · Priority · Milestone · facts; ⋮ = the card actions;
          bulk status / priority / delete for admins (fan-out over the single-ticket endpoints). -->
@@ -348,9 +283,7 @@
           priorityLabel(row.ticket.priority)
         }}</fpc-badge>
       </ng-template>
-      <ng-template fpcTableCell="updated" let-row>{{
-        row.ticket.updatedAt | date: activityOccurredAtFormat
-      }}</ng-template>
+      <ng-template fpcTableCell="updated" let-row>{{ row.ticket.updatedAt | fpcDate: 'datetime' }}</ng-template>
     </fpc-data-table>
   }
 </div>
@@ -381,34 +314,15 @@
       @if (det.shas.short) {
         <small class="text-body-secondary small flex-shrink-0">{{ det.shas.short }}</small>
       }
-      @if (isAdmin && !det.locked) {
-        @if (detailTitleEditing()) {
-          <div class="flex-grow-1 min-width-0" (focusout)="onDetailTitleBlur()">
-            <fpc-form-control
-              #detailTitleInput
-              controlClass="flex-grow-1 min-width-0"
-              i18n-ariaLabel="@@featureProjectBoard-titleLabel"
-              ariaLabel="Title"
-              [ngModel]="detailTitleDraft()"
-              (ngModelChange)="detailTitleDraft.set($event)"
-              [disabled]="saving()"
-            />
-          </div>
-        } @else {
-          <span
-            class="text-truncate min-width-0 project-board__detail-title-clickable"
-            role="button"
-            tabindex="0"
-            [attr.title]="det.title"
-            (click)="onDetailTitleClick(det)"
-            (keydown.enter)="onDetailTitleClick(det)"
-            (keydown.space)="$event.preventDefault(); onDetailTitleClick(det)"
-            >{{ det.title }}</span
-          >
-        }
-      } @else {
-        <span class="text-truncate min-width-0" [attr.title]="det.title">{{ det.title }}</span>
-      }
+      <fpc-editable-text
+        [value]="det.title"
+        [recordId]="det.id"
+        [editable]="isAdmin && !det.locked"
+        [saving]="saving()"
+        (save)="ticketsFacade.update(projectId, det.id, { title: $event })"
+        i18n-ariaLabel="@@featureProjectBoard-titleLabel"
+        ariaLabel="Title"
+      />
     } @else {
       <span i18n="@@featureProjectBoard-modalLoadingTitle">Ticket</span>
     }
@@ -620,52 +534,23 @@
               ></framework-project-ticket-editor>
             </fpc-item-card>
 
-            <input
-              #projectTicketAttachmentInput
-              type="file"
-              class="d-none"
-              multiple
-              (change)="onTicketAttachmentSelected($event, d)"
-            />
-            <fpc-list-editor
-              class="d-block mb-3"
-              layout="rows"
+            <fpc-attachment-list
+              class="mb-3"
+              [items]="d.attachments ?? []"
+              [editable]="isAdmin && !d.locked"
+              (add)="uploadTicketAttachments($event, d)"
+              (download)="downloadTicketAttachment($event, d)"
+              (remove)="deleteTicketAttachment($event, d)"
               label="Attachments"
               i18n-label="@@featureProjectBoard-attachmentsHeading"
               addLabel="Add attachment"
               i18n-addLabel="@@featureProjectBoard-addAttachment"
+              downloadLabel="Download attachment"
+              i18n-downloadLabel="@@featureProjectBoard-downloadAttachment"
               emptyText="No attachments yet."
               i18n-emptyText="@@featureProjectBoard-attachmentsEmpty"
-              emptyIcon="paperclip"
-              [itemLabel]="attachmentItemLabel"
-              [disabled]="!isAdmin || d.locked"
-              [items]="d.attachments ?? []"
-              (add)="projectTicketAttachmentInput.click()"
-              (remove)="deleteTicketAttachment((d.attachments ?? [])[$event], d)"
               data-testid="project-board-detail-attachments-card"
-            >
-              <ng-template fpcListEditorItem [fpcListEditorItemOf]="d.attachments ?? []" let-attachment>
-                <div class="d-flex align-items-center gap-2 small project-board__attachment">
-                  <i class="bi bi-paperclip text-body-secondary" aria-hidden="true"></i>
-                  <span class="text-truncate" [title]="attachment.fileName">{{ attachment.fileName }}</span>
-                  <span class="ms-auto text-body-secondary text-nowrap">{{ attachment.byteSize | number }} B</span>
-                </div>
-              </ng-template>
-              <ng-template fpcListEditorItemActions [fpcListEditorItemActionsOf]="d.attachments ?? []" let-attachment>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-dark"
-                  (click)="downloadTicketAttachment(attachment, d)"
-                  i18n-title="@@featureProjectBoard-downloadAttachment"
-                  title="Download attachment"
-                  i18n-aria-label="@@featureProjectBoard-downloadAttachment"
-                  aria-label="Download attachment"
-                  data-testid="project-board-attachment-download"
-                >
-                  <i class="bi bi-download" aria-hidden="true"></i>
-                </button>
-              </ng-template>
-            </fpc-list-editor>
+            />
 
             <fpc-item-card
               class="d-block mb-3"
@@ -799,99 +684,38 @@
             </fpc-item-card>
           </div>
           <div class="col-lg-5 project-board__detail-sidebar project-board__ticket-detail-pane p-3">
-            @if (comments$ | async; as comments) {
+            @if (comments(); as comments) {
               @if (comments.length > 0 || !d.locked) {
-                <fpc-item-card
-                  class="d-block mb-3"
-                  title="Comments"
+                <fpc-comments
+                  class="mb-3"
+                  [comments]="comments"
+                  [recordId]="d.id"
+                  [canAdd]="!d.locked"
+                  [saving]="saving()"
+                  (add)="ticketsFacade.addComment(projectId, d.id, $event)"
                   i18n-title="@@featureProjectBoard-commentsHeading"
+                  title="Comments"
+                  i18n-placeholder="@@featureProjectBoard-commentPlaceholder"
+                  placeholder="Add a comment..."
+                  i18n-addLabel="@@featureProjectBoard-addComment"
+                  addLabel="Add"
                   data-testid="project-board-detail-comments-card"
-                >
-                  @if (!d.locked) {
-                    <div class="project-board__comment-composer" [class.mb-3]="comments.length > 0">
-                      <div class="form-control form-control-sm project-board__comment-shell">
-                        <textarea
-                          class="project-board__comment-textarea"
-                          rows="3"
-                          [value]="commentBody()"
-                          (input)="commentBody.set($any($event.target).value)"
-                          i18n-placeholder="@@featureProjectBoard-commentPlaceholder"
-                          placeholder="Add a comment..."
-                          [attr.aria-label]="commentInputAriaLabel"
-                        ></textarea>
-                      </div>
-                      <div class="project-board__comment-send">
-                        <fpc-button
-                          variant="primary"
-                          iconOnly
-                          (clicked)="submitComment()"
-                          [disabled]="saving() || !commentBody().trim()"
-                          i18n-ariaLabel="@@featureProjectBoard-addComment"
-                          ariaLabel="Add"
-                          i18n-title="@@featureProjectBoard-addComment"
-                          title="Add"
-                        >
-                          <i class="bi bi-send" aria-hidden="true"></i>
-                        </fpc-button>
-                      </div>
-                    </div>
-                  }
-                  @if (comments.length > 0) {
-                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
-                      @for (c of comments; track c.id) {
-                        <li class="py-2 px-3 bg-body-tertiary rounded">
-                          <div
-                            class="project-board__activity-line d-flex flex-wrap align-items-center column-gap-2 row-gap-1 mb-1 small"
-                          >
-                            <span class="text-body-secondary">{{ c.createdAt | date: activityOccurredAtFormat }}</span>
-                            @if (c.userEmail) {
-                              <span class="text-body-secondary text-truncate project-board__activity-actor">{{
-                                c.userEmail
-                              }}</span>
-                            } @else if (c.authorIsStaff) {
-                              <span
-                                class="text-body-secondary project-board__activity-actor"
-                                i18n="@@featureProjectBoard-commentAuthorSupport"
-                                >Support</span
-                              >
-                            } @else {
-                              <span
-                                class="text-body-secondary project-board__activity-actor project-board__comment-author-unknown"
-                                i18n="@@featureProjectBoard-commentAuthorDash"
-                                >-</span
-                              >
-                            }
-                          </div>
-                          <div class="text-break">{{ c.body }}</div>
-                        </li>
-                      }
-                    </ul>
-                  }
-                </fpc-item-card>
+                />
               }
             }
-
-            <fpc-item-card
-              class="d-block"
-              flush
-              title="Activity"
+            <fpc-activity-list
+              [entries]="activity()"
+              persistKey="decabill-ticket-activity"
               i18n-title="@@featureProjectBoard-activityHeading"
+              title="Activity"
+              i18n-actionLabel="@@featureProjectBoard-colAction"
+              actionLabel="Action"
+              i18n-timeLabel="@@featureProjectDetail-colTime"
+              timeLabel="Time"
+              i18n-actorLabel="@@featureProjectBoard-colActor"
+              actorLabel="Actor"
               data-testid="project-board-detail-activity-card"
-            >
-              <!-- Activity feed as a nested table: State (action) · Time · Actor. -->
-              <fpc-data-table
-                nested
-                [ariaLabel]="activityLabel"
-                [columns]="activityColumns"
-                [rows]="activity()"
-                paging="client"
-                persistKey="decabill-ticket-activity"
-                [searchable]="false"
-                data-testid="project-board-activity"
-              >
-                <ng-template fpcTableCell="time" let-row>{{ activityTime(row) | fpcDate: 'datetime' }}</ng-template>
-              </fpc-data-table>
-            </fpc-item-card>
+            />
           </div>
         </div>
       }

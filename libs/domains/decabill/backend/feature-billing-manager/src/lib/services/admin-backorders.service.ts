@@ -1,3 +1,4 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
@@ -9,7 +10,6 @@ import type {
   AdminBackorderStatus,
   ListAdminBackordersQueryDto,
 } from '../dto/admin-backorders.dto';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 const DEFAULT_PAGE_SIZE = 25;
 /** Every open backorder of the tenant, both kinds, as one list (oldest first: they wait the longest). */

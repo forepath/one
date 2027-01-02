@@ -1,7 +1,3 @@
-import { Injectable, Logger } from '@nestjs/common';
-
-import { AddonsRepository } from '../repositories/addons.repository';
-import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import {
   type AddonNavigationArea,
   type AddonNavigationEntryDefinition,
@@ -9,7 +5,11 @@ import {
   isValidAddonNavigationEntry,
   type ResolvedAddonNavigationEntry,
   sortResolvedNavigationEntries,
-} from '../utils/addon-navigation.utils';
+} from '@forepath/decabill/backend/util-contributor-host';
+import { Injectable, Logger } from '@nestjs/common';
+
+import { AddonsRepository } from '../repositories/addons.repository';
+import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { AddonOfferingService } from './addon-offering.service';

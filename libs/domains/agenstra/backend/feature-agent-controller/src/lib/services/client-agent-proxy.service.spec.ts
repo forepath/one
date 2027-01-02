@@ -1,3 +1,5 @@
+import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   AgentModelsResponseDto,
   AgentResponseDto,
@@ -6,7 +8,12 @@ import {
   GitRepositorySetupMode,
   UpdateAgentDto,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import { AuthenticationType, ClientAgentCredentialsService, ClientEntity } from '@forepath/identity/backend';
+import {
+  AuthenticationType,
+  ClientAgentCredentialsService,
+  ClientEntity,
+  OidcClientCredentialsService,
+} from '@forepath/identity/backend';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios, { AxiosError } from 'axios';
@@ -14,12 +21,11 @@ import axios, { AxiosError } from 'axios';
 // Test-only PKI builder of the identity domain.
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { createTestPki } from '../../../../../../identity/backend/util-auth/src/lib/mtls/testing/mtls-test-pki';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { ClientsRepository } from '../repositories/clients.repository';
+import { toAgentEvent } from '../notifications/agents/agents-events.utils';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
+import { AGENT_MANAGER_PROVIDERS } from '../testing/agent-manager.testing';
 
 import { ClientAgentProxyService } from './client-agent-proxy.service';
-import { ClientsService } from './clients.service';
 import { StatisticsService } from './statistics.service';
 
 // Mock axios
@@ -28,8 +34,7 @@ const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 describe('ClientAgentProxyService', () => {
   let service: ClientAgentProxyService;
-  let clientsService: jest.Mocked<ClientsService>;
-  let clientsRepository: jest.Mocked<ClientsRepository>;
+  let clientsRepository: jest.Mocked<WorkspacesApi>;
   let credentialsService: jest.Mocked<ClientAgentCredentialsService>;
   const mockClientEntity: ClientEntity = {
     id: 'client-uuid',
@@ -66,12 +71,11 @@ describe('ClientAgentProxyService', () => {
     ...mockAgentResponse,
     password: 'generated-password-123',
   };
-  const mockClientsService = {
-    findOne: jest.fn(),
+  const mockOidcClientCredentials = {
     getAccessToken: jest.fn(),
   };
   const mockClientsRepository = {
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockCredentialsService = {
     saveCredentials: jest.fn(),
@@ -87,19 +91,20 @@ describe('ClientAgentProxyService', () => {
     searchIds: jest.fn(),
   };
   const mockNotificationPublisher = {
-    publishAgent: jest.fn(),
+    publish: jest.fn(),
   };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        ...AGENT_MANAGER_PROVIDERS,
         ClientAgentProxyService,
         {
-          provide: ClientsService,
-          useValue: mockClientsService,
+          provide: OidcClientCredentialsService,
+          useValue: mockOidcClientCredentials,
         },
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: mockClientsRepository,
         },
         {
@@ -115,15 +120,14 @@ describe('ClientAgentProxyService', () => {
           useValue: mockSearchIndex,
         },
         {
-          provide: AgenstraNotificationPublisher,
+          provide: AGENSTRA_EVENTS,
           useValue: mockNotificationPublisher,
         },
       ],
     }).compile();
 
     service = module.get<ClientAgentProxyService>(ClientAgentProxyService);
-    clientsService = module.get(ClientsService);
-    clientsRepository = module.get(ClientsRepository);
+    clientsRepository = module.get(WORKSPACES);
     credentialsService = module.get(ClientAgentCredentialsService);
 
     // Reset mocks
@@ -139,7 +143,7 @@ describe('ClientAgentProxyService', () => {
     it('should proxy GET /progress to the agent-manager', async () => {
       const operations = [{ operationId: 'op-1', agentName: 'Env', progress: 10 }];
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: operations,
         status: 200,
@@ -157,7 +161,7 @@ describe('ClientAgentProxyService', () => {
     });
 
     it('should return an empty list when the manager responds with a non-array body', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: '',
         status: 200,
@@ -172,7 +176,7 @@ describe('ClientAgentProxyService', () => {
 
   describe('getClientAgents', () => {
     it('should return array of agents for API_KEY client', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: [mockAgentResponse],
         status: 200,
@@ -184,7 +188,7 @@ describe('ClientAgentProxyService', () => {
       const result = await service.getClientAgents('client-uuid', 10, 0);
 
       expect(result).toEqual([mockAgentResponse]);
-      expect(clientsRepository.findByIdOrThrow).toHaveBeenCalledWith('client-uuid');
+      expect(clientsRepository.getById).toHaveBeenCalledWith('client-uuid');
       expect(mockedAxios.request).toHaveBeenCalledWith(
         expect.objectContaining({
           method: 'GET',
@@ -199,8 +203,8 @@ describe('ClientAgentProxyService', () => {
     });
 
     it('should return array of agents for OIDC client', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockOidcClientEntity);
-      clientsService.getAccessToken.mockResolvedValue('oidc-access-token');
+      clientsRepository.getById.mockResolvedValue(mockOidcClientEntity);
+      mockOidcClientCredentials.getAccessToken.mockResolvedValue('oidc-access-token');
       mockedAxios.request.mockResolvedValue({
         data: [mockAgentResponse],
         status: 200,
@@ -212,7 +216,9 @@ describe('ClientAgentProxyService', () => {
       const result = await service.getClientAgents('client-uuid', 10, 0);
 
       expect(result).toEqual([mockAgentResponse]);
-      expect(clientsService.getAccessToken).toHaveBeenCalledWith('client-uuid');
+      expect(mockOidcClientCredentials.getAccessToken).toHaveBeenCalledWith(
+        expect.objectContaining({ issuer: mockOidcClientEntity.oidcIssuer, clientId: 'oidc-client-id' }),
+      );
       expect(mockedAxios.request).toHaveBeenCalledWith(
         expect.objectContaining({
           headers: expect.objectContaining({
@@ -223,7 +229,7 @@ describe('ClientAgentProxyService', () => {
     });
 
     it('should handle 404 error', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       const axiosError = {
         response: {
           status: 404,
@@ -239,7 +245,7 @@ describe('ClientAgentProxyService', () => {
     });
 
     it('should handle 400 error', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: { message: 'Invalid request' },
         status: 400,
@@ -253,7 +259,7 @@ describe('ClientAgentProxyService', () => {
     });
 
     it('should pass gVisor runtime failures through with their machine-readable code', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: {
           statusCode: 400,
@@ -285,7 +291,7 @@ describe('ClientAgentProxyService', () => {
     });
 
     it('should not forward unknown codes or levels of other 400 errors', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: { message: 'Invalid request', code: 'E_SOMETHING_ELSE' },
         status: 400,
@@ -316,7 +322,7 @@ describe('ClientAgentProxyService', () => {
     });
 
     it('should map 409 conflicts (e.g. stale isolation selections)', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: { message: 'stale capability revision' },
         status: 409,
@@ -330,7 +336,7 @@ describe('ClientAgentProxyService', () => {
     });
 
     it('should handle connection error', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       const axiosError = {
         request: {},
         message: 'Network Error',
@@ -343,32 +349,9 @@ describe('ClientAgentProxyService', () => {
     });
   });
 
-  describe('isolation capabilities', () => {
-    it('reads and re-probes the agent manager isolation capabilities', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
-      mockedAxios.request.mockResolvedValue({
-        data: { revision: 'sha256:x' },
-        status: 200,
-        statusText: 'OK',
-        headers: {},
-        config: {} as any,
-      });
-
-      await expect(service.getClientIsolation('client-uuid')).resolves.toEqual({ revision: 'sha256:x' });
-      expect(mockedAxios.request).toHaveBeenLastCalledWith(
-        expect.objectContaining({ method: 'GET', url: expect.stringMatching(/\/api\/isolation$/), timeout: 10_000 }),
-      );
-
-      await service.probeClientIsolation('client-uuid');
-      expect(mockedAxios.request).toHaveBeenLastCalledWith(
-        expect.objectContaining({ method: 'POST', url: expect.stringMatching(/\/api\/isolation\/probe$/) }),
-      );
-    });
-  });
-
   describe('getClientAgent', () => {
     it('should return single agent', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: mockAgentResponse,
         status: 200,
@@ -389,7 +372,7 @@ describe('ClientAgentProxyService', () => {
     });
 
     it('should handle 404 error', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: { message: 'Agent not found' },
         status: 404,
@@ -406,7 +389,7 @@ describe('ClientAgentProxyService', () => {
     it('should return models map from remote agent-manager', async () => {
       const models: AgentModelsResponseDto = { 'm-1': 'Model One', 'm-2': 'Model Two' };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: models,
         status: 200,
@@ -434,7 +417,7 @@ describe('ClientAgentProxyService', () => {
         description: 'New Agent Description',
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: mockCreateAgentResponse,
         status: 201,
@@ -458,10 +441,9 @@ describe('ClientAgentProxyService', () => {
         mockCreateAgentResponse.id,
         mockCreateAgentResponse.password,
       );
-      expect(mockNotificationPublisher.publishAgent).toHaveBeenCalledWith(
+      expect(mockNotificationPublisher.publish).toHaveBeenCalledWith(
         'agent.created',
-        'client-uuid',
-        mockCreateAgentResponse,
+        toAgentEvent('client-uuid', mockCreateAgentResponse),
       );
     });
     it('should forward gitRepositorySetupMode when creating an agent', async () => {
@@ -470,7 +452,7 @@ describe('ClientAgentProxyService', () => {
         gitRepositorySetupMode: GitRepositorySetupMode.EMPTY,
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: mockCreateAgentResponse,
         status: 201,
@@ -496,7 +478,7 @@ describe('ClientAgentProxyService', () => {
         name: 'Updated Agent',
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: mockAgentResponse,
         status: 200,
@@ -515,17 +497,16 @@ describe('ClientAgentProxyService', () => {
           data: updateDto,
         }),
       );
-      expect(mockNotificationPublisher.publishAgent).toHaveBeenCalledWith(
+      expect(mockNotificationPublisher.publish).toHaveBeenCalledWith(
         'agent.updated',
-        'client-uuid',
-        mockAgentResponse,
+        toAgentEvent('client-uuid', mockAgentResponse),
       );
     });
   });
 
   describe('deleteClientAgent', () => {
     it('should delete agent and cleanup credentials', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: undefined,
         status: 204,
@@ -548,16 +529,18 @@ describe('ClientAgentProxyService', () => {
       };
 
       expect(credentialsService.deleteCredentials).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
-      expect(mockNotificationPublisher.publishAgent).toHaveBeenCalledWith('agent.deleted', 'client-uuid', {
-        id: 'agent-uuid',
-        clientId: 'client-uuid',
-      });
+      expect(mockNotificationPublisher.publish).toHaveBeenCalledWith(
+        'agent.deleted',
+        toAgentEvent('client-uuid', {
+          id: 'agent-uuid',
+        }),
+      );
     });
   });
 
   describe('startClientAgent', () => {
     it('should start agent and return agent response', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: mockAgentResponse,
         status: 200,
@@ -580,7 +563,7 @@ describe('ClientAgentProxyService', () => {
 
   describe('stopClientAgent', () => {
     it('should stop agent and return agent response', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: mockAgentResponse,
         status: 200,
@@ -603,7 +586,7 @@ describe('ClientAgentProxyService', () => {
 
   describe('restartClientAgent', () => {
     it('should restart agent and return agent response', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: mockAgentResponse,
         status: 200,
@@ -631,7 +614,7 @@ describe('ClientAgentProxyService', () => {
         apiKey: undefined,
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(clientWithoutApiKey);
+      clientsRepository.getById.mockResolvedValue(clientWithoutApiKey);
 
       await expect(service.getClientAgents('client-uuid', 10, 0)).rejects.toThrow(BadRequestException);
       await expect(service.getClientAgents('client-uuid', 10, 0)).rejects.toThrow(
@@ -642,7 +625,7 @@ describe('ClientAgentProxyService', () => {
     it('should send a certificate assertion bound to the manager origin for mtls clients', async () => {
       const pki = createTestPki();
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue({
+      clientsRepository.getById.mockResolvedValue({
         ...mockClientEntity,
         endpoint: 'https://manager.example.com:8443/base',
         authenticationType: AuthenticationType.MTLS,
@@ -672,7 +655,7 @@ describe('ClientAgentProxyService', () => {
     });
 
     it('should throw if the client certificate is missing for an mtls client', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue({
+      clientsRepository.getById.mockResolvedValue({
         ...mockClientEntity,
         authenticationType: AuthenticationType.MTLS,
         mtlsCertificate: null,
@@ -690,12 +673,11 @@ describe('ClientAgentProxyService', () => {
         oidcClientId: undefined,
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(clientWithoutOIDC);
-      clientsService.getAccessToken.mockRejectedValue(
-        new BadRequestException('OIDC client credentials are not configured'),
-      );
+      clientsRepository.getById.mockResolvedValue(clientWithoutOIDC);
 
-      await expect(service.getClientAgents('client-uuid', 10, 0)).rejects.toThrow(BadRequestException);
+      await expect(service.getClientAgents('client-uuid', 10, 0)).rejects.toThrow(
+        'OIDC client credentials are not configured for this client',
+      );
     });
   });
 
@@ -706,7 +688,7 @@ describe('ClientAgentProxyService', () => {
         endpoint: 'https://example.com/api/',
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(clientWithTrailingSlash);
+      clientsRepository.getById.mockResolvedValue(clientWithTrailingSlash);
       mockedAxios.request.mockResolvedValue({
         data: [mockAgentResponse],
         status: 200,
@@ -725,7 +707,7 @@ describe('ClientAgentProxyService', () => {
     });
 
     it('should build correct URL without trailing slash', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         data: [mockAgentResponse],
         status: 200,
@@ -741,66 +723,6 @@ describe('ClientAgentProxyService', () => {
           url: 'https://example.com/api/api/agents',
         }),
       );
-    });
-  });
-
-  describe('pingClient', () => {
-    beforeEach(() => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
-    });
-
-    it('reports reachable when the manager health endpoint answers 2xx', async () => {
-      mockedAxios.request.mockResolvedValue({
-        data: {},
-        status: 200,
-        statusText: 'OK',
-        headers: {},
-        config: {} as any,
-      });
-
-      await expect(service.pingClient('client-uuid')).resolves.toEqual({
-        reachable: true,
-        checkedAt: expect.any(String),
-      });
-      expect(mockedAxios.request).toHaveBeenCalledWith(
-        expect.objectContaining({ method: 'GET', url: 'https://example.com/api/api/health', timeout: 5000 }),
-      );
-      // Public health endpoint: no workspace credentials are sent.
-      expect(mockedAxios.request.mock.calls[0][0]).not.toHaveProperty('headers');
-    });
-
-    it('reports unreachable on HTTP errors without throwing', async () => {
-      mockedAxios.request.mockResolvedValue({ data: '', status: 503, statusText: 'x', headers: {}, config: {} as any });
-
-      await expect(service.pingClient('client-uuid')).resolves.toMatchObject({
-        reachable: false,
-        error: 'Workspace health check failed (HTTP 503)',
-      });
-    });
-
-    it('reports connection failures and timeouts', async () => {
-      mockedAxios.request.mockRejectedValueOnce(
-        Object.assign(new Error('connect ECONNREFUSED 10.0.0.1:3000'), { code: 'ECONNREFUSED' }),
-      );
-      mockedAxios.request.mockRejectedValueOnce(
-        Object.assign(new Error('timeout of 5000ms exceeded'), { code: 'ECONNABORTED' }),
-      );
-
-      await expect(service.pingClient('client-uuid')).resolves.toMatchObject({
-        reachable: false,
-        error: 'Failed to connect to client endpoint: connect ECONNREFUSED 10.0.0.1:3000',
-      });
-      await expect(service.pingClient('client-uuid')).resolves.toMatchObject({
-        reachable: false,
-        error: 'Workspace did not respond within 5s',
-      });
-    });
-
-    it('reports unknown workspaces as unreachable instead of throwing', async () => {
-      clientsRepository.findByIdOrThrow.mockRejectedValue(new Error('Client with ID client-uuid not found'));
-
-      await expect(service.pingClient('client-uuid')).resolves.toMatchObject({ reachable: false });
-      expect(mockedAxios.request).not.toHaveBeenCalled();
     });
   });
 });

@@ -29,7 +29,6 @@ export * from './lib/constants/app.constants';
 export * from './lib/constants/oidc.constants';
 export * from './lib/constants/saml.constants';
 export * from './lib/constants/auth-error.constants';
-export * from './lib/decorators/require-scopes.decorator';
 
 // Repositories
 export * from './lib/repositories/revoked-user-tokens.repository';
@@ -64,6 +63,7 @@ export * from './lib/services/backup-codes.service';
 export * from './lib/services/personal-access-token.service';
 export * from './lib/services/identity-apps.service';
 export * from './lib/services/identity-app-authorization.service';
+export * from './lib/gateways/live.gateway';
 export * from './lib/services/socket-auth.service';
 export * from './lib/services/oidc-client-credentials.service';
 export * from './lib/services/external-identity.service';
@@ -88,6 +88,7 @@ export * from './lib/modules/pat-auth.module';
 export * from './lib/modules/users-auth.module';
 export * from './lib/modules/oidc-auth.module';
 export * from './lib/modules/saml-auth.module';
+export * from './lib/utils/administrator-name.utils';
 export * from './lib/utils/audit-pat-route-scopes';
 export * from './lib/utils/get-identity-auth-guards';
 export * from './lib/utils/identity-app.utils';

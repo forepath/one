@@ -1,4 +1,5 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
+import { Inject, BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 
 import type {
   AdminOverviewGroupBy,
@@ -8,7 +9,6 @@ import type {
   AdminOverviewWorkspaceMetricsDto,
 } from '../dto/statistics/admin-overview.dto';
 import { AdminOverviewRepository, EMPTY_WORKSPACE_COUNTS } from '../repositories/admin-overview.repository';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { StatisticsRepository } from '../repositories/statistics.repository';
 
 import { StatisticsQueryService } from './statistics-query.service';
@@ -68,7 +68,7 @@ export class AdminOverviewService {
     private readonly statisticsQueryService: StatisticsQueryService,
     private readonly statisticsRepository: StatisticsRepository,
     private readonly overviewRepository: AdminOverviewRepository,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
   ) {}
 
   async getOverview(accessibleClientIds: string[], query: AdminOverviewQuery): Promise<AdminOverviewResponseDto> {
@@ -90,7 +90,7 @@ export class AdminOverviewService {
       this.statisticsRepository.queryChatIoByClient({ originalClientIds: scopeIds, ...period }),
       this.overviewRepository.countByWorkspace(scopeIds, period),
       this.statisticsRepository.countActiveChatUsers({ originalClientIds: scopeIds, ...period }),
-      this.clientsRepository.findByIdsOrdered(scopeIds),
+      this.clientsRepository.listByIds(scopeIds),
     ]);
     const workspaces: AdminOverviewWorkspaceDto[] = clients.map((client) => {
       const chat = chatByClient.get(client.id);

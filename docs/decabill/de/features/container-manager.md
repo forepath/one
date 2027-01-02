@@ -6,8 +6,9 @@ Eigenes Decabill-Add-on-Modul, das auf der Seite [Servicedetails](./service-deta
 
 Das Add-on Container ist ein **in sich geschlossener eigener Contributor**:
 
-- **Backend** (`contributors/container-manager`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen und der Definition des Add-on-Moduls. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Jobs, Metriken, Einstellungen, `getServiceSummary`).
-- **Konsole** (`contributors/container-manager`): das Modul `containerManagerContributorUi` mit Service-Tab, NgRx-Store, HTTP-Service, Typen und den Bezeichnungen seiner Einstellungen.
+- **Backend** (`libs/domains/decabill/contributors/container-manager/backend`): eine eigene Bibliothek mit Controllern, Services, Entities, Repositories, Einstellungen, Jobs und einer Stammdatei (`container-manager.contributor.ts`), die alles nennt, was sie beiträgt. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Jobs, Metriken, Einstellungen, `getServiceSummary`).
+- **API** (`libs/domains/decabill/contributors/container-manager/api`): die Schnittstellen und Typen, die andere Add-ons verwenden.
+- **Konsole** (`libs/domains/decabill/contributors/container-manager/console`): eine eigene Bibliothek mit der Stammdatei `container-manager.contributor-ui.ts`, dem Service-Tab, den Seiten der Swarms, NgRx-Store, HTTP-Services, Typen und Texten. Andere Add-ons verwenden sie über `CONTAINER_MANAGER_CONSOLE` und `SWARM_VOLUMES_DIALOG` aus dem API-Teil.
 
 ## Übersicht
 
@@ -81,7 +82,7 @@ Ein leeres Feld bedeutet kein Limit. `docker update` kann ein Limit nicht wieder
 
 ### Verwaltete Projekte
 
-Projekte, die ein anderes Add-on über die interne Modul-API des Add-ons Container bereitstellt (`ContainerManagerModuleApi`: `deployOwned`, `redeployOwned`, `removeOwned`, `listOwned`; `listNetworks` listet die Docker-Netzwerke des Hosts mit ihren Eigentümern), gehören diesem Add-on, z. B. die Installationen des [Application Stores](./application-store.md). Die Projektzeile speichert `owner_module` / `owner_ref`, und der Eigentümer setzt die Labels `io.decabill.owner` / `io.decabill.owner-ref` auf die Services, Volumes und Netzwerke des Projekts.
+Projekte, die ein anderes Add-on über die interne Modul-API des Add-ons Container bereitstellt (`CONTAINER_MANAGER_API` aus `@decabill/container-manager-api`: `projects.deployOwned`, `removeOwned`, `listOwned`; `hosts.getOverview` listet die Docker-Netzwerke des Hosts mit ihren Eigentümern), gehören diesem Add-on, z. B. die Installationen des [Application Stores](./application-store.md). Die Projektzeile speichert `owner_module` / `owner_ref`, und der Eigentümer setzt die Labels `io.decabill.owner` / `io.decabill.owner-ref` auf die Services, Volumes und Netzwerke des Projekts.
 
 - Der Tab listet verwaltete Projekte, Container, Volumes und Netzwerke mit Schloss und "Verwaltet von …"; Bearbeiten, Neu bereitstellen und Entfernen des Projekts, Starten / Stoppen / Neustarten seiner Container und das Entfernen seiner Volumes oder Netzwerke sind deaktiviert. Logs, Auslastung und Details bleiben verfügbar.
 - Die API lehnt solche Änderungen mit `409` und `code: CONTAINER_MANAGER_OWNED_BY_MODULE` ab (Eigentümer in `owner`). Die Prüfung läuft auch auf dem Host: Aktionen auf einem Container, Volume oder Netzwerk mit Eigentümer-Label werden abgelehnt, bevor Docker aufgerufen wird.

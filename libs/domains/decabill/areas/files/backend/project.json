@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-files-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/files/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:area",
+    "area:files",
+    "license:agpl"
+  ],
+  "targets": {}
+}

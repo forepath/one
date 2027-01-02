@@ -1,10 +1,12 @@
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
+import { CatalogPriceTargetType } from '@decabill/tax-currency-api';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
+
+import { BILLING_BASE_PRICE_CONFIG_KEY } from '../catalog/constants/period-price.constants';
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
+import { currencyPricingOf } from '../testing/prices.testing';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
-import { BILLING_BASE_PRICE_CONFIG_KEY } from '../utils/server-type-billing.utils';
 import { BILLING_CURRENCY_PRICING_CONFIG_KEY } from '../utils/subscription-currency-pricing.util';
 
-import { CurrencyPriceUnavailableException, CurrencyPricingService } from './currency-pricing.service';
 import { PricingService } from './pricing.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 
@@ -13,7 +15,7 @@ describe('SubscriptionCurrencyPricingService', () => {
   const fx = { findRate: jest.fn() };
   const providerServerTypesService = { getServerTypes: jest.fn() };
   const pricingService = new PricingService();
-  const currencyPricing = new CurrencyPricingService(catalogPrices as never, fx as never);
+  const currencyPricing = currencyPricingOf(catalogPrices, fx);
   const service = new SubscriptionCurrencyPricingService(
     currencyPricing,
     pricingService,

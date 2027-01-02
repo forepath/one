@@ -1,17 +1,17 @@
-import { enqueueUnitJob, buildJobId } from '@forepath/shared/backend/util-queue';
+import { buildJobId, JobEnqueuer } from '@forepath/shared/backend/util-queue';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { Queue } from 'bullmq';
 
-import { UPDATE_CHECK_JOB_NAME, UPDATES_MODULE_OPTIONS } from '../constants/updates.constants';
+import { UPDATES_MODULE_OPTIONS, updateCheckTarget } from '../constants/updates.constants';
 import type { UpdatesModuleOptions } from '../interfaces/updates-module.options';
 import type {
   ApplicationNotificationEventType,
   ReleaseSnapshot,
-  ServiceInstanceRecord,
+  StoredServiceInstance,
   UpdateCheckJobPayload,
   UpdateCheckTriggerResult,
 } from '../interfaces/updates.interfaces';
 import { parseChangelogMarkdown, scopeChangelogEntries } from '../utils/changelog-scope.parser';
+import { isRunning } from '../utils/service-state.utils';
 import { getInstalledVersion, normalizeVersion, resolveUpdateState } from '../utils/version.utils';
 
 import { GitHubReleasesClient } from './github-releases.client';
@@ -25,7 +25,7 @@ export class UpdateCheckService {
     private readonly store: UpdatesRedisStore,
     private readonly githubReleasesClient: GitHubReleasesClient,
     @Inject(UPDATES_MODULE_OPTIONS) private readonly options: UpdatesModuleOptions,
-    private readonly queue: Queue,
+    private readonly jobs: JobEnqueuer,
   ) {}
 
   async runCheck(): Promise<void> {
@@ -119,13 +119,7 @@ export class UpdateCheckService {
       ...(triggeredBy ? { triggeredBy } : {}),
     };
 
-    await enqueueUnitJob({
-      queue: this.queue,
-      jobName: UPDATE_CHECK_JOB_NAME,
-      payload,
-      jobIdNamespace: 'updates',
-      jobIdParts: [scopeKey, triggeredAt],
-    });
+    await this.jobs.enqueue(updateCheckTarget, payload);
 
     const jobId = buildJobId('updates', scopeKey, triggeredAt);
 
@@ -146,10 +140,11 @@ export class UpdateCheckService {
     const instances = await this.store.listInstances();
 
     await Promise.all(
-      instances.map(async (instance) => {
+      // Saving would keep a stopped service in the list for another day
+      instances.filter(isRunning).map(async ({ state: _state, unreachableSince: _since, ...instance }) => {
         const previousState = instance.updateState;
         const updateState = resolveUpdateState(instance.installedVersion, latestVersion);
-        const nextRecord: ServiceInstanceRecord = {
+        const nextRecord: StoredServiceInstance = {
           ...instance,
           updateState,
         };

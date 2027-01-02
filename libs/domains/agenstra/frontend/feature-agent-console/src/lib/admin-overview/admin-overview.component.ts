@@ -12,6 +12,7 @@ import {
   type AdminOverviewWorkspace,
   type ClientResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { resolveNamedDisplayLabel } from '@forepath/agenstra/frontend/ui-texts';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -61,7 +62,6 @@ import {
   utcBucketKey,
   utcBucketKeysInclusive,
 } from '../audit/audit-security.util';
-import { resolveNamedDisplayLabel } from '../display-name.util';
 import { WorkspaceChipComponent } from '../shared/workspace-chip/workspace-chip.component';
 import {
   WorkspaceSwitchTableComponent,

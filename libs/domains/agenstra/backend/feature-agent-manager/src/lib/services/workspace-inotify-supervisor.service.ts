@@ -1,7 +1,7 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { AGENTS, type AgentsApi } from '@agenstra/agents-api';
+import { Injectable, Logger, OnModuleDestroy, Inject } from '@nestjs/common';
 
 import type { WorkspaceIndexChangeOp } from '../constants/workspace-index.constants';
-import { AgentsRepository } from '../repositories/agents.repository';
 import { toWorkspaceRelativePath } from '../utils/workspace-index-ignore';
 
 import { DockerService } from './docker.service';
@@ -26,7 +26,7 @@ export class WorkspaceInotifySupervisor implements OnModuleDestroy {
 
   constructor(
     private readonly dockerService: DockerService,
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly changeNotifier: WorkspaceChangeNotifierService,
   ) {}
 

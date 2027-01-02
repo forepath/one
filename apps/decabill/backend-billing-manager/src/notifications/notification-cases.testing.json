@@ -1,0 +1,6193 @@
+{
+  "events": [
+    [
+      "publishDocument",
+      [
+        "document.created",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "counts": {
+            "$": "full",
+            "name": "counts"
+          },
+          "documentIdShort": "documentIdShort-1",
+          "channel": "channel-1"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.created",
+        {
+          "$": "sparse",
+          "name": "document"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.updated",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "counts": {
+            "$": "full",
+            "name": "counts"
+          },
+          "documentIdShort": "documentIdShort-1",
+          "channel": "channel-1"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.updated",
+        {
+          "$": "sparse",
+          "name": "document"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.sent",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "counts": {
+            "$": "full",
+            "name": "counts"
+          },
+          "documentIdShort": "documentIdShort-1",
+          "channel": "channel-1"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.sent",
+        {
+          "$": "sparse",
+          "name": "document"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.completed",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "counts": {
+            "$": "full",
+            "name": "counts"
+          },
+          "documentIdShort": "documentIdShort-1",
+          "channel": "channel-1"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.completed",
+        {
+          "$": "sparse",
+          "name": "document"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.declined",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "counts": {
+            "$": "full",
+            "name": "counts"
+          },
+          "documentIdShort": "documentIdShort-1",
+          "channel": "channel-1"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.declined",
+        {
+          "$": "sparse",
+          "name": "document"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.voided",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "counts": {
+            "$": "full",
+            "name": "counts"
+          },
+          "documentIdShort": "documentIdShort-1",
+          "channel": "channel-1"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.voided",
+        {
+          "$": "sparse",
+          "name": "document"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.expired",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "counts": {
+            "$": "full",
+            "name": "counts"
+          },
+          "documentIdShort": "documentIdShort-1",
+          "channel": "channel-1"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.expired",
+        {
+          "$": "sparse",
+          "name": "document"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.deleted",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "counts": {
+            "$": "full",
+            "name": "counts"
+          },
+          "documentIdShort": "documentIdShort-1",
+          "channel": "channel-1"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.deleted",
+        {
+          "$": "sparse",
+          "name": "document"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.delivered",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "counts": {
+            "$": "full",
+            "name": "counts"
+          },
+          "documentIdShort": "documentIdShort-1",
+          "channel": "channel-1"
+        }
+      ]
+    ],
+    [
+      "publishDocument",
+      [
+        "document.delivered",
+        {
+          "$": "sparse",
+          "name": "document"
+        }
+      ]
+    ],
+    [
+      "publishDocumentParty",
+      [
+        "document.party.invited",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "$": "full",
+          "name": "party"
+        },
+        {
+          "$": "full",
+          "name": "counts"
+        }
+      ]
+    ],
+    [
+      "publishDocumentParty",
+      [
+        "document.party.invited",
+        {
+          "$": "sparse",
+          "name": "document"
+        },
+        {
+          "$": "sparse",
+          "name": "party"
+        }
+      ]
+    ],
+    [
+      "publishDocumentParty",
+      [
+        "document.party.viewed",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "$": "full",
+          "name": "party"
+        },
+        {
+          "$": "full",
+          "name": "counts"
+        }
+      ]
+    ],
+    [
+      "publishDocumentParty",
+      [
+        "document.party.viewed",
+        {
+          "$": "sparse",
+          "name": "document"
+        },
+        {
+          "$": "sparse",
+          "name": "party"
+        }
+      ]
+    ],
+    [
+      "publishDocumentParty",
+      [
+        "document.party.signed",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "$": "full",
+          "name": "party"
+        },
+        {
+          "$": "full",
+          "name": "counts"
+        }
+      ]
+    ],
+    [
+      "publishDocumentParty",
+      [
+        "document.party.signed",
+        {
+          "$": "sparse",
+          "name": "document"
+        },
+        {
+          "$": "sparse",
+          "name": "party"
+        }
+      ]
+    ],
+    [
+      "publishDocumentParty",
+      [
+        "document.party.declined",
+        {
+          "$": "full",
+          "name": "document"
+        },
+        {
+          "$": "full",
+          "name": "party"
+        },
+        {
+          "$": "full",
+          "name": "counts"
+        }
+      ]
+    ],
+    [
+      "publishDocumentParty",
+      [
+        "document.party.declined",
+        {
+          "$": "sparse",
+          "name": "document"
+        },
+        {
+          "$": "sparse",
+          "name": "party"
+        }
+      ]
+    ],
+    [
+      "publishDocumentTemplateVersionPublished",
+      [
+        {
+          "templateId": "templateId-1",
+          "number": "number-1",
+          "version": 1234.5,
+          "versionId": "versionId-1",
+          "languages": ["de"]
+        }
+      ]
+    ],
+    [
+      "publishDocumentTemplateVersionPublished",
+      [
+        {
+          "templateId": "templateId-1",
+          "number": "number-1",
+          "version": 1234.5,
+          "versionId": "versionId-1",
+          "languages": ["de"]
+        }
+      ]
+    ],
+    [
+      "publishDocumentBuildingBlockVersionPublished",
+      [
+        {
+          "buildingBlockId": "buildingBlockId-1",
+          "number": "number-1",
+          "version": 1234.5,
+          "versionId": "versionId-1",
+          "languages": ["de"]
+        }
+      ]
+    ],
+    [
+      "publishDocumentBuildingBlockVersionPublished",
+      [
+        {
+          "buildingBlockId": "buildingBlockId-1",
+          "number": "number-1",
+          "version": 1234.5,
+          "versionId": "versionId-1",
+          "languages": ["de"]
+        }
+      ]
+    ],
+    [
+      "publishUserCreated",
+      [
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishUserCreated",
+      [
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishUserUpdated",
+      [
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishUserUpdated",
+      [
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishUserDeleted",
+      [
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishUserDeleted",
+      [
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishMcpSettingsUpdated",
+      [
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishMcpSettingsUpdated",
+      [
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishClientUserCreated",
+      [
+        {
+          "extra": "context-value"
+        },
+        "_clientId-1"
+      ]
+    ],
+    [
+      "publishClientUserCreated",
+      [
+        {
+          "extra": "context-value"
+        },
+        "_clientId-1"
+      ]
+    ],
+    [
+      "publishClientUserDeleted",
+      [
+        {
+          "extra": "context-value"
+        },
+        "_clientId-1"
+      ]
+    ],
+    [
+      "publishClientUserDeleted",
+      [
+        {
+          "extra": "context-value"
+        },
+        "_clientId-1"
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.created",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "source": "source-1",
+          "bankTransactionId": "bankTransactionId-1",
+          "matchMode": "manual"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.created",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.issued",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "source": "source-1",
+          "bankTransactionId": "bankTransactionId-1",
+          "matchMode": "manual"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.issued",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.voided",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "source": "source-1",
+          "bankTransactionId": "bankTransactionId-1",
+          "matchMode": "manual"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.voided",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.paid",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "source": "source-1",
+          "bankTransactionId": "bankTransactionId-1",
+          "matchMode": "manual"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.paid",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.unpaid",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "source": "source-1",
+          "bankTransactionId": "bankTransactionId-1",
+          "matchMode": "manual"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.unpaid",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.overdue",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "source": "source-1",
+          "bankTransactionId": "bankTransactionId-1",
+          "matchMode": "manual"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.overdue",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.credited",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "source": "source-1",
+          "bankTransactionId": "bankTransactionId-1",
+          "matchMode": "manual"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.credited",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.written_off",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "source": "source-1",
+          "bankTransactionId": "bankTransactionId-1",
+          "matchMode": "manual"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.written_off",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.refunded",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "source": "source-1",
+          "bankTransactionId": "bankTransactionId-1",
+          "matchMode": "manual"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.refunded",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.settlement_recorded",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "source": "source-1",
+          "bankTransactionId": "bankTransactionId-1",
+          "matchMode": "manual"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.settlement_recorded",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.created",
+        {
+          "$": "full",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.created",
+        {
+          "$": "sparse",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.updated",
+        {
+          "$": "full",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.updated",
+        {
+          "$": "sparse",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.archived",
+        {
+          "$": "full",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.archived",
+        {
+          "$": "sparse",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.revoked",
+        {
+          "$": "full",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.revoked",
+        {
+          "$": "sparse",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.accepted",
+        {
+          "$": "full",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.accepted",
+        {
+          "$": "sparse",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.declined",
+        {
+          "$": "full",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.declined",
+        {
+          "$": "sparse",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.expired",
+        {
+          "$": "full",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOffer",
+      [
+        "offer.expired",
+        {
+          "$": "sparse",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOfferLineFulfilled",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        },
+        {
+          "$": "full",
+          "name": "line"
+        },
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishOfferLineFulfilled",
+      [
+        {
+          "$": "sparse",
+          "name": "offer"
+        },
+        {
+          "$": "sparse",
+          "name": "line"
+        }
+      ]
+    ],
+    [
+      "publishOfferInvoiceHeld",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        },
+        {
+          "$": "full",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishOfferInvoiceHeld",
+      [
+        {
+          "$": "sparse",
+          "name": "offer"
+        },
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishOfferInvoiceReleased",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        },
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        "schedule"
+      ]
+    ],
+    [
+      "publishOfferInvoiceReleased",
+      [
+        {
+          "$": "sparse",
+          "name": "offer"
+        },
+        {
+          "$": "sparse",
+          "name": "invoice"
+        },
+        "schedule"
+      ]
+    ],
+    [
+      "publishOfferInvoiceReleased",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        },
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        "admin"
+      ]
+    ],
+    [
+      "publishOfferLineFulfillmentFailed",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        },
+        {
+          "$": "full",
+          "name": "line"
+        },
+        "message-1"
+      ]
+    ],
+    [
+      "publishOfferLineFulfillmentFailed",
+      [
+        {
+          "$": "sparse",
+          "name": "offer"
+        },
+        {
+          "$": "sparse",
+          "name": "line"
+        },
+        "message-1"
+      ]
+    ],
+    [
+      "publishPayment",
+      [
+        "payment.initiated",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishPayment",
+      [
+        "payment.initiated",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishPayment",
+      [
+        "payment.succeeded",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishPayment",
+      [
+        "payment.succeeded",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishPayment",
+      [
+        "payment.failed",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishPayment",
+      [
+        "payment.failed",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishPayment",
+      [
+        "payment.refunded",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishPayment",
+      [
+        "payment.refunded",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.created",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.created",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.updated",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.updated",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.cancel_scheduled",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.cancel_scheduled",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.canceled",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.canceled",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.resumed",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.resumed",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.config_change_requested",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.config_change_requested",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.config_changed",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.config_changed",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.config_change_failed",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.config_change_failed",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.ssh_access_granted",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.ssh_access_granted",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.provisioned",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.provisioned",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.provision_failed",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.provision_failed",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.confirmation_pending",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.confirmation_pending",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.confirmed",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.confirmed",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.declined",
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "addons": [
+            {
+              "id": "id-1",
+              "key": "key-1",
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishSubscription",
+      [
+        "subscription.declined",
+        {
+          "$": "sparse",
+          "name": "subscription"
+        }
+      ]
+    ],
+    [
+      "publishSshAccessGranted",
+      [
+        {
+          "subscription": {
+            "$": "full",
+            "name": "subscription"
+          },
+          "itemId": "itemId-1",
+          "hostname": "hostname-1",
+          "grantedAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishSshAccessGranted",
+      [
+        {
+          "subscription": {
+            "$": "sparse",
+            "name": "subscription"
+          },
+          "itemId": "itemId-1",
+          "grantedAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishSubscriptionProvisioned",
+      [
+        {
+          "subscription": {
+            "$": "full",
+            "name": "subscription"
+          },
+          "plan": {
+            "$": "full",
+            "name": "plan"
+          },
+          "itemId": "itemId-1",
+          "hostname": "hostname-1",
+          "service": "service-1",
+          "providerReference": "providerReference-1",
+          "osImage": "osImage-1"
+        }
+      ]
+    ],
+    [
+      "publishSubscriptionProvisioned",
+      [
+        {
+          "subscription": {
+            "$": "sparse",
+            "name": "subscription"
+          },
+          "itemId": "itemId-1"
+        }
+      ]
+    ],
+    [
+      "publishSubscriptionProvisionFailed",
+      [
+        {
+          "subscription": {
+            "$": "full",
+            "name": "subscription"
+          },
+          "plan": {
+            "$": "full",
+            "name": "plan"
+          },
+          "itemId": "itemId-1",
+          "errorMessage": "errorMessage-1",
+          "providerReference": "providerReference-1"
+        }
+      ]
+    ],
+    [
+      "publishSubscriptionProvisionFailed",
+      [
+        {
+          "subscription": {
+            "$": "sparse",
+            "name": "subscription"
+          },
+          "itemId": "itemId-1",
+          "errorMessage": "errorMessage-1"
+        }
+      ]
+    ],
+    [
+      "publishAddon",
+      [
+        "addon.activated",
+        {
+          "subscription": {
+            "$": "full",
+            "name": "subscription"
+          },
+          "plan": {
+            "$": "full",
+            "name": "plan"
+          },
+          "addon": {
+            "$": "full",
+            "name": "addon"
+          },
+          "subscriptionAddon": {
+            "$": "full",
+            "name": "subscriptionAddon"
+          },
+          "errorMessage": "errorMessage-1"
+        }
+      ]
+    ],
+    [
+      "publishAddon",
+      [
+        "addon.activated",
+        {
+          "subscription": {
+            "$": "sparse",
+            "name": "subscription"
+          },
+          "plan": {
+            "$": "sparse",
+            "name": "plan"
+          },
+          "addon": {
+            "$": "sparse",
+            "name": "addon"
+          },
+          "subscriptionAddon": {
+            "$": "sparse",
+            "name": "subscriptionAddon"
+          }
+        }
+      ]
+    ],
+    [
+      "publishAddon",
+      [
+        "addon.deactivated",
+        {
+          "subscription": {
+            "$": "full",
+            "name": "subscription"
+          },
+          "plan": {
+            "$": "full",
+            "name": "plan"
+          },
+          "addon": {
+            "$": "full",
+            "name": "addon"
+          },
+          "subscriptionAddon": {
+            "$": "full",
+            "name": "subscriptionAddon"
+          },
+          "errorMessage": "errorMessage-1"
+        }
+      ]
+    ],
+    [
+      "publishAddon",
+      [
+        "addon.deactivated",
+        {
+          "subscription": {
+            "$": "sparse",
+            "name": "subscription"
+          },
+          "plan": {
+            "$": "sparse",
+            "name": "plan"
+          },
+          "addon": {
+            "$": "sparse",
+            "name": "addon"
+          },
+          "subscriptionAddon": {
+            "$": "sparse",
+            "name": "subscriptionAddon"
+          }
+        }
+      ]
+    ],
+    [
+      "publishAddon",
+      [
+        "addon.provision_failed",
+        {
+          "subscription": {
+            "$": "full",
+            "name": "subscription"
+          },
+          "plan": {
+            "$": "full",
+            "name": "plan"
+          },
+          "addon": {
+            "$": "full",
+            "name": "addon"
+          },
+          "subscriptionAddon": {
+            "$": "full",
+            "name": "subscriptionAddon"
+          },
+          "errorMessage": "errorMessage-1"
+        }
+      ]
+    ],
+    [
+      "publishAddon",
+      [
+        "addon.provision_failed",
+        {
+          "subscription": {
+            "$": "sparse",
+            "name": "subscription"
+          },
+          "plan": {
+            "$": "sparse",
+            "name": "plan"
+          },
+          "addon": {
+            "$": "sparse",
+            "name": "addon"
+          },
+          "subscriptionAddon": {
+            "$": "sparse",
+            "name": "subscriptionAddon"
+          }
+        }
+      ]
+    ],
+    [
+      "publishAddon",
+      [
+        "addon.teardown_failed",
+        {
+          "subscription": {
+            "$": "full",
+            "name": "subscription"
+          },
+          "plan": {
+            "$": "full",
+            "name": "plan"
+          },
+          "addon": {
+            "$": "full",
+            "name": "addon"
+          },
+          "subscriptionAddon": {
+            "$": "full",
+            "name": "subscriptionAddon"
+          },
+          "errorMessage": "errorMessage-1"
+        }
+      ]
+    ],
+    [
+      "publishAddon",
+      [
+        "addon.teardown_failed",
+        {
+          "subscription": {
+            "$": "sparse",
+            "name": "subscription"
+          },
+          "plan": {
+            "$": "sparse",
+            "name": "plan"
+          },
+          "addon": {
+            "$": "sparse",
+            "name": "addon"
+          },
+          "subscriptionAddon": {
+            "$": "sparse",
+            "name": "subscriptionAddon"
+          }
+        }
+      ]
+    ],
+    [
+      "publishConfigChangeRequested",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "configChangeId": "configChangeId-1",
+          "appliedSteps": ["appliedStep-1"],
+          "billingOutcome": "billingOutcome-1",
+          "errorCode": "backup_failed"
+        }
+      ]
+    ],
+    [
+      "publishConfigChangeRequested",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        {
+          "$": "sparse",
+          "name": "plan"
+        },
+        {
+          "configChangeId": "configChangeId-1"
+        }
+      ]
+    ],
+    [
+      "publishConfigChanged",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "configChangeId": "configChangeId-1",
+          "appliedSteps": ["appliedStep-1"],
+          "billingOutcome": "billingOutcome-1",
+          "errorCode": "backup_failed"
+        }
+      ]
+    ],
+    [
+      "publishConfigChanged",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        {
+          "$": "sparse",
+          "name": "plan"
+        },
+        {
+          "configChangeId": "configChangeId-1"
+        }
+      ]
+    ],
+    [
+      "publishConfigChangeFailed",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "configChangeId": "configChangeId-1",
+          "appliedSteps": ["appliedStep-1"],
+          "billingOutcome": "billingOutcome-1",
+          "errorCode": "backup_failed"
+        }
+      ]
+    ],
+    [
+      "publishConfigChangeFailed",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        {
+          "$": "sparse",
+          "name": "plan"
+        },
+        {
+          "configChangeId": "configChangeId-1"
+        }
+      ]
+    ],
+    [
+      "publishPeriodCharged",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "$": "date"
+        },
+        {
+          "$": "date"
+        },
+        {
+          "$": "date"
+        },
+        [
+          {
+            "extra": "context-value"
+          }
+        ]
+      ]
+    ],
+    [
+      "publishPeriodCharged",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        {
+          "$": "sparse",
+          "name": "plan"
+        },
+        {
+          "$": "date"
+        },
+        {
+          "$": "date"
+        },
+        {
+          "$": "date"
+        }
+      ]
+    ],
+    [
+      "publishProject",
+      [
+        "project.created",
+        {
+          "$": "full",
+          "name": "project"
+        }
+      ]
+    ],
+    [
+      "publishProject",
+      [
+        "project.created",
+        {
+          "$": "sparse",
+          "name": "project"
+        }
+      ]
+    ],
+    [
+      "publishProject",
+      [
+        "project.updated",
+        {
+          "$": "full",
+          "name": "project"
+        }
+      ]
+    ],
+    [
+      "publishProject",
+      [
+        "project.updated",
+        {
+          "$": "sparse",
+          "name": "project"
+        }
+      ]
+    ],
+    [
+      "publishProject",
+      [
+        "project.deleted",
+        {
+          "$": "full",
+          "name": "project"
+        }
+      ]
+    ],
+    [
+      "publishProject",
+      [
+        "project.deleted",
+        {
+          "$": "sparse",
+          "name": "project"
+        }
+      ]
+    ],
+    [
+      "publishMilestone",
+      [
+        "milestone.created",
+        "projectUserId-1",
+        {
+          "$": "full",
+          "name": "milestone"
+        }
+      ]
+    ],
+    [
+      "publishMilestone",
+      [
+        "milestone.created",
+        "projectUserId-1",
+        {
+          "$": "sparse",
+          "name": "milestone"
+        }
+      ]
+    ],
+    [
+      "publishMilestone",
+      [
+        "milestone.updated",
+        "projectUserId-1",
+        {
+          "$": "full",
+          "name": "milestone"
+        }
+      ]
+    ],
+    [
+      "publishMilestone",
+      [
+        "milestone.updated",
+        "projectUserId-1",
+        {
+          "$": "sparse",
+          "name": "milestone"
+        }
+      ]
+    ],
+    [
+      "publishMilestone",
+      [
+        "milestone.deleted",
+        "projectUserId-1",
+        {
+          "$": "full",
+          "name": "milestone"
+        }
+      ]
+    ],
+    [
+      "publishMilestone",
+      [
+        "milestone.deleted",
+        "projectUserId-1",
+        {
+          "$": "sparse",
+          "name": "milestone"
+        }
+      ]
+    ],
+    [
+      "publishTimeEntry",
+      [
+        "time_entry.created",
+        "projectUserId-1",
+        {
+          "$": "full",
+          "name": "entry"
+        }
+      ]
+    ],
+    [
+      "publishTimeEntry",
+      [
+        "time_entry.created",
+        "projectUserId-1",
+        {
+          "$": "sparse",
+          "name": "entry"
+        }
+      ]
+    ],
+    [
+      "publishTimeEntry",
+      [
+        "time_entry.updated",
+        "projectUserId-1",
+        {
+          "$": "full",
+          "name": "entry"
+        }
+      ]
+    ],
+    [
+      "publishTimeEntry",
+      [
+        "time_entry.updated",
+        "projectUserId-1",
+        {
+          "$": "sparse",
+          "name": "entry"
+        }
+      ]
+    ],
+    [
+      "publishTimeEntry",
+      [
+        "time_entry.deleted",
+        "projectUserId-1",
+        {
+          "$": "full",
+          "name": "entry"
+        }
+      ]
+    ],
+    [
+      "publishTimeEntry",
+      [
+        "time_entry.deleted",
+        "projectUserId-1",
+        {
+          "$": "sparse",
+          "name": "entry"
+        }
+      ]
+    ],
+    [
+      "publishTicket",
+      [
+        "ticket.created",
+        "projectUserId-1",
+        {
+          "$": "full",
+          "name": "ticket"
+        }
+      ]
+    ],
+    [
+      "publishTicket",
+      [
+        "ticket.created",
+        "projectUserId-1",
+        {
+          "$": "sparse",
+          "name": "ticket"
+        }
+      ]
+    ],
+    [
+      "publishTicket",
+      [
+        "ticket.updated",
+        "projectUserId-1",
+        {
+          "$": "full",
+          "name": "ticket"
+        }
+      ]
+    ],
+    [
+      "publishTicket",
+      [
+        "ticket.updated",
+        "projectUserId-1",
+        {
+          "$": "sparse",
+          "name": "ticket"
+        }
+      ]
+    ],
+    [
+      "publishTicket",
+      [
+        "ticket.deleted",
+        "projectUserId-1",
+        {
+          "$": "full",
+          "name": "ticket"
+        }
+      ]
+    ],
+    [
+      "publishTicket",
+      [
+        "ticket.deleted",
+        "projectUserId-1",
+        {
+          "$": "sparse",
+          "name": "ticket"
+        }
+      ]
+    ],
+    [
+      "publishTicketComment",
+      [
+        "projectUserId-1",
+        "projectId-1",
+        {
+          "$": "full",
+          "name": "comment"
+        }
+      ]
+    ],
+    [
+      "publishTicketComment",
+      [
+        "projectUserId-1",
+        "projectId-1",
+        {
+          "$": "sparse",
+          "name": "comment"
+        }
+      ]
+    ],
+    [
+      "publishDatevExport",
+      [
+        "datev_export.started",
+        {
+          "$": "full",
+          "name": "exportRecord"
+        }
+      ]
+    ],
+    [
+      "publishDatevExport",
+      [
+        "datev_export.started",
+        {
+          "$": "sparse",
+          "name": "exportRecord"
+        }
+      ]
+    ],
+    [
+      "publishDatevExport",
+      [
+        "datev_export.completed",
+        {
+          "$": "full",
+          "name": "exportRecord"
+        }
+      ]
+    ],
+    [
+      "publishDatevExport",
+      [
+        "datev_export.completed",
+        {
+          "$": "sparse",
+          "name": "exportRecord"
+        }
+      ]
+    ],
+    [
+      "publishDatevExport",
+      [
+        "datev_export.failed",
+        {
+          "$": "full",
+          "name": "exportRecord"
+        }
+      ]
+    ],
+    [
+      "publishDatevExport",
+      [
+        "datev_export.failed",
+        {
+          "$": "sparse",
+          "name": "exportRecord"
+        }
+      ]
+    ],
+    [
+      "publishDebtorRangeExhausted",
+      [
+        {
+          "tenantId": "tenantId-1",
+          "nextCandidate": 1234.5,
+          "rangeStart": 1234.5,
+          "rangeEnd": 1234.5,
+          "allocationScope": "allocationScope-1"
+        }
+      ]
+    ],
+    [
+      "publishDebtorRangeExhausted",
+      [
+        {
+          "tenantId": "tenantId-1",
+          "nextCandidate": 1234.5,
+          "rangeStart": 1234.5,
+          "rangeEnd": 1234.5,
+          "allocationScope": "allocationScope-1"
+        }
+      ]
+    ],
+    [
+      "publishCreditorRangeExhausted",
+      [
+        {
+          "tenantId": "tenantId-1",
+          "nextCandidate": 1234.5,
+          "rangeStart": 1234.5,
+          "rangeEnd": 1234.5,
+          "allocationScope": "allocationScope-1"
+        }
+      ]
+    ],
+    [
+      "publishCreditorRangeExhausted",
+      [
+        {
+          "tenantId": "tenantId-1",
+          "nextCandidate": 1234.5,
+          "rangeStart": 1234.5,
+          "rangeEnd": 1234.5,
+          "allocationScope": "allocationScope-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceCreated",
+      [
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1",
+          "ourOrderReference": "ourOrderReference-1",
+          "ourOrderDate": "ourOrderDate-1",
+          "buyerReference": "buyerReference-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceCreated",
+      [
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceIssued",
+      [
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1",
+          "invoiceNumber": "invoiceNumber-1",
+          "ourOrderReference": "ourOrderReference-1",
+          "ourOrderDate": "ourOrderDate-1",
+          "buyerReference": "buyerReference-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceIssued",
+      [
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceVoided",
+      [
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1",
+          "invoiceNumber": "invoiceNumber-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceVoided",
+      [
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoicePaid",
+      [
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1"
+        },
+        {
+          "source": "source-1",
+          "bankTransactionId": "bankTransactionId-1",
+          "matchMode": "manual"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoicePaid",
+      [
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceUnpaid",
+      [
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1"
+        },
+        {
+          "source": "source-1",
+          "bankTransactionId": "bankTransactionId-1",
+          "matchMode": "manual"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceUnpaid",
+      [
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceDocumentUploaded",
+      [
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceDocumentUploaded",
+      [
+        {
+          "invoiceId": "invoiceId-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierCreditorAllocated",
+      [
+        {
+          "tenantId": "tenantId-1",
+          "supplierId": "supplierId-1",
+          "creditorNumber": 1234.5
+        }
+      ]
+    ],
+    [
+      "publishSupplierCreditorAllocated",
+      [
+        {
+          "tenantId": "tenantId-1",
+          "supplierId": "supplierId-1",
+          "creditorNumber": 1234.5
+        }
+      ]
+    ],
+    [
+      "publishServiceType",
+      [
+        "service_type.created",
+        {
+          "id": "id-1",
+          "key": "key-1",
+          "name": "name-1",
+          "isActive": true
+        }
+      ]
+    ],
+    [
+      "publishServiceType",
+      [
+        "service_type.created",
+        {
+          "id": "id-1"
+        }
+      ]
+    ],
+    [
+      "publishServiceType",
+      [
+        "service_type.updated",
+        {
+          "id": "id-1",
+          "key": "key-1",
+          "name": "name-1",
+          "isActive": true
+        }
+      ]
+    ],
+    [
+      "publishServiceType",
+      [
+        "service_type.updated",
+        {
+          "id": "id-1"
+        }
+      ]
+    ],
+    [
+      "publishServiceType",
+      [
+        "service_type.deleted",
+        {
+          "id": "id-1",
+          "key": "key-1",
+          "name": "name-1",
+          "isActive": true
+        }
+      ]
+    ],
+    [
+      "publishServiceType",
+      [
+        "service_type.deleted",
+        {
+          "id": "id-1"
+        }
+      ]
+    ],
+    [
+      "publishServicePlan",
+      [
+        "service_plan.created",
+        {
+          "$": "full",
+          "name": "plan"
+        }
+      ]
+    ],
+    [
+      "publishServicePlan",
+      [
+        "service_plan.created",
+        {
+          "$": "sparse",
+          "name": "plan"
+        }
+      ]
+    ],
+    [
+      "publishServicePlan",
+      [
+        "service_plan.updated",
+        {
+          "$": "full",
+          "name": "plan"
+        }
+      ]
+    ],
+    [
+      "publishServicePlan",
+      [
+        "service_plan.updated",
+        {
+          "$": "sparse",
+          "name": "plan"
+        }
+      ]
+    ],
+    [
+      "publishServicePlan",
+      [
+        "service_plan.deleted",
+        {
+          "$": "full",
+          "name": "plan"
+        }
+      ]
+    ],
+    [
+      "publishServicePlan",
+      [
+        "service_plan.deleted",
+        {
+          "$": "sparse",
+          "name": "plan"
+        }
+      ]
+    ],
+    [
+      "publishCatalogAddon",
+      [
+        "addon.created",
+        {
+          "$": "full",
+          "name": "addon"
+        }
+      ]
+    ],
+    [
+      "publishCatalogAddon",
+      [
+        "addon.created",
+        {
+          "$": "sparse",
+          "name": "addon"
+        }
+      ]
+    ],
+    [
+      "publishCatalogAddon",
+      [
+        "addon.updated",
+        {
+          "$": "full",
+          "name": "addon"
+        }
+      ]
+    ],
+    [
+      "publishCatalogAddon",
+      [
+        "addon.updated",
+        {
+          "$": "sparse",
+          "name": "addon"
+        }
+      ]
+    ],
+    [
+      "publishCatalogAddon",
+      [
+        "addon.deleted",
+        {
+          "$": "full",
+          "name": "addon"
+        }
+      ]
+    ],
+    [
+      "publishCatalogAddon",
+      [
+        "addon.deleted",
+        {
+          "$": "sparse",
+          "name": "addon"
+        }
+      ]
+    ],
+    [
+      "publishScript",
+      [
+        "script.created",
+        {
+          "$": "full",
+          "name": "script"
+        }
+      ]
+    ],
+    [
+      "publishScript",
+      [
+        "script.created",
+        {
+          "$": "sparse",
+          "name": "script"
+        }
+      ]
+    ],
+    [
+      "publishScript",
+      [
+        "script.updated",
+        {
+          "$": "full",
+          "name": "script"
+        }
+      ]
+    ],
+    [
+      "publishScript",
+      [
+        "script.updated",
+        {
+          "$": "sparse",
+          "name": "script"
+        }
+      ]
+    ],
+    [
+      "publishScript",
+      [
+        "script.deleted",
+        {
+          "$": "full",
+          "name": "script"
+        }
+      ]
+    ],
+    [
+      "publishScript",
+      [
+        "script.deleted",
+        {
+          "$": "sparse",
+          "name": "script"
+        }
+      ]
+    ],
+    [
+      "publishDnsZone",
+      [
+        "dns_zone.created",
+        {
+          "$": "full",
+          "name": "zone"
+        }
+      ]
+    ],
+    [
+      "publishDnsZone",
+      [
+        "dns_zone.created",
+        {
+          "$": "sparse",
+          "name": "zone"
+        }
+      ]
+    ],
+    [
+      "publishDnsZone",
+      [
+        "dns_zone.updated",
+        {
+          "$": "full",
+          "name": "zone"
+        }
+      ]
+    ],
+    [
+      "publishDnsZone",
+      [
+        "dns_zone.updated",
+        {
+          "$": "sparse",
+          "name": "zone"
+        }
+      ]
+    ],
+    [
+      "publishDnsZone",
+      [
+        "dns_zone.deleted",
+        {
+          "$": "full",
+          "name": "zone"
+        }
+      ]
+    ],
+    [
+      "publishDnsZone",
+      [
+        "dns_zone.deleted",
+        {
+          "$": "sparse",
+          "name": "zone"
+        }
+      ]
+    ],
+    [
+      "publishDnsZone",
+      [
+        "dns_zone.verified",
+        {
+          "$": "full",
+          "name": "zone"
+        }
+      ]
+    ],
+    [
+      "publishDnsZone",
+      [
+        "dns_zone.verified",
+        {
+          "$": "sparse",
+          "name": "zone"
+        }
+      ]
+    ],
+    [
+      "publishDnsZone",
+      [
+        "dns_zone.activated",
+        {
+          "$": "full",
+          "name": "zone"
+        }
+      ]
+    ],
+    [
+      "publishDnsZone",
+      [
+        "dns_zone.activated",
+        {
+          "$": "sparse",
+          "name": "zone"
+        }
+      ]
+    ],
+    [
+      "publishPromotion",
+      [
+        "promotion.created",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "isActive": true,
+          "advantageType": "advantageType-1",
+          "redeemableFrom": {
+            "$": "date"
+          },
+          "redeemableTo": {
+            "$": "date"
+          },
+          "maxTotalRedemptions": 1234.5,
+          "maxPerUserRedemptions": 1234.5,
+          "planScope": "planScope-1",
+          "applicablePlanIds": ["applicablePlanId-1"],
+          "articleScope": "articleScope-1",
+          "applicableArticleIds": ["applicableArticleId-1"],
+          "subscriptionEligibility": "subscriptionEligibility-1"
+        }
+      ]
+    ],
+    [
+      "publishPromotion",
+      [
+        "promotion.created",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "isActive": true,
+          "advantageType": "advantageType-1",
+          "redeemableFrom": {
+            "$": "date"
+          },
+          "redeemableTo": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishPromotion",
+      [
+        "promotion.updated",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "isActive": true,
+          "advantageType": "advantageType-1",
+          "redeemableFrom": {
+            "$": "date"
+          },
+          "redeemableTo": {
+            "$": "date"
+          },
+          "maxTotalRedemptions": 1234.5,
+          "maxPerUserRedemptions": 1234.5,
+          "planScope": "planScope-1",
+          "applicablePlanIds": ["applicablePlanId-1"],
+          "articleScope": "articleScope-1",
+          "applicableArticleIds": ["applicableArticleId-1"],
+          "subscriptionEligibility": "subscriptionEligibility-1"
+        }
+      ]
+    ],
+    [
+      "publishPromotion",
+      [
+        "promotion.updated",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "isActive": true,
+          "advantageType": "advantageType-1",
+          "redeemableFrom": {
+            "$": "date"
+          },
+          "redeemableTo": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishPromotion",
+      [
+        "promotion.deactivated",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "isActive": true,
+          "advantageType": "advantageType-1",
+          "redeemableFrom": {
+            "$": "date"
+          },
+          "redeemableTo": {
+            "$": "date"
+          },
+          "maxTotalRedemptions": 1234.5,
+          "maxPerUserRedemptions": 1234.5,
+          "planScope": "planScope-1",
+          "applicablePlanIds": ["applicablePlanId-1"],
+          "articleScope": "articleScope-1",
+          "applicableArticleIds": ["applicableArticleId-1"],
+          "subscriptionEligibility": "subscriptionEligibility-1"
+        }
+      ]
+    ],
+    [
+      "publishPromotion",
+      [
+        "promotion.deactivated",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "isActive": true,
+          "advantageType": "advantageType-1",
+          "redeemableFrom": {
+            "$": "date"
+          },
+          "redeemableTo": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishPromotionRedemptionCreated",
+      [
+        {
+          "promotionId": "promotionId-1",
+          "redemptionId": "redemptionId-1",
+          "subscriptionId": "subscriptionId-1",
+          "articleOrderId": "articleOrderId-1",
+          "code": "code-1",
+          "userId": "userId-1",
+          "currency": "currency-1"
+        }
+      ]
+    ],
+    [
+      "publishPromotionRedemptionCreated",
+      [
+        {
+          "promotionId": "promotionId-1",
+          "redemptionId": "redemptionId-1",
+          "subscriptionId": null,
+          "code": "code-1",
+          "userId": "userId-1"
+        }
+      ]
+    ],
+    [
+      "publishInvoiceDraft",
+      [
+        "invoice.updated",
+        {
+          "$": "full",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishInvoiceDraft",
+      [
+        "invoice.updated",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishInvoiceDraft",
+      [
+        "invoice.deleted",
+        {
+          "$": "full",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishInvoiceDraft",
+      [
+        "invoice.deleted",
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceDraft",
+      [
+        "supplier_invoice.updated",
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1",
+          "ourOrderReference": "ourOrderReference-1",
+          "ourOrderDate": "ourOrderDate-1",
+          "buyerReference": "buyerReference-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceDraft",
+      [
+        "supplier_invoice.updated",
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceDraft",
+      [
+        "supplier_invoice.deleted",
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1",
+          "ourOrderReference": "ourOrderReference-1",
+          "ourOrderDate": "ourOrderDate-1",
+          "buyerReference": "buyerReference-1"
+        }
+      ]
+    ],
+    [
+      "publishSupplierInvoiceDraft",
+      [
+        "supplier_invoice.deleted",
+        {
+          "invoiceId": "invoiceId-1",
+          "supplierId": "supplierId-1"
+        }
+      ]
+    ],
+    [
+      "publishWarehouse",
+      [
+        "warehouse.created",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "isActive": true
+        }
+      ]
+    ],
+    [
+      "publishWarehouse",
+      [
+        "warehouse.created",
+        {
+          "id": "id-1",
+          "code": "code-1"
+        }
+      ]
+    ],
+    [
+      "publishWarehouse",
+      [
+        "warehouse.updated",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "isActive": true
+        }
+      ]
+    ],
+    [
+      "publishWarehouse",
+      [
+        "warehouse.updated",
+        {
+          "id": "id-1",
+          "code": "code-1"
+        }
+      ]
+    ],
+    [
+      "publishWarehouse",
+      [
+        "warehouse.deleted",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "isActive": true
+        }
+      ]
+    ],
+    [
+      "publishWarehouse",
+      [
+        "warehouse.deleted",
+        {
+          "id": "id-1",
+          "code": "code-1"
+        }
+      ]
+    ],
+    [
+      "publishWarehouseCompartment",
+      [
+        "warehouse.compartment.created",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "warehouseId": "warehouseId-1",
+          "isActive": true
+        }
+      ]
+    ],
+    [
+      "publishWarehouseCompartment",
+      [
+        "warehouse.compartment.created",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "warehouseId": "warehouseId-1"
+        }
+      ]
+    ],
+    [
+      "publishWarehouseCompartment",
+      [
+        "warehouse.compartment.updated",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "warehouseId": "warehouseId-1",
+          "isActive": true
+        }
+      ]
+    ],
+    [
+      "publishWarehouseCompartment",
+      [
+        "warehouse.compartment.updated",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "warehouseId": "warehouseId-1"
+        }
+      ]
+    ],
+    [
+      "publishWarehouseCompartment",
+      [
+        "warehouse.compartment.deleted",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "warehouseId": "warehouseId-1",
+          "isActive": true
+        }
+      ]
+    ],
+    [
+      "publishWarehouseCompartment",
+      [
+        "warehouse.compartment.deleted",
+        {
+          "id": "id-1",
+          "code": "code-1",
+          "warehouseId": "warehouseId-1"
+        }
+      ]
+    ],
+    [
+      "publishBackorder",
+      [
+        "backorder.created",
+        {
+          "id": "id-1",
+          "userId": "userId-1",
+          "serviceTypeId": "serviceTypeId-1",
+          "planId": "planId-1",
+          "status": "status-1"
+        },
+        {
+          "subscriptionId": "subscriptionId-1"
+        }
+      ]
+    ],
+    [
+      "publishBackorder",
+      [
+        "backorder.created",
+        {
+          "id": "id-1",
+          "userId": "userId-1",
+          "serviceTypeId": "serviceTypeId-1",
+          "planId": "planId-1",
+          "status": "status-1"
+        }
+      ]
+    ],
+    [
+      "publishBackorder",
+      [
+        "backorder.fulfilled",
+        {
+          "id": "id-1",
+          "userId": "userId-1",
+          "serviceTypeId": "serviceTypeId-1",
+          "planId": "planId-1",
+          "status": "status-1"
+        },
+        {
+          "subscriptionId": "subscriptionId-1"
+        }
+      ]
+    ],
+    [
+      "publishBackorder",
+      [
+        "backorder.fulfilled",
+        {
+          "id": "id-1",
+          "userId": "userId-1",
+          "serviceTypeId": "serviceTypeId-1",
+          "planId": "planId-1",
+          "status": "status-1"
+        }
+      ]
+    ],
+    [
+      "publishBackorder",
+      [
+        "backorder.canceled",
+        {
+          "id": "id-1",
+          "userId": "userId-1",
+          "serviceTypeId": "serviceTypeId-1",
+          "planId": "planId-1",
+          "status": "status-1"
+        },
+        {
+          "subscriptionId": "subscriptionId-1"
+        }
+      ]
+    ],
+    [
+      "publishBackorder",
+      [
+        "backorder.canceled",
+        {
+          "id": "id-1",
+          "userId": "userId-1",
+          "serviceTypeId": "serviceTypeId-1",
+          "planId": "planId-1",
+          "status": "status-1"
+        }
+      ]
+    ],
+    [
+      "publishDunningLevelsUpdated",
+      [
+        {
+          "reset": true,
+          "defaults": true,
+          "levels": [
+            {
+              "level": 1234.5,
+              "daysAfterPrevious": 1234.5,
+              "paymentDeadlineDays": 1234.5,
+              "costReimbursement": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishDunningLevelsUpdated",
+      [
+        {
+          "reset": true,
+          "defaults": true,
+          "levels": [
+            {
+              "level": 1234.5,
+              "daysAfterPrevious": 1234.5,
+              "paymentDeadlineDays": 1234.5,
+              "costReimbursement": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishServicePlanPriceRecalculated",
+      [
+        {
+          "$": "full",
+          "name": "servicePlan"
+        },
+        {
+          "runDate": "runDate-1",
+          "oldPeriodPriceNet": 1234.5,
+          "newPeriodPriceNet": 1234.5,
+          "subscriptionsAffected": 1234.5
+        }
+      ]
+    ],
+    [
+      "publishServicePlanPriceRecalculated",
+      [
+        {
+          "$": "sparse",
+          "name": "servicePlan"
+        },
+        {
+          "runDate": "runDate-1"
+        }
+      ]
+    ],
+    [
+      "publishServiceTypeAllowedProvidersChanged",
+      [
+        {
+          "serviceTypeId": "serviceTypeId-1",
+          "serviceTypeKey": "serviceTypeKey-1",
+          "tenantId": "tenantId-1",
+          "previousPrimary": "previousPrimary-1",
+          "previousAllowedProviders": ["previousAllowedProvider-1"],
+          "nextPrimary": "nextPrimary-1",
+          "nextAllowedProviders": ["nextAllowedProvider-1"]
+        }
+      ]
+    ],
+    [
+      "publishServiceTypeAllowedProvidersChanged",
+      [
+        {
+          "serviceTypeId": "serviceTypeId-1",
+          "serviceTypeKey": "serviceTypeKey-1",
+          "tenantId": "tenantId-1",
+          "previousPrimary": null,
+          "previousAllowedProviders": ["previousAllowedProvider-1"],
+          "nextPrimary": null,
+          "nextAllowedProviders": ["nextAllowedProvider-1"]
+        }
+      ]
+    ],
+    [
+      "publishServicePlanAllowedProvidersChanged",
+      [
+        {
+          "servicePlanId": "servicePlanId-1",
+          "servicePlanName": "servicePlanName-1",
+          "tenantId": "tenantId-1",
+          "serviceTypeId": "serviceTypeId-1",
+          "previousAllowCustomerProviderSelection": true,
+          "previousAllowedProviders": ["previousAllowedProvider-1"],
+          "nextAllowCustomerProviderSelection": true,
+          "nextAllowedProviders": ["nextAllowedProvider-1"]
+        }
+      ]
+    ],
+    [
+      "publishServicePlanAllowedProvidersChanged",
+      [
+        {
+          "servicePlanId": "servicePlanId-1",
+          "servicePlanName": "servicePlanName-1",
+          "tenantId": "tenantId-1",
+          "serviceTypeId": null,
+          "previousAllowCustomerProviderSelection": true,
+          "previousAllowedProviders": ["previousAllowedProvider-1"],
+          "nextAllowCustomerProviderSelection": true,
+          "nextAllowedProviders": ["nextAllowedProvider-1"]
+        }
+      ]
+    ],
+    [
+      "publishServicePlanAllowedOsImagesChanged",
+      [
+        {
+          "servicePlanId": "servicePlanId-1",
+          "servicePlanName": "servicePlanName-1",
+          "tenantId": "tenantId-1",
+          "serviceTypeId": "serviceTypeId-1",
+          "previousAllowCustomerOsImageSelection": true,
+          "previousAllowedOsImages": ["previousAllowedOsImage-1"],
+          "nextAllowCustomerOsImageSelection": true,
+          "nextAllowedOsImages": ["nextAllowedOsImage-1"]
+        }
+      ]
+    ],
+    [
+      "publishServicePlanAllowedOsImagesChanged",
+      [
+        {
+          "servicePlanId": "servicePlanId-1",
+          "servicePlanName": "servicePlanName-1",
+          "tenantId": "tenantId-1",
+          "serviceTypeId": null,
+          "previousAllowCustomerOsImageSelection": true,
+          "previousAllowedOsImages": ["previousAllowedOsImage-1"],
+          "nextAllowCustomerOsImageSelection": true,
+          "nextAllowedOsImages": ["nextAllowedOsImage-1"]
+        }
+      ]
+    ],
+    [
+      "publishSubscriptionPriceChanged",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        {
+          "$": "full",
+          "name": "plan"
+        },
+        {
+          "runDate": "runDate-1",
+          "productName": "productName-1",
+          "oldNet": 1234.5,
+          "oldTax": 1234.5,
+          "oldTotal": 1234.5,
+          "newNet": 1234.5,
+          "newTax": 1234.5,
+          "newTotal": 1234.5,
+          "currency": "currency-1"
+        }
+      ]
+    ],
+    [
+      "publishSubscriptionPriceChanged",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        {
+          "$": "sparse",
+          "name": "plan"
+        },
+        {
+          "runDate": "runDate-1",
+          "productName": "productName-1",
+          "oldNet": 1234.5,
+          "oldTax": 1234.5,
+          "oldTotal": 1234.5,
+          "newNet": 1234.5,
+          "newTax": 1234.5,
+          "newTotal": 1234.5
+        }
+      ]
+    ],
+    [
+      "publishOfferDeleted",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOfferDeleted",
+      [
+        {
+          "$": "sparse",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishInvoiceSent",
+      [
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        "invoice",
+        {
+          "channel": "email",
+          "sentAt": {
+            "$": "date"
+          },
+          "spoolJobId": "spoolJobId-1",
+          "supplementary": true
+        }
+      ]
+    ],
+    [
+      "publishInvoiceSent",
+      [
+        {
+          "$": "sparse",
+          "name": "invoice"
+        },
+        "invoice",
+        {
+          "channel": "email",
+          "sentAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishInvoiceSent",
+      [
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        "credit_note",
+        {
+          "channel": "email",
+          "sentAt": {
+            "$": "date"
+          },
+          "spoolJobId": "spoolJobId-1",
+          "supplementary": true
+        }
+      ]
+    ],
+    [
+      "publishOfferSent",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        },
+        {
+          "channel": "email",
+          "sentAt": {
+            "$": "date"
+          },
+          "spoolJobId": "spoolJobId-1",
+          "supplementary": true
+        }
+      ]
+    ],
+    [
+      "publishOfferSent",
+      [
+        {
+          "$": "sparse",
+          "name": "offer"
+        },
+        {
+          "channel": "email",
+          "sentAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishOfferConfirmationSent",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        },
+        {
+          "channel": "email",
+          "sentAt": {
+            "$": "date"
+          },
+          "spoolJobId": "spoolJobId-1",
+          "supplementary": true
+        }
+      ]
+    ],
+    [
+      "publishOfferConfirmationSent",
+      [
+        {
+          "$": "sparse",
+          "name": "offer"
+        },
+        {
+          "channel": "email",
+          "sentAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishDunningNoticeSent",
+      [
+        {
+          "$": "full",
+          "name": "notice"
+        },
+        {
+          "channel": "email",
+          "sentAt": {
+            "$": "date"
+          },
+          "spoolJobId": "spoolJobId-1",
+          "supplementary": true
+        }
+      ]
+    ],
+    [
+      "publishDunningNoticeSent",
+      [
+        {
+          "$": "sparse",
+          "name": "notice"
+        },
+        {
+          "channel": "email",
+          "sentAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishLetter",
+      [
+        "letter.submitted",
+        {
+          "$": "full",
+          "name": "letter"
+        },
+        {
+          "previousStatus": "previousStatus-1",
+          "documentEffect": "documentEffect-1"
+        }
+      ]
+    ],
+    [
+      "publishLetter",
+      [
+        "letter.submitted",
+        {
+          "$": "sparse",
+          "name": "letter"
+        }
+      ]
+    ],
+    [
+      "publishLetter",
+      [
+        "letter.sent",
+        {
+          "$": "full",
+          "name": "letter"
+        },
+        {
+          "previousStatus": "previousStatus-1",
+          "documentEffect": "documentEffect-1"
+        }
+      ]
+    ],
+    [
+      "publishLetter",
+      [
+        "letter.sent",
+        {
+          "$": "sparse",
+          "name": "letter"
+        }
+      ]
+    ],
+    [
+      "publishLetter",
+      [
+        "letter.delivered",
+        {
+          "$": "full",
+          "name": "letter"
+        },
+        {
+          "previousStatus": "previousStatus-1",
+          "documentEffect": "documentEffect-1"
+        }
+      ]
+    ],
+    [
+      "publishLetter",
+      [
+        "letter.delivered",
+        {
+          "$": "sparse",
+          "name": "letter"
+        }
+      ]
+    ],
+    [
+      "publishLetter",
+      [
+        "letter.undeliverable",
+        {
+          "$": "full",
+          "name": "letter"
+        },
+        {
+          "previousStatus": "previousStatus-1",
+          "documentEffect": "documentEffect-1"
+        }
+      ]
+    ],
+    [
+      "publishLetter",
+      [
+        "letter.undeliverable",
+        {
+          "$": "sparse",
+          "name": "letter"
+        }
+      ]
+    ],
+    [
+      "publishLetter",
+      [
+        "letter.action_required",
+        {
+          "$": "full",
+          "name": "letter"
+        },
+        {
+          "previousStatus": "previousStatus-1",
+          "documentEffect": "documentEffect-1"
+        }
+      ]
+    ],
+    [
+      "publishLetter",
+      [
+        "letter.action_required",
+        {
+          "$": "sparse",
+          "name": "letter"
+        }
+      ]
+    ],
+    [
+      "publishLetter",
+      [
+        "letter.canceled",
+        {
+          "$": "full",
+          "name": "letter"
+        },
+        {
+          "previousStatus": "previousStatus-1",
+          "documentEffect": "documentEffect-1"
+        }
+      ]
+    ],
+    [
+      "publishLetter",
+      [
+        "letter.canceled",
+        {
+          "$": "sparse",
+          "name": "letter"
+        }
+      ]
+    ],
+    [
+      "publishSpoolJob",
+      [
+        "spool_job.completed",
+        {
+          "$": "full",
+          "name": "job"
+        },
+        {
+          "status": "status-1",
+          "finishedAt": {
+            "$": "date"
+          },
+          "errorCode": "no_handler"
+        }
+      ]
+    ],
+    [
+      "publishSpoolJob",
+      [
+        "spool_job.completed",
+        {
+          "$": "sparse",
+          "name": "job"
+        },
+        {
+          "status": "status-1"
+        }
+      ]
+    ],
+    [
+      "publishSpoolJob",
+      [
+        "spool_job.failed",
+        {
+          "$": "full",
+          "name": "job"
+        },
+        {
+          "status": "status-1",
+          "finishedAt": {
+            "$": "date"
+          },
+          "errorCode": "no_handler"
+        }
+      ]
+    ],
+    [
+      "publishSpoolJob",
+      [
+        "spool_job.failed",
+        {
+          "$": "sparse",
+          "name": "job"
+        },
+        {
+          "status": "status-1"
+        }
+      ]
+    ],
+    [
+      "publishSpoolJob",
+      [
+        "spool_job.canceled",
+        {
+          "$": "full",
+          "name": "job"
+        },
+        {
+          "status": "status-1",
+          "finishedAt": {
+            "$": "date"
+          },
+          "errorCode": "no_handler"
+        }
+      ]
+    ],
+    [
+      "publishSpoolJob",
+      [
+        "spool_job.canceled",
+        {
+          "$": "sparse",
+          "name": "job"
+        },
+        {
+          "status": "status-1"
+        }
+      ]
+    ],
+    [
+      "publishAccountingJournalEntry",
+      [
+        "accounting.journal_entry.posted",
+        {
+          "$": "full",
+          "name": "entry"
+        }
+      ]
+    ],
+    [
+      "publishAccountingJournalEntry",
+      [
+        "accounting.journal_entry.posted",
+        {
+          "$": "sparse",
+          "name": "entry"
+        }
+      ]
+    ],
+    [
+      "publishAccountingJournalEntry",
+      [
+        "accounting.journal_entry.reversed",
+        {
+          "$": "full",
+          "name": "entry"
+        }
+      ]
+    ],
+    [
+      "publishAccountingJournalEntry",
+      [
+        "accounting.journal_entry.reversed",
+        {
+          "$": "sparse",
+          "name": "entry"
+        }
+      ]
+    ],
+    [
+      "publishAccountingPostingIssue",
+      [
+        "accounting.posting_issue.created",
+        {
+          "$": "full",
+          "name": "issue"
+        }
+      ]
+    ],
+    [
+      "publishAccountingPostingIssue",
+      [
+        "accounting.posting_issue.created",
+        {
+          "$": "sparse",
+          "name": "issue"
+        }
+      ]
+    ],
+    [
+      "publishAccountingPostingIssue",
+      [
+        "accounting.posting_issue.resolved",
+        {
+          "$": "full",
+          "name": "issue"
+        }
+      ]
+    ],
+    [
+      "publishAccountingPostingIssue",
+      [
+        "accounting.posting_issue.resolved",
+        {
+          "$": "sparse",
+          "name": "issue"
+        }
+      ]
+    ],
+    [
+      "publishAccountingBankImport",
+      [
+        "accounting.bank_import.completed",
+        {
+          "$": "full",
+          "name": "record"
+        }
+      ]
+    ],
+    [
+      "publishAccountingBankImport",
+      [
+        "accounting.bank_import.completed",
+        {
+          "$": "sparse",
+          "name": "record"
+        }
+      ]
+    ],
+    [
+      "publishAccountingBankImport",
+      [
+        "accounting.bank_import.failed",
+        {
+          "$": "full",
+          "name": "record"
+        }
+      ]
+    ],
+    [
+      "publishAccountingBankImport",
+      [
+        "accounting.bank_import.failed",
+        {
+          "$": "sparse",
+          "name": "record"
+        }
+      ]
+    ],
+    [
+      "publishAccountingBankImport",
+      [
+        "accounting.bank_import.rolled_back",
+        {
+          "$": "full",
+          "name": "record"
+        }
+      ]
+    ],
+    [
+      "publishAccountingBankImport",
+      [
+        "accounting.bank_import.rolled_back",
+        {
+          "$": "sparse",
+          "name": "record"
+        }
+      ]
+    ],
+    [
+      "publishAccountingBankTransaction",
+      [
+        "accounting.bank_transaction.matched",
+        {
+          "$": "full",
+          "name": "tx"
+        },
+        {
+          "matchMode": "manual",
+          "targets": [
+            {
+              "type": "type-1",
+              "id": "id-1"
+            }
+          ],
+          "userId": "userId-1"
+        }
+      ]
+    ],
+    [
+      "publishAccountingBankTransaction",
+      [
+        "accounting.bank_transaction.matched",
+        {
+          "$": "sparse",
+          "name": "tx"
+        }
+      ]
+    ],
+    [
+      "publishAccountingBankTransaction",
+      [
+        "accounting.bank_transaction.unmatched",
+        {
+          "$": "full",
+          "name": "tx"
+        },
+        {
+          "matchMode": "manual",
+          "targets": [
+            {
+              "type": "type-1",
+              "id": "id-1"
+            }
+          ],
+          "userId": "userId-1"
+        }
+      ]
+    ],
+    [
+      "publishAccountingBankTransaction",
+      [
+        "accounting.bank_transaction.unmatched",
+        {
+          "$": "sparse",
+          "name": "tx"
+        }
+      ]
+    ],
+    [
+      "publishAccountingBankTransaction",
+      [
+        "accounting.bank_transaction.ignored",
+        {
+          "$": "full",
+          "name": "tx"
+        },
+        {
+          "matchMode": "manual",
+          "targets": [
+            {
+              "type": "type-1",
+              "id": "id-1"
+            }
+          ],
+          "userId": "userId-1"
+        }
+      ]
+    ],
+    [
+      "publishAccountingBankTransaction",
+      [
+        "accounting.bank_transaction.ignored",
+        {
+          "$": "sparse",
+          "name": "tx"
+        }
+      ]
+    ],
+    [
+      "publishAccountingFinancialAccountSyncFailed",
+      [
+        {
+          "$": "full",
+          "name": "account"
+        },
+        "backup_failed"
+      ]
+    ],
+    [
+      "publishAccountingFinancialAccountSyncFailed",
+      [
+        {
+          "$": "sparse",
+          "name": "account"
+        },
+        "backup_failed"
+      ]
+    ],
+    [
+      "publishAccountingPeriodLocked",
+      [
+        {
+          "$": "full",
+          "name": "period"
+        }
+      ]
+    ],
+    [
+      "publishAccountingPeriodLocked",
+      [
+        {
+          "$": "sparse",
+          "name": "period"
+        }
+      ]
+    ],
+    [
+      "publishAccountingFiscalYear",
+      [
+        "accounting.fiscal_year.opened",
+        {
+          "$": "full",
+          "name": "year"
+        }
+      ]
+    ],
+    [
+      "publishAccountingFiscalYear",
+      [
+        "accounting.fiscal_year.opened",
+        {
+          "$": "sparse",
+          "name": "year"
+        }
+      ]
+    ],
+    [
+      "publishAccountingFiscalYear",
+      [
+        "accounting.fiscal_year.closed",
+        {
+          "$": "full",
+          "name": "year"
+        }
+      ]
+    ],
+    [
+      "publishAccountingFiscalYear",
+      [
+        "accounting.fiscal_year.closed",
+        {
+          "$": "sparse",
+          "name": "year"
+        }
+      ]
+    ],
+    [
+      "publishAccountingVatReturn",
+      [
+        "accounting.vat_return.computed",
+        {
+          "$": "full",
+          "name": "vatReturn"
+        }
+      ]
+    ],
+    [
+      "publishAccountingVatReturn",
+      [
+        "accounting.vat_return.computed",
+        {
+          "$": "sparse",
+          "name": "vatReturn"
+        }
+      ]
+    ],
+    [
+      "publishAccountingVatReturn",
+      [
+        "accounting.vat_return.submitted",
+        {
+          "$": "full",
+          "name": "vatReturn"
+        }
+      ]
+    ],
+    [
+      "publishAccountingVatReturn",
+      [
+        "accounting.vat_return.submitted",
+        {
+          "$": "sparse",
+          "name": "vatReturn"
+        }
+      ]
+    ],
+    [
+      "publishAccountingVatReturn",
+      [
+        "accounting.vat_return.paid",
+        {
+          "$": "full",
+          "name": "vatReturn"
+        }
+      ]
+    ],
+    [
+      "publishAccountingVatReturn",
+      [
+        "accounting.vat_return.paid",
+        {
+          "$": "sparse",
+          "name": "vatReturn"
+        }
+      ]
+    ],
+    [
+      "publishAccountingAccount",
+      [
+        "accounting.account.created",
+        {
+          "$": "full",
+          "name": "account"
+        }
+      ]
+    ],
+    [
+      "publishAccountingAccount",
+      [
+        "accounting.account.created",
+        {
+          "$": "sparse",
+          "name": "account"
+        }
+      ]
+    ],
+    [
+      "publishAccountingAccount",
+      [
+        "accounting.account.updated",
+        {
+          "$": "full",
+          "name": "account"
+        }
+      ]
+    ],
+    [
+      "publishAccountingAccount",
+      [
+        "accounting.account.updated",
+        {
+          "$": "sparse",
+          "name": "account"
+        }
+      ]
+    ],
+    [
+      "publishAccountingAccount",
+      [
+        "accounting.account.deleted",
+        {
+          "$": "full",
+          "name": "account"
+        }
+      ]
+    ],
+    [
+      "publishAccountingAccount",
+      [
+        "accounting.account.deleted",
+        {
+          "$": "sparse",
+          "name": "account"
+        }
+      ]
+    ],
+    [
+      "publishAccountingChart",
+      [
+        "accounting.chart.created",
+        {
+          "$": "full",
+          "name": "chart"
+        },
+        {
+          "count": 1234.5
+        }
+      ]
+    ],
+    [
+      "publishAccountingChart",
+      [
+        "accounting.chart.created",
+        {
+          "$": "sparse",
+          "name": "chart"
+        }
+      ]
+    ],
+    [
+      "publishAccountingChart",
+      [
+        "accounting.chart.accounts_imported",
+        {
+          "$": "full",
+          "name": "chart"
+        },
+        {
+          "count": 1234.5
+        }
+      ]
+    ],
+    [
+      "publishAccountingChart",
+      [
+        "accounting.chart.accounts_imported",
+        {
+          "$": "sparse",
+          "name": "chart"
+        }
+      ]
+    ],
+    [
+      "publishAccountingFixedAsset",
+      [
+        "accounting.fixed_asset.created",
+        {
+          "$": "full",
+          "name": "asset"
+        }
+      ]
+    ],
+    [
+      "publishAccountingFixedAsset",
+      [
+        "accounting.fixed_asset.created",
+        {
+          "$": "sparse",
+          "name": "asset"
+        }
+      ]
+    ],
+    [
+      "publishAccountingFixedAsset",
+      [
+        "accounting.fixed_asset.disposed",
+        {
+          "$": "full",
+          "name": "asset"
+        }
+      ]
+    ],
+    [
+      "publishAccountingFixedAsset",
+      [
+        "accounting.fixed_asset.disposed",
+        {
+          "$": "sparse",
+          "name": "asset"
+        }
+      ]
+    ],
+    [
+      "publishAccountingDepreciationBooked",
+      [
+        {
+          "through": "through-1",
+          "assetCount": 1234.5,
+          "amount": 1234.5,
+          "currency": "currency-1",
+          "userId": "userId-1"
+        }
+      ]
+    ],
+    [
+      "publishAccountingDepreciationBooked",
+      [
+        {
+          "through": "through-1",
+          "assetCount": 1234.5,
+          "amount": 1234.5,
+          "currency": "currency-1"
+        }
+      ]
+    ],
+    [
+      "publishInvoice",
+      [
+        "invoice.paid",
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "source": "bank_match",
+          "bankTransactionId": "b1",
+          "matchMode": "auto"
+        }
+      ]
+    ]
+  ],
+  "emails": [
+    [
+      "publishInvoiceIssued",
+      [
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        "pdfStorageKey-1"
+      ]
+    ],
+    [
+      "publishInvoiceIssued",
+      [
+        {
+          "$": "sparse",
+          "name": "invoice"
+        },
+        "pdfStorageKey-1"
+      ]
+    ],
+    [
+      "publishDunningNotice",
+      [
+        {
+          "$": "full",
+          "name": "notice"
+        },
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        "pdfStorageKey-1"
+      ]
+    ],
+    [
+      "publishDunningNotice",
+      [
+        {
+          "$": "sparse",
+          "name": "notice"
+        },
+        {
+          "$": "sparse",
+          "name": "invoice"
+        },
+        "pdfStorageKey-1"
+      ]
+    ],
+    [
+      "publishCollectionCaseFile",
+      [
+        {
+          "to": "to-1",
+          "agencyName": "agencyName-1",
+          "caseNumber": "caseNumber-1",
+          "invoiceNumber": "invoiceNumber-1",
+          "claimTotal": 1234.5,
+          "currency": "currency-1",
+          "pdfStorageKey": "pdfStorageKey-1",
+          "jsonStorageKey": "jsonStorageKey-1",
+          "correlationId": "correlationId-1"
+        }
+      ]
+    ],
+    [
+      "publishCollectionCaseFile",
+      [
+        {
+          "to": "to-1",
+          "agencyName": null,
+          "caseNumber": "caseNumber-1",
+          "invoiceNumber": null,
+          "claimTotal": 1234.5,
+          "currency": "currency-1",
+          "pdfStorageKey": "pdfStorageKey-1",
+          "jsonStorageKey": "jsonStorageKey-1",
+          "correlationId": "correlationId-1"
+        }
+      ]
+    ],
+    [
+      "publishOfferArchived",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        },
+        "pdfStorageKey-1"
+      ]
+    ],
+    [
+      "publishOfferArchived",
+      [
+        {
+          "$": "sparse",
+          "name": "offer"
+        },
+        "pdfStorageKey-1"
+      ]
+    ],
+    [
+      "publishOfferAcceptedConfirmation",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        },
+        "confirmationPdfStorageKey-1"
+      ]
+    ],
+    [
+      "publishOfferAcceptedConfirmation",
+      [
+        {
+          "$": "sparse",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOfferDeclinedConfirmation",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOfferDeclinedConfirmation",
+      [
+        {
+          "$": "sparse",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOfferRevoked",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOfferRevoked",
+      [
+        {
+          "$": "sparse",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOfferExpired",
+      [
+        {
+          "$": "full",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishOfferExpired",
+      [
+        {
+          "$": "sparse",
+          "name": "offer"
+        }
+      ]
+    ],
+    [
+      "publishVoidDocument",
+      [
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        "pdfStorageKey-1",
+        "creditNoteNumber-1"
+      ]
+    ],
+    [
+      "publishVoidDocument",
+      [
+        {
+          "$": "sparse",
+          "name": "invoice"
+        },
+        "pdfStorageKey-1",
+        "creditNoteNumber-1"
+      ]
+    ],
+    [
+      "publishPartialCreditDocument",
+      [
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        "pdfStorageKey-1",
+        "creditNoteNumber-1",
+        1234.5
+      ]
+    ],
+    [
+      "publishPartialCreditDocument",
+      [
+        {
+          "$": "sparse",
+          "name": "invoice"
+        },
+        "pdfStorageKey-1",
+        "creditNoteNumber-1",
+        1234.5
+      ]
+    ],
+    [
+      "publishRenewalReminder",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1",
+        {
+          "$": "date"
+        },
+        {
+          "billInAdvance": true,
+          "periodEndDate": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishRenewalReminder",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1",
+        {
+          "$": "date"
+        }
+      ]
+    ],
+    [
+      "publishWithdrawalConfirmation",
+      [
+        "to-1",
+        "code-1",
+        {
+          "$": "date"
+        },
+        {
+          "$": "full",
+          "name": "owner"
+        }
+      ]
+    ],
+    [
+      "publishWithdrawalConfirmation",
+      [
+        "to-1",
+        "code-1",
+        {
+          "$": "date"
+        }
+      ]
+    ],
+    [
+      "publishPaymentSucceeded",
+      [
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishPaymentSucceeded",
+      [
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishPaymentFailed",
+      [
+        {
+          "$": "full",
+          "name": "invoice"
+        },
+        {
+          "extra": "context-value"
+        }
+      ]
+    ],
+    [
+      "publishPaymentFailed",
+      [
+        {
+          "$": "sparse",
+          "name": "invoice"
+        }
+      ]
+    ],
+    [
+      "publishSubscriptionCreated",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1",
+        {
+          "billInAdvance": true,
+          "addons": [
+            {
+              "name": "name-1",
+              "periodPrice": 1234.5
+            }
+          ],
+          "startPrices": {
+            "setupFee": 1234.5,
+            "firstPrice": 1234.5,
+            "firstPeriodEndsAt": {
+              "$": "date"
+            },
+            "renewalPrice": 1234.5
+          }
+        }
+      ]
+    ],
+    [
+      "publishSubscriptionCreated",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishConfigChangeRequested",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishConfigChangeRequested",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishConfigChangeApplied",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishConfigChangeApplied",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishConfigChangeFailed",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishConfigChangeFailed",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishAddonActivated",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1",
+        "addonName-1"
+      ]
+    ],
+    [
+      "publishAddonActivated",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1",
+        "addonName-1"
+      ]
+    ],
+    [
+      "publishAddonDeactivated",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1",
+        "addonName-1"
+      ]
+    ],
+    [
+      "publishAddonDeactivated",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1",
+        "addonName-1"
+      ]
+    ],
+    [
+      "publishAddonProvisionFailed",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1",
+        "addonName-1"
+      ]
+    ],
+    [
+      "publishAddonProvisionFailed",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1",
+        "addonName-1"
+      ]
+    ],
+    [
+      "publishAddonTeardownFailed",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1",
+        "addonName-1"
+      ]
+    ],
+    [
+      "publishAddonTeardownFailed",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1",
+        "addonName-1"
+      ]
+    ],
+    [
+      "publishCustomerCloudAccountInvalid",
+      [
+        "userId-1",
+        {
+          "accountName": "accountName-1",
+          "providerName": "providerName-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerCloudAccountInvalid",
+      [
+        "userId-1",
+        {
+          "accountName": "accountName-1",
+          "providerName": "providerName-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerCloudServerLeft",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1",
+        {
+          "accountName": "accountName-1",
+          "serverId": "serverId-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerCloudServerLeft",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1",
+        {
+          "accountName": "accountName-1",
+          "serverId": "serverId-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerDnsAccountInvalid",
+      [
+        "userId-1",
+        {
+          "accountName": "accountName-1",
+          "providerName": "providerName-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerDnsAccountInvalid",
+      [
+        "userId-1",
+        {
+          "accountName": "accountName-1",
+          "providerName": "providerName-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerAccountLock",
+      [
+        "customer_cloud_account.locked",
+        "userId-1",
+        {
+          "accountName": "accountName-1",
+          "providerName": "providerName-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerAccountLock",
+      [
+        "customer_cloud_account.locked",
+        "userId-1",
+        {
+          "accountName": "accountName-1",
+          "providerName": "providerName-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerAccountLock",
+      [
+        "customer_cloud_account.unlocked",
+        "userId-1",
+        {
+          "accountName": "accountName-1",
+          "providerName": "providerName-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerAccountLock",
+      [
+        "customer_cloud_account.unlocked",
+        "userId-1",
+        {
+          "accountName": "accountName-1",
+          "providerName": "providerName-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerAccountLock",
+      [
+        "customer_dns_account.locked",
+        "userId-1",
+        {
+          "accountName": "accountName-1",
+          "providerName": "providerName-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerAccountLock",
+      [
+        "customer_dns_account.locked",
+        "userId-1",
+        {
+          "accountName": "accountName-1",
+          "providerName": "providerName-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerAccountLock",
+      [
+        "customer_dns_account.unlocked",
+        "userId-1",
+        {
+          "accountName": "accountName-1",
+          "providerName": "providerName-1"
+        }
+      ]
+    ],
+    [
+      "publishCustomerAccountLock",
+      [
+        "customer_dns_account.unlocked",
+        "userId-1",
+        {
+          "accountName": "accountName-1",
+          "providerName": "providerName-1"
+        }
+      ]
+    ],
+    [
+      "publishSubscriptionWithdrawn",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishSubscriptionWithdrawn",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishSubscriptionCancelScheduled",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishSubscriptionCancelScheduled",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishSubscriptionCanceled",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishSubscriptionCanceled",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishShipmentShipped",
+      [
+        {
+          "$": "full",
+          "name": "shipment"
+        }
+      ]
+    ],
+    [
+      "publishShipmentShipped",
+      [
+        {
+          "$": "sparse",
+          "name": "shipment"
+        }
+      ]
+    ],
+    [
+      "publishSubscriptionResumed",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishSubscriptionResumed",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1"
+      ]
+    ],
+    [
+      "publishSshAccessGranted",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "planName-1",
+        {
+          "itemId": "itemId-1",
+          "hostname": "hostname-1",
+          "grantedAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishSshAccessGranted",
+      [
+        {
+          "$": "sparse",
+          "name": "subscription"
+        },
+        "planName-1",
+        {
+          "itemId": "itemId-1",
+          "grantedAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishPriceChangedConsolidated",
+      [
+        {
+          "tenantId": "tenantId-1",
+          "userId": "userId-1",
+          "runDate": "runDate-1",
+          "withdrawalPeriodDays": 1234.5,
+          "changes": [
+            {
+              "subscriptionNumber": "subscriptionNumber-1",
+              "productName": "productName-1",
+              "oldNet": 1234.5,
+              "oldTax": 1234.5,
+              "oldTotal": 1234.5,
+              "newNet": 1234.5,
+              "newTax": 1234.5,
+              "newTotal": 1234.5,
+              "currency": "currency-1"
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishPriceChangedConsolidated",
+      [
+        {
+          "tenantId": "tenantId-1",
+          "userId": "userId-1",
+          "runDate": "runDate-1",
+          "withdrawalPeriodDays": 1234.5,
+          "changes": [
+            {
+              "productName": "productName-1",
+              "oldNet": 1234.5,
+              "oldTax": 1234.5,
+              "oldTotal": 1234.5,
+              "newNet": 1234.5,
+              "newTax": 1234.5,
+              "newTotal": 1234.5
+            }
+          ]
+        }
+      ]
+    ],
+    [
+      "publishDocumentSignatureRequest",
+      [
+        {
+          "document": {
+            "id": "id-1",
+            "number": "number-1",
+            "title": "title-1",
+            "language": "de",
+            "message": "message-1",
+            "expiresAt": {
+              "$": "date"
+            }
+          },
+          "party": {
+            "id": "id-1",
+            "kind": "employee",
+            "userId": "userId-1",
+            "name": "name-1",
+            "email": "email-1"
+          },
+          "signingUrl": "signingUrl-1",
+          "personalLink": true,
+          "reminder": true,
+          "senderName": "senderName-1"
+        }
+      ]
+    ],
+    [
+      "publishDocumentSignatureRequest",
+      [
+        {
+          "document": {
+            "id": "id-1",
+            "number": "number-1",
+            "title": "title-1"
+          },
+          "party": {
+            "id": "id-1",
+            "kind": "employee"
+          },
+          "signingUrl": "signingUrl-1",
+          "personalLink": true,
+          "senderName": "senderName-1"
+        }
+      ]
+    ],
+    [
+      "publishDocumentSigningCode",
+      [
+        {
+          "document": {
+            "id": "id-1",
+            "number": "number-1",
+            "title": "title-1",
+            "language": "de",
+            "message": "message-1",
+            "expiresAt": {
+              "$": "date"
+            }
+          },
+          "party": {
+            "id": "id-1",
+            "kind": "employee",
+            "userId": "userId-1",
+            "name": "name-1",
+            "email": "email-1"
+          },
+          "code": "code-1",
+          "expiresAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishDocumentSigningCode",
+      [
+        {
+          "document": {
+            "id": "id-1",
+            "number": "number-1",
+            "title": "title-1"
+          },
+          "party": {
+            "id": "id-1",
+            "kind": "employee"
+          },
+          "code": "code-1",
+          "expiresAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishDocumentCompleted",
+      [
+        {
+          "document": {
+            "id": "id-1",
+            "number": "number-1",
+            "title": "title-1",
+            "language": "de",
+            "message": "message-1",
+            "expiresAt": {
+              "$": "date"
+            }
+          },
+          "party": {
+            "id": "id-1",
+            "kind": "employee",
+            "userId": "userId-1",
+            "name": "name-1",
+            "email": "email-1"
+          },
+          "pdfStorageKey": "pdfStorageKey-1",
+          "documentIdShort": "documentIdShort-1",
+          "verifyUrl": "verifyUrl-1"
+        }
+      ]
+    ],
+    [
+      "publishDocumentCompleted",
+      [
+        {
+          "document": {
+            "id": "id-1",
+            "number": "number-1",
+            "title": "title-1"
+          },
+          "party": {
+            "id": "id-1",
+            "kind": "employee"
+          },
+          "pdfStorageKey": "pdfStorageKey-1"
+        }
+      ]
+    ],
+    [
+      "publishDocumentClosed",
+      [
+        "declined",
+        {
+          "document": {
+            "id": "id-1",
+            "number": "number-1",
+            "title": "title-1",
+            "language": "de",
+            "message": "message-1",
+            "expiresAt": {
+              "$": "date"
+            }
+          },
+          "party": {
+            "id": "id-1",
+            "kind": "employee",
+            "userId": "userId-1",
+            "name": "name-1",
+            "email": "email-1"
+          },
+          "reason": "reason-1"
+        }
+      ]
+    ],
+    [
+      "publishDocumentClosed",
+      [
+        "declined",
+        {
+          "document": {
+            "id": "id-1",
+            "number": "number-1",
+            "title": "title-1"
+          },
+          "party": {
+            "id": "id-1",
+            "kind": "employee"
+          }
+        }
+      ]
+    ],
+    [
+      "publishDocumentClosed",
+      [
+        "voided",
+        {
+          "document": {
+            "id": "id-1",
+            "number": "number-1",
+            "title": "title-1",
+            "language": "de",
+            "message": "message-1",
+            "expiresAt": {
+              "$": "date"
+            }
+          },
+          "party": {
+            "id": "id-1",
+            "kind": "employee",
+            "userId": "userId-1",
+            "name": "name-1",
+            "email": "email-1"
+          },
+          "reason": "reason-1"
+        }
+      ]
+    ],
+    [
+      "publishDocumentClosed",
+      [
+        "voided",
+        {
+          "document": {
+            "id": "id-1",
+            "number": "number-1",
+            "title": "title-1"
+          },
+          "party": {
+            "id": "id-1",
+            "kind": "employee"
+          }
+        }
+      ]
+    ],
+    [
+      "publishDocumentClosed",
+      [
+        "expired",
+        {
+          "document": {
+            "id": "id-1",
+            "number": "number-1",
+            "title": "title-1",
+            "language": "de",
+            "message": "message-1",
+            "expiresAt": {
+              "$": "date"
+            }
+          },
+          "party": {
+            "id": "id-1",
+            "kind": "employee",
+            "userId": "userId-1",
+            "name": "name-1",
+            "email": "email-1"
+          },
+          "reason": "reason-1"
+        }
+      ]
+    ],
+    [
+      "publishDocumentClosed",
+      [
+        "expired",
+        {
+          "document": {
+            "id": "id-1",
+            "number": "number-1",
+            "title": "title-1"
+          },
+          "party": {
+            "id": "id-1",
+            "kind": "employee"
+          }
+        }
+      ]
+    ],
+    [
+      "publishDocumentSignatureRequest",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "de",
+            "message": " Hi ",
+            "expiresAt": {
+              "$": "date"
+            }
+          },
+          "party": {
+            "id": "p1",
+            "kind": "customer",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": "party@example.com"
+          },
+          "signingUrl": "https://x/sign",
+          "personalLink": true,
+          "reminder": true,
+          "senderName": "Acme"
+        }
+      ]
+    ],
+    [
+      "publishDocumentSignatureRequest",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "de",
+            "message": " Hi ",
+            "expiresAt": {
+              "$": "date"
+            }
+          },
+          "party": {
+            "id": "p1",
+            "kind": "customer",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": null
+          },
+          "signingUrl": "https://x/sign",
+          "personalLink": false,
+          "reminder": true,
+          "senderName": "Acme"
+        }
+      ]
+    ],
+    [
+      "publishDocumentSignatureRequest",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "de",
+            "message": " Hi ",
+            "expiresAt": {
+              "$": "date"
+            }
+          },
+          "party": {
+            "id": "p1",
+            "kind": "external",
+            "userId": null,
+            "name": "Grace",
+            "email": "party@example.com"
+          },
+          "signingUrl": "https://x/sign",
+          "personalLink": true,
+          "reminder": false,
+          "senderName": "Acme"
+        }
+      ]
+    ],
+    [
+      "publishDocumentSignatureRequest",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "de",
+            "message": " Hi ",
+            "expiresAt": {
+              "$": "date"
+            }
+          },
+          "party": {
+            "id": "p1",
+            "kind": "external",
+            "userId": null,
+            "name": "Grace",
+            "email": null
+          },
+          "signingUrl": "https://x/sign",
+          "personalLink": false,
+          "reminder": false,
+          "senderName": "Acme"
+        }
+      ]
+    ],
+    [
+      "publishDocumentCompleted",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "customer",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": "party@example.com"
+          },
+          "pdfStorageKey": "k.pdf"
+        }
+      ]
+    ],
+    [
+      "publishDocumentSigningCode",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "customer",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": "party@example.com"
+          },
+          "code": "123456",
+          "expiresAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishDocumentClosed",
+      [
+        "declined",
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "customer",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": "party@example.com"
+          },
+          "reason": " no "
+        }
+      ]
+    ],
+    [
+      "publishDocumentCompleted",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "customer",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": null
+          },
+          "pdfStorageKey": "k.pdf"
+        }
+      ]
+    ],
+    [
+      "publishDocumentSigningCode",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "customer",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": null
+          },
+          "code": "123456",
+          "expiresAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishDocumentClosed",
+      [
+        "declined",
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "customer",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": null
+          },
+          "reason": " no "
+        }
+      ]
+    ],
+    [
+      "publishDocumentCompleted",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "employee",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": "party@example.com"
+          },
+          "pdfStorageKey": "k.pdf"
+        }
+      ]
+    ],
+    [
+      "publishDocumentSigningCode",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "employee",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": "party@example.com"
+          },
+          "code": "123456",
+          "expiresAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishDocumentClosed",
+      [
+        "declined",
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "employee",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": "party@example.com"
+          },
+          "reason": " no "
+        }
+      ]
+    ],
+    [
+      "publishDocumentCompleted",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "employee",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": null
+          },
+          "pdfStorageKey": "k.pdf"
+        }
+      ]
+    ],
+    [
+      "publishDocumentSigningCode",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "employee",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": null
+          },
+          "code": "123456",
+          "expiresAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishDocumentClosed",
+      [
+        "declined",
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "employee",
+            "userId": "user-1",
+            "name": "Grace",
+            "email": null
+          },
+          "reason": " no "
+        }
+      ]
+    ],
+    [
+      "publishDocumentCompleted",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "external",
+            "userId": "user-1",
+            "name": "",
+            "email": "party@example.com"
+          },
+          "pdfStorageKey": "k.pdf"
+        }
+      ]
+    ],
+    [
+      "publishDocumentSigningCode",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "external",
+            "userId": "user-1",
+            "name": "",
+            "email": "party@example.com"
+          },
+          "code": "123456",
+          "expiresAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishDocumentClosed",
+      [
+        "declined",
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "external",
+            "userId": "user-1",
+            "name": "",
+            "email": "party@example.com"
+          },
+          "reason": " no "
+        }
+      ]
+    ],
+    [
+      "publishDocumentCompleted",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "external",
+            "userId": "user-1",
+            "name": "",
+            "email": null
+          },
+          "pdfStorageKey": "k.pdf"
+        }
+      ]
+    ],
+    [
+      "publishDocumentSigningCode",
+      [
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "external",
+            "userId": "user-1",
+            "name": "",
+            "email": null
+          },
+          "code": "123456",
+          "expiresAt": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishDocumentClosed",
+      [
+        "declined",
+        {
+          "document": {
+            "id": "d",
+            "number": "DOC-1",
+            "title": "NDA",
+            "language": "xx"
+          },
+          "party": {
+            "id": "p1",
+            "kind": "external",
+            "userId": "user-1",
+            "name": "",
+            "email": null
+          },
+          "reason": " no "
+        }
+      ]
+    ],
+    [
+      "publishRenewalReminder",
+      [
+        {
+          "$": "full",
+          "name": "subscription"
+        },
+        "Plan",
+        {
+          "$": "date"
+        },
+        {
+          "billInAdvance": false,
+          "periodEndDate": {
+            "$": "date"
+          }
+        }
+      ]
+    ],
+    [
+      "publishPriceChangedConsolidated",
+      [
+        {
+          "tenantId": "t",
+          "userId": "user-1",
+          "runDate": "2026-12-01",
+          "withdrawalPeriodDays": 14,
+          "changes": []
+        }
+      ]
+    ]
+  ]
+}

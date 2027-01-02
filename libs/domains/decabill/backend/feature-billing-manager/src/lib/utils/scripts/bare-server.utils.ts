@@ -1,4 +1,7 @@
-import { buildHostPackageManagerScript, buildHostSshAccessScript } from './host-bootstrap.utils';
+import {
+  buildHostPackageManagerScript,
+  buildHostSshAccessScript,
+} from '@forepath/decabill/backend/util-contributor-host';
 
 export interface BareServerProvisioningConfig {
   ssh: {

@@ -1,26 +1,24 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
 import { CostCenterResolverService } from '../../cost-centers/services/cost-center-resolver.service';
-import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inventory.constants';
 import type { InventoryWithdrawalRequestEntity } from '../../inventory/entities/inventory-withdrawal-request.entity';
 import { InventoryNumberSequencesRepository } from '../../inventory/repositories/inventory-number-sequences.repository';
-import type { BillingNotificationEventType } from '../../notifications/billing-notification.events';
-import { toShipmentWebhookPayload } from '../../notifications/billing-notification.payloads';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { ShippingEmailsService } from '../../notifications/shipping/shipping-emails.service';
+import { toShipmentWebhookPayload } from '../../notifications/shipping/shipping-event-payloads';
+import { ShippingEventsService } from '../../notifications/shipping/shipping-events.service';
+import type { ShippingEventType } from '../../notifications/shipping/shipping-events.types';
 import { ArticleOrdersService } from '../../shop/services/article-orders.service';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import {
   DISPATCHED_SHIPMENT_STATUSES,
   SHIPMENT_NUMBER_PREFIX,
-  ShipmentCarrier,
-  shipmentCarrierLabel,
+  OTHER_CARRIER,
   ShipmentStatus,
-  shipmentTrackingUrl,
 } from '../constants/shipment.constants';
 import type {
   ShipmentCarrierCostDto,
@@ -36,6 +34,8 @@ import type {
 import type { ShipmentEntity } from '../entities/shipment.entity';
 import { ShipmentsRepository } from '../repositories/shipments.repository';
 import { sameDestination } from '../utils/shipment-address.utils';
+
+import { ShipmentCarriersService } from './shipment-carriers.service';
 
 const DEFAULT_PAGE_SIZE = 25;
 
@@ -53,10 +53,11 @@ export class ShipmentsService {
     private readonly shipments: ShipmentsRepository,
     private readonly numberSequences: InventoryNumberSequencesRepository,
     private readonly usersRepository: UsersRepository,
-    private readonly notifications: BillingNotificationPublisher,
-    private readonly auditLog: BillingAuditLogService,
+    private readonly notifications: ShippingEventsService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly articleOrders: ArticleOrdersService,
-    @Optional() private readonly emails?: BillingEmailPublisher,
+    private readonly carriers: ShipmentCarriersService,
+    @Optional() private readonly emails?: ShippingEmailsService,
     @Optional() private readonly costCenters?: CostCenterResolverService,
   ) {}
 
@@ -241,13 +242,13 @@ export class ShipmentsService {
 
   /** Carrier, tracking and note of an open shipment. */
   async update(id: string, dto: ShipmentCarrierDataDto): Promise<ShipmentResponseDto> {
-    const patch = this.carrierPatch(dto);
-
     // Locked: a concurrent "ship" waits, so a shipped (customer-notified) shipment never changes afterwards.
     await this.dataSource.transaction(async (manager) => {
       const locked = await this.shipments.findByIdOrThrow(id, undefined, manager);
 
       this.assertOpen(locked);
+
+      const patch = this.carrierPatch(dto, locked.carrier);
 
       if (Object.keys(patch).length > 0) {
         await this.shipments.update(id, patch, manager);
@@ -311,7 +312,7 @@ export class ShipmentsService {
 
       this.assertOpen(locked);
 
-      const merged = { ...locked, ...this.carrierPatch(dto) } as ShipmentEntity;
+      const merged = { ...locked, ...this.carrierPatch(dto, locked.carrier) } as ShipmentEntity;
 
       assertDispatchable(merged);
 
@@ -325,9 +326,9 @@ export class ShipmentsService {
         {
           status: ShipmentStatus.SHIPPED,
           carrier: merged.carrier ?? null,
-          carrierName: merged.carrier === ShipmentCarrier.OTHER ? (merged.carrierName ?? null) : null,
+          carrierName: merged.carrier === OTHER_CARRIER ? (merged.carrierName ?? null) : null,
           trackingNumber: merged.trackingNumber ?? null,
-          trackingUrl: merged.carrier === ShipmentCarrier.OTHER ? (merged.trackingUrl ?? null) : null,
+          trackingUrl: merged.carrier === OTHER_CARRIER ? (merged.trackingUrl ?? null) : null,
           note: merged.note ?? null,
           shippedAt: new Date(),
         },
@@ -464,19 +465,24 @@ export class ShipmentsService {
   }
 
   /** Only the fields present in the body; `other`-only fields are cleared for known carriers. */
-  private carrierPatch(dto: ShipmentCarrierDataDto): Partial<ShipmentEntity> {
+  private carrierPatch(dto: ShipmentCarrierDataDto, stored?: string | null): Partial<ShipmentEntity> {
     const patch: Partial<ShipmentEntity> = {};
+
+    // A stored service stays valid when its contributor was removed
+    if (dto.carrier && dto.carrier !== stored && !this.carriers.isKnown(dto.carrier)) {
+      throw new BadRequestException('This delivery service is not available');
+    }
 
     if (dto.carrier !== undefined) {
       patch.carrier = dto.carrier;
 
-      if (dto.carrier !== ShipmentCarrier.OTHER) {
+      if (dto.carrier !== OTHER_CARRIER) {
         patch.carrierName = null;
         patch.trackingUrl = null;
       }
     }
 
-    if (dto.carrierName !== undefined && (dto.carrier ?? ShipmentCarrier.OTHER) === ShipmentCarrier.OTHER) {
+    if (dto.carrierName !== undefined && (dto.carrier ?? OTHER_CARRIER) === OTHER_CARRIER) {
       patch.carrierName = dto.carrierName;
     }
 
@@ -484,7 +490,7 @@ export class ShipmentsService {
       patch.trackingNumber = dto.trackingNumber;
     }
 
-    if (dto.trackingUrl !== undefined && (dto.carrier ?? ShipmentCarrier.OTHER) === ShipmentCarrier.OTHER) {
+    if (dto.trackingUrl !== undefined && (dto.carrier ?? OTHER_CARRIER) === OTHER_CARRIER) {
       patch.trackingUrl = dto.trackingUrl;
     }
 
@@ -495,7 +501,7 @@ export class ShipmentsService {
     return patch;
   }
 
-  private publish(event: BillingNotificationEventType, response: ShipmentResponseDto): void {
+  private publish(event: ShippingEventType, response: ShipmentResponseDto): void {
     try {
       this.notifications.publish(event, toShipmentWebhookPayload(response), response.userId);
     } catch (error) {
@@ -537,10 +543,10 @@ export class ShipmentsService {
       customerEmail: admin ? (emails.get(shipment.userId) ?? null) : null,
       deliveryAddress: shipment.deliveryAddress,
       carrier: shipment.carrier ?? null,
-      carrierName: shipment.carrier === ShipmentCarrier.OTHER ? (shipment.carrierName ?? null) : null,
-      carrierLabel: shipmentCarrierLabel(shipment.carrier, shipment.carrierName),
+      carrierName: shipment.carrier === OTHER_CARRIER ? (shipment.carrierName ?? null) : null,
+      carrierLabel: this.carriers.labelOf(shipment),
       trackingNumber: shipment.trackingNumber ?? null,
-      trackingUrl: shipmentTrackingUrl(shipment.carrier, shipment.trackingNumber, shipment.trackingUrl),
+      trackingUrl: this.carriers.trackingUrlOf(shipment),
       note: admin ? (shipment.note ?? null) : null,
       shippedAt: shipment.shippedAt?.toISOString() ?? null,
       deliveredAt: shipment.deliveredAt?.toISOString() ?? null,
@@ -562,11 +568,11 @@ export function assertDispatchable(shipment: Pick<ShipmentEntity, 'carrier' | 'c
     throw new BadRequestException('Choose the delivery service before shipping');
   }
 
-  if (shipment.carrier === ShipmentCarrier.OTHER && !shipment.carrierName?.trim()) {
+  if (shipment.carrier === OTHER_CARRIER && !shipment.carrierName?.trim()) {
     throw new BadRequestException('Enter the name of the delivery service');
   }
 
-  if (shipment.carrier !== ShipmentCarrier.OTHER && !shipment.trackingNumber?.trim()) {
+  if (shipment.carrier !== OTHER_CARRIER && !shipment.trackingNumber?.trim()) {
     throw new BadRequestException('Enter the tracking number before shipping');
   }
 }

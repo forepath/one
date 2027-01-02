@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/shared/backend/util-otel/src",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:backend", "type:util"],
+  "tags": ["domain:shared", "scope:backend", "type:util", "license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -12,7 +12,10 @@
         "outputPath": "dist/libs/domains/shared/backend/util-otel",
         "main": "libs/domains/shared/backend/util-otel/src/index.ts",
         "tsConfig": "libs/domains/shared/backend/util-otel/tsconfig.lib.json",
-        "assets": ["libs/domains/shared/backend/util-otel/*.md"],
+        "assets": [
+          "libs/domains/shared/backend/util-otel/*.md",
+          "libs/domains/shared/backend/util-otel/LICENSE"
+        ],
         "additionalEntryPoints": [
           "libs/domains/shared/backend/util-otel/src/metrics.ts",
           "libs/domains/shared/backend/util-otel/src/bullmq.ts"

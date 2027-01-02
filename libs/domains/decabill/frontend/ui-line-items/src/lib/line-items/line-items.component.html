@@ -1,0 +1,129 @@
+@for (line of lines(); track line; let i = $index) {
+  <fpc-item-card class="mb-3" [title]="title(i)">
+    @if (lines().length > minLines()) {
+      <fpc-button
+        fpcItemCardActions
+        variant="dark"
+        iconOnly
+        (clicked)="removed.emit(i)"
+        title="Remove line"
+        i18n-title="@@featureAdminInvoices-removeLine"
+        ariaLabel="Remove line"
+        i18n-ariaLabel="@@featureAdminInvoices-removeLine"
+      >
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    @if (start(); as slot) {
+      <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: line, index: i }" />
+    }
+    <fpc-form-field
+      [forId]="idPrefix() + 'LineDesc' + i"
+      i18n-label="@@featureAdminInvoices-lineDescription"
+      label="Description"
+      [required]="descriptionRequired()"
+    >
+      <fpc-form-control
+        [controlId]="idPrefix() + 'LineDesc' + i"
+        [name]="idPrefix() + 'LineDesc' + i"
+        [(ngModel)]="line.description"
+        [required]="descriptionRequired()"
+      />
+    </fpc-form-field>
+    @if (details(); as slot) {
+      <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: line, index: i }" />
+    }
+    <div class="row g-2">
+      <div [class]="withUnit() ? 'col-sm-4' : 'col-sm-6'">
+        <fpc-form-field
+          [forId]="idPrefix() + 'LineQty' + i"
+          i18n-label="@@featureAdminInvoices-lineQuantity"
+          label="Quantity"
+        >
+          <fpc-form-control
+            inputType="number"
+            [controlId]="idPrefix() + 'LineQty' + i"
+            [name]="idPrefix() + 'LineQty' + i"
+            [(ngModel)]="line.quantity"
+            min="0.0001"
+            step="any"
+          />
+        </fpc-form-field>
+      </div>
+      <div [class]="withUnit() ? 'col-sm-4' : 'col-sm-6'">
+        <fpc-form-field
+          [forId]="idPrefix() + 'LinePrice' + i"
+          i18n-label="@@featureAdminInvoices-lineUnitPriceNet"
+          label="Unit price (net)"
+        >
+          <fpc-form-control
+            inputType="number"
+            [controlId]="idPrefix() + 'LinePrice' + i"
+            [name]="idPrefix() + 'LinePrice' + i"
+            [(ngModel)]="line.unitPriceNet"
+            min="0"
+            step="any"
+          />
+        </fpc-form-field>
+      </div>
+      @if (withUnit()) {
+        <div class="col-sm-4">
+          <fpc-form-field
+            [forId]="idPrefix() + 'LineUnit' + i"
+            i18n-label="@@featureAdminOffers-lineUnitLabel"
+            label="Unit label"
+          >
+            <fpc-form-control
+              [controlId]="idPrefix() + 'LineUnit' + i"
+              [name]="idPrefix() + 'LineUnit' + i"
+              [(ngModel)]="line.unitLabel"
+            />
+          </fpc-form-field>
+        </div>
+      }
+    </div>
+    <fpc-form-check-group
+      class="d-block mt-2"
+      inline
+      [legendId]="idPrefix() + 'LineTaxLegend' + i"
+      i18n-label="@@featureAdminInvoices-lineTaxCategory"
+      label="VAT rate"
+    >
+      @for (option of taxOptions(); track option.value) {
+        <fpc-form-check
+          type="radio"
+          inline
+          [name]="idPrefix() + 'LineTax' + i"
+          [checkId]="idPrefix() + 'LineTax' + i + '_' + option.value"
+          [value]="option.value"
+          [checked]="line.taxCategory === option.value"
+          (valueSelect)="line.taxCategory = option.value"
+          [label]="option.label"
+        />
+      }
+    </fpc-form-check-group>
+    @if (line.taxCategory === 'custom') {
+      <div class="row g-2 mt-2">
+        <div class="col-sm-6">
+          <fpc-form-field
+            [forId]="idPrefix() + 'LineTaxRate' + i"
+            i18n-label="@@featureAdminInvoices-lineTaxRateCustom"
+            label="Rate (%)"
+          >
+            <fpc-form-control
+              inputType="number"
+              [controlId]="idPrefix() + 'LineTaxRate' + i"
+              [name]="idPrefix() + 'LineTaxRate' + i"
+              [(ngModel)]="line.taxRate"
+              min="0"
+              step="any"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+    }
+    @if (end(); as slot) {
+      <ng-container *ngTemplateOutlet="slot.template; context: { $implicit: line, index: i }" />
+    }
+  </fpc-item-card>
+}

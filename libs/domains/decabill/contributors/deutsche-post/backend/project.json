@@ -1,0 +1,28 @@
+{
+  "name": "decabill-contributor-deutsche-post-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/deutsche-post/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:contributor",
+    "contributor:deutsche-post",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/deutsche-post/backend",
+        "main": "libs/domains/decabill/contributors/deutsche-post/backend/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/deutsche-post/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/deutsche-post/backend/*.md",
+          "libs/domains/decabill/contributors/deutsche-post/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

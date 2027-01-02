@@ -1,6 +1,5 @@
+import type { DnsZoneCreator, DnsZoneKind, DnsZoneStatus } from '@forepath/decabill/backend/util-contributor-host';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-
-import type { DnsZoneCreator, DnsZoneKind, DnsZoneStatus } from '../constants/dns.constants';
 
 /**
  * DNS zone managed through a DNS provider. Platform zones belong to the operator (shared zones, the service hostname

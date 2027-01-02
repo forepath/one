@@ -1,32 +1,35 @@
-import { getTenantIdOrDefault, resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import {
+  BILLING_DEFAULT_LANGUAGE_KEY,
+  type IssuerProfile,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
+import type { CustomerRecord, SupplierRecord } from '@decabill/profiles-api';
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
+import { getTenantIdOrDefault, type OutputLanguage, resolveOutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, Optional } from '@nestjs/common';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { SupplierInvoiceLineItemEntity } from '../entities/supplier-invoice-line-item.entity';
 import type { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
-import type { SupplierProfileEntity } from '../entities/supplier-profile.entity';
-import { PlatformPdfSealService } from '../signing/services/platform-pdf-seal.service';
 import { buildSupplierInvoicePdfStorageKey } from '../utils/supplier-invoice-pdf-storage.util';
 
-import type { BillingIssuerConfig } from './billing-issuer-config.service';
-import { BILLING_DEFAULT_LANGUAGE_KEY, BillingOutputLanguageService } from './billing-output-language.service';
-import { InvoicePdfHtmlRendererService } from './invoice-pdf-html-renderer.service';
 import { buildInvoicePdfPresentation } from './invoice-pdf-presentation.util';
 import { InvoicePdfTemplateService } from './invoice-pdf-template.service';
-import { StoredFileRegistryService } from './stored-file-registry.service';
 
 @Injectable()
 export class SupplierInvoicePdfService {
   constructor(
     private readonly invoicePdfTemplateService: InvoicePdfTemplateService,
-    private readonly invoicePdfHtmlRendererService: InvoicePdfHtmlRendererService,
+    private readonly invoicePdfHtmlRendererService: HtmlPdfRendererService,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
-    @Optional() private readonly platformSeal?: PlatformPdfSealService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
+    @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
   /** Embedded platform seal (best effort), after every other change to the PDF (e-invoice XML embedding). */
@@ -42,8 +45,8 @@ export class SupplierInvoicePdfService {
   async generateAndStore(
     invoice: SupplierInvoiceEntity,
     lineItems: SupplierInvoiceLineItemEntity[],
-    supplier: SupplierProfileEntity,
-    recipient: BillingIssuerConfig,
+    supplier: SupplierRecord,
+    recipient: IssuerProfile,
   ): Promise<string> {
     const pdfBytes = await this.renderPdf(invoice, lineItems, supplier, recipient);
     const storageKey = buildSupplierInvoicePdfStorageKey(invoice, '.pdf');
@@ -67,8 +70,8 @@ export class SupplierInvoicePdfService {
   private async renderPdf(
     invoice: SupplierInvoiceEntity,
     lineItems: SupplierInvoiceLineItemEntity[],
-    supplier: SupplierProfileEntity,
-    recipient: BillingIssuerConfig,
+    supplier: SupplierRecord,
+    recipient: IssuerProfile,
   ): Promise<Uint8Array> {
     const issuer = this.supplierAsIssuer(supplier);
     const buyer = this.recipientAsBuyer(recipient, invoice);
@@ -87,7 +90,7 @@ export class SupplierInvoicePdfService {
     return await this.invoicePdfHtmlRendererService.renderHtmlToPdf(html);
   }
 
-  private supplierAsIssuer(supplier: SupplierProfileEntity): BillingIssuerConfig {
+  private supplierAsIssuer(supplier: SupplierRecord): IssuerProfile {
     const name =
       supplier.company?.trim() ||
       [supplier.firstName, supplier.lastName].filter(Boolean).join(' ').trim() ||
@@ -105,7 +108,7 @@ export class SupplierInvoicePdfService {
     };
   }
 
-  private recipientAsBuyer(recipient: BillingIssuerConfig, _invoice: SupplierInvoiceEntity): CustomerProfileEntity {
+  private recipientAsBuyer(recipient: IssuerProfile, _invoice: SupplierInvoiceEntity): CustomerRecord {
     return {
       company: recipient.name,
       vatId: recipient.vatId,
@@ -117,7 +120,7 @@ export class SupplierInvoicePdfService {
       email: recipient.email,
       buyerVatId: recipient.vatId,
       buyerCountry: recipient.country,
-    } as CustomerProfileEntity & { buyerVatId?: string; buyerCountry?: string };
+    } as CustomerRecord & { buyerVatId?: string; buyerCountry?: string };
   }
 
   private toInvoiceView(invoice: SupplierInvoiceEntity): InvoiceEntity {

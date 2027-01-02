@@ -1,0 +1,25 @@
+<!-- Hover / focus shows the copy icon; click (or Enter / Space) copies, then a check mark shows for a moment. -->
+<fpc-badge
+  variant="info"
+  color="secondary"
+  size="sm"
+  class="fpc-top-bar__chip fpc-top-bar__chip--copy"
+  role="button"
+  tabindex="0"
+  [attr.title]="isCopied() ? copiedLabel() : copyLabel()"
+  [attr.aria-label]="numberLabel() + '. ' + copyLabel()"
+  (click)="copyNumber()"
+  (keydown.enter)="copyNumber()"
+  (keydown.space)="$event.preventDefault(); copyNumber()"
+  (mouseenter)="isHovered.set(true)"
+  (mouseleave)="isHovered.set(false)"
+  (focus)="showFocus($event)"
+  (blur)="isFocused.set(false)"
+  data-testid="top-bar-customer-number"
+>
+  <i class="bi" [class]="icon()" aria-hidden="true"></i>
+  <span>{{ number() }}</span>
+  @if (isCopied()) {
+    <span class="visually-hidden" role="status">{{ copiedLabel() }}</span>
+  }
+</fpc-badge>

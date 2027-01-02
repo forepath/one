@@ -1,10 +1,15 @@
+import {
+  type DeclaredMeterDefinition,
+  METER_COLLECT_USAGE_SOURCE,
+  type MeterCollectSample,
+  resolveItemProvider,
+  NOTICES,
+  type NoticesApi,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
 
-import type { DeclaredMeterDefinition } from '../dto/declared-meter.dto';
-import { METER_COLLECT_USAGE_SOURCE, type MeterCollectSample } from '../dto/meter-collect.types';
 import type { UsageAttachmentType } from '../entities/usage-record.entity';
-import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { AddonMetersRepository } from '../repositories/addon-meters.repository';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -12,7 +17,6 @@ import { SubscriptionAddonsRepository } from '../repositories/subscription-addon
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { UsageRecordsRepository } from '../repositories/usage-records.repository';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { MeterService } from './meter.service';
@@ -46,7 +50,7 @@ export class MeterCollectJobHandler {
     private readonly providerModuleRegistry: ProviderModuleRegistryService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
-    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+    @Optional() @Inject(NOTICES) private readonly notificationSink?: NoticesApi,
   ) {}
 
   async processTenant(tenantId: string, now: Date = new Date()): Promise<void> {

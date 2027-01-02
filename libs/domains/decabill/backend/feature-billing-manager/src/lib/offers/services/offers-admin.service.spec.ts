@@ -1,7 +1,7 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
 import { BadRequestException } from '@nestjs/common';
 
-import { DeliveryTermsCode } from '../../constants/document-terms.constants';
-import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
+import { DocumentTermsStub } from '../../testing/document-terms.testing';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 
@@ -84,7 +84,7 @@ describe('OffersAdminService', () => {
     offerArchiveService as never,
     billingNotificationPublisher as never,
     billingSearchIndexService as never,
-    new BillingDocumentTermsConfigService(),
+    new DocumentTermsStub(),
     { findByIds: jest.fn().mockResolvedValue([]) } as never,
     new OfferInvoicingConfigService(),
   );
@@ -177,7 +177,7 @@ describe('OffersAdminService', () => {
       offerArchiveService as never,
       billingNotificationPublisher as never,
       billingSearchIndexService as never,
-      new BillingDocumentTermsConfigService(),
+      new DocumentTermsStub(),
       { findByIds: jest.fn().mockResolvedValue([]) } as never,
       new OfferInvoicingConfigService(),
       undefined,
@@ -405,7 +405,7 @@ describe('OffersAdminService revoke / expiry notifications', () => {
     afterDelivery: jest.fn(async () => ({ id: 'offer-1' })),
   };
   const offerResponseService = { accept: jest.fn(), decline: jest.fn() };
-  const documentDelivery = { spoolOffer: jest.fn(async () => ({ offer: {}, job: { id: 'job-1' } })) };
+  const output = { sendDocument: jest.fn(async () => ({ id: 'job-1' })) };
   const service = new OffersAdminService(
     offersRepository as never,
     { findByOfferId: jest.fn().mockResolvedValue([]) } as never,
@@ -417,13 +417,13 @@ describe('OffersAdminService revoke / expiry notifications', () => {
     offerArchiveService as never,
     { publishOffer: jest.fn() } as never,
     { scheduleUpsert: jest.fn() } as never,
-    new BillingDocumentTermsConfigService(),
+    new DocumentTermsStub(),
     { findByIds: jest.fn().mockResolvedValue([]) } as never,
     new OfferInvoicingConfigService(),
     undefined,
     billingEmailPublisher as never,
     offerResponseService as never,
-    documentDelivery as never,
+    output as never,
   );
   const offer = (patch: Record<string, unknown> = {}) => ({
     id: 'offer-1',
@@ -541,8 +541,18 @@ describe('OffersAdminService revoke / expiry notifications', () => {
     await service.sendLetter('offer-1', 'admin-1');
     await service.markSent('offer-1', 'admin-1', { sentAt: '2026-11-20' });
 
-    expect(documentDelivery.spoolOffer).toHaveBeenNthCalledWith(1, 'offer-1', 'email', 'admin-1');
-    expect(documentDelivery.spoolOffer).toHaveBeenNthCalledWith(2, 'offer-1', 'letter', 'admin-1');
+    expect(output.sendDocument).toHaveBeenNthCalledWith(1, {
+      documentType: 'offer',
+      documentId: 'offer-1',
+      channel: 'email',
+      adminUserId: 'admin-1',
+    });
+    expect(output.sendDocument).toHaveBeenNthCalledWith(2, {
+      documentType: 'offer',
+      documentId: 'offer-1',
+      channel: 'letter',
+      adminUserId: 'admin-1',
+    });
     expect(offerArchiveService.markSent).toHaveBeenCalledWith('offer-1', 'admin-1', { sentAt: '2026-11-20' });
   });
 
@@ -552,7 +562,7 @@ describe('OffersAdminService revoke / expiry notifications', () => {
     await expect(service.archive('offer-1', 'admin-1')).rejects.toThrow(/open positions/);
     await expect(service.send('offer-1', 'admin-1')).rejects.toThrow(/open positions/);
     expect(offerArchiveService.archive).not.toHaveBeenCalled();
-    expect(documentDelivery.spoolOffer).not.toHaveBeenCalled();
+    expect(output.sendDocument).not.toHaveBeenCalled();
   });
 
   it('records accept / decline through the shared response service as the admin (tenant-scoped lookup first)', async () => {
@@ -602,7 +612,7 @@ describe('OffersAdminService order confirmation and held invoices', () => {
   const offersRepository = { findByIdOrThrow: jest.fn(async () => stored) };
   const offerConfirmationService = { getPdfBuffer: jest.fn() };
   const offerInvoiceReleaseService = { release: jest.fn(), reschedule: jest.fn(), listHeld: jest.fn() };
-  const documentDelivery = { spoolOrderConfirmation: jest.fn(async () => ({ offer: {}, job: { id: 'job-2' } })) };
+  const output = { sendDocument: jest.fn(async () => ({ id: 'job-2' })) };
   const service = new OffersAdminService(
     offersRepository as never,
     { findByOfferId: jest.fn().mockResolvedValue([]) } as never,
@@ -614,13 +624,13 @@ describe('OffersAdminService order confirmation and held invoices', () => {
     {} as never,
     { publishOffer: jest.fn() } as never,
     { scheduleUpsert: jest.fn() } as never,
-    new BillingDocumentTermsConfigService(),
+    new DocumentTermsStub(),
     { findByIds: jest.fn().mockResolvedValue([]) } as never,
     new OfferInvoicingConfigService(),
     undefined,
     undefined,
     undefined,
-    documentDelivery as never,
+    output as never,
     undefined,
     undefined,
     offerConfirmationService as never,
@@ -717,10 +727,20 @@ describe('OffersAdminService order confirmation and held invoices', () => {
     await expect(service.sendConfirmation('offer-1', 'admin-1')).resolves.toEqual(
       expect.objectContaining({ spoolJobId: 'job-2' }),
     );
-    expect(documentDelivery.spoolOrderConfirmation).toHaveBeenCalledWith('offer-1', 'email', 'admin-1');
+    expect(output.sendDocument).toHaveBeenCalledWith({
+      documentType: 'order_confirmation',
+      documentId: 'offer-1',
+      channel: 'email',
+      adminUserId: 'admin-1',
+    });
 
     await service.sendConfirmationLetter('offer-1', 'admin-1');
-    expect(documentDelivery.spoolOrderConfirmation).toHaveBeenLastCalledWith('offer-1', 'letter', 'admin-1');
+    expect(output.sendDocument).toHaveBeenLastCalledWith({
+      documentType: 'order_confirmation',
+      documentId: 'offer-1',
+      channel: 'letter',
+      adminUserId: 'admin-1',
+    });
 
     offerConfirmationService.getPdfBuffer.mockResolvedValue({ buffer: Buffer.from('%PDF'), filename: 'OFF-1-OC.pdf' });
     await expect(service.readConfirmationPdf('offer-1')).resolves.toEqual(

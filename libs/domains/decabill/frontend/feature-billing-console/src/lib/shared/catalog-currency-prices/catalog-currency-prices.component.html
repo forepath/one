@@ -36,7 +36,7 @@
             }}</span>
           }
         </fpc-input-group>
-        <framework-currency-select
+        <decabill-currency-select
           [inputId]="idPrefix() + 'Currency' + index"
           [currency]="row.currency"
           (currencyChange)="setCurrency(index, $event)"

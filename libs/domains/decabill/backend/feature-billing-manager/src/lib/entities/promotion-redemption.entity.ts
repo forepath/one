@@ -1,10 +1,13 @@
+import {
+  type ArticleOrderRecord,
+  HOST_TABLES,
+  type SubscriptionRecord,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { PromotionRedemptionContext, PromotionRedemptionStatus } from '../constants/promotion.constants';
-import { ArticleOrderEntity } from '../shop/entities/article-order.entity';
 
 import { PromotionEntity } from './promotion.entity';
-import { SubscriptionEntity } from './subscription.entity';
 
 @Entity('billing_promotion_redemptions')
 export class PromotionRedemptionEntity {
@@ -25,17 +28,17 @@ export class PromotionRedemptionEntity {
   @Column({ type: 'uuid', nullable: true, name: 'subscription_id' })
   subscriptionId!: string | null;
 
-  @ManyToOne(() => SubscriptionEntity, { onDelete: 'CASCADE' })
+  @ManyToOne(HOST_TABLES.subscriptions, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'subscription_id' })
-  subscription?: SubscriptionEntity;
+  subscription?: SubscriptionRecord;
 
   /** Article order the redemption discounts (once, on its invoice). */
   @Column({ type: 'uuid', nullable: true, name: 'article_order_id' })
   articleOrderId?: string | null;
 
-  @ManyToOne(() => ArticleOrderEntity, { onDelete: 'CASCADE' })
+  @ManyToOne(HOST_TABLES.articleOrders, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'article_order_id' })
-  articleOrder?: ArticleOrderEntity;
+  articleOrder?: ArticleOrderRecord;
 
   /** Article orders: the article ids the redemption covers (only its own lines are discounted). */
   @Column({ type: 'jsonb', nullable: true, name: 'article_ids' })

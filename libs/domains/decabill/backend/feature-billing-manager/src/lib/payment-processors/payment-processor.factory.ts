@@ -1,11 +1,15 @@
+import { PaymentProcessor } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
-
-import { PaymentProcessor } from './payment-processor.interface';
 
 @Injectable()
 export class PaymentProcessorFactory {
   private readonly logger = new Logger(PaymentProcessorFactory.name);
   private readonly processors = new Map<string, PaymentProcessor>();
+
+  /** From a contributor. A package from the older `DYNAMIC_*` variable with the same type keeps replacing it. */
+  contribute(processor: PaymentProcessor): void {
+    if (!this.processors.has(processor.getType())) this.registerProcessor(processor);
+  }
 
   registerProcessor(processor: PaymentProcessor): void {
     const type = processor.getType();

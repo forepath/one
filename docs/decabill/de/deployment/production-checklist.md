@@ -108,7 +108,7 @@ Umfassende Checkliste für die Bereitstellung von Decabill in der Produktion.
 
 ### Anwendung
 
-- Betreiben Sie Worker mit einem `QUEUE_WORKER_CONCURRENCY`, das auf CPU und die Rate Limits externer APIs abgestimmt ist
+- Betreiben Sie Worker mit einem `QUEUE_WORKER_CONCURRENCY_<QUEUE>`, das auf CPU und die Rate Limits externer APIs abgestimmt ist
 - Skalieren Sie Worker-Replikate horizontal (mehrere Worker-Container, dasselbe Valkey)
 - Behalten Sie pro Bereitstellung genau einen logischen Koordinator als Scheduler bei (ein Scheduler-Container)
 

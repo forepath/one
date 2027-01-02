@@ -1,0 +1,19 @@
+{
+  "name": "shared-frontend-ui-charts",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/frontend/ui-charts/src",
+  "prefix": "fpc",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:frontend", "type:ui", "license:agpl"],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "dependsOn": ["^build"],
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "options": {
+        "project": "libs/domains/shared/frontend/ui-charts/ng-package.json",
+        "tsConfig": "libs/domains/shared/frontend/ui-charts/tsconfig.lib.json"
+      }
+    }
+  }
+}

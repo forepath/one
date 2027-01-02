@@ -1,6 +1,6 @@
 import '@angular/localize/init';
 
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { ServerNotificationEvent } from '@forepath/shared/frontend/data-access-notification-center';
@@ -9,24 +9,36 @@ import type { NotificationFormat, NotificationPresenter } from '@forepath/shared
 import { collectContributorNotificationPresenters } from '../contributors/contributor-ui.registry';
 import type { ContributorUiModule } from '../contributors/contributor-ui.types';
 
-import { createDecabillNotificationContext, decabillNotificationPresenters } from './decabill-notification.presenters';
+import { decabillNotificationPresenters } from './decabill-notification.presenters';
+import { createDecabillNotificationContext } from './notification-links.utils';
 
 jest.mock('../billing-country-options', () => ({
   BILLING_COUNTRY_OPTIONS: [],
   getCountryDisplayName: (code: string) => code,
 }));
 
-/** Live notification types of the billing manager's rule catalog (the backend is the source of truth). */
+/** Live notices that the areas of the billing manager declare (the backend is the source of truth). */
 function backendRuleTypes(): string[] {
-  const file = readFileSync(
-    join(
-      __dirname,
-      '../../../../../backend/feature-billing-manager/src/lib/notifications/billing-in-app-notification.rules.ts',
-    ),
-    'utf-8',
-  );
+  const cwd = join(__dirname, '../../../../../backend/feature-billing-manager/src/lib');
 
-  return [...file.matchAll(/^ {2}'([a-z_]+(?:\.[a-z_]+)+)': \{/gm)].map((match) => match[1]);
+  return globSync(['notifications/*/*-notices.constants.ts', 'contributors/*/notifications/*-notices.constants.ts'], {
+    cwd,
+  })
+    .map((file) => readFileSync(join(cwd, file), 'utf-8'))
+    .flatMap((file) => [...file.matchAll(/^ {2}'([a-z_]+(?:\.[a-z_]+)+)': \{/gm)].map(([, type]) => type));
+}
+
+/** Types that areas and contributors with a library of their own describe themselves. */
+function libraryTypes(): string[] {
+  const files = globSync('{areas,contributors}/*/console/src/labels/*.notices.ts', {
+    cwd: join(__dirname, '../../../../..'),
+  });
+
+  return files.flatMap((file) =>
+    [...readFileSync(join(__dirname, '../../../../..', file), 'utf-8').matchAll(/^ {6}'([a-z_.]+)': \{/gm)].map(
+      (match) => match[1],
+    ),
+  );
 }
 
 const format: NotificationFormat = {
@@ -49,17 +61,45 @@ function text(value: NotificationPresenter['title'], evt: ServerNotificationEven
   return typeof value === 'function' ? value(evt, format) : value;
 }
 
+/** A module with notices of its own, so that the test does not depend on a real add-on. */
+const EXAMPLE_MODULE: ContributorUiModule = {
+  notificationPresenters: (context) => ({
+    'example.failed': {
+      title: 'Example failed',
+      message: 'The example did not complete.',
+      link: (evt) => context.serviceLink(evt, 'example'),
+    },
+  }),
+  noticePresenters: (context) => {
+    const link: NotificationPresenter['link'] = (evt) => context.serviceLink(evt, 'example');
+
+    return {
+      'example.link_down': {
+        title: 'Link down',
+        message: (evt) => `The link ${evt.params['interfaceName']} is down.`,
+        link,
+      },
+      'example.link_down.resolved': { title: 'Links up', message: 'All links are up again.', link },
+    };
+  },
+  notificationSources: () => ({ example: 'Example' }),
+};
+
 describe('decabillNotificationPresenters', () => {
   let staff = false;
-  const set = decabillNotificationPresenters(createDecabillNotificationContext(() => staff));
+  const set = decabillNotificationPresenters(
+    createDecabillNotificationContext(() => staff),
+    [EXAMPLE_MODULE],
+  );
 
   afterEach(() => (staff = false));
 
   it('presents every live notification type of the billing manager plus module notices', () => {
     const types = backendRuleTypes();
+    const described = new Set([...Object.keys(set.types), ...libraryTypes()]);
 
-    expect(types.length).toBeGreaterThanOrEqual(40);
-    expect(types.filter((type) => !set.types[type])).toEqual([]);
+    expect(types.length).toBeGreaterThanOrEqual(38);
+    expect(types.filter((type) => !described.has(type))).toEqual([]);
     expect(set.types['addon.notice']).toBeDefined();
   });
 
@@ -82,53 +122,27 @@ describe('decabillNotificationPresenters', () => {
     }
   });
 
-  it('names the package manager of update tasks only when the task has one', () => {
-    const completed = set.types['system_update.completed'];
-    const failed = set.types['system_update.failed'];
-
-    expect(
-      text(completed.message, event('system_update.completed', { action: 'install-tooling', manager: null })),
-    ).toBe('The update task finished.');
-    expect(text(completed.message, event('system_update.completed', { manager: null, packageCount: 3 }))).toBe(
-      'The update task finished for 3 packages.',
-    );
-    expect(text(completed.message, event('system_update.completed', { manager: 'apt', packageCount: 3 }))).toBe(
-      'The update task (apt) finished for 3 packages.',
-    );
-    expect(text(failed.message, event('system_update.failed', { manager: null }))).toBe('The update task failed.');
-    expect(text(failed.message, event('system_update.failed', { manager: 'snap' }))).toBe(
-      'The update task (snap) failed.',
-    );
-  });
-
   it('links service events to the viewer console', () => {
-    const evt = event('antivirus_threat.detected', { subscriptionId: 's-1', itemId: 'i-1', infectedFiles: 2 });
+    const evt = event('example.failed', { subscriptionId: 's-1', itemId: 'i-1' });
 
-    expect(set.types['antivirus_threat.detected'].link?.(evt)).toEqual({
-      commands: ['/subscriptions', 's-1', 'services', 'i-1', 'antivirus'],
+    expect(set.types['example.failed'].link?.(evt)).toEqual({
+      commands: ['/subscriptions', 's-1', 'services', 'i-1', 'example'],
     });
     staff = true;
-    expect(set.types['antivirus_threat.detected'].link?.(evt)).toEqual({
-      commands: ['/administration/subscriptions', 's-1', 'services', 'i-1', 'antivirus'],
+    expect(set.types['example.failed'].link?.(evt)).toEqual({
+      commands: ['/administration/subscriptions', 's-1', 'services', 'i-1', 'example'],
     });
-    expect(text(set.types['antivirus_threat.detected'].message, evt)).toContain('2');
   });
 
-  it('links invoices, documents and operations', () => {
+  it('links invoices and operations', () => {
     const invoice = event('payment.failed', { invoiceNumber: 'R-7', totalGross: 10, currency: 'EUR' });
 
     expect(set.types['payment.failed'].link?.(invoice)).toEqual({ commands: ['/invoices'] });
-    expect(set.types['document.party.invited'].link?.(event('document.party.invited', { documentId: 'd-1' }))).toEqual({
-      commands: ['/documents', 'd-1'],
-    });
 
     staff = true;
     expect(set.types['payment.failed'].link?.(invoice)).toEqual({
       commands: ['/administration/billing'],
       queryParams: { 'inv-q': 'R-7' },
-    });
-    expect(set.types['document.party.invited'].link?.(event('document.party.invited', { documentId: 'd-1' }))).toEqual({
-      commands: ['/administration/documents', 'd-1', 'sign'],
     });
     expect(set.types['datev_export.failed'].link?.(event('datev_export.failed'))).toEqual({
       commands: ['/administration/datev-exports'],
@@ -143,18 +157,18 @@ describe('decabillNotificationPresenters', () => {
     const known = event(
       'addon.notice',
       {
-        moduleKey: 'update-manager',
-        code: 'update_manager.security_updates_pending',
-        count: 3,
+        moduleKey: 'example',
+        code: 'example.link_down',
+        interfaceName: 'wg0',
         subscriptionId: 's',
         itemId: 'i',
       },
-      { source: 'update-manager' },
+      { source: 'example' },
     );
 
-    expect(text(presenter.title, known)).toBe('Security updates available');
-    expect(text(presenter.message, known)).toBe('3 security updates are pending.');
-    expect(presenter.link?.(known)).toEqual({ commands: ['/subscriptions', 's', 'services', 'i', 'update-manager'] });
+    expect(text(presenter.title, known)).toBe('Link down');
+    expect(text(presenter.message, known)).toBe('The link wg0 is down.');
+    expect(presenter.link?.(known)).toEqual({ commands: ['/subscriptions', 's', 'services', 'i', 'example'] });
 
     const external = event(
       'addon.notice',
@@ -166,10 +180,10 @@ describe('decabillNotificationPresenters', () => {
     expect(text(presenter.message, external)).toBe('Backup failed');
     expect(presenter.link?.(external)).toEqual({ commands: ['/subscriptions', 's', 'services', 'i', 'details'] });
     expect(text(presenter.message, event('addon.notice', { moduleKey: 'x', code: 'x.y' }))).toContain('x.y');
-    expect(set.sources?.['antivirus']).toBe('Antivirus');
+    expect(set.sources?.['example']).toBe('Example');
   });
 
-  it('presents the recovery notices of the built-in add-ons', () => {
+  it('presents the recovery notices of modules', () => {
     const presenter = set.types['addon.notice'];
     const recovery = (moduleKey: string, code: string) =>
       event(
@@ -178,20 +192,9 @@ describe('decabillNotificationPresenters', () => {
         { severity: 'success', source: moduleKey },
       );
 
-    expect(text(presenter.message, recovery('antivirus', 'antivirus.threats.resolved'))).toBe(
-      'No open threats remain on this server.',
-    );
-    expect(text(presenter.title, recovery('antivirus', 'antivirus.daemon_inactive.resolved'))).toBe(
-      'Virus scanner running again',
-    );
-    expect(text(presenter.message, recovery('antivirus', 'antivirus.signatures_outdated.resolved'))).toBe(
-      'The virus signatures are up to date again.',
-    );
-    expect(text(presenter.message, recovery('update-manager', 'update_manager.reboot_required.resolved'))).toBe(
-      'The server no longer needs a reboot.',
-    );
-    expect(presenter.link?.(recovery('update-manager', 'update_manager.security_updates_pending.resolved'))).toEqual({
-      commands: ['/subscriptions', 's', 'services', 'i', 'update-manager'],
+    expect(text(presenter.message, recovery('example', 'example.link_down.resolved'))).toBe('All links are up again.');
+    expect(presenter.link?.(recovery('example', 'example.link_down.resolved'))).toEqual({
+      commands: ['/subscriptions', 's', 'services', 'i', 'example'],
     });
   });
 });

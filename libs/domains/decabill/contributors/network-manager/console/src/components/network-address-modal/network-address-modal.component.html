@@ -1,0 +1,30 @@
+<fpc-modal size="lg" [(open)]="open" [title]="title" data-testid="network-manager-address-modal">
+  <fpc-item-card class="d-block" [title]="interfaceName()">
+    <fpc-form-field
+      forId="nmAddress"
+      i18n-label="@@network-manager-colAddress"
+      label="Address"
+      i18n-hint="@@network-manager-addressHint"
+      hint="An address with prefix (203.0.113.10/32); kept after reboots."
+      required
+    >
+      <fpc-form-control
+        controlId="nmAddress"
+        name="nmAddress"
+        [(ngModel)]="address"
+        placeholder="203.0.113.10/32"
+        data-testid="network-manager-address-value"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!address().trim()"
+      (clicked)="submit()"
+      data-testid="network-manager-address-submit"
+    >
+      <span i18n="@@network-manager-addAddress">Add address</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

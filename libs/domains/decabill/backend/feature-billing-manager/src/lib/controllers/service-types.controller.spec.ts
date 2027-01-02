@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { QueryFailedError } from 'typeorm';
 
 import { ServiceTypeEntity } from '../entities/service-type.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { CatalogEventsService } from '../notifications/catalog/catalog-events.service';
 import { ServicePlanPriceVariantsRepository } from '../repositories/service-plan-price-variants.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
@@ -15,10 +15,13 @@ import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
+import { registerTestClouds } from '../testing/clouds.testing';
 
 import { ServiceTypesController } from './service-types.controller';
 
 describe('ServiceTypesController', () => {
+  beforeAll(() => registerTestClouds());
+
   const mockProviderServerTypes = {
     getServerTypes: jest.fn().mockResolvedValue([]),
   };
@@ -57,7 +60,7 @@ describe('ServiceTypesController', () => {
   };
   const meterProvider = { provide: MeterService, useValue: mockMeterService };
   const notificationProvider = {
-    provide: BillingNotificationPublisher,
+    provide: CatalogEventsService,
     useValue: notificationPublisherStub,
   };
   const servicePlansRepositoryStub = {

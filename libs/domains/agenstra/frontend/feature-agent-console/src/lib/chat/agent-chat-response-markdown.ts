@@ -1,5 +1,7 @@
 import type { AgentResponseObject } from '@forepath/agenstra/frontend/data-access-agent-console';
 
+import { isHiddenTool, isSubagentTool } from '../contributors/tool-calls.registry';
+
 const MAX_INLINE_STRING = 8000;
 
 function truncate(str: string, max = MAX_INLINE_STRING): string {
@@ -196,14 +198,14 @@ function formatToolCall(response: AgentResponseObject): string {
   const name = strProp(response, 'name') ?? 'tool';
 
   // Dedicated interactive Question UI owns this; never dump a technical tool-call fallback.
-  if (name.trim().toLowerCase() === 'question') {
+  if (isHiddenTool(name)) {
     return '';
   }
 
   const toolCallId = strProp(response, 'toolCallId');
   const status = strProp(response, 'status') ?? 'unknown';
   const args = unknownProp(response, 'args');
-  const isSubagent = name === 'subagent' || name === 'task' || strProp(response, 'subtype') === 'subagent';
+  const isSubagent = isSubagentTool(name) || strProp(response, 'subtype') === 'subagent';
   const lines: string[] = [];
 
   lines.push(isSubagent ? `**Subagent** (${status})` : `**Tool call** \`${name}\` (${status})`);
@@ -254,14 +256,14 @@ function formatToolCall(response: AgentResponseObject): string {
 function formatToolResult(response: AgentResponseObject): string {
   const name = strProp(response, 'name') ?? 'tool';
 
-  if (name.trim().toLowerCase() === 'question') {
+  if (isHiddenTool(name)) {
     return '';
   }
 
   const toolCallId = strProp(response, 'toolCallId');
   const isError = Boolean(response['isError']);
   const result = unknownProp(response, 'result');
-  const isSubagent = name === 'subagent' || name === 'task' || strProp(response, 'subtype') === 'subagent';
+  const isSubagent = isSubagentTool(name) || strProp(response, 'subtype') === 'subagent';
   const lines: string[] = [];
 
   lines.push(

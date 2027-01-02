@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/shared/backend/util-security/src",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:backend", "type:util"],
+  "tags": ["domain:shared", "scope:backend", "type:util", "license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -12,7 +12,10 @@
         "outputPath": "dist/libs/domains/shared/backend/util-security",
         "main": "libs/domains/shared/backend/util-security/src/index.ts",
         "tsConfig": "libs/domains/shared/backend/util-security/tsconfig.lib.json",
-        "assets": ["libs/domains/shared/backend/util-security/*.md"]
+        "assets": [
+          "libs/domains/shared/backend/util-security/*.md",
+          "libs/domains/shared/backend/util-security/LICENSE"
+        ]
       }
     }
   }

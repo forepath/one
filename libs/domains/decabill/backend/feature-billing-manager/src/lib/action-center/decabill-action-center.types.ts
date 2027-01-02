@@ -51,18 +51,6 @@ export const DECABILL_ACTION_TYPES = {
   serverDeletionsFailed: 'decabill.subscriptions.server_deletion_failed',
   servicesLeftInCustomerCloud: 'decabill.subscriptions.left_in_customer_cloud',
   subscriptionsConfirmationPending: 'decabill.subscriptions.confirmation_pending',
-  // services (host management add-ons: Antivirus, Update Manager, Interconnect)
-  servicesAntivirusThreats: 'decabill.services.antivirus_threats',
-  servicesAntivirusScannerDown: 'decabill.services.antivirus_scanner_down',
-  servicesAntivirusSignaturesOutdated: 'decabill.services.antivirus_signatures_outdated',
-  servicesRebootRequired: 'decabill.services.reboot_required',
-  servicesSecurityUpdatesPending: 'decabill.services.security_updates_pending',
-  servicesInterconnectLinkDown: 'decabill.services.interconnect_link_down',
-  servicesAppInstallationsFailing: 'decabill.services.app_installations_failing',
-  servicesBackupsFailed: 'decabill.services.backups_failed',
-  servicesBackupsOverdue: 'decabill.services.backups_overdue',
-  servicesBackupsNoTarget: 'decabill.services.backups_no_target',
-  servicesAlertsActive: 'decabill.services.alerts_active',
   // domains (Domain add-on)
   domainsOrderFailed: 'decabill.domains.order_failed',
   domainsRenewalFailed: 'decabill.domains.renewal_failed',

@@ -11,6 +11,8 @@
     "jest.config.cts",
     "src/**/*.spec.ts",
     "src/**/*.spec-utils.ts",
-    "src/**/*.test.ts"
+    "src/**/*.test.ts",
+    "src/testing.ts",
+    "src/**/*.testing.ts"
   ]
 }

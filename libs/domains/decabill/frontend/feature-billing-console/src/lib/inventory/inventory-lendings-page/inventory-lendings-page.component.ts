@@ -9,6 +9,8 @@ import {
   type InventoryLending,
   type InventoryLendingFilters,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import {
   FpcButtonComponent,
   fpcCopyText,
@@ -24,20 +26,14 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { showModal } from '@forepath/shared/frontend/util-modal-flow';
 import { compressSerialNumbers } from '@forepath/shared/shared/util-barcode';
 import { forkJoin } from 'rxjs';
 
-import { formatBillingDate, formatBillingDateTime } from '../../billing-format';
-import { showBillingModal } from '../../billing-modal';
-import { dbCopyIdItem } from '../../shared/data-list';
 import { dbServerPaging } from '../../shared/server-paging';
 import { InventoryArticleSelectComponent } from '../inventory-article-select/inventory-article-select.component';
-import {
-  formatInventoryQuantity,
-  INVENTORY_BORROWER_KIND_LABELS,
-  inventoryLendingState,
-  saveInventoryBlob,
-} from '../inventory-labels';
+import { formatInventoryQuantity, INVENTORY_BORROWER_KIND_LABELS, inventoryLendingState } from '../inventory-labels';
 import { InventoryLendingReturnDialogComponent } from '../inventory-lending-return-dialog/inventory-lending-return-dialog.component';
 import {
   InventoryMoveDialogComponent,
@@ -211,7 +207,7 @@ export class InventoryLendingsPageComponent implements OnInit, OnDestroy {
   openNewLending(): void {
     this.pickedArticleId = null;
     this.pickedArticle.set(null);
-    showBillingModal(this.pickArticleOpen);
+    showModal(this.pickArticleOpen);
   }
 
   continueNewLending(): void {
@@ -228,7 +224,7 @@ export class InventoryLendingsPageComponent implements OnInit, OnDestroy {
       unit: article.unit,
       serialTracking: article.serialTracking,
     });
-    showBillingModal(this.lendOpen);
+    showModal(this.lendOpen);
   }
 
   openReturn(row: InventoryLending): void {
@@ -236,7 +232,7 @@ export class InventoryLendingsPageComponent implements OnInit, OnDestroy {
 
     this.facade.clearError();
     this.returnLending.set(row);
-    showBillingModal(this.returnOpen);
+    showModal(this.returnOpen);
   }
 
   onRowAction(row: InventoryLending, action: string): void {
@@ -267,7 +263,7 @@ export class InventoryLendingsPageComponent implements OnInit, OnDestroy {
         forkJoin(movements.items.map((movement) => this.service.downloadMovementPdf(movement.id)))
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe((blobs) =>
-            blobs.forEach((blob, index) => saveInventoryBlob(blob, `${movements.items[index]!.documentNumber}.pdf`)),
+            blobs.forEach((blob, index) => saveFile(blob, `${movements.items[index]!.documentNumber}.pdf`)),
           );
       });
   }

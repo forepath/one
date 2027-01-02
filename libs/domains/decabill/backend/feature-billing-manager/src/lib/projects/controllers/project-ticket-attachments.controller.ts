@@ -1,4 +1,5 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
   Controller,
@@ -19,7 +20,6 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 
-import type { RequestWithUser } from '../../utils/billing-access.utils';
 import { ProjectTicketAttachmentResponseDto } from '../dto/project-ticket-attachment.dto';
 import {
   MAX_ATTACHMENT_BYTES,
@@ -59,6 +59,7 @@ export function contentDispositionAttachment(filename: string): string {
   return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
 }
 
+@SignedIn()
 @Controller('projects/:projectId/tickets/:ticketId/attachments')
 export class ProjectTicketAttachmentsController {
   private readonly logger = new Logger(ProjectTicketAttachmentsController.name);

@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -31,6 +32,7 @@ import { contentDispositionAttachment, parseContentRangeHeader, parseRangeHeader
  * Controller for agent file system operations.
  * Provides endpoints for reading, writing, listing, creating, deleting, and moving files in agent containers.
  */
+@ServiceAccess()
 @Controller('agents/:agentId/files')
 export class AgentsFilesController {
   constructor(private readonly agentFileSystemService: AgentFileSystemService) {}

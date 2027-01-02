@@ -28,6 +28,12 @@ Decabill lets admins and managers write contracts and other signable documents (
 
 Only drafts can be changed or deleted. In every terminal state the signing links, codes and confirmations of the document stop working.
 
+## Working at the same time
+
+- **Live updates:** lists and open documents load again in the background when somebody changes, sends or signs a document. Customers see this for their own documents. External signers see the current state when they open their link again.
+- **Editors** of drafts, templates and building blocks never replace what you have typed. If somebody else has changed the same entry, a notice appears above the editor. **Compare** shows both versions, and you choose for each difference which one to keep.
+- **API clients** find the version in the field `entryVersion` of a document, template or building block and send it back in the header `X-Entry-Version`. If the entry has changed meanwhile, nothing is saved and the answer is 409 with the saved entry. Without the header the last change wins. The published versions of templates and building blocks (`v1`, `v2`) are something else and work as before.
+
 ## Roles and permissions
 
 | Who                          | Can                                                                                                                                                                               |
@@ -269,7 +275,7 @@ Documents (`number`, `title`, `status`, `language`, `customerUserId`), templates
 Every tenant has its own signing PKI (`billing_signing_keys`, private keys encrypted with AES-256-GCM, never returned by the API):
 
 - **Tenant root certificate** (`tenant_ca`): created on first use, valid for 20 years; issues all other certificates.
-- **Platform seal** (`platform_seal`): ECDSA P-256 key that seals generated PDFs (invoices, credit notes, offers, order confirmations, dunning notices, effort reports, inventory movement documents, template specimens, content and final PDFs of documents). It rotates after `DOCUMENT_PLATFORM_KEY_ROTATION_DAYS`, or manually: `POST /admin/billing/signing-keys/platform/rotate` (admins only).
+- **Platform seal** (`platform_seal`): ECDSA P-256 key that seals generated PDFs (invoices, credit notes, offers, order confirmations, dunning notices, effort reports, inventory movement documents, template specimens, content and final PDFs of documents). It rotates after `DOCUMENT_PLATFORM_KEY_ROTATION_DAYS`, or manually: `POST /admin/billing/signing-keys/platform/rotate` (admins only). The list of keys shows new and retired keys without a refresh.
 - **Signer keys** (`signer`): one P-256 key per signing identity (user account, or external signer identified by email), certificate issued by the tenant CA (name, email). Renewed after `DOCUMENT_SIGNER_KEY_VALIDITY_DAYS` on the next signature.
 - Retired keys and certificates are kept, so older documents keep verifying.
 

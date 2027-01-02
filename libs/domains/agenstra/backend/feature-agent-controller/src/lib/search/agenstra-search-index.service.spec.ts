@@ -1,5 +1,5 @@
 import { ClientEntity } from '@forepath/identity/backend';
-import { OpenSearchService } from '@forepath/shared/backend/util-opensearch';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
@@ -9,8 +9,6 @@ import { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
-import { OpencodeMcpServerEntity } from '../entities/opencode-mcp-server.entity';
-import { OpencodeProviderEntity } from '../entities/opencode-provider.entity';
 import { StatisticsAgentEntity } from '../entities/statistics-agent.entity';
 import { StatisticsChatFilterDropEntity } from '../entities/statistics-chat-filter-drop.entity';
 import { StatisticsChatFilterFlagEntity } from '../entities/statistics-chat-filter-flag.entity';
@@ -22,25 +20,21 @@ import { StatisticsUserEntity } from '../entities/statistics-user.entity';
 import { TicketEntity } from '../entities/ticket.entity';
 
 import { AgenstraSearchIndexService } from './agenstra-search-index.service';
+import { AgenstraSearchRecordsRegistry } from './agenstra-search-records.registry';
+import { AGENSTRA_SEARCH_TEXT_FIELDS } from './agenstra-search.types';
 
 describe('AgenstraSearchIndexService', () => {
   let service: AgenstraSearchIndexService;
-  let openSearch: jest.Mocked<
-    Pick<
-      OpenSearchService,
-      'isEnabled' | 'indexName' | 'ensureIndex' | 'indexDocument' | 'deleteDocument' | 'bulkUpsert' | 'search'
-    >
-  >;
+  let contributed: AgenstraSearchRecordsRegistry;
+  let index: jest.Mocked<Pick<SearchIndexApi, 'isEnabled' | 'upsert' | 'bulkUpsert' | 'delete' | 'searchIdsOrThrow'>>;
 
   beforeEach(async () => {
-    openSearch = {
+    index = {
       isEnabled: jest.fn().mockReturnValue(true),
-      indexName: jest.fn((entity: string) => `agenstra-${entity}`),
-      ensureIndex: jest.fn().mockResolvedValue(undefined),
-      indexDocument: jest.fn().mockResolvedValue(undefined),
-      deleteDocument: jest.fn().mockResolvedValue(undefined),
+      upsert: jest.fn().mockResolvedValue(undefined),
       bulkUpsert: jest.fn().mockResolvedValue(undefined),
-      search: jest.fn().mockResolvedValue({ hits: [{ id: 'doc-1', score: 1, source: {} }], total: 1 }),
+      delete: jest.fn().mockResolvedValue(undefined),
+      searchIdsOrThrow: jest.fn().mockResolvedValue({ ids: ['doc-1'], total: 1 }),
     };
 
     const emptyRepo = {
@@ -49,7 +43,8 @@ describe('AgenstraSearchIndexService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AgenstraSearchIndexService,
-        { provide: OpenSearchService, useValue: openSearch },
+        AgenstraSearchRecordsRegistry,
+        { provide: SEARCH_INDEX, useValue: index },
         { provide: getRepositoryToken(ClientEntity), useValue: emptyRepo },
         { provide: getRepositoryToken(TicketEntity), useValue: emptyRepo },
         { provide: getRepositoryToken(KnowledgeNodeEntity), useValue: emptyRepo },
@@ -66,12 +61,11 @@ describe('AgenstraSearchIndexService', () => {
         { provide: getRepositoryToken(StatisticsChatFilterFlagEntity), useValue: emptyRepo },
         { provide: getRepositoryToken(StatisticsEntityEventEntity), useValue: emptyRepo },
         { provide: getRepositoryToken(StatisticsUserEntity), useValue: emptyRepo },
-        { provide: getRepositoryToken(OpencodeProviderEntity), useValue: emptyRepo },
-        { provide: getRepositoryToken(OpencodeMcpServerEntity), useValue: emptyRepo },
       ],
     }).compile();
 
     service = module.get(AgenstraSearchIndexService);
+    contributed = module.get(AgenstraSearchRecordsRegistry);
   });
 
   it('searchIds_WithoutClientScope_ReturnsEmpty', async () => {
@@ -82,7 +76,7 @@ describe('AgenstraSearchIndexService', () => {
     });
 
     expect(result).toEqual({ ids: [], total: 0 });
-    expect(openSearch.search).not.toHaveBeenCalled();
+    expect(index.searchIdsOrThrow).not.toHaveBeenCalled();
   });
 
   it('searchIds_WithClientId_AppliesClientFilter', async () => {
@@ -95,21 +89,16 @@ describe('AgenstraSearchIndexService', () => {
     });
 
     expect(result.ids).toEqual(['doc-1']);
-    expect(openSearch.ensureIndex).toHaveBeenCalledWith(
-      'agenstra-tickets',
-      expect.objectContaining({ properties: expect.any(Object) }),
-    );
-    expect(openSearch.search).toHaveBeenCalledWith(
-      expect.objectContaining({
-        index: 'agenstra-tickets',
-        query: 'hello',
-        filters: expect.objectContaining({ clientId: 'client-1' }),
-      }),
-    );
+    expect(index.searchIdsOrThrow).toHaveBeenCalledWith('tickets', 'hello', {
+      fields: AGENSTRA_SEARCH_TEXT_FIELDS,
+      extraFilters: { clientId: 'client-1' },
+      limit: 10,
+      offset: 0,
+    });
   });
 
   it('searchIds_WhenDisabled_ReturnsEmpty', async () => {
-    openSearch.isEnabled.mockReturnValue(false);
+    index.isEnabled.mockReturnValue(false);
 
     const result = await service.searchIds({
       entityType: 'tickets',
@@ -118,7 +107,7 @@ describe('AgenstraSearchIndexService', () => {
     });
 
     expect(result).toEqual({ ids: [], total: 0 });
-    expect(openSearch.search).not.toHaveBeenCalled();
+    expect(index.searchIdsOrThrow).not.toHaveBeenCalled();
   });
 
   it('upsert_IndexesDocumentWithEntityType', async () => {
@@ -129,10 +118,52 @@ describe('AgenstraSearchIndexService', () => {
       name: 'Acme',
     });
 
-    expect(openSearch.indexDocument).toHaveBeenCalledWith(
-      'agenstra-clients',
-      'c1',
-      expect.objectContaining({ id: 'c1', entityType: 'clients', name: 'Acme' }),
+    expect(index.upsert).toHaveBeenCalledWith('clients', {
+      id: 'c1',
+      entityType: 'clients',
+      clientId: 'c1',
+      name: 'Acme',
+    });
+  });
+
+  it('lets a failing search reach the caller', async () => {
+    index.searchIdsOrThrow.mockRejectedValue(new Error('cluster down'));
+
+    await expect(service.searchIds({ entityType: 'tickets', query: 'hello', instanceScoped: true })).rejects.toThrow(
+      'cluster down',
     );
+  });
+
+  it('creates the index of environments, which only live changes fill', async () => {
+    await expect(service.reindexBatch('environments', 0, 10)).resolves.toEqual({ indexed: 0, hasMore: false });
+    expect(index.bulkUpsert).toHaveBeenCalledWith('environments', []);
+  });
+
+  describe('records of contributors', () => {
+    const documents = [{ id: 'm1', entityType: 'acme-models', instanceScoped: true, name: 'Acme One' }];
+    const listDocuments = jest.fn(async () => documents);
+
+    beforeEach(() => contributed.register({ entityType: 'acme-models', listDocuments }));
+
+    it('are known beside the own ones', () => {
+      expect(service.listEntityTypes()).toEqual(expect.arrayContaining(['clients', 'deployment-runs', 'acme-models']));
+      expect(['tickets', 'acme-models', 'other'].map((type) => service.knowsEntityType(type))).toEqual([
+        true,
+        true,
+        false,
+      ]);
+    });
+
+    it('are written in pages, in an index of their own', async () => {
+      await expect(service.reindexBatch('acme-models', 5, 1)).resolves.toEqual({ indexed: 1, hasMore: true });
+      await expect(service.reindexBatch('acme-models', 6, 2)).resolves.toEqual({ indexed: 1, hasMore: false });
+      expect(listDocuments).toHaveBeenNthCalledWith(1, 5, 1);
+      expect(index.bulkUpsert).toHaveBeenCalledWith('acme-models', documents);
+    });
+
+    it('are left out when nobody registered them', async () => {
+      await expect(service.reindexBatch('other', 0, 10)).resolves.toEqual({ indexed: 0, hasMore: false });
+      expect(index.bulkUpsert).not.toHaveBeenCalled();
+    });
   });
 });

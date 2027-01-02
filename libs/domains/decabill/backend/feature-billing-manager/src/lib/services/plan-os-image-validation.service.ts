@@ -1,3 +1,7 @@
+import {
+  normalizeStoredProviderDefaults,
+  resolvePlanAllowedProviders,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
@@ -5,8 +9,6 @@ import { AddonsRepository } from '../repositories/addons.repository';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
-import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
-import { resolvePlanAllowedProviders } from '../utils/provider-selection.utils';
 import { noProvisioningOptionLabel } from '../utils/scripts/integrated-provisioning-service';
 import {
   encodeProvisioningOptionKey,

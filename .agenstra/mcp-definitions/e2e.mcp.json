@@ -1,0 +1,9 @@
+{
+  "id": "e2e",
+  "name": "End-to-end tools",
+  "description": "Try out the local applications: temporary users, requests, pages with pictures, recordings before and after a change, clean-up (e2e_user, e2e_request, e2e_page, e2e_record, e2e_compare, e2e_clean_up)",
+  "type": "local",
+  "command": ["node", "${workspaceFolder}/tools/e2e/mcp.mjs"],
+  "environment": {},
+  "enabled": true
+}

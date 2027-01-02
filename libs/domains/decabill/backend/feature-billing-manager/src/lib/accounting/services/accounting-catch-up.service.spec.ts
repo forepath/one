@@ -1,9 +1,6 @@
-import {
-  AccountingAccountRole as R,
-  CounterpartyType,
-  JournalEntryKind,
-  JournalSourceType,
-} from '../constants/accounting.constants';
+import { AccountingAccountRole as R } from '@forepath/decabill/backend/util-contributor-host';
+
+import { CounterpartyType, JournalEntryKind, JournalSourceType } from '../constants/accounting.constants';
 
 import { AccountingCatchUpService } from './accounting-catch-up.service';
 import type { PostEntryInput } from './accounting-journal.service';

@@ -1,25 +1,27 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
-  RequireScopes,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
-import { Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Query, Req } from '@nestjs/common';
+import { Inject, Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Query, Req } from '@nestjs/common';
 
 import { ChatDirection } from '../entities/statistics-chat-io.entity';
 import { StatisticsEntityEventType, StatisticsEntityType } from '../entities/statistics-entity-event.entity';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { StatisticsQueryService } from '../services/statistics-query.service';
 
 /**
  * Controller for client-scoped statistics endpoints.
  * All endpoints require access to the client via ensureClientAccess.
  */
+@SignedIn()
 @Controller('clients/:clientId/statistics')
 @RequireScopes('statistics:read')
 export class ClientStatisticsController {
   constructor(
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly statisticsQueryService: StatisticsQueryService,
   ) {}

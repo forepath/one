@@ -32,6 +32,7 @@
             "npm i --omit=dev --prefix dist/<%= appRoot %>/server",
             "cp <%= appRoot %>/package.json dist/<%= appRoot %>/package.json",
             "cp <%= appRoot %>/forge.config.js dist/<%= appRoot %>/forge.config.js",
+            "cp <%= appRoot %>/LICENSE dist/<%= appRoot %>/LICENSE",
             "npm i --omit=dev --prefix dist/<%= appRoot %>"
           ]
         },
@@ -45,6 +46,7 @@
             "npm i --omit=dev --prefix dist/<%= appRoot %>/server",
             "cp <%= appRoot %>/package.json dist/<%= appRoot %>/package.json",
             "cp <%= appRoot %>/forge.config.js dist/<%= appRoot %>/forge.config.js",
+            "cp <%= appRoot %>/LICENSE dist/<%= appRoot %>/LICENSE",
             "npm i --omit=dev --prefix dist/<%= appRoot %>"
           ]
         }

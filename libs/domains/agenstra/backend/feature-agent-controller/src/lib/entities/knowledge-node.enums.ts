@@ -1,15 +1,9 @@
+export {
+  KnowledgeRelationSourceType,
+  KnowledgeRelationTargetType,
+} from '@forepath/agenstra/backend/util-contributor-host';
+
 export enum KnowledgeNodeType {
-  FOLDER = 'folder',
-  PAGE = 'page',
-}
-
-export enum KnowledgeRelationSourceType {
-  TICKET = 'ticket',
-  PAGE = 'page',
-}
-
-export enum KnowledgeRelationTargetType {
-  TICKET = 'ticket',
   FOLDER = 'folder',
   PAGE = 'page',
 }

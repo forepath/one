@@ -1,0 +1,30 @@
+{
+  "name": "@agenstra/workspaces-controller",
+  "version": "0.0.1",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@agenstra/containers-api": "*",
+    "@agenstra/notifications-api": "*",
+    "@agenstra/workspaces-api": "*",
+    "@forepath/agenstra/backend/util-contributor-host": "*",
+    "@forepath/shared/backend/util-access": "*",
+    "@forepath/shared/backend/util-contributors": "*",
+    "@forepath/shared/backend/util-live": "*",
+    "@forepath/shared/backend/util-queue": "*",
+    "@forepath/shared/backend/util-security": "*",
+    "@forepath/shared/backend/util-settings-overrides": "*",
+    "@forepath/shared/shared/util-network-address": "*",
+    "@forepath/shared/shared/util-security": "*",
+    "@nestjs/common": "11.2.11",
+    "@nestjs/core": "11.2.11",
+    "@nestjs/typeorm": "11.0.3",
+    "axios": "1.21.1",
+    "class-validator": "0.15.1",
+    "rxjs": "7.8.2",
+    "typeorm": "1.1.3"
+  }
+}

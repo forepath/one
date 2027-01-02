@@ -1,0 +1,41 @@
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-compactionHeading">Compaction</h3>
+<opencode-settings-row
+  title="Auto compact"
+  description="Compact chat context automatically near limits"
+  path="compaction.auto"
+>
+  <input
+    type="checkbox"
+    class="form-check-input"
+    [ngModel]="draft.booleanValue('compaction.auto')"
+    (ngModelChange)="values.setBoolean('compaction.auto', $event)"
+    [disabled]="draft.isLocked('/compaction')"
+  />
+</opencode-settings-row>
+<opencode-settings-row title="Prune" description="Drop old tool outputs during compaction" path="compaction.prune">
+  <input
+    type="checkbox"
+    class="form-check-input"
+    [ngModel]="draft.booleanValue('compaction.prune')"
+    (ngModelChange)="values.setBoolean('compaction.prune', $event)"
+    [disabled]="draft.isLocked('/compaction')"
+  />
+</opencode-settings-row>
+<opencode-settings-row title="Keep tokens" description="Recent history budget" path="compaction.keep.tokens">
+  <fpc-form-control
+    controlType="input"
+    inputType="number"
+    [ngModel]="draft.numberValue('compaction.keep.tokens') ?? ''"
+    (ngModelChange)="values.setNumber('compaction.keep.tokens', $event)"
+    [disabled]="draft.isLocked('/compaction')"
+  />
+</opencode-settings-row>
+<opencode-settings-row title="Buffer tokens" description="Headroom before auto-compact" path="compaction.buffer">
+  <fpc-form-control
+    controlType="input"
+    inputType="number"
+    [ngModel]="draft.numberValue('compaction.buffer') ?? ''"
+    (ngModelChange)="values.setNumber('compaction.buffer', $event)"
+    [disabled]="draft.isLocked('/compaction')"
+  />
+</opencode-settings-row>

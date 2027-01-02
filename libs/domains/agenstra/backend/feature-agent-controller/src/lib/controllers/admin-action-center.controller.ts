@@ -1,20 +1,31 @@
+import { WORKSPACE_ACCESS, type WorkspaceAccessApi } from '@agenstra/workspaces-api';
 import {
+  SignedIn,
   getMissingPatScopes,
   getUserFromRequest,
   RequireScopes,
   type RequestWithUser,
 } from '@forepath/identity/backend';
+import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
 import {
   ActionCenterService,
   CreateActionCenterSilenceDto,
-  INSTANCE_SCOPE_KEY,
   toActionCenterViewerRole,
   type ActionCenterView,
   type ActionCenterViewer,
 } from '@forepath/shared/backend';
-import { Body, Controller, Delete, ForbiddenException, Get, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
-
-import { ClientsService } from '../services/clients.service';
+import {
+  Inject,
+  Body,
+  Controller,
+  Delete,
+  ForbiddenException,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Req,
+} from '@nestjs/common';
 
 /**
  * Action center (to-dos / next steps across all workspaces) for admins and managers (enforced here, like the other
@@ -22,12 +33,13 @@ import { ClientsService } from '../services/clients.service';
  * admin overview, PATs get no console-admin bypass: their view only holds items of workspaces the token's user is a
  * member of (instance-wide items stay). The static credential has no user (no silences) and gets no view.
  */
+@SignedIn()
 @Controller('admin/action-center')
 @RequireScopes('action_center:admin')
 export class AdminActionCenterController {
   constructor(
     private readonly actionCenter: ActionCenterService,
-    private readonly clientsService: ClientsService,
+    @Inject(WORKSPACE_ACCESS) private readonly clientsService: WorkspaceAccessApi,
   ) {}
 
   @Get()

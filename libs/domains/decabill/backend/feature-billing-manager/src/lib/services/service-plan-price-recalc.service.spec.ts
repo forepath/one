@@ -1,8 +1,9 @@
-import { TaxCategory } from '../constants/tax-category.constants';
+import { TaxCategory } from '@decabill/tax-currency-api';
+
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
+import { currencyPricingOf } from '../testing/prices.testing';
 
-import { CurrencyPricingService } from './currency-pricing.service';
 import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService } from './pricing.service';
 import { ServicePlanPriceRecalcService } from './service-plan-price-recalc.service';
@@ -484,7 +485,7 @@ describe('ServicePlanPriceRecalcService', () => {
       billingService as never,
       planPrices,
       new SubscriptionCurrencyPricingService(
-        new CurrencyPricingService(catalogPrices as never, fx as never),
+        currencyPricingOf(catalogPrices, fx),
         pricingService,
         fx as never,
         providerServerTypesService as never,

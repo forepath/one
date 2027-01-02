@@ -1,11 +1,17 @@
-import { Injectable } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import {
+  type FxUnconverted,
+  fxConvertSql,
+  mergeUnconverted,
+  toUnconverted,
+  type ExchangeRatesApi,
+  EXCHANGE_RATES,
+} from '@decabill/tax-currency-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { Injectable, Inject } from '@nestjs/common';
+import { DataSource, type EntityManager } from 'typeorm';
 
-import { AccountingFxService, type FxUnconverted } from '../../accounting/services/accounting-fx.service';
-import { fxConvertSql, mergeUnconverted, toUnconverted } from '../../utils/fx-report.util';
 import { fillMeterHistoryPeriodSeries } from '../../utils/meter-history-date.util';
 import { roundMoney } from '../../utils/settlement-state.util';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 
 import { DunningLevelsService } from './dunning-levels.service';
 
@@ -64,7 +70,7 @@ export class DunningStatisticsService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly levels: DunningLevelsService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
   ) {}
 
   async getStatistics(params: {

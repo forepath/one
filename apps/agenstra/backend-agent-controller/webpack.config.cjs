@@ -21,29 +21,34 @@ module.exports = {
       main: './src/main.ts',
       tsConfig: './tsconfig.app.json',
       assets: [
+        {
+          glob: 'LICENSE',
+          input: 'apps/agenstra/backend-agent-controller',
+          output: '.',
+        },
         './src/assets',
         './src/migrations',
         {
           glob: '{openapi,asyncapi}.yaml',
-          input: 'libs/domains/agenstra/backend/feature-agent-controller/spec',
+          input: 'dist/api-description/agent-controller',
           output: 'spec',
         },
         {
           glob: '*.template.html',
           input:
-            'libs/domains/shared/backend/feature-notifications/src/lib/templates',
+            'libs/domains/shared/areas/notification-delivery/backend/src/templates',
           output: 'templates',
         },
         {
           glob: '*.template.txt',
           input:
-            'libs/domains/shared/backend/feature-notifications/src/lib/templates',
+            'libs/domains/shared/areas/notification-delivery/backend/src/templates',
           output: 'templates',
         },
         {
           glob: 'email-layout.partial.html',
           input:
-            'libs/domains/shared/backend/feature-notifications/src/lib/templates',
+            'libs/domains/shared/areas/notification-delivery/backend/src/templates',
           output: 'templates',
         },
       ],

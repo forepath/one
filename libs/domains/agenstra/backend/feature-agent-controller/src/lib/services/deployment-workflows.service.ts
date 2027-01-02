@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   DEPLOYMENT_LIMITS,
   type AgentDeploymentWorkflowInput,
@@ -16,6 +17,7 @@ import {
   BadRequestException,
   ConflictException,
   HttpException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -34,7 +36,8 @@ import type { DeploymentConnectionEntity } from '../entities/deployment-connecti
 import { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { StatisticsEntityType } from '../entities/statistics-entity-event.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { DeploymentEventType } from '../notifications/deployments/deployments-events.types';
+import { toDeploymentWorkflowEvent } from '../notifications/deployments/deployments-events.utils';
 import { mapDeploymentWorkflowToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
@@ -133,7 +136,9 @@ export class DeploymentWorkflowsService {
     private readonly realtime: DeploymentRealtimeService,
     private readonly statisticsService: StatisticsService,
     @Optional() private readonly searchIndex?: AgenstraSearchIndexService,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional()
+    @Inject(AGENSTRA_EVENTS)
+    private readonly notificationPublisher?: AgenstraEventsApi<DeploymentEventType>,
   ) {}
 
   // --- workspace users -------------------------------------------------------------------------------------
@@ -700,7 +705,8 @@ export class DeploymentWorkflowsService {
       id: entity.id,
       clientId: entity.clientId,
       connectionId: entity.connectionId,
-      provider: entity.connection?.provider ?? 'github',
+      provider: entity.connection?.provider ?? '',
+      ...(entity.connection ? { providerName: this.connections.providerNameOf(entity.connection.provider) } : {}),
       connectionLabel: entity.connection?.label ?? '',
       name: entity.name,
       description: entity.description ?? null,
@@ -732,7 +738,7 @@ export class DeploymentWorkflowsService {
   ): void {
     this.realtime.emitWorkflowUpsert(summary);
     void this.searchIndex?.upsertSafe('deployment-workflows', mapDeploymentWorkflowToSearchDocument(entity));
-    this.notificationPublisher?.publishDeploymentWorkflow(event, summary);
+    this.notificationPublisher?.publish(event, toDeploymentWorkflowEvent(summary));
   }
 
   /** Shared deletion (users and environments): removes the workflow, its run documents, and publishes / audits it. */
@@ -752,7 +758,7 @@ export class DeploymentWorkflowsService {
       void this.searchIndex?.deleteSafe('deployment-runs', runId);
     }
 
-    this.notificationPublisher?.publishDeploymentWorkflow('deployment_workflow.deleted', summary);
+    this.notificationPublisher?.publish('deployment_workflow.deleted', toDeploymentWorkflowEvent(summary));
     this.statisticsService
       .recordEntityDeleted(
         StatisticsEntityType.DEPLOYMENT_WORKFLOW,
@@ -888,10 +894,12 @@ export class DeploymentWorkflowsService {
     });
   }
 
-  /** GitHub dispatches a workflow file; GitLab pipelines and Jenkins jobs have no separate workflow. */
+  /** Some pipelines start a workflow of the repository, others have no separate workflows. */
   private assertProviderWorkflow(connection: DeploymentConnectionEntity, workflow: string | null): void {
-    if (connection.provider === 'github' && !workflow) {
-      throw new BadRequestException('workflow is required for GitHub Actions (workflow file name or id)');
+    const refusal = workflow ? null : this.connections.findMissingWorkflowMessage(connection);
+
+    if (refusal) {
+      throw new BadRequestException(refusal);
     }
   }
 

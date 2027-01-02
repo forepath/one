@@ -1,0 +1,30 @@
+<fpc-modal [closable]="!busy()" size="lg" [(open)]="open" [title]="t.switchTitle" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="network-service-preset-switches">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    <fpc-item-card [title]="preset()?.presetName ?? ''">
+      <fpc-check-picker
+        idPrefix="nmPresetSwitches"
+        maxHeight="24rem"
+        [items]="items()"
+        [selected]="switches()"
+        (selectedChange)="switches.set($event)"
+        [disabled]="!writable()"
+        [emptyText]="t.noRules"
+        [emptyIcon]="icon()"
+      />
+    </fpc-item-card>
+    <p class="small text-body-secondary mb-0">{{ t.switchHint }}</p>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="!writable()"
+      (clicked)="submitted.emit(switches())"
+      data-testid="network-service-preset-switches-save"
+      >{{ t.apply }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

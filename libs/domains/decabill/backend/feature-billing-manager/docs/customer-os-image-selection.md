@@ -72,7 +72,7 @@ The stored `requestedConfigSnapshot` keeps the customer's sanitized `requestedCo
 
 ## Provisioning
 
-`provision()` receives `osImage` (canonical id) and `osImageProviderRef` (catalog `providerImage`) in its config (`resolveProvisioningOsImageConfig`). Items ordered before this feature (or without a resolved image) get `ubuntu-26.04` and the snapshot records it. Hetzner and DigitalOcean use the stored reference when it is well-formed, else map the canonical id (`hetznerImageRefForCanonicalId`, `digitalOceanImageRefForCanonicalId`), else fall back to the default image (`resolveProvisioningImageRef`); free-form strings are never forwarded to the provider API.
+`provision()` receives `osImage` (canonical id) and `osImageProviderRef` (catalog `providerImage`) in its config (`resolveProvisioningOsImageConfig`). Items ordered before this feature (or without a resolved image) get `ubuntu-26.04` and the snapshot records it. The stored reference counts, else the canonical id. The client of each cloud turns canonical ids into its own references and refuses strings that cannot be an image.
 
 Server info (`ServerInfoResponse.metadata`) now carries `osImage` (canonical id) and `osImageName` (display name) for Hetzner and DigitalOcean.
 
@@ -101,7 +101,7 @@ The image cannot be changed after the order. `GET /subscriptions/:id/config-chan
 - `src/lib/services/os-image-selection.service.ts` — catalog access, selectable set, order resolution, plan checks.
 - `src/lib/services/plan-os-image-validation.service.ts` — plan save and script/addon compatibility re-validation.
 - `src/lib/utils/provider-os-images-cache.utils.ts` — Valkey cache and fallback TTL.
-- `src/lib/contributors/hetzner/hetzner-os-images.utils.ts`, `src/lib/contributors/digital-ocean/digital-ocean-os-images.utils.ts` — provider catalogs and reference mapping.
+- `src/lib/contributor-host/cloud-providers/cloud-os-images.utils.ts`: catalogs of the clouds under canonical ids. Reading and mapping images is part of each cloud's contributor (`libs/domains/shared/contributors/<cloud>/backend`).
 - `src/lib/offers/services/subscription-order-preparation.service.ts` — order resolution; `src/lib/services/backorder.service.ts` — `retry`.
 - `src/lib/services/subscription-config-change.service.ts` — eligibility and addon checks.
 - `src/lib/controllers/service-types.controller.ts` — `getProviderOsImages`.

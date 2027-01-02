@@ -145,7 +145,7 @@
     @if (mutationError(); as message) {
       <fpc-alert flush variant="danger" [message]="message" />
     }
-    <framework-shipment-carrier-fields idPrefix="shipmentEdit" [(form)]="carrierForm" />
+    <framework-shipment-carrier-fields idPrefix="shipmentEdit" [carriers]="carriers()" [(form)]="carrierForm" />
   </div>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -203,7 +203,7 @@
             i18n-label="@@featureShipmentsAdmin-carrierCostCurrency"
             label="Currency"
           >
-            <framework-currency-select
+            <decabill-currency-select
               inputId="shipmentCarrierCostCurrency"
               [currency]="costForm().currency"
               (currencyChange)="patchCostForm({ currency: $event })"
@@ -247,7 +247,12 @@
     <p class="small text-body-secondary mb-0" i18n="@@featureShipmentsAdmin-shipHint">
       The shipment is locked afterwards. The customer receives an e-mail with the tracking link.
     </p>
-    <framework-shipment-carrier-fields idPrefix="shipmentShip" forShipping [(form)]="carrierForm" />
+    <framework-shipment-carrier-fields
+      idPrefix="shipmentShip"
+      forShipping
+      [carriers]="carriers()"
+      [(form)]="carrierForm"
+    />
   </div>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button

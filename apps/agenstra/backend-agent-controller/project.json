@@ -3,19 +3,32 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/agenstra/backend-agent-controller/src",
   "projectType": "application",
-  "tags": ["domain:agenstra", "type:app", "scope:backend"],
+  "tags": ["domain:agenstra", "type:app", "scope:backend", "license:busl"],
   "implicitDependencies": [
     "shared-platform-authentication",
     "agenstra-backend-feature-agent-controller",
     "agenstra-backend-agent-manager"
   ],
   "targets": {
+    "api-description": {
+      "cache": true,
+      "executor": "nx:run-commands",
+      "inputs": [
+        "{workspaceRoot}/tools/api-description/**/*",
+        "{workspaceRoot}/libs/domains/agenstra/**/spec/*.yaml"
+      ],
+      "outputs": ["{workspaceRoot}/dist/api-description/agent-controller"],
+      "options": {
+        "command": "node tools/api-description/merge.mjs agent-controller"
+      }
+    },
     "build": {
       "defaultConfiguration": "production",
       "configurations": {
         "development": {},
         "production": {}
-      }
+      },
+      "dependsOn": ["^build", "api-description"]
     },
     "prune-lockfile": {
       "dependsOn": ["build"],
@@ -134,16 +147,17 @@
       }
     },
     "openapi-client-js": {
+      "dependsOn": ["api-description"],
       "cache": true,
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/dist/clients/agent-controller/js"],
       "options": {
-        "command": "npx @openapitools/openapi-generator-cli generate -i libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml -g typescript-axios -o dist/clients/agent-controller/js --additional-properties=npmName=@forepath/agenstra-agent-controller-client,npmVersion=1.0.0,withInterfaces=true,axiosVersion=1.18.1 && cd dist/clients/agent-controller/js && npm install && npm run build"
+        "command": "npx @openapitools/openapi-generator-cli generate -i dist/api-description/agent-controller/openapi.yaml -g typescript-axios -o dist/clients/agent-controller/js --additional-properties=npmName=@forepath/agenstra-agent-controller-client,npmVersion=1.0.0,withInterfaces=true,axiosVersion=1.18.1 && cd dist/clients/agent-controller/js && npm install && npm run build"
       },
       "configurations": {
         "test": {},
         "release": {
-          "command": "npx @openapitools/openapi-generator-cli generate -i libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml -g typescript-axios -o dist/clients/agent-controller/js --additional-properties=npmName=@forepath/agenstra-agent-controller-client,npmVersion=$VERSION,withInterfaces=true,axiosVersion=1.18.1 && cd dist/clients/agent-controller/js && node -e \"const fs=require('fs');const pkg=JSON.parse(fs.readFileSync('package.json'));pkg.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(pkg,null,2));\" && npm install && npm run build && npm publish --tag \"${RELEASE_CHANNEL_TAG:?RELEASE_CHANNEL_TAG must be set}\""
+          "command": "npx @openapitools/openapi-generator-cli generate -i dist/api-description/agent-controller/openapi.yaml -g typescript-axios -o dist/clients/agent-controller/js --additional-properties=npmName=@forepath/agenstra-agent-controller-client,npmVersion=$VERSION,withInterfaces=true,axiosVersion=1.18.1 && cd dist/clients/agent-controller/js && node -e \"const fs=require('fs');const pkg=JSON.parse(fs.readFileSync('package.json'));pkg.publishConfig={registry:'https://npm.pkg.github.com'};fs.writeFileSync('package.json',JSON.stringify(pkg,null,2));\" && npm install && npm run build && npm publish --tag \"${RELEASE_CHANNEL_TAG:?RELEASE_CHANNEL_TAG must be set}\""
         }
       },
       "defaultConfiguration": "test"
@@ -151,6 +165,23 @@
     "sbom": {
       "executor": "@forepath/sbom:sbom",
       "dependsOn": ["sbom:build", "build"]
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": ["typescript"]
+        }
+      ],
+      "options": {
+        "command": "tsc --noEmit -p apps/agenstra/backend-agent-controller/tsconfig.spec.json"
+      }
+    },
+    "test": {
+      "dependsOn": ["typecheck"]
     }
   }
 }

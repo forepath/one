@@ -1,5 +1,7 @@
+import { type WorkspacesApi } from '@agenstra/workspaces-api';
 import { ensureClientAccess, getUserFromRequest } from '@forepath/identity/backend';
 import type { ClientAgentCredentialsRepository, ClientUsersRepository } from '@forepath/identity/backend';
+import { JobEnqueuer } from '@forepath/shared/backend';
 import {
   BadRequestException,
   ConflictException,
@@ -10,11 +12,8 @@ import {
 import type { Queue } from 'bullmq';
 import { In, type Repository } from 'typeorm';
 
-import { AGENT_TASK_UNIT_JOB_NAME } from '../constants/agent-tasks.constants';
 import type { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import type { AgentTaskEntity } from '../entities/agent-task.entity';
-import type { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import type { ClientsRepository } from '../repositories/clients.repository';
 
 import type { AgentTaskRealtimeService } from './agent-task-realtime.service';
 import { AgentTasksService } from './agent-tasks.service';
@@ -50,8 +49,8 @@ describe('AgentTasksService', () => {
   let runRepo: { count: jest.Mock; find: jest.Mock };
   let credentials: { findByClientAndAgent: jest.Mock };
   let realtime: { emitTaskUpsert: jest.Mock; emitTaskRemoved: jest.Mock };
-  let queue: { getJob: jest.Mock; add: jest.Mock };
-  let publisher: { publishAgentTask: jest.Mock };
+  let queue: { name: string; getJob: jest.Mock; add: jest.Mock };
+  let publisher: { publish: jest.Mock };
   let service: AgentTasksService;
   const existingTask = (overrides: Partial<AgentTaskEntity> = {}): AgentTaskEntity =>
     ({
@@ -83,12 +82,12 @@ describe('AgentTasksService', () => {
     new AgentTasksService(
       taskRepo as unknown as Repository<AgentTaskEntity>,
       runRepo as unknown as Repository<AgentTaskRunEntity>,
-      {} as ClientsRepository,
+      {} as WorkspacesApi,
       {} as ClientUsersRepository,
       credentials as unknown as ClientAgentCredentialsRepository,
       realtime as unknown as AgentTaskRealtimeService,
-      withQueue ? (queue as unknown as Queue) : undefined,
-      publisher as unknown as AgenstraNotificationPublisher,
+      withQueue ? new JobEnqueuer([queue as unknown as Queue]) : undefined,
+      publisher as never,
     );
 
   beforeEach(() => {
@@ -122,8 +121,12 @@ describe('AgentTasksService', () => {
     runRepo = { count: jest.fn().mockResolvedValue(0), find: jest.fn().mockResolvedValue([]) };
     credentials = { findByClientAndAgent: jest.fn().mockResolvedValue({ id: 'cred' }) };
     realtime = { emitTaskUpsert: jest.fn(), emitTaskRemoved: jest.fn() };
-    queue = { getJob: jest.fn().mockResolvedValue(undefined), add: jest.fn().mockResolvedValue(undefined) };
-    publisher = { publishAgentTask: jest.fn() };
+    queue = {
+      name: 'agent-runs',
+      getJob: jest.fn().mockResolvedValue(undefined),
+      add: jest.fn().mockResolvedValue(undefined),
+    };
+    publisher = { publish: jest.fn() };
     service = build();
   });
 
@@ -513,34 +516,36 @@ describe('AgentTasksService', () => {
   describe('webhooks', () => {
     it('publishes created, updated, approved and deleted tasks (user and agent paths)', async () => {
       await service.createForAgent(clientId, agentId, input);
-      expect(publisher.publishAgentTask).toHaveBeenLastCalledWith(
+      expect(publisher.publish).toHaveBeenLastCalledWith(
         'agent_task.created',
-        expect.objectContaining({ id: taskId, clientId, agentId }),
+        expect.objectContaining({ data: expect.objectContaining({ id: taskId, clientId, agentId }) }),
       );
 
       taskRepo.findOne.mockResolvedValueOnce(existingTask());
       await service.update(clientId, agentId, taskId, { enabled: false }, {} as never);
-      expect(publisher.publishAgentTask).toHaveBeenLastCalledWith(
+      expect(publisher.publish).toHaveBeenLastCalledWith(
         'agent_task.updated',
-        expect.objectContaining({ id: taskId, enabled: false }),
+        expect.objectContaining({ data: expect.objectContaining({ id: taskId, enabled: false }) }),
       );
 
       taskRepo.findOne
         .mockResolvedValueOnce(existingTask({ approvedAt: null }))
         .mockResolvedValueOnce(existingTask({ approvedAt: new Date() }));
       await service.approve(clientId, agentId, taskId, '2026-10-21T08:00:00.000Z');
-      expect(publisher.publishAgentTask).toHaveBeenLastCalledWith(
+      expect(publisher.publish).toHaveBeenLastCalledWith(
         'agent_task.updated',
-        expect.objectContaining({ approvedAt: expect.any(Date) }),
+        expect.objectContaining({
+          data: expect.objectContaining({ approvalStatus: 'approved', approvedAt: expect.any(String) }),
+        }),
       );
 
       taskRepo.findOne.mockResolvedValueOnce(existingTask());
       await service.remove(clientId, agentId, taskId, {} as never);
-      expect(publisher.publishAgentTask).toHaveBeenLastCalledWith(
+      expect(publisher.publish).toHaveBeenLastCalledWith(
         'agent_task.deleted',
-        expect.objectContaining({ id: taskId }),
+        expect.objectContaining({ data: expect.objectContaining({ id: taskId }) }),
       );
-      expect(publisher.publishAgentTask).toHaveBeenCalledTimes(4);
+      expect(publisher.publish).toHaveBeenCalledTimes(4);
     });
 
     it('does not publish when an approval lost the race against a change', async () => {
@@ -550,7 +555,7 @@ describe('AgentTasksService', () => {
       await expect(service.approve(clientId, agentId, taskId, '2026-10-21T08:00:00.000Z')).rejects.toThrow(
         ConflictException,
       );
-      expect(publisher.publishAgentTask).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
     });
   });
 
@@ -623,7 +628,7 @@ describe('AgentTasksService', () => {
 
       await expect(service.runNow(clientId, agentId, taskId, {} as never)).resolves.toEqual({ taskId, queued: true });
       expect(queue.add).toHaveBeenCalledWith(
-        AGENT_TASK_UNIT_JOB_NAME,
+        'agent-task.unit',
         expect.objectContaining({ taskId, trigger: 'manual', scheduledFor: expect.any(String) }),
         expect.objectContaining({ jobId: expect.stringMatching(/^agent-task\./) }),
       );

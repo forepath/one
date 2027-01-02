@@ -39,10 +39,10 @@ import {
   FpcItemCardComponent,
   FpcEmptyStateComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { catchError, of } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../../billing-admin-user-select/billing-admin-user-select.component';
-import { watchBillingMutationModalClose } from '../../billing-modal';
 import { InventoryCompartmentSelectComponent } from '../inventory-compartment-select/inventory-compartment-select.component';
 import {
   formatInventoryQuantity,
@@ -246,7 +246,7 @@ export class InventoryMoveDialogComponent {
       notify: this.notify,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.open,

@@ -1,3 +1,4 @@
+import { isLiveAccessibleSubscriptionStatus } from '@forepath/decabill/backend/util-contributor-host';
 import {
   attachMachineSocketSession,
   getMissingPatScopes,
@@ -6,9 +7,10 @@ import {
   SocketAuthService,
   socketRoomsForUser,
   type SocketUserInfo,
+  UsersRepository,
 } from '@forepath/identity/backend';
-import { UsersRepository } from '@forepath/identity/backend';
 import { getOrInitSocketTenantId, readIncomingTenantIdFromHandshake, runWithTenantId } from '@forepath/shared/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
 import { Logger, Optional } from '@nestjs/common';
 import {
@@ -31,14 +33,13 @@ import {
 } from '../auth/billing-websocket.scopes';
 import { CartRealtimeService } from '../cart/services/cart-realtime.service';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { SubscriptionItemServerService } from '../services/subscription-item-server.service';
 import { SubscriptionService } from '../services/subscription.service';
+import { SubscriptionItemServerService } from '../subscriptions/services/subscription-item-server.service';
 import { getBillingUserIdFromSocketUser } from '../utils/billing-socket-user.utils';
 import {
   canonicalizeProvisioningService,
   type ProvisioningService,
 } from '../utils/scripts/integrated-provisioning-service';
-import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
 import { BillingMeterRealtimeService } from './billing-meter-realtime.service';
 
@@ -114,6 +115,11 @@ type BillingSocket = Socket & {
  * Handles WebSocket connections, authentication, and billing status updates.
  * Authenticates sessions exclusively against the database-backed billing management system.
  */
+@LiveConnection({
+  access: 'signedIn',
+  inbound: BILLING_SOCKET_INBOUND_SCOPES,
+  outbound: BILLING_SOCKET_OUTBOUND_SCOPES,
+})
 @WebSocketGateway({
   namespace: process.env.WEBSOCKET_NAMESPACE || 'socket/billing',
   cors: {

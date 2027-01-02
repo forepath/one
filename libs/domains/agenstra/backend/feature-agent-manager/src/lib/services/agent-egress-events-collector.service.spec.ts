@@ -23,7 +23,7 @@ describe('AgentEgressEventsCollectorService', () => {
 
   beforeEach(() => {
     agents = {
-      findAllWithEgressGuards: jest.fn().mockResolvedValue([agent]),
+      listWithEgressGuards: jest.fn().mockResolvedValue([agent]),
       update: jest.fn().mockResolvedValue({}),
     };
     events = {
@@ -146,7 +146,7 @@ describe('AgentEgressEventsCollectorService', () => {
   });
 
   it('runs cycles across agents, isolates failures and prunes old events', async () => {
-    agents.findAllWithEgressGuards.mockResolvedValue([{ ...agent, id: 'broken', egressGuardContainerId: 'x' }, agent]);
+    agents.listWithEgressGuards.mockResolvedValue([{ ...agent, id: 'broken', egressGuardContainerId: 'x' }, agent]);
     docker.inspectContainerSummary.mockImplementationOnce(async () => {
       throw new Error('docker down');
     });

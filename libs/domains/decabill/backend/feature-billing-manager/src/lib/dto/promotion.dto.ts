@@ -1,3 +1,6 @@
+import { type CatalogCurrencyPriceDto, type CatalogPriceDto } from '@decabill/tax-currency-api';
+import type { TaxCategory } from '@decabill/tax-currency-api';
+import { CatalogPriceInputDto } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
   IsArray,
@@ -21,8 +24,6 @@ import {
   PromotionSubscriptionEligibility,
   type PromotionAdvantageConfig,
 } from '../constants/promotion.constants';
-
-import { CatalogPriceInputDto, type CatalogCurrencyPriceDto, type CatalogPriceDto } from './catalog-price.dto';
 
 export class PromotionValidationResponseDto {
   valid!: boolean;
@@ -230,5 +231,5 @@ export class InvoicePromotionApplicationDraft {
   periodsConsumed!: number;
   previousCoveredUntil?: Date | null;
   description!: string;
-  taxCategory?: import('../constants/tax-category.constants').TaxCategory;
+  taxCategory?: TaxCategory;
 }

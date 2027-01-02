@@ -1,13 +1,13 @@
+import { EMPTY_CUSTOMER_REFERENCES } from '@decabill/profiles-api';
 import { BadRequestException } from '@nestjs/common';
 
-import { EMPTY_CUSTOMER_REFERENCES } from '../../utils/customer-reference.utils';
 import { OfferStatus } from '../constants/offer-status.constants';
 
 import { OfferResponseService } from './offer-response.service';
 
 describe('OfferResponseService', () => {
   const offersRepository = { findByIdOrThrow: jest.fn(), claimResponse: jest.fn() };
-  const customerProfilesService = { getByUserId: jest.fn(), isProfileComplete: jest.fn() };
+  const customerProfilesService = { findByUserId: jest.fn(), isProfileComplete: jest.fn() };
   const offerFulfillmentService = { fulfillAcceptedOffer: jest.fn() };
   const offerConfirmationService = { issueOnAcceptance: jest.fn() };
   const billingEmailPublisher = {
@@ -42,7 +42,7 @@ describe('OfferResponseService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     offersRepository.claimResponse.mockResolvedValue(true);
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     billingEmailPublisher.publishOfferAcceptedConfirmation.mockResolvedValue(true);
     billingEmailPublisher.publishOfferDeclinedConfirmation.mockResolvedValue(true);
@@ -105,7 +105,7 @@ describe('OfferResponseService', () => {
     });
 
     it('freezes the given references over the offer and the standing order reference', async () => {
-      customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile-1', standingOrderReference: 'FRAME' });
+      customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile-1', standingOrderReference: 'FRAME' });
 
       await withReferences.accept(
         { ...archived, customerContractReference: 'C-OFFER', customerProjectReference: 'P-OFFER' } as never,
@@ -129,7 +129,7 @@ describe('OfferResponseService', () => {
     });
 
     it('falls back to the profile standing order reference', async () => {
-      customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile-1', standingOrderReference: 'FRAME' });
+      customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile-1', standingOrderReference: 'FRAME' });
 
       await withReferences.accept(archived as never, admin);
 
@@ -144,7 +144,7 @@ describe('OfferResponseService', () => {
         withReferences.accept({ ...archived, customerReferenceRequired: true } as never, { kind: 'customer' }),
       ).rejects.toBeInstanceOf(BadRequestException);
 
-      customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile-1', orderReferenceRequired: true });
+      customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile-1', orderReferenceRequired: true });
       await expect(withReferences.accept(archived as never, admin)).rejects.toBeInstanceOf(BadRequestException);
       expect(offersRepository.claimResponse).not.toHaveBeenCalled();
 
@@ -225,7 +225,7 @@ describe('OfferResponseService', () => {
     await expect(service.accept(archived as never, admin)).rejects.toThrow(
       'Customer profile must be complete before accepting offer',
     );
-    expect(customerProfilesService.getByUserId).toHaveBeenCalledWith('user-1');
+    expect(customerProfilesService.findByUserId).toHaveBeenCalledWith('user-1');
     expect(offersRepository.claimResponse).not.toHaveBeenCalled();
     expect(offerFulfillmentService.fulfillAcceptedOffer).not.toHaveBeenCalled();
   });

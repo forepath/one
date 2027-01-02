@@ -1,0 +1,14 @@
+{
+  "name": "shared-area-packages-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/areas/packages/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:shared",
+    "scope:backend",
+    "type:area",
+    "area:packages",
+    "license:agpl"
+  ],
+  "targets": {}
+}

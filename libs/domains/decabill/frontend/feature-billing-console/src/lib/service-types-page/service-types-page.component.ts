@@ -17,7 +17,15 @@ import {
   type ServiceTypeResponse,
   type UpdateServiceTypeDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  DB_DL_DELETE,
+  dbBulkSummary,
+  dbCopyIdItem,
+  type DbBulkResult,
+  DB_DL_EDIT,
+} from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -46,6 +54,7 @@ import {
   FpcFormTextDirective,
   FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import {
   catchError,
   concat,
@@ -60,7 +69,6 @@ import {
   tap,
 } from 'rxjs';
 
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
 import { getProviderDisplayName } from '../billing-status-labels';
 import { ProvidersNavComponent } from '../providers-nav/providers-nav.component';
@@ -69,7 +77,6 @@ import {
   MeterOverridePriceRows,
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
-import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import {
   applyMeterIncludedUsageOverride,
   applyMeterOverridePrices,
@@ -89,7 +96,6 @@ import {
   toPendingAttachedMeter,
 } from '../shared/meter-attachments/meter-attachments';
 import { MeterCustomerCloudOverrideComponent } from '../shared/meter-attachments/meter-customer-cloud-override/meter-customer-cloud-override.component';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { activeState } from '../shared/table-states';
 
@@ -333,7 +339,7 @@ export class ServiceTypesPageComponent implements OnInit {
 
   openCreateModal(): void {
     this.resetCreateForm();
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
   }
 
   openEditModal(st: ServiceTypeResponse): void {
@@ -358,12 +364,12 @@ export class ServiceTypesPageComponent implements OnInit {
     // Reopening discards unsaved meter changes: the loaded meters are the new snapshot and working copy.
     this.setEditAttachedMeters([]);
     this.loadServiceTypeAttachedMeters(st.id);
-    showBillingModal(this.editModalOpen);
+    showModal(this.editModalOpen);
   }
 
   openDeleteConfirm(st: ServiceTypeResponse): void {
     this.serviceTypeToDelete = st;
-    showBillingModal(this.deleteConfirmModalOpen);
+    showModal(this.deleteConfirmModalOpen);
   }
 
   providerLabel(providerId: string | null | undefined, providers: ProviderDetail[] | null | undefined): string {
@@ -1060,7 +1066,7 @@ export class ServiceTypesPageComponent implements OnInit {
       });
     }
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.creating$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -1074,7 +1080,7 @@ export class ServiceTypesPageComponent implements OnInit {
         this.flushPendingCreateMeters(pendingMeters);
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.updating$,
       error$: this.mutationError$,
       open: this.editModalOpen,
@@ -1085,7 +1091,7 @@ export class ServiceTypesPageComponent implements OnInit {
         this.paging.reload();
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deleting$,
       error$: this.mutationError$,
       open: this.deleteConfirmModalOpen,

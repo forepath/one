@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import { Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 
 import { WorkspaceChangeNotifierService } from '../services/workspace-change-notifier.service';
@@ -6,6 +7,7 @@ import { WorkspaceInotifySupervisor } from '../services/workspace-inotify-superv
 /**
  * Signals a workspace index rebuild (notifications only — no search on manager).
  */
+@ServiceAccess()
 @Controller('agents/:agentId/workspace-index')
 export class AgentsWorkspaceIndexController {
   constructor(

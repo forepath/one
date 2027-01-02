@@ -1,4 +1,6 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { CUSTOMER_CLOUD_ACCOUNT_WRITE_THROTTLE } from '@forepath/decabill/backend/util-contributor-host';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -17,8 +19,6 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import { CUSTOMER_CLOUD_ACCOUNT_WRITE_THROTTLE } from '../../cloud-accounts/controllers/customer-cloud-accounts.controller';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   CreateCustomerDnsAccountDto,
   UpdateCustomerDnsAccountDto,
@@ -41,6 +41,7 @@ function customerId(req: RequestWithUser): string {
 }
 
 /** The caller's own accounts at DNS providers. Credentials are write-only. */
+@SignedIn()
 @Controller('customer-dns-accounts')
 export class CustomerDnsAccountsController {
   constructor(private readonly accounts: CustomerDnsAccountsService) {}

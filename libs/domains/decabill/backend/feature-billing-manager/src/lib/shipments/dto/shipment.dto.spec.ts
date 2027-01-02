@@ -20,8 +20,9 @@ describe('shipment DTOs', () => {
     ).toEqual([]);
   });
 
-  it('rejects unknown carriers, odd tracking numbers and non-https links', () => {
-    expect(errors(ShipmentCarrierDataDto, { carrier: 'pigeon' })).toEqual(['carrier']);
+  it('rejects carriers that are no code, odd tracking numbers and non-https links', () => {
+    expect(errors(ShipmentCarrierDataDto, { carrier: 7 })).toEqual(['carrier']);
+    expect(errors(ShipmentCarrierDataDto, { carrier: 'x'.repeat(25) })).toEqual(['carrier']);
     expect(errors(ShipmentCarrierDataDto, { trackingNumber: '<script>' })).toEqual(['trackingNumber']);
     expect(errors(ShipmentCarrierDataDto, { trackingUrl: 'javascript:alert(1)' })).toEqual(['trackingUrl']);
     expect(errors(ShipmentCarrierDataDto, { trackingUrl: 'http://c.example' })).toEqual(['trackingUrl']);

@@ -1,3 +1,4 @@
+import { AGENT_MANAGER, type AgentManagerApi, type AgentManagerCall } from '@agenstra/workspaces-api';
 import {
   AGENT_GRAPH_LIMITS,
   isAgentGraphQueryLayer,
@@ -13,14 +14,8 @@ import {
   type AgentGraphSearchResponse,
   type AgentGraphStatus,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { AuthenticationType } from '@forepath/identity/backend';
-import { BadRequestException, forwardRef, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import axios, { AxiosError, AxiosRequestConfig } from 'axios';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
-import { getClientEndpointTlsPolicy, validateClientEndpointWithDnsOrThrow } from '../utils/client-endpoint-security';
-import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-authorization';
-import { buildClientProxyRequestHeaders } from '../utils/client-proxy-request-headers';
 import {
   clampGraphInt,
   parseGraphId,
@@ -29,8 +24,6 @@ import {
   parseGraphQuery,
   parseOptionalGraphId,
 } from '../utils/workspace-graph.utils';
-
-import { ClientsService } from './clients.service';
 
 /** Raw (untrusted) query values as received by the controller. */
 export type AgentGraphQueryInput = Record<string, unknown>;
@@ -46,139 +39,23 @@ const DEFAULT_REFERENCE_PROMPTS = 50;
 export class ClientAgentGraphProxyService {
   private readonly logger = new Logger(ClientAgentGraphProxyService.name);
 
-  constructor(
-    @Inject(forwardRef(() => ClientsService))
-    private readonly clientsService: ClientsService,
-    private readonly clientsRepository: ClientsRepository,
-  ) {}
+  constructor(@Inject(AGENT_MANAGER) private readonly manager: AgentManagerApi) {}
 
-  /**
-   * Get authentication header for a client.
-   * @param clientId - The UUID of the client
-   * @returns Authorization header value
-   * @throws BadRequestException if client authentication is not properly configured
-   */
-  private async getAuthHeader(clientId: string): Promise<string> {
-    const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    if (clientEntity.authenticationType === AuthenticationType.API_KEY) {
-      if (!clientEntity.apiKey) {
-        throw new BadRequestException('API key is not configured for this client');
-      }
-
-      return `Bearer ${clientEntity.apiKey}`;
-    } else if (clientEntity.authenticationType === AuthenticationType.OIDC) {
-      const token = await this.clientsService.getAccessToken(clientId);
-
-      return `Bearer ${token}`;
-    } else if (clientEntity.authenticationType === AuthenticationType.MTLS) {
-      return createClientMtlsAuthorizationHeader(clientEntity);
-    } else {
-      throw new BadRequestException(`Unsupported authentication type: ${clientEntity.authenticationType}`);
-    }
-  }
-
-  /**
-   * Build the agent graph base URL (`<endpoint>/api/agents/<agentId>/graph`).
-   * @param endpoint - The client's endpoint URL
-   * @param agentId - The UUID of the agent
-   */
-  private buildAgentGraphApiUrl(endpoint: string, agentId: string): string {
-    return `${endpoint.replace(/\/$/, '')}/api/agents/${encodeURIComponent(agentId)}/graph`;
-  }
-
-  /**
-   * Make an HTTP request to the client's agent-manager service.
-   * @param clientId - The UUID of the client
-   * @param buildUrl - Builds the absolute target URL from the client endpoint
-   * @param config - Axios request configuration (method, params, data)
-   * @returns The response data
-   * @throws NotFoundException on 404 responses
-   * @throws BadRequestException on other failures
-   */
-  private async makeRequest<T>(
-    clientId: string,
-    buildUrl: (endpoint: string) => string,
-    config: AxiosRequestConfig,
-  ): Promise<T> {
-    const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    await validateClientEndpointWithDnsOrThrow(clientEntity.endpoint);
-    const authHeader = await this.getAuthHeader(clientId);
-    const url = buildUrl(clientEntity.endpoint);
-    const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
-
-    try {
-      this.logger.debug(`Proxying graph request to ${url} for client ${clientId}`);
-
-      const response = await axios.request<T>({
-        ...config,
-        url,
-        headers: buildClientProxyRequestHeaders(config.headers, authHeader),
-        validateStatus: (status) => status < 500, // Don't throw on 4xx errors
-        httpsAgent: url.startsWith('https://')
-          ? new (require('https').Agent)({
-              rejectUnauthorized: tlsPolicy.rejectUnauthorized,
-            })
-          : undefined,
-      });
-
-      if (response.status >= 400) {
-        const errorMessage = (response.data as { message?: string })?.message || 'Request failed';
-
-        this.logger.error(`Request to ${url} failed with status ${response.status}: ${errorMessage}`);
-
-        if (response.status === 404) {
-          throw new NotFoundException(errorMessage);
-        } else if (response.status === 400) {
-          throw new BadRequestException(errorMessage);
-        } else {
-          throw new BadRequestException(`Request failed: ${errorMessage}`);
-        }
-      }
-
-      return response.data;
-    } catch (error) {
-      if (error instanceof NotFoundException || error instanceof BadRequestException) {
-        throw error;
-      }
-
-      const axiosError = error as AxiosError;
-
-      if (axiosError.response) {
-        const errorMessage =
-          (axiosError.response.data as { message?: string })?.message || axiosError.message || 'Request failed';
-
-        this.logger.error(`Request to ${url} failed: ${errorMessage}`);
-
-        if (axiosError.response.status === 404) {
-          throw new NotFoundException(errorMessage);
-        } else if (axiosError.response.status === 400) {
-          throw new BadRequestException(errorMessage);
-        } else {
-          throw new BadRequestException(`Request failed: ${errorMessage}`);
-        }
-      } else if (axiosError.request) {
-        this.logger.error(`No response received from ${url}: ${axiosError.message}`);
-        throw new BadRequestException(`Failed to connect to client endpoint: ${axiosError.message}`);
-      } else {
-        this.logger.error(`Error setting up request to ${url}: ${axiosError.message}`);
-        throw new BadRequestException(`Request setup failed: ${axiosError.message}`);
-      }
-    }
+  private async makeRequest<T>(clientId: string, path: string, call: Omit<AgentManagerCall, 'path'>): Promise<T> {
+    return await this.manager.request<T>(
+      clientId,
+      { ...call, path },
+      { logger: this.logger, announce: { subject: 'graph request' } },
+    );
   }
 
   private async agentRequest<T>(
     clientId: string,
     agentId: string,
     suffix: string,
-    config: AxiosRequestConfig = { method: 'GET' },
+    config: Omit<AgentManagerCall, 'path'> = { method: 'GET' },
   ): Promise<T> {
-    return await this.makeRequest<T>(
-      clientId,
-      (endpoint) => `${this.buildAgentGraphApiUrl(endpoint, agentId)}${suffix}`,
-      config,
-    );
+    return await this.makeRequest<T>(clientId, `/agents/${encodeURIComponent(agentId)}/graph${suffix}`, config);
   }
 
   /** Drop `undefined` entries so axios does not serialize them. */
@@ -300,10 +177,6 @@ export class ClientAgentGraphProxyService {
       ...(request.names ? { names: request.names } : {}),
     };
 
-    return await this.makeRequest<AgentGraphDocument>(
-      clientId,
-      (endpoint) => `${endpoint.replace(/\/$/, '')}/api/graphs/compose`,
-      { method: 'POST', data: body },
-    );
+    return await this.makeRequest<AgentGraphDocument>(clientId, '/graphs/compose', { method: 'POST', data: body });
   }
 }

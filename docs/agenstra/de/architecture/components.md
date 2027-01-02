@@ -14,14 +14,14 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 
 **Wichtige Komponenten** (über `ClientsModule` und zugehörige Provider aus `@forepath/agenstra/backend`):
 
-- `ClientsController` - HTTP-REST-API für Clients, Proxy-Pfade, Tickets, Statistiken, Egress-Status/-Auswertung, Bereitstellung
-- `ClientsService` - Geschäftslogik für Clients mit Berechtigungsprüfungen
+- `ClientsController` - HTTP-REST-API für Clients. Agents, Dateien, Chats, Umgebungsvariablen, Bereitstellung und weitere Themen haben eigene Controller, zum Beispiel `ClientAgentsController`
+- Bereich `workspaces` - Clients mit Berechtigungsprüfungen, siehe [Workspaces](#workspaces)
 - `ClientUsersService` - Verwaltet die Beziehungen zwischen Clients und Benutzern sowie die Rollen pro Client
 - `ClientsGateway` - WebSocket-Namespace `socket/clients` (Manager-Proxy, Ticket-Hinweise für den Chat)
 - `TicketsBoardGateway` - WebSocket-Namespace `socket/tickets` (Echtzeit-Updates des Ticket-Boards)
 - `ClientAgentProxyService` - Leitet HTTP-Requests per Proxy an entfernte Agent-Manager weiter
-- `ClientIsolationController` / `ClientIsolationService` - Übersichten zur Container-Isolation des Workspaces (`/api/clients/:id/isolation`), Validierung beim Anlegen, Capability-Snapshots und Benachrichtigungen bei Zustandswechseln
-- `ProvisioningService` - Automatisierte Bereitstellung von Cloud-Servern
+- `ClientIsolationController` / `IsolationSummariesService` - Übersichten zur Container-Isolation des Workspaces (`/api/clients/:id/isolation`), Validierung beim Anlegen, Capability-Snapshots und Benachrichtigungen bei Zustandswechseln
+- Bereich `provisioning` - Server für Workspaces, siehe [Server-Bereitstellung](#server-bereitstellung)
 - `DeploymentConnectionsController` (`/api/connections/deployments`, Instanz-Admins) und `ClientDeploymentsController` (`/api/clients/:clientId/deployments`) mit `DeploymentConnectionsService`, `DeploymentWorkflowsService`, `DeploymentRunsService`, `DeploymentRealtimeService`, `AgentDeploymentRequestHandlerService` und den Providern für GitHub / GitLab / Jenkins (`DeploymentProviderRegistry`) - [Workspace-Deployments](../features/deployment.md)
 - Services und Repositorys für Tickets, Automatisierung, Statistiken und die Aufnahme von Egress-Events (siehe Quellcode der Bibliothek)
 
@@ -46,12 +46,10 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 
 **Wichtige Komponenten** (über `AgentsModule` aus `@forepath/agenstra/backend`):
 
-- `AgentsController` - HTTP-REST-API für die Agentenverwaltung
+- `AgentsController` - HTTP-REST-API für die Agentenverwaltung (Bereich `agents`, siehe [Agenten](#agenten))
 - `AgentsContextDeploymentsController` - Kontextbrücke des Agenten für die MCP-Tools `agenstra_deployments_*` (`/api/agent-context/deployments`, als `agentDeploymentRequest` an den Controller weitergeleitet)
-- `AgentsService` - Geschäftslogik für Agenten
 - `AgentsGateway` - WebSocket-Gateway für die Agentenkommunikation
 - `DockerService` - Container-Verwaltung und Log-Streaming
-- `AgentProviderFactory` - Plugin-basiertes System für Agent-Provider
 - `AgentEgressService`, `AgentEgressEventsCollectorService` und `AgentsEgressController` für den Egress-Guard-Sidecar pro Agent (`/api/agents/:id/egress`, `/api/egress/events`)
 - `IsolationCapabilitiesService` und `IsolationController` - Prüfungen der Container-Isolation (`runc` / gVisor `runsc-systrap` / gVisor auf KVM `runsc-kvm`, jede gVisor-Stufe wird separat geprüft) und Capability-Datensatz (`/api/isolation`, `/api/isolation/probe`)
 
@@ -116,15 +114,11 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 - Entities für Tickets, Kommentare, Aktivitäten, Automatisierung und Body-Generierung
 - Schatten- und Event-Entities der Statistik (Tabellen `statistics_*`)
 - Entities für Egress-Events (`statistics_egress_events`, Ingest-Cursor)
-- `ClientIsolationSnapshotEntity` - Zuletzt beobachtete Container-Isolationsfähigkeiten pro Workspace-Host (einschließlich `sandboxed_kvm_state`)
-- `ClientsRepository` - Datenzugriffsschicht
 - `ClientUsersRepository` - Datenzugriff für Client-Benutzer-Beziehungen
-- `ClientsService` - Geschäftslogik mit Berechtigungsprüfungen
 - `ClientUsersService` - Verwaltung der Client-Benutzer-Beziehungen
 - `ClientAgentProxyService` - Proxy für HTTP-Requests
 - `ClientsGateway` - WebSocket-Namespace `socket/clients`
 - `TicketsBoardGateway` - WebSocket-Namespace `socket/tickets`
-- `ProvisioningService` - Server-Bereitstellung (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest)
 - Entities für Deployment-Verbindungen, -Workflows und -Läufe (`deployment_connections`, `deployment_workflows`, `deployment_runs`) sowie die CI/CD-Deployment-Provider
 
 **Implementierung**: Bibliothek des Backend Agent Controllers
@@ -137,19 +131,111 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 
 **Wichtige Komponenten**:
 
-- `AgentEntity` - Domänenmodell des Agenten
 - `AgentEnvironmentVariableEntity` - Umgebungsvariablen pro Agent
-- `AgentEgressEventEntity` - Aggregierte Entscheidungen des Egress-Guards (die Agent-Entity speichert außerdem die wirksame `egressPolicy`, die `messageFilters` und den Guard-Status)
-- Isolationsstufe des Containers und Auswahldatensatz auf `AgentEntity` (`isolation_level`, `isolation_selection`)
+- `AgentEgressEventEntity` - Aggregierte Entscheidungen des Egress-Guards (die Tabelle `agents` speichert außerdem die wirksame `egressPolicy`, die `messageFilters` und den Guard-Status)
 - `AgentMessageEventEntity` - Strukturierte Events des Agenten-Nachrichtenstroms
-- `AgentsRepository` - Datenzugriffsschicht
-- `AgentsService` - Geschäftslogik
+- `EgressOfAgentsService`, `ChatOfAgentsService` und weitere (`contributor-host/agents`) - Was diese Bereiche tun, wenn mit einer Umgebung etwas geschieht
 - `AgentsGateway` - WebSocket-Gateway
-- `DockerService` - Container-Verwaltung
+- `DockerService` - Zugriff auf den Bereich `containers` für die übrigen Services dieser Bibliothek
 - `AgentProvider` - Plugin-Schnittstelle für Agent-Provider
 - `OpenCodeAgentProvider` - Agent-Implementierung für OpenCode
 
 **Implementierung**: Bibliothek des Backend Agent Managers
+
+### Agenten
+
+**Speicherort**: `libs/domains/agenstra/areas/agents`
+
+**Zweck**: Umgebungen des Agent Managers: erstellen, ändern, starten, stoppen und entfernen sowie eine Konfiguration in ihren Container bringen. Ein eigener Bereich mit zwei Bibliotheken:
+
+- `@agenstra/agents-api` - Gespeicherte Spalten, Antworten der API, Fortschritt und die Hooks für andere Bereiche
+- `@agenstra/agents-manager` - Im Agent Manager registriert (`apps/agenstra/backend-agent-manager/src/areas.ts`)
+
+**Wichtige Komponenten**:
+
+- `AgentCreationService`, `AgentContainersService`, `AgentChangesService` - Umgebungen erstellen, starten, stoppen, neu starten und entfernen, Name und Beschreibung ändern
+- `AgentsStartupService` - Startet die Container aller Umgebungen neu, wenn der Agent Manager startet
+- `AgentLifecycleService` - Ruft die Hooks anderer Bereiche in der Reihenfolge von `AGENT_LIFECYCLE_ORDER` auf. Der Egress-Guard kommt vor dem Container. Fehlt ein Hook, startet der Agent Manager nicht
+- `AgentConfigurationChangesService` - Richtlinie, Proxy, Zertifikate und Variablen einer Konfiguration
+- `AssistantsService` - Die Assistenten, die Contributors hinzufügen
+- `AgentEntity` - Tabelle `agents`, auch mit der Isolationsstufe und ihrer Auswahl (`isolation_level`, `isolation_selection`)
+
+Andere Bereiche injizieren Schnittstellen wie `AGENTS`, `AGENT_DETAILS` und `ASSISTANTS`, nie diese Klassen. Am Leben einer Umgebung nehmen sie mit `AGENT_LIFECYCLE_HOOKS` teil.
+
+### Container
+
+**Speicherort**: `libs/domains/agenstra/areas/containers`
+
+**Zweck**: Alles rund um Container und ihre Isolationsstufen. Ein eigener Bereich mit zwei Bibliotheken:
+
+- `@agenstra/containers-api` - Namen, Reihenfolge und Regeln der Isolationsstufen, gemeinsam mit Agent Controller und Konsole genutzt
+- `@agenstra/containers-manager` - Im Agent Manager registriert (`apps/agenstra/backend-agent-manager/src/areas.ts`)
+
+**Wichtige Komponenten**:
+
+- `ContainerCreationService`, `ContainerUpdateService`, `ContainerLifecycleService` - Container erstellen, ändern, starten, stoppen und entfernen
+- `WorkloadExecService`, `ContainerCommandService`, `ContainerStreamsService` - Befehle in Containern und virtuellen Maschinen
+- `IsolationCapabilitiesService` und `IsolationController` - Prüfungen der Isolationsstufen
+
+Andere Bereiche injizieren Schnittstellen wie `CONTAINERS`, `CONTAINER_EXEC` und `HOST_ISOLATION`, nie diese Klassen.
+
+### Benachrichtigungen
+
+**Speicherort**: `libs/domains/agenstra/areas/notifications`
+
+**Zweck**: Die eine Stelle, an der der Agent Controller meldet, was passiert ist. Ein eigener Bereich mit drei Bibliotheken:
+
+- `@agenstra/notifications-api` - Schnittstellen und der Typ einer Regel für Hinweise
+- `@agenstra/notifications-controller` - Im Agent Controller registriert (`apps/agenstra/backend-agent-controller/src/areas.ts`)
+- `@agenstra/notifications-console` - Texte für die Hinweise von Providern, in der Agentenkonsole registriert
+
+**Wichtige Komponenten**:
+
+- `AgenstraEventsService` - Schickt ein Ereignis an Webhooks, Benachrichtigungszentrale und Aufgabenzentrale
+- `InAppNoticesService`, `InAppRecipientsService`, `InAppViewersService` - Machen aus Ereignissen Hinweise, bestimmen die Empfänger und wer zuhören darf
+- `ProviderNoticesService` - Hinweise, die Provider für Server und Importe senden
+- `IdentityEventsService`, `IdentityEmailsService` - Ereignisse und E-Mails zu Konten und Workspace-Mitgliedern
+
+Andere Bereiche injizieren die Schnittstellen `AGENSTRA_EVENTS` und `PROVIDER_NOTICES`, nie diese Klassen. Was ein Ereignis enthält und ob daraus ein Hinweis wird, bestimmt der Bereich, aus dem es kommt: In `lib/notifications/<bereich>` der Feature-Bibliothek liegen Namen, Inhalte und Regeln, bis diese Bereiche eigene Bibliotheken sind.
+
+### Workspaces
+
+**Speicherort**: `libs/domains/agenstra/areas/workspaces`
+
+**Zweck**: Wer welchen Workspace nutzen darf, wie der Agent Controller dessen Agent Manager erreicht und was dessen Computer ausführen kann. Ein eigener Bereich mit zwei Bibliotheken:
+
+- `@agenstra/workspaces-api` - Schnittstellen, die Namen der Events und die Regeln für Hinweise
+- `@agenstra/workspaces-controller` - Im Agent Controller registriert (`apps/agenstra/backend-agent-controller/src/areas.ts`)
+
+**Wichtige Komponenten**:
+
+- `WorkspaceAccessService` - Die einzige Stelle, die entscheidet, wer einen Workspace lesen, ändern und löschen darf
+- `WorkspaceListService`, `WorkspaceAnswersService`, `WorkspaceChangesService`, `WorkspaceCredentialsService` - Workspaces auflisten, anzeigen, anlegen, ändern und löschen
+- `AgentManagerClient` - Jeder Aufruf eines Agent Managers: prüft die Adresse, meldet sich an und übersetzt Antworten in Fehler
+- `ClientAgentMembershipAccess` - Agent-Routen erreichen nur Umgebungen des Workspace in der Adresse
+- `IsolationSummariesService`, `IsolationObservationsService`, `IsolationPlansService` - Isolationsstufen des Computers
+- `ClientIsolationSnapshotEntity` - Was der Computer jedes Workspace zuletzt angeboten hat
+
+Andere Bereiche injizieren Schnittstellen wie `WORKSPACES`, `WORKSPACE_ACCESS` und `AGENT_MANAGER`, nie diese Klassen. Workspaces wissen nicht, wer zu ihnen gehört: Wer etwas zu einem Workspace speichert, registriert sich als `WORKSPACE_LISTENERS`, `WORKSPACE_REMOVERS` oder `WORKSPACE_DETAILS`. Konten und Mitgliedschaften bleiben in der Identity-Bibliothek.
+
+### Server-Bereitstellung
+
+**Speicherort**: `libs/domains/agenstra/areas/provisioning`
+
+**Zweck**: Bestellt einen Server bei einer Cloud, richtet darauf einen Agent Manager ein und legt den Workspace an. Siehe [Server-Bereitstellung](../features/server-provisioning.md). Ein eigener Bereich mit zwei Bibliotheken:
+
+- `@agenstra/provisioning-api` - Schnittstelle zum Hinzufügen von Clouds, Typen der Routen, Namen der Ereignisse und die Regeln für Hinweise
+- `@agenstra/provisioning-controller` - Im Agent Controller registriert (`apps/agenstra/backend-agent-controller/src/areas.ts`)
+
+**Wichtige Komponenten**:
+
+- `ServerProvidersService` - Clouds der Contributors und Provider aus `DYNAMIC_PROVISIONING_PROVIDERS`
+- `ServerCatalogService` - Provider, Servertypen und Standorte zur Auswahl
+- `ServerProvisioningService` - Bestellt einen Server und legt den Workspace an
+- `ProvisionedServersService` - Zeigt und löscht die Server bestehender Workspaces
+- `ProvisioningReferenceEntity` - Welcher Server zu welchem Workspace gehört
+
+Über `WORKSPACE_DETAILS` und `WORKSPACE_REMOVERS` erfahren Workspaces, welche von ihnen einen Server haben. Wer von Servern erfahren will, registriert sich als `PROVISIONED_SERVER_LISTENERS`, zum Beispiel die Statistik.
 
 ## Frontend-Bibliotheken
 
@@ -225,6 +311,7 @@ graph TB
         BAM[backend-agent-manager]
         FBAC[feature-agent-controller]
         FBAM[feature-agent-manager]
+        CONT[containers-manager]
     end
 
     FE --> FFC
@@ -233,6 +320,7 @@ graph TB
 
     BAC --> FBAC
     BAM --> FBAM
+    BAM --> CONT
 
     FBAC -.->|HTTP/WS| FBAM
     FDAC -.->|HTTP/WS| BAC

@@ -38,6 +38,7 @@ import {
   utf8ToArrayBuffer,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import { LocaleService } from '@forepath/agenstra/frontend/util-configuration';
+import { fileIconClassForName, fileIconNameForName } from '@forepath/agenstra/frontend/util-file-tree';
 import {
   FpcBadgeComponent,
   FpcButtonComponent,
@@ -58,7 +59,6 @@ import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, debounceTime, filter, map, Observable, of, Subject, switchMap, take } from 'rxjs';
 
 import { ContainerStatsStatusBarComponent } from './container-stats-status-bar/container-stats-status-bar.component';
-import { fileIconClassForName, fileIconNameForName } from './file-icon.util';
 import { FileTreeComponent } from './file-tree/file-tree.component';
 import { GitDiffViewerComponent } from './git-diff-viewer/git-diff-viewer.component';
 import { GitManagerComponent } from './git-manager/git-manager.component';

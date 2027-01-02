@@ -1,12 +1,10 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { CATALOG_PRICES, type CatalogPricesApi, CatalogPriceTargetType } from '@decabill/tax-currency-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 
-import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
-import { CatalogPricesRepository } from '../../repositories/catalog-prices.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { CatalogPricesService } from '../../services/catalog-prices.service';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { SHIPPING_MAX_ZONES } from '../constants/shipping.constants';
 import type { ShippingRateInputDto, ShippingZoneDto, ShippingZoneInputDto } from '../dto/shipping.dto';
 import { ShippingRateEntity } from '../entities/shipping-rate.entity';
@@ -26,9 +24,9 @@ export class ShippingAdminService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly zones: ShippingZonesRepository,
-    private readonly catalogPricesService: CatalogPricesService,
-    private readonly catalogPrices: CatalogPricesRepository,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(CATALOG_PRICES) private readonly catalogPricesService: CatalogPricesApi<EntityManager>,
+    @Inject(CATALOG_PRICES) private readonly catalogPrices: CatalogPricesApi<EntityManager>,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
   ) {}
 
   async list(): Promise<ShippingZoneDto[]> {

@@ -7,12 +7,14 @@ current tab only.
 
 ## When to use what
 
-| Situation                                                                                    | Use                                     |
-| -------------------------------------------------------------------------------------------- | --------------------------------------- |
-| Something happened: an action succeeded or failed, a bulk result, a background result        | `NotifyService` (toast + history entry) |
-| Something is true right now: page could not load, profile incomplete, reconnecting, a secret | `fpc-alert flush` strip in place        |
-| An error next to an open form or dialog the user is about to retry                           | `fpc-alert flush` strip in the dialog   |
-| Field validation                                                                             | `fpc-form-field [error]`                |
+| Situation                                                                                    | Use                                                                                            |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Something happened: an action succeeded or failed, a bulk result, a background result        | `NotifyService` (toast + history entry)                                                        |
+| A person copies a text                                                                       | `ClipboardService.copy(text)`                                                                  |
+| A person loads a file                                                                        | `DownloadService.save(request, fileName)`, which also reads the reason of the server on errors |
+| Something is true right now: page could not load, profile incomplete, reconnecting, a secret | `fpc-alert flush` strip in place                                                               |
+| An error next to an open form or dialog the user is about to retry                           | `fpc-alert flush` strip in the dialog                                                          |
+| Field validation                                                                             | `fpc-form-field [error]`                                                                       |
 
 ## NotifyService
 

@@ -132,8 +132,6 @@ samples via provider/addon `collectMeters` into usage history with `usageSource:
 - `BILLING_METER_COLLECT_INTERVAL` - Coordinator interval ms (default `60000`)
 - `BILLING_CONTRIBUTOR_COLLECT_ENABLED` - When `false`, disables the contributor-collect coordinator (default `true`)
 - `BILLING_CONTRIBUTOR_COLLECT_INTERVAL` - Contributor-collect coordinator tick ms (default `30000`)
-- `BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL` - Containers `collect-stats` job interval ms (default `60000`, clamped 15s–24h)
-- `BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY` - Max concurrent SSH collects per tenant (default `3`)
 - `DYNAMIC_PROVIDERS_FAIL_FAST` - When `true`, abort startup if critical dynamic providers fail to load
 - `DYNAMIC_PROVIDER_PLUGIN_PATH` - Plugin root for post-build loading (compose default: `/var/lib/forepath/provider-plugins`)
 - `DYNAMIC_PROVIDER_PLUGIN_INSTALL` - Startup `npm install` targets into the plugin path
@@ -243,4 +241,4 @@ the latest images and recreates containers so updates are applied. Failures are 
 
 ## License
 
-This library is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](./LICENSE) for the full text.
+This library is licensed under the **GNU Affero General Public License 3.0 (AGPL-3.0)** with an additional permission: you may combine it with our other parts, and extensions that only use the host API may have their own license. See [LICENSE](./LICENSE).

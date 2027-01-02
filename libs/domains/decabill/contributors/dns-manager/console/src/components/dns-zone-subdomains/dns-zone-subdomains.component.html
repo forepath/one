@@ -1,0 +1,24 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="subdomainsLabel"
+  [columns]="columns"
+  [rows]="subdomains()"
+  [rowId]="rowId"
+  paging="client"
+  persistKey="decabill-dns-zone-subdomains"
+  [loading]="loading()"
+  refreshable
+  (refresh)="refreshRequested.emit()"
+  (rowActivate)="open($event)"
+  emptyIcon="diagram-3"
+  data-testid="dns-zone-subdomains"
+>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="diagram-3"
+      i18n-message="@@dns-manager-subdomainsEmpty"
+      message="No subdomains of this zone are in use."
+    />
+  </span>
+</fpc-data-table>

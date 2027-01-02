@@ -1,3 +1,4 @@
+import { WORKSPACES } from '@agenstra/workspaces-api';
 import {
   CommitDto,
   CreateBranchDto,
@@ -15,7 +16,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentVcsProxyService } from '../services/client-agent-vcs-proxy.service';
 
 import { ClientsVcsController } from './clients-vcs.controller';
@@ -58,7 +58,7 @@ describe('ClientsVcsController', () => {
           useValue: mockProxyService,
         },
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: mockClientsRepository,
         },
         {

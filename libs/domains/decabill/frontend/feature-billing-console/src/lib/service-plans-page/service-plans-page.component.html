@@ -412,7 +412,7 @@
           label="Price currency"
           [hint]="isPlanProviderPriced('create') ? providerPricedCurrencyHint : baseCurrencyHint"
         >
-          <framework-currency-select
+          <decabill-currency-select
             inputId="createPlanBaseCurrency"
             [currency]="planBaseCurrency('create')"
             (currencyChange)="setPlanBaseCurrency('create', $event)"
@@ -565,7 +565,8 @@
         title="Payment and delivery terms"
         i18n-title="@@featureServicePlans-documentTerms"
       >
-        <framework-document-terms-fields
+        <ng-container
+          frameworkDocumentTermsFields
           [form]="createTermsForm"
           idPrefix="createPlan"
           [inherited]="documentTermsDefaults()"
@@ -1589,7 +1590,7 @@
           label="Price currency"
           [hint]="isPlanProviderPriced('edit') ? providerPricedCurrencyHint : baseCurrencyHint"
         >
-          <framework-currency-select
+          <decabill-currency-select
             inputId="editPlanBaseCurrency"
             [currency]="planBaseCurrency('edit')"
             (currencyChange)="setPlanBaseCurrency('edit', $event)"
@@ -1744,7 +1745,8 @@
         title="Payment and delivery terms"
         i18n-title="@@featureServicePlans-documentTerms"
       >
-        <framework-document-terms-fields
+        <ng-container
+          frameworkDocumentTermsFields
           [form]="editTermsForm"
           idPrefix="editPlan"
           [inherited]="documentTermsDefaults()"

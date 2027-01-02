@@ -1,6 +1,6 @@
 # Webhook event naming
 
-Every Forepath application (Agenstra, Decabill, …) publishes outbound webhooks through the shared notifications library (`libs/domains/shared/backend/feature-notifications`). Event types follow one naming convention so that the same concept has the same name in every application. That matters most for cross-application data syncs (for example tickets or users mirrored between Agenstra and Decabill).
+Every Forepath application (Agenstra, Decabill, …) publishes outbound webhooks through the shared area for notifications (`libs/domains/shared/areas/notification-delivery`). Event types follow one naming convention so that the same concept has the same name in every application. That matters most for cross-application data syncs (for example tickets or users mirrored between Agenstra and Decabill).
 
 Product catalogs: [Agenstra webhooks](../../agenstra/features/webhooks.md), [Decabill webhooks](../../decabill/features/webhooks.md).
 

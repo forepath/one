@@ -1,30 +1,34 @@
-import { getTenantIdOrDefault, type OutputLanguage } from '@forepath/shared/backend';
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import type { IssuerProfile } from '@decabill/platform-api';
+import {
+  CUSTOMER_REFERENCES,
+  type CustomerRecord,
+  type CustomerReferenceSnapshot,
+  type CustomerReferencesApi,
+} from '@decabill/profiles-api';
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
+import { EXCHANGE_RATES, type ExchangeRatesApi, TaxCategory, vatAccountingCurrency } from '@decabill/tax-currency-api';
+import { type OutputLanguage, getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import type { EntityManager } from 'typeorm';
 
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
-import { TaxCategory } from '../constants/tax-category.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
-import { PlatformPdfSealService } from '../signing/services/platform-pdf-seal.service';
-import type { CustomerReferenceSnapshot } from '../utils/customer-reference.utils';
 import { buildInvoicePdfStorageKey } from '../utils/invoice-pdf-storage.util';
-import { vatAccountingCurrency } from '../utils/vat-accounting-currency.util';
 
-import type { BillingIssuerConfig } from './billing-issuer-config.service';
-import { CustomerReferencesService } from './customer-references.service';
 import {
+  type EInvoiceDocumentOptions,
+  type EInvoiceTaxCurrency,
   buildCreditNoteDocumentOptions,
   buildCreditNoteNumber,
   buildInvoiceDocumentOptions,
   buildPartialCreditNoteDocumentOptions,
   buildPartialCreditNoteNumber,
   buildZeroBalancePromotionalInvoiceDocumentOptions,
-  type EInvoiceDocumentOptions,
-  type EInvoiceTaxCurrency,
   withCustomerReferenceDocumentOptions,
 } from './e-invoice-document-options';
 import { EInvoiceEmbedService, type FacturXDocumentMetadata } from './e-invoice-embed.service';
@@ -32,7 +36,6 @@ import { EInvoiceFormatConfigService } from './e-invoice-format-config.service';
 import { EInvoiceUblService } from './e-invoice-ubl.service';
 import { EInvoiceXmlService } from './e-invoice-xml.service';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
-import { InvoicePdfHtmlRendererService } from './invoice-pdf-html-renderer.service';
 import {
   buildCreditNotePdfPresentation,
   buildInvoicePdfPresentation,
@@ -40,13 +43,12 @@ import {
 } from './invoice-pdf-presentation.util';
 import { InvoicePdfTemplateService } from './invoice-pdf-template.service';
 import type { InvoicingPeriod } from './invoicing-period.util';
-import { StoredFileRegistryService } from './stored-file-registry.service';
 
 /** Factur-X title / author / language: "Invoice INV-2026-00001" ("Rechnung INV-2026-00001"), issuer name. */
 export function facturXMetadata(
   documentTitle: string,
   documentNumber: string,
-  issuer: Pick<BillingIssuerConfig, 'name'>,
+  issuer: Pick<IssuerProfile, 'name'>,
   language?: OutputLanguage,
 ): FacturXDocumentMetadata {
   return {
@@ -69,15 +71,15 @@ export class InvoicePdfService {
     private readonly eInvoiceXmlService: EInvoiceXmlService,
     private readonly eInvoiceEmbedService: EInvoiceEmbedService,
     private readonly invoicePdfTemplateService: InvoicePdfTemplateService,
-    private readonly invoicePdfHtmlRendererService: InvoicePdfHtmlRendererService,
+    private readonly invoicePdfHtmlRendererService: HtmlPdfRendererService,
     private readonly invoicePromotionApplicationsRepository: InvoicePromotionApplicationsRepository,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Optional() private readonly einvoiceFormats?: EInvoiceFormatConfigService,
     @Optional() private readonly ublService?: EInvoiceUblService,
-    @Optional() private readonly fx?: AccountingFxService,
-    @Optional() private readonly customerReferences?: CustomerReferencesService,
-    @Optional() private readonly platformSeal?: PlatformPdfSealService,
+    @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
+    @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferences?: CustomerReferencesApi,
+    @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
   /** Embedded platform seal (best effort), after every other change to the PDF (e-invoice XML embedding). */
@@ -97,7 +99,7 @@ export class InvoicePdfService {
    */
   async resolveTaxCurrency(
     invoice: Pick<InvoiceEntity, 'id' | 'currency' | 'issuedAt' | 'createdAt'>,
-    issuer: Pick<BillingIssuerConfig, 'country'>,
+    issuer: Pick<IssuerProfile, 'country'>,
     taxTotal: number | string,
   ): Promise<EInvoiceTaxCurrency | undefined> {
     const vatCurrency = vatAccountingCurrency(issuer.country);
@@ -126,7 +128,7 @@ export class InvoicePdfService {
   private async withTaxCurrency<T extends EInvoiceDocumentOptions>(
     options: T,
     invoice: InvoiceEntity,
-    issuer: BillingIssuerConfig,
+    issuer: IssuerProfile,
     taxTotal: number | string,
   ): Promise<T> {
     const taxCurrency = await this.resolveTaxCurrency(invoice, issuer, taxTotal);
@@ -141,8 +143,8 @@ export class InvoicePdfService {
   async buildStructuredXml(
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
-    buyer: CustomerProfileEntity,
+    issuer: IssuerProfile,
+    buyer: CustomerRecord,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
   ): Promise<{ xml: string; format: string; fileName: string }> {
@@ -190,7 +192,7 @@ export class InvoicePdfService {
     return { xml, format: definition.format, fileName: `${base}-${definition.format}.xml` };
   }
 
-  private formatDefinition(invoice: InvoiceEntity, buyer: CustomerProfileEntity) {
+  private formatDefinition(invoice: InvoiceEntity, buyer: CustomerRecord) {
     return this.einvoiceFormats
       ? this.einvoiceFormats.definition(invoice.einvoiceFormat ?? this.einvoiceFormats.resolveForBuyer(buyer))
       : {
@@ -204,7 +206,7 @@ export class InvoicePdfService {
   }
 
   /** CII embedded in the hybrid PDF: Factur-X profiles and XRechnung CII embed their own guideline; UBL formats embed EN 16931. */
-  private embeddedCiiProfile(invoice: InvoiceEntity, buyer: CustomerProfileEntity) {
+  private embeddedCiiProfile(invoice: InvoiceEntity, buyer: CustomerRecord) {
     const definition = this.formatDefinition(invoice, buyer);
 
     if (definition.syntax === 'cii') {
@@ -225,8 +227,8 @@ export class InvoicePdfService {
   async generateAndStore(
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
-    buyer: CustomerProfileEntity,
+    issuer: IssuerProfile,
+    buyer: CustomerRecord,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
   ): Promise<string> {
@@ -288,8 +290,8 @@ export class InvoicePdfService {
     invoice: InvoiceEntity,
     voidedAt: Date,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
-    buyer: CustomerProfileEntity,
+    issuer: IssuerProfile,
+    buyer: CustomerRecord,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
     note?: string | null,
@@ -356,8 +358,8 @@ export class InvoicePdfService {
   async generatePartialCreditDocumentAndStore(
     invoice: InvoiceEntity,
     issuedAt: Date,
-    issuer: BillingIssuerConfig,
-    buyer: CustomerProfileEntity,
+    issuer: IssuerProfile,
+    buyer: CustomerRecord,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
     creditNet: number,
@@ -475,8 +477,8 @@ export class InvoicePdfService {
   private async renderPdf(
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
-    buyer: CustomerProfileEntity,
+    issuer: IssuerProfile,
+    buyer: CustomerRecord,
     presentation = buildInvoicePdfPresentation(invoice),
     authenticityShortSha?: string,
   ): Promise<Uint8Array> {
@@ -500,14 +502,14 @@ export class InvoicePdfService {
  */
 export function applyDocumentCustomerReferences(
   document: Pick<InvoiceEntity, 'customerOrderReference' | 'buyerReference'>,
-  buyer: CustomerProfileEntity,
+  buyer: CustomerRecord,
   purchaseOrderReference: string,
-): { buyer: CustomerProfileEntity; purchaseOrderReference: string } {
+): { buyer: CustomerRecord; purchaseOrderReference: string } {
   const orderReference = document.customerOrderReference?.trim();
   const buyerReference = document.buyerReference?.trim();
 
   return {
-    buyer: buyerReference ? ({ ...buyer, buyerReference } as CustomerProfileEntity) : buyer,
+    buyer: buyerReference ? ({ ...buyer, buyerReference } as CustomerRecord) : buyer,
     purchaseOrderReference: orderReference || purchaseOrderReference,
   };
 }

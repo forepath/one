@@ -18,9 +18,13 @@ import {
   type InventoryWithdrawalRequest,
   normalizeInventoryError,
   type Shipment,
+  type ShipmentCarrier,
   type ShipmentItem,
   type ShipmentStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
+import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -46,14 +50,11 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 
-import { formatBillingDateTime, formatBillingMoney } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { CostCenterSelectComponent } from '../cost-centers/cost-center-select/cost-center-select.component';
 import { formatInventoryQuantity } from '../inventory/inventory-labels';
-import { numberInputValue } from '../optional-number-input.util';
-import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
-import { dbCopyIdItem } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { ShipmentCarrierFieldsComponent } from '../shipments/shipment-carrier-fields/shipment-carrier-fields.component';
 import {
@@ -145,6 +146,7 @@ export class AdminShipmentsPageComponent implements OnInit {
   readonly loading = toSignal(this.facade.loading$, { initialValue: false });
   readonly error = toSignal(this.facade.error$, { initialValue: null as string | null });
   readonly summary = toSignal(this.facade.summary$, { initialValue: null });
+  readonly carriers = toSignal(this.facade.carriers$, { initialValue: [] as ShipmentCarrier[] });
   readonly mutating = toSignal(this.facade.mutating$, { initialValue: false });
   readonly mutationError = toSignal(this.facade.mutationError$, { initialValue: null as string | null });
 
@@ -402,7 +404,7 @@ export class AdminShipmentsPageComponent implements OnInit {
       this.deleteOpen,
       this.removeOpen,
     ]) {
-      watchBillingMutationModalClose({
+      watchMutationModalClose({
         loading$: this.facade.mutating$,
         error$: this.facade.mutationError$,
         open,
@@ -464,12 +466,12 @@ export class AdminShipmentsPageComponent implements OnInit {
       case 'deliver':
         this.facade.clearError();
         this.target.set(shipment);
-        showBillingModal(this.deliverOpen);
+        showModal(this.deliverOpen);
         break;
       case 'delete':
         this.facade.clearError();
         this.target.set(shipment);
-        showBillingModal(this.deleteOpen);
+        showModal(this.deleteOpen);
         break;
       case 'copy-number':
         fpcCopyText(shipment.shipmentNumber);
@@ -486,14 +488,15 @@ export class AdminShipmentsPageComponent implements OnInit {
     this.facade.clearError();
     this.target.set(shipment);
     this.removeItem.set(item);
-    showBillingModal(this.removeOpen);
+    showModal(this.removeOpen);
   }
 
   private openCarrierDialog(shipment: Shipment, open: WritableSignal<boolean>): void {
     this.facade.clearError();
+    this.facade.loadCarriers();
     this.target.set(shipment);
     this.carrierForm.set(shipmentCarrierFormFrom(shipment));
-    showBillingModal(open);
+    showModal(open);
   }
 
   private openAddRequests(shipment: Shipment): void {
@@ -503,7 +506,7 @@ export class AdminShipmentsPageComponent implements OnInit {
     this.selectedCandidates.set([]);
     this.candidatesError.set(null);
     this.candidatesLoading.set(true);
-    showBillingModal(this.addOpen);
+    showModal(this.addOpen);
     this.service
       .listCandidates(shipment.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -530,7 +533,7 @@ export class AdminShipmentsPageComponent implements OnInit {
       currency: shipment.carrierCostCurrency ?? 'EUR',
       costCenterId: shipment.carrierCostCenterId ?? null,
     });
-    showBillingModal(this.costOpen);
+    showModal(this.costOpen);
   }
 
   patchCostForm(patch: Partial<{ amount: string; currency: string; costCenterId: string | null }>): void {

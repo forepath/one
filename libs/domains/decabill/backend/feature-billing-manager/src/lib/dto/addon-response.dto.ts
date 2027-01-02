@@ -1,7 +1,8 @@
+import { type CatalogCurrencyPriceDto, type CatalogPriceDto } from '@decabill/tax-currency-api';
+
 import type { AddonImplementationType } from '../entities/addon.entity';
 import type { BillingIntervalType } from '../entities/service-plan.entity';
 
-import type { CatalogCurrencyPriceDto, CatalogPriceDto } from './catalog-price.dto';
 import type { ChildAddonLinkDto } from './child-addons.dto';
 import type { CustomerPricedAttachedMeterDto } from './customer-pricing.dto';
 import type { AttachedMeterResponseDto } from './meter-response.dto';

@@ -1,8 +1,0 @@
-{
-  "name": "shared-backend-util-network-address",
-  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/domains/shared/backend/util-network-address/src",
-  "projectType": "library",
-  "tags": ["domain:shared", "scope:backend", "type:util"],
-  "targets": {}
-}

@@ -1,0 +1,22 @@
+{
+  "name": "shared-backend-util-tcp-port",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/backend/util-tcp-port/src",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:backend", "type:util", "license:agpl"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/backend/util-tcp-port",
+        "main": "libs/domains/shared/backend/util-tcp-port/src/index.ts",
+        "tsConfig": "libs/domains/shared/backend/util-tcp-port/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/backend/util-tcp-port/*.md",
+          "libs/domains/shared/backend/util-tcp-port/LICENSE"
+        ]
+      }
+    }
+  }
+}

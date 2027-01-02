@@ -64,8 +64,9 @@ Each process registers a heartbeat (~60s) with:
 Agent-manager processes (no Valkey) expose `GET /api/instance-status`. The
 controller **API** (or `QUEUE_ROLE=all`) scrapes API-key workspace endpoints about
 every 60 seconds and on each `update-check`, then upserts rows into controller Valkey
-(same 5-minute TTL as heartbeats). Without the periodic scrape, managers disappear
-from `/updates` a few minutes after the last check. OIDC workspaces are skipped.
+(kept for 24 hours, like heartbeats). Workspaces that sign in through OIDC are asked as
+well. A manager that misses three checks in a row counts as not reachable, see
+[Queues](./queues.md).
 Manager roles use `AGENT_MANAGER_ROLE` when set.
 
 ## Update check job

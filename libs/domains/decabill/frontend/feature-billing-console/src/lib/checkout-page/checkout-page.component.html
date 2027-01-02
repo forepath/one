@@ -435,7 +435,8 @@
                   Optional: your purchase order number and other references, printed on the order documents and
                   invoices.
                 </p>
-                <framework-customer-references-fields
+                <ng-container
+                  decabillReferenceFields
                   prefix="checkoutRefs"
                   [requireOrderReference]="orderReferenceRequired()"
                   [suggestionScope]="ownReferences"

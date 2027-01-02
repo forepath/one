@@ -1,3 +1,4 @@
+import { DEFAULT_ASSISTANT_TYPE } from '@forepath/agenstra/backend/feature-agent-manager';
 import {
   Column,
   CreateDateColumn,
@@ -33,7 +34,7 @@ export class StatisticsAgentEntity {
   @JoinColumn({ name: 'statistics_client_id' })
   statisticsClient?: StatisticsClientEntity;
 
-  @Column({ type: 'varchar', length: 50, default: 'opencode', name: 'agent_type' })
+  @Column({ type: 'varchar', length: 50, default: DEFAULT_ASSISTANT_TYPE, name: 'agent_type' })
   agentType!: string;
 
   @Column({ type: 'varchar', length: 255, nullable: true, name: 'name' })

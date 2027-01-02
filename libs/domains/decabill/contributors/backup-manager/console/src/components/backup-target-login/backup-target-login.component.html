@@ -1,0 +1,105 @@
+<fpc-item-card [title]="t.login">
+  <div class="row g-3">
+    @if (form().type === 's3') {
+      <div class="col-md-6">
+        <fpc-form-field forId="btAccessKey" [label]="t.accessKeyId" required>
+          <fpc-form-control
+            controlId="btAccessKey"
+            name="btAccessKey"
+            [(ngModel)]="form().accessKeyId"
+            autocomplete="off"
+            data-testid="btAccessKey"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="btSecretKey" [label]="t.secretAccessKey" [required]="!isStored('secretAccessKey')">
+          <fpc-form-control
+            controlId="btSecretKey"
+            name="btSecretKey"
+            [(ngModel)]="form().secretAccessKey"
+            inputType="password"
+            autocomplete="off"
+            [placeholder]="secretPlaceholder('secretAccessKey')"
+            data-testid="btSecretKey"
+          />
+        </fpc-form-field>
+      </div>
+    } @else {
+      <div class="col-md-6">
+        <fpc-form-field forId="btUsername" [label]="t.username" [required]="form().type !== 'webdav'">
+          <fpc-form-control
+            controlId="btUsername"
+            name="btUsername"
+            [(ngModel)]="form().username"
+            autocomplete="off"
+            data-testid="btUsername"
+          />
+        </fpc-form-field>
+      </div>
+      @if (form().type === 'sftp') {
+        <div class="col-md-6">
+          <fpc-form-field forId="btLogin" [label]="t.method">
+            <fpc-form-control
+              controlType="select"
+              controlId="btLogin"
+              name="btLogin"
+              [(ngModel)]="form().login"
+              data-testid="btLogin"
+            >
+              <option value="password">{{ t.password }}</option>
+              <option value="key">{{ t.key }}</option>
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+      @if (form().type === 'sftp' && form().login === 'key') {
+        <div class="col-12">
+          <fpc-form-field forId="btKey" [label]="t.key" [required]="!isStored('privateKey')">
+            <fpc-form-control
+              controlId="btKey"
+              name="btKey"
+              [(ngModel)]="form().privateKey"
+              controlType="textarea"
+              [rows]="5"
+              autocomplete="off"
+              [placeholder]="secretPlaceholder('privateKey') || '-----BEGIN OPENSSH PRIVATE KEY-----'"
+              data-testid="btKey"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field forId="btPassphrase" [label]="t.passphrase">
+            <fpc-form-control
+              controlId="btPassphrase"
+              name="btPassphrase"
+              [(ngModel)]="form().passphrase"
+              inputType="password"
+              autocomplete="off"
+              [placeholder]="secretPlaceholder('passphrase')"
+              data-testid="btPassphrase"
+            />
+          </fpc-form-field>
+        </div>
+      } @else {
+        <div class="col-md-6">
+          <fpc-form-field
+            forId="btPassword"
+            [label]="t.password"
+            [required]="form().type !== 'webdav' && !isStored('password')"
+          >
+            <fpc-form-control
+              controlId="btPassword"
+              name="btPassword"
+              [(ngModel)]="form().password"
+              inputType="password"
+              autocomplete="off"
+              [placeholder]="secretPlaceholder('password')"
+              data-testid="btPassword"
+            />
+          </fpc-form-field>
+        </div>
+      }
+    }
+  </div>
+</fpc-item-card>

@@ -1,4 +1,10 @@
-import { isAdministrativeRole, RequireScopes } from '@forepath/identity/backend';
+import {
+  ensureAdminForForeignRecord,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { isAdministrativeRole, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -26,8 +32,6 @@ import { BackordersRepository } from '../repositories/backorders.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { BackorderService } from '../services/backorder.service';
 import { ServiceSuspensionService } from '../services/service-suspension.service';
-import { ensureAdminForForeignRecord, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 /** Largest page of the backorder list. */
 const MAX_BACKORDERS_LIMIT = 100;
@@ -51,6 +55,7 @@ function parseBackorderStatuses(status?: string): BackorderStatus[] | undefined 
   return values as BackorderStatus[];
 }
 
+@SignedIn()
 @Controller('backorders')
 export class BackordersController {
   constructor(

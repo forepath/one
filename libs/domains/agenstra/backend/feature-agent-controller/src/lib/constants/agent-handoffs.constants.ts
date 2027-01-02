@@ -1,12 +1,3 @@
-/** Repeatable coordinator: recovers lost / stalled handoffs and undelivered responses (keep in sync with job-registry). */
-export const AGENT_HANDOFF_COORDINATOR_JOB_NAME = 'agent-handoff.coordinator';
-
-/** One handoff (`{ handoffId }`): target turn(s) plus response delivery (keep in sync with job-registry). */
-export const AGENT_HANDOFF_UNIT_JOB_NAME = 'agent-handoff.unit';
-
-/** BullMQ jobId namespace for unit jobs: `agent-handoff.<handoffId>`. */
-export const AGENT_HANDOFF_UNIT_JOB_ID_NAMESPACE = 'agent-handoff';
-
 /**
  * Repair turns after the first target turn when the target did not call `agenstra_handoff_respond`
  * (same bound as chat plan repair turns).

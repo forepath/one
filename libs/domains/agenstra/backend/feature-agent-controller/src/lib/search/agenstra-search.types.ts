@@ -1,3 +1,10 @@
+import type {
+  SearchDocument,
+  SearchIdsParams,
+  SearchIdsResult,
+} from '@forepath/agenstra/backend/util-contributor-host';
+
+/** Records of the agent controller itself. */
 export const AGENSTRA_SEARCH_ENTITY_TYPES = [
   'clients',
   'agents',
@@ -12,8 +19,6 @@ export const AGENSTRA_SEARCH_ENTITY_TYPES = [
   'import-configs',
   'environments',
   'users',
-  'opencode-providers',
-  'opencode-mcp-servers',
   'deployment-connections',
   'deployment-workflows',
   'deployment-runs',
@@ -21,68 +26,12 @@ export const AGENSTRA_SEARCH_ENTITY_TYPES = [
 
 export type AgenstraSearchEntityType = (typeof AGENSTRA_SEARCH_ENTITY_TYPES)[number];
 
-export interface AgenstraSearchDocument {
-  id: string;
-  entityType: AgenstraSearchEntityType;
-  clientId?: string | null;
-  clientIds?: string[];
-  instanceScoped?: boolean;
-  statisticsClientId?: string | null;
-  title?: string | null;
-  name?: string | null;
-  description?: string | null;
-  content?: string | null;
-  status?: string | null;
-  priority?: string | null;
-  pattern?: string | null;
-  filterType?: string | null;
-  filterDisplayName?: string | null;
-  filterReason?: string | null;
-  direction?: string | null;
-  interactionKind?: string | null;
-  entityEventType?: string | null;
-  originalEntityId?: string | null;
-  label?: string | null;
-  baseUrl?: string | null;
-  accountEmail?: string | null;
-  provider?: string | null;
-  importKind?: string | null;
-  agentType?: string | null;
-  variable?: string | null;
-  agentId?: string | null;
-  role?: string | null;
-  host?: string | null;
-  decision?: string | null;
-  kind?: string | null;
-  rule?: string | null;
-  wordCount?: number | null;
-  charCount?: number | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-  searchableText?: string | null;
-}
+/** Records of contributors have names of their own, see `searchRecords` in the host API. */
+export type AgenstraSearchDocument = SearchDocument;
 
-export interface AgenstraSearchUpsertInput {
-  entityType: AgenstraSearchEntityType;
-  document: AgenstraSearchDocument;
-}
+export type AgenstraSearchIdsParams = SearchIdsParams;
 
-export interface AgenstraSearchIdsParams {
-  entityType: AgenstraSearchEntityType;
-  query: string;
-  /** Mandatory client scope from auth context. Fail closed when empty unless instanceScoped. */
-  clientIds?: string | string[] | null;
-  /** Instance-admin scope for entities without clientId (e.g. atlassian connections). */
-  instanceScoped?: boolean;
-  additionalFilters?: Record<string, string | string[] | number | boolean | null | undefined>;
-  limit?: number;
-  offset?: number;
-}
-
-export interface AgenstraSearchIdsResult {
-  ids: string[];
-  total: number;
-}
+export type AgenstraSearchIdsResult = SearchIdsResult;
 
 export interface AgenstraReindexBatchResult {
   indexed: number;

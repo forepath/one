@@ -1,8 +1,8 @@
+import { type AgentsApi } from '@agenstra/agents-api';
+import { type AgentAssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 import { AgentsGateway } from '../gateways/agents.gateway';
-import { OpenCodeRuntimeService } from '../providers/opencode/opencode-runtime.service';
-import { AgentsRepository } from '../repositories/agents.repository';
 import { AgentContextApiService } from '../services/agent-context-api.service';
 import { AgentContextChangesService } from '../services/agent-context-changes.service';
 import { AgentDeploymentActionsService } from '../services/agent-deployment-actions.service';
@@ -30,8 +30,8 @@ describe('AgentsPermissionsController', () => {
     contextChanges = { decide: jest.fn().mockResolvedValue(['ctx_chg_1']) };
     deploymentActions = { decide: jest.fn().mockResolvedValue(['ctx_dep_1']) };
     controller = new AgentsPermissionsController(
-      agentsRepository as unknown as AgentsRepository,
-      runtime as unknown as OpenCodeRuntimeService,
+      agentsRepository as unknown as AgentsApi,
+      runtime as unknown as AgentAssistantsApi,
       gateway as unknown as AgentsGateway,
       contextApi as unknown as AgentContextApiService,
       contextChanges as unknown as AgentContextChangesService,
@@ -84,8 +84,8 @@ describe('AgentsPermissionsController', () => {
 
   it('reports deployment action replies as unknown when the service is not available', async () => {
     const bare = new AgentsPermissionsController(
-      agentsRepository as unknown as AgentsRepository,
-      runtime as unknown as OpenCodeRuntimeService,
+      agentsRepository as unknown as AgentsApi,
+      runtime as unknown as AgentAssistantsApi,
       gateway as unknown as AgentsGateway,
       contextApi as unknown as AgentContextApiService,
       contextChanges as unknown as AgentContextChangesService,

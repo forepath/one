@@ -108,7 +108,7 @@ Comprehensive checklist for deploying Decabill to production.
 
 ### Application
 
-- Run workers with `QUEUE_WORKER_CONCURRENCY` tuned to CPU and external API rate limits
+- Run workers with `QUEUE_WORKER_CONCURRENCY_<QUEUE>` tuned to CPU and external API rate limits
 - Scale worker replicas horizontally (multiple worker containers, same Valkey)
 - Keep scheduler as a single logical coordinator per deployment (one scheduler container)
 

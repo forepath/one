@@ -1,25 +1,29 @@
-import { RequireScopes } from '@forepath/identity/backend';
-import { BadRequestException, Body, Controller, Post } from '@nestjs/common';
+import {
+  normalizeStoredProviderDefaults,
+  resolveServiceTypeAllowedProviders,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
+import { BadRequestException, Body, Controller, Inject, Post } from '@nestjs/common';
 
 import { AvailabilityCheckDto } from '../dto/availability-check.dto';
 import { AvailabilityResponseDto } from '../dto/availability-response.dto';
-import { ServiceTypesRepository } from '../repositories/service-types.repository';
+import { SERVER_SERVICE_TYPES } from '../servers/constants/servers.tokens';
+import type { ServerServiceTypesApi } from '../servers/types/server-service-types.types';
 import { AvailabilityService } from '../services/availability.service';
 import { isProviderUsable, resolveOrderProvider } from '../utils/provider-availability.utils';
-import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
-import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 
+@SignedIn()
 @Controller('availability')
 @RequireScopes('subscriptions:write')
 export class AvailabilityController {
   constructor(
     private readonly availabilityService: AvailabilityService,
-    private readonly serviceTypesRepository: ServiceTypesRepository,
+    @Inject(SERVER_SERVICE_TYPES) private readonly serviceTypes: ServerServiceTypesApi,
   ) {}
 
   @Post('check')
   async check(@Body() dto: AvailabilityCheckDto): Promise<AvailabilityResponseDto> {
-    const serviceType = await this.serviceTypesRepository.findByIdOrThrow(dto.serviceTypeId);
+    const serviceType = await this.serviceTypes.get(dto.serviceTypeId);
     const typeAllowed = resolveServiceTypeAllowedProviders(serviceType);
     // AvailabilityCheckDto has no planId; treat the service-type allowlist as selectable.
     const provider = resolveOrderProvider(

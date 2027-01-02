@@ -1,4 +1,10 @@
 import {
+  CUSTOMER_CLOUD_ACCOUNT_NAME_MAX_LENGTH,
+  type CustomerCloudAccountStatus,
+  type ProviderEnvDefaultField,
+  type ServiceKind,
+} from '@forepath/decabill/backend/util-contributor-host';
+import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
@@ -9,13 +15,6 @@ import {
   IsUUID,
   MaxLength,
 } from 'class-validator';
-
-import type { ProviderEnvDefaultField } from '../../dto/provider-detail.dto';
-import type { ServiceKind } from '../../utils/service-kind.utils';
-import {
-  CUSTOMER_CLOUD_ACCOUNT_NAME_MAX_LENGTH,
-  type CustomerCloudAccountStatus,
-} from '../constants/customer-cloud.constants';
 
 /** Max service types one account can be assigned to. */
 const MAX_SERVICE_TYPES = 100;

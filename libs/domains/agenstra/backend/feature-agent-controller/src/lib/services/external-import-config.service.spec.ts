@@ -5,6 +5,7 @@ import { CreateExternalImportConfigDto } from '../dto/context-import/create-exte
 import { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
 import { ExternalImportKind, ExternalImportProviderId } from '../entities/external-import.enums';
 import { TicketStatus } from '../entities/ticket.enums';
+import { toImportConfigEvent } from '../notifications/context-import/context-import-events.utils';
 
 import { ExternalImportConfigService } from './external-import-config.service';
 
@@ -19,7 +20,7 @@ describe('ExternalImportConfigService', () => {
     createQueryBuilder: jest.fn(),
   };
   const clientsRepository = {
-    findAllIds: jest.fn().mockResolvedValue(['client-1']),
+    listIds: jest.fn().mockResolvedValue(['client-1']),
   };
   const searchIndex = {
     isEnabled: jest.fn().mockReturnValue(false),
@@ -157,7 +158,7 @@ describe('ExternalImportConfigService', () => {
     });
 
     it('publishes run_completed / run_failed and delete events through the publisher', async () => {
-      const publisher = { publishImportConfig: jest.fn() };
+      const publisher = { publish: jest.fn() };
       const publishing = new ExternalImportConfigService(
         mockRepo as unknown as Repository<ExternalImportConfigEntity>,
         clientsRepository as never,
@@ -171,13 +172,13 @@ describe('ExternalImportConfigService', () => {
       mockRepo.delete.mockResolvedValue({ affected: 1 });
 
       await publishing.recordRunOutcome('cfg-1', 'boom');
-      expect(publisher.publishImportConfig).toHaveBeenLastCalledWith('import_config.run_failed', row);
+      expect(publisher.publish).toHaveBeenLastCalledWith('import_config.run_failed', toImportConfigEvent(row));
 
       await publishing.recordRunOutcome('cfg-1', null);
-      expect(publisher.publishImportConfig).toHaveBeenLastCalledWith('import_config.run_completed', row);
+      expect(publisher.publish).toHaveBeenLastCalledWith('import_config.run_completed', toImportConfigEvent(row));
 
       await publishing.delete('cfg-1');
-      expect(publisher.publishImportConfig).toHaveBeenLastCalledWith('import_config.deleted', row);
+      expect(publisher.publish).toHaveBeenLastCalledWith('import_config.deleted', toImportConfigEvent(row));
     });
   });
 });

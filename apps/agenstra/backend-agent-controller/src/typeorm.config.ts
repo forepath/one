@@ -1,9 +1,6 @@
 import {
-  ControllerSettingsOverrideEntity,
   EgressEventIngestCursorEntity,
-  ClientIsolationSnapshotEntity,
   WorkspaceGraphSnapshotEntity,
-  ProvisioningReferenceEntity,
   StatisticsAgentEntity,
   StatisticsChatFilterDropEntity,
   StatisticsChatFilterFlagEntity,
@@ -41,14 +38,6 @@ import {
   TicketEntity,
   UserChatSessionReadStateEntity,
   UserEnvironmentReadStateEntity,
-  GlobalOpencodeConfigEntity,
-  ClientOpencodeConfigEntity,
-  OpencodeProviderEntity,
-  OpencodeMcpServerEntity,
-  McpOAuthPendingFlowEntity,
-  OpencodeLayerFileEntity,
-  OpencodeLayerFileSyncTargetEntity,
-  OpencodeConfigSyncTargetEntity,
 } from '@forepath/agenstra/backend/feature-agent-controller';
 import {
   ClientAgentCredentialEntity,
@@ -69,16 +58,12 @@ import {
   McpSettingsEntity,
   McpActivityEntity,
 } from '@forepath/identity/backend';
-import {
-  ActionCenterSilenceEntity,
-  InAppNotificationEntity,
-  InAppNotificationRecipientEntity,
-  WebhookDeliveryEntity,
-  WebhookEndpointEntity,
-  EmailDeliveryEntity,
-} from '@forepath/shared/backend';
+import { ActionCenterSilenceEntity } from '@forepath/shared/backend';
 import { CorrelationAwareTypeOrmLogger } from '@forepath/shared/backend/util-http-context';
 import { DataSource, DataSourceOptions } from 'typeorm';
+
+import { AREAS } from './areas';
+import { CONTRIBUTORS } from './contributors';
 
 function parseTypeOrmLogLevelsFromEnv(
   raw: string | undefined,
@@ -112,7 +97,6 @@ export const typeormConfig: DataSourceOptions = {
     ClientEntity,
     ClientAgentCredentialEntity,
     ClientUserEntity,
-    ProvisioningReferenceEntity,
     UserEntity,
     RevokedUserTokenEntity,
     UserPersonalAccessTokenEntity,
@@ -138,7 +122,6 @@ export const typeormConfig: DataSourceOptions = {
     StatisticsEgressEventEntity,
     StatisticsEntityEventEntity,
     EgressEventIngestCursorEntity,
-    ClientIsolationSnapshotEntity,
     WorkspaceGraphSnapshotEntity,
     TicketEntity,
     TicketCommentEntity,
@@ -167,21 +150,9 @@ export const typeormConfig: DataSourceOptions = {
     KnowledgeRelationEntity,
     UserChatSessionReadStateEntity,
     UserEnvironmentReadStateEntity,
-    GlobalOpencodeConfigEntity,
-    ClientOpencodeConfigEntity,
-    OpencodeProviderEntity,
-    OpencodeMcpServerEntity,
-    McpOAuthPendingFlowEntity,
-    OpencodeLayerFileEntity,
-    OpencodeLayerFileSyncTargetEntity,
-    OpencodeConfigSyncTargetEntity,
-    WebhookEndpointEntity,
-    WebhookDeliveryEntity,
-    EmailDeliveryEntity,
-    ControllerSettingsOverrideEntity,
     ActionCenterSilenceEntity,
-    InAppNotificationEntity,
-    InAppNotificationRecipientEntity,
+    ...AREAS.flatMap(({ entities = [] }) => entities),
+    ...CONTRIBUTORS.flatMap(({ entities = [] }) => entities),
   ],
   migrations: [
     'src/migrations/*.js',

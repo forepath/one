@@ -108,7 +108,9 @@ Unit jobs (`spooler.unit`) run in the worker inside the job's tenant. Files are 
 
 ## Spooler page
 
-The **Spooler** page in the administration lists the tenant's jobs, newest first, with counts per status. Completed printouts can be downloaded there, failed jobs retried and queued jobs cancelled.
+The **Spooler** page in the administration lists the tenant's jobs, newest first. Completed printouts can be downloaded there, failed jobs retried and queued jobs cancelled.
+
+The list follows the jobs by itself: new jobs and every change of a status appear about a second later, without a refresh. The view, the page and open menus stay as they are.
 
 Pages that print or download admin documents and exports (labels, movement documents, effort reports, invoice documents, dunning notices, collection case files, offers, supplier invoice documents, DATEV exports, accounting exports, receipts, statement files, VAT return CSVs, cost center journal CSVs, vehicle logbooks, accident reports, fleet files) spool the file and download it automatically once the job completed: the page polls the job (every second at first, then every 3 seconds) for up to 5 minutes. If the job takes longer, the page stops waiting and the file stays available on the Spooler page; a failed or cancelled printout shows its error.
 

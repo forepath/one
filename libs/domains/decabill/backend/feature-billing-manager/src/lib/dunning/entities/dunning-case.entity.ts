@@ -1,3 +1,5 @@
+import { CustomerType } from '@decabill/profiles-api';
+import { decimalTransformer, nullableDecimalTransformer } from '@forepath/shared/backend/util-database';
 import {
   Column,
   CreateDateColumn,
@@ -8,10 +10,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import type { CustomerType } from '../../constants/customer-type.constants';
 import { InvoiceEntity } from '../../entities/invoice.entity';
 import type { DunningCloseReason, DunningInterestRule, DunningStatus } from '../constants/dunning.constants';
-import { decimalTransformer, nullableDecimalTransformer } from '../utils/decimal.transformer';
 
 /** Dunning state of one overdue invoice (level, deadlines, charges, pause, suspension). */
 @Entity('billing_dunning_cases')

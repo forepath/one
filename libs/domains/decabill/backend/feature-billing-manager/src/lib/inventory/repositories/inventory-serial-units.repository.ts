@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { InventorySerialUnitStatus } from '../constants/inventory.constants';
 import { InventorySerialUnitEntity } from '../entities/inventory-serial-unit.entity';
 import { inventoryLikeTerm } from '../utils/inventory-query.utils';

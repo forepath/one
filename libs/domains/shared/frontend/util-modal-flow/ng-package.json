@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../../../../dist/libs/domains/shared/frontend/util-modal-flow",
+  "lib": {
+    "entryFile": "src/index.ts"
+  }
+}

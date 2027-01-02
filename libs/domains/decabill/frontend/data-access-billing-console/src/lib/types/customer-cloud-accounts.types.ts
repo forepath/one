@@ -1,3 +1,5 @@
+import { ORDER_PROVIDER_ACCOUNT_KEY } from '@forepath/decabill/frontend/util-contributor-host';
+
 import type { ProviderEnvDefaultField, ServiceKind } from './billing.types';
 
 /** Whether a plan lets customers run its services in their own cloud account. */
@@ -9,7 +11,7 @@ export type CustomerCloudPricingMode = 'standard' | 'custom';
 export type CustomerCloudAccountStatus = 'unverified' | 'valid' | 'invalid';
 
 /** Requested-config key of the chosen cloud account (orders, carts). */
-export const CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY = 'customerCloudAccountId';
+export const CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY = ORDER_PROVIDER_ACCOUNT_KEY;
 
 export interface CustomerCloudAccountServiceTypeRef {
   id: string;

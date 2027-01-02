@@ -118,7 +118,7 @@ Zuordnung im Frontend:
 
 - Der Routenparameter `:tab` wählt den aktiven Tab
 - Der eingebaute Inhalt „Details“ ist immer verfügbar
-- Erweiterungs-Tabs werden über `SERVICE_DETAIL_TAB_REGISTRY` aufgelöst, das aus den zur Kompilierzeit festgelegten `FIRST_PARTY_CONTRIBUTOR_UI_MODULES` (`tabComponents`) zusammengeführt wird; für registrierte Tabs ohne UI-Komponente erscheint ein Hinweis, dass sie nicht verfügbar sind
+- Erweiterungs-Tabs stammen aus den Konsolenteilen der Contributors (`serviceTabUi` in deren Stammdatei) und werden erst beim Öffnen geladen; für registrierte Tabs ohne Konsolenteil erscheint ein Hinweis, dass sie nicht verfügbar sind
 - Die Tab-Bezeichnungen der Contributors verwenden `tab.label` aus der API (nur der eingebaute Tab `details` ist im Host internationalisiert)
 - Zusätzliche Angular-Routen `routes.customer` / `routes.admin` und `navItems` aus diesen Modulen werden in die Konsolen-Shell übernommen (Container und die eigenen Stacks liefern keine; `/:tab` der Servicedetails existiert bereits)
 - Es gibt kein `DYNAMIC_FRONTEND_*` zur Laufzeit (dieses Repository verwendet keine Module Federation)
@@ -149,7 +149,7 @@ Dieselben Code-Module, die `serviceTabs` registrieren, können auch `jobs` regis
 
 `contributor-collect.coordinator` (standardmäßig alle 30 s) verteilt die Arbeit auf `contributor-collect.unit`-Jobs pro Mandant. Jede Einheit führt die fälligen Contributor-Jobs dieses Mandanten aus und isoliert dabei Fehler. Die Zeitstempel der Läufe liegen in `billing_contributor_job_runs`. Siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md).
 
-Die eigenen integrierten Stacks deklarieren derzeit keine zusätzlichen Tabs; produktspezifische Stack-Oberflächen werden als `ContributorUiModule`-Einträge zur Kompilierzeit ausgeliefert (derzeit leer) oder über `DYNAMIC_INTEGRATED_STACK_MODULES`. Deklarative script-Tabs werden an der Vorlage gespeichert und lassen sich über die script-Admin-API bearbeiten (siehe [Skripte](./scripts.md)).
+Die eigenen integrierten Stacks deklarieren derzeit keine zusätzlichen Tabs; produktspezifische Stack-Oberflächen werden im Konsolenteil eines Contributors ausgeliefert oder über `DYNAMIC_INTEGRATED_STACK_MODULES`. Deklarative script-Tabs werden an der Vorlage gespeichert und lassen sich über die script-Admin-API bearbeiten (siehe [Skripte](./scripts.md)).
 
 ## Zählerverlauf
 

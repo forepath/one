@@ -1,4 +1,4 @@
-import type { AgentEventEnvelope } from '../providers/agent-events.types';
+import type { AgentEventEnvelope } from '@forepath/agenstra/backend/util-contributor-host';
 
 import { AgentGraphReferencesService } from './agent-graph-references.service';
 

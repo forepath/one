@@ -11,6 +11,7 @@ Administratoren öffnen in der Billing Console **Administration → Dateien**. D
 Unterstützte Aktionen:
 
 - Ordner durchsuchen (Aufklappen bei Bedarf; „Aktualisieren“ lässt geöffnete Ordner offen und lädt deren Pfade neu)
+- Neue Dateien ohne Aktualisieren sehen: Etwa eine Sekunde nach dem Ablegen von Dateien laden die geöffneten Ordner im Hintergrund neu. Auswahl, geöffnete Ordner und offene Dialoge bleiben, wie sie sind
 - Eine einzelne Datei herunterladen
 - Einen Ordner (samt Unterbaum) als ZIP herunterladen
 - Eine Datei über die aufgedruckte Dokument-ID finden und herunterladen (wenn die Signierung aktiviert ist)

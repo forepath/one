@@ -539,7 +539,7 @@ export function mapAgentResponseObjectToDisplayRow(
   if (t === 'thinking') {
     const preview = extractThinkingPreviewText(r);
 
-    // OpenCode step-start used to emit phase "step"; ignore legacy noise.
+    // `step-start` used to emit phase "step"; ignore legacy noise.
     if (preview.trim().toLowerCase() === 'step') {
       return null;
     }
@@ -560,7 +560,7 @@ export function mapAgentResponseObjectToDisplayRow(
   if (t === 'status') {
     const subtype = typeof r['subtype'] === 'string' ? r['subtype'] : '';
 
-    // OpenCode step-finish / step markers: never render as timeline or markdown.
+    // `step-finish` and step markers: never render as timeline or markdown.
     if (subtype === 'step' || subtype.startsWith('step')) {
       return null;
     }

@@ -1,4 +1,5 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { getAuthenticatedUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -14,8 +15,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import type { RequestWithUser } from '../../utils/billing-access.utils';
-import { getAuthenticatedUserFromRequest } from '../../utils/billing-access.utils';
 import {
   CreateProjectTimeEntryDto,
   UpdateProjectTimeEntryDto,
@@ -24,6 +23,7 @@ import {
 } from '../dto/project-time-entry.dto';
 import { ProjectTimeEntriesService } from '../services/project-time-entries.service';
 
+@SignedIn()
 @Controller('projects/:projectId/time-entries')
 export class ProjectTimeEntriesController {
   constructor(private readonly timeEntriesService: ProjectTimeEntriesService) {}

@@ -1,12 +1,15 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
-  RequireScopes,
   ensureClientAccess,
   getUserFromRequest,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
+  Inject,
   Controller,
   Delete,
   Get,
@@ -28,7 +31,6 @@ import type { Response } from 'express';
 
 import { UPLOAD_THROTTLE } from '../constants/route-throttles.constants';
 import { AgenstraAttachmentOwnerType } from '../entities/attachment.enums';
-import { ClientsRepository } from '../repositories/clients.repository';
 import {
   AgenstraAttachmentsService,
   MAX_ATTACHMENT_BYTES,
@@ -45,11 +47,12 @@ function contentDispositionAttachment(filename: string): string {
   return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
 }
 
+@SignedIn()
 @Controller()
 export class AttachmentsController {
   constructor(
     private readonly attachments: AgenstraAttachmentsService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

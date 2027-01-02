@@ -1,4 +1,5 @@
-import type { TaxCategory } from '../constants/tax-category.constants';
+import type { TaxCategory } from '@decabill/tax-currency-api';
+
 import type { UpdateServicePlanDto } from '../dto/update-service-plan.dto';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';

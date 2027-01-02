@@ -1,0 +1,209 @@
+@if (!detailActive()) {
+  <div class="admin-profiles-container border-top d-flex flex-column flex-grow-1 min-h-0">
+    <fpc-page-header [title]="pageTitle" />
+
+    <!-- One data list: State (complete), Supplier, facts; ⋮ Custom data / Edit / Delete / Copy ID; bulk Delete. -->
+    <fpc-data-table
+      class="flex-grow-1 min-h-0"
+      [ariaLabel]="pageTitle"
+      [columns]="columns"
+      [rows]="profiles()"
+      paging="server"
+      [total]="total()"
+      [(page)]="paging.page"
+      [(pageSize)]="paging.pageSize"
+      persistKey="decabill-admin-supplier-profiles"
+      [(query)]="paging.search"
+      [searchPlaceholder]="searchPlaceholder"
+      [loading]="(loading$ | async) === true"
+      refreshable
+      (refresh)="paging.reload()"
+      [error]="(error$ | async) ?? null"
+      selectable
+      [(selected)]="selected"
+      [rowMenu]="rowMenu"
+      (rowAction)="onRowAction($event.row, $event.item.id)"
+      (rowActivate)="openDetail($event)"
+      emptyIcon="truck"
+      data-testid="admin-supplier-profiles-list"
+    >
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [disabled]="(creating$ | async) === true"
+        [ariaLabel]="addProfileAriaLabel"
+        [title]="addProfileAriaLabel"
+        (clicked)="openCreateModal()"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        fpcDataTableBatch
+        variant="danger"
+        [disabled]="selectedProfiles().length === 0"
+        (clicked)="confirmBulkDelete.set(true)"
+        data-testid="admin-supplier-profiles-bulk-delete"
+        iconOnly
+        [ariaLabel]="deleteLabel"
+        [title]="deleteLabel"
+      >
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </fpc-button>
+
+      <span fpcDataTableEmpty>
+        <fpc-empty-state
+          icon="truck"
+          size="sm"
+          message="No supplier profiles yet"
+          i18n-message="@@featureAdminSupplierProfiles-empty"
+        />
+      </span>
+      <ng-template fpcTableCell="updated" let-row>{{ formatDate(row.updatedAt) }}</ng-template>
+    </fpc-data-table>
+  </div>
+}
+<router-outlet (activate)="detailActive.set(true)" (deactivate)="detailActive.set(false)" />
+
+<fpc-confirm-dialog
+  [(open)]="confirmBulkDelete"
+  [title]="bulkDeleteTitle"
+  [message]="bulkDeleteMessage()"
+  [confirmLabel]="deleteLabel"
+  [danger]="true"
+  (confirmed)="deleteSelected()"
+/>
+
+<fpc-modal
+  [(open)]="createModalOpen"
+  size="lg"
+  i18n-title="@@featureAdminSupplierProfiles-createTitle"
+  title="Create supplier profile"
+>
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-supplier-profiles-mutation-error" />
+  }
+  <decabill-supplier-profile-fields [form]="createForm" prefix="create"> </decabill-supplier-profile-fields>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      (clicked)="submitCreate()"
+      [disabled]="(creating$ | async) === true"
+      i18n="@@featureAdminSupplierProfiles-create"
+    >
+      Create
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-modal
+  [(open)]="editModalOpen"
+  size="lg"
+  i18n-title="@@featureAdminSupplierProfiles-editTitle"
+  title="Edit supplier profile"
+>
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-supplier-profiles-mutation-error" />
+  }
+  <decabill-supplier-profile-fields [form]="editForm" prefix="edit">
+    <ng-container profileIdentity>
+      <div class="row">
+        <div class="col-md-6">
+          <fpc-form-field
+            forId="editSupplierNumber"
+            i18n-label="@@featureAdminSupplierProfiles-supplierNumber"
+            label="Supplier number"
+          >
+            <fpc-form-control
+              controlId="editSupplierNumber"
+              [value]="editForm.supplierNumber || ''"
+              readOnly
+              disabled
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field
+            forId="editDatevCreditorNumber"
+            i18n-label="@@featureAdminSupplierProfiles-datevCreditorNumber"
+            label="DATEV creditor number"
+          >
+            <fpc-form-control
+              controlId="editDatevCreditorNumber"
+              [value]="datevCreditorNumberDisplay(editForm.datevCreditorNumber)"
+              readOnly
+              disabled
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+    </ng-container>
+  </decabill-supplier-profile-fields>
+  @if (editForm.id) {
+    <fpc-collapsible-card
+      class="d-block mt-3"
+      title="Documents"
+      i18n-title="@@featureDocuments-sectionTitle"
+      collapseId="adminSupplierProfileDocuments"
+      [flush]="true"
+      data-testid="admin-supplier-profile-documents"
+    >
+      <ng-container
+        decabillLinkedDocuments
+        linkType="supplier_profile"
+        [targetId]="editForm.id"
+        [hostModalOpen]="editModalOpen"
+      />
+    </fpc-collapsible-card>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      (clicked)="submitEdit()"
+      [disabled]="(updating$ | async) === true"
+      i18n="@@featureAdminSupplierProfiles-save"
+    >
+      Save
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="deleteModalOpen"
+  i18n-title="@@featureAdminSupplierProfiles-deleteTitle"
+  title="Delete supplier profile"
+  i18n-confirmLabel="@@featureAdminSupplierProfiles-delete"
+  confirmLabel="Delete"
+  [danger]="true"
+  [busy]="(deleting$ | async) === true"
+  (confirmed)="confirmDelete()"
+>
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-supplier-profiles-mutation-error" />
+  }
+  <p i18n="@@featureAdminSupplierProfiles-deleteConfirm">Delete this supplier profile?</p>
+  <p class="text-danger mb-0">
+    <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+    <span i18n="@@featureAdminSupplierProfiles-cannotUndo">This action cannot be undone.</span>
+  </p>
+</fpc-confirm-dialog>
+
+<decabill-custom-data-dialog
+  [(open)]="customDataModalOpen"
+  kind="supplier"
+  [name]="customDataProfile ? profilePrimaryTitle(customDataProfile) : ''"
+  [stored]="customData()"
+  [conflict]="customDataModalOpen() ? conflict() : null"
+  [saving]="customDataSaving()"
+  [error]="mutationError()"
+  (saved)="saveCustomData($event)"
+  (conflictClosed)="closeConflict()"
+/>
+<decabill-profile-conflict-dialog
+  [stored]="editStored()"
+  [current]="editModalOpen() ? conflict() : null"
+  [toValues]="toEditValues"
+  [readMine]="readEditValues"
+  (resolved)="continueEdit($event)"
+  (closed)="closeConflict()"
+/>

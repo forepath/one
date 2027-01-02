@@ -87,6 +87,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-websocket-tickets-label:Live updates: tickets`,
       description: $localize`:@@identityPatScope-websocket-tickets-description:Ticket socket (events stay limited by the other scopes)`,
     },
+    'websocket:live': {
+      label: $localize`:@@identityPatScope-websocket-live-label:Live updates: changes`,
+      description: $localize`:@@identityPatScope-websocket-live-description:Notices about changed entries (stay limited by the other scopes)`,
+    },
     'websocket:pages': {
       label: $localize`:@@identityPatScope-websocket-pages-label:Live updates: pages`,
       description: $localize`:@@identityPatScope-websocket-pages-description:Page socket (events stay limited by the other scopes)`,
@@ -302,6 +306,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
     webhooks: {
       label: $localize`:@@identityPatScope-webhooks-label:Webhooks`,
       description: $localize`:@@identityPatScope-webhooks-description:Webhook endpoints`,
+    },
+    queues: {
+      label: $localize`:@@identityPatScope-queues-label:Queues`,
+      description: $localize`:@@identityPatScope-queues-description:Background jobs, schedules and the state of the services`,
     },
     updates: {
       label: $localize`:@@identityPatScope-updates-label:Updates`,

@@ -15,7 +15,10 @@ import { PublicWithdrawalService } from '../services/public-withdrawal.service';
 export const PUBLIC_WITHDRAWAL_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
 
 @Controller('public/withdrawal')
-@Public()
+@Public({
+  reason: 'Customers can withdraw without signing in, as the law requires',
+  protectedBy: 'one-time code by email and request limit',
+})
 @Throttle(PUBLIC_WITHDRAWAL_THROTTLE)
 export class PublicWithdrawalController {
   constructor(private readonly publicWithdrawalService: PublicWithdrawalService) {}

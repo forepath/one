@@ -1,0 +1,8 @@
+{
+  "name": "shared-shared-util-checkbox-tasks",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/shared/util-checkbox-tasks/src",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:shared", "type:util", "license:agpl"],
+  "targets": {}
+}

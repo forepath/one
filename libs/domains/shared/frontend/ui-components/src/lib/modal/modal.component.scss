@@ -11,6 +11,14 @@ $modal-close-size: var(--fpc-control-height-sm, 1.875rem);
   display: contents;
 }
 
+// Hidden, not closed: the content keeps its state and its scroll position.
+:host(.fpc-modal--covered) {
+  .fpc-modal__backdrop,
+  .fpc-modal__modal {
+    visibility: hidden;
+  }
+}
+
 // Accent tokens on `.modal-content` (host is `display: contents`, so vars live on a real box). Kept for consumers that
 // read them; the close button itself is quiet and only takes the accent as its hover ink (danger / warning).
 .modal-content {

@@ -113,7 +113,7 @@ describe('KnowledgeTreeService', () => {
   });
 
   describe('knowledge node webhooks', () => {
-    const notificationPublisher = { publishKnowledgeNode: jest.fn() };
+    const notificationPublisher = { publish: jest.fn() };
     const publishing = new KnowledgeTreeService(
       nodeRepo,
       relationRepo,
@@ -151,11 +151,11 @@ describe('KnowledgeTreeService', () => {
         content: 'secret body',
       } as never);
 
-      expect(notificationPublisher.publishKnowledgeNode).toHaveBeenCalledTimes(1);
-      const [type, payload] = notificationPublisher.publishKnowledgeNode.mock.calls[0];
+      expect(notificationPublisher.publish).toHaveBeenCalledTimes(1);
+      const [type, event] = notificationPublisher.publish.mock.calls[0];
 
       expect(type).toBe('knowledge_node.created');
-      expect(payload).toEqual(
+      expect(event.data).toEqual(
         expect.objectContaining({
           id: 'new-page',
           clientId: 'client-1',
@@ -163,7 +163,7 @@ describe('KnowledgeTreeService', () => {
           title: 'Runbook',
         }),
       );
-      expect(JSON.stringify(payload)).not.toContain('secret body');
+      expect(JSON.stringify(event)).not.toContain('secret body');
     });
 
     it('publishes knowledge_node.deleted after the node was removed', async () => {
@@ -181,9 +181,11 @@ describe('KnowledgeTreeService', () => {
 
       await publishing.deleteNode('node-1');
 
-      expect(notificationPublisher.publishKnowledgeNode).toHaveBeenCalledWith(
+      expect(notificationPublisher.publish).toHaveBeenCalledWith(
         'knowledge_node.deleted',
-        expect.objectContaining({ id: 'node-1', clientId: 'client-1', title: 'Old' }),
+        expect.objectContaining({
+          data: expect.objectContaining({ id: 'node-1', clientId: 'client-1', title: 'Old' }),
+        }),
       );
     });
   });

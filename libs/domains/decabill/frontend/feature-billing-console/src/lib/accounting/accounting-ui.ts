@@ -12,6 +12,13 @@ import type {
   AccountingVatReturnStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
+  BILLING_CHART_RESPONSIVE,
+  billingChartTimeAxis,
+  billingLocale,
+  DEFAULT_BILLING_CURRENCY,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import {
   FPC_CHART_GRID,
   FPC_CHART_LEGEND,
   FPC_CHART_LEGEND_SCROLL,
@@ -25,6 +32,7 @@ import {
   type FpcBadgeTone,
   type FpcTableState,
 } from '@forepath/shared/frontend/ui-components';
+import { localDay } from '@forepath/shared/shared/util-iso-dates';
 import type {
   ApexAxisChartSeries,
   ApexChart,
@@ -36,9 +44,6 @@ import type {
   ApexXAxis,
   ApexYAxis,
 } from 'ng-apexcharts';
-
-import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
-import { billingLocale, DEFAULT_BILLING_CURRENCY, formatBillingMoney } from '../billing-format';
 
 // ---- Values / dates / files ----
 
@@ -64,16 +69,8 @@ export function accountingPercent(ratio: number | null | undefined): string {
   return new Intl.NumberFormat(billingLocale(), { style: 'percent', maximumFractionDigits: 1 }).format(ratio ?? 0);
 }
 
-export function accountingIsoDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-
-  return `${y}-${m}-${d}`;
-}
-
 export function accountingToday(): string {
-  return accountingIsoDate(new Date());
+  return localDay();
 }
 
 /** Jan 1 of the current year (default range start of statistics). */
@@ -91,17 +88,6 @@ export function accountingPreviousMonth(): string {
   const date = new Date(now.getFullYear(), now.getMonth() - 1, 1);
 
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-}
-
-/** Saves a downloaded file via an object URL (same as the DATEV export download). */
-export function saveAccountingBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
 }
 
 /** Viewed tenant of a request (`null` = own tenant). */

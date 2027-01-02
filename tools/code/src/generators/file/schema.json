@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "File",
+  "title": "File Generator",
+  "description": "Creates one file of an area or contributor in its folder, with its test and the entry in the registration",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "client",
+        "component",
+        "controller",
+        "dto",
+        "entity",
+        "events",
+        "guard",
+        "job",
+        "listener",
+        "migration",
+        "page",
+        "repository",
+        "service",
+        "state",
+        "types",
+        "utils",
+        "webhook",
+        "worker",
+        "api-service"
+      ],
+      "description": "Kind of file",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "Which kind of file?"
+    },
+    "name": {
+      "type": "string",
+      "description": "Name without ending, such as offer-issue",
+      "$default": {
+        "$source": "argv",
+        "index": 1
+      },
+      "x-prompt": "Which name?"
+    },
+    "library": {
+      "type": "string",
+      "description": "Folder or Nx name of the library, such as libs/domains/decabill/areas/offers/backend",
+      "x-prompt": "Which library?"
+    },
+    "topic": {
+      "type": "string",
+      "description": "Optional subfolder that groups a topic, such as bank-import"
+    }
+  },
+  "required": ["kind", "name", "library"]
+}

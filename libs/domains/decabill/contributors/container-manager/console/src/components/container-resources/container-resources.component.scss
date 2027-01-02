@@ -1,0 +1,23 @@
+:host {
+  display: contents;
+}
+
+// The same header as the sticky titles of the panels, so that both have the same height.
+.container-resources__header {
+  flex-shrink: 0;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+// The search and the scrolling list fill the rest of the column.
+.container-resources__list {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.container-resources__text {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

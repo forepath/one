@@ -33,6 +33,9 @@ describe('resolveApiWebsocketUrl', () => {
     expect(resolveApiWebsocketUrl('http://localhost:3100/socket/clients', 'action-center')).toBe(
       'http://localhost:3100/socket/action-center',
     );
+    expect(resolveApiWebsocketUrl('http://localhost:3200/socket/billing', 'live')).toBe(
+      'http://localhost:3200/socket/live',
+    );
     expect(resolveApiWebsocketUrl('http://localhost:3200/socket/billing', 'action-center')).toBe(
       'http://localhost:3200/socket/action-center',
     );

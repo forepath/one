@@ -1,9 +1,8 @@
+import { TaxCategory, type LineItemInput } from '@decabill/tax-currency-api';
 import type { Translate } from '@forepath/shared/backend';
 
-import { TaxCategory } from '../../constants/tax-category.constants';
 import { resolveProjectPricing } from '../../projects/utils/project-pricing.utils';
 import { NO_START_RATES } from '../../services/start-rates.service';
-import type { LineItemInput } from '../../services/tax-calculation.service';
 import { withoutInternalPricing } from '../../utils/internal-pricing-visibility.util';
 import type { AdminOfferLineResponseDto, OfferProjectTemplateLineDto, OfferStandardLineDto } from '../dto/offer.dto';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';

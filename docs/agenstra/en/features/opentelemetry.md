@@ -69,7 +69,7 @@ On module init, the process logs one line:
 
 ### Controller-specific
 
-When BullMQ is configured, the controller registers **`queueNames`** for the notifications queue and exposes BullMQ job-count gauges (`bullmq_queue_jobs_waiting`, `active`, `delayed`, `paused`, `completed`, `failed`) labeled by queue name.
+When BullMQ is configured, the controller exposes BullMQ job-count gauges (`bullmq_queue_jobs_waiting`, `active`, `delayed`, `paused`, `completed`, `failed`) labeled by queue name.
 
 Domain gauges (meter `forepath.agenstra`, polled every 60 seconds when OTEL is enabled and the process serves the HTTP API, `QUEUE_ROLE` `api` or `all`). Every poll replaces the series of a gauge, so series of deleted workspaces disappear. Label values outside a known list are reported as `other`.
 
@@ -93,7 +93,7 @@ Domain gauges (meter `forepath.agenstra`, polled every 60 seconds when OTEL is e
 | `agenstra.chat_plans`      | `status`                                     | Chat plans (instance-wide)                                                                                             |
 | `agenstra.entity_events`   | `entity_type`, `event_type`                  | Recorded entity lifecycle events (statistics, instance-wide)                                                           |
 
-`filter_type` is one of `message-filters-incoming`, `message-filters-outgoing`, `incoming-example`, `outgoing-example`, `bidirectional-example`, `noop`, `unknown` (the manager reported none) or `other`.
+`filter_type` is one of `message-filters-incoming`, `message-filters-outgoing`, `unknown` (the manager reported none) or `other`.
 
 Event counters (meter `forepath.agenstra`, recorded by every process that handles the event; aggregate with `sum by`):
 

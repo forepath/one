@@ -1,0 +1,12 @@
+<pre
+  #viewport
+  class="log-output mb-0"
+  [class.log-output--error]="tone() === 'error'"
+  [class.log-output--panel]="look() === 'panel'"
+  tabindex="0"
+  [attr.role]="live() ? 'log' : null"
+  [attr.aria-live]="live() ? 'polite' : null"
+  [attr.aria-relevant]="live() ? 'additions' : null"
+  [attr.aria-label]="ariaLabel()"
+  (scroll)="rememberPosition(viewport)"
+>@for (line of lines(); track $index) {<span class="log-output__line">@for (token of line; track $index) {<span [class]="'log-output__token--' + token.kind">{{ token.text }}</span>}</span>}</pre>

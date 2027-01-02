@@ -1,0 +1,27 @@
+---
+id: move-into-area
+name: Move Old Code into an Area
+description: Move code from the large libraries into an area or contributor. Temporary, until the migration is finished
+---
+# Move Old Code into an Area
+
+1. **Record** what exists before: routes with their access, tables, jobs, events, pages. Nothing of it may change.
+2. **List everything** that belongs to the topic, and everybody who uses it. Use the command `impact`.
+3. **Create the target** with the generator (`add-area`, `add-contributor`).
+4. **Move with `git mv`,** so that the history stays. Change the imports in the same step, and the content only where the rules ask for it.
+5. **Front door:** what others use goes into `api`. Calls in the wrong direction become events or interfaces.
+6. **Access:** guards, decorators and checks in the service move together with their route.
+7. **Stored names stay:** tables, migrations, job names, event names, environment variables, routes, texts.
+8. **Tests move along,** and missing ones are written.
+9. **Delete the old place.** No second copy, no forwarding exports that nobody uses.
+10. **Compare** with the record from step 1.
+11. **Record the smaller number** of old violations: `node tools/structure/check.mjs --update`.
+12. **Update** the state of the migration in the rules `areas` and `contributors`.
+
+## Checks
+
+```bash
+npx nx run structure:check
+npx nx lint <project>
+npx nx test <project> --maxWorkers=1
+```

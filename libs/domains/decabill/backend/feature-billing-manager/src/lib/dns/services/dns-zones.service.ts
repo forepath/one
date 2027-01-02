@@ -1,19 +1,25 @@
+import {
+  DNS_LABEL_MODES,
+  type DnsLabelMode,
+  type DnsProvider,
+  type DnsZoneCreator,
+  type DnsZoneKind,
+  normalizeZoneName,
+  toDnsHttpException,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { UsersRepository } from '@forepath/identity/backend';
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { ServicePlansRepository } from '../../repositories/service-plans.repository';
-import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
-import { DNS_LABEL_MODES, type DnsLabelMode, type DnsZoneCreator, type DnsZoneKind } from '../constants/dns.constants';
+import { DnsEventsService } from '../../notifications/dns/dns-events.service';
+import { DNS_PLANS, DNS_SERVICES } from '../constants/dns.tokens';
 import type { CustomerDnsAccountEntity } from '../entities/customer-dns-account.entity';
 import type { DnsZoneEntity } from '../entities/dns-zone.entity';
 import { DnsProviderFactory } from '../providers/dns-provider.factory';
-import type { DnsProvider } from '../providers/dns-provider.interface';
 import { DnsZoneGrantsRepository } from '../repositories/dns-zone-grants.repository';
 import { DnsZonesRepository, type DnsZoneListFilter } from '../repositories/dns-zones.repository';
 import { ServicePlanDnsZonesRepository } from '../repositories/service-plan-dns-zones.repository';
-import { toDnsHttpException } from '../utils/dns-errors.utils';
-import { normalizeZoneName } from '../utils/dns-name.utils';
+import type { DnsPlansApi } from '../types/dns-plans.types';
+import type { DnsServicesApi } from '../types/dns-services.types';
 
 import { CustomerDnsAccountsService } from './customer-dns-accounts.service';
 
@@ -70,11 +76,11 @@ export class DnsZonesService {
     private readonly zonesRepository: DnsZonesRepository,
     private readonly grantsRepository: DnsZoneGrantsRepository,
     private readonly planZonesRepository: ServicePlanDnsZonesRepository,
-    private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
+    @Inject(DNS_PLANS) private readonly plans: DnsPlansApi,
+    @Inject(DNS_SERVICES) private readonly services: DnsServicesApi,
     private readonly usersRepository: UsersRepository,
     private readonly providerFactory: DnsProviderFactory,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: DnsEventsService,
     private readonly customerAccounts: CustomerDnsAccountsService,
   ) {}
 
@@ -318,7 +324,7 @@ export class DnsZonesService {
       throw new ConflictException('The zone is still granted to services; remove the grants first');
     }
 
-    if ((await this.subscriptionItemsRepository.countByDnsZoneId(zone.id)) > 0) {
+    if ((await this.services.countByDnsZoneId(zone.id)) > 0) {
       throw new ConflictException('Service host names still live in this zone');
     }
 
@@ -365,8 +371,13 @@ export class DnsZonesService {
   ): Promise<Array<{ planId: string; planName: string | null; labelMode: DnsLabelMode }>> {
     await this.zonesRepository.findByIdOrThrow(zoneId);
     const rows = await this.planZonesRepository.findByZoneId(zoneId);
+    const names = await this.plans.listNames(rows.map((row) => row.planId));
 
-    return rows.map((row) => ({ planId: row.planId, planName: row.plan?.name ?? null, labelMode: row.labelMode }));
+    return rows.map((row) => ({
+      planId: row.planId,
+      planName: names.get(row.planId) ?? null,
+      labelMode: row.labelMode,
+    }));
   }
 
   async setPlanOffers(
@@ -392,7 +403,7 @@ export class DnsZonesService {
 
       seen.add(offer.planId);
       // Tenant-filtered: plans of other tenants are "not found".
-      await this.servicePlansRepository.findByIdOrThrow(offer.planId);
+      await this.plans.assertExists(offer.planId);
     }
 
     await this.planZonesRepository.replaceForZone(
@@ -409,7 +420,7 @@ export class DnsZonesService {
     planId: string,
   ): Promise<Array<{ zoneId: string; zoneName: string | null; labelMode: DnsLabelMode }>> {
     // Tenant-filtered: plans of other tenants are "not found".
-    await this.servicePlansRepository.findByIdOrThrow(planId);
+    await this.plans.assertExists(planId);
     const rows = await this.planZonesRepository.findByPlanId(planId);
 
     return rows.map((row) => ({ zoneId: row.zoneId, zoneName: row.zone?.name ?? null, labelMode: row.labelMode }));
@@ -420,7 +431,7 @@ export class DnsZonesService {
     planId: string,
     offers: DnsPlanZoneOfferInput[],
   ): Promise<Array<{ zoneId: string; zoneName: string | null; labelMode: DnsLabelMode }>> {
-    await this.servicePlansRepository.findByIdOrThrow(planId);
+    await this.plans.assertExists(planId);
     const seen = new Set<string>();
 
     for (const offer of offers) {

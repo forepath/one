@@ -1,0 +1,2207 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template" target-language="de">
+    <body>
+      <trans-unit id="container-manager-blockIo" datatype="html">
+        <source>Block I/O</source>
+        <target>Block-E/A</target>
+      </trans-unit>
+      <trans-unit id="container-manager-cancel" datatype="html">
+        <source>Cancel</source>
+        <target>Abbrechen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-closeSidebar" datatype="html">
+        <source>Close resources panel</source>
+        <target>Ressourcenbereich schließen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-colImage" datatype="html">
+        <source>Image</source>
+        <target>Image</target>
+      </trans-unit>
+      <trans-unit id="container-manager-collectedAt" datatype="html">
+        <source>Collected</source>
+        <target>Erfasst</target>
+      </trans-unit>
+      <trans-unit id="container-manager-composeActionsAria" datatype="html">
+        <source>Compose project actions</source>
+        <target>Aktionen des Compose-Projekts</target>
+      </trans-unit>
+      <trans-unit id="container-manager-composeFile" datatype="html">
+        <source>Compose file</source>
+        <target>Compose-Datei</target>
+      </trans-unit>
+      <trans-unit id="container-manager-composeName" datatype="html">
+        <source>Project name</source>
+        <target>Projektname</target>
+      </trans-unit>
+      <trans-unit id="container-manager-composeNameHint" datatype="html">
+        <source>Lower-case letters, digits, - and _. The files go to /opt/compose/&lt;name&gt;.</source>
+        <target>Kleinbuchstaben, Ziffern, - und _. Die Dateien landen in /opt/compose/&lt;Name&gt;.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-containerActionsAria" datatype="html">
+        <source>Container actions</source>
+        <target>Container-Aktionen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-copied" datatype="html">
+        <source>Copied</source>
+        <target>Kopiert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-copyReference" datatype="html">
+        <source>Copy name</source>
+        <target>Namen kopieren</target>
+      </trans-unit>
+      <trans-unit id="container-manager-cpu" datatype="html">
+        <source>CPU</source>
+        <target>CPU</target>
+      </trans-unit>
+      <trans-unit id="container-manager-cpuHistoryTitle" datatype="html">
+        <source>CPU</source>
+        <target>CPU</target>
+      </trans-unit>
+      <trans-unit id="container-manager-cpuSeries" datatype="html">
+        <source>CPU %</source>
+        <target>CPU %</target>
+      </trans-unit>
+      <trans-unit id="container-manager-editCompose" datatype="html">
+        <source>Edit compose files</source>
+        <target>Compose-Dateien bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-envFile" datatype="html">
+        <source>.env (optional)</source>
+        <target>.env (optional)</target>
+      </trans-unit>
+      <trans-unit id="container-manager-envFileHint" datatype="html">
+        <source>Variables for the compose file. Stored encrypted; empty removes the file.</source>
+        <target>Variablen für die Compose-Datei. Verschlüsselt gespeichert; leer entfernt die Datei.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-errorComposeBusy" datatype="html">
+        <source>Too many compose files are being read at the moment. Try again shortly.</source>
+        <target>Gerade werden zu viele Compose-Dateien gelesen. Versuchen Sie es gleich noch einmal.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-errorComposeTooComplex" datatype="html">
+        <source>The compose file is too complex. Use fewer YAML references, services or list entries.</source>
+        <target>Die Compose-Datei ist zu komplex. Verwenden Sie weniger YAML-Referenzen, Dienste oder Listeneinträge.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-errorComposeTooLarge" datatype="html">
+        <source>The compose file or the .env file is too large.</source>
+        <target>Die Compose-Datei oder die .env-Datei ist zu groß.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factAttachable" datatype="html">
+        <source>Single containers can join</source>
+        <target>Einzelne Container können beitreten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factCompose" datatype="html">
+        <source>Compose project</source>
+        <target>Compose-Projekt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factConfigFiles" datatype="html">
+        <source>Compose files</source>
+        <target>Compose-Dateien</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factCreated" datatype="html">
+        <source>Created</source>
+        <target>Erstellt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factDriver" datatype="html">
+        <source>Driver</source>
+        <target>Treiber</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factGateways" datatype="html">
+        <source>Gateways</source>
+        <target>Gateways</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factHealth" datatype="html">
+        <source>Health check</source>
+        <target>Health-Check</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factId" datatype="html">
+        <source>ID</source>
+        <target>ID</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factInternal" datatype="html">
+        <source>Internal</source>
+        <target>Intern</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factMountpoint" datatype="html">
+        <source>Mount point</source>
+        <target>Mount-Punkt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factPorts" datatype="html">
+        <source>Ports</source>
+        <target>Ports</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factRestarts" datatype="html">
+        <source>Restarts</source>
+        <target>Neustarts</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factRunning" datatype="html">
+        <source>Running</source>
+        <target>Laufend</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factScope" datatype="html">
+        <source>Scope</source>
+        <target>Scope</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factServices" datatype="html">
+        <source>Services</source>
+        <target>Dienste</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factSize" datatype="html">
+        <source>Size</source>
+        <target>Größe</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factState" datatype="html">
+        <source>State</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factSubnets" datatype="html">
+        <source>Subnets</source>
+        <target>Subnetze</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factTags" datatype="html">
+        <source>Tags</source>
+        <target>Tags</target>
+      </trans-unit>
+      <trans-unit id="container-manager-factWorkingDir" datatype="html">
+        <source>Directory</source>
+        <target>Verzeichnis</target>
+      </trans-unit>
+      <trans-unit id="container-manager-groupCompose" datatype="html">
+        <source>Compose projects</source>
+        <target>Compose-Projekte</target>
+      </trans-unit>
+      <trans-unit id="container-manager-groupContainers" datatype="html">
+        <source>Containers</source>
+        <target>Container</target>
+      </trans-unit>
+      <trans-unit id="container-manager-groupImages" datatype="html">
+        <source>Images</source>
+        <target>Images</target>
+      </trans-unit>
+      <trans-unit id="container-manager-groupNetworks" datatype="html">
+        <source>Networks</source>
+        <target>Netzwerke</target>
+      </trans-unit>
+      <trans-unit id="container-manager-groupVolumes" datatype="html">
+        <source>Volumes</source>
+        <target>Volumes</target>
+      </trans-unit>
+      <trans-unit id="container-manager-hostLimits" datatype="html">
+        <source>Memory limits: <x id="limited"/> of <x id="total"/></source>
+        <target>Speicherlimits: <x id="limited"/> von <x id="total"/></target>
+      </trans-unit>
+      <trans-unit id="container-manager-hostUnlimited" datatype="html">
+        <source>without a limit: <x id="count"/></source>
+        <target>ohne Limit: <x id="count"/></target>
+      </trans-unit>
+      <trans-unit id="container-manager-inUseHint" datatype="html">
+        <source>In use by containers: remove or recreate them first</source>
+        <target>Von Containern genutzt: diese zuerst entfernen oder neu erstellen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-installDocker" datatype="html">
+        <source>Install Docker</source>
+        <target>Docker installieren</target>
+      </trans-unit>
+      <trans-unit id="container-manager-installingDocker" datatype="html">
+        <source>Installing Docker. This can take a few minutes; the list refreshes on its own.</source>
+        <target>Docker wird installiert. Das kann einige Minuten dauern; die Liste aktualisiert sich selbst.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-leftOverRemoveText" datatype="html">
+        <source> This project is left over from <x id="INTERPOLATION" equiv-text="{{ owner.label }}"/>. It may still be running. If you keep the volumes and want to install the application again, note the passwords from its .env file first. </source>
+        <target> Dieses Projekt ist von <x id="INTERPOLATION" equiv-text="{{ owner.label }}"/> übrig geblieben. Es kann noch laufen. Wenn Sie die Volumes behalten und die Anwendung erneut installieren möchten, notieren Sie vorher die Passwörter aus der Datei .env. </target>
+      </trans-unit>
+      <trans-unit id="container-manager-leftOverTitle" datatype="html">
+        <source>Left over from <x id="module" equiv-text="owner.label"/>, which does not know this project on this server any more. You can only remove it.</source>
+        <target>Übrig geblieben von <x id="module" equiv-text="owner.label"/>: Das Projekt ist dort auf diesem Server nicht mehr bekannt. Sie können es nur entfernen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-limitValue" datatype="html">
+        <source>limit <x id="value"/></source>
+        <target>Limit <x id="value"/></target>
+      </trans-unit>
+      <trans-unit id="container-manager-limitsCard" datatype="html">
+        <source>Limits</source>
+        <target>Limits</target>
+      </trans-unit>
+      <trans-unit id="container-manager-limitsDynamic" datatype="html">
+        <source>Set by a variable: change it in the compose file</source>
+        <target>Durch eine Variable gesetzt: in der Compose-Datei ändern</target>
+      </trans-unit>
+      <trans-unit id="container-manager-limitsEmpty" datatype="html">
+        <source>The compose file has no services.</source>
+        <target>Die Compose-Datei enthält keine Dienste.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-limitsRedeployHint" datatype="html">
+        <source>The limits are written to the compose file. Changed services are recreated and briefly unavailable.</source>
+        <target>Die Limits werden in die Compose-Datei geschrieben. Geänderte Dienste werden neu erstellt und sind kurz nicht erreichbar.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-limitsSaved" datatype="html">
+        <source>The limits were saved.</source>
+        <target>Die Limits wurden gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-limitsTitle" datatype="html">
+        <source>Resource limits</source>
+        <target>Ressourcenlimits</target>
+      </trans-unit>
+      <trans-unit id="container-manager-loadingCompose" datatype="html">
+        <source>Loading compose files...</source>
+        <target>Compose-Dateien werden geladen …</target>
+      </trans-unit>
+      <trans-unit id="container-manager-loadingLogs" datatype="html">
+        <source>Loading logs...</source>
+        <target>Protokolle werden geladen...</target>
+      </trans-unit>
+      <trans-unit id="container-manager-loadingStats" datatype="html">
+        <source>Loading resource history...</source>
+        <target>Ressourcenverlauf wird geladen...</target>
+      </trans-unit>
+      <trans-unit id="container-manager-logsTitle" datatype="html">
+        <source>Container logs</source>
+        <target>Container-Protokolle</target>
+      </trans-unit>
+      <trans-unit id="container-manager-logsTruncated" datatype="html">
+        <source> Showing the most recent log chunk; older lines were truncated. </source>
+        <target>Es wird der neueste Protokollausschnitt angezeigt; ältere Zeilen wurden gekürzt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-memory" datatype="html">
+        <source>Memory</source>
+        <target>Speicher</target>
+      </trans-unit>
+      <trans-unit id="container-manager-memoryHistoryTitle" datatype="html">
+        <source>Memory</source>
+        <target>Speicher</target>
+      </trans-unit>
+      <trans-unit id="container-manager-memorySeries" datatype="html">
+        <source>Memory</source>
+        <target>Speicher</target>
+      </trans-unit>
+      <trans-unit id="container-manager-monitoringSection" datatype="html">
+        <source>Monitoring</source>
+        <target>Monitoring</target>
+      </trans-unit>
+      <trans-unit id="container-manager-multiFileHint" datatype="html">
+        <source>Started from several compose files: edit them on the host</source>
+        <target>Aus mehreren Compose-Dateien gestartet: auf dem Host bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-network" datatype="html">
+        <source>Network</source>
+        <target>Netzwerk</target>
+      </trans-unit>
+      <trans-unit id="container-manager-networkExternal" datatype="html">
+        <source>External</source>
+        <target>Extern</target>
+      </trans-unit>
+      <trans-unit id="container-manager-networkInternal" datatype="html">
+        <source>Internal</source>
+        <target>Intern</target>
+      </trans-unit>
+      <trans-unit id="container-manager-newCompose" datatype="html">
+        <source>New compose project</source>
+        <target>Neues Compose-Projekt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-no" datatype="html">
+        <source>No</source>
+        <target>Nein</target>
+      </trans-unit>
+      <trans-unit id="container-manager-noDocker" datatype="html">
+        <source>Docker is not installed on this host.</source>
+        <target>Auf diesem Host ist Docker nicht installiert.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-noEnv" datatype="html">
+        <source>No .env file</source>
+        <target>Keine .env-Datei</target>
+      </trans-unit>
+      <trans-unit id="container-manager-noLimit" datatype="html">
+        <source>no limit</source>
+        <target>kein Limit</target>
+      </trans-unit>
+      <trans-unit id="container-manager-noLogs" datatype="html">
+        <source>No log output yet.</source>
+        <target>Noch keine Protokollausgabe.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-noMatches" datatype="html">
+        <source>No resources match the search.</source>
+        <target>Keine Ressourcen passen zur Suche.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-noResources" datatype="html">
+        <source>No Docker resources found on this host.</source>
+        <target>Auf diesem Host wurden keine Docker-Ressourcen gefunden.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-noStatsHistory" datatype="html">
+        <source>No resource history yet.</source>
+        <target>Noch kein Ressourcenverlauf.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-noneLinked" datatype="html">
+        <source>None</source>
+        <target>Keine</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-source" datatype="html">
+        <source>Containers</source>
+        <target>Container</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmMajorityLostMessage" datatype="html">
+        <source>The managers of the swarm <x id="swarm"/> have lost their majority. Containers keep running, but nothing can be changed.</source>
+        <target>Die Manager des Swarms <x id="swarm"/> haben ihre Mehrheit verloren. Container laufen weiter, aber es lässt sich nichts ändern.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmMajorityMessage" datatype="html">
+        <source>If one more manager of the swarm <x id="swarm"/> fails, it cannot be managed any more.</source>
+        <target>Fällt ein weiterer Manager des Swarms <x id="swarm"/> aus, lässt er sich nicht mehr verwalten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmMajorityResolvedMessage" datatype="html">
+        <source>The swarm tolerates the failure of a manager again.</source>
+        <target>Der Swarm verkraftet wieder den Ausfall eines Managers.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmMajorityResolvedTitle" datatype="html">
+        <source>Swarm has enough managers again</source>
+        <target>Swarm hat wieder genügend Manager</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmMajorityTitle" datatype="html">
+        <source>Swarm close to losing its majority</source>
+        <target>Swarm verliert bald seine Mehrheit</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmNodeMessage" datatype="html">
+        <source><x id="server"/> in the swarm <x id="swarm"/> needs attention. Its page shows the reason.</source>
+        <target><x id="server"/> im Swarm <x id="swarm"/> benötigt Aufmerksamkeit. Den Grund zeigt die Seite des Swarms.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmNodeResolvedMessage" datatype="html">
+        <source>The problem with a server of a swarm is over.</source>
+        <target>Das Problem mit einem Server eines Swarms ist behoben.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmNodeResolvedTitle" datatype="html">
+        <source>Server is back in its swarm</source>
+        <target>Server ist zurück in seinem Swarm</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmNodeTitle" datatype="html">
+        <source>Problem with a server of a swarm</source>
+        <target>Problem mit einem Server eines Swarms</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmRecoveredMessage" datatype="html">
+        <source>The swarm <x id="swarm"/> runs again with the manager <x id="node"/>. The other managers join again as soon as they answer.</source>
+        <target>Der Swarm <x id="swarm"/> läuft wieder mit dem Manager <x id="node"/>. Die anderen Manager treten wieder bei, sobald sie antworten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmRecoveredTitle" datatype="html">
+        <source>Swarm recovered</source>
+        <target>Swarm wiederhergestellt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStackMessage" datatype="html">
+        <source>The stack <x id="stack"/> could not be deployed to the swarm <x id="swarm"/>.</source>
+        <target>Der Stack <x id="stack"/> konnte nicht im Swarm <x id="swarm"/> bereitgestellt werden.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStackResolvedMessage" datatype="html">
+        <source>The stack is deployed, or its old containers have stopped.</source>
+        <target>Der Stack ist bereitgestellt, oder seine alten Container sind gestoppt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStackResolvedTitle" datatype="html">
+        <source>Problem with a stack is over</source>
+        <target>Problem mit einem Stack behoben</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStackTitle" datatype="html">
+        <source>Problem with a stack</source>
+        <target>Problem mit einem Stack</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStackWaitingMessage" datatype="html">
+        <source>The stack <x id="stack"/> in the swarm <x id="swarm"/> waits for containers that do not stop. Its page shows more about it.</source>
+        <target>Der Stack <x id="stack"/> im Swarm <x id="swarm"/> wartet auf Container, die nicht stoppen. Seine Seite zeigt mehr dazu.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStartedMessage" datatype="html">
+        <source>The swarm <x id="swarm"/> is running. Prepared stacks are being deployed.</source>
+        <target>Der Swarm <x id="swarm"/> läuft. Vorbereitete Stacks werden bereitgestellt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmStartedTitle" datatype="html">
+        <source>Swarm started</source>
+        <target>Swarm gestartet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmUnreachableMessage" datatype="html">
+        <source>No manager of the swarm <x id="swarm"/> answers.</source>
+        <target>Kein Manager des Swarms <x id="swarm"/> antwortet.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmUnreachableResolvedMessage" datatype="html">
+        <source>A manager of the swarm answers again.</source>
+        <target>Ein Manager des Swarms antwortet wieder.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmUnreachableResolvedTitle" datatype="html">
+        <source>Swarm reachable again</source>
+        <target>Swarm wieder erreichbar</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmUnreachableTitle" datatype="html">
+        <source>Swarm unreachable</source>
+        <target>Swarm nicht erreichbar</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeMissingMessage" datatype="html">
+        <source><x id="services"/> stays stopped: its data on the server <x id="server"/> is missing. The swarm shows what can be done.</source>
+        <target><x id="services"/> bleibt gestoppt: Die Daten auf dem Server <x id="server"/> fehlen. Der Swarm zeigt, was Sie tun können.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeMissingResolvedMessage" datatype="html">
+        <source>The data is there again, or an empty start was confirmed.</source>
+        <target>Die Daten sind wieder da, oder ein leerer Start wurde bestätigt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeMissingResolvedTitle" datatype="html">
+        <source>Missing data is no longer reported</source>
+        <target>Fehlende Daten werden nicht mehr gemeldet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeMissingTitle" datatype="html">
+        <source>Data of a service is missing</source>
+        <target>Daten eines Dienstes fehlen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeOutdatedMessage" datatype="html">
+        <source><x id="services"/> stays stopped: its data on the server <x id="server"/> is older than before.</source>
+        <target><x id="services"/> bleibt gestoppt: Die Daten auf dem Server <x id="server"/> sind älter als zuvor.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeOutdatedResolvedMessage" datatype="html">
+        <source>Newer data is there again, or the older data was confirmed.</source>
+        <target>Neuere Daten sind wieder da, oder die älteren Daten wurden bestätigt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeOutdatedResolvedTitle" datatype="html">
+        <source>Outdated data is no longer reported</source>
+        <target>Veraltete Daten werden nicht mehr gemeldet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeOutdatedTitle" datatype="html">
+        <source>Data of a service is outdated</source>
+        <target>Daten eines Dienstes sind veraltet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeWaitingMessage" datatype="html">
+        <source><x id="services"/> waits for the server <x id="server"/>: its data is there.</source>
+        <target><x id="services"/> wartet auf den Server <x id="server"/>: Dort liegen die Daten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeWaitingResolvedMessage" datatype="html">
+        <source>The services that waited for it can start again.</source>
+        <target>Die Dienste, die auf ihn gewartet haben, können wieder starten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeWaitingResolvedTitle" datatype="html">
+        <source>Server with the data is back</source>
+        <target>Server mit den Daten ist zurück</target>
+      </trans-unit>
+      <trans-unit id="container-manager-notice-swarmVolumeWaitingTitle" datatype="html">
+        <source>Service waits for its server</source>
+        <target>Dienst wartet auf seinen Server</target>
+      </trans-unit>
+      <trans-unit id="container-manager-optionPull" datatype="html">
+        <source>Pull newer images first</source>
+        <target>Zuerst neuere Images laden</target>
+      </trans-unit>
+      <trans-unit id="container-manager-optionRenewVolumes" datatype="html">
+        <source>Recreate anonymous volumes (their data is lost)</source>
+        <target>Anonyme Volumes neu erstellen (ihre Daten gehen verloren)</target>
+      </trans-unit>
+      <trans-unit id="container-manager-originTitle" datatype="html">
+        <source>Prefilled from the template <x id="template" equiv-text="template"/>. Once saved, this is a normal compose project of the Containers add-on: the store does not update or manage it.</source>
+        <target>Aus der Vorlage <x id="template" equiv-text="template"/> vorausgefüllt. Nach dem Speichern ist es ein normales Compose-Projekt des Add-ons Container: Der Store aktualisiert und verwaltet es nicht.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-overcommit" datatype="html">
+        <source>The memory limits of the running containers add up to more than the server has. If they are used up, the server ends processes.</source>
+        <target>Die Speicherlimits der laufenden Container ergeben zusammen mehr, als der Server hat. Werden sie ausgeschöpft, beendet der Server Prozesse.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-ownedTitle" datatype="html">
+        <source>Managed by <x id="module" equiv-text="owner.label"/>. Change it there.</source>
+        <target>Verwaltet von <x id="module" equiv-text="owner.label"/>. Ändern Sie es dort.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-pids" datatype="html">
+        <source>Processes</source>
+        <target>Prozesse</target>
+      </trans-unit>
+      <trans-unit id="container-manager-redeploy" datatype="html">
+        <source>Redeploy</source>
+        <target>Neu bereitstellen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-redeployOptionsCardTitle" datatype="html">
+        <source>Options</source>
+        <target>Optionen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-redeployText" datatype="html">
+        <source> Validates the current files and recreates the containers of <x id="INTERPOLATION" equiv-text="{{ composeTarget() }}"/>, even without changes. </source>
+        <target> Prüft die aktuellen Dateien und erstellt die Container von <x id="INTERPOLATION" equiv-text="{{ composeTarget() }}"/> neu, auch ohne Änderungen. </target>
+      </trans-unit>
+      <trans-unit id="container-manager-refresh" datatype="html">
+        <source>Refresh</source>
+        <target>Aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="container-manager-remove" datatype="html">
+        <source>Remove</source>
+        <target>Entfernen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-removeCompose" datatype="html">
+        <source>Remove project</source>
+        <target>Projekt entfernen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-removeComposeText" datatype="html">
+        <source> Stops and removes the containers and networks of <x id="INTERPOLATION" equiv-text="{{ composeTarget() }}"/> (docker compose down). </source>
+        <target> Stoppt und entfernt die Container und Netzwerke von <x id="INTERPOLATION" equiv-text="{{ composeTarget() }}"/> (docker compose down). </target>
+      </trans-unit>
+      <trans-unit id="container-manager-removeComposeVolumes" datatype="html">
+        <source>Also delete the project&apos;s volumes (their data cannot be restored)</source>
+        <target>Auch die Volumes des Projekts löschen (ihre Daten lassen sich nicht wiederherstellen)</target>
+      </trans-unit>
+      <trans-unit id="container-manager-removeConfirm" datatype="html">
+        <source>Remove <x id="name" equiv-text="name"/> from the host?</source>
+        <target><x id="name" equiv-text="name"/> vom Host entfernen?</target>
+      </trans-unit>
+      <trans-unit id="container-manager-removeImage" datatype="html">
+        <source>Remove image</source>
+        <target>Image entfernen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-removeNetwork" datatype="html">
+        <source>Remove network</source>
+        <target>Netzwerk entfernen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-removeOptionsCardTitle" datatype="html">
+        <source>Options</source>
+        <target>Optionen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-removeVolume" datatype="html">
+        <source>Remove volume</source>
+        <target>Volume entfernen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-removeVolumeConfirm" datatype="html">
+        <source>Remove the volume <x id="name" equiv-text="name"/>? Its data is deleted and cannot be restored.</source>
+        <target>Das Volume <x id="name" equiv-text="name"/> entfernen? Seine Daten werden gelöscht und lassen sich nicht wiederherstellen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-resourceActionsAria" datatype="html">
+        <source>Resource actions</source>
+        <target>Ressourcen-Aktionen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-resourcesTitle" datatype="html">
+        <source>Docker resources</source>
+        <target>Docker-Ressourcen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-restart" datatype="html">
+        <source>Restart container</source>
+        <target>Container neu starten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-restartConfirm" datatype="html">
+        <source>Restart <x id="name" equiv-text="container.name"/>? It is briefly unavailable.</source>
+        <target><x id="name" equiv-text="container.name"/> neu starten? Er ist kurz nicht erreichbar.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-restartSubmit" datatype="html">
+        <source>Restart</source>
+        <target>Neu starten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-save" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="container-manager-saveDeploy" datatype="html">
+        <source>Save and deploy</source>
+        <target>Speichern und bereitstellen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-searchResources" datatype="html">
+        <source>Search resources</source>
+        <target>Ressourcen suchen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-setting-description-BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY" datatype="html">
+        <source>Parallel container usage requests.</source>
+        <target>Parallele Anfragen der Containererfassung.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-setting-description-BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL" datatype="html">
+        <source>How often container usage is collected.</source>
+        <target>Wie oft der Containerverbrauch erfasst wird.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-setting-description-BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS" datatype="html">
+        <source>Container usage samples older than this are deleted.</source>
+        <target>Ältere Container-Nutzungswerte werden gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-setting-title-BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY" datatype="html">
+        <source>Container usage concurrency</source>
+        <target>Parallelität der Containererfassung</target>
+      </trans-unit>
+      <trans-unit id="container-manager-setting-title-BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL" datatype="html">
+        <source>Container usage interval (ms)</source>
+        <target>Intervall der Containererfassung (ms)</target>
+      </trans-unit>
+      <trans-unit id="container-manager-setting-title-BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS" datatype="html">
+        <source>Container usage history: retention (days)</source>
+        <target>Container-Nutzungsverlauf: Aufbewahrung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="container-manager-showEnv" datatype="html">
+        <source>Show values</source>
+        <target>Werte anzeigen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-showResources" datatype="html">
+        <source>Resources</source>
+        <target>Ressourcen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-start" datatype="html">
+        <source>Start container</source>
+        <target>Container starten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-statsTitle" datatype="html">
+        <source>Resource usage</source>
+        <target>Ressourcennutzung</target>
+      </trans-unit>
+      <trans-unit id="container-manager-statusPaused" datatype="html">
+        <source>Paused</source>
+        <target>Pausiert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-statusRestarting" datatype="html">
+        <source>Restarting</source>
+        <target>Wird neu gestartet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-statusRunning" datatype="html">
+        <source>Running</source>
+        <target>Läuft</target>
+      </trans-unit>
+      <trans-unit id="container-manager-statusStopped" datatype="html">
+        <source>Stopped</source>
+        <target>Gestoppt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-statusUnknown" datatype="html">
+        <source>Unknown</source>
+        <target>Unbekannt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-stop" datatype="html">
+        <source>Stop container</source>
+        <target>Container stoppen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-stopConfirm" datatype="html">
+        <source>Stop <x id="name" equiv-text="container.name"/>? It stays stopped until it is started again (or Docker restarts it by its restart policy).</source>
+        <target><x id="name" equiv-text="container.name"/> stoppen? Er bleibt gestoppt, bis er wieder gestartet wird (oder Docker ihn gemäß seiner Neustart-Richtlinie neu startet).</target>
+      </trans-unit>
+      <trans-unit id="container-manager-stopSubmit" datatype="html">
+        <source>Stop</source>
+        <target>Stoppen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-actions" datatype="html">
+        <source>Swarm actions</source>
+        <target>Swarm-Aktionen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-activate" datatype="html">
+        <source>Let server take containers</source>
+        <target>Server wieder Container annehmen lassen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-add" datatype="html">
+        <source>Add</source>
+        <target>Hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-addHint" datatype="html">
+        <source>Servers join on their own as soon as they are ready.</source>
+        <target>Server treten selbstständig bei, sobald sie bereit sind.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-addServers" datatype="html">
+        <source>Add servers</source>
+        <target>Server hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-addStack" datatype="html">
+        <source>Add stack</source>
+        <target>Stack hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-availabilityActive" datatype="html">
+        <source>Takes containers</source>
+        <target>Nimmt Container an</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-availabilityDrain" datatype="html">
+        <source>Drained</source>
+        <target>Geleert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-back" datatype="html">
+        <source>Back to swarms</source>
+        <target>Zurück zu den Swarms</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+        <target>Zurück zur Übersicht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-backToStacks" datatype="html">
+        <source>Back</source>
+        <target>Zurück</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-byAdmin" datatype="html">
+        <source>Administrator</source>
+        <target>Administrator</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-bySystem" datatype="html">
+        <source>System</source>
+        <target>System</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-changeDone" datatype="html">
+        <source>Done</source>
+        <target>Erledigt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colAddress" datatype="html">
+        <source>Address</source>
+        <target>Adresse</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colAvailability" datatype="html">
+        <source>Availability</source>
+        <target>Verfügbarkeit</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colBy" datatype="html">
+        <source>By</source>
+        <target>Von</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colChange" datatype="html">
+        <source>Change</source>
+        <target>Änderung</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colDate" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colDeployed" datatype="html">
+        <source>Last deployed</source>
+        <target>Zuletzt bereitgestellt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colError" datatype="html">
+        <source>Error</source>
+        <target>Fehler</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colKind" datatype="html">
+        <source>Type</source>
+        <target>Typ</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colNodesReady" datatype="html">
+        <source>Servers ready</source>
+        <target>Bereite Server</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colRole" datatype="html">
+        <source>Role</source>
+        <target>Rolle</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colServer" datatype="html">
+        <source>Server</source>
+        <target>Server</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colStack" datatype="html">
+        <source>Stack</source>
+        <target>Stack</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colState" datatype="html">
+        <source>State</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colSubject" datatype="html">
+        <source>Affected</source>
+        <target>Betrifft</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-colTasks" datatype="html">
+        <source>Containers</source>
+        <target>Container</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-copyCreating" datatype="html">
+        <source>being created</source>
+        <target>wird angelegt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-copyDeleting" datatype="html">
+        <source>being deleted</source>
+        <target>wird gelöscht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-copyMissing" datatype="html">
+        <source>missing</source>
+        <target>fehlt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-copyOutdated" datatype="html">
+        <source>outdated, does not start</source>
+        <target>veraltet, startet nicht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-copyReady" datatype="html">
+        <source>in use</source>
+        <target>in Verwendung</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-copyRetired" datatype="html">
+        <source>outdated after a move, never starts</source>
+        <target>veraltet nach einem Umzug, startet nie</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-create" datatype="html">
+        <source>Create swarm</source>
+        <target>Swarm anlegen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-customer" datatype="html">
+        <source>Customer</source>
+        <target>Kunde</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-demote" datatype="html">
+        <source>Make worker</source>
+        <target>Zum Worker machen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-demoting" datatype="html">
+        <source>still a manager</source>
+        <target>noch Manager</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-description" datatype="html">
+        <source>Description</source>
+        <target>Beschreibung</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-details" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-dissolve" datatype="html">
+        <source>Dissolve swarm</source>
+        <target>Swarm auflösen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-dissolveForce" datatype="html">
+        <source>Also when servers do not answer (they keep their part of the swarm)</source>
+        <target>Auch, wenn Server nicht antworten (sie behalten ihren Teil des Swarms)</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-dissolvePlanned" datatype="html">
+        <source>The swarm has not started: only its definition is deleted.</source>
+        <target>Der Swarm wurde noch nicht gestartet: Nur seine Definition wird gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-dissolveStarted" datatype="html">
+        <source>The swarm is being dissolved.</source>
+        <target>Der Swarm wird aufgelöst.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-dissolveText" datatype="html">
+        <source>All stacks and their containers are removed and every server leaves the swarm. Volumes stay on the servers.</source>
+        <target>Alle Stacks und ihre Container werden entfernt und alle Server verlassen den Swarm. Volumes bleiben auf den Servern.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-drain" datatype="html">
+        <source>Drain server</source>
+        <target>Server leeren</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-drainText" datatype="html">
+        <source>The containers of <x id="server"/> move to other servers and it takes no new ones. Services with local data stop until it takes containers again.</source>
+        <target>Die Container von <x id="server"/> ziehen auf andere Server um, und er nimmt keine neuen an. Dienste mit lokalen Daten stoppen, bis er wieder Container annimmt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-edit" datatype="html">
+        <source>Edit swarm</source>
+        <target>Swarm bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-editStack" datatype="html">
+        <source>Edit stack</source>
+        <target>Stack bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorComposeContainer" datatype="html">
+        <source>This container belongs to a compose project. Change its limits there.</source>
+        <target>Dieser Container gehört zu einem Compose-Projekt. Ändern Sie seine Limits dort.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorFormerManager" datatype="html">
+        <source>This manager is from before a recovery of the swarm. Removed now, it could go on as a second swarm.</source>
+        <target>Dieser Manager stammt aus der Zeit vor einer Wiederherstellung des Swarms. Jetzt entfernt, könnte er als zweiter Swarm weiterarbeiten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorInUse" datatype="html">
+        <source>This is the only server of the swarm. Dissolve the swarm instead.</source>
+        <target>Dies ist der einzige Server des Swarms. Lösen Sie stattdessen den Swarm auf.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorLastManager" datatype="html">
+        <source>This is the last manager. Make another server a manager first.</source>
+        <target>Dies ist der letzte Manager. Machen Sie zuerst einen anderen Server zum Manager.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorLimitReached" datatype="html">
+        <source>The limit for this has been reached.</source>
+        <target>Das Limit dafür ist erreicht.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorLocalData" datatype="html">
+        <source>Services with local data are affected. Confirm the change to go on.</source>
+        <target>Betroffen sind Dienste mit lokalen Daten. Bestätigen Sie die Änderung, um fortzufahren.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorMajority" datatype="html">
+        <source>Without this manager, the others would have no majority. Wait until all managers answer and role changes are done.</source>
+        <target>Ohne diesen Manager hätten die anderen keine Mehrheit. Warten Sie, bis alle Manager antworten und Rollenwechsel abgeschlossen sind.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorManagerDown" datatype="html">
+        <source>This manager does not answer. Wait until it is back, and remove it without the server only if it never comes back.</source>
+        <target>Dieser Manager antwortet nicht. Warten Sie, bis er zurück ist, und entfernen Sie ihn nur dann ohne den Server, wenn er nie zurückkommt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorNotRunning" datatype="html">
+        <source>No manager of the swarm answers.</source>
+        <target>Kein Manager des Swarms antwortet.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorRecovering" datatype="html">
+        <source>The swarm is being recovered. Try again when that is done.</source>
+        <target>Der Swarm wird wiederhergestellt. Versuchen Sie es danach erneut.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorRecoveryConfirm" datatype="html">
+        <source>The state of the managers has changed. Check it and confirm again.</source>
+        <target>Der Zustand der Manager hat sich geändert. Prüfen Sie ihn und bestätigen Sie erneut.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorRecoveryRefused" datatype="html">
+        <source>The swarm cannot be recovered with this server now.</source>
+        <target>Der Swarm lässt sich mit diesem Server derzeit nicht wiederherstellen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorServiceTaken" datatype="html">
+        <source>A server is already in a swarm.</source>
+        <target>Ein Server ist bereits in einem Swarm.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorTask" datatype="html">
+        <source>This container belongs to a swarm. Change its service there.</source>
+        <target>Dieser Container gehört zu einem Swarm. Ändern Sie seinen Dienst dort.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorTooManyPorts" datatype="html">
+        <source>The stacks of a swarm can publish 500 ports together at most.</source>
+        <target>Die Stacks eines Swarms können zusammen höchstens 500 Ports veröffentlichen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorUnexpected" datatype="html">
+        <source>The request failed. Try again.</source>
+        <target>Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeChanged" datatype="html">
+        <source>The volume has changed in the meantime. Check it and decide again.</source>
+        <target>Das Volume hat sich inzwischen geändert. Prüfen Sie es und entscheiden Sie erneut.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeInUse" datatype="html">
+        <source>The data is still in use. Scale its services to 0 first.</source>
+        <target>Die Daten werden noch verwendet. Skalieren Sie die Dienste zuerst auf 0.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeNotReady" datatype="html">
+        <source>The data of the service is not ready. The Volumes tab shows the reason.</source>
+        <target>Die Daten des Dienstes sind nicht bereit. Der Tab Volumes zeigt den Grund.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeNotRestored" datatype="html">
+        <source>The data is not on this server. Restore it there from a backup first.</source>
+        <target>Die Daten sind nicht auf diesem Server. Stellen Sie dort zuerst ein Backup wieder her.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeOlder" datatype="html">
+        <source>The restored data is older than the last known state. Confirm that it should be used.</source>
+        <target>Die wiederhergestellten Daten sind älter als der letzte bekannte Stand. Bestätigen Sie, dass sie verwendet werden sollen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeQuestion" datatype="html">
+        <source>A volume needs a decision first. Save again to choose.</source>
+        <target>Für ein Volume fehlt eine Entscheidung. Speichern Sie erneut, um zu wählen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeReplicas" datatype="html">
+        <source>A service with local data can only run once: two containers on the same data would damage it.</source>
+        <target>Ein Dienst mit lokalen Daten darf nur einmal laufen: Zwei Container auf denselben Daten würden sie beschädigen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeRestored" datatype="html">
+        <source>Check what was restored, then confirm the move.</source>
+        <target>Prüfen Sie, was wiederhergestellt wurde, und bestätigen Sie dann den Umzug.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-errorVolumeServerOff" datatype="html">
+        <source>The old server does not answer and could still write to its data. Switch it off, then confirm it.</source>
+        <target>Der alte Server antwortet nicht und könnte noch in seine Daten schreiben. Schalten Sie ihn aus und bestätigen Sie das.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-factService" datatype="html">
+        <source>Service of the swarm</source>
+        <target>Dienst des Swarms</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-forceRemove" datatype="html">
+        <source>Remove without the server</source>
+        <target>Ohne den Server entfernen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-forceRemoveText" datatype="html">
+        <source><x id="server"/> does not answer. It is removed from the swarm without cleaning it up and keeps its part of the swarm. Only do this when it does not come back.</source>
+        <target><x id="server"/> antwortet nicht. Der Server wird ohne Aufräumen aus dem Swarm entfernt und behält seinen Teil des Swarms. Tun Sie dies nur, wenn er nicht zurückkommt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-foreignRow" datatype="html">
+        <source>Set up outside of the console</source>
+        <target>Außerhalb der Konsole eingerichtet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-formerManagerHint" datatype="html">
+        <source>This manager is from before the recovery. It joins again on its own once it answers.</source>
+        <target>Dieser Manager stammt aus der Zeit vor der Wiederherstellung. Er tritt von selbst wieder bei, sobald er antwortet.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-groupSwarm" datatype="html">
+        <source>Swarm</source>
+        <target>Swarm</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-hintBuild" datatype="html">
+        <source><x id="service"/>: images are not built, use one from a registry.</source>
+        <target><x id="service"/>: Images werden nicht gebaut, verwenden Sie eines aus einer Registry.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-hintIgnored" datatype="html">
+        <source><x id="service"/>: swarms ignore <x id="option"/>.</source>
+        <target><x id="service"/>: Swarms ignorieren <x id="option"/>.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-hintShortGrace" datatype="html">
+        <source><x id="service"/>: a stop grace period of <x id="duration"/> may be too short to write all data. Two minutes are recommended.</source>
+        <target><x id="service"/>: <x id="duration"/> bis zum erzwungenen Stopp reichen möglicherweise nicht, um alle Daten zu schreiben. Empfohlen sind zwei Minuten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-hintStopFirst" datatype="html">
+        <source><x id="service"/>: the old container stops before the new one starts, so that both never use the same data.</source>
+        <target><x id="service"/>: Der alte Container stoppt, bevor der neue startet, damit nie beide dieselben Daten verwenden.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-hintUnlockedVolume" datatype="html">
+        <source><x id="service"/>: the driver of <x id="volume"/> is unknown. The service stays on one server, but Decabill cannot check the data.</source>
+        <target><x id="service"/>: Der Treiber von <x id="volume"/> ist unbekannt. Der Dienst bleibt auf einem Server, Decabill kann die Daten aber nicht prüfen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-invalidName" datatype="html">
+        <source>Letters, digits, spaces and . , : ( ) / + - _ only.</source>
+        <target>Nur Buchstaben, Ziffern, Leerzeichen und . , : ( ) / + - _.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-join" datatype="html">
+        <source>Join swarm</source>
+        <target>Swarm beitreten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptBackup" datatype="html">
+        <source>A backup or restore is running on the server, try again when it is done</source>
+        <target>Auf dem Server läuft gerade ein Backup oder eine Wiederherstellung, versuchen Sie es danach noch einmal</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptChanging" datatype="html">
+        <source>It is being changed, try again shortly</source>
+        <target>Es wird gerade geändert, versuchen Sie es gleich noch einmal</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptDeleting" datatype="html">
+        <source>It is being deleted already. If its server does not answer, this goes on when it is back</source>
+        <target>Die Daten werden bereits gelöscht. Antwortet ihr Server nicht, geht es weiter, sobald er zurück ist</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptFailed" datatype="html">
+        <source>The server could not delete all of it</source>
+        <target>Der Server konnte nicht alles löschen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptInUse" datatype="html">
+        <source>It is still used</source>
+        <target>Es wird noch genutzt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptLastCopy" datatype="html">
+        <source>The data in use is missing, empty or cannot be checked now, so this may be the only copy left</source>
+        <target>Die genutzten Daten fehlen, sind leer oder lassen sich gerade nicht prüfen, daher ist das vielleicht die letzte Kopie</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptOutside" datatype="html">
+        <source>A link or a mount in its folder leads outside of it</source>
+        <target>Ein Link oder ein Mount in seinem Ordner führt nach außen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptRestoring" datatype="html">
+        <source>A backup is being restored into it</source>
+        <target>Gerade wird ein Backup darin wiederhergestellt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptSetAside" datatype="html">
+        <source>Its folder was made again in the meantime. The data was not deleted and is in another folder now</source>
+        <target>Sein Ordner wurde inzwischen neu angelegt. Die Daten wurden nicht gelöscht und liegen jetzt in einem anderen Ordner</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptSuspended" datatype="html">
+        <source>The service of the server is suspended</source>
+        <target>Der Dienst des Servers ist gesperrt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptUnclear" datatype="html">
+        <source>Docker could not say what uses it, so nothing was deleted. Try again</source>
+        <target>Docker konnte nicht sagen, was es nutzt, daher wurde nichts gelöscht. Versuchen Sie es erneut</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptUnconfirmed" datatype="html">
+        <source>The connection ended while the server was deleting. The data may be gone, the state of the volume shows it</source>
+        <target>Die Verbindung brach ab, während der Server löschte. Die Daten können weg sein, der Zustand des Volumes zeigt es</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-keptUnreachable" datatype="html">
+        <source>The server or its Docker does not answer</source>
+        <target>Der Server oder sein Docker antwortet nicht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeChanged" datatype="html">
+        <source>Server changed</source>
+        <target>Server geändert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeFailed" datatype="html">
+        <source>Server has a problem</source>
+        <target>Server hat ein Problem</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeJoin" datatype="html">
+        <source>Server added</source>
+        <target>Server hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeJoined" datatype="html">
+        <source>Server joined</source>
+        <target>Server beigetreten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeLeave" datatype="html">
+        <source>Leaving requested</source>
+        <target>Verlassen angefordert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeLeft" datatype="html">
+        <source>Server left</source>
+        <target>Server hat den Swarm verlassen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeReady" datatype="html">
+        <source>Server is back</source>
+        <target>Server ist zurück</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeRejoins" datatype="html">
+        <source>Former manager joins again</source>
+        <target>Früherer Manager tritt wieder bei</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeUnreachable" datatype="html">
+        <source>Server unreachable</source>
+        <target>Server nicht erreichbar</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindNodeUpdate" datatype="html">
+        <source>Server change requested</source>
+        <target>Serveränderung angefordert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindServiceRestart" datatype="html">
+        <source>Service restarted</source>
+        <target>Dienst neu gestartet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindServiceScale" datatype="html">
+        <source>Service scaled</source>
+        <target>Dienst skaliert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackBlocked" datatype="html">
+        <source>Stack waits for its data</source>
+        <target>Stack wartet auf seine Daten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackCreate" datatype="html">
+        <source>Stack added</source>
+        <target>Stack hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackDeployed" datatype="html">
+        <source>Stack deployed</source>
+        <target>Stack bereitgestellt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackLimits" datatype="html">
+        <source>Limits of a stack changed</source>
+        <target>Limits eines Stacks geändert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackRedeploy" datatype="html">
+        <source>Redeployment requested</source>
+        <target>Neubereitstellung angefordert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackRemove" datatype="html">
+        <source>Removal of a stack requested</source>
+        <target>Entfernen eines Stacks angefordert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackRemoved" datatype="html">
+        <source>Stack removed</source>
+        <target>Stack entfernt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackRemoving" datatype="html">
+        <source>Removal waits for containers</source>
+        <target>Entfernen wartet auf Container</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindStackUpdate" datatype="html">
+        <source>Stack edited</source>
+        <target>Stack bearbeitet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmCreate" datatype="html">
+        <source>Swarm defined</source>
+        <target>Swarm definiert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmDissolve" datatype="html">
+        <source>Dissolving requested</source>
+        <target>Auflösung angefordert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmRecover" datatype="html">
+        <source>Recovery requested</source>
+        <target>Wiederherstellung angefordert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmRecovered" datatype="html">
+        <source>Swarm recovered</source>
+        <target>Swarm wiederhergestellt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmStart" datatype="html">
+        <source>Swarm started</source>
+        <target>Swarm gestartet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmUnreachable" datatype="html">
+        <source>Swarm unreachable</source>
+        <target>Swarm nicht erreichbar</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindSwarmUpdate" datatype="html">
+        <source>Swarm edited</source>
+        <target>Swarm bearbeitet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeAccept" datatype="html">
+        <source>Outdated data confirmed</source>
+        <target>Veraltete Daten bestätigt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeAccepted" datatype="html">
+        <source>Outdated data is used</source>
+        <target>Veraltete Daten werden verwendet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeCreated" datatype="html">
+        <source>Volume created</source>
+        <target>Volume angelegt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeDelete" datatype="html">
+        <source>Data of a volume deleted</source>
+        <target>Daten eines Volumes gelöscht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeDeleted" datatype="html">
+        <source>Large data of a volume deleted completely</source>
+        <target>Große Daten eines Volumes vollständig gelöscht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeFailed" datatype="html">
+        <source>Volume has a problem</source>
+        <target>Volume hat ein Problem</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeMissing" datatype="html">
+        <source>Data of a volume is missing</source>
+        <target>Daten eines Volumes fehlen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeMove" datatype="html">
+        <source>Move of a volume requested</source>
+        <target>Umzug eines Volumes angefordert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeMoveCancel" datatype="html">
+        <source>Move of a volume cancelled</source>
+        <target>Umzug eines Volumes abgebrochen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeMoved" datatype="html">
+        <source>Volume moved</source>
+        <target>Volume umgezogen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeOutdated" datatype="html">
+        <source>Data of a volume is outdated</source>
+        <target>Daten eines Volumes sind veraltet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeQuestion" datatype="html">
+        <source>Volume needs a decision</source>
+        <target>Volume braucht eine Entscheidung</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeReady" datatype="html">
+        <source>Volume is ready again</source>
+        <target>Volume ist wieder bereit</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeStartEmpty" datatype="html">
+        <source>Empty start confirmed</source>
+        <target>Leerer Start bestätigt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeStartedEmpty" datatype="html">
+        <source>Volume started empty</source>
+        <target>Volume leer gestartet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeTakeOver" datatype="html">
+        <source>Taking over earlier data requested</source>
+        <target>Übernahme früherer Daten angefordert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeTakenOver" datatype="html">
+        <source>Earlier data taken over</source>
+        <target>Frühere Daten übernommen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-kindVolumeWaiting" datatype="html">
+        <source>Volume waits for its server</source>
+        <target>Volume wartet auf seinen Server</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-leader" datatype="html">
+        <source>leader</source>
+        <target>Leader</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-leave" datatype="html">
+        <source>Leave swarm</source>
+        <target>Swarm verlassen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-leaveText" datatype="html">
+        <source>The containers of <x id="server"/> move to other servers, then it leaves the swarm. Services with local data stop, and their data stays on it.</source>
+        <target>Die Container von <x id="server"/> ziehen auf andere Server um, dann verlässt er den Swarm. Dienste mit lokalen Daten stoppen, ihre Daten bleiben auf ihm.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-localDataChanged" datatype="html">
+        <source>The affected services have changed in the meantime. Check the list again.</source>
+        <target>Die betroffenen Dienste haben sich inzwischen geändert. Prüfen Sie die Liste erneut.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-localDataConfirm" datatype="html">
+        <source>Continue anyway</source>
+        <target>Trotzdem fortfahren</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-localDataText" datatype="html">
+        <source>The data of these services is on one server and does not move. They do not start on another server, and stay stopped until this server is back and takes containers.</source>
+        <target>Die Daten dieser Dienste liegen auf einem Server und ziehen nicht um. Die Dienste starten nicht auf einem anderen Server und bleiben gestoppt, bis dieser Server zurück ist und Container annimmt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-localDataTitle" datatype="html">
+        <source>Services with local data stop</source>
+        <target>Dienste mit lokalen Daten stoppen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-logs" datatype="html">
+        <source>Show logs</source>
+        <target>Protokolle anzeigen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-logsTitle" datatype="html">
+        <source>Logs</source>
+        <target>Protokolle</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-managerMissing" datatype="html">
+        <source>The swarm starts once it has a manager.</source>
+        <target>Der Swarm startet, sobald er einen Manager hat.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-managers" datatype="html">
+        <source>Managers</source>
+        <target>Manager</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-managersHint" datatype="html">
+        <source>Managers control the swarm; one, three or five are recommended.</source>
+        <target>Manager steuern den Swarm; empfohlen sind einer, drei oder fünf.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-name" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-navAdminTitle" datatype="html">
+        <source>Docker swarms of all customers (Containers)</source>
+        <target>Docker-Swarms aller Kunden (Container)</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-navTitle" datatype="html">
+        <source>Docker swarms across your servers</source>
+        <target>Docker-Swarms über Ihre Server hinweg</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-network" datatype="html">
+        <source>Network</source>
+        <target>Netzwerk</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-networkHint" datatype="html">
+        <source>The servers talk to each other over this Interconnect network. It cannot be changed later.</source>
+        <target>Die Server kommunizieren über dieses Interconnect-Netzwerk. Es kann später nicht geändert werden.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noHistory" datatype="html">
+        <source>No changes yet.</source>
+        <target>Noch keine Änderungen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noNetworks" datatype="html">
+        <source>A swarm needs an Interconnect network. Create one under Networks first.</source>
+        <target>Ein Swarm benötigt ein Interconnect-Netzwerk. Legen Sie zuerst eines unter Netzwerke an.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noNodes" datatype="html">
+        <source>No servers yet.</source>
+        <target>Noch keine Server.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noServers" datatype="html">
+        <source>No server is left that could join.</source>
+        <target>Es ist kein Server mehr übrig, der beitreten könnte.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noServices" datatype="html">
+        <source>No services run in this swarm.</source>
+        <target>In diesem Swarm laufen keine Dienste.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noStacks" datatype="html">
+        <source>No stacks yet.</source>
+        <target>Noch keine Stacks.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noSwarms" datatype="html">
+        <source>No swarms yet.</source>
+        <target>Noch keine Swarms.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noTasks" datatype="html">
+        <source>No containers.</source>
+        <target>Keine Container.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noVolumes" datatype="html">
+        <source>No service keeps local data.</source>
+        <target>Kein Dienst hält lokale Daten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-nodeJoining" datatype="html">
+        <source>Joining</source>
+        <target>Tritt bei</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-nodeLeaving" datatype="html">
+        <source>Leaving</source>
+        <target>Verlässt den Swarm</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-nodeReady" datatype="html">
+        <source>Ready</source>
+        <target>Bereit</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-nodeWaiting" datatype="html">
+        <source>Waiting</source>
+        <target>Wartet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noneJoinable" datatype="html">
+        <source>There is no swarm this server could join</source>
+        <target>Es gibt keinen Swarm, dem dieser Server beitreten könnte</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-noneRow" datatype="html">
+        <source>Not in a swarm</source>
+        <target>In keinem Swarm</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-notDeleted" datatype="html">
+        <source>Nothing was reported as deleted. <x id="reason"/>.</source>
+        <target>Es wurde nichts als gelöscht gemeldet. <x id="reason"/>.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-oneManagerLeft" datatype="html">
+        <source>Only one manager is left then: if it fails, nothing can be changed.</source>
+        <target>Danach bleibt nur ein Manager: Fällt er aus, lässt sich nichts mehr ändern.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-open" datatype="html">
+        <source>Open</source>
+        <target>Öffnen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-openServer" datatype="html">
+        <source>Open server</source>
+        <target>Server öffnen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-pageTitle" datatype="html">
+        <source>Swarms</source>
+        <target>Swarms</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-pinData" datatype="html">
+        <source><x id="volume"/>: <x id="services"/> only runs on <x id="server"/>, its data is there.</source>
+        <target><x id="volume"/>: <x id="services"/> läuft nur auf <x id="server"/>, dort liegen die Daten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-pinOpen" datatype="html">
+        <source><x id="volume"/>: <x id="services"/> gets a server once the swarm has one that fits.</source>
+        <target><x id="volume"/>: <x id="services"/> bekommt einen Server, sobald der Swarm einen passenden hat.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-pinPerServer" datatype="html">
+        <source><x id="volume"/>: <x id="services"/> keeps separate data on every server.</source>
+        <target><x id="volume"/>: <x id="services"/> hält auf jedem Server eigene Daten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-pinPlanned" datatype="html">
+        <source><x id="volume"/>: <x id="services"/> only runs on <x id="server"/>, its data will be there.</source>
+        <target><x id="volume"/>: <x id="services"/> läuft nur auf <x id="server"/>, dort werden die Daten liegen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-plannedHint" datatype="html">
+        <source>The swarm starts on its own once two servers are ready, one of them a manager. You can add servers and stacks now or later.</source>
+        <target>Der Swarm startet selbstständig, sobald zwei Server bereit sind, davon einer als Manager. Server und Stacks können Sie jetzt oder später hinzufügen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-plannedInfo" datatype="html">
+        <source>Nothing has changed on the servers yet. The swarm starts once two servers are ready, one of them a manager.</source>
+        <target>Auf den Servern wurde noch nichts geändert. Der Swarm startet, sobald zwei Server bereit sind, davon einer als Manager.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-promote" datatype="html">
+        <source>Make manager</source>
+        <target>Zum Manager machen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonAddress" datatype="html">
+        <source>The addresses of the swarm are already used on the server</source>
+        <target>Die Adressen des Swarms werden auf dem Server bereits verwendet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonChangeFailed" datatype="html">
+        <source>The change could not be applied</source>
+        <target>Die Änderung konnte nicht angewendet werden</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonContainers" datatype="html">
+        <source>The Containers add-on is missing</source>
+        <target>Das Add-on Container fehlt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonDocker" datatype="html">
+        <source>Docker does not run on the server</source>
+        <target>Docker läuft auf dem Server nicht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonForeign" datatype="html">
+        <source>The server is in a swarm that was set up outside of the console</source>
+        <target>Der Server ist in einem Swarm, der außerhalb der Konsole eingerichtet wurde</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonInterconnect" datatype="html">
+        <source>The Interconnect add-on is missing</source>
+        <target>Das Add-on Interconnect fehlt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonJoinFailed" datatype="html">
+        <source>Joining failed</source>
+        <target>Beitritt fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonLeaveFailed" datatype="html">
+        <source>Leaving failed</source>
+        <target>Verlassen fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonLiveRestore" datatype="html">
+        <source>Docker's live restore is on, which does not work with swarms</source>
+        <target>Die Live-Restore-Funktion von Docker ist aktiv und verträgt sich nicht mit Swarms</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonMemberPending" datatype="html">
+        <source>The server is still joining the network</source>
+        <target>Der Server tritt dem Netzwerk noch bei</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonNftables" datatype="html">
+        <source>Docker uses its nftables backend, which does not support swarms</source>
+        <target>Docker nutzt sein nftables-Backend, das keine Swarms unterstützt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonNoMajority" datatype="html">
+        <source>The server answers, but the managers have no majority</source>
+        <target>Der Server antwortet, aber die Manager haben keine Mehrheit</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonNodeDown" datatype="html">
+        <source>The other servers do not reach this one</source>
+        <target>Die übrigen Server erreichen diesen nicht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonNodes" datatype="html">
+        <source>Two servers must be ready, one of them a manager</source>
+        <target>Zwei Server müssen bereit sein, davon einer als Manager</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonNotMember" datatype="html">
+        <source>The server is not in the network of the swarm</source>
+        <target>Der Server ist nicht im Netzwerk des Swarms</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonPolicyPending" datatype="html">
+        <source>The servers are taking over the traffic rules of the network</source>
+        <target>Die Server übernehmen gerade die Verkehrsregeln des Netzwerks</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonPorts" datatype="html">
+        <source>Ports 2377, 7946 or 4789 are used by another program</source>
+        <target>Die Ports 2377, 7946 oder 4789 werden von einem anderen Programm genutzt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonProvisioning" datatype="html">
+        <source>The server is still being set up</source>
+        <target>Der Server wird noch eingerichtet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonRecovering" datatype="html">
+        <source>The swarm is being started again with this server</source>
+        <target>Der Swarm wird mit diesem Server neu gestartet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonRecoveryUnfinished" datatype="html">
+        <source>A recovery did not finish: the server joins again once it reaches the swarm</source>
+        <target>Eine Wiederherstellung wurde nicht fertig: Der Server tritt wieder bei, sobald er den Swarm erreicht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonRejoin" datatype="html">
+        <source>The swarm was recovered without this server: it joins again as soon as it answers</source>
+        <target>Der Swarm wurde ohne diesen Server wiederhergestellt: Er tritt wieder bei, sobald er antwortet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonServerUnreachable" datatype="html">
+        <source>The server does not answer</source>
+        <target>Der Server antwortet nicht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-reasonSuspended" datatype="html">
+        <source>The service is suspended</source>
+        <target>Der Dienst ist gesperrt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recover" datatype="html">
+        <source>Recover swarm</source>
+        <target>Swarm wiederherstellen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveringInfo" datatype="html">
+        <source>The swarm is being started again with one manager. Nothing can be changed until that is done.</source>
+        <target>Der Swarm wird mit einem Manager neu gestartet. Bis dahin lässt sich nichts ändern.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryAsking" datatype="html">
+        <source>The servers are being asked.</source>
+        <target>Die Server werden gefragt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryConfirmed" datatype="html">
+        <source>The managers that do not answer are off or lost, not only cut off from the network</source>
+        <target>Die Manager, die nicht antworten, sind ausgeschaltet oder verloren und nicht nur vom Netzwerk getrennt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryEnough" datatype="html">
+        <source>Enough managers answer to go on together, but they do not reach each other. Check their network connection.</source>
+        <target>Es antworten genug Manager, um gemeinsam weiterzuarbeiten, aber sie erreichen sich nicht. Prüfen Sie ihre Netzwerkverbindung.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryLast" datatype="html">
+        <source>If you can start the missing managers, do that instead: the swarm then goes on without losing anything.</source>
+        <target>Wenn Sie die fehlenden Manager starten können, tun Sie das stattdessen: Der Swarm arbeitet dann ohne Verlust weiter.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryLost" datatype="html">
+        <source>This manager becomes the only one. Changes it did not get before the others were lost may be missing. All stacks are deployed again as they are saved here.</source>
+        <target>Dieser Manager wird zum einzigen. Änderungen, die er vor dem Ausfall der anderen nicht erhalten hat, können fehlen. Alle Stacks werden so neu bereitgestellt, wie sie hier gespeichert sind.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryManagers" datatype="html">
+        <source>Managers</source>
+        <target>Manager</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryNoManager" datatype="html">
+        <source>No manager answers that could start the swarm again. Start at least one of them.</source>
+        <target>Es antwortet kein Manager, der den Swarm neu starten könnte. Starten Sie mindestens einen davon.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryNode" datatype="html">
+        <source>Start again with</source>
+        <target>Neu starten mit</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryRejoin" datatype="html">
+        <source>The other managers join again as soon as they answer.</source>
+        <target>Die anderen Manager treten wieder bei, sobald sie antworten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryRestart" datatype="html">
+        <source>Docker on this server restarts, and with it all its containers, also those outside the swarm. They are off for up to about a minute. Volumes stay, and services with local data wait for the server that has it.</source>
+        <target>Docker auf diesem Server startet neu und damit alle seine Container, auch die außerhalb des Swarms. Sie sind bis zu etwa einer Minute aus. Volumes bleiben, und Dienste mit lokalen Daten warten auf den Server, auf dem diese liegen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryRunning" datatype="html">
+        <source>The swarm is being recovered.</source>
+        <target>Der Swarm wird wiederhergestellt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoverySilent" datatype="html">
+        <source>These managers do not answer and are given up:</source>
+        <target>Diese Manager antworten nicht und werden aufgegeben:</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryStarted" datatype="html">
+        <source>The swarm is being recovered.</source>
+        <target>Der Swarm wird wiederhergestellt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-recoveryWorking" datatype="html">
+        <source>The managers reach each other again. The swarm goes on by itself shortly.</source>
+        <target>Die Manager erreichen sich wieder. Der Swarm arbeitet in Kürze von selbst weiter.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-redeployStack" datatype="html">
+        <source>Redeploy</source>
+        <target>Neu bereitstellen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-removeFormer" datatype="html">
+        <source>Remove former manager</source>
+        <target>Früheren Manager entfernen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-removeFormerText" datatype="html">
+        <source><x id="server"/> is a manager from before the recovery and joins again on its own once it answers. If you remove it now and it comes back, it can go on as a second swarm together with other former managers: the same services then run twice, and Decabill cannot stop them. Only do this when the server was deleted or installed anew.</source>
+        <target><x id="server"/> ist ein Manager aus der Zeit vor der Wiederherstellung und tritt von selbst wieder bei, sobald er antwortet. Wenn Sie ihn jetzt entfernen und er zurückkommt, kann er zusammen mit anderen früheren Managern als zweiter Swarm weiterarbeiten: Dieselben Dienste laufen dann doppelt, und Decabill kann sie nicht stoppen. Tun Sie das nur, wenn der Server gelöscht oder neu installiert wurde.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-removeStack" datatype="html">
+        <source>Remove stack</source>
+        <target>Stack entfernen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-removeStackText" datatype="html">
+        <source>The services and networks of <x id="stack"/> are removed from all servers. Volumes stay on the servers.</source>
+        <target>Die Dienste und Netzwerke von <x id="stack"/> werden von allen Servern entfernt. Volumes bleiben auf den Servern.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-replicas" datatype="html">
+        <source>Number of containers</source>
+        <target>Anzahl der Container</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-restart" datatype="html">
+        <source>Restart service</source>
+        <target>Dienst neu starten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-restartText" datatype="html">
+        <source>The containers of <x id="service"/> are recreated one after another.</source>
+        <target>Die Container von <x id="service"/> werden nacheinander neu erstellt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-restarted" datatype="html">
+        <source>The service is being restarted.</source>
+        <target>Der Dienst wird neu gestartet.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-retried" datatype="html">
+        <source>The swarm is being checked.</source>
+        <target>Der Swarm wird geprüft.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-retry" datatype="html">
+        <source>Try again</source>
+        <target>Erneut versuchen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-roleManager" datatype="html">
+        <source>Manager</source>
+        <target>Manager</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-roleWorker" datatype="html">
+        <source>Worker</source>
+        <target>Worker</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-routingInfo" datatype="html">
+        <source>Published ports are reachable on every server of the swarm, and Docker opens them past the server's firewall.</source>
+        <target>Veröffentlichte Ports sind auf jedem Server des Swarms erreichbar; Docker öffnet sie an der Firewall des Servers vorbei.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-scale" datatype="html">
+        <source>Scale service</source>
+        <target>Dienst skalieren</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-scaleHint" datatype="html">
+        <source>Deploying the stack again sets the number from its compose file.</source>
+        <target>Beim erneuten Bereitstellen des Stacks gilt wieder die Anzahl aus seiner Compose-Datei.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-search" datatype="html">
+        <source>Search</source>
+        <target>Suchen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-searchServers" datatype="html">
+        <source>Search servers</source>
+        <target>Server suchen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-serverNone" datatype="html">
+        <source>This server is not in a swarm. A swarm spreads the containers of its stacks over several servers.</source>
+        <target>Dieser Server ist in keinem Swarm. Ein Swarm verteilt die Container seiner Stacks auf mehrere Server.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-serverState" datatype="html">
+        <source>State of this server</source>
+        <target>Status dieses Servers</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-servers" datatype="html">
+        <source>Servers</source>
+        <target>Server</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-serviceDown" datatype="html">
+        <source>Not running</source>
+        <target>Läuft nicht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-serviceJob" datatype="html">
+        <source>One-time job</source>
+        <target>Einmalige Aufgabe</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-servicePartly" datatype="html">
+        <source>Partly running</source>
+        <target>Läuft teilweise</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-serviceRunning" datatype="html">
+        <source>Running</source>
+        <target>Läuft</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-serviceStopped" datatype="html">
+        <source>Scaled to 0</source>
+        <target>Auf 0 skaliert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-sharedNetwork" datatype="html">
+        <source>Stacks reach each other over the network <x id="network"/>; add it to the compose file as an external network.</source>
+        <target>Stacks erreichen sich über das Netzwerk <x id="network"/>; tragen Sie es in der Compose-Datei als externes Netzwerk ein.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-showTasks" datatype="html">
+        <source>Show containers</source>
+        <target>Container anzeigen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackBlocked" datatype="html">
+        <source>Waits for its data</source>
+        <target>Wartet auf seine Daten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackDeployed" datatype="html">
+        <source>Deployed</source>
+        <target>Bereitgestellt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackDeploying" datatype="html">
+        <source>Being deployed</source>
+        <target>Wird bereitgestellt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackName" datatype="html">
+        <source>Stack name</source>
+        <target>Name des Stacks</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackNameHint" datatype="html">
+        <source>Lower-case letters, digits, - and _.</source>
+        <target>Kleinbuchstaben, Ziffern, - und _.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackPending" datatype="html">
+        <source>Waiting</source>
+        <target>Wartet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackPrepared" datatype="html">
+        <source>The stack was saved. It is deployed once the swarm runs.</source>
+        <target>Der Stack wurde gespeichert. Er wird bereitgestellt, sobald der Swarm läuft.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackRedeployed" datatype="html">
+        <source>The stack is being deployed again.</source>
+        <target>Der Stack wird neu bereitgestellt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackRemoving" datatype="html">
+        <source>Being removed</source>
+        <target>Wird entfernt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackSaved" datatype="html">
+        <source>The stack was saved and is being deployed.</source>
+        <target>Der Stack wurde gespeichert und wird bereitgestellt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackStopped" datatype="html">
+        <source><x id="services"/> failed as often as max_attempts allows and stays stopped. Redeploy the stack to start it.</source>
+        <target><x id="services"/> ist so oft fehlgeschlagen, wie max_attempts erlaubt, und bleibt gestoppt. Stellen Sie den Stack erneut bereit, um ihn zu starten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackVolumeServerHint" datatype="html">
+        <source>Volumes of the same service must be on the same server.</source>
+        <target>Volumes desselben Dienstes müssen auf demselben Server liegen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackVolumesText" datatype="html">
+        <source>These services keep data on one server and only run there. While this server is down they wait for it, instead of starting empty on another one.</source>
+        <target>Diese Dienste halten Daten auf einem Server und laufen nur dort. Ist der Server nicht erreichbar, warten sie auf ihn, statt auf einem anderen leer zu starten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stackVolumesTitle" datatype="html">
+        <source>Local data</source>
+        <target>Lokale Daten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateActive" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateDegraded" datatype="html">
+        <source>A server is missing</source>
+        <target>Ein Server fehlt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateDissolving" datatype="html">
+        <source>Being dissolved</source>
+        <target>Wird aufgelöst</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateFailed" datatype="html">
+        <source>Failed</source>
+        <target>Fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-statePlanned" datatype="html">
+        <source>Planned</source>
+        <target>Geplant</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateRecovering" datatype="html">
+        <source>Being recovered</source>
+        <target>Wird wiederhergestellt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateStarting" datatype="html">
+        <source>Starting</source>
+        <target>Startet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-stateUnreachable" datatype="html">
+        <source>Unreachable</source>
+        <target>Nicht erreichbar</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-swarmState" datatype="html">
+        <source>State of the swarm</source>
+        <target>Status des Swarms</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-tabHistory" datatype="html">
+        <source>History</source>
+        <target>Verlauf</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-tabServices" datatype="html">
+        <source>Services</source>
+        <target>Dienste</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-tabStacks" datatype="html">
+        <source>Stacks</source>
+        <target>Stacks</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-tabVolumes" datatype="html">
+        <source>Volumes</source>
+        <target>Volumes</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-tasksHere" datatype="html">
+        <source>Containers here</source>
+        <target>Container hier</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-unprotected" datatype="html">
+        <source>Not protected: <x id="services"/> keeps local data, but was not deployed as a stack here. It can start without its data on another server.</source>
+        <target>Nicht geschützt: <x id="services"/> hält lokale Daten, wurde aber nicht hier als Stack bereitgestellt. Der Dienst kann auf einem anderen Server ohne seine Daten starten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-viewStack" datatype="html">
+        <source>Show files</source>
+        <target>Dateien anzeigen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeAccept" datatype="html">
+        <source>Use outdated data</source>
+        <target>Veraltete Daten verwenden</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeAcceptText" datatype="html">
+        <source>The services start with the older data. Everything that was written after it is lost, unless a backup has it.</source>
+        <target>Die Dienste starten mit den älteren Daten. Alles, was danach geschrieben wurde, ist verloren, sofern es kein Backup davon gibt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeBackup" datatype="html">
+        <source>backup of</source>
+        <target>Backup vom</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeBackupUnknown" datatype="html">
+        <source>date of the backup is not known</source>
+        <target>Datum des Backups nicht bekannt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeChoose" datatype="html">
+        <source>Please choose</source>
+        <target>Bitte wählen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeContinue" datatype="html">
+        <source>Continue with <x id="volume"/> (<x id="server"/>)</source>
+        <target>Mit <x id="volume"/> (<x id="server"/>) weitermachen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeCopyHint" datatype="html">
+        <source>Earlier data is copied and checked. The original stays where it is.</source>
+        <target>Frühere Daten werden kopiert und geprüft. Das Original bleibt, wo es ist.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeCopying" datatype="html">
+        <source>Data is being taken over</source>
+        <target>Daten werden übernommen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeData" datatype="html">
+        <source>Data</source>
+        <target>Daten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDecide" datatype="html">
+        <source>Choose data</source>
+        <target>Daten wählen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDecisionSave" datatype="html">
+        <source>Use this data</source>
+        <target>Diese Daten verwenden</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDecisionSaved" datatype="html">
+        <source>The volume is being prepared.</source>
+        <target>Das Volume wird vorbereitet.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDelete" datatype="html">
+        <source>Delete data</source>
+        <target>Daten löschen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteBackup" datatype="html">
+        <source>This cannot be undone. Only a backup brings the data back.</source>
+        <target>Das lässt sich nicht rückgängig machen. Nur ein Backup bringt die Daten zurück.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteChanged" datatype="html">
+        <source>Something has changed in the meantime. Check it again.</source>
+        <target>Inzwischen hat sich etwas geändert. Prüfen Sie es noch einmal.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteCopies" datatype="html">
+        <source>Only the old data on these servers is deleted, the data in use stays.</source>
+        <target>Nur die alten Daten auf diesen Servern werden gelöscht, die genutzten bleiben.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteNoServer" datatype="html">
+        <source>Decabill keeps no data for this volume. Only the entry goes.</source>
+        <target>Decabill hat zu diesem Volume keine Daten mehr. Nur der Eintrag verschwindet.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteParent" datatype="html">
+        <source>A container that mounts a folder above it does not prevent this and loses these files.</source>
+        <target>Ein Container, der einen Ordner darüber einbindet, verhindert das nicht und verliert diese Dateien.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeletePath" datatype="html">
+        <source>Only the entry in Decabill goes. Your folder <x id="path"/> and everything in it stays.</source>
+        <target>Nur der Eintrag in Decabill verschwindet. Ihr Ordner <x id="path"/> und alles darin bleibt.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeletePlugin" datatype="html">
+        <source>Only the entry in Decabill goes. The volume stays with its driver.</source>
+        <target>Nur der Eintrag in Decabill verschwindet. Das Volume bleibt bei seinem Treiber.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteSkipped" datatype="html">
+        <source>These servers do not answer or are suspended, and an unfinished copy may stay there in the folder <x id="directory"/>: <x id="servers"/>.</source>
+        <target>Diese Server antworten nicht oder sind gesperrt, und eine unfertige Kopie kann dort im Ordner <x id="directory"/> bleiben: <x id="servers"/>.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleteText" datatype="html">
+        <source>The data of <x id="volume"/> is deleted for good.</source>
+        <target>Die Daten von <x id="volume"/> werden endgültig gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleted" datatype="html">
+        <source>The data was deleted.</source>
+        <target>Die Daten wurden gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeDeleting" datatype="html">
+        <source>The data is large and is being deleted in the background.</source>
+        <target>Die Daten sind groß und werden im Hintergrund gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeEmptyWarning" datatype="html">
+        <source>The service starts without its data. If a backup exists, restore it instead: the service then starts on its own.</source>
+        <target>Der Dienst startet ohne seine Daten. Gibt es ein Backup, stellen Sie besser dieses wieder her: Der Dienst startet dann von selbst.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeEveryServer" datatype="html">
+        <source>every server</source>
+        <target>jeder Server</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeFolder" datatype="html">
+        <source>Folder on the server</source>
+        <target>Ordner auf dem Server</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeFromImage" datatype="html">
+        <source><x id="path"/> (from the image)</source>
+        <target><x id="path"/> (aus dem Image)</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeKindBind" datatype="html">
+        <source>Folder on the server</source>
+        <target>Ordner auf dem Server</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeKindDevice" datatype="html">
+        <source>Volume on a folder of the server</source>
+        <target>Volume auf einem Ordner des Servers</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeKindPlugin" datatype="html">
+        <source>Volume of another driver</source>
+        <target>Volume eines anderen Treibers</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeKindVolume" datatype="html">
+        <source>Volume</source>
+        <target>Volume</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeLastUsed" datatype="html">
+        <source>last used</source>
+        <target>zuletzt genutzt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMissing" datatype="html">
+        <source>Data is missing</source>
+        <target>Daten fehlen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMove" datatype="html">
+        <source>Move to another server</source>
+        <target>Auf anderen Server umziehen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveCancel" datatype="html">
+        <source>Cancel move</source>
+        <target>Umzug abbrechen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveCancelled" datatype="html">
+        <source>The move was cancelled. The data stays on its server.</source>
+        <target>Der Umzug wurde abgebrochen. Die Daten bleiben auf ihrem Server.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveCheck" datatype="html">
+        <source>The services go on with this data. Anything written after the backup is not in it.</source>
+        <target>Die Dienste machen mit diesen Daten weiter. Was nach dem Backup geschrieben wurde, fehlt darin.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveConfirm" datatype="html">
+        <source>Move with this data</source>
+        <target>Mit diesen Daten umziehen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveEmptyWarning" datatype="html">
+        <source>The service starts without its data. The old data stays on the old server and never starts again.</source>
+        <target>Der Dienst startet ohne seine Daten. Die alten Daten bleiben auf dem alten Server und starten nie wieder.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveNoServer" datatype="html">
+        <source>No other server of the swarm is ready.</source>
+        <target>Kein anderer Server des Swarms ist bereit.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveOff" datatype="html">
+        <source>The old server is switched off</source>
+        <target>Der alte Server ist ausgeschaltet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveOffHint" datatype="html">
+        <source>It does not answer and could still write to its data. Switching it off stops everything else on it as well.</source>
+        <target>Er antwortet nicht und könnte noch in seine Daten schreiben. Das Ausschalten stoppt auch alles andere, was auf ihm läuft.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveOlder" datatype="html">
+        <source>Use the restored data although it is older than the last known state</source>
+        <target>Wiederhergestellte Daten verwenden, obwohl sie älter sind als der letzte bekannte Stand</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveRestored" datatype="html">
+        <source>Restored there from a backup</source>
+        <target>Dort aus einem Backup wiederhergestellt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveSave" datatype="html">
+        <source>Move volume</source>
+        <target>Volume umziehen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveSaved" datatype="html">
+        <source>The volume is being moved.</source>
+        <target>Das Volume wird umgezogen.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveServer" datatype="html">
+        <source>New server</source>
+        <target>Neuer Server</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoveText" datatype="html">
+        <source>Data is not transferred. Scale the services to 0, create a backup, restore it as a volume on the new server and then move the volume here. The old data stays on the old server and never starts again.</source>
+        <target>Daten werden nicht übertragen. Skalieren Sie die Dienste auf 0, erstellen Sie ein Backup, stellen Sie es als Volume auf dem neuen Server wieder her und ziehen Sie das Volume dann hier um. Die alten Daten bleiben auf dem alten Server und starten nie wieder.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeMoving" datatype="html">
+        <source>Being moved</source>
+        <target>Wird verschoben</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeNeverUsed" datatype="html">
+        <source>never used</source>
+        <target>nie genutzt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeOnlyEntry" datatype="html">
+        <source>Only the entry in Decabill goes.</source>
+        <target>Nur der Eintrag in Decabill verschwindet.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeOutdated" datatype="html">
+        <source>Data is outdated</source>
+        <target>Daten sind veraltet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumePerServerConfirm" datatype="html">
+        <source>Keep separate data on every server</source>
+        <target>Auf jedem Server eigene Daten halten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumePerServerHint" datatype="html">
+        <source>The service runs on every server. The servers do not share or copy the data.</source>
+        <target>Der Dienst läuft auf jedem Server. Die Server teilen oder kopieren die Daten nicht.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumePlanned" datatype="html">
+        <source>No data yet</source>
+        <target>Noch keine Daten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeQuestion" datatype="html">
+        <source>Needs a decision</source>
+        <target>Braucht eine Entscheidung</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReady" datatype="html">
+        <source>Ready</source>
+        <target>Bereit</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonCopy" datatype="html">
+        <source>Taking over the data failed</source>
+        <target>Die Daten konnten nicht übernommen werden</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonCopyInUse" datatype="html">
+        <source>The earlier data is still in use. Stop the old service first (scale it to 0), then take the data over again</source>
+        <target>Die früheren Daten sind noch in Gebrauch. Stoppen Sie zuerst den alten Dienst (auf 0 skalieren) und übernehmen Sie die Daten dann erneut</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonDeleting" datatype="html">
+        <source>The data is being deleted</source>
+        <target>Die Daten werden gelöscht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonDown" datatype="html">
+        <source>The server with the data does not answer</source>
+        <target>Der Server mit den Daten antwortet nicht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonDrained" datatype="html">
+        <source>The server with the data is drained</source>
+        <target>Der Server mit den Daten ist geleert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonEmpty" datatype="html">
+        <source>The folder with the data was emptied</source>
+        <target>Der Ordner mit den Daten wurde geleert</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonFound" datatype="html">
+        <source>Earlier data was found: choose what the volume starts with</source>
+        <target>Es wurden frühere Daten gefunden: Wählen Sie, womit das Volume startet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonGone" datatype="html">
+        <source>The folder with the data is gone</source>
+        <target>Der Ordner mit den Daten ist weg</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonGuard" datatype="html">
+        <source>The protection could not be set up on the server</source>
+        <target>Der Schutz konnte auf dem Server nicht eingerichtet werden</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonImage" datatype="html">
+        <source>The image keeps data in a folder that is new to Decabill</source>
+        <target>Das Image legt Daten in einem Ordner ab, den Decabill noch nicht kennt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonInUse" datatype="html">
+        <source>A container still uses the data on the old server</source>
+        <target>Ein Container verwendet die Daten auf dem alten Server noch</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonKept" datatype="html">
+        <source>Data of an earlier volume was kept: choose what the volume starts with</source>
+        <target>Daten eines früheren Volumes wurden behalten: Wählen Sie, womit das Volume startet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonLeft" datatype="html">
+        <source>The server with the data is not in the swarm</source>
+        <target>Der Server mit den Daten ist nicht im Swarm</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonName" datatype="html">
+        <source>Docker has another volume with this name on the server</source>
+        <target>Docker hat auf dem Server ein anderes Volume mit diesem Namen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonOlder" datatype="html">
+        <source>The data is older than what was there before, for example after a restored snapshot</source>
+        <target>Die Daten sind älter als die zuvor vorhandenen, etwa nach einem zurückgespielten Snapshot</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonPath" datatype="html">
+        <source>The path does not exist on the server</source>
+        <target>Der Pfad existiert auf dem Server nicht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonPerServer" datatype="html">
+        <source>The service runs on every server and keeps separate data on each</source>
+        <target>Der Dienst läuft auf jedem Server und hält dort jeweils eigene Daten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonRestoring" datatype="html">
+        <source>A backup is being restored</source>
+        <target>Ein Backup wird wiederhergestellt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonSearching" datatype="html">
+        <source>Earlier data is still being looked for</source>
+        <target>Nach früheren Daten wird noch gesucht</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonSpace" datatype="html">
+        <source>The server has too little free space for a copy</source>
+        <target>Auf dem Server ist zu wenig Platz für eine Kopie</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeReasonUnchecked" datatype="html">
+        <source>A server could not be searched for earlier data</source>
+        <target>Ein Server konnte nicht nach früheren Daten durchsucht werden</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeRenamedHint" datatype="html">
+        <source>The volume is new to this stack, but data of an earlier one was kept.</source>
+        <target>Das Volume ist neu in diesem Stack, es gibt aber noch Daten eines früheren.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeRestored" datatype="html">
+        <source>restored</source>
+        <target>wiederhergestellt</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeSeen" datatype="html">
+        <source>last seen</source>
+        <target>zuletzt gesehen</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeServerGone" datatype="html">
+        <source>The server was deleted, and the data with it.</source>
+        <target>Der Server wurde gelöscht und die Daten mit ihm.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeStartEmpty" datatype="html">
+        <source>Start empty</source>
+        <target>Leer starten</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeUncheckedServers" datatype="html">
+        <source>These servers do not answer and may have data of this volume, also newer data: <x id="servers"/>. If one is back before the first start, Decabill looks there and asks again. After that it does not.</source>
+        <target>Diese Server antworten nicht und können Daten dieses Volumes haben, auch neuere: <x id="servers"/>. Ist einer vor dem ersten Start zurück, sucht Decabill dort und fragt erneut. Danach nicht mehr.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeUnusable" datatype="html">
+        <source>This data was kept, but the volume cannot continue with it as it is: <x id="data"/>. If you start empty, it stays where it is.</source>
+        <target>Diese Daten wurden behalten, aber das Volume kann mit ihnen so nicht weitermachen: <x id="data"/>. Wenn Sie leer starten, bleiben sie, wo sie sind.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeUnused" datatype="html">
+        <source>not used</source>
+        <target>nicht verwendet</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumeWaiting" datatype="html">
+        <source>Waits for its server</source>
+        <target>Wartet auf seinen Server</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-volumesInfo" datatype="html">
+        <source>A service with local data stays on one server and waits while that server is down.</source>
+        <target>Ein Dienst mit lokalen Daten bleibt auf einem Server und wartet, solange dieser nicht erreichbar ist.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnEvenManagers" datatype="html">
+        <source>An even number of managers tolerates no more failures than one less. <x id="count"/> managers are recommended.</source>
+        <target>Eine gerade Anzahl an Managern verkraftet nicht mehr Ausfälle als einer weniger. Empfohlen sind <x id="count"/> Manager.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnLastManagerEnding" datatype="html">
+        <source>The service of the last manager was cancelled. Make another server a manager.</source>
+        <target>Der Dienst des letzten Managers wurde gekündigt. Machen Sie einen anderen Server zum Manager.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnMajorityAtRisk" datatype="html">
+        <source>If one more manager fails, the swarm cannot be managed any more.</source>
+        <target>Fällt ein weiterer Manager aus, lässt sich der Swarm nicht mehr verwalten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnMajorityLost" datatype="html">
+        <source>The managers have lost their majority. Containers keep running, but nothing can be changed, and containers that fail are not started on another server.</source>
+        <target>Die Manager haben ihre Mehrheit verloren. Container laufen weiter, aber es lässt sich nichts ändern, und ausgefallene Container starten nicht auf einem anderen Server.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnManagersRejoining" datatype="html">
+        <source>The swarm was recovered and works. Managers from before are still missing. They join again as soon as they answer.</source>
+        <target>Der Swarm wurde wiederhergestellt und arbeitet. Frühere Manager fehlen noch. Sie treten wieder bei, sobald sie antworten.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnNoManager" datatype="html">
+        <source>No manager answers, so nothing can be changed. Containers on servers that are on keep running. Check the managers and start those that are off.</source>
+        <target>Kein Manager antwortet, daher lässt sich nichts ändern. Container auf eingeschalteten Servern laufen weiter. Prüfen Sie die Manager und starten Sie ausgeschaltete.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-swarm-warnSingleManager" datatype="html">
+        <source>The swarm has only one manager: without it nothing can be changed. <x id="count"/> managers are recommended.</source>
+        <target>Der Swarm hat nur einen Manager: Ohne ihn lässt sich nichts ändern. Empfohlen sind <x id="count"/> Manager.</target>
+      </trans-unit>
+      <trans-unit id="container-manager-untagged" datatype="html">
+        <source>Untagged</source>
+        <target>Ohne Tag</target>
+      </trans-unit>
+      <trans-unit id="container-manager-yes" datatype="html">
+        <source>Yes</source>
+        <target>Ja</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

@@ -1,5 +1,5 @@
 import { getProviderLocationFallbackLabels } from './provider-location-fallbacks';
-import type { ProviderLocationDto, ProvisioningGeographyProviderId } from './provider-location.types';
+import type { ProviderLocationDto } from './provider-location.types';
 
 export type ProviderLocationCatalog = Map<string, ProviderLocationDto>;
 
@@ -21,7 +21,7 @@ export function providerLocationCatalogFromList(locations: ProviderLocationDto[]
  * Merges API locations with static fallback entries so UIs still work when the API is partial or unavailable.
  */
 export function buildProviderLocationCatalog(
-  providerId: ProvisioningGeographyProviderId | string,
+  providerId: string,
   apiLocations: ProviderLocationDto[] | null,
 ): ProviderLocationDto[] {
   const catalog = providerLocationCatalogFromList(apiLocations ?? []);
@@ -41,7 +41,7 @@ export function buildProviderLocationCatalog(
  * Fallback chain: catalog/API entry → static provider map → technical slug.
  */
 export function resolveProviderLocationLabel(
-  providerId: ProvisioningGeographyProviderId | string,
+  providerId: string,
   slug: string,
   catalog?: ProviderLocationDto[] | ProviderLocationCatalog,
 ): string {
@@ -67,27 +67,4 @@ export function resolveProviderLocationLabel(
   }
 
   return normalizedSlug;
-}
-
-/**
- * Builds a display name from live server metadata (e.g. Hetzner city) with static/slug fallbacks.
- */
-export function resolveHetznerLocationNameFromMetadata(
-  slug: string | undefined,
-  city: string | undefined,
-  catalog?: ProviderLocationDto[] | ProviderLocationCatalog,
-): string | undefined {
-  const trimmedCity = city?.trim();
-
-  if (trimmedCity) {
-    return trimmedCity;
-  }
-
-  const trimmedSlug = slug?.trim();
-
-  if (!trimmedSlug) {
-    return undefined;
-  }
-
-  return resolveProviderLocationLabel('hetzner', trimmedSlug, catalog);
 }

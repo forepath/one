@@ -1,7 +1,6 @@
+import { CustomerCloudAccountStatus } from '@forepath/decabill/backend/util-contributor-host';
 import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-
-import { CustomerCloudAccountStatus } from '../../cloud-accounts/constants/customer-cloud.constants';
 
 /**
  * A customer's own account at a DNS provider (e.g. Cloudflare). Domains connected through it stay in the customer's

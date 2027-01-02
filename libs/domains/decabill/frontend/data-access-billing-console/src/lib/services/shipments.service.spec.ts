@@ -82,6 +82,9 @@ describe('shipments services', () => {
     service.listForRequest('r1').subscribe();
     httpMock.expectOne({ method: 'GET', url: `${base}/for-request/r1` }).flush([]);
 
+    service.listCarriers().subscribe();
+    httpMock.expectOne({ method: 'GET', url: `${base}/carriers` }).flush([]);
+
     service.listCandidates('s1').subscribe();
     httpMock.expectOne({ method: 'GET', url: `${base}/s1/candidates` }).flush([]);
 

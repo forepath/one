@@ -2,6 +2,8 @@
 
 # Dynamische Provider-Plugins
 
+> Neue Pakete gehören in `AGENSTRA_CONTRIBUTORS`. Sie werden geprüft, bevor sie laufen, siehe [Pakete](./packages.md). Die Variablen auf dieser Seite funktionieren weiterhin.
+
 Agenstra-Backends können über kommagetrennte `DYNAMIC_*`-Umgebungsvariablen **zusätzliche Provider-Implementierungen zur Laufzeit** registrieren. Derselbe Mechanismus unterstützt **eingebaute** Pakete (im Deploy-Graph des App-Images enthalten) und **nachträglich hinzugefügte** Plugins (in einen Container-Pfad eingehängt oder installiert, ohne das Image neu zu bauen).
 
 Diese Seite behandelt nur die Backends von **Agenstra**: **Agent-Controller** und **Agent-Manager**. Plugins für Zahlungsdienstleister und die Abrechnungsoberfläche sind in der Produktdokumentation von Decabill beschrieben.
@@ -14,8 +16,9 @@ Mehrere Registries akzeptieren einen statischen, eingebauten Satz plus optionale
 | ---------------- | ---------------------------------- | ------------ | ----------------------------------------- |
 | Agent-Controller | `DYNAMIC_PROVISIONING_PROVIDERS`   | kritisch     | Provider für Cloud-Bereitstellung         |
 | Agent-Controller | `DYNAMIC_CONTEXT_IMPORT_PROVIDERS` | optional     | Provider für den Import externen Kontexts |
-| Agent-Manager    | `DYNAMIC_AGENT_PROVIDERS`          | optional     | Implementierungen von Agent-Backends      |
 | Agent-Manager    | `DYNAMIC_CHAT_FILTERS`             | optional     | Chat-Filter-Plugins                       |
+
+`DYNAMIC_AGENT_PROVIDERS` wird nicht mehr gelesen. Pakete in `AGENSTRA_CONTRIBUTORS` des Agent-Managers können KI-Assistenten und Chat-Filter ergänzen, siehe [Pakete entwickeln](./building-packages.md).
 
 Gemeinsame Einstellungen:
 
@@ -58,7 +61,7 @@ flowchart TD
 DYNAMIC_PROVISIONING_PROVIDERS=acme=@forepath/agenstra/backend/provisioning-acme
 
 # PascalCase alias selects a named class export from the package
-DYNAMIC_AGENT_PROVIDERS=AcmeAgent=@forepath/agenstra/backend/agent-acme
+DYNAMIC_CHAT_FILTERS=AcmeFilter=@forepath/agenstra/backend/chat-filter-acme
 
 # bare specifier
 DYNAMIC_CHAT_FILTERS=@forepath/agenstra/backend/chat-filter-acme
@@ -120,7 +123,7 @@ DYNAMIC_PROVIDER_PLUGIN_INSTALL=@forepath/agenstra-provisioning-acme@1.2.0
 DYNAMIC_PROVIDER_PLUGIN_INSTALL=file:/var/lib/forepath/provider-plugins/acme.tgz,file:provisioning-acme
 
 # Mixed
-DYNAMIC_PROVIDER_PLUGIN_INSTALL=file:acme.tgz,@forepath/agenstra/backend/agent-acme@2.0.0
+DYNAMIC_PROVIDER_PLUGIN_INSTALL=file:acme.tgz,@forepath/agenstra/backend/chat-filter-acme@2.0.0
 ```
 
 Compose hängt `./provider-plugins` mit Lese- und Schreibzugriff ein, wenn Plugins aktiviert sind. Verwenden Sie `:ro` nur, wenn die Plugins vorab kopiert wurden und `DYNAMIC_PROVIDER_PLUGIN_INSTALL` nicht gesetzt ist.
@@ -154,12 +157,12 @@ Alternativ suchen Sie in den Start-Logs nach `DynamicProviderRegistry` bzw. Fehl
 ### Agent-Controller
 
 - **Bereitstellung** [Server-Bereitstellung](./server-provisioning.md) listet die eingebauten Provider auf; `DYNAMIC_PROVISIONING_PROVIDERS` fügt weitere für `GET /api/clients/provisioning/providers` und die Bereitstellungsabläufe hinzu.
-- **Kontext-Import** [Atlassian-Import](./atlassian-import.md) registriert Atlassian statisch; `DYNAMIC_CONTEXT_IMPORT_PROVIDERS` kann derselben Factory weitere Import-Backends hinzufügen.
+- **Kontext-Import** [Atlassian-Import](./atlassian-import.md) ist eingebaut; `DYNAMIC_CONTEXT_IMPORT_PROVIDERS` kann weitere Import-Backends hinzufügen oder ihn ersetzen.
 
 ### Agent-Manager
 
-- **Agents** [Agentenverwaltung](./agent-management.md); `DYNAMIC_AGENT_PROVIDERS` erweitert die Agent-Typen über den eingebauten OpenCode-Provider hinaus.
-- **Chat-Filter** [Nachrichtenfilter](./message-filters.md); `DYNAMIC_CHAT_FILTERS` fügt dem Manager Filter-Implementierungen hinzu.
+- **KI-Assistenten** [Agentenverwaltung](./agent-management.md); nur Pakete in `AGENSTRA_CONTRIBUTORS` können sie ergänzen.
+- **Chat-Filter** [Nachrichtenfilter](./message-filters.md); `DYNAMIC_CHAT_FILTERS` fügt dem Manager Filter-Implementierungen hinzu. Neue Filter gehören in `AGENSTRA_CONTRIBUTORS`.
 
 ## Docker Compose (optionale Plugins)
 
@@ -183,6 +186,6 @@ Siehe [Docker-Bereitstellung](../deployment/docker-deployment.md) und [Anwendung
 - **[Server-Bereitstellung](./server-provisioning.md)** Eingebaute Provider für die Bereitstellung
 - **[Agentenverwaltung](./agent-management.md)** Agent-Typen und Lebenszyklus
 - **[Atlassian-Import](./atlassian-import.md)** Eingebauter Provider für den Kontext-Import
-- **[Deployments](./deployment.md)** Eingebaute CI/CD-Provider (GitHub Actions, GitLab CI, Jenkins) auf dem Controller; nicht über Plugins erweiterbar
+- **[Deployments](./deployment.md)** Eingebaute CI/CD-Provider (GitHub Actions, GitLab CI, Jenkins) auf dem Controller. Weitere kommen mit [Paketen](./packages.md)
 - **[Backend Agent Controller](../applications/backend-agent-controller.md)** Umgebungsvariablen und Compose des Controllers
 - **[Backend Agent Manager](../applications/backend-agent-manager.md)** Umgebungsvariablen und Compose des Managers

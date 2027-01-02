@@ -1,14 +1,24 @@
+import {
+  REFERENCE_DOCUMENTS,
+  type ReferenceDocument,
+  ReferenceDocumentOwner,
+  type ReferenceDocumentsApi,
+  type ReferenceDocumentUpload,
+} from '@decabill/documents-api';
+import { type SpoolJob } from '@decabill/output-api';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
   Body,
-  NotFoundException,
   Controller,
   Delete,
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
+  NotFoundException,
   Param,
   ParseEnumPipe,
   ParseIntPipe,
@@ -23,35 +33,32 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
+import type { EntityManager } from 'typeorm';
 
-import { ReferenceDocumentOwner, referenceDocumentMaxBytes } from '../constants/customer-reference.constants';
+import { referenceDocumentMaxBytes } from '../constants/customer-reference.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import type { PaginatedBillingAuditLogsResponseDto } from '../dto/admin-billing.dto';
-import type { SupplierContractResponseDto } from '../dto/admin-supplier-profile.dto';
-import { UploadReferenceDocumentDto, type ReferenceDocumentResponseDto } from '../dto/customer-reference.dto';
+import type { SupplierContractResponseDto } from '../dto/supplier-contract.dto';
 import {
   CreateSupplierInvoiceDto,
   IssueSupplierInvoiceDto,
   MarkSupplierInvoicePaymentStatusDto,
-  UpdateSupplierInvoiceDto,
   type PaginatedSupplierInvoicesResponseDto,
   type SupplierExpenseStatisticsResponseDto,
   type SupplierInvoiceDetailResponseDto,
   type SupplierInvoiceParsePreviewResponseDto,
+  UpdateSupplierInvoiceDto,
+  UploadReferenceDocumentDto,
 } from '../dto/supplier-invoice.dto';
-import { BillingAuditLogService } from '../services/billing-audit-log.service';
 import { EInvoiceInboundParseService } from '../services/e-invoice-inbound-parse.service';
-import { ReferenceDocumentsService, type UploadedReferenceDocumentFile } from '../services/reference-documents.service';
 import { SupplierContractsService } from '../services/supplier-contracts.service';
 import {
   MAX_SUPPLIER_DOCUMENT_BYTES,
   SupplierInvoicesAdminService,
   type UploadedSupplierDocument,
 } from '../services/supplier-invoices-admin.service';
-import { SpoolDownloadService } from '../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
-
-import { sendReferenceDocument } from './customer-references.controller';
+import { SupplierInvoicePrintsService } from '../supplier-invoices/services/supplier-invoice-prints.service';
+import { sendReferenceDocument } from '../utils/reference-document-download.utils';
 
 type AdminRequest = { user?: { id?: string } };
 
@@ -70,9 +77,9 @@ export class AdminSupplierInvoicesController {
     private readonly supplierInvoicesAdminService: SupplierInvoicesAdminService,
     private readonly supplierContractsService: SupplierContractsService,
     private readonly eInvoiceInboundParseService: EInvoiceInboundParseService,
-    private readonly auditLogService: BillingAuditLogService,
-    private readonly spoolDownloads: SpoolDownloadService,
-    private readonly referenceDocuments: ReferenceDocumentsService,
+    @Inject(AUDIT_LOGS) private readonly auditLogService: AuditLogsApi,
+    private readonly prints: SupplierInvoicePrintsService,
+    @Inject(REFERENCE_DOCUMENTS) private readonly referenceDocuments: ReferenceDocumentsApi<Buffer, EntityManager>,
   ) {}
 
   /** Supporting documents of a supplier invoice (delivery note, our purchase order, ...), oldest first. */
@@ -81,8 +88,12 @@ export class AdminSupplierInvoicesController {
   async listSupportingDocuments(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Req() req: AdminRequest,
-  ): Promise<ReferenceDocumentResponseDto[]> {
-    return await this.referenceDocuments.list(ReferenceDocumentOwner.SUPPLIER_INVOICE, id, this.documentAccess(req));
+  ): Promise<ReferenceDocument<Date>[]> {
+    return await this.referenceDocuments.listByOwner(
+      ReferenceDocumentOwner.SUPPLIER_INVOICE,
+      id,
+      this.documentAccess(req),
+    );
   }
 
   @Post('supplier-invoices/:id/supporting-documents')
@@ -90,10 +101,10 @@ export class AdminSupplierInvoicesController {
   @UseInterceptors(FileInterceptor('file', { limits: buildUploadLimits(referenceDocumentMaxBytes()) }))
   async uploadSupportingDocument(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-    @UploadedFile() file: UploadedReferenceDocumentFile,
+    @UploadedFile() file: ReferenceDocumentUpload<Buffer>,
     @Body() dto: UploadReferenceDocumentDto,
     @Req() req: AdminRequest,
-  ): Promise<ReferenceDocumentResponseDto> {
+  ): Promise<ReferenceDocument<Date>> {
     return await this.referenceDocuments.upload(
       ReferenceDocumentOwner.SUPPLIER_INVOICE,
       id,
@@ -141,7 +152,7 @@ export class AdminSupplierInvoicesController {
 
   /** The document belongs to this supplier invoice (of the current tenant); otherwise "not found". */
   private async assertSupportingDocument(id: string, documentId: string, req: AdminRequest): Promise<void> {
-    const documents = await this.referenceDocuments.list(
+    const documents = await this.referenceDocuments.listByOwner(
       ReferenceDocumentOwner.SUPPLIER_INVOICE,
       id,
       this.documentAccess(req),
@@ -201,8 +212,8 @@ export class AdminSupplierInvoicesController {
   async spoolDocument(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Req() req: AdminRequest,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spoolDownloads.supplierInvoiceDocument(id, req.user?.id));
+  ): Promise<SpoolJob> {
+    return await this.prints.print(id, req.user?.id);
   }
 
   @Get('supplier-invoices/:id/document')

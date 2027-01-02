@@ -1,0 +1,63 @@
+<fpc-item-card
+  class="d-block"
+  title="Auto-billing"
+  i18n-title="@@featureSubscriptions-autoBillingHeading"
+  data-testid="auto-billing-card"
+>
+  @if (feedback() === 'waiting') {
+    <fpc-alert flush class="small" variant="success"
+      ><span i18n="@@featureSubscriptions-autoBillingSetupWaiting">
+        Payment method submitted. Waiting for confirmation from the payment provider...
+      </span></fpc-alert
+    >
+  }
+  @if (feedback() === 'confirmed') {
+    <fpc-alert flush class="small" variant="success"
+      ><span i18n="@@featureSubscriptions-autoBillingSetupConfirmed">
+        Payment method confirmed and saved.
+      </span></fpc-alert
+    >
+  }
+  @if (feedback() === 'canceled') {
+    <fpc-alert flush class="small" variant="warning"
+      ><span i18n="@@featureSubscriptions-autoBillingSetupCanceled">
+        Payment method setup was canceled.
+      </span></fpc-alert
+    >
+  }
+  @if (profile()?.hasPaymentMethodOnFile) {
+    <p class="small mb-3">
+      <span i18n="@@featureSubscriptions-paymentMethodStatus">Payment method:</span>
+      <span class="text-success" i18n="@@featureSubscriptions-paymentMethodOnFile">On file</span>
+    </p>
+  }
+  <div class="d-flex flex-wrap gap-2">
+    <fpc-button
+      variant="dark"
+      [disabled]="isUpdating() || feedback() === 'waiting'"
+      (clicked)="setUp()"
+      i18n="@@featureSubscriptions-addPaymentMethod"
+    >
+      Add payment method
+    </fpc-button>
+    @if (!profile()?.autoBillingEnabled) {
+      <fpc-button
+        variant="primary"
+        [disabled]="isUpdating() || !profile()?.hasPaymentMethodOnFile"
+        (clicked)="enable()"
+        i18n="@@featureSubscriptions-enableAutoBilling"
+      >
+        Enable auto-billing
+      </fpc-button>
+    } @else {
+      <fpc-button
+        variant="danger"
+        [disabled]="isUpdating()"
+        (clicked)="disable()"
+        i18n="@@featureSubscriptions-disableAutoBilling"
+      >
+        Disable auto-billing
+      </fpc-button>
+    }
+  </div>
+</fpc-item-card>

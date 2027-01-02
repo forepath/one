@@ -2,6 +2,7 @@ import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ProjectsFacade, type ProjectListItem } from '@forepath/decabill/frontend/data-access-billing-console';
+import { dbCopyIdItem, dbOpenItem } from '@forepath/decabill/frontend/ui-texts';
 import {
   fpcCopyText,
   FpcBadgeComponent,
@@ -20,7 +21,6 @@ import {
   formatProjectPricing,
   formatProjectUnbilledTravel,
 } from '../billing-status-labels';
-import { dbCopyIdItem, dbOpenItem } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { projectState } from '../shared/table-states';
 import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row/vehicle-badge-row.component';

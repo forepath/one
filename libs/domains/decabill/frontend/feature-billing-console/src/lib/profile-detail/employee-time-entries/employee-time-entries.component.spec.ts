@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import {
-  AdminEmployeeProfilesService,
-  ProjectTimeEntriesService,
+  EmployeeTimeEntriesService,
   type EmployeeTimeEntryItem,
+  ProjectTimeEntriesService,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { of, throwError } from 'rxjs';
 
@@ -48,8 +48,8 @@ describe('EmployeeTimeEntriesComponent', () => {
         provideRouter([]),
         { provide: ProjectTimeEntriesService, useValue: timeEntries },
         {
-          provide: AdminEmployeeProfilesService,
-          useValue: { listTimeEntries: jest.fn().mockReturnValue(of({ items: [], total: 0 })) },
+          provide: EmployeeTimeEntriesService,
+          useValue: { list: jest.fn().mockReturnValue(of({ items: [], total: 0 })) },
         },
       ],
     });

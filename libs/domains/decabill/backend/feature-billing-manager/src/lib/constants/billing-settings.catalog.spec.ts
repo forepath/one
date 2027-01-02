@@ -1,6 +1,7 @@
 import { normalizeSettingValue } from '@forepath/shared/backend/util-settings-overrides';
 
-import { BILLING_SETTINGS, BILLING_SETTINGS_CATEGORIES } from './billing-settings.catalog';
+import { BILLING_SETTINGS_CATEGORIES } from './billing-settings-categories.constants';
+import { BILLING_SETTINGS, listBillingSettingCategories } from './billing-settings.catalog';
 
 describe('BILLING_SETTINGS', () => {
   it('uses unique keys and known categories', () => {
@@ -9,6 +10,22 @@ describe('BILLING_SETTINGS', () => {
     for (const setting of BILLING_SETTINGS) {
       expect(BILLING_SETTINGS_CATEGORIES).toContain(setting.category);
     }
+  });
+
+  it('lists one category per add-on after those of the providers, sorted by name', () => {
+    const addons = [
+      { category: 'addons_zeta', group: 'Zeta' },
+      { category: 'addons_network', group: 'Network' },
+      { category: 'addons_network', group: 'Other name' },
+      { category: 'addons_backup' },
+    ];
+
+    expect(listBillingSettingCategories(BILLING_SETTINGS)).toEqual(BILLING_SETTINGS_CATEGORIES);
+    expect(listBillingSettingCategories([...BILLING_SETTINGS, ...addons])).toEqual(
+      BILLING_SETTINGS_CATEGORIES.flatMap((category) =>
+        category === 'providers_collection' ? [category, 'addons_backup', 'addons_network', 'addons_zeta'] : [category],
+      ),
+    );
   });
 
   it('does not expose infrastructure, cryptography, authentication or tenancy settings', () => {
@@ -39,12 +56,7 @@ describe('BILLING_SETTINGS', () => {
   it('keeps scheduler registration and process-wide clients deployment-wide', () => {
     const byKey = new Map(BILLING_SETTINGS.map((setting) => [setting.key, setting]));
 
-    for (const key of [
-      'STRIPE_SECRET_KEY',
-      'STRIPE_WEBHOOK_SECRET',
-      'BILLING_ACCOUNTING_ENABLED',
-      'BILLING_SCHEDULER_INTERVAL',
-    ]) {
+    for (const key of ['BILLING_ACCOUNTING_ENABLED', 'BILLING_SCHEDULER_INTERVAL']) {
       expect(byKey.get(key)?.scope).toBe('global');
     }
 
@@ -54,7 +66,7 @@ describe('BILLING_SETTINGS', () => {
   });
 
   it('restricts currency settings to known ISO 4217 codes with EUR as the default', () => {
-    for (const key of ['BILLING_DEFAULT_CURRENCY', 'BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY']) {
+    for (const key of ['BILLING_ACCOUNTING_FUNCTIONAL_CURRENCY']) {
       const definition = BILLING_SETTINGS.find((setting) => setting.key === key);
 
       if (!definition) throw new Error(`${key} missing`);

@@ -17,7 +17,7 @@ When a [Subscription](./subscriptions.md) order includes a provisioning-enabled 
 
 ## Supported Providers
 
-The built-in providers Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest are **contributor Nest modules** under `contributors/<provider>`. Each registers provider metadata and runtime hooks (`provision`, lifecycle, catalog) in `onModuleInit`. All share `compatibilityGroup: host-cloud-init` so a service type may offer them as interchangeable options (see [Customer provider selection](./customer-provider-selection.md)). Host code dispatches through `ProvisioningDispatchService` and `ProviderCatalogDispatchService` (unknown provider ids or missing hooks **fail closed**).
+The built-in providers Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure and dataforest are **contributors** with a library of their own (`libs/domains/shared/contributors/<provider>/backend`). Each describes the provider and brings one client for its API. Agenstra uses the same ones. All share `compatibilityGroup: host-cloud-init` so a service type may offer them as interchangeable options (see [Customer provider selection](./customer-provider-selection.md)). Host code dispatches through `ProvisioningDispatchService` and `ProviderCatalogDispatchService` (unknown provider ids or missing hooks **fail closed**).
 
 A provider is only usable with a complete credential set, see [Usable providers](./customer-provider-selection.md#usable-providers).
 
@@ -28,6 +28,7 @@ A provider is only usable with a complete credential set, see [Usable providers]
 - **Config keys:** `location` or `region`, `serverType` (required), optional `firewallId`
 - **Server types:** Loaded live from `GET /service-types/providers/hetzner/server-types`
 - **OS images:** System images from `GET /service-types/providers/hetzner/os-images` (image reference = canonical id, e.g. `ubuntu-26.04`)
+- **Firewall:** the firewall of `firewallId` is part of the request that creates the server
 
 #### DigitalOcean
 
@@ -36,6 +37,7 @@ A provider is only usable with a complete credential set, see [Usable providers]
 - **Config keys:** `region` (required), `serverType` (required)
 - **Server types:** Loaded live from `GET /service-types/providers/digital-ocean/server-types`
 - **OS images:** Distribution images from `GET /service-types/providers/digital-ocean/os-images` (image reference = slug, e.g. `ubuntu-26-04-x64`)
+- **Availability:** checked per region before an order, as with the other providers
 
 #### Vultr
 

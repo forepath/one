@@ -6,10 +6,6 @@
         <source>Audit :: Agenstra</source>
         <target>Audit :: Agenstra</target>
       </trans-unit>
-      <trans-unit id="featureAgentConsole-agentConfigTitle" datatype="html">
-        <source>Agent configuration :: Agenstra</source>
-        <target>Agent-Konfiguration :: Agenstra</target>
-      </trans-unit>
       <trans-unit id="featureAgentConsole-ticketsTitle" datatype="html">
         <source>Tickets :: Agenstra</source>
         <target>Tickets :: Agenstra</target>
@@ -730,58 +726,6 @@
         <source>Tool result not received yet</source>
         <target>Tool-Ergebnis steht noch aus</target>
       </trans-unit>
-      <trans-unit id="featureChat-toolDisplayBash" datatype="html">
-        <source>Bash</source>
-        <target>Bash</target>
-      </trans-unit>
-      <trans-unit id="featureChat-toolDisplayRead" datatype="html">
-        <source>Read</source>
-        <target>Lesen</target>
-      </trans-unit>
-      <trans-unit id="featureChat-toolDisplayWrite" datatype="html">
-        <source>Write</source>
-        <target>Schreiben</target>
-      </trans-unit>
-      <trans-unit id="featureChat-toolDisplayEdit" datatype="html">
-        <source>Edit</source>
-        <target>Bearbeiten</target>
-      </trans-unit>
-      <trans-unit id="featureChat-toolDisplayPatch" datatype="html">
-        <source>Apply patch</source>
-        <target>Patch anwenden</target>
-      </trans-unit>
-      <trans-unit id="featureChat-toolDisplayGlob" datatype="html">
-        <source>Glob</source>
-        <target>Glob</target>
-      </trans-unit>
-      <trans-unit id="featureChat-toolDisplayGrep" datatype="html">
-        <source>Grep</source>
-        <target>Grep</target>
-      </trans-unit>
-      <trans-unit id="featureChat-toolDisplayTodos" datatype="html">
-        <source>Todos</source>
-        <target>Aufgaben</target>
-      </trans-unit>
-      <trans-unit id="featureChat-toolDisplayWebfetch" datatype="html">
-        <source>Web fetch</source>
-        <target>Webabruf</target>
-      </trans-unit>
-      <trans-unit id="featureChat-toolDisplayWebsearch" datatype="html">
-        <source>Web search</source>
-        <target>Websuche</target>
-      </trans-unit>
-      <trans-unit id="featureChat-toolDisplayTask" datatype="html">
-        <source>Subagent</source>
-        <target>Subagent</target>
-      </trans-unit>
-      <trans-unit id="featureChat-toolDisplaySkill" datatype="html">
-        <source>Skill</source>
-        <target>Skill</target>
-      </trans-unit>
-      <trans-unit id="featureChat-toolDisplayInvalid" datatype="html">
-        <source>Invalid</source>
-        <target>Ungültig</target>
-      </trans-unit>
       <trans-unit id="featureChat-toolDisplayEnrichment" datatype="html">
         <source>Enrichment</source>
         <target>Anreicherung</target>
@@ -1093,14 +1037,6 @@
       <trans-unit id="featureChat-environmentProgressStepFinalizing" datatype="html">
         <source>Finalizing</source>
         <target>Abschluss</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-workspaceTitle" datatype="html">
-        <source>Workspace agent configuration</source>
-        <target>Agent-Konfiguration des Workspaces</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-environmentTitle" datatype="html">
-        <source>Environment agent configuration</source>
-        <target>Agent-Konfiguration der Umgebung</target>
       </trans-unit>
       <trans-unit id="featureChat-workspaceUnreachable" datatype="html">
         <source>Workspace cannot be reached</source>
@@ -1762,10 +1698,6 @@
         <source>Delete override</source>
         <target>Override löschen</target>
       </trans-unit>
-      <trans-unit id="featureAgentConfig-layerFileEditorTitle" datatype="html">
-        <source>Edit layer file</source>
-        <target>Layer-Datei bearbeiten</target>
-      </trans-unit>
       <trans-unit id="featureChat-manageEnvVarsModalTitle" datatype="html">
         <source>Manage environment variables</source>
         <target>Umgebungsvariablen verwalten</target>
@@ -2097,14 +2029,6 @@
       <trans-unit id="featureContainer-users" datatype="html">
         <source>Users</source>
         <target>Benutzer</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-agentConfigTitle" datatype="html">
-        <source>Agent configuration</source>
-        <target>Agent-Konfiguration</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-agentConfig" datatype="html">
-        <source>Agent config</source>
-        <target>Agenten</target>
       </trans-unit>
       <trans-unit id="featureContainer-tokensTitle" datatype="html">
         <source>Personal access tokens</source>
@@ -3076,14 +3000,6 @@
         <source>Unsupported file type (only .md, .mmd, and .txt allowed): <x id="names" equiv-text="rejectedNames.join(&apos;, &apos;)"/></source>
         <target>Nicht unterstützter Dateityp (nur .md, .mmd und .txt erlaubt): <x id="names" equiv-text="rejectedNames.join(&apos;, &apos;)"/></target>
       </trans-unit>
-      <trans-unit id="featureAgentConfig-layerFilePickFile" datatype="html">
-        <source>Select a file or create one in this folder</source>
-        <target>Wählen Sie eine Datei aus oder erstellen Sie eine in diesem Ordner</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-layerFileDeleteConfirm" datatype="html">
-        <source>Delete the selected items from the layer VFS?</source>
-        <target>Ausgewählte Elemente aus dem Layer-VFS löschen?</target>
-      </trans-unit>
       <trans-unit id="featureKnowledgeTree-cannotUndo" datatype="html">
         <source>This action cannot be undone.</source>
         <target>Diese Aktion kann nicht rückgängig gemacht werden.</target>
@@ -3623,10 +3539,6 @@
       <trans-unit id="featureTicketsBoard-commentAuthorUnknownTitle" datatype="html">
         <source>Author email not available</source>
         <target>E-Mail des Autors nicht verfügbar</target>
-      </trans-unit>
-      <trans-unit id="featureTicketsBoard-commentAuthorDash" datatype="html">
-        <source>-</source>
-        <target>-</target>
       </trans-unit>
       <trans-unit id="featureTicketsBoard-activityHeading" datatype="html">
         <source>Activity</source>
@@ -5060,10 +4972,6 @@
         <source>Test delivery failed.</source>
         <target>Testzustellung fehlgeschlagen.</target>
       </trans-unit>
-      <trans-unit id="featureNotifications-dismissTestResult" datatype="html">
-        <source>Dismiss</source>
-        <target>Ausblenden</target>
-      </trans-unit>
       <trans-unit id="featureNotifications-searchPlaceholder" datatype="html">
         <source>Search webhooks</source>
         <target>Webhooks suchen</target>
@@ -5193,10 +5101,6 @@
       <trans-unit id="featureNotifications-cannotUndo" datatype="html">
         <source>This action cannot be undone.</source>
         <target>Diese Aktion kann nicht rückgängig gemacht werden.</target>
-      </trans-unit>
-      <trans-unit id="featureNotifications-delete" datatype="html">
-        <source>Delete</source>
-        <target>Löschen</target>
       </trans-unit>
       <trans-unit id="featureNotifications-deliveriesTitle" datatype="html">
         <source>Recent deliveries</source>
@@ -5734,709 +5638,9 @@
         <source>Authenticator</source>
         <target>Authenticator</target>
       </trans-unit>
-      <trans-unit id="featureAgentConfig-providersHelp" datatype="html">
-        <source> Configure provider overrides. Pick a built-in provider to seed credential env names, or add a custom id. Inherited provider ids cannot be changed. </source>
-        <target>Provider-Overrides konfigurieren. Wählen Sie einen Built-in-Provider, um Credential-Env-Namen vorzubefüllen, oder fügen Sie eine eigene Id hinzu. Geerbte Provider-Ids können nicht geändert werden.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-lockedByHigherLayerAlert" datatype="html">
-        <source>Some settings are locked by a higher layer and cannot be edited here.</source>
-        <target>Einige Einstellungen sind durch eine höhere Ebene gesperrt und können hier nicht bearbeitet werden.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-inheritedHint" datatype="html">
-        <source>Inherited additive entries are shown read-only where applicable.</source>
-        <target>Geerbte additive Einträge werden gegebenenfalls schreibgeschützt angezeigt.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-unsavedChanges" datatype="html">
-        <source>Unsaved changes</source>
-        <target>Ungespeicherte Änderungen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-unsavedChangesHint" datatype="html">
-        <source>Closing without saving will discard your edits.</source>
-        <target>Wenn Sie ohne Speichern schließen, werden Ihre Änderungen verworfen.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-rawJsonLabel" datatype="html">
-        <source>Configuration JSON</source>
-        <target>Konfigurations-JSON</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-rawJsonHelpFull" datatype="html">
-        <source>Composed view of structured settings plus Advanced overrides for this layer. Saving absorbs the JSON into structured config and clears overrides.</source>
-        <target>Zusammengesetzte Ansicht der strukturierten Einstellungen plus erweiterte Overrides für diese Ebene. Beim Speichern wird das JSON in die strukturierte Konfiguration übernommen und die Overrides werden geleert.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-rawJsonHelp" datatype="html">
-        <source> Structured settings plus overrides; saving merges them. </source>
-        <target> Einstellungen plus Overrides; Speichern führt sie zusammen. </target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-providerSelectLabel" datatype="html">
-        <source>Provider</source>
-        <target>Provider</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-customProviderOption" datatype="html">
-        <source> Custom provider </source>
-        <target>Benutzerdefinierter Provider</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-customProviderLabel" datatype="html">
-        <source>Custom provider id</source>
-        <target>Eigene Provider-Id</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-customProviderPlaceholder" datatype="html">
-        <source>my-provider</source>
-        <target>mein-provider</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addKnownProviderLabel" datatype="html">
-        <source>Add known provider</source>
-        <target>Bekannten Provider hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addKnownModelLabel" datatype="html">
-        <source>Add known model</source>
-        <target>Bekanntes Modell hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-clearKnownModelProviderAria" datatype="html">
-        <source>Clear provider</source>
-        <target>Provider zurücksetzen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addEntry" datatype="html">
-        <source>Add</source>
-        <target>Hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldModelDeny" datatype="html">
-        <source>Model denylist</source>
-        <target>Modell-Sperrliste</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldModelDenyHelp" datatype="html">
-        <source>Wins over allowlist</source>
-        <target>Hat Vorrang vor der Erlaubnisliste</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabProviders" datatype="html">
-        <source>Providers</source>
-        <target>Provider</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-providersOverridesHeading" datatype="html">
-        <source>Overrides</source>
-        <target>Overrides</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-knownModelProviderPlaceholder" datatype="html">
-        <source>Provider</source>
-        <target>Provider</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-knownModelPlaceholder" datatype="html">
-        <source>Model</source>
-        <target>Modell</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-knownModelIdPlaceholder" datatype="html">
-        <source>model-id</source>
-        <target>modell-id</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-knownModelProviderAria" datatype="html">
-        <source>Provider</source>
-        <target>Provider</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-knownModelAria" datatype="html">
-        <source>Model</source>
-        <target>Modell</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldModelPlaceholder" datatype="html">
-        <source>provider/model</source>
-        <target>provider/modell</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldShell" datatype="html">
-        <source>Shell</source>
-        <target>Shell</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldShellHelp" datatype="html">
-        <source>Default shell for terminal tools</source>
-        <target>Standard-Shell für Terminal-Tools</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldUsername" datatype="html">
-        <source>Username</source>
-        <target>Benutzername</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldUsernameHelp" datatype="html">
-        <source>Display username override</source>
-        <target>Abweichender Anzeige-Benutzername</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-generalBehaviorHeading" datatype="html">
-        <source> Behavior </source>
-        <target>Verhalten</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldShare" datatype="html">
-        <source>Sharing</source>
-        <target>Teilen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldShareHelp" datatype="html">
-        <source>Share sessions manually, automatically, or never</source>
-        <target>Sitzungen manuell, automatisch oder nie teilen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldUpdate" datatype="html">
-        <source>Updates</source>
-        <target>Updates</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldUpdateHelp" datatype="html">
-        <source>Install updates automatically, only notify, or turn them off</source>
-        <target>Updates automatisch installieren, nur benachrichtigen oder ausschalten</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldSnapshots" datatype="html">
-        <source>Snapshots</source>
-        <target>Snapshots</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldSnapshotsHelp" datatype="html">
-        <source>Enable filesystem snapshots</source>
-        <target>Dateisystem-Snapshots aktivieren</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldSubagentDepth" datatype="html">
-        <source>Subagent depth</source>
-        <target>Subagent-Tiefe</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldSubagentDepthHelp" datatype="html">
-        <source>Maximum nested subagent depth</source>
-        <target>Maximale Verschachtelungstiefe für Subagents</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-generalWorkspaceHeading" datatype="html">
-        <source> Workspace </source>
-        <target>Workspace</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldWorktree" datatype="html">
-        <source>Worktree directory</source>
-        <target>Worktree-Verzeichnis</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldWorktreeHelp" datatype="html">
-        <source>Parent directory for new worktrees</source>
-        <target>Übergeordnetes Verzeichnis für neue Worktrees</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldWatcherIgnore" datatype="html">
-        <source>Watcher ignore</source>
-        <target>Vom Watcher ignoriert</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldWatcherIgnoreHelp" datatype="html">
-        <source>One glob per line</source>
-        <target>Ein Glob pro Zeile</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabModels" datatype="html">
-        <source>Models</source>
-        <target>Modelle</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-modelsProvidersHeading" datatype="html">
-        <source> Providers </source>
-        <target>Provider</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEnabledProviders" datatype="html">
-        <source>Provider allowlist</source>
-        <target>Provider-Erlaubnisliste</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEnabledProvidersHelp" datatype="html">
-        <source>One provider id per line</source>
-        <target>Eine Provider-Id pro Zeile</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addCredentialEnvPlaceholder" datatype="html">
-        <source>PROVIDER_API_KEY</source>
-        <target>PROVIDER_API_KEY</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-providerModelsTitle" datatype="html">
-        <source>Models</source>
-        <target>Modelle</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-providerModelsHelp" datatype="html">
-        <source>One model id per line</source>
-        <target>Eine Modell-Id pro Zeile</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-providerCatalogModelsHeading" datatype="html">
-        <source> Models (catalog) </source>
-        <target> Modelle (Katalog) </target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-providerCatalogModelsHelp" datatype="html">
-        <source> Available models from the provider catalog. Locked for built-in providers. </source>
-        <target> Verfügbare Modelle aus dem Provider-Katalog. Für Built-in-Provider gesperrt. </target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabMcp" datatype="html">
-        <source>MCP</source>
-        <target>MCP</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-sectionExtensions" datatype="html">
-        <source>Extensions</source>
-        <target>Erweiterungen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpTimeoutsHeading" datatype="html">
-        <source> Timeouts </source>
-        <target>Timeouts</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMcpTimeoutStartup" datatype="html">
-        <source>Startup timeout (ms)</source>
-        <target>Start-Timeout (ms)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMcpTimeoutStartupHelp" datatype="html">
-        <source>Max wait for an MCP server to become ready</source>
-        <target>Maximale Wartezeit, bis ein MCP-Server bereit ist</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMcpTimeoutRequest" datatype="html">
-        <source>Request timeout (ms)</source>
-        <target>Request-Timeout (ms)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMcpTimeoutRequestHelp" datatype="html">
-        <source>Max wait for a single MCP request round-trip</source>
-        <target>Maximale Wartezeit für einen einzelnen MCP-Request-Roundtrip</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpServersHeading" datatype="html">
-        <source>Servers</source>
-        <target>Server</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMcpAllow" datatype="html">
-        <source>MCP allowlist</source>
-        <target>MCP-Erlaubnisliste</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMcpAllowHelp" datatype="html">
-        <source>Registry names or custom, one per line</source>
-        <target>Registry-Namen oder custom, einer pro Zeile</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addKnownMcpLabel" datatype="html">
-        <source>Add known MCP server</source>
-        <target>Bekannten MCP-Server hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-accumulatedJsonLabel" datatype="html">
-        <source> Accumulated configuration </source>
-        <target> Akkumulierte Konfiguration </target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-accumulatedJsonHelp" datatype="html">
-        <source> Read-only merged result for this stage, including higher layers. </source>
-        <target> Schreibgeschütztes Merge-Ergebnis für diese Stufe, inklusive höherer Layer. </target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-accumulatedJsonAria" datatype="html">
-        <source>Accumulated configuration JSON</source>
-        <target>Akkumulierte Konfiguration (JSON)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabGeneral" datatype="html">
-        <source>General</source>
-        <target>Allgemein</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-sectionCore" datatype="html">
-        <source>Core</source>
-        <target>Basis</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-generalIdentityHeading" datatype="html">
-        <source> Identity </source>
-        <target>Identität</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldModel" datatype="html">
-        <source>Default model</source>
-        <target>Standardmodell</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldModelHelp" datatype="html">
-        <source>Pick provider and model, or type provider/model</source>
-        <target>Provider und Modell auswählen oder provider/modell eingeben</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-sectionSecurity" datatype="html">
-        <source>Security</source>
-        <target>Sicherheit</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-permissionsHeading" datatype="html">
-        <source>Permissions</source>
-        <target>Berechtigungen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addPermission" datatype="html">
-        <source>Add permission</source>
-        <target>Berechtigung hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-permissionsEmpty" datatype="html">
-        <source>No permission rules yet.</source>
-        <target>Noch keine Berechtigungsregeln.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-policiesHeading" datatype="html">
-        <source>Policies</source>
-        <target>Richtlinien</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addPolicy" datatype="html">
-        <source>Add policy</source>
-        <target>Richtlinie hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-policiesEmpty" datatype="html">
-        <source>No policy rules yet.</source>
-        <target>Noch keine Richtlinienregeln.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-toolOutputHeading" datatype="html">
-        <source> Tool output </source>
-        <target>Tool-Ausgabe</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldToolOutputLines" datatype="html">
-        <source>Tool output max lines</source>
-        <target>Max. Zeilen der Tool-Ausgabe</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldToolOutputLinesHelp" datatype="html">
-        <source>Truncate tool stdout/stderr after this many lines</source>
-        <target>Tool-stdout/stderr nach dieser Anzahl Zeilen abschneiden</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldToolOutputBytes" datatype="html">
-        <source>Tool output max bytes</source>
-        <target>Max. Bytes der Tool-Ausgabe</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldToolOutputBytesHelp" datatype="html">
-        <source>Truncate tool output after this many bytes</source>
-        <target>Tool-Ausgabe nach dieser Anzahl Bytes abschneiden</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabEgress" datatype="html">
-        <source>Web traffic</source>
-        <target>Webverkehr</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-egressStatusLabel" datatype="html">
-        <source>Guard status:</source>
-        <target>Guard-Status:</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-egressAppliedAt" datatype="html">
-        <source>applied <x id="INTERPOLATION" equiv-text="{{ status.appliedAt | date: &apos;short&apos; }}"/></source>
-        <target>angewendet <x id="INTERPOLATION" equiv-text="{{ status.appliedAt | date: &apos;short&apos; }}"/></target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-egressModeHeading" datatype="html">
-        <source>Mode</source>
-        <target>Modus</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressMode" datatype="html">
-        <source>Filtering mode</source>
-        <target>Filtermodus</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressModeHelp" datatype="html">
-        <source>off, monitor (log only), enforce (apply lists), offline (block all)</source>
-        <target>off, monitor (nur Log), enforce (Listen), offline (alles sperren)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-inheritOption" datatype="html">
-        <source>(inherit)</source>
-        <target>(erben)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-effectiveValue" datatype="html">
-        <source>Effective:</source>
-        <target>Wirksam:</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-yesOption" datatype="html">
-        <source>yes</source>
-        <target>ja</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-noOption" datatype="html">
-        <source>no</source>
-        <target>nein</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-egressHostsHeading" datatype="html">
-        <source> Destinations </source>
-        <target> Ziele </target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-inheritedReadOnly" datatype="html">
-        <source>(inherited, read-only)</source>
-        <target>(geerbt, schreibgeschützt)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-egressNetworkHeading" datatype="html">
-        <source>Non-web exceptions</source>
-        <target>Ausnahmen für Nicht-Web-Verkehr</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addEgressNetworkRule" datatype="html">
-        <source>Add network exception</source>
-        <target>Netzwerkausnahme hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-egressNetworkEmpty" datatype="html">
-        <source>No network exceptions.</source>
-        <target>Keine Netzwerkausnahmen.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressProtocol" datatype="html">
-        <source>Protocol</source>
-        <target>Protokoll</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressPorts" datatype="html">
-        <source>Ports</source>
-        <target>Ports</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressPortsHelp" datatype="html">
-        <source>Single port (22) or range (1000-2000)</source>
-        <target>Einzelner Port (22) oder Bereich (1000-2000)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressDestinations" datatype="html">
-        <source>Destinations</source>
-        <target>Ziele</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressDestinationsHelp" datatype="html">
-        <source>IP addresses or CIDRs, comma separated</source>
-        <target>IP-Adressen oder CIDRs, durch Komma getrennt</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressDescription" datatype="html">
-        <source>Description</source>
-        <target>Beschreibung</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-egressTesterHeading" datatype="html">
-        <source> Test a destination </source>
-        <target> Ziel testen </target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressTester" datatype="html">
-        <source>Hostname or URL</source>
-        <target>Hostname oder URL</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressTesterHelp" datatype="html">
-        <source>Uses the effective policy, including unsaved changes</source>
-        <target>Nutzt die wirksame Richtlinie inkl. ungespeicherter Änderungen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabMessageFilters" datatype="html">
-        <source>Message filters</source>
-        <target>Nachrichtenfilter</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-messageFiltersHeading" datatype="html">
-        <source>Rules</source>
-        <target>Regeln</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addMessageFilterRule" datatype="html">
-        <source>Add message filter rule</source>
-        <target>Nachrichtenfilterregel hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-disabledBadge" datatype="html">
-        <source>Disabled</source>
-        <target>Deaktiviert</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-messageFiltersEmpty" datatype="html">
-        <source>No message filter rules yet.</source>
-        <target>Noch keine Nachrichtenfilterregeln.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMessageFilterName" datatype="html">
-        <source>Name</source>
-        <target>Name</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMessageFilterNameHelp" datatype="html">
-        <source>Shown in drop notices and the audit log (unique per layer)</source>
-        <target>Wird in Verwerfungshinweisen und im Audit-Protokoll angezeigt (pro Ebene eindeutig)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMessageFilterPattern" datatype="html">
-        <source>Pattern</source>
-        <target>Muster</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMessageFilterPatternHelp" datatype="html">
-        <source>JavaScript regex; nested quantifiers like (a+)+ are rejected</source>
-        <target>JavaScript-Regex; verschachtelte Quantoren wie (a+)+ abgelehnt</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMessageFilterFlags" datatype="html">
-        <source>Flags</source>
-        <target>Flags</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMessageFilterDirection" datatype="html">
-        <source>Direction</source>
-        <target>Richtung</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMessageFilterAction" datatype="html">
-        <source>Action</source>
-        <target>Aktion</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMessageFilterActionHelp" datatype="html">
-        <source>drop: block, replace: rewrite matches, flag: record only</source>
-        <target>drop: verwerfen, replace: Treffer ersetzen, flag: nur protokollieren</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMessageFilterReplacement" datatype="html">
-        <source>Replacement</source>
-        <target>Ersetzung</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMessageFilterEnabled" datatype="html">
-        <source>Enabled</source>
-        <target>Aktiviert</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-messageFilterTesterHeading" datatype="html">
-        <source> Test a message </source>
-        <target> Nachricht testen </target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMessageFilterTester" datatype="html">
-        <source>Sample message</source>
-        <target>Beispielnachricht</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMessageFilterTesterHelp" datatype="html">
-        <source>Uses all effective rules, including unsaved changes</source>
-        <target>Nutzt alle wirksamen Regeln inkl. ungespeicherter Änderungen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-directionIncoming" datatype="html">
-        <source>incoming (user to agent)</source>
-        <target>eingehend (Benutzer an Agent)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-directionOutgoing" datatype="html">
-        <source>outgoing (agent to user)</source>
-        <target>ausgehend (Agent an Benutzer)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabWebsearch" datatype="html">
-        <source>Websearch &amp; network</source>
-        <target>Websuche &amp; Netzwerk</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-sectionRuntime" datatype="html">
-        <source>Runtime</source>
-        <target>Laufzeit</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-websearchHeading" datatype="html">
-        <source>Websearch</source>
-        <target>Websuche</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-networkHeading" datatype="html">
-        <source> Network (secrets) </source>
-        <target>Netzwerk (Geheimnisse)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabCompaction" datatype="html">
-        <source>Compaction</source>
-        <target>Komprimierung</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-compactionHeading" datatype="html">
-        <source> Compaction </source>
-        <target>Komprimierung</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabFormatters" datatype="html">
-        <source>Formatters &amp; attachments</source>
-        <target>Formatter &amp; Anhänge</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-formattersHeading" datatype="html">
-        <source>Formatters</source>
-        <target>Formatter</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addFormatterLabel" datatype="html">
-        <source>Formatter</source>
-        <target>Formatter</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mediaHeading" datatype="html">
-        <source> Media / attachments </source>
-        <target>Medien / Anhänge</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabWarming" datatype="html">
-        <source>Warming</source>
-        <target>Vorwärmen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-warmingHeading" datatype="html">
-        <source>Warming</source>
-        <target>Vorwärmen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabOverrides" datatype="html">
-        <source>Overrides</source>
-        <target>Overrides</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-sectionAdvanced" datatype="html">
-        <source>Advanced</source>
-        <target>Erweitert</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-overridesHeading" datatype="html">
-        <source> Raw overrides </source>
-        <target>Roh-Overrides</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-overridesHelp" datatype="html">
-        <source> Optional JSON merged over the structured settings for this layer. Same heredity locks apply. Included in Configuration JSON. </source>
-        <target>Optionales JSON, das für diese Ebene über die strukturierten Einstellungen gemergt wird. Es gelten dieselben Vererbungssperren. Im Konfigurations-JSON enthalten.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-overridesJsonTitle" datatype="html">
-        <source>Overrides JSON</source>
-        <target>Overrides-JSON</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-save" datatype="html">
-        <source> Save </source>
-        <target>Speichern</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressBlockPrivate" datatype="html">
-        <source>Block private networks</source>
-        <target>Private Netzwerke sperren</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressBlockPrivateHelp" datatype="html">
-        <source>Deny loopback, private and metadata addresses unless allowed</source>
-        <target>Loopback-, private und Metadaten-Adressen sperren, außer erlaubt</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressBlockIpLiterals" datatype="html">
-        <source>Block IP literals</source>
-        <target>IP-Literale sperren</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressBlockIpLiteralsHelp" datatype="html">
-        <source>Deny raw IP addresses (and TLS without hostname) unless allowed</source>
-        <target>Reine IP-Adressen (und TLS ohne Hostname) sperren, außer erlaubt</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressLogAllowed" datatype="html">
-        <source>Record allowed traffic</source>
-        <target>Erlaubten Verkehr protokollieren</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressLogAllowedHelp" datatype="html">
-        <source>Also log allowed destinations (blocks are always logged)</source>
-        <target>Auch erlaubte Ziele protokollieren (Sperren immer)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressDenyHosts" datatype="html">
-        <source>Denylist</source>
-        <target>Sperrliste</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressDenyHostsHelp" datatype="html">
-        <source>Hosts (incl. subdomains), IPs or CIDRs, one per line. Always wins.</source>
-        <target>Hosts (inkl. Subdomains), IPs oder CIDRs, je Zeile. Hat Vorrang.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressAllowHosts" datatype="html">
-        <source>Allowlist</source>
-        <target>Erlaubnisliste</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressAllowHostsHelp" datatype="html">
-        <source>If set, only these are reachable. Same syntax as the denylist.</source>
-        <target>Wenn gesetzt, nur diese erreichbar. Syntax wie die Sperrliste.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressDenyUrlPatterns" datatype="html">
-        <source>Blocked plain-HTTP URL patterns</source>
-        <target>Gesperrte HTTP-URL-Muster</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldEgressDenyUrlPatternsHelp" datatype="html">
-        <source>Regexes for http:// URLs (HTTPS paths are hidden), one per line</source>
-        <target>Regex für http://-URLs (HTTPS-Pfade verborgen), je Zeile</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-switchToRaw" datatype="html">
-        <source>Switch to raw JSON</source>
-        <target>Zu Roh-JSON wechseln</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-switchToStructured" datatype="html">
-        <source>Switch to structured editor</source>
-        <target>Zum strukturierten Editor wechseln</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-loadFailed" datatype="html">
-        <source>Failed to load configuration</source>
-        <target>Konfiguration konnte nicht geladen werden</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-lockedByHigherLayer" datatype="html">
-        <source>Locked by a higher layer</source>
-        <target>Durch eine höhere Ebene gesperrt</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-unlockedInherited" datatype="html">
-        <source>Not locked by a higher layer</source>
-        <target>Nicht durch eine höhere Ebene gesperrt</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-unlockTabAria" datatype="html">
-        <source>Unlock entire tab for lower layers</source>
-        <target>Gesamten Tab für untere Ebenen entsperren</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-lockTabAria" datatype="html">
-        <source>Lock entire tab for lower layers</source>
-        <target>Gesamten Tab für untere Ebenen sperren</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-unlockList" datatype="html">
-        <source>Unlock list for lower layers</source>
-        <target>Liste für untere Ebenen entsperren</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-lockList" datatype="html">
-        <source>Lock list for lower layers</source>
-        <target>Liste für untere Ebenen sperren</target>
-      </trans-unit>
       <trans-unit id="featureAgentConfig-invalidSubtreeJson" datatype="html">
         <source>Invalid JSON in structured field</source>
         <target>Ungültiges JSON im strukturierten Feld</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-inheritedEntrySummary" datatype="html">
-        <source>Inherited from a higher layer</source>
-        <target>Von einer höheren Ebene geerbt</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-removedEntrySummary" datatype="html">
-        <source>Removed (unsaved)</source>
-        <target>Entfernt (nicht gespeichert)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpStatusConnected" datatype="html">
-        <source>Connected</source>
-        <target>Verbunden</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpStatusDisabled" datatype="html">
-        <source>Disabled</source>
-        <target>Deaktiviert</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpStatusFailed" datatype="html">
-        <source>Failed</source>
-        <target>Fehlgeschlagen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpStatusNeedsAuth" datatype="html">
-        <source>Needs authentication</source>
-        <target>Authentifizierung erforderlich</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpStatusNeedsClientRegistration" datatype="html">
-        <source>Needs OAuth client registration</source>
-        <target>OAuth-Client-Registrierung erforderlich</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpStatusUnknown" datatype="html">
-        <source>Unknown</source>
-        <target>Unbekannt</target>
       </trans-unit>
       <trans-unit id="featureAudit-egressRuleDenyHost" datatype="html">
         <source>Denylisted destination</source>
@@ -6590,245 +5794,9 @@
         <source>Blocks by rule</source>
         <target>Sperren nach Regel</target>
       </trans-unit>
-      <trans-unit id="featureAgentConfig-providerTypeaheadPlaceholder" datatype="html">
-        <source>Search built-in providers...</source>
-        <target>Integrierte Anbieter durchsuchen...</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldDisabledProviders" datatype="html">
-        <source>Provider denylist</source>
-        <target>Provider-Sperrliste</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldDisabledProvidersHelp" datatype="html">
-        <source>Overrides allowlist when both match</source>
-        <target>Hat Vorrang vor der Erlaubnisliste, wenn beide zutreffen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-modelsModelsHeading" datatype="html">
-        <source>Models</source>
-        <target>Modelle</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldModelAllow" datatype="html">
-        <source>Model allowlist</source>
-        <target>Modell-Erlaubnisliste</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldModelAllowHelp" datatype="html">
-        <source>provider/model per line</source>
-        <target>provider/modell pro Zeile</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpTypeaheadPlaceholder" datatype="html">
-        <source>Search MCP registry...</source>
-        <target>MCP-Registry durchsuchen...</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addCustomMcpAllowDenyToken" datatype="html">
-        <source> Add “custom” </source>
-        <target>„custom“ hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMcpDeny" datatype="html">
-        <source>MCP denylist</source>
-        <target>MCP-Sperrliste</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-fieldMcpDenyHelp" datatype="html">
-        <source>Overrides allowlist when both match</source>
-        <target>Hat Vorrang vor der Erlaubnisliste, wenn beide zutreffen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpServersHelp" datatype="html">
-        <source> Pick a registry MCP server to seed command/URL and secret names, or add a custom id. Secret values are stored in layer secrets, not in config JSON. </source>
-        <target>Wählen Sie einen MCP-Server aus der Registry, um Befehl/URL und Geheimnis-Namen vorzubefüllen, oder fügen Sie eine eigene Id hinzu. Geheimniswerte werden in den Geheimnissen der Ebene gespeichert, nicht im Konfigurations-JSON.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpSelectLabel" datatype="html">
-        <source>MCP server</source>
-        <target>MCP-Server</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-customMcpOption" datatype="html">
-        <source> Custom MCP server </source>
-        <target>Benutzerdefinierter MCP-Server</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-customMcpLabel" datatype="html">
-        <source>Custom MCP server id</source>
-        <target>Eigene MCP-Server-Id</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-customMcpPlaceholder" datatype="html">
-        <source>my-mcp-server</source>
-        <target>mein-mcp-server</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpLockedOauthOnly" datatype="html">
-        <source> MCP configuration is locked by a higher layer. You can still authenticate servers on this Environment. </source>
-        <target>Die MCP-Konfiguration ist durch eine höhere Ebene gesperrt. Sie können Server in dieser Umgebung trotzdem authentifizieren.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpRuntimeStatusTitle" datatype="html">
-        <source>Runtime status</source>
-        <target>Laufzeitstatus</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpRuntimeStatusHelp" datatype="html">
-        <source>Live OpenCode MCP connection state for this Environment</source>
-        <target>Aktueller OpenCode-MCP-Verbindungsstatus für diese Umgebung</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpOauthSecretTitle" datatype="html">
-        <source>OAuth client secret</source>
-        <target>OAuth-Client-Secret</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabSkills" datatype="html">
-        <source>Skills &amp; instructions</source>
-        <target>Skills &amp; Anweisungen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-skillsHeading" datatype="html">
-        <source>Skills</source>
-        <target>Skills</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-skillsEmpty" datatype="html">
-        <source>No skills yet.</source>
-        <target>Noch keine Skills.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addSkillLabel" datatype="html">
-        <source>Skill path or URL</source>
-        <target>Skill-Pfad oder URL</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-instructionsHeading" datatype="html">
-        <source>Instructions</source>
-        <target>Anweisungen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-instructionsEmpty" datatype="html">
-        <source>No instructions yet.</source>
-        <target>Noch keine Anweisungen.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addInstructionLabel" datatype="html">
-        <source>Instruction path or URL</source>
-        <target>Anweisungspfad oder URL</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabCommands" datatype="html">
-        <source>Commands &amp; plugins</source>
-        <target>Befehle &amp; Plugins</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-commandsHeading" datatype="html">
-        <source>Commands</source>
-        <target>Befehle</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addCommandLabel" datatype="html">
-        <source>Command</source>
-        <target>Befehl</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-pluginsHeading" datatype="html">
-        <source>Plugins</source>
-        <target>Plugins</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addPlugin" datatype="html">
-        <source>Add plugin</source>
-        <target>Plugin hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-pluginsEmpty" datatype="html">
-        <source>No plugins yet.</source>
-        <target>Noch keine Plugins.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-inheritedBadge" datatype="html">
-        <source>Inherited</source>
-        <target>Geerbt</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-removedBadge" datatype="html">
-        <source>Removed</source>
-        <target>Entfernt</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-openPath" datatype="html">
-        <source>Open</source>
-        <target>Öffnen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabAgents" datatype="html">
-        <source>Agents</source>
-        <target>Agents</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-agentsHeading" datatype="html">
-        <source>Agents</source>
-        <target>Agents</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addAgentLabel" datatype="html">
-        <source>Agent</source>
-        <target>Agent</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabReferences" datatype="html">
-        <source>References</source>
-        <target>Referenzen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-referencesHeading" datatype="html">
-        <source>References</source>
-        <target>Referenzen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addReferenceLabel" datatype="html">
-        <source>Reference</source>
-        <target>Referenz</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-openUrl" datatype="html">
-        <source>Open URL</source>
-        <target>URL öffnen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-tabPermissions" datatype="html">
-        <source>Permissions &amp; policies</source>
-        <target>Berechtigungen &amp; Richtlinien</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpAuthConnected" datatype="html">
-        <source>Connected, no authentication needed</source>
-        <target>Verbunden, keine Authentifizierung erforderlich</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpAuthStart" datatype="html">
-        <source>Authenticate</source>
-        <target>Authentifizieren</target>
-      </trans-unit>
       <trans-unit id="featureAgentConfig-mcpStatusLoadFailed" datatype="html">
         <source>Failed to load MCP runtime status</source>
         <target>MCP-Laufzeitstatus konnte nicht geladen werden</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpAuthStartFailed" datatype="html">
-        <source>Failed to start MCP authentication</source>
-        <target>MCP-Authentifizierung konnte nicht gestartet werden</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpAuthApplying" datatype="html">
-        <source>Applying the configuration. Authentication is available once it is done.</source>
-        <target>Die Konfiguration wird angewendet. Die Authentifizierung ist verfügbar, sobald dies abgeschlossen ist.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpAuthPasteDenied" datatype="html">
-        <source>The sign-in was not completed: <x id="detail" equiv-text="parsed.detail ?? &apos;&apos;"/></source>
-        <target>Die Anmeldung wurde nicht abgeschlossen: <x id="detail" equiv-text="parsed.detail ?? &apos;&apos;"/></target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpAuthPasteEmpty" datatype="html">
-        <source>Paste the address of the page the sign-in ended on.</source>
-        <target>Fügen Sie die Adresse der Seite ein, auf der die Anmeldung endete.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpAuthPasteFailed" datatype="html">
-        <source>Failed to complete MCP authentication</source>
-        <target>MCP-Authentifizierung konnte nicht abgeschlossen werden</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpAuthPasteHint" datatype="html">
-        <source>Did the sign-in end on a page that could not be loaded? Paste the full address of that page to complete the authentication.</source>
-        <target>Endete die Anmeldung auf einer Seite, die nicht geladen werden konnte? Fügen Sie die vollständige Adresse dieser Seite ein, um die Authentifizierung abzuschließen.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpAuthPasteMissing" datatype="html">
-        <source>This address contains no authorization response. Copy the full address from the address bar of that page.</source>
-        <target>Diese Adresse enthält keine Autorisierungsantwort. Kopieren Sie die vollständige Adresse aus der Adressleiste dieser Seite.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpAuthPastePlaceholder" datatype="html">
-        <source>Address of the page the sign-in ended on</source>
-        <target>Adresse der Seite, auf der die Anmeldung endete</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpAuthPasteSubmit" datatype="html">
-        <source>Complete authentication</source>
-        <target>Authentifizierung abschließen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpSeedFailed" datatype="html">
-        <source>Could not seed this MCP server from the registry catalog</source>
-        <target>Dieser MCP-Server konnte nicht aus dem Registry-Katalog vorbefüllt werden</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-invalidPluginOptions" datatype="html">
-        <source>Invalid plugin options JSON</source>
-        <target>Ungültiges JSON für Plugin-Optionen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-saveFailed" datatype="html">
-        <source>Failed to save configuration</source>
-        <target>Konfiguration konnte nicht gespeichert werden</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-invalidJson" datatype="html">
-        <source>Invalid JSON</source>
-        <target>Ungültiges JSON</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-layerFilePathLabel" datatype="html">
-        <source>Path</source>
-        <target>Pfad</target>
       </trans-unit>
       <trans-unit id="featureAgentConfig-layerFileContent" datatype="html">
         <source>Content</source>
@@ -6837,50 +5805,6 @@
       <trans-unit id="featureAgentConfig-layerFileMissingClient" datatype="html">
         <source>Workspace id is required</source>
         <target>Workspace-Id ist erforderlich</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-layerFileSaveFailed" datatype="html">
-        <source>Failed to save file</source>
-        <target>Datei konnte nicht gespeichert werden</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-editEntry" datatype="html">
-        <source>Edit</source>
-        <target>Bearbeiten</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-removeEntry" datatype="html">
-        <source>Remove</source>
-        <target>Entfernen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addNameLabel" datatype="html">
-        <source>Name</source>
-        <target>Name</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addPathEntry" datatype="html">
-        <source>Add</source>
-        <target>Hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-editPathEntry" datatype="html">
-        <source>Edit</source>
-        <target>Bearbeiten</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-removePathEntry" datatype="html">
-        <source>Remove</source>
-        <target>Entfernen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addPathLabel" datatype="html">
-        <source>Path or URL</source>
-        <target>Pfad oder URL</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addPathPlaceholder" datatype="html">
-        <source>/path or https://...</source>
-        <target>/pfad oder https://...</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-lockSetting" datatype="html">
-        <source>Lock for lower layers</source>
-        <target>Für untere Ebenen sperren</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-unlockSetting" datatype="html">
-        <source>Unlock for lower layers</source>
-        <target>Für untere Ebenen entsperren</target>
       </trans-unit>
       <trans-unit id="featureChat-toolEmbedAria" datatype="html">
         <source>Tool result: <x id="toolKind" equiv-text="kind"/></source>
@@ -8218,46 +7142,6 @@
         <source>Every year on <x id="date" equiv-text="date"/> at <x id="time" equiv-text="time"/></source>
         <target>Jährlich am <x id="date" equiv-text="date"/> um <x id="time" equiv-text="time"/></target>
       </trans-unit>
-      <trans-unit id="featureAgentConfig-optionDefault" datatype="html">
-        <source>Default (inherited)</source>
-        <target>Standard (geerbt)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-shareManual" datatype="html">
-        <source>Manual</source>
-        <target>Manuell</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-shareAuto" datatype="html">
-        <source>Automatic</source>
-        <target>Automatisch</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-shareDisabled" datatype="html">
-        <source>Disabled</source>
-        <target>Deaktiviert</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-updateAuto" datatype="html">
-        <source>Install automatically</source>
-        <target>Automatisch installieren</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-updateOff" datatype="html">
-        <source>Off</source>
-        <target>Aus</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-updateNotify" datatype="html">
-        <source>Notify only</source>
-        <target>Nur benachrichtigen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-agentModeAll" datatype="html">
-        <source>Primary and subagent</source>
-        <target>Primär und Subagent</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-agentModePrimary" datatype="html">
-        <source>Primary only</source>
-        <target>Nur primär</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-agentModeSubagent" datatype="html">
-        <source>Subagent only</source>
-        <target>Nur Subagent</target>
-      </trans-unit>
       <trans-unit id="fpcScrollChevrons-previous" datatype="html">
         <source>Scroll left</source>
         <target>Nach links scrollen</target>
@@ -8277,22 +7161,6 @@
       <trans-unit id="featureReferenceCombobox-denied" datatype="html">
         <source>You can&apos;t list these here. Type the value.</source>
         <target>Sie können diese hier nicht auflisten. Geben Sie den Wert ein.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-commandAgentFromConfig" datatype="html">
-        <source>Defined in this configuration</source>
-        <target>In dieser Konfiguration definiert</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-commandAgentBuiltIn" datatype="html">
-        <source>Built-in agent</source>
-        <target>Integrierter Agent</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-commandAgentPlaceholder" datatype="html">
-        <source>Search agents or type a name</source>
-        <target>Agenten suchen oder Namen eingeben</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-commandAgentEmpty" datatype="html">
-        <source>No agents found.</source>
-        <target>Keine Agenten gefunden.</target>
       </trans-unit>
       <trans-unit id="featureGitBranchModal-noBranchesFound" datatype="html">
         <source>No branches found.</source>
@@ -8613,10 +7481,6 @@
       <trans-unit id="featureKnowledgeBoard-titleAria" datatype="html">
         <source>Title</source>
         <target>Titel</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-pathEntryAria" datatype="html">
-        <source>Path</source>
-        <target>Pfad</target>
       </trans-unit>
       <trans-unit id="featureChat-messageAria" datatype="html">
         <source>Message</source>
@@ -9469,6 +8333,14 @@
       <trans-unit id="identityPatScope-websocket-tickets-description" datatype="html">
         <source>Ticket socket (events stay limited by the other scopes)</source>
         <target>Ticket-Socket (Ereignisse bleiben durch die anderen Scopes begrenzt)</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-websocket-live-label" datatype="html">
+        <source>Live updates: changes</source>
+        <target>Live-Updates: Änderungen</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-websocket-live-description" datatype="html">
+        <source>Notices about changed entries (stay limited by the other scopes)</source>
+        <target>Hinweise auf geänderte Einträge (bleiben durch die anderen Scopes begrenzt)</target>
       </trans-unit>
       <trans-unit id="identityPatScope-websocket-pages-label" datatype="html">
         <source>Live updates: pages</source>
@@ -11882,10 +10754,6 @@
         <source>Runtime</source>
         <target>Laufzeit</target>
       </trans-unit>
-      <trans-unit id="featureControllerSettings-category-opencode" datatype="html">
-        <source>Agent configuration</source>
-        <target>Agentenkonfiguration</target>
-      </trans-unit>
       <trans-unit id="featureControllerSettings-category-workspaces" datatype="html">
         <source>Workspaces</source>
         <target>Workspaces</target>
@@ -12274,70 +11142,6 @@
         <source>How often run changes are pushed to the console (0 disables).</source>
         <target>Wie oft Änderungen an Läufen an die Konsole gesendet werden (0 deaktiviert).</target>
       </trans-unit>
-      <trans-unit id="featureControllerSettings-title-OPENCODE_PROVIDERS_MODELS_DEV_URL" datatype="html">
-        <source>Model catalog URL</source>
-        <target>URL des Modellkatalogs</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-description-OPENCODE_PROVIDERS_MODELS_DEV_URL" datatype="html">
-        <source>HTTPS source of the provider and model catalog.</source>
-        <target>HTTPS-Quelle des Anbieter- und Modellkatalogs.</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-title-OPENCODE_MCP_REGISTRY_BASE_URL" datatype="html">
-        <source>MCP registry URL</source>
-        <target>URL der MCP-Registry</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-description-OPENCODE_MCP_REGISTRY_BASE_URL" datatype="html">
-        <source>HTTPS base URL of the MCP server registry.</source>
-        <target>HTTPS-Basis-URL der MCP-Server-Registry.</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-title-OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS" datatype="html">
-        <source>Model catalog refresh</source>
-        <target>Aktualisierung des Modellkatalogs</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-description-OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS" datatype="html">
-        <source>How often the model catalog is refreshed.</source>
-        <target>Wie oft der Modellkatalog aktualisiert wird.</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-title-OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS" datatype="html">
-        <source>MCP registry refresh</source>
-        <target>Aktualisierung der MCP-Registry</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-description-OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS" datatype="html">
-        <source>How often the MCP server registry is refreshed.</source>
-        <target>Wie oft die MCP-Server-Registry aktualisiert wird.</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-title-OPENCODE_CONFIG_SYNC_INTERVAL_MS" datatype="html">
-        <source>Configuration sync interval</source>
-        <target>Intervall der Konfigurationssynchronisierung</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-description-OPENCODE_CONFIG_SYNC_INTERVAL_MS" datatype="html">
-        <source>How often agent configurations are synced to workspaces.</source>
-        <target>Wie oft Agentenkonfigurationen mit den Workspaces synchronisiert werden.</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-title-OPENCODE_CONFIG_SYNC_BATCH_SIZE" datatype="html">
-        <source>Configuration sync batch size</source>
-        <target>Stapelgröße der Konfigurationssynchronisierung</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-description-OPENCODE_CONFIG_SYNC_BATCH_SIZE" datatype="html">
-        <source>Workspaces synced per run.</source>
-        <target>Synchronisierte Workspaces pro Lauf.</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-title-OPENCODE_LAYER_FILES_SYNC_INTERVAL_MS" datatype="html">
-        <source>Layer file sync interval</source>
-        <target>Intervall der Dateisynchronisierung</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-description-OPENCODE_LAYER_FILES_SYNC_INTERVAL_MS" datatype="html">
-        <source>How often layer files are synced to workspaces.</source>
-        <target>Wie oft Ebenendateien mit den Workspaces synchronisiert werden.</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-title-OPENCODE_LAYER_FILES_SYNC_BATCH_SIZE" datatype="html">
-        <source>Layer file sync batch size</source>
-        <target>Stapelgröße der Dateisynchronisierung</target>
-      </trans-unit>
-      <trans-unit id="featureControllerSettings-description-OPENCODE_LAYER_FILES_SYNC_BATCH_SIZE" datatype="html">
-        <source>Workspaces synced per run.</source>
-        <target>Synchronisierte Workspaces pro Lauf.</target>
-      </trans-unit>
       <trans-unit id="featureControllerSettings-title-STATUS_POLL_INTERVAL_MS" datatype="html">
         <source>Status poll interval (ms)</source>
         <target>Statusabfrage-Intervall (ms)</target>
@@ -12605,6 +11409,18 @@
       <trans-unit id="featureSettings-optionFalse" datatype="html">
         <source>Disabled</source>
         <target>Deaktiviert</target>
+      </trans-unit>
+      <trans-unit id="settings-outdated" datatype="html">
+        <source>Somebody else has changed this value. Your input is kept.</source>
+        <target>Jemand anderes hat diesen Wert geändert. Ihre Eingabe bleibt erhalten.</target>
+      </trans-unit>
+      <trans-unit id="settings-value-secret" datatype="html">
+        <source>A secret that is not shown</source>
+        <target>Ein Geheimnis, das nicht angezeigt wird</target>
+      </trans-unit>
+      <trans-unit id="settings-value-image" datatype="html">
+        <source>Image</source>
+        <target>Bild</target>
       </trans-unit>
       <trans-unit id="featureSettings-save" datatype="html">
         <source>Save</source>
@@ -13311,8 +12127,8 @@
         <target>Agenten</target>
       </trans-unit>
       <trans-unit id="featureContainer-navGroupSystemTitle" datatype="html">
-        <source>System: users, apps, webhooks, updates and settings</source>
-        <target>System: Benutzer, Apps, Webhooks, Updates und Einstellungen</target>
+        <source>System: users, apps, webhooks, queues, updates and settings</source>
+        <target>System: Benutzer, Apps, Webhooks, Warteschlangen, Updates und Einstellungen</target>
       </trans-unit>
       <trans-unit id="featureContainer-navGroupSystem" datatype="html">
         <source>System</source>
@@ -16116,22 +14932,6 @@
         <source>A record could not be added to, updated in or removed from the search index.</source>
         <target>Ein Datensatz konnte nicht im Suchindex hinzugefügt, aktualisiert oder entfernt werden.</target>
       </trans-unit>
-      <trans-unit id="featureAgentConfig-unavailableModelsWarning" datatype="html">
-        <source>OpenCode does not offer these models, so they do not appear in the model list:</source>
-        <target>OpenCode bietet diese Modelle nicht an, daher erscheinen sie nicht in der Modellliste:</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-unavailableModelDeprecated" datatype="html">
-        <source>Deprecated</source>
-        <target>Veraltet</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-unavailableModelAlpha" datatype="html">
-        <source>Alpha</source>
-        <target>Alpha</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-unavailableModelNotOffered" datatype="html">
-        <source>Not offered</source>
-        <target>Nicht angeboten</target>
-      </trans-unit>
       <trans-unit id="identityPatScope-orders-label" datatype="html">
         <source>Article orders</source>
         <target state="translated">Artikelbestellungen</target>
@@ -17140,38 +15940,6 @@
         <source>{label} moved</source>
         <target>{label} verschoben</target>
       </trans-unit>
-      <trans-unit id="featureAgentConfig-credentialEnvListLabel" datatype="html">
-        <source>Credentials</source>
-        <target>Zugangsdaten</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-credentialEnvEmpty" datatype="html">
-        <source>No credentials yet.</source>
-        <target>Noch keine Zugangsdaten.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-credentialEnvNameAria" datatype="html">
-        <source>Variable name</source>
-        <target>Variablenname</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpSecretEnvListLabel" datatype="html">
-        <source>Secret environment variables</source>
-        <target>Geheime Umgebungsvariablen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpSecretEnvEmpty" datatype="html">
-        <source>No secret variables yet.</source>
-        <target>Noch keine geheimen Variablen.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpSecretHeaderListLabel" datatype="html">
-        <source>Secret headers</source>
-        <target>Geheime Header</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpSecretHeaderEmpty" datatype="html">
-        <source>No secret headers yet.</source>
-        <target>Noch keine geheimen Header.</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-secretHeaderNameAria" datatype="html">
-        <source>Header name</source>
-        <target>Header-Name</target>
-      </trans-unit>
       <trans-unit id="featureTicketsBoard-automationVerifierListLabel" datatype="html">
         <source>Verifier commands</source>
         <target>Verifier-Befehle</target>
@@ -17572,10 +16340,6 @@
         <source>Plan failed</source>
         <target>Plan fehlgeschlagen</target>
       </trans-unit>
-      <trans-unit id="agenstraNotifications-providerNoticeFallback" datatype="html">
-        <source>Notice <x id="code" equiv-text="param(event, &#x27;code&#x27;)"/></source>
-        <target>Hinweis <x id="code" equiv-text="param(event, &#x27;code&#x27;)"/></target>
-      </trans-unit>
       <trans-unit id="agenstraNotifications-sandboxCreationFailedMessage" datatype="html">
         <source>The isolated environment <x id="name" equiv-text="param(event, &#x27;agentName&#x27;)"/> could not be created<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
         <target>Die isolierte Umgebung <x id="name" equiv-text="param(event, &#x27;agentName&#x27;)"/> konnte<x id="workspace" equiv-text="inWorkspace(event)"/> nicht erstellt werden.</target>
@@ -17607,10 +16371,6 @@
       <trans-unit id="agenstraNotifications-taskRunSucceededTitle" datatype="html">
         <source>Task run finished</source>
         <target>Aufgabenlauf beendet</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-saved" datatype="html">
-        <source>Configuration saved.</source>
-        <target>Konfiguration gespeichert.</target>
       </trans-unit>
       <trans-unit id="featureAgentConsoleNotifications-unreadMessage" datatype="html">
         <source>New message in an environment</source>
@@ -17924,14 +16684,6 @@
         <source>Module notice</source>
         <target>Modulhinweis</target>
       </trans-unit>
-      <trans-unit id="webhookEvent-provider-notice-description" datatype="html">
-        <source>A provisioning or import provider reported a notice, for example a quota that is running low.</source>
-        <target>Ein Bereitstellungs- oder Import-Provider hat einen Hinweis gemeldet, zum Beispiel ein knapp werdendes Kontingent.</target>
-      </trans-unit>
-      <trans-unit id="webhookEvent-provider-notice-label" datatype="html">
-        <source>Provider notice</source>
-        <target>Provider-Hinweis</target>
-      </trans-unit>
       <trans-unit id="identityPatScope-notifications-description" datatype="html">
         <source>Your own notification history: read, mark as read and remove</source>
         <target>Ihr eigener Benachrichtigungsverlauf: lesen, als gelesen markieren und entfernen</target>
@@ -17967,14 +16719,6 @@
       <trans-unit id="webhookEvent-addon-notice_resolved-label" datatype="html">
         <source>Module notice resolved</source>
         <target>Modulhinweis behoben</target>
-      </trans-unit>
-      <trans-unit id="webhookEvent-provider-notice_resolved-description" datatype="html">
-        <source>A provisioning or import provider reported that the cause of an earlier warning or error notice cleared.</source>
-        <target>Ein Bereitstellungs- oder Import-Provider hat gemeldet, dass der Anlass eines früheren Hinweises mit Warnung oder Fehler behoben ist.</target>
-      </trans-unit>
-      <trans-unit id="webhookEvent-provider-notice_resolved-label" datatype="html">
-        <source>Provider notice resolved</source>
-        <target>Provider-Hinweis behoben</target>
       </trans-unit>
       <trans-unit id="identityPatScope-interconnect-label" datatype="html">
         <source>Interconnect</source>
@@ -18707,6 +17451,486 @@
       <trans-unit id="identityPatScope-search-description" datatype="html">
         <source>Search across all kinds of records; finds only what the other scopes of the token cover</source>
         <target>Suche über alle Arten von Einträgen; findet nur, was die übrigen Scopes des Tokens abdecken</target>
+      </trans-unit>
+      <trans-unit id="queues-title" datatype="html">
+        <source>Queues</source>
+        <target>Warteschlangen</target>
+      </trans-unit>
+      <trans-unit id="queues-colState" datatype="html">
+        <source>State</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="queues-colAttempts" datatype="html">
+        <source>Attempts</source>
+        <target>Versuche</target>
+      </trans-unit>
+      <trans-unit id="queues-created" datatype="html">
+        <source>Created</source>
+        <target>Erstellt</target>
+      </trans-unit>
+      <trans-unit id="queues-due" datatype="html">
+        <source>Due</source>
+        <target>Fällig</target>
+      </trans-unit>
+      <trans-unit id="queues-colStart" datatype="html">
+        <source>Start</source>
+        <target>Start</target>
+      </trans-unit>
+      <trans-unit id="queues-colDuration" datatype="html">
+        <source>Duration</source>
+        <target>Dauer</target>
+      </trans-unit>
+      <trans-unit id="queues-jobId" datatype="html">
+        <source>ID</source>
+        <target>ID</target>
+      </trans-unit>
+      <trans-unit id="queues-queueWithoutWorker" datatype="html">
+        <source>No running worker</source>
+        <target>Kein laufender Worker</target>
+      </trans-unit>
+      <trans-unit id="queues-queueLegacy" datatype="html">
+        <source>Queue of the previous release, it is being emptied</source>
+        <target>Warteschlange der vorherigen Version, sie wird noch geleert</target>
+      </trans-unit>
+      <trans-unit id="queues-queueWithFailures" datatype="html">
+        <source>Has failed jobs</source>
+        <target>Hat fehlgeschlagene Jobs</target>
+      </trans-unit>
+      <trans-unit id="queues-queueFine" datatype="html">
+        <source>Works</source>
+        <target>Funktioniert</target>
+      </trans-unit>
+      <trans-unit id="queues-scheduleOff" datatype="html">
+        <source>Switched off</source>
+        <target>Ausgeschaltet</target>
+      </trans-unit>
+      <trans-unit id="queues-scheduleNever" datatype="html">
+        <source>Has not run yet</source>
+        <target>Noch nicht gelaufen</target>
+      </trans-unit>
+      <trans-unit id="queues-scheduleFailed" datatype="html">
+        <source>Last run failed</source>
+        <target>Letzter Lauf fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="queues-scheduleCompleted" datatype="html">
+        <source>Last run completed</source>
+        <target>Letzter Lauf abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="queues-stateFailed" datatype="html">
+        <source>Failed</source>
+        <target>Fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="queues-stateActive" datatype="html">
+        <source>Running</source>
+        <target>Läuft</target>
+      </trans-unit>
+      <trans-unit id="queues-stateWaiting" datatype="html">
+        <source>Waiting</source>
+        <target>Wartet</target>
+      </trans-unit>
+      <trans-unit id="queues-stateDelayed" datatype="html">
+        <source>Delayed</source>
+        <target>Verzögert</target>
+      </trans-unit>
+      <trans-unit id="queues-stateCompleted" datatype="html">
+        <source>Completed</source>
+        <target>Abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="queues-jobs" datatype="html">
+        <source>Jobs</source>
+        <target>Jobs</target>
+      </trans-unit>
+      <trans-unit id="queues-searchJobs" datatype="html">
+        <source>Search by name</source>
+        <target>Nach Namen suchen</target>
+      </trans-unit>
+      <trans-unit id="queues-colJob" datatype="html">
+        <source>Job</source>
+        <target>Job</target>
+      </trans-unit>
+      <trans-unit id="queues-colFields" datatype="html">
+        <source>For</source>
+        <target>Für</target>
+      </trans-unit>
+      <trans-unit id="queues-colError" datatype="html">
+        <source>Error</source>
+        <target>Fehler</target>
+      </trans-unit>
+      <trans-unit id="queues-showDetails" datatype="html">
+        <source>Show details</source>
+        <target>Details anzeigen</target>
+      </trans-unit>
+      <trans-unit id="queues-retry" datatype="html">
+        <source>Retry</source>
+        <target>Wiederholen</target>
+      </trans-unit>
+      <trans-unit id="queues-services" datatype="html">
+        <source>Services</source>
+        <target>Dienste</target>
+      </trans-unit>
+      <trans-unit id="queues-searchServices" datatype="html">
+        <source>Search services</source>
+        <target>Dienste suchen</target>
+      </trans-unit>
+      <trans-unit id="queues-colService" datatype="html">
+        <source>Service</source>
+        <target>Dienst</target>
+      </trans-unit>
+      <trans-unit id="queues-colRole" datatype="html">
+        <source>Role</source>
+        <target>Rolle</target>
+      </trans-unit>
+      <trans-unit id="queues-colDetails" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="queues-colVersion" datatype="html">
+        <source>Version</source>
+        <target>Version</target>
+      </trans-unit>
+      <trans-unit id="queues-colLastSeen" datatype="html">
+        <source>Last seen</source>
+        <target>Zuletzt gesehen</target>
+      </trans-unit>
+      <trans-unit id="queues-waitingLineSince" datatype="html">
+        <source><x id="LINE" equiv-text="line"/>: <x id="COUNT" equiv-text="waiting"/> waiting, the longest for <x id="AGE" equiv-text="age"/></source>
+        <target><x id="LINE" equiv-text="line"/>: <x id="COUNT" equiv-text="waiting"/> warten, am längsten seit <x id="AGE" equiv-text="age"/></target>
+      </trans-unit>
+      <trans-unit id="queues-waitingLine" datatype="html">
+        <source><x id="LINE" equiv-text="line"/>: <x id="COUNT" equiv-text="waiting"/> waiting</source>
+        <target><x id="LINE" equiv-text="line"/>: <x id="COUNT" equiv-text="waiting"/> warten</target>
+      </trans-unit>
+      <trans-unit id="queues-lineChats" datatype="html">
+        <source>Chats</source>
+        <target>Chats</target>
+      </trans-unit>
+      <trans-unit id="queues-lineOpencode" datatype="html">
+        <source>OpenCode changes</source>
+        <target>OpenCode-Änderungen</target>
+      </trans-unit>
+      <trans-unit id="queues-searchQueues" datatype="html">
+        <source>Search queues</source>
+        <target>Warteschlangen suchen</target>
+      </trans-unit>
+      <trans-unit id="queues-colQueue" datatype="html">
+        <source>Queue</source>
+        <target>Warteschlange</target>
+      </trans-unit>
+      <trans-unit id="queues-colOldest" datatype="html">
+        <source>Longest wait</source>
+        <target>Längste Wartezeit</target>
+      </trans-unit>
+      <trans-unit id="queues-colWorkers" datatype="html">
+        <source>Workers</source>
+        <target>Worker</target>
+      </trans-unit>
+      <trans-unit id="queues-schedules" datatype="html">
+        <source>Schedules</source>
+        <target>Zeitpläne</target>
+      </trans-unit>
+      <trans-unit id="queues-searchSchedules" datatype="html">
+        <source>Search schedules</source>
+        <target>Zeitpläne suchen</target>
+      </trans-unit>
+      <trans-unit id="queues-colSchedule" datatype="html">
+        <source>Schedule</source>
+        <target>Zeitplan</target>
+      </trans-unit>
+      <trans-unit id="queues-colInterval" datatype="html">
+        <source>Interval</source>
+        <target>Intervall</target>
+      </trans-unit>
+      <trans-unit id="queues-colLastRun" datatype="html">
+        <source>Last run</source>
+        <target>Letzter Lauf</target>
+      </trans-unit>
+      <trans-unit id="queues-colNextRun" datatype="html">
+        <source>Next run</source>
+        <target>Nächster Lauf</target>
+      </trans-unit>
+      <trans-unit id="queues-runNow" datatype="html">
+        <source>Run now</source>
+        <target>Jetzt ausführen</target>
+      </trans-unit>
+      <trans-unit id="queues-retried" datatype="html">
+        <source>The job runs again.</source>
+        <target>Der Job läuft erneut.</target>
+      </trans-unit>
+      <trans-unit id="queues-started" datatype="html">
+        <source>The schedule has been started.</source>
+        <target>Der Zeitplan wurde gestartet.</target>
+      </trans-unit>
+      <trans-unit id="queues-reload" datatype="html">
+        <source>Reload</source>
+        <target>Neu laden</target>
+      </trans-unit>
+      <trans-unit id="queues-back" datatype="html">
+        <source>Back to all queues</source>
+        <target>Zurück zu allen Warteschlangen</target>
+      </trans-unit>
+      <trans-unit id="queues-notes" datatype="html">
+        <source>Started by hand</source>
+        <target>Von Hand gestartet</target>
+      </trans-unit>
+      <trans-unit id="queues-allStates" datatype="html">
+        <source>All states</source>
+        <target>Alle Status</target>
+      </trans-unit>
+      <trans-unit id="queues-noJobs" datatype="html">
+        <source>This queue has no jobs</source>
+        <target>Diese Warteschlange enthält keine Jobs</target>
+      </trans-unit>
+      <trans-unit id="queues-noServices" datatype="html">
+        <source>No service has reported yet</source>
+        <target>Noch hat sich kein Dienst gemeldet</target>
+      </trans-unit>
+      <trans-unit id="queues-groupCounts" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ group.online }}"/> online, <x id="INTERPOLATION_1" equiv-text="{{ group.offline }}"/> offline</source>
+        <target><x id="INTERPOLATION" equiv-text="{{ group.online }}"/> online, <x id="INTERPOLATION_1" equiv-text="{{ group.offline }}"/> offline</target>
+      </trans-unit>
+      <trans-unit id="queues-unreachableSince" datatype="html">
+        <source>Since <x id="INTERPOLATION" equiv-text="{{ row.unreachableSince | fpcDate: &apos;datetime&apos; : &apos;—&apos; }}"/></source>
+        <target>Seit <x id="INTERPOLATION" equiv-text="{{ row.unreachableSince | fpcDate: &apos;datetime&apos; : &apos;—&apos; }}"/></target>
+      </trans-unit>
+      <trans-unit id="queues-noQueues" datatype="html">
+        <source>There are no queues</source>
+        <target>Es gibt keine Warteschlangen</target>
+      </trans-unit>
+      <trans-unit id="queues-noSchedules" datatype="html">
+        <source>There are no schedules</source>
+        <target>Es gibt keine Zeitpläne</target>
+      </trans-unit>
+      <trans-unit id="queues-noScheduler" datatype="html">
+        <source>No scheduler is running, so no schedule starts.</source>
+        <target>Es läuft kein Scheduler, daher startet kein Zeitplan.</target>
+      </trans-unit>
+      <trans-unit id="queues-noWorker" datatype="html">
+        <source>No running worker serves these queues: <x id="INTERPOLATION" equiv-text="{{ queueNames() }}"/></source>
+        <target>Kein laufender Worker bedient diese Warteschlangen: <x id="INTERPOLATION" equiv-text="{{ queueNames() }}"/></target>
+      </trans-unit>
+      <trans-unit id="queues-loading" datatype="html">
+        <source>Loading queues...</source>
+        <target>Warteschlangen werden geladen...</target>
+      </trans-unit>
+      <trans-unit id="queues-incomplete" datatype="html">
+        <source>The search by name only covers the newest jobs of this queue.</source>
+        <target>Die Suche nach dem Namen umfasst nur die neuesten Jobs dieser Warteschlange.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdates-serviceNodeAgents" datatype="html">
+        <source>Node agents</source>
+        <target>Node-Agenten</target>
+      </trans-unit>
+      <trans-unit id="featureUpdates-stateOnline" datatype="html">
+        <source>Online</source>
+        <target>Online</target>
+      </trans-unit>
+      <trans-unit id="featureUpdates-stateLimited" datatype="html">
+        <source>Limited</source>
+        <target>Eingeschränkt</target>
+      </trans-unit>
+      <trans-unit id="featureUpdates-stateUnreachable" datatype="html">
+        <source>Not reachable</source>
+        <target>Nicht erreichbar</target>
+      </trans-unit>
+      <trans-unit id="featureUpdates-colServiceState" datatype="html">
+        <source>Reachable</source>
+        <target>Erreichbar</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-queues-label" datatype="html">
+        <source>Queues</source>
+        <target>Warteschlangen</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-queues-description" datatype="html">
+        <source>Background jobs, schedules and the state of the services</source>
+        <target>Hintergrundjobs, Zeitpläne und der Zustand der Dienste</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-queuesTitle" datatype="html">
+        <source>Queues: background jobs, schedules and services</source>
+        <target>Warteschlangen: Hintergrundjobs, Zeitpläne und Dienste</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-queues" datatype="html">
+        <source>Queues</source>
+        <target>Warteschlangen</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-title" datatype="html">
+        <source>Changed in the meantime</source>
+        <target>Zwischenzeitlich geändert</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-text" datatype="html">
+        <source>Somebody else has changed this entry. Your change has not been saved yet.</source>
+        <target>Jemand anderes hat diesen Eintrag geändert. Ihre Änderung ist noch nicht gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-field" datatype="html">
+        <source>Field</source>
+        <target>Feld</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-mine" datatype="html">
+        <source>Your change</source>
+        <target>Ihre Änderung</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-current" datatype="html">
+        <source>Saved now</source>
+        <target>Jetzt gespeichert</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-discard" datatype="html">
+        <source>Discard my changes</source>
+        <target>Meine Änderungen verwerfen</target>
+      </trans-unit>
+      <trans-unit id="conflictDialog-apply" datatype="html">
+        <source>Apply my changes</source>
+        <target>Meine Änderungen übernehmen</target>
+      </trans-unit>
+      <trans-unit id="sharedClipboard-copied" datatype="html">
+        <source>Copied to the clipboard.</source>
+        <target>In die Zwischenablage kopiert.</target>
+      </trans-unit>
+      <trans-unit id="sharedClipboard-failed" datatype="html">
+        <source>Could not copy to the clipboard.</source>
+        <target>Kopieren in die Zwischenablage ist fehlgeschlagen.</target>
+      </trans-unit>
+      <trans-unit id="sharedDownload-failed" datatype="html">
+        <source>The file could not be downloaded. Please try again.</source>
+        <target>Die Datei konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="packages-title" datatype="html">
+        <source>Packages</source>
+        <target>Pakete</target>
+      </trans-unit>
+      <trans-unit id="packages-search" datatype="html">
+        <source>Search packages</source>
+        <target>Pakete suchen</target>
+      </trans-unit>
+      <trans-unit id="packages-colState" datatype="html">
+        <source>State</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="packages-colName" datatype="html">
+        <source>Package</source>
+        <target>Paket</target>
+      </trans-unit>
+      <trans-unit id="packages-colVersion" datatype="html">
+        <source>Version</source>
+        <target>Version</target>
+      </trans-unit>
+      <trans-unit id="packages-colPublisher" datatype="html">
+        <source>Publisher</source>
+        <target>Herausgeber</target>
+      </trans-unit>
+      <trans-unit id="packages-colSignature" datatype="html">
+        <source>Signature</source>
+        <target>Signatur</target>
+      </trans-unit>
+      <trans-unit id="packages-colId" datatype="html">
+        <source>Package name</source>
+        <target>Paketname</target>
+      </trans-unit>
+      <trans-unit id="packages-confirm" datatype="html">
+        <source>Confirm</source>
+        <target>Bestätigen</target>
+      </trans-unit>
+      <trans-unit id="packages-confirmTitle" datatype="html">
+        <source>Allow this package?</source>
+        <target>Dieses Paket zulassen?</target>
+      </trans-unit>
+      <trans-unit id="packages-allow" datatype="html">
+        <source>Allow package</source>
+        <target>Paket zulassen</target>
+      </trans-unit>
+      <trans-unit id="packages-reload" datatype="html">
+        <source>Reload</source>
+        <target>Neu laden</target>
+      </trans-unit>
+      <trans-unit id="packages-confirmed" datatype="html">
+        <source>The package is confirmed.</source>
+        <target>Das Paket ist bestätigt.</target>
+      </trans-unit>
+      <trans-unit id="packages-restart" datatype="html">
+        <source>Starts with the next restart</source>
+        <target>Startet mit dem nächsten Neustart</target>
+      </trans-unit>
+      <trans-unit id="packages-failed" datatype="html">
+        <source>Could not be loaded</source>
+        <target>Konnte nicht geladen werden</target>
+      </trans-unit>
+      <trans-unit id="packages-waiting" datatype="html">
+        <source>Waits for a confirmation</source>
+        <target>Wartet auf eine Bestätigung</target>
+      </trans-unit>
+      <trans-unit id="packages-unconfirmed" datatype="html">
+        <source>Runs unconfirmed</source>
+        <target>Läuft unbestätigt</target>
+      </trans-unit>
+      <trans-unit id="packages-active" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="packages-signedOfficial" datatype="html">
+        <source>Signed by the makers of this application</source>
+        <target>Vom Hersteller dieser Anwendung signiert</target>
+      </trans-unit>
+      <trans-unit id="packages-signedTrusted" datatype="html">
+        <source>Signed by a publisher you trust</source>
+        <target>Von einem Herausgeber signiert, dem Sie vertrauen</target>
+      </trans-unit>
+      <trans-unit id="packages-signedUnknown" datatype="html">
+        <source>Signed with an unknown key</source>
+        <target>Mit einem unbekannten Schlüssel signiert</target>
+      </trans-unit>
+      <trans-unit id="packages-signedChanged" datatype="html">
+        <source>The files do not match the signature. Someone may have changed the package.</source>
+        <target>Die Dateien passen nicht zur Signatur. Möglicherweise hat jemand das Paket verändert.</target>
+      </trans-unit>
+      <trans-unit id="packages-unsigned" datatype="html">
+        <source>Not signed</source>
+        <target>Nicht signiert</target>
+      </trans-unit>
+      <trans-unit id="packages-none" datatype="html">
+        <source>No additional packages are installed</source>
+        <target>Es sind keine zusätzlichen Pakete installiert</target>
+      </trans-unit>
+      <trans-unit id="packages-official" datatype="html">
+        <source>Official</source>
+        <target>Offiziell</target>
+      </trans-unit>
+      <trans-unit id="packages-loading" datatype="html">
+        <source>Loading packages...</source>
+        <target>Pakete werden geladen...</target>
+      </trans-unit>
+      <trans-unit id="packages-warning" datatype="html">
+        <source> This package runs inside the application. It can read and change all data of all tenants, and our access checks do not limit it. Only allow it if you trust the publisher. </source>
+        <target> Dieses Paket läuft innerhalb der Anwendung. Es kann alle Daten aller Mandanten lesen und ändern, und unsere Zugriffsprüfungen schränken es nicht ein. Lassen Sie es nur zu, wenn Sie dem Herausgeber vertrauen. </target>
+      </trans-unit>
+      <trans-unit id="packages-publicRoutes" datatype="html">
+        <source>Everybody can call these addresses without signing in:</source>
+        <target>Diese Adressen kann jeder ohne Anmeldung aufrufen:</target>
+      </trans-unit>
+      <trans-unit id="packages-checksum" datatype="html">
+        <source> Your confirmation is valid for exactly these files, with this checksum (SHA-256): </source>
+        <target> Ihre Bestätigung gilt für genau diese Dateien mit dieser Prüfsumme (SHA-256): </target>
+      </trans-unit>
+      <trans-unit id="packages-unconfirmedHint" datatype="html">
+        <source>Some packages have no trusted signature. Check where they come from before you allow them.</source>
+        <target>Einige Pakete haben keine vertrauenswürdige Signatur. Prüfen Sie, woher sie stammen, bevor Sie sie zulassen.</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-packages" datatype="html">
+        <source>Packages</source>
+        <target>Pakete</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-packagesTitle" datatype="html">
+        <source>Packages: additional software inside the application</source>
+        <target>Pakete: zusätzliche Software innerhalb der Anwendung</target>
+      </trans-unit>
+      <trans-unit id="packages-pagesFailed" datatype="html">
+        <source>Its pages could not be loaded</source>
+        <target>Seine Seiten konnten nicht geladen werden</target>
+      </trans-unit>
+      <trans-unit id="packages-pagesOutdated" datatype="html">
+        <source>Its pages do not fit this version of the console. Install a newer version of the package.</source>
+        <target>Seine Seiten passen nicht zu dieser Version der Konsole. Installieren Sie eine neuere Version des Pakets.</target>
+      </trans-unit>
+      <trans-unit id="featureDeploymentConnections-authAppOther" datatype="html">
+        <source>App</source>
+        <target>App</target>
       </trans-unit>
       <trans-unit id="featureMonacoEditor-loadFailed" datatype="html">
         <source>The editor could not be loaded.</source>

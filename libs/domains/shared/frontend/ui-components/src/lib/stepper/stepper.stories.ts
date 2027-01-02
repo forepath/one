@@ -12,9 +12,11 @@ const meta: Meta = {
     },
   },
   title: 'Navigation/Stepper',
+  args: { busy: false, exitLabel: null, prominent: false },
   decorators: [moduleMetadata({ imports: [FpcStepperComponent] })],
-  render: () => ({
+  render: (args) => ({
     props: {
+      ...args,
       steps: [
         { id: 'general', label: 'General' },
         { id: 'source', label: 'Source image' },
@@ -24,7 +26,7 @@ const meta: Meta = {
       ],
     },
     template: `<div style="height: 320px; border: 1px solid var(--bs-border-color)">
-  <fpc-stepper [steps]="steps" finishLabel="Add to draft">
+  <fpc-stepper [steps]="steps" [busy]="busy" [exitLabel]="exitLabel" [prominent]="prominent" finishLabel="Add to draft">
     <p>Step content</p>
     <button fpcStepperActions type="button" class="btn btn-sm btn-link">Edit as YAML</button>
   </fpc-stepper>
@@ -35,3 +37,6 @@ const meta: Meta = {
 export default meta;
 
 export const Default: StoryObj = {};
+export const Busy: StoryObj = { args: { busy: true } };
+export const WithExit: StoryObj = { args: { exitLabel: 'Back to the list' } };
+export const Prominent: StoryObj = { args: { prominent: true } };

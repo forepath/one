@@ -1,3 +1,4 @@
+import { getUserFromRequest } from '@forepath/decabill/backend/util-billing-access';
 import {
   getMissingPatScopes,
   RequireScopes,
@@ -16,7 +17,6 @@ import {
 import { Body, Controller, Delete, ForbiddenException, Get, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 
 import { DOCUMENT_SIGNER_PARAM } from '../action-center/billing-signatures.action-source';
-import { getUserFromRequest } from '../utils/billing-access.utils';
 
 /**
  * Action center (to-dos / next steps of the request tenant) for admins and managers: console sessions and personal

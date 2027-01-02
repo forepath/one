@@ -4,7 +4,7 @@ import type { UpdateUsageMeterEntryDto } from '../dto/create-usage-record.dto';
 import type { PaginatedUsageMeterEntriesResponseDto, UsageMeterEntryResponseDto } from '../dto/meter-response.dto';
 import type { UsageAttachmentType, UsageRecordEntity } from '../entities/usage-record.entity';
 import { BillingMeterRealtimeService } from '../gateways/billing-meter-realtime.service';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { MeteringEventsService } from '../notifications/metering/metering-events.service';
 import { AddonMetersRepository } from '../repositories/addon-meters.repository';
 import { ServicePlanMetersRepository } from '../repositories/service-plan-meters.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -26,7 +26,7 @@ export class UsageService {
     private readonly addonMetersRepository: AddonMetersRepository,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
     private readonly meterBillingService: MeterBillingService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: MeteringEventsService,
     private readonly billingMeterRealtime: BillingMeterRealtimeService,
   ) {}
 

@@ -1,3 +1,10 @@
+import type {
+  AgentObservedEvent,
+  AgentObservedMessage,
+  AgentObservedToolCall,
+  AgentSessionMessageLookup,
+  AgentToolCallsApi,
+} from '@forepath/agenstra/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
 /** How long an API request waits for the matching tool call to show up in the worker's event stream. */
@@ -31,36 +38,25 @@ interface ObservedToolCall {
   claimed: boolean;
 }
 
-/** Messages of one OpenCode session (`info` of the session messages API), oldest first. */
-export type AgentSessionMessageLookup = (sessionId: string) => Promise<Array<Record<string, unknown>>>;
-
 interface ObservedMessage {
   sessionId: string;
   role: string;
   parentId?: string;
 }
 
-function asRecord(value: unknown): Record<string, unknown> | undefined {
-  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
-}
-
-function asString(value: unknown): string | undefined {
-  return typeof value === 'string' && value ? value : undefined;
-}
-
 /**
- * Tool calls of the platform's own prompts, observed from the worker's OpenCode event stream. Platform MCP requests
+ * Tool calls of the platform's own prompts, observed from the event stream of the assistant. Platform MCP requests
  * carry no session; for privileged tickets (auto-approval sessions) a request is only accepted when it matches a tool
  * call that answers the prompt the platform sent with that ticket:
  * - the root is the first user message that contains the ticket — the platform's prompt (the ticket is random and
  *   only becomes readable for anyone else after that message exists);
  * - accepted are assistant messages answering that user message, and subagent sessions started by a `task` tool call
  *   inside them (answers to their first, task-created user message).
- * Prompts a background process injects through the OpenCode API (into the session or a session it created below it)
+ * Prompts a background process injects through the API of the assistant (into the session or a session it created below it)
  * are never part of that chain.
  */
 @Injectable()
-export class AgentToolCallsService {
+export class AgentToolCallsService implements AgentToolCallsApi {
   private readonly logger = new Logger(AgentToolCallsService.name);
 
   private readonly calls = new Map<string, ObservedToolCall>();
@@ -77,36 +73,15 @@ export class AgentToolCallsService {
   /** Per agent: sessionId → time of the last message lookup. */
   private readonly lookupTimes = new Map<string, Map<string, number>>();
 
-  /** Feed any raw OpenCode event of the agent's worker. */
-  observe(agentId: string, event: unknown): void {
-    const root = asRecord(event);
-    const properties = asRecord(root?.['properties']);
-
-    if (root?.['type'] === 'message.updated') {
-      this.observeMessage(agentId, asRecord(properties?.['info']));
-
-      return;
-    }
-
-    if (root?.['type'] !== 'message.part.updated') {
-      return;
-    }
-
-    const part = asRecord(properties?.['part']);
-    const messageId = asString(part?.['messageID']);
-
-    if (!part || !messageId) {
-      return;
-    }
-
-    if (part['type'] === 'text' && typeof part['text'] === 'string') {
-      this.observeText(agentId, messageId, part['text']);
-
-      return;
-    }
-
-    if (part['type'] === 'tool') {
-      this.observeTool(agentId, messageId, part);
+  /** Feed every event that the assistant of the agent reports, of all its sessions. */
+  observe(agentId: string, event: AgentObservedEvent): void {
+    switch (event.type) {
+      case 'message':
+        return this.observeMessage(agentId, event.message);
+      case 'text':
+        return this.observeText(agentId, event.messageId, event.text);
+      case 'toolCall':
+        return this.observeTool(agentId, event.call);
     }
   }
 
@@ -228,10 +203,10 @@ export class AgentToolCallsService {
       this.put(this.lookupTimes, agentId, sessionId, Date.now());
 
       try {
-        for (const info of await lookup(sessionId)) {
+        for (const message of await lookup(sessionId)) {
           // Only the call's own session: a lookup never moves messages into another session.
-          if (asString(info['sessionID']) === sessionId) {
-            this.observeMessage(agentId, info);
+          if (message.sessionId === sessionId) {
+            this.observeMessage(agentId, message);
           }
         }
       } catch {
@@ -240,20 +215,8 @@ export class AgentToolCallsService {
     }
   }
 
-  private observeMessage(agentId: string, info: Record<string, unknown> | undefined): void {
-    const id = asString(info?.['id']);
-    const sessionId = asString(info?.['sessionID']);
-    const role = asString(info?.['role']);
-
-    if (!id || !sessionId || !role) {
-      return;
-    }
-
-    this.put(this.messages, agentId, id, {
-      sessionId,
-      role,
-      ...(asString(info?.['parentID']) ? { parentId: asString(info?.['parentID']) } : {}),
-    });
+  private observeMessage(agentId: string, { id, sessionId, role, parentId }: AgentObservedMessage): void {
+    this.put(this.messages, agentId, id, { sessionId, role, ...(parentId ? { parentId } : {}) });
 
     if (role === 'user' && !this.of(this.firstUserMessages, agentId).has(sessionId)) {
       this.put(this.firstUserMessages, agentId, sessionId, id);
@@ -269,48 +232,21 @@ export class AgentToolCallsService {
     }
   }
 
-  private observeTool(agentId: string, messageId: string, part: Record<string, unknown>): void {
-    const state = asRecord(part['state']);
-    const tool = asString(part['tool']);
-    const callId = asString(part['callID']) ?? asString(part['id']);
-
-    if (!tool || !callId) {
-      return;
-    }
-
-    // Subagent session started by a `task` tool call (OpenCode reports the child session in the metadata).
-    const childSessionId =
-      asString(asRecord(state?.['metadata'])?.['sessionId']) ??
-      asString(asRecord(state?.['metadata'])?.['sessionID']) ??
-      asString(asRecord(part['metadata'])?.['sessionId']) ??
-      asString(asRecord(part['metadata'])?.['sessionID']);
+  private observeTool(agentId: string, call: AgentObservedToolCall): void {
+    const { callId, messageId, sessionId, tool, running, input, childSessionId } = call;
 
     if (childSessionId && !this.of(this.subagentOrigins, agentId).has(childSessionId)) {
       this.put(this.subagentOrigins, agentId, childSessionId, messageId);
     }
 
-    const input = asRecord(state?.['input']);
     const key = `${agentId}|${callId}`;
 
-    if (
-      !TRACKED_TOOL_PREFIXES.some((prefix) => tool.startsWith(prefix)) ||
-      state?.['status'] !== 'running' ||
-      !input ||
-      this.calls.has(key)
-    ) {
+    if (!TRACKED_TOOL_PREFIXES.some((prefix) => tool.startsWith(prefix)) || !running || !input || this.calls.has(key)) {
       return;
     }
 
     this.purgeCalls(agentId);
-    this.calls.set(key, {
-      agentId,
-      messageId,
-      sessionId: asString(part['sessionID']),
-      tool,
-      input,
-      observedAt: Date.now(),
-      claimed: false,
-    });
+    this.calls.set(key, { agentId, messageId, sessionId, tool, input, observedAt: Date.now(), claimed: false });
   }
 
   private isUserMessage(agentId: string, messageId: string): boolean {

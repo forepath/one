@@ -3,7 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "tools/ai/src",
   "projectType": "library",
-  "tags": [],
+  "tags": ["license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -38,7 +38,8 @@
             "input": "./tools/ai",
             "glob": "executors.json",
             "output": "."
-          }
+          },
+          "tools/ai/LICENSE"
         ]
       }
     },
@@ -64,6 +65,9 @@
       "configurations": {
         "production": {}
       }
+    },
+    "test": {
+      "inputs": ["default", "^default", "{workspaceRoot}/.agenstra/**/*"]
     }
   }
 }

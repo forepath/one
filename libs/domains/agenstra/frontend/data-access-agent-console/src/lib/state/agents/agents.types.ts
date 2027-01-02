@@ -1,5 +1,9 @@
+import type { AgentIsolationDto, AgentIsolationSelectionDto } from '@agenstra/containers-api';
+
 import type { AgentChatSessionSummaryDto } from '../chat-sessions/chat-sessions.types';
 import type { IsolationLevel } from '../clients/clients.types';
+
+export type { AgentIsolationDto, AgentIsolationSelectionDto };
 
 // Types based on OpenAPI spec
 export interface AgentTypeCapabilities {
@@ -30,27 +34,6 @@ export interface AgentResponseDto {
   isolation?: AgentIsolationDto;
   createdAt: string;
   updatedAt: string;
-}
-
-/** How the isolation level of an environment was selected (audit record). */
-export interface AgentIsolationSelectionDto {
-  /** Level that was automatically recommended when the environment was created. */
-  automaticSelection?: IsolationLevel | null;
-  /** Level the environment actually runs with. */
-  effectiveSelection: IsolationLevel;
-  selectionSource: 'automatic' | 'user-confirmed' | 'user-override';
-  selectedBy?: string | null;
-  selectedAt: string;
-  /** Host capability revision the selection was validated against. */
-  capabilityRevision?: string | null;
-}
-
-/** Effective container isolation of an environment. */
-export interface AgentIsolationDto {
-  level: IsolationLevel;
-  /** Docker runtime the environment's worker container runs on. */
-  runtime: string;
-  selection?: AgentIsolationSelectionDto | null;
 }
 
 export interface CreateAgentDto {
@@ -92,10 +75,10 @@ export interface ClientAgentsRailPageQuery {
 /** Model id → display name, as returned by GET .../agents/:agentId/models (proxied agent-manager). */
 export type AgentModelsMap = Record<string, string>;
 
-/** Slash typeahead entry mirroring OpenCode `GET /command` (`/name` + optional description). */
+/** Command that the chat suggests (`/name` and what it does). */
 export interface AgentSlashCommand {
   name: string;
   description?: string;
-  /** OpenCode registry source when loaded from the worker. */
+  /** Where it comes from, if the assistant says so. */
   source?: 'command' | 'mcp' | 'skill';
 }

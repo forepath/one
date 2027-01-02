@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   AGENT_HANDOFF_CHAT_SESSION_KIND,
   AGENT_HANDOFF_LIMITS,
@@ -7,11 +8,12 @@ import {
   type AgentHandoffSummary,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import { ClientAgentCredentialsRepository } from '@forepath/identity/backend';
-import { InjectQueue } from '@nestjs/bullmq';
+import { JobEnqueuer } from '@forepath/shared/backend';
 import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -19,7 +21,6 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { Queue } from 'bullmq';
 import { EntityManager, In, IsNull, MoreThan, Repository } from 'typeorm';
 
 import {
@@ -31,8 +32,8 @@ import { getAgentTaskRunMaxHandoffs } from '../constants/agent-tasks.constants';
 import { AgentHandoffEntity } from '../entities/agent-handoff.entity';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { AgentTaskEntity } from '../entities/agent-task.entity';
-import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { AgentTaskEventType } from '../notifications/agent-tasks/agent-tasks-events.types';
+import { toAgentHandoffEvent } from '../notifications/agent-tasks/agent-tasks-events.utils';
 import { agentHandoffEntityToSummary } from '../utils/agent-handoff-mappers';
 import { enqueueAgentHandoff } from '../utils/agent-handoff-queue.utils';
 import { assertValidPreferredModel } from '../utils/preferred-model.utils';
@@ -71,8 +72,8 @@ export class AgentHandoffsService {
     private readonly clientAgentCredentialsRepository: ClientAgentCredentialsRepository,
     private readonly agentProxy: ClientAgentProxyService,
     private readonly chatsProxy: ClientAgentChatsProxyService,
-    @Optional() @InjectQueue(AGENSTRA_CONTROLLER_QUEUE_NAME) private readonly controllerQueue?: Queue,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() private readonly jobs?: JobEnqueuer,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<AgentTaskEventType>,
   ) {}
 
   /** Other agents of the workspace (the controller only knows workspace agents by their stored credentials). */
@@ -132,7 +133,7 @@ export class AgentHandoffsService {
       }
     })();
 
-    if (!this.controllerQueue) {
+    if (!this.jobs) {
       throw new ServiceUnavailableException('Handoffs are unavailable (queue not configured)');
     }
 
@@ -182,10 +183,10 @@ export class AgentHandoffsService {
       });
     }
 
-    this.notificationPublisher?.publishAgentHandoff('agent_handoff.created', saved);
+    this.notificationPublisher?.publish('agent_handoff.created', toAgentHandoffEvent(saved));
 
     try {
-      await enqueueAgentHandoff(this.controllerQueue, { handoffId: saved.id });
+      await enqueueAgentHandoff(this.jobs, { handoffId: saved.id });
     } catch (error) {
       // The coordinator re-enqueues pending handoffs; the caller still gets its handoff.
       this.logger.warn(`Handoff ${saved.id}: enqueue failed, coordinator retries: ${(error as Error).message}`);
@@ -340,7 +341,7 @@ export class AgentHandoffsService {
 
     const answered = { ...handoff, ...patch } as AgentHandoffEntity;
 
-    this.notificationPublisher?.publishAgentHandoff('agent_handoff.completed', answered);
+    this.notificationPublisher?.publish('agent_handoff.completed', toAgentHandoffEvent(answered));
 
     return agentHandoffEntityToSummary(answered);
   }

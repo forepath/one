@@ -1,0 +1,8 @@
+{
+  "key": "dynadot",
+  "displayName": "Dynadot",
+  "publisher": "ForePath",
+  "hostApi": {
+    "decabill": 1
+  }
+}

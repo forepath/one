@@ -1,7 +1,7 @@
+import { UserRole, type UserInfoFromRequest } from '@forepath/shared/backend/util-access';
 import { ForbiddenException } from '@nestjs/common';
 
 import {
-  assertPatScopes,
   assertWorkspaceManagementAccessForUser,
   buildRequestFromSocketUser,
   canManageWorkspaceConfiguration,
@@ -11,10 +11,8 @@ import {
   getUserFromRequest,
   WORKSPACE_MANAGEMENT_FORBIDDEN_MESSAGE,
   type RequestWithUser,
-  type UserInfoFromRequest,
 } from './client-access.utils';
 import { ClientUserRole } from './entities/client-user.entity';
-import { UserRole } from './entities/user.entity';
 
 describe('client-access.utils', () => {
   const mockClientsRepository = {
@@ -127,61 +125,6 @@ describe('client-access.utils', () => {
       });
 
       expect(request.user).toEqual({ id: 'user-2', roles: [], amr: ['pat'] });
-    });
-  });
-
-  describe('assertPatScopes', () => {
-    it('no-ops for password and API-key sessions', () => {
-      expect(() =>
-        assertPatScopes({ userId: 'u1', userRole: UserRole.USER, isApiKeyAuth: false, amr: ['pwd'] }, 'usage:write'),
-      ).not.toThrow();
-      expect(() => assertPatScopes({ isApiKeyAuth: true }, 'usage:write')).not.toThrow();
-    });
-
-    it('treats admin ⊇ write ⊇ read per resource', () => {
-      const pat = (scopes: string[]) => ({
-        userId: 'u1',
-        userRole: UserRole.USER,
-        isApiKeyAuth: false,
-        amr: ['pat'],
-        scopes,
-      });
-
-      expect(() => assertPatScopes(pat(['tickets:write']), 'tickets:read')).not.toThrow();
-      expect(() => assertPatScopes(pat(['webhooks:admin']), 'webhooks:read')).not.toThrow();
-      expect(() => assertPatScopes(pat(['tickets:read']), 'tickets:write')).toThrow(/Missing: tickets:write/);
-      expect(() => assertPatScopes(pat(['tickets:admin']), 'webhooks:admin')).toThrow(/Missing: webhooks:admin/);
-    });
-
-    it('allows PAT sessions that include required scopes', () => {
-      expect(() =>
-        assertPatScopes(
-          {
-            userId: 'u1',
-            userRole: UserRole.USER,
-            isApiKeyAuth: false,
-            amr: ['pat'],
-            scopes: ['usage:write', 'tickets:read'],
-          },
-          'usage:write',
-        ),
-      ).not.toThrow();
-    });
-
-    it('throws when PAT session is missing required scopes', () => {
-      expect(() =>
-        assertPatScopes(
-          {
-            userId: 'u1',
-            userRole: UserRole.USER,
-            isApiKeyAuth: false,
-            amr: ['pat'],
-            scopes: ['tickets:read'],
-          },
-          'usage:write',
-          'webhooks:admin',
-        ),
-      ).toThrow(/Insufficient token scope\. Missing: usage:write, webhooks:admin/);
     });
   });
 

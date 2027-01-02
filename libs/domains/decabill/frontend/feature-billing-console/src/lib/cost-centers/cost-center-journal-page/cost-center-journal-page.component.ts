@@ -15,6 +15,8 @@ import {
   type CostCenterSourceType,
   COST_CENTER_UNASSIGNED,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
+import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -32,12 +34,11 @@ import {
   type FpcMenuItem,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { showModal } from '@forepath/shared/frontend/util-modal-flow';
 import { firstValueFrom } from 'rxjs';
 
-import { accountingMoney, accountingToday, saveAccountingBlob } from '../../accounting/accounting-ui';
-import { showBillingModal } from '../../billing-modal';
-import { dbCopyIdItem } from '../../shared/data-list';
-import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
+import { accountingMoney, accountingToday } from '../../accounting/accounting-ui';
 import { dbServerPaging } from '../../shared/server-paging';
 import { costCenterBookingColumns } from '../cost-center-bookings';
 import { CostCenterSelectComponent } from '../cost-center-select/cost-center-select.component';
@@ -278,7 +279,7 @@ export class CostCenterJournalPageComponent implements OnInit {
       amount: '',
       description: '',
     };
-    showBillingModal(this.reallocateOpen);
+    showModal(this.reallocateOpen);
   }
 
   reallocationAmount(): number {
@@ -330,7 +331,7 @@ export class CostCenterJournalPageComponent implements OnInit {
         ),
       );
 
-      saveAccountingBlob(blob, `cost-center-journal-${accountingToday()}.csv`);
+      saveFile(blob, `cost-center-journal-${accountingToday()}.csv`);
     } catch {
       this.notify.error($localize`:@@featureCostCenterJournal-exportFailed:The export could not be created.`);
     } finally {

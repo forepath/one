@@ -1,10 +1,10 @@
+import { applyPromotionTenantFilter, applyUserTenantFilter } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository, SelectQueryBuilder } from 'typeorm';
 
 import { PromotionRedemptionStatus } from '../constants/promotion.constants';
 import { PromotionRedemptionEntity } from '../entities/promotion-redemption.entity';
-import { applyPromotionTenantFilter, applyUserTenantFilter } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class PromotionRedemptionsRepository {

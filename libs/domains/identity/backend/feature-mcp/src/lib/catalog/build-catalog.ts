@@ -15,7 +15,7 @@ import {
 import { routeKey } from './route-discovery';
 import { inlineSchema, resolvePointer } from './schema-resolver';
 
-/** Vendor extension of the OpenAPI specs: `read` for POST previews, `delete` for irreversible actions. */
+/** Vendor extension of the OpenAPI specs: `read` for POST previews, `delete` for irreversible actions, `none` to leave it out. */
 export const MCP_ACCESS_EXTENSION = 'x-mcp-access';
 /** Vendor extension: names of body options that make a call irreversible. */
 export const MCP_DELETE_WHEN_EXTENSION = 'x-mcp-delete-when';
@@ -40,6 +40,7 @@ type Json = Record<string, unknown>;
 interface SpecOperation {
   id: string;
   access?: McpAccess;
+  isLeftOut: boolean;
   deleteWhen?: string[];
   summary: string;
   description?: string;
@@ -72,6 +73,8 @@ export function buildCatalog(input: BuildCatalogInput): Map<string, McpOperation
 
   for (const route of input.routes) {
     const described = spec.get(routeKey(route.method, route.path));
+
+    if (described?.isLeftOut) continue;
 
     add(
       catalog,
@@ -161,6 +164,7 @@ function readOpenApi(document: unknown): Map<string, SpecOperation> {
 
       operations.set(routeKey(method, path), {
         id: String(operation['operationId'] ?? `${method}_${path.replace(/\W+/g, '_')}`),
+        isLeftOut: operation[MCP_ACCESS_EXTENSION] === 'none',
         access: MCP_ACCESS_LEVELS.includes(access) ? access : undefined,
         deleteWhen: Array.isArray(deleteWhen) ? deleteWhen.map(String) : undefined,
         summary: String(operation['summary'] ?? `${method.toUpperCase()} ${path}`),

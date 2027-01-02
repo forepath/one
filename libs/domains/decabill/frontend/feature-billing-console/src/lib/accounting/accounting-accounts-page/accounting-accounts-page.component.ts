@@ -26,7 +26,11 @@ import {
   type AccountingTaxCodeKind,
   type AccountingTrialBalanceRow,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingDateRange } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_DELETE, DB_DL_EDIT } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -56,13 +60,9 @@ import {
   type FpcTableColumn,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { NgApexchartsModule } from 'ng-apexcharts';
 
-import { formatBillingDate, formatBillingDateRange } from '../../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
-import { DB_DL_DELETE, DB_DL_EDIT } from '../../shared/data-list';
-import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
-import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';
 import {
@@ -119,7 +119,7 @@ interface TaxCodeForm {
   selector: 'framework-accounting-accounts-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     FpcItemCardComponent,
     CommonModule,
     FormsModule,
@@ -450,7 +450,7 @@ export class AccountingAccountsPageComponent implements OnInit {
     this.loadTrialBalance();
 
     for (const open of [this.accountModalOpen, this.taxCodeModalOpen, this.importModalOpen]) {
-      watchBillingMutationModalClose({
+      watchMutationModalClose({
         loading$: this.facade.mutating$,
         error$: this.facade.mutationError$,
         open,
@@ -580,7 +580,7 @@ export class AccountingAccountsPageComponent implements OnInit {
           description: account.description ?? '',
         }
       : this.emptyAccountForm();
-    showBillingModal(this.accountModalOpen);
+    showModal(this.accountModalOpen);
   }
 
   accountFormValid(): boolean {
@@ -627,7 +627,7 @@ export class AccountingAccountsPageComponent implements OnInit {
   openImport(): void {
     this.facade.clearMutation();
     this.importFile.set(null);
-    showBillingModal(this.importModalOpen);
+    showModal(this.importModalOpen);
   }
 
   onImportFile(event: Event): void {
@@ -685,7 +685,7 @@ export class AccountingAccountsPageComponent implements OnInit {
           isActive: taxCode.isActive,
         }
       : this.emptyTaxCodeForm();
-    showBillingModal(this.taxCodeModalOpen);
+    showModal(this.taxCodeModalOpen);
   }
 
   taxCodeFormValid(): boolean {
@@ -754,7 +754,7 @@ export class AccountingAccountsPageComponent implements OnInit {
     this.ledgerFrom = this.rangeFrom();
     this.ledgerTo = this.rangeTo();
     this.loadLedger();
-    showBillingModal(this.ledgerModalOpen);
+    showModal(this.ledgerModalOpen);
   }
 
   openLedgerById(accountId: string): void {

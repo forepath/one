@@ -22,6 +22,8 @@ import {
   type InventoryWithdrawalRequestStatus,
   type InventoryMutation,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -48,12 +50,10 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { catchError, of } from 'rxjs';
 
-import { formatBillingDateTime } from '../../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
 import { todayIsoDate } from '../../dunning/dunning.util';
-import { dbCopyIdItem } from '../../shared/data-list';
 import { dbServerPaging } from '../../shared/server-paging';
 import { AddToShipmentDialogComponent } from '../../shipments/add-to-shipment-dialog/add-to-shipment-dialog.component';
 import { getShipmentStatusBadgeTone, getShipmentStatusLabel } from '../../shipments/shipment-labels';
@@ -375,7 +375,7 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
       notify: this.notify,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.acceptOpen,
@@ -389,7 +389,7 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
       notify: this.notify,
       destroyRef: this.destroyRef,
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.rejectOpen,
@@ -443,7 +443,7 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
         break;
       case 'add-to-shipment':
         this.current.set(row);
-        showBillingModal(this.shipmentOpen);
+        showModal(this.shipmentOpen);
         break;
       case 'shipment':
         // The shipments list syncs its search with `?ashp-q=`.
@@ -470,14 +470,14 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
     this.note = '';
     this.dueDate = '';
     this.sourcesPage.set(1);
-    showBillingModal(this.acceptOpen);
+    showModal(this.acceptOpen);
   }
 
   openReject(row: InventoryWithdrawalRequest): void {
     this.facade.clearError();
     this.current.set(row);
     this.note = '';
-    showBillingModal(this.rejectOpen);
+    showModal(this.rejectOpen);
   }
 
   private loadSources(articleId: string, page: number, pageSize: number): void {

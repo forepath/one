@@ -1,10 +1,13 @@
 import { createHash } from 'crypto';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
+import { addDays } from '@forepath/shared/shared/util-iso-dates';
 import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -13,8 +16,7 @@ import {
 } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import {
   BANK_STATEMENT_FORMATS,
   BankStatementParseError,
@@ -31,7 +33,6 @@ import { AccountingBankStatementEntity } from '../entities/accounting-bank-state
 import { AccountingBankTransactionEntity } from '../entities/accounting-bank-transaction.entity';
 import { AccountingCsvMappingEntity } from '../entities/accounting-csv-mapping.entity';
 import { AccountingFinancialAccountEntity } from '../entities/accounting-financial-account.entity';
-import { addDays } from '../utils/accounting-date.util';
 
 import { AccountingConfigService } from './accounting-config.service';
 import { AccountingReconciliationService } from './accounting-reconciliation.service';
@@ -70,8 +71,8 @@ export class AccountingBankImportService {
     private readonly parser: BankStatementParserService,
     private readonly reconciliation: AccountingReconciliationService,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   /** Webhook of a finished import (best effort; never the file name, contents or parser messages). */

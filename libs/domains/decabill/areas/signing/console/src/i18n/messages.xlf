@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="signing-keys-active" datatype="html">
+        <source>Active</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-allKinds" datatype="html">
+        <source>All kinds</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-colAlgorithm" datatype="html">
+        <source>Algorithm</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-colCreated" datatype="html">
+        <source>Created</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-colFingerprint" datatype="html">
+        <source>Fingerprint</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-colKind" datatype="html">
+        <source>Kind</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-colOwner" datatype="html">
+        <source>Owner</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-colRetired" datatype="html">
+        <source>Retired</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-colStatus" datatype="html">
+        <source>Status</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-colSubject" datatype="html">
+        <source>Subject</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-colValidUntil" datatype="html">
+        <source>Valid until</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-copyFingerprint" datatype="html">
+        <source>Copy fingerprint</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-downloadFailed" datatype="html">
+        <source>The root certificates could not be downloaded.</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-downloadRoots" datatype="html">
+        <source>Download root certificates</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-empty" datatype="html">
+        <source>No signing keys yet</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-kindFilter" datatype="html">
+        <source>Kind</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-kindPlatformSeal" datatype="html">
+        <source>Platform seal</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-kindSigner" datatype="html">
+        <source>Signer</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-kindTenantCa" datatype="html">
+        <source>Tenant root</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-loadFailed" datatype="html">
+        <source>The signing keys could not be loaded.</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-ownerExternal" datatype="html">
+        <source>External signer</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-ownerTenant" datatype="html">
+        <source>Tenant</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-ownerUser" datatype="html">
+        <source>Account</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-page-title" datatype="html">
+        <source>Signing keys</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-retired" datatype="html">
+        <source>Retired</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-rotate" datatype="html">
+        <source>Rotate platform key</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-rotateConfirm" datatype="html">
+        <source>Rotate</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-rotateFailed" datatype="html">
+        <source>The platform key could not be rotated.</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-rotateMessage" datatype="html">
+        <source>The current platform seal key is retired and a new one seals all documents from now on. Documents sealed before keep verifying with the retired key.</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-rotateTitle" datatype="html">
+        <source>Rotate the platform key?</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-rotated" datatype="html">
+        <source>The platform key was rotated.</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-search" datatype="html">
+        <source>Search name, fingerprint or serial</source>
+      </trans-unit>
+      <trans-unit id="signing-keys-title" datatype="html">
+        <source>Signing keys</source>
+      </trans-unit>
+      <trans-unit id="signing-setting-description-DOCUMENT_PLATFORM_KEY_ROTATION_DAYS" datatype="html">
+        <source>The platform seal key is replaced after this many days; retired keys keep verifying older documents.</source>
+      </trans-unit>
+      <trans-unit id="signing-setting-description-DOCUMENT_SIGNER_KEY_VALIDITY_DAYS" datatype="html">
+        <source>A signer's personal key is renewed with the next signature after this many days.</source>
+      </trans-unit>
+      <trans-unit id="signing-setting-title-DOCUMENT_PLATFORM_KEY_ROTATION_DAYS" datatype="html">
+        <source>Platform seal key rotation (days)</source>
+      </trans-unit>
+      <trans-unit id="signing-setting-title-DOCUMENT_SIGNER_KEY_VALIDITY_DAYS" datatype="html">
+        <source>Signer key validity (days)</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-documentId" datatype="html">
+        <source>Document ID</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-file" datatype="html">
+        <source>File</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-fileLabel" datatype="html">
+        <source>Document (PDF)</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-fileTooLarge" datatype="html">
+        <source>The file is too large to verify.</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-idHint" datatype="html">
+        <source> 7 characters, printed in the footer of every page and on the protocol pages. </source>
+      </trans-unit>
+      <trans-unit id="signing-verify-idLabel" datatype="html">
+        <source>Document ID</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-intro" datatype="html">
+        <source> Check whether a document was issued by us and has not been changed. Upload the PDF or enter the Document ID printed in its footer. </source>
+      </trans-unit>
+      <trans-unit id="signing-verify-kindOther" datatype="html">
+        <source>Other signature</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-kindSeal" datatype="html">
+        <source>Seal</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-kindSigner" datatype="html">
+        <source>Signer</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-lookup" datatype="html">
+        <source>Check</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-lookupFound" datatype="html">
+        <source>Document ID <x id="documentId" equiv-text="lookup.documentId ?? &apos;&apos;"/> is registered here (registered <x id="registeredAt" equiv-text="registered"/>).</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-lookupNotFound" datatype="html">
+        <source>No document with this ID is registered here.</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-lookupSigned" datatype="html">
+        <source>The registry entry is sealed.</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-lookupUploadHint" datatype="html">
+        <source> To check that your copy is unchanged, upload the file. </source>
+      </trans-unit>
+      <trans-unit id="signing-verify-modes" datatype="html">
+        <source>Verification method</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-noSignatures" datatype="html">
+        <source> The file contains no signatures. </source>
+      </trans-unit>
+      <trans-unit id="signing-verify-page" datatype="html">
+        <source>Verify document</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-privacy" datatype="html">
+        <source> The file is only checked, it is not stored. </source>
+      </trans-unit>
+      <trans-unit id="signing-verify-registeredAt" datatype="html">
+        <source>Registered</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-sha256" datatype="html">
+        <source>SHA-256</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-signatureInvalid" datatype="html">
+        <source>Invalid</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-signatureValid" datatype="html">
+        <source>Valid</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-signatures" datatype="html">
+        <source>Signatures</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-tabFile" datatype="html">
+        <source>Upload file</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-tabId" datatype="html">
+        <source>Document ID</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-title" datatype="html">
+        <source>Verify a document</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-verdictAuthentic" datatype="html">
+        <source>The document is authentic: it was issued here and has not been changed since.</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-verdictInvalid" datatype="html">
+        <source>The signatures of the document are not valid.</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-verdictModified" datatype="html">
+        <source>The document was changed after it was signed. Do not rely on its content.</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-verdictUnknown" datatype="html">
+        <source>The document is not known here. It was not issued by this service or it is not the original file.</source>
+      </trans-unit>
+      <trans-unit id="signing-verify-verifyFile" datatype="html">
+        <source>Verify</source>
+      </trans-unit>
+      <trans-unit id="signing-navigationTitle" datatype="html">
+        <source>Document signing keys and root certificates</source>
+      </trans-unit>
+      <trans-unit id="signing-navigation" datatype="html">
+        <source>Signing keys</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

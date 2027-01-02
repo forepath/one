@@ -1,0 +1,98 @@
+<fpc-modal [(open)]="open" [title]="title">
+  @if (open()) {
+    @let current = form();
+    <div class="d-flex flex-column gap-3" data-testid="doc-replace-form">
+      <fpc-item-card
+        class="d-block"
+        title="New party"
+        i18n-title="@@documents-admin-replacePartyCard"
+        data-testid="doc-replace-party-card"
+      >
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <fpc-form-field forId="docReplaceKind" i18n-label="@@documents-admin-partyKind" label="Kind">
+              <fpc-form-control
+                controlType="select"
+                controlId="docReplaceKind"
+                name="docReplaceKind"
+                [ngModel]="current.kind"
+                (ngModelChange)="patch({ kind: $event, userId: '' })"
+              >
+                @for (option of kinds; track option.id) {
+                  <option [value]="option.id">{{ option.label }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+          @if (current.kind === 'external') {
+            <div class="col-sm-6">
+              <fpc-form-field forId="docReplaceName" i18n-label="@@documents-editor-partyName" label="Name" required>
+                <fpc-form-control
+                  controlId="docReplaceName"
+                  name="docReplaceName"
+                  [ngModel]="current.name"
+                  (ngModelChange)="patch({ name: $event })"
+                  data-testid="doc-replace-name"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-12">
+              <fpc-form-field forId="docReplaceEmail" i18n-label="@@documents-editor-partyEmail" label="Email" required>
+                <fpc-form-control
+                  inputType="email"
+                  controlId="docReplaceEmail"
+                  name="docReplaceEmail"
+                  [ngModel]="current.email"
+                  (ngModelChange)="patch({ email: $event })"
+                  data-testid="doc-replace-email"
+                />
+              </fpc-form-field>
+            </div>
+          } @else {
+            <div class="col-sm-6">
+              <fpc-form-field
+                forId="docReplaceUser"
+                i18n-label="@@documents-admin-partyAccount"
+                label="Account"
+                required
+              >
+                <ng-container
+                  decabillAccountSelect
+                  inputId="docReplaceUser"
+                  [roles]="rolesFor(current.kind)"
+                  [selectedUserId]="current.userId"
+                  (selectedUserIdChange)="patch({ userId: $event })"
+                />
+              </fpc-form-field>
+            </div>
+          }
+        </div>
+      </fpc-item-card>
+      <fpc-item-card
+        class="d-block"
+        title="Reason"
+        i18n-title="@@documents-admin-voidReason"
+        data-testid="doc-replace-reason-card"
+      >
+        <fpc-form-control
+          controlId="docReplaceReason"
+          name="docReplaceReason"
+          [ariaLabel]="reasonLabel"
+          [maxLength]="reasonMax"
+          [ngModel]="current.reason"
+          (ngModelChange)="patch({ reason: $event })"
+          data-testid="doc-replace-reason"
+        />
+      </fpc-item-card>
+    </div>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="!isValid() || disabled()"
+      (clicked)="submit()"
+      data-testid="doc-replace-submit"
+      >{{ title }}</fpc-button
+    >
+  </div>
+</fpc-modal>

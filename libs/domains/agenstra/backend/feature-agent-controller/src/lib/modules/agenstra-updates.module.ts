@@ -1,28 +1,22 @@
-import { ClientEntity } from '@forepath/identity/backend';
-import { INSTANCE_SCOPE_KEY, UpdatesModule } from '@forepath/shared/backend';
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { AGENT_MANAGER_STATES, type AgentManagerStatesApi } from '@agenstra/workspaces-api';
+import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
+import { UpdatesModule } from '@forepath/shared/backend';
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 
-import type { AgenstraNotificationEventType } from '../notifications/agenstra-notification.events';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { assertUpdatesAdmin } from '../notifications/assert-updates-admin.util';
-import { ClientsRepository } from '../repositories/clients.repository';
-import { AgentManagerInstanceScrapeService } from '../services/agent-manager-instance-scrape.service';
 
-import { AGENSTRA_CONTROLLER_QUEUE_NAME, AgenstraNotificationsModule } from './agenstra-notifications.module';
-
-let notificationPublisherRef: AgenstraNotificationPublisher | null = null;
-let instanceScrapeRef: AgentManagerInstanceScrapeService | null = null;
+let eventsRef: AgenstraEventsApi | null = null;
+let instanceScrapeRef: AgentManagerStatesApi | null = null;
 const updatesModule = UpdatesModule.register({
   applicationId: 'agenstra',
   productScope: 'agenstra',
   serviceName: 'agent-controller',
   controllerPath: 'admin/updates',
-  queueName: AGENSTRA_CONTROLLER_QUEUE_NAME,
   resolveScopeKey: () => INSTANCE_SCOPE_KEY,
   assertAdmin: assertUpdatesAdmin,
   publishNotification: (type, data) => {
-    notificationPublisherRef?.publish(type as AgenstraNotificationEventType, data);
+    eventsRef?.publish(type, { data });
   },
   refreshRemoteInstances: async () => {
     await instanceScrapeRef?.refreshRemoteInstances();
@@ -30,21 +24,19 @@ const updatesModule = UpdatesModule.register({
 });
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ClientEntity]), AgenstraNotificationsModule, updatesModule],
+  imports: [updatesModule],
   providers: [
-    ClientsRepository,
-    AgentManagerInstanceScrapeService,
     {
       provide: 'UPDATES_NOTIFICATION_WIRE',
-      useFactory: (publisher: AgenstraNotificationPublisher, scrapeService: AgentManagerInstanceScrapeService) => {
-        notificationPublisherRef = publisher;
+      useFactory: (events: AgenstraEventsApi, scrapeService: AgentManagerStatesApi) => {
+        eventsRef = events;
         instanceScrapeRef = scrapeService;
 
         return true;
       },
-      inject: [AgenstraNotificationPublisher, AgentManagerInstanceScrapeService],
+      inject: [AGENSTRA_EVENTS, AGENT_MANAGER_STATES],
     },
   ],
-  exports: [updatesModule, AgentManagerInstanceScrapeService],
+  exports: [updatesModule],
 })
 export class AgenstraUpdatesModule {}

@@ -2,7 +2,7 @@ import { CustomerAccountStandingController } from './customer-account-standing.c
 import { CustomerAccountStandingService } from './customer-account-standing.service';
 
 describe('CustomerAccountStandingService', () => {
-  const profiles = { getByUserId: jest.fn(), isProfileComplete: jest.fn() };
+  const profiles = { findByUserId: jest.fn(), isProfileComplete: jest.fn() };
   const addresses = { isComplete: jest.fn() };
   const accounts = { findByUserId: jest.fn(), countUnusedBackupCodes: jest.fn() };
   const invoices = { findOpenOverdueByUserId: jest.fn() };
@@ -17,7 +17,7 @@ describe('CustomerAccountStandingService', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    profiles.getByUserId.mockResolvedValue({ autoBillingEnabled: false, trustScore: 40, trustLevel: 'red' });
+    profiles.findByUserId.mockResolvedValue({ autoBillingEnabled: false, trustScore: 40, trustLevel: 'red' });
     profiles.isProfileComplete.mockReturnValue(true);
     addresses.isComplete.mockResolvedValue(true);
     accounts.findByUserId.mockResolvedValue(null);
@@ -41,7 +41,7 @@ describe('CustomerAccountStandingService', () => {
     });
 
     for (const read of [
-      profiles.getByUserId,
+      profiles.findByUserId,
       addresses.isComplete,
       accounts.findByUserId,
       accounts.countUnusedBackupCodes,

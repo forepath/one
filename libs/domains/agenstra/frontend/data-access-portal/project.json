@@ -4,6 +4,11 @@
   "sourceRoot": "libs/domains/agenstra/frontend/data-access-portal/src",
   "prefix": "framework",
   "projectType": "library",
-  "tags": ["domain:agenstra", "scope:frontend", "type:data-access"],
+  "tags": [
+    "domain:agenstra",
+    "scope:frontend",
+    "type:data-access",
+    "license:source-available"
+  ],
   "targets": {}
 }

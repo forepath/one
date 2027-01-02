@@ -1,5 +1,5 @@
 import { parseMetricsScriptOutput } from './addon-metrics-collector.service';
-import { chartsFromSamples } from './service-metrics.service';
+import { chartsFromSamples } from './metric-charts.utils';
 
 describe('script add-on metrics', () => {
   const at = new Date('2026-12-14T12:00:00Z');

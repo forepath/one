@@ -1,0 +1,98 @@
+<fpc-modal [(open)]="open" [title]="confirmTitle" (closed)="cancelled.emit()">
+  <div class="d-flex flex-column gap-3">
+    @if (usesEmailCode()) {
+      <p class="form-text fpc-form-text--wrap mt-0 mb-0" i18n="@@documents-signing-codeIntro">
+        We sent a confirmation code to {{ email() }}. Enter it to confirm that it is you.
+      </p>
+      @if (message(); as messageText) {
+        <fpc-alert flush variant="info" [message]="messageText" />
+      }
+      @if (error(); as errorText) {
+        <fpc-alert flush variant="danger" [message]="errorText" data-testid="document-signing-confirm-error" />
+      }
+      <fpc-item-card
+        class="d-block"
+        title="Identity"
+        i18n-title="@@documents-signing-identityCard"
+        data-testid="document-signing-code-card"
+      >
+        <div class="d-flex flex-column gap-3">
+          <fpc-form-field forId="signingCode" [label]="codeAriaLabel">
+            <fpc-otp-input
+              controlId="signingCode"
+              [ariaLabel]="codeAriaLabel"
+              [disabled]="confirming()"
+              [ngModel]="emailCode()"
+              (ngModelChange)="emailCode.set($event ?? '')"
+            />
+          </fpc-form-field>
+          <div>
+            <button
+              type="button"
+              class="btn btn-link p-0 small text-decoration-none"
+              [disabled]="requestingCode()"
+              (click)="requestCode()"
+              data-testid="document-signing-resend-code"
+              i18n="@@documents-signing-resendCode"
+            >
+              Send a new code
+            </button>
+          </div>
+        </div>
+      </fpc-item-card>
+    } @else {
+      <p class="form-text fpc-form-text--wrap mt-0 mb-0" i18n="@@documents-signing-stepUpIntro">
+        Enter your account password to confirm that it is you.
+      </p>
+      @if (error(); as errorText) {
+        <fpc-alert flush variant="danger" [message]="errorText" data-testid="document-signing-confirm-error" />
+      }
+      <fpc-item-card
+        class="d-block"
+        title="Identity"
+        i18n-title="@@documents-signing-identityCard"
+        data-testid="document-signing-identity-card"
+      >
+        <div class="d-flex flex-column gap-3">
+          <fpc-form-field forId="signingPassword" i18n-label="@@documents-signing-passwordLabel" label="Password">
+            <fpc-form-control
+              controlId="signingPassword"
+              name="signingPassword"
+              inputType="password"
+              autocomplete="current-password"
+              [disabled]="confirming()"
+              [ngModel]="password()"
+              (ngModelChange)="password.set($event)"
+              (keydown.enter)="submitConfirmation()"
+            />
+          </fpc-form-field>
+          @if (challenge(); as c) {
+            <identity-auth-second-factor-prompt
+              idPrefix="signingStepUp"
+              [methods]="c.methods"
+              [webauthnOptions]="c.webauthn"
+              [autoStart]="true"
+              [disabled]="confirming()"
+              [method]="secondFactorMethod()"
+              (methodChange)="secondFactorMethod.set($event)"
+              [code]="secondFactorCode()"
+              (codeChange)="secondFactorCode.set($event)"
+              (assertion)="onAssertion($event)"
+            />
+          }
+        </div>
+      </fpc-item-card>
+    }
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [loading]="confirming()"
+      [disabled]="confirming()"
+      (clicked)="submitConfirmation()"
+      data-testid="document-signing-confirm"
+      i18n="@@documents-signing-confirm"
+      >Confirm</fpc-button
+    >
+  </div>
+</fpc-modal>

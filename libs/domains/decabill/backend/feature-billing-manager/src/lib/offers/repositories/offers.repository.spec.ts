@@ -1,4 +1,5 @@
-import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
+import { DocumentDeliveryChannel } from '@decabill/output-api';
+
 import { OfferStatus } from '../constants/offer-status.constants';
 
 import { OffersRepository } from './offers.repository';

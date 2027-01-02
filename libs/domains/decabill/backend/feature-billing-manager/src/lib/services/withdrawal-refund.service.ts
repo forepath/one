@@ -1,22 +1,47 @@
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import {
+  AUDIT_LOGS,
+  type AuditLogsApi,
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
+import {
+  OSS_THRESHOLD,
+  type OssThresholdApi,
+  TAX_CALCULATION,
+  TAX_CONTEXT,
+  type TaxCalculationApi,
+  TaxCategory,
+  type TaxContextApi,
+  invoiceCountsTowardOssLedger,
+} from '@decabill/tax-currency-api';
+import {
+  DEFAULT_CURRENCY,
+  minBillableAmount,
+  normalizeCurrency,
+  openPositionCurrency,
+  roundCurrencyAmount,
+} from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
-import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
+import { planPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
+import { resolveSubscriptionBillingBaseOverride } from '../catalog/utils/period-price.utils';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { OpenPositionEntity } from '../entities/open-position.entity';
 import { PaymentRefundStatus } from '../entities/payment-refund.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEmailsService } from '../notifications/invoices/invoices-emails.service';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
+import { PaymentsEventsService } from '../notifications/payments/payments-events.service';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoiceCreditDocumentsRepository } from '../repositories/invoice-credit-documents.repository';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
@@ -26,37 +51,26 @@ import { PaymentRefundsRepository } from '../repositories/payment-refunds.reposi
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
+import { ignoreProviderPriceUnavailable } from '../servers/utils/provider-price.utils';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
 import { chargedUnits, unusedPeriodAmount } from '../utils/billing-proration.util';
-import { creditedNetOf, creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
-import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '../utils/currency-amount.util';
+import { creditFromInvoiceSnapshot, creditedNetOf } from '../utils/credit-snapshot.util';
 import { subscriptionStartedAt } from '../utils/first-billing-period.util';
 import { addonRatedPrice, firstRateAdjustment, subscriptionFirstRate } from '../utils/first-rate.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
-import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
-import {
-  ignoreProviderPriceUnavailable,
-  resolveSubscriptionBillingBaseOverride,
-} from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
-import { BillingOutputLanguageService } from './billing-output-language.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfService } from './invoice-pdf.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { resolveInvoicingPeriod } from './invoicing-period.util';
-import { OssThresholdService } from './oss-threshold.service';
 import { PricingService } from './pricing.service';
 import { PromotionApplicationService } from './promotion-application.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { resolvePurchaseOrderReference } from './purchase-order-reference.util';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 /** `billing_open_positions.adjustment_kind` of a refund taken off corrections that were not invoiced yet. */
 export const WITHDRAWAL_CREDIT_KIND = 'withdrawal_credit';
@@ -81,29 +95,30 @@ export class WithdrawalRefundService {
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly invoiceLineItemsRepository: InvoiceLineItemsRepository,
     private readonly invoiceCreditDocumentsRepository: InvoiceCreditDocumentsRepository,
     private readonly paymentAttemptsRepository: PaymentAttemptsRepository,
     private readonly paymentRefundsRepository: PaymentRefundsRepository,
     private readonly paymentProcessorFactory: PaymentProcessorFactory,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly invoicePdfService: InvoicePdfService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly auditLog: BillingAuditLogService,
+    private readonly billingEmailPublisher: InvoicesEmailsService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
-    @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
+    @Optional() private readonly billingNotificationPublisher?: InvoicesEventsService,
+    @Optional() private readonly paymentEvents?: PaymentsEventsService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
-    @Optional() private readonly ossThresholdService?: OssThresholdService,
+    @Optional() @Inject(OSS_THRESHOLD) private readonly ossThresholdService?: OssThresholdApi,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly subscriptionAddonsRepository?: SubscriptionAddonsRepository,
     @Optional() private readonly promotions?: PromotionApplicationService,
     @Optional() private readonly openPositionsRepository?: OpenPositionsRepository,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   /**
@@ -842,7 +857,7 @@ export class WithdrawalRefundService {
         externalId: result.externalRefundId,
         paymentRefundId: refundRecord.id,
       });
-      this.billingNotificationPublisher?.publishPayment(
+      this.paymentEvents?.publishPayment(
         'payment.refunded',
         (await this.invoicesRepository.findById(invoice.id)) ?? (invoice as InvoiceEntity),
         { processor: processorType, externalRefundId: result.externalRefundId, amount },

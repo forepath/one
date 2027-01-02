@@ -1,10 +1,10 @@
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Post, Req } from '@nestjs/common';
 
 import { CreateUsageRecordDto } from '../dto/create-usage-record.dto';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { UsageService } from '../services/usage.service';
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 @Controller('admin/usage')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)

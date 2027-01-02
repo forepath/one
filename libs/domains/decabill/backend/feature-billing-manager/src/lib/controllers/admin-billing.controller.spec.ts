@@ -1,9 +1,7 @@
 import 'reflect-metadata';
 
-import { USERS_ROLES_KEY, UserRole } from '@forepath/identity/backend';
+import { UserRole, USERS_ROLES_KEY } from '@forepath/identity/backend';
 import { BadRequestException, NotFoundException, StreamableFile } from '@nestjs/common';
-
-import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 
 import { AdminBillingController } from './admin-billing.controller';
 
@@ -35,27 +33,6 @@ describe('AdminBillingController', () => {
   const auditLogService = { listForInvoice: jest.fn() };
   const invoiceService = { getPdfBuffer: jest.fn(), getVoidPdfBuffer: jest.fn(), getEffortReportPdfBuffer: jest.fn() };
   const invoicesRepository = { findById: jest.fn() };
-  const datevExportConfigService = {
-    isEnabled: jest.fn().mockReturnValue(true),
-    isUnifiedExportAllowedForTenant: jest.fn().mockReturnValue(false),
-  };
-  const tenantsGlobalViewsConfig = {
-    isGlobalViewsAllowedForTenant: jest.fn().mockReturnValue(false),
-  };
-  const billingTenantService = {
-    getConfiguredTenants: jest.fn().mockReturnValue(['default', 'acme']),
-  };
-  const taxPreviewService = { preview: jest.fn() };
-  const storedFileSigningConfig = { getSecret: jest.fn().mockReturnValue('test-secret') };
-  const accountingConfig = {
-    isEnabled: jest.fn(),
-    getConfig: jest.fn(),
-    getMissingCorePrerequisites: jest.fn(),
-  };
-  const einvoiceFormats = {
-    list: jest.fn(),
-    getDefault: jest.fn(),
-  };
   const dunningStatistics = { getStatistics: jest.fn() };
   const controller = new AdminBillingController(
     billingAdminService as never,
@@ -67,101 +44,17 @@ describe('AdminBillingController', () => {
     auditLogService as never,
     invoiceService as never,
     invoicesRepository as never,
-    datevExportConfigService as never,
-    tenantsGlobalViewsConfig as never,
-    billingTenantService as never,
-    taxPreviewService as never,
-    storedFileSigningConfig as never,
-    new BillingDocumentTermsConfigService(),
-    accountingConfig as never,
-    einvoiceFormats as never,
     {} as never,
   );
 
   beforeEach(() => {
     jest.resetAllMocks();
-    storedFileSigningConfig.getSecret.mockReturnValue('test-secret');
-    accountingConfig.isEnabled.mockReturnValue(false);
-    accountingConfig.getMissingCorePrerequisites.mockReturnValue(['BILLING_ACCOUNTING_ENABLED']);
-    einvoiceFormats.list.mockReturnValue([{ format: 'factur-x-en16931', label: 'Factur-X / ZUGFeRD EN 16931' }]);
-    einvoiceFormats.getDefault.mockReturnValue('factur-x-en16931');
   });
-
-  const accountingDisabledCapabilities = {
-    accountingEnabled: false,
-    accountingGlobalAccess: false,
-    accountingCountry: null,
-    accountingMissingPrerequisites: ['BILLING_ACCOUNTING_ENABLED'],
-    einvoiceFormats: [{ format: 'factur-x-en16931', label: 'Factur-X / ZUGFeRD EN 16931' }],
-    einvoiceDefaultFormat: 'factur-x-en16931',
-    postalDelivery: { available: false, provider: null, providerName: null },
-  };
 
   it('has admin role guards on controller', () => {
     const usersRoles = Reflect.getMetadata(USERS_ROLES_KEY, AdminBillingController);
 
     expect(usersRoles).toContain(UserRole.ADMIN);
-  });
-
-  it('getDocumentTermsDefaults returns the global default terms', () => {
-    expect(controller.getDocumentTermsDefaults()).toEqual({
-      paymentDueDays: 14,
-      deliveryTermsCode: null,
-      deliveryTermsPlace: null,
-      deliveryTermsText: null,
-    });
-  });
-
-  it('getCapabilities returns datev and global-view flags', () => {
-    datevExportConfigService.isEnabled.mockReturnValue(false);
-    datevExportConfigService.isUnifiedExportAllowedForTenant.mockReturnValue(true);
-    tenantsGlobalViewsConfig.isGlobalViewsAllowedForTenant.mockReturnValue(true);
-    billingTenantService.getConfiguredTenants.mockReturnValue(['default', 'acme']);
-
-    expect(controller.getCapabilities()).toEqual({
-      datevExportEnabled: false,
-      unifiedExportAllowed: true,
-      globalViewsAllowed: true,
-      viewableTenants: ['default', 'acme'],
-      fileSigningEnabled: true,
-      ...accountingDisabledCapabilities,
-    });
-  });
-
-  it('getCapabilities grants entity-wide accounting only to global-view tenants', () => {
-    accountingConfig.isEnabled.mockReturnValue(true);
-    accountingConfig.getConfig.mockReturnValue({ country: 'DE' });
-    tenantsGlobalViewsConfig.isGlobalViewsAllowedForTenant.mockReturnValue(false);
-    billingTenantService.getConfiguredTenants.mockReturnValue(['default']);
-
-    expect(controller.getCapabilities()).toEqual(
-      expect.objectContaining({
-        accountingEnabled: true,
-        accountingGlobalAccess: false,
-        accountingCountry: 'DE',
-        accountingMissingPrerequisites: [],
-      }),
-    );
-
-    tenantsGlobalViewsConfig.isGlobalViewsAllowedForTenant.mockReturnValue(true);
-
-    expect(controller.getCapabilities()).toEqual(expect.objectContaining({ accountingGlobalAccess: true }));
-  });
-
-  it('getCapabilities limits viewableTenants when global views disallowed', () => {
-    datevExportConfigService.isEnabled.mockReturnValue(true);
-    datevExportConfigService.isUnifiedExportAllowedForTenant.mockReturnValue(false);
-    tenantsGlobalViewsConfig.isGlobalViewsAllowedForTenant.mockReturnValue(false);
-    storedFileSigningConfig.getSecret.mockReturnValue(undefined);
-
-    expect(controller.getCapabilities()).toEqual({
-      datevExportEnabled: true,
-      unifiedExportAllowed: false,
-      globalViewsAllowed: false,
-      viewableTenants: ['default'],
-      fileSigningEnabled: false,
-      ...accountingDisabledCapabilities,
-    });
   });
 
   it('getSummary delegates to billing admin service', async () => {

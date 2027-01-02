@@ -1,4 +1,5 @@
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
@@ -17,7 +18,8 @@ import {
 } from '../entities/ticket-automation.enums';
 import { TicketEntity } from '../entities/ticket.entity';
 import { TicketActionType, TicketActorType, TicketStatus } from '../entities/ticket.enums';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { TicketAutomationRunEventType } from '../notifications/tickets/tickets-events.types';
+import { toTicketAutomationRunEvent } from '../notifications/tickets/tickets-events.utils';
 import { recordAutomationRunFinished } from '../utils/agenstra-metrics.utils';
 import { routeAutomationFailure } from '../utils/automation-failure-routing';
 import { AGENSTRA_AUTOMATION_TURN_STATUS } from '../utils/automation-turn-status';
@@ -91,7 +93,9 @@ export class AutonomousRunOrchestratorService {
     private readonly ticketsService: TicketsService,
     private readonly ticketAutomationService: TicketAutomationService,
     private readonly knowledgeTreeService: KnowledgeTreeService,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional()
+    @Inject(AGENSTRA_EVENTS)
+    private readonly notificationPublisher?: AgenstraEventsApi<TicketAutomationRunEventType>,
   ) {}
 
   /**
@@ -211,7 +215,7 @@ export class AutonomousRunOrchestratorService {
       return;
     }
 
-    this.notificationPublisher?.publishTicketAutomationRun('ticket_automation_run.created', run);
+    this.notificationPublisher?.publish('ticket_automation_run.created', toTicketAutomationRunEvent(run));
     await this.appendSystemActivity(ticket.id, TicketActionType.AUTOMATION_STARTED, { runId: run.id });
     await this.emitRunSummaryNow(ticket.clientId, run.id);
 
@@ -722,7 +726,10 @@ export class AutonomousRunOrchestratorService {
       this.ticketAutomationChatSync.emitLiveRunUpdateFromEntity(refreshedRun);
 
       if (failedNow) {
-        this.notificationPublisher?.publishTicketAutomationRun('ticket_automation_run.completed', refreshedRun);
+        this.notificationPublisher?.publish(
+          'ticket_automation_run.completed',
+          toTicketAutomationRunEvent(refreshedRun),
+        );
       }
     }
 
@@ -829,7 +836,7 @@ export class AutonomousRunOrchestratorService {
     const run = await this.safeFindRunById(runId);
 
     if (run) {
-      this.notificationPublisher.publishTicketAutomationRun('ticket_automation_run.completed', run);
+      this.notificationPublisher.publish('ticket_automation_run.completed', toTicketAutomationRunEvent(run));
     }
   }
 

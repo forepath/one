@@ -6,13 +6,13 @@ import type {
   PromotionRedemptionStatus,
   ProviderDetail,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { billingLocale, formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { getUnavailableLabel, resolveNamedLabel } from '@forepath/decabill/frontend/ui-texts';
 import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
 
 import { getCountryDisplayName } from './billing-country-options';
-import { billingLocale, formatBillingDate, formatBillingMoney } from './billing-format';
-import { getUnavailableLabel, resolveNamedLabel } from './named-label.util';
 
-export { getUnavailableLabel, resolveNamedLabel } from './named-label.util';
+export { getUnavailableLabel, resolveNamedLabel } from '@forepath/decabill/frontend/ui-texts';
 
 /**
  * Maps billing-manager API status strings to localized, human-readable labels.
@@ -308,45 +308,6 @@ export function getActiveStatusTextClass(isActive: boolean): string {
   return isActive ? 'text-success' : 'text-secondary';
 }
 
-export function getCustomerTrustLevelLabel(level: string | null | undefined): string {
-  switch (level) {
-    case 'green':
-      return $localize`:@@featureBilling-customerTrustGreen:High trust`;
-    case 'yellow':
-      return $localize`:@@featureBilling-customerTrustYellow:Needs attention`;
-    case 'red':
-      return $localize`:@@featureBilling-customerTrustRed:High risk`;
-    default:
-      return $localize`:@@featureBilling-customerTrustUnknown:Not scored`;
-  }
-}
-
-export function getCustomerTrustLevelTextClass(level: string | null | undefined): string {
-  switch (level) {
-    case 'green':
-      return 'text-success';
-    case 'yellow':
-      return 'text-warning';
-    case 'red':
-      return 'text-danger';
-    default:
-      return 'text-secondary';
-  }
-}
-
-export function getCustomerTrustLevelIconClass(level: string | null | undefined): string {
-  switch (level) {
-    case 'green':
-      return 'bi-shield-check';
-    case 'yellow':
-      return 'bi-shield-exclamation';
-    case 'red':
-      return 'bi-shield-fill-exclamation';
-    default:
-      return 'bi-shield';
-  }
-}
-
 export function isProjectTimeEntryBilled(entry: { billedAt?: string | null; invoiceId?: string | null }): boolean {
   return !!(entry.billedAt || entry.invoiceId);
 }
@@ -546,60 +507,6 @@ export function getDatevExportScopeLabel(scope: string | null | undefined): stri
     default:
       return scope ?? getUnavailableLabel();
   }
-}
-
-export function getProfileCompleteLabel(isComplete: boolean): string {
-  return isComplete
-    ? $localize`:@@featureBilling-profileComplete:Complete`
-    : $localize`:@@featureBilling-profileIncomplete:Incomplete`;
-}
-
-export function getCustomerTypeLabel(customerType: string | null | undefined): string {
-  switch (customerType) {
-    case 'business':
-      return $localize`:@@featureBilling-customerTypeBusiness:Business`;
-    case 'consumer':
-      return $localize`:@@featureBilling-customerTypeConsumer:Consumer`;
-    default:
-      return getUnavailableLabel();
-  }
-}
-
-export function getVatIdValidationStatusLabel(status: string | null | undefined): string {
-  switch (status) {
-    case 'none':
-      return $localize`:@@featureBilling-vatIdValidationNone:Not validated`;
-    case 'pending':
-      return $localize`:@@featureBilling-vatIdValidationPending:Pending`;
-    case 'valid':
-      return $localize`:@@featureBilling-vatIdValidationValid:Valid`;
-    case 'invalid':
-      return $localize`:@@featureBilling-vatIdValidationInvalid:Invalid`;
-    case 'unavailable':
-      return $localize`:@@featureBilling-vatIdValidationUnavailable:Unavailable`;
-    default:
-      return getUnavailableLabel();
-  }
-}
-
-/** Bootstrap icon + text color of a VAT ID validation status (prefix of the read-only status field). */
-export function getVatIdValidationStatusIconClass(status: string | null | undefined): string {
-  switch (status) {
-    case 'valid':
-      return 'bi bi-check-circle-fill text-success';
-    case 'invalid':
-      return 'bi bi-x-circle-fill text-danger';
-    case 'pending':
-      return 'bi bi-hourglass-split text-info';
-    case 'unavailable':
-      return 'bi bi-exclamation-triangle-fill text-warning';
-    default:
-      return 'bi bi-dash-circle text-body-secondary';
-  }
-}
-
-export function getProfileCompleteTextClass(isComplete: boolean): string {
-  return isComplete ? 'text-success' : 'text-warning';
 }
 
 export function getPromotionRedemptionContextLabel(

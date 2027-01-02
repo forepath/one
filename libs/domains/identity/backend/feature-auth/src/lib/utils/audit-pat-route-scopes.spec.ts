@@ -1,7 +1,6 @@
 import { Public, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { RequireInteractiveSession, RequireScopes } from '@forepath/shared/backend/util-access';
 import { Controller, Get, Post } from '@nestjs/common';
-
-import { RequireInteractiveSession, RequireScopes } from '../decorators/require-scopes.decorator';
 
 import { auditPatRouteScopes, collectControllerClasses } from './audit-pat-route-scopes';
 
@@ -22,7 +21,7 @@ class GoodController {
   }
 
   @Get('public')
-  @Public()
+  @Public({ reason: 'test', protectedBy: 'nothing' })
   open(): string {
     return '';
   }
@@ -123,5 +122,39 @@ describe('auditPatRouteScopes', () => {
 
   it('collects only controller classes from modules', () => {
     expect(collectControllerClasses([{ GoodController, helper: () => undefined, value: 1 }])).toEqual([GoodController]);
+  });
+});
+
+describe('read scopes for administrators', () => {
+  @Controller('admin/queues')
+  @UsersRoles(UserRole.ADMIN)
+  @RequireScopes('queues:read')
+  class QueuesTestController {
+    @Get()
+    list(): string {
+      return '';
+    }
+
+    @Post()
+    run(): string {
+      return '';
+    }
+  }
+
+  @Controller('queues')
+  @RequireScopes('queues:read')
+  class OpenQueuesController {
+    @Get()
+    list(): string {
+      return '';
+    }
+  }
+
+  it('accepts them on admin routes that only read, and nowhere else', () => {
+    expect(
+      auditPatRouteScopes([QueuesTestController, OpenQueuesController], { catalog: ['queues:read'] }).map(
+        ({ route }) => route,
+      ),
+    ).toEqual(['QueuesTestController.run', 'OpenQueuesController.list']);
   });
 });

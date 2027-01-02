@@ -1,9 +1,12 @@
+import type {
+  BillingProviderModule,
+  ProviderChangeServerTypeOptions,
+  ProviderSuspensionState,
+  ProvisioningCredentials,
+  ServerInfo,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
-import type { ProvisioningCredentials } from '../utils/provider-env-defaults.utils';
-import type { ServerInfo } from '../utils/provisioning.utils';
-
-import type { ProviderChangeServerTypeOptions, ProviderSuspensionState } from './provider-module-registry.service';
 import { ProviderModuleRegistryService } from './provider-module-registry.service';
 
 const PUBLIC_IP_POLL_INTERVAL_MS = 2000;
@@ -175,4 +178,4 @@ export class ProvisioningDispatchService {
   }
 }
 
-type BillingProviderModuleLike = import('./provider-module-registry.service').BillingProviderModule;
+type BillingProviderModuleLike = BillingProviderModule;

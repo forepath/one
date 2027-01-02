@@ -1,0 +1,26 @@
+{
+  "name": "@forepath/agenstra/backend/util-contributor-host",
+  "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "dependencies": {
+    "@forepath/agenstra/shared/util-opencode-config": "*",
+    "@forepath/shared/backend/util-contributors": "*",
+    "@forepath/shared/backend/util-keyed-queue": "*",
+    "@forepath/shared/backend/util-security": "*",
+    "@forepath/shared/backend/util-settings-overrides": "*",
+    "@forepath/shared/shared/util-contributor-contract": "*",
+    "@forepath/shared/shared/util-network-address": "*",
+    "@nestjs/common": "11.2.11",
+    "tslib": "2.8.1"
+  }
+}

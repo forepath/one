@@ -50,7 +50,7 @@ Using **`*`** for **`CLIENT_ENDPOINT_ALLOWED_HOSTS`** intentionally **widens** t
 
 DNS validation resolves the endpoint hostname and rejects addresses in private/loopback space (unless skipped as above). Literal private IPs are rejected by URL validation.
 
-Code: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/client-endpoint-security.ts`.
+Code: `libs/domains/agenstra/areas/workspaces/controller/src/utils/client-endpoint-security.utils.ts`.
 
 **Credentials follow the target.** Changing a workspace's `endpoint`, `authenticationType` or (OIDC) `oidcIssuer`
 requires the credentials of the effective authentication type in the same request (API key; OIDC client ID and
@@ -70,7 +70,7 @@ message (JSON `message` / `error` fields); plain-text and HTML bodies are never 
 resolve-then-connect (not pinned to the connection like the agent-manager proxies), so a hostname that changes its DNS
 answer between check and connect is only caught on the next request.
 
-Code: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/outbound-integration-url.util.ts`.
+Code: `libs/domains/agenstra/backend/util-contributor-host/src/lib/network/outbound-integration-url.utils.ts`.
 
 ## Agent Controller (request limits)
 
@@ -91,7 +91,7 @@ Code: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/outb
 
 Outbound proxied HTTP requests **drop** caller-supplied credential-like headers (`Authorization`, cookies, `x-api-key`, and similar) and attach only the **service-computed** `Authorization` for the **client entity** (stored API key or token). This avoids forwarding the **portal user’s** JWT on HTTP proxy paths.
 
-Code: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/client-proxy-request-headers.ts` (used by `ClientAgentProxyService` and related `client-*-proxy` services).
+Code: `libs/domains/agenstra/areas/workspaces/controller/src/utils/client-proxy-request-headers.utils.ts` (used by `AgentManagerClient` and related `client-*-proxy` services).
 
 WebSocket connections to **`/socket/agents`** use **`getAuthHeader(clientId)`** from the same client credentials, not the browser handshake token alone.
 
@@ -102,7 +102,7 @@ WebSocket connections to **`/socket/agents`** use **`getAuthHeader(clientId)`** 
 
 Code: `libs/domains/shared/backend/util-http-context/`.
 
-Structured error payloads logged from agent-controller proxies may pass through **`redactSensitive`**: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/redact-sensitive.ts`. Failed agent-manager requests are logged with the redacted URL, the HTTP status and a single-line message truncated to 200 characters; response bodies are never logged (`utils/upstream-error-log.utils.ts`).
+Structured error payloads logged from agent-controller proxies may pass through **`redactSensitive`**: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/redact-sensitive.ts`. Failed agent-manager requests are logged with the redacted URL, the HTTP status and a single-line message truncated to 200 characters; response bodies are never logged (`libs/domains/agenstra/areas/workspaces/controller/src/utils/upstream-error-log.utils.ts`).
 
 ## Frontend runtime configuration (`GET /config`)
 

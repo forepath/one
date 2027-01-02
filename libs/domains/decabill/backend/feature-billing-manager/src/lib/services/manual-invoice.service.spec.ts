@@ -1,8 +1,9 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
-import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
 
 import { ManualInvoiceService } from './manual-invoice.service';
 
@@ -41,7 +42,7 @@ describe('ManualInvoiceService', () => {
     }),
   };
   const customerProfilesService = {
-    getByUserId: jest.fn(),
+    findByUserId: jest.fn(),
     isProfileComplete: jest.fn(),
   };
   const auditLog = { log: jest.fn() };
@@ -74,6 +75,7 @@ describe('ManualInvoiceService', () => {
     auditLog as never,
     invoiceTaxContextService as never,
     { findByIds: jest.fn().mockResolvedValue([]) } as never,
+    new DocumentTermsStub(),
   );
   const draftInvoice = {
     id: 'inv-1',
@@ -168,7 +170,7 @@ describe('ManualInvoiceService', () => {
 
   it('issueDraft requires complete customer profile', async () => {
     invoicesRepository.findByIdOrThrow.mockResolvedValue(draftInvoice);
-    customerProfilesService.getByUserId.mockResolvedValue(null);
+    customerProfilesService.findByUserId.mockResolvedValue(null);
     customerProfilesService.isProfileComplete.mockReturnValue(false);
 
     await expect(service.issueDraft('inv-1', 'admin-1')).rejects.toThrow(BadRequestException);
@@ -260,7 +262,7 @@ describe('ManualInvoiceService', () => {
 
   it('issueDraft issues draft when profile is complete', async () => {
     invoicesRepository.findByIdOrThrow.mockResolvedValue(draftInvoice);
-    customerProfilesService.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ userId: 'user-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
 
     invoiceIssuanceService.issueDraft.mockResolvedValue({ id: 'inv-1', paymentDueDays: 7, deliveryTermsCode: 'DAP' });
@@ -290,7 +292,7 @@ describe('ManualInvoiceService', () => {
 
   it('issueDraft inherits terms when none are given', async () => {
     invoicesRepository.findByIdOrThrow.mockResolvedValue(draftInvoice);
-    customerProfilesService.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ userId: 'user-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     invoiceIssuanceService.issueDraft.mockResolvedValue({ id: 'inv-1', paymentDueDays: 14 });
 
@@ -304,7 +306,7 @@ describe('ManualInvoiceService', () => {
 
   it('issueDraft with notifyCustomer false issues without emailing the customer', async () => {
     invoicesRepository.findByIdOrThrow.mockResolvedValue(draftInvoice);
-    customerProfilesService.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ userId: 'user-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     invoiceIssuanceService.issueDraft.mockResolvedValue({ id: 'inv-1', paymentDueDays: null });
 
@@ -321,7 +323,7 @@ describe('ManualInvoiceService', () => {
 
   it('issueDraft rejects custom delivery terms without text before issuing', async () => {
     invoicesRepository.findByIdOrThrow.mockResolvedValue(draftInvoice);
-    customerProfilesService.getByUserId.mockResolvedValue({ userId: 'user-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ userId: 'user-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
 
     await expect(
@@ -374,6 +376,7 @@ describe('ManualInvoiceService', () => {
       auditLog as never,
       invoiceTaxContextService as never,
       { findByIds: jest.fn().mockResolvedValue([]) } as never,
+      new DocumentTermsStub(),
       undefined,
       undefined,
       offerInvoiceRelease as never,

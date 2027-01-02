@@ -1,41 +1,56 @@
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
-
 import {
+  CUSTOMER_CURRENCIES,
+  type CustomerCurrenciesApi,
+  type CustomerReferenceSnapshot,
+  pickCustomerReferences,
+} from '@decabill/profiles-api';
+import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
+import {
+  assertProviderAllowed,
   CustomerCloudAccountMode,
+  fallbackServerTypeOf,
+  getProvisioningCredentials,
   normalizeCustomerCloudAccountMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
+  normalizeStoredProviderDefaults,
+  OS_IMAGE_CONFIG_KEY,
+  OS_IMAGE_PROVIDER_REF_CONFIG_KEY,
+  readRequestedOsImage,
+  resolvePlanAllowedProviders,
+  resolveProvisioningOsImageConfig,
+  resolveServiceTypeAllowedProviders,
+  stripOsImageFromRequestedConfig,
+  stripOsImageInternalKeysFromConfig,
+  stripProviderFromRequestedConfig,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable, Logger, Optional, Inject } from '@nestjs/common';
+
+import { BILLING_BASE_PRICE_CONFIG_KEY } from '../catalog/constants/period-price.constants';
+import { resolvePeriodTotalPrice } from '../catalog/utils/period-price.utils';
+import { HostnameReservationService } from '../dns/services/hostname-reservation.service';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import type { BackorderResponseDto } from '../dto/backorder-response.dto';
 import { BackorderEntity, BackorderStatus } from '../entities/backorder.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { BackordersRepository } from '../repositories/backorders.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { ScriptDeliveryService } from '../servers/services/script-delivery.service';
+import { ignoreProviderPriceUnavailable } from '../servers/utils/provider-price.utils';
 import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
 import { describeShortages } from '../shop/services/inventory-reservation.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
+import { stripPlatformControlledConfig } from '../subscriptions/utils/requested-config.utils';
 import { validateConfigSchema } from '../utils/config-validation.utils';
-import { type CustomerReferenceSnapshot, pickCustomerReferences } from '../utils/customer-reference.utils';
 import {
   applyIntegratedStackOrderHooks,
   canonicalizeOrderServiceInConfig,
   provisioningServiceAllowlist,
 } from '../utils/integrated-stack-order.utils';
-import {
-  OS_IMAGE_CONFIG_KEY,
-  OS_IMAGE_PROVIDER_REF_CONFIG_KEY,
-  readRequestedOsImage,
-  resolveProvisioningOsImageConfig,
-  stripOsImageFromRequestedConfig,
-  stripOsImageInternalKeysFromConfig,
-} from '../utils/os-image.utils';
 import { isProviderUsable, resolveOrderProvider } from '../utils/provider-availability.utils';
-import { fallbackServerTypeOf } from '../utils/provider-defaults.utils';
-import { getProvisioningCredentials, normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveProviderInfrastructureConfig } from '../utils/provider-infrastructure-config.utils';
 import {
   mirrorGeographyInConfig,
@@ -46,38 +61,23 @@ import {
   stripGeographyFromRequestedConfig,
 } from '../utils/provider-location.utils';
 import {
-  assertProviderAllowed,
-  resolvePlanAllowedProviders,
-  resolveServiceTypeAllowedProviders,
-  stripProviderFromRequestedConfig,
-} from '../utils/provider-selection.utils';
-import {
   assertServerTypeAllowed,
   normalizeAllowedServerTypes,
   resolveDefaultServerTypeForProvider,
   stripServerTypeByProviderFromConfig,
   stripServerTypeFromRequestedConfig,
 } from '../utils/provider-server-type.utils';
-import { stripPlatformControlledConfig } from '../utils/requested-config.utils';
 import {
   applyResolvedProvisioningSelectionToConfig,
   resolveOrderProvisioningSelection,
 } from '../utils/scripts/plan-provisioning-options.utils';
 import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
-import {
-  BILLING_BASE_PRICE_CONFIG_KEY,
-  ignoreProviderPriceUnavailable,
-  resolvePeriodTotalPrice,
-} from '../utils/server-type-billing.utils';
 import { generateSshKeyPair } from '../utils/ssh-key.utils';
 import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-price-display.util';
 
 import { AvailabilityService } from './availability.service';
 import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
-import { CustomerCurrencyService } from './customer-currency.service';
-import { HostnameReservationService } from './hostname-reservation.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { OsImageSelectionService } from './os-image-selection.service';
 import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService } from './pricing.service';
@@ -85,14 +85,12 @@ import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.serv
 import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
-import { ScriptDeliveryService } from './script-delivery.service';
 import { ScriptDispatchService } from './script-dispatch.service';
 import { ScriptService } from './script.service';
 import { StartRatesService, subscriptionStartRateColumns } from './start-rates.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { SubscriptionPeriodChargeService } from './subscription-period-charge.service';
 import { SubscriptionSetupFeeService } from './subscription-setup-fee.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 @Injectable()
 export class BackorderService {
@@ -112,16 +110,16 @@ export class BackorderService {
     private readonly scriptService: ScriptService,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly subscriptionPeriodChargeService: SubscriptionPeriodChargeService,
     private readonly scriptDispatchService: ScriptDispatchService,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly planPrices: PlanInfrastructurePriceService,
-    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrencyService?: CustomerCurrenciesApi,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: SubscriptionsEventsService,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
     @Optional() private readonly osImageSelection?: OsImageSelectionService,

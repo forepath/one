@@ -1,5 +1,6 @@
+import type { CustomerRecord } from '@decabill/profiles-api';
+
 import { DATEV_DEBTOR_ROW_FIELD_COUNT } from '../constants/datev-export.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 
 import { DatevDebtorAccountService } from './datev-debtor-account.service';
 import { DatevDebtorMapperService } from './datev-debtor-mapper.service';
@@ -25,7 +26,7 @@ describe('DatevDebtorMapperService', () => {
       country: 'DE',
       email: 'jane@acme.example',
       phone: '+49123456789',
-    } as CustomerProfileEntity;
+    } as CustomerRecord;
     const row = service.mapDebtorRow(profile, 10_042);
 
     expect(row).toHaveLength(DATEV_DEBTOR_ROW_FIELD_COUNT);
@@ -46,7 +47,7 @@ describe('DatevDebtorMapperService', () => {
       addressLine1: '@SUM(1+1)',
       city: '-2+3',
       phone: '=cmd|calc',
-    } as CustomerProfileEntity;
+    } as CustomerRecord;
     const row = new DatevDebtorMapperService(debtorAccountService).mapDebtorRow(profile, 10_043);
 
     expect(row[2]).toBe(`'=HYPERLINK("http://evil.example","x")`);

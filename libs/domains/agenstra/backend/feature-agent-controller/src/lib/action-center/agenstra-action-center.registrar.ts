@@ -1,19 +1,18 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import { ClientEntity } from '@forepath/identity/backend';
+import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
 import {
   ActionCenterRegistry,
   ActionCenterService,
-  INSTANCE_SCOPE_KEY,
   PlatformEmailDeliveryActionSource,
   PlatformUpdatesActionSource,
   PlatformWebhooksActionSource,
   toActionCenterSilenceWebhookPayload,
   UpdatesQueryService,
 } from '@forepath/shared/backend';
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 
 import { AgenstraWorkspacesActionSource } from './agenstra-workspaces.action-source';
 
@@ -52,7 +51,7 @@ export class AgenstraActionCenterRegistrar implements OnModuleInit, OnModuleDest
   constructor(
     private readonly registry: ActionCenterRegistry,
     private readonly actionCenter: ActionCenterService,
-    private readonly publisher: AgenstraNotificationPublisher,
+    @Inject(AGENSTRA_EVENTS) private readonly publisher: AgenstraEventsApi,
     // Raw SQL runner for the shared platform sources (any repository of the controller database).
     @InjectRepository(ClientEntity) private readonly sql: Repository<ClientEntity>,
     private readonly updatesQuery: UpdatesQueryService,
@@ -89,7 +88,7 @@ export class AgenstraActionCenterRegistrar implements OnModuleInit, OnModuleDest
 
         this.publisher.publish(
           change.change === 'created' ? 'action_center.silence.created' : 'action_center.silence.removed',
-          toActionCenterSilenceWebhookPayload(change),
+          { data: toActionCenterSilenceWebhookPayload(change) },
         );
       }),
     );

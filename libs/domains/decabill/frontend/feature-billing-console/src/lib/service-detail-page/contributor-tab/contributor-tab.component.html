@@ -1,0 +1,18 @@
+@if (loaded(); as tab) {
+  <ng-container
+    *ngComponentOutlet="tab.component; inputs: tabInputs(); environmentInjector: tab.environmentInjector"
+  ></ng-container>
+} @else if (failed()) {
+  <fpc-empty-state size="sm" i18n-title="@@featureServiceDetail-tabFailed" title="This tab could not be loaded.">
+    <fpc-button
+      fpcEmptyStateActions
+      size="sm"
+      variant="secondary"
+      (clicked)="retry()"
+      i18n="@@featureServiceDetail-tabRetry"
+      >Try again</fpc-button
+    >
+  </fpc-empty-state>
+} @else {
+  <fpc-empty-state size="sm" loading i18n-title="@@featureServiceDetail-loading" title="Loading service..." />
+}

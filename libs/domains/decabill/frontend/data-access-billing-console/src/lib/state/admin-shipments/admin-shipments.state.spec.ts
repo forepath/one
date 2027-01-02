@@ -2,6 +2,8 @@ import {
   adminShipmentsReducer,
   initialAdminShipmentsState,
   loadAdminShipmentsSuccess,
+  loadShipmentCarriersFailure,
+  loadShipmentCarriersSuccess,
   mutateAdminShipment,
   mutateAdminShipmentFailure,
   mutateAdminShipmentSuccess,
@@ -42,5 +44,14 @@ describe('adminShipmentsReducer', () => {
       mutateAdminShipmentFailure({ kind: 'ship', error: 'Tracking number missing' }),
     );
     expect(state.mutationError).toBe('Tracking number missing');
+  });
+
+  it('keeps the delivery services and says why they are missing', () => {
+    const carriers = [{ code: 'dhl', label: 'DHL' }];
+
+    expect(adminShipmentsReducer(undefined, loadShipmentCarriersSuccess({ carriers })).carriers).toEqual(carriers);
+    expect(adminShipmentsReducer(undefined, loadShipmentCarriersFailure({ error: 'Offline' })).mutationError).toBe(
+      'Offline',
+    );
   });
 });

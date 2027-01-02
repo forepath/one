@@ -1,9 +1,9 @@
+import { resolveNumberScopeKey } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { SubscriptionNumberSequenceEntity } from '../entities/subscription-number-sequence.entity';
-import { resolveNumberScopeKey } from '../utils/number-scope.utils';
 
 @Injectable()
 export class SubscriptionNumberSequencesRepository {

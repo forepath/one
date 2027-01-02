@@ -1,12 +1,3 @@
-/** Repeatable coordinator: claims due task occurrences and enqueues unit jobs (keep in sync with job-registry). */
-export const AGENT_TASK_COORDINATOR_JOB_NAME = 'agent-task.coordinator';
-
-/** One task occurrence (`{ taskId, scheduledFor, trigger }`) executed against the agent (keep in sync with job-registry). */
-export const AGENT_TASK_UNIT_JOB_NAME = 'agent-task.unit';
-
-/** BullMQ jobId namespace for unit jobs: `agent-task.<taskId>.<scheduledFor ms>`. */
-export const AGENT_TASK_UNIT_JOB_ID_NAMESPACE = 'agent-task';
-
 /** Socket.IO events on the `clients` namespace (server → client). */
 export const AGENT_TASK_SOCKET_EVENTS = {
   /** Run card for the agent's main chat (like `ticketAutomationRunChatUpsert`). */

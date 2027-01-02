@@ -1,5 +1,6 @@
+import { UserRole } from '@forepath/shared/backend/util-access';
+
 import { buildRequestFromSocketUser, type SocketUserInfo } from './client-access.utils';
-import { UserRole } from './entities/user.entity';
 import {
   emitToSocketIfPermitted,
   getPermittedSocketEvents,

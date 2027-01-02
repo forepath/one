@@ -1,5 +1,14 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { type SpoolJob } from '@decabill/output-api';
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import {
+  canSeeInternalCosts,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { attachmentDisposition } from '@forepath/shared/backend/util-security';
+import {
+  Inject,
   Body,
   Controller,
   Delete,
@@ -16,13 +25,8 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 
-import { attachmentDisposition } from '../../accounting/utils/content-disposition.util';
-import type { BillingNotificationEventType } from '../../notifications/billing-notification.events';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
-import { SpoolDownloadService } from '../../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { canSeeInternalCosts, getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
+import { CostCentersEventsService } from '../../notifications/cost-centers/cost-centers-events.service';
+import type { CostCentersEventType } from '../../notifications/cost-centers/cost-centers-events.types';
 import { CostCenterAllocationTrigger } from '../constants/cost-center.constants';
 import {
   CostCenterAllocationKeyDto,
@@ -44,6 +48,7 @@ import {
 import { CostCenterAllocationService } from '../services/cost-center-allocation.service';
 import { CostCenterLedgerService } from '../services/cost-center-ledger.service';
 import { publishCostCenterEvent } from '../services/cost-center-notifier';
+import { CostCenterPrintsService } from '../services/cost-center-prints.service';
 import { CostCentersAdminService } from '../services/cost-centers-admin.service';
 import { resolveCostCenterReadScope, resolveCostCenterWriteTenant } from '../utils/cost-center-scope.util';
 
@@ -56,12 +61,12 @@ import { resolveCostCenterReadScope, resolveCostCenterWriteTenant } from '../uti
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminCostCentersController {
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly admin: CostCentersAdminService,
     private readonly allocations: CostCenterAllocationService,
     private readonly ledger: CostCenterLedgerService,
-    private readonly spoolDownloads: SpoolDownloadService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    private readonly prints: CostCenterPrintsService,
+    @Optional() private readonly notifications?: CostCentersEventsService,
   ) {}
 
   // ── Reads ────────────────────────────────────────────────────────────────
@@ -112,11 +117,8 @@ export class AdminCostCentersController {
   @Post('bookings/export/spool')
   @HttpCode(202)
   @RequireScopes('cost_centers:admin', 'spooler:admin')
-  async spoolExportBookings(
-    @Body() dto: CostCenterBookingsQueryDto,
-    @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spoolDownloads.costCenterJournal(dto, getUserFromRequest(req).userId ?? undefined));
+  async spoolExportBookings(@Body() dto: CostCenterBookingsQueryDto, @Req() req: RequestWithUser): Promise<SpoolJob> {
+    return await this.prints.printJournal(dto, getUserFromRequest(req).userId ?? undefined);
   }
 
   @Get('assignment-targets/coverage')
@@ -373,7 +375,7 @@ export class AdminCostCentersController {
     this.emit(tenantId, 'cost_center.budget.deleted', { costCenterId: id, year });
   }
 
-  private emit(tenantId: string, type: BillingNotificationEventType, data: object): void {
+  private emit(tenantId: string, type: CostCentersEventType, data: object): void {
     publishCostCenterEvent(this.notifications, tenantId, type, data as Record<string, unknown>);
   }
 

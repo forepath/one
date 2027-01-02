@@ -1,4 +1,6 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { SubscriptionStatus } from '@forepath/decabill/backend/util-contributor-host';
+import { Inject, BadRequestException, Injectable, Logger } from '@nestjs/common';
 
 import {
   PROMOTION_INVALID_CODE_MESSAGE,
@@ -6,14 +8,12 @@ import {
   PromotionSubscriptionEligibility,
 } from '../constants/promotion.constants';
 import type { PromotionEntity } from '../entities/promotion.entity';
-import { SubscriptionStatus } from '../entities/subscription.entity';
+import { PROMOTION_PLANS, PROMOTION_SUBSCRIPTIONS } from '../promotions/constants/promotions.tokens';
+import type { PromotionSubscriptionsApi } from '../promotions/types/promotion-subscriptions.types';
+import type { PromotionPlansApi } from '../promotions/types/promotion-targets.types';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
 import { PromotionsRepository } from '../repositories/promotions.repository';
-import { ServicePlansRepository } from '../repositories/service-plans.repository';
-import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { isArticleEligible, isPlanEligible, normalizePromotionCode } from '../utils/promotion-advantage.util';
-
-import { BillingAuditLogService } from './billing-audit-log.service';
 
 export interface PromotionValidationInput {
   userId: string;
@@ -50,9 +50,9 @@ export class PromotionValidationService {
   constructor(
     private readonly promotionsRepository: PromotionsRepository,
     private readonly promotionRedemptionsRepository: PromotionRedemptionsRepository,
-    private readonly subscriptionsRepository: SubscriptionsRepository,
-    private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(PROMOTION_SUBSCRIPTIONS) private readonly subscriptions: PromotionSubscriptionsApi,
+    @Inject(PROMOTION_PLANS) private readonly plans: PromotionPlansApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
   ) {}
 
   async resolvePromotion(code: string): Promise<PromotionEntity> {
@@ -163,7 +163,7 @@ export class PromotionValidationService {
         throw new BadRequestException(PROMOTION_INVALID_CODE_MESSAGE);
       }
 
-      const subscription = await this.subscriptionsRepository.findByIdOrThrow(input.subscriptionId);
+      const subscription = await this.subscriptions.findByIdOrThrow(input.subscriptionId);
 
       if (subscription.userId !== input.userId) {
         await this.logRejection('promotion.subscription_not_owned', input);
@@ -177,7 +177,7 @@ export class PromotionValidationService {
     }
 
     if (input.subscriptionId) {
-      const subscription = await this.subscriptionsRepository.findByIdOrThrow(input.subscriptionId);
+      const subscription = await this.subscriptions.findByIdOrThrow(input.subscriptionId);
 
       if (subscription.userId !== input.userId) {
         throw new BadRequestException(PROMOTION_INVALID_CODE_MESSAGE);
@@ -190,7 +190,7 @@ export class PromotionValidationService {
       throw new BadRequestException(PROMOTION_INVALID_CODE_MESSAGE);
     }
 
-    await this.servicePlansRepository.findByIdOrThrow(input.planId);
+    await this.plans.findByIdOrThrow(input.planId);
 
     return { planId: input.planId };
   }
@@ -247,7 +247,7 @@ export class PromotionValidationService {
     subscriptionId: string,
     context: PromotionRedemptionContext,
   ): Promise<void> {
-    const subscription = await this.subscriptionsRepository.findByIdOrThrow(subscriptionId);
+    const subscription = await this.subscriptions.findByIdOrThrow(subscriptionId);
 
     if (subscription.userId !== userId) {
       throw new BadRequestException(PROMOTION_INVALID_CODE_MESSAGE);

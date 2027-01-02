@@ -1,0 +1,94 @@
+@switch (setting().type) {
+  @case ('boolean') {
+    <fpc-form-control
+      controlType="select"
+      size="sm"
+      [controlId]="controlId()"
+      [ngModel]="value()"
+      (ngModelChange)="edited.emit($event ?? '')"
+    >
+      <option value="" i18n="@@featureSettings-optionNotSet">(not set)</option>
+      <option value="true" i18n="@@featureSettings-optionTrue">Enabled</option>
+      <option value="false" i18n="@@featureSettings-optionFalse">Disabled</option>
+    </fpc-form-control>
+  }
+  @case ('enum') {
+    @if (isSearchable()) {
+      <shared-settings-enum-typeahead
+        [inputId]="controlId()"
+        [options]="setting().options ?? []"
+        [optionLabel]="label()?.optionLabel ?? null"
+        [value]="value()"
+        (valueChange)="edited.emit($event)"
+      />
+    } @else {
+      <fpc-form-control
+        controlType="select"
+        size="sm"
+        [controlId]="controlId()"
+        [ngModel]="value()"
+        (ngModelChange)="edited.emit($event ?? '')"
+      >
+        @for (option of options(); track option) {
+          <option [value]="option">{{ toOptionText(option) }}</option>
+        }
+      </fpc-form-control>
+    }
+  }
+  @case ('text') {
+    <fpc-form-control
+      controlType="textarea"
+      size="sm"
+      [rows]="4"
+      [controlId]="controlId()"
+      [ngModel]="value()"
+      (ngModelChange)="edited.emit($event ?? '')"
+    />
+  }
+  @case ('image') {
+    <shared-setting-image
+      [setting]="setting()"
+      [controlId]="controlId()"
+      [value]="value()"
+      (edited)="edited.emit($event)"
+      (refused)="refused.emit($event)"
+    />
+  }
+  @case ('color') {
+    <div class="setting-control__color">
+      <input
+        type="color"
+        class="form-control form-control-sm form-control-color"
+        i18n-aria-label="@@featureSettings-colorPicker"
+        aria-label="Pick a color"
+        [value]="pickerColor()"
+        (input)="pickColor($event)"
+      />
+      <fpc-form-control
+        size="sm"
+        autocomplete="off"
+        class="flex-grow-1"
+        [controlId]="controlId()"
+        [placeholder]="placeholder()"
+        [ngModel]="value()"
+        (ngModelChange)="edited.emit($event ?? '')"
+        (keydown.enter)="confirmed.emit()"
+      />
+    </div>
+  }
+  @default {
+    <fpc-form-control
+      size="sm"
+      autocomplete="off"
+      [controlId]="controlId()"
+      [inputType]="inputType()"
+      [min]="step() ? (setting().min ?? null) : null"
+      [max]="step() ? (setting().max ?? null) : null"
+      [step]="step()"
+      [placeholder]="placeholder()"
+      [ngModel]="value()"
+      (ngModelChange)="edited.emit($event ?? '')"
+      (keydown.enter)="confirmed.emit()"
+    />
+  }
+}

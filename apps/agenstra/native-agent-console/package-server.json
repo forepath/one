@@ -1,7 +1,7 @@
 {
   "name": "native-agent-console-server",
   "version": "0.0.0",
-  "license": "BUSL-1.1-or-later",
+  "license": "BUSL-1.1",
   "description": "Forepath Agent Console Server",
   "private": true,
   "dependencies": {

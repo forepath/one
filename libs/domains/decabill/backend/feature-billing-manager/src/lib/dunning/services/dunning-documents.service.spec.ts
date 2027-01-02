@@ -1,6 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
 
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
+import { createTestOutputLanguage } from '../../testing/output-language.testing';
 import { DunningInterestRule } from '../constants/dunning.constants';
 
 import { DunningDocumentsService } from './dunning-documents.service';
@@ -29,7 +29,7 @@ describe('DunningDocumentsService output language', () => {
   const notices = { findByCaseId: jest.fn(async (): Promise<unknown[]> => []), update: jest.fn() };
   const invoiceService = { getStoredPdfKey: jest.fn(async () => 'key') };
   const invoicePdfService = { readPdf: jest.fn(async () => Buffer.from(await onePagePdf())) };
-  const outputLanguage = new BillingOutputLanguageService({} as never, {} as never);
+  const outputLanguage = createTestOutputLanguage();
   const service = new DunningDocumentsService(
     invoiceTemplate as never,
     htmlRenderer as never,

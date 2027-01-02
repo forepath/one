@@ -1,6 +1,8 @@
+import { escapeIlikePattern, sanitizeListSearch } from '@forepath/agenstra/backend/util-contributor-host';
 import type { Logger } from '@nestjs/common';
-import type { ObjectLiteral, Repository, SelectQueryBuilder } from 'typeorm';
-import { In } from 'typeorm';
+import { In, type ObjectLiteral, type Repository, type SelectQueryBuilder } from 'typeorm';
+
+export { escapeIlikePattern, sanitizeListSearch };
 
 import type { AgenstraSearchIndexService } from './agenstra-search-index.service';
 import type {
@@ -8,26 +10,6 @@ import type {
   AgenstraSearchIdsParams,
   AgenstraSearchIdsResult,
 } from './agenstra-search.types';
-
-export const MAX_LIST_SEARCH_LENGTH = 200;
-
-export function sanitizeListSearch(search: string | undefined): string | undefined {
-  if (!search || typeof search !== 'string') {
-    return undefined;
-  }
-
-  const trimmed = search.trim();
-
-  if (trimmed.length === 0) {
-    return undefined;
-  }
-
-  return trimmed.length > MAX_LIST_SEARCH_LENGTH ? trimmed.slice(0, MAX_LIST_SEARCH_LENGTH) : trimmed;
-}
-
-export function escapeIlikePattern(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
-}
 
 /**
  * Returns matching document IDs from OpenSearch, or null when OpenSearch is disabled/unavailable.
@@ -163,19 +145,6 @@ const SEARCH_FIELD_COLUMNS: Partial<
     provider: (alias) => `${alias}.provider`,
     importKind: (alias) => `${alias}.import_kind`,
     id: (alias) => `CAST(${alias}.id AS text)`,
-  },
-  'opencode-providers': {
-    name: (alias) => `${alias}.name`,
-    id: (alias) => `${alias}.id`,
-    provider: (alias) => `${alias}.npm`,
-    label: (alias) => `${alias}.api`,
-  },
-  'opencode-mcp-servers': {
-    name: (alias) => `${alias}.name`,
-    title: (alias) => `${alias}.title`,
-    description: (alias) => `${alias}.description`,
-    status: (alias) => `${alias}.status`,
-    id: (alias) => `${alias}.name`,
   },
 };
 

@@ -6,4 +6,5 @@ export interface FrontendGeneratorSchema {
   ui: 'bootstrap' | 'none';
   protected: boolean;
   localization: boolean;
+  license?: string;
 }

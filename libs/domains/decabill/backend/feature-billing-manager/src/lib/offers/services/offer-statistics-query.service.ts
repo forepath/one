@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { mergeUnconverted, type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
+import { Injectable, Inject } from '@nestjs/common';
+import { type EntityManager } from 'typeorm';
 
-import { AccountingFxService } from '../../accounting/services/accounting-fx.service';
-import { mergeUnconverted } from '../../utils/fx-report.util';
 import { fillMeterHistoryPeriodSeries } from '../../utils/meter-history-date.util';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferStatisticsResponseDto } from '../dto/offer.dto';
@@ -11,7 +11,7 @@ import { OffersRepository } from '../repositories/offers.repository';
 export class OfferStatisticsQueryService {
   constructor(
     private readonly offersRepository: OffersRepository,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
   ) {}
 
   async getStatistics(params: {

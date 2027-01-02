@@ -56,8 +56,34 @@ description = 'API path misread as generic-api-key (ResellerInterface DNS call n
 condition = 'AND'
 paths = [
   '''(^|/)contributors/resellerinterface/resellerinterface-dns\.provider\.ts$''',
+  '''(^|/)contributors/resellerinterface/backend/src/clients/resellerinterface-dns\.client\.ts$''',
 ]
 regexTarget = 'secret'
 regexes = [
   '''^dns/getZoneDetails$''',
+]
+
+[[allowlists]]
+description = 'Recorded fingerprints (shortened SHA-256) of what every notification sends, misread as generic-api-key next to "Access"'
+condition = 'AND'
+paths = [
+  '''^apps/decabill/backend-billing-manager/src/notifications/notification-outputs\.testing\.json$''',
+]
+regexTarget = 'secret'
+regexes = [
+  '''^[0-9a-f]{16}$''',
+]
+
+[[allowlists]]
+description = 'Made-up keys and a made-up join token of test helpers, moved with their add-ons'
+condition = 'AND'
+paths = [
+  '''^libs/domains/decabill/contributors/interconnect/backend/src/testing/interconnect-desired-state\.testing\.ts$''',
+  '''^libs/domains/decabill/contributors/container-manager/backend/src/testing/swarm-world\.testing\.ts$''',
+]
+regexTarget = 'secret'
+regexes = [
+  '''^q1yG4k3C3Y0r3gUzJXDGfXzq5O1l8nQn5p0JmJfQe1Y=$''',
+  '''^mF2s1F3b3m0yK7zq2xY6m3qP8dVq6nXx8wq1r9t5a2E=$''',
+  '''^SWMTKN-1-secret$''',
 ]

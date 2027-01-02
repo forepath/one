@@ -1,10 +1,12 @@
-import { DeliveryTermsCode } from '../constants/document-terms.constants';
+import { DeliveryTermsCode } from '@decabill/documents-api';
+import type { CustomerRecord } from '@decabill/profiles-api';
+import { TaxCategory } from '@decabill/tax-currency-api';
+
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { resetInvoicePdfTemplateCacheForTests } from '../templates/invoice-pdf-template.loader';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
 import { buildEpcQrDataUri } from '../utils/epc-qr.util';
 
 import {
@@ -21,7 +23,7 @@ jest.mock('../utils/epc-qr.util', () => {
 });
 
 describe('InvoicePdfTemplateService', () => {
-  const service = new InvoicePdfTemplateService();
+  const service = new InvoicePdfTemplateService(new DocumentTermsStub());
 
   beforeEach(() => {
     resetInvoicePdfTemplateCacheForTests();
@@ -73,7 +75,7 @@ describe('InvoicePdfTemplateService', () => {
     postalCode: 'SW1A',
     city: 'London',
     country: 'GB',
-  } as CustomerProfileEntity;
+  } as CustomerRecord;
 
   it('buildViewModel maps invoice, issuer, buyer, and line items', () => {
     const viewModel = service.buildViewModel(invoice, lineItems, issuer, buyer);
@@ -161,7 +163,7 @@ describe('InvoicePdfTemplateService', () => {
     const viewModel = service.buildViewModel(invoice, lineItems, { ...issuer, addressLine2: 'Building B' }, {
       ...buyer,
       addressLine2: 'Floor 3',
-    } as CustomerProfileEntity);
+    } as CustomerRecord);
 
     expect(viewModel.issuer.lines).toEqual(['Street 1', 'Building B', '10115 Berlin', 'Germany']);
     expect(viewModel.buyer.lines).toEqual(['42 Computing Lane', 'Floor 3', 'SW1A London', 'United Kingdom']);
@@ -171,7 +173,7 @@ describe('InvoicePdfTemplateService', () => {
     const viewModel = service.buildViewModel(invoice, lineItems, { ...issuer, addressLine2: '  ' }, {
       ...buyer,
       addressLine2: null,
-    } as unknown as CustomerProfileEntity);
+    } as unknown as CustomerRecord);
 
     expect(viewModel.issuer.lines).toEqual(['Street 1', '10115 Berlin', 'Germany']);
     expect(viewModel.buyer.lines).toEqual(['42 Computing Lane', 'SW1A London', 'United Kingdom']);
@@ -181,7 +183,7 @@ describe('InvoicePdfTemplateService', () => {
     const html = service.buildHtml(invoice, lineItems, { ...issuer, addressLine2: '<img src=x onerror=alert(1)>' }, {
       ...buyer,
       addressLine2: '<script>alert(2)</script>',
-    } as CustomerProfileEntity);
+    } as CustomerRecord);
 
     expect(html).not.toContain('<img src=x onerror=alert(1)>');
     expect(html).not.toContain('<script>alert(2)</script>');
@@ -193,7 +195,7 @@ describe('InvoicePdfTemplateService', () => {
     const maliciousBuyer = {
       ...buyer,
       company: '<script>alert(1)</script>',
-    } as CustomerProfileEntity;
+    } as CustomerRecord;
     const html = service.buildHtml(invoice, lineItems, issuer, maliciousBuyer);
 
     expect(html).not.toContain('<script>alert(1)</script>');
@@ -261,7 +263,7 @@ describe('InvoicePdfTemplateService', () => {
       service.buildViewModel(withRef, lineItems, issuer, buyer, presentation);
       expect(qr).toHaveBeenLastCalledWith(expect.objectContaining({ creditorReference: undefined }));
 
-      new InvoicePdfTemplateService({ isEnabled: () => true } as never).buildViewModel(
+      new InvoicePdfTemplateService(new DocumentTermsStub(), { isEnabled: () => true } as never).buildViewModel(
         withRef,
         lineItems,
         issuer,
@@ -439,7 +441,7 @@ describe('InvoicePdfTemplateService', () => {
 
   describe('document branding', () => {
     const logo = 'data:image/png;base64,iVBORw0KGgoAAAAA';
-    const branded = new InvoicePdfTemplateService(undefined, {
+    const branded = new InvoicePdfTemplateService(new DocumentTermsStub(), undefined, {
       getBranding: () => ({ logoDataUri: logo, accentColor: '#1d4ed8' }),
     } as never);
 

@@ -1,25 +1,37 @@
+import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
+import {
+  BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
+  CustomerCloudAccountMode,
+  CustomerCloudPricingMode,
+  DEFAULT_OS_IMAGE_ID,
+  fallbackRegionOf,
+  isOsImageCompatible,
+  normalizeCustomerCloudAccountMode,
+  normalizeCustomerCloudPricingMode,
+  normalizeStoredProviderDefaults,
+  pickPreferredOsImage,
+  resolveDefaultOsImageForProvider,
+  resolvePlanAllowedProviders,
+  resolveSelectableOsImages,
+  sortOsImageIdsNewestFirst,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { buildProviderLocationCatalog } from '@forepath/shared/backend/util-provisioning-geography';
-import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import { isKnownCurrency, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
   Injectable,
   Logger,
   NotFoundException,
   ServiceUnavailableException,
+  Inject,
 } from '@nestjs/common';
 
-import {
-  CustomerCloudAccountMode,
-  CustomerCloudPricingMode,
-  normalizeCustomerCloudAccountMode,
-  normalizeCustomerCloudPricingMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
 import {
   addonPricingViewFor,
   ignoresInfrastructureBase,
   planPricingViewFor,
   priceVariantOf,
-} from '../cloud-accounts/utils/customer-cloud-pricing.utils';
+} from '../catalog/utils/customer-cloud-pricing.utils';
 import type {
   PublicPlanBuilderAddonDto,
   PublicPlanBuilderOptionsDto,
@@ -31,23 +43,11 @@ import type {
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
+import { isUsablePrice } from '../servers/utils/provider-price.utils';
 import { partitionAddonsByProviderCompatibility } from '../utils/addon-compatibility.utils';
-import { roundCurrencyAmount } from '../utils/currency-amount.util';
-import {
-  BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
-  DEFAULT_OS_IMAGE_ID,
-  isOsImageCompatible,
-  pickPreferredOsImage,
-  resolveDefaultOsImageForProvider,
-  resolveSelectableOsImages,
-  sortOsImageIdsNewestFirst,
-} from '../utils/os-image.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { isPlanOrderable, isProviderUsable } from '../utils/provider-availability.utils';
-import { fallbackRegionOf } from '../utils/provider-defaults.utils';
-import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveDefaultGeographyForProvider } from '../utils/provider-location.utils';
-import { resolvePlanAllowedProviders } from '../utils/provider-selection.utils';
 import {
   allowsAnyServerType,
   isServerTypeSelectable,
@@ -56,12 +56,10 @@ import {
   SERVER_TYPE_BY_PROVIDER_KEY,
 } from '../utils/provider-server-type.utils';
 import { resolvePlanProvisioningOptions } from '../utils/scripts/plan-provisioning-options.utils';
-import { isUsablePrice } from '../utils/server-type-billing.utils';
 
 import { AddonChildrenService } from './addon-children.service';
 import { AddonService } from './addon.service';
 import { CustomerCatalogPricingService } from './customer-catalog-pricing.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { MeterService } from './meter.service';
 import { OsImageSelectionService } from './os-image-selection.service';
 import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
@@ -73,7 +71,6 @@ import {
   ProviderCatalogUnavailableException,
   ProviderPriceUnavailableException,
 } from './provider-server-types.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 interface BuilderSelection {
   plan: ServicePlanEntity;
@@ -105,8 +102,8 @@ export class PublicPlanBuilderService {
     private readonly planPrices: PlanInfrastructurePriceService,
     private readonly preview: PlanPricingPreviewService,
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
     private readonly providerLocations: ProviderLocationsService,
     private readonly providerRegistry: ProviderRegistryService,

@@ -1,0 +1,45 @@
+<fpc-modal [closable]="!busy()" size="lg" [(open)]="open" [title]="title()" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="alert-rule-form">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    @if (locked()) {
+      <fpc-alert flush variant="info" [message]="rule()?.origin === 'preset' ? t.lockedPreset : t.locked" />
+    }
+    @if (isNotice()) {
+      <p class="mb-0">{{ t.notice }}</p>
+    } @else if (open()) {
+      <fpc-item-card [title]="t.alert">
+        <decabill-alert-rule-fields
+          idPrefix="alertRule"
+          [form]="form"
+          [datasets]="datasets()"
+          [channels]="overview().channels"
+          [disabled]="locked() || busy()"
+        />
+        @if (!locked()) {
+          <div class="mt-3">
+            <fpc-form-switch
+              switchId="alertRuleEnabled"
+              [label]="t.enabled"
+              [checked]="form.enabled"
+              (checkedChange)="form.enabled = $event"
+            />
+          </div>
+        }
+      </fpc-item-card>
+    }
+  </div>
+  @if (!locked()) {
+    <ng-container *fpcModalFooter>
+      <fpc-button
+        variant="primary"
+        [loading]="busy()"
+        [disabled]="!canSave()"
+        (clicked)="save()"
+        data-testid="alert-rule-save"
+        >{{ t.save }}</fpc-button
+      >
+    </ng-container>
+  }
+</fpc-modal>

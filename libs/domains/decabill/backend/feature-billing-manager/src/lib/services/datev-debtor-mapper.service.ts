@@ -1,7 +1,7 @@
+import type { CustomerRecord } from '@decabill/profiles-api';
 import { Injectable } from '@nestjs/common';
 
 import { DATEV_DEBTOR_ROW_FIELD_COUNT } from '../constants/datev-export.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { datevFreeText, datevPhone } from '../utils/datev-format.util';
 
 import { DatevDebtorAccountService } from './datev-debtor-account.service';
@@ -10,7 +10,7 @@ import { DatevDebtorAccountService } from './datev-debtor-account.service';
 export class DatevDebtorMapperService {
   constructor(private readonly debtorAccountService: DatevDebtorAccountService) {}
 
-  mapDebtorRow(profile: CustomerProfileEntity, debtorNumber: number): string[] {
+  mapDebtorRow(profile: CustomerRecord, debtorNumber: number): string[] {
     const fields = Array.from({ length: DATEV_DEBTOR_ROW_FIELD_COUNT }, () => '');
 
     fields[0] = String(debtorNumber);

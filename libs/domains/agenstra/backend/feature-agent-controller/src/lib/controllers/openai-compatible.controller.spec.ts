@@ -1,5 +1,6 @@
 import type { AddressInfo } from 'node:net';
 
+import { WORKSPACES, WORKSPACE_AGENTS } from '@agenstra/workspaces-api';
 import { PatScopesGuard } from '@forepath/identity/backend';
 import { ClientUsersRepository } from '@forepath/identity/backend';
 import {
@@ -13,13 +14,11 @@ import {
 import { APP_GUARD, APP_INTERCEPTOR, Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
-import { ClientAgentMembershipInterceptor } from '../interceptors/client-agent-membership.interceptor';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentChatsProxyService } from '../services/client-agent-chats-proxy.service';
-import { ClientAgentMembershipService } from '../services/client-agent-membership.service';
 import { OpenAiClientToolTurnsService, type ClientToolTurnUpdate } from '../services/openai-client-tool-turns.service';
 import { OpenAiCompatibleService } from '../services/openai-compatible.service';
 import { RemoteChatTurnAbortedError } from '../services/remote-agents-session.service';
+import { ClientAgentMembershipAccess, ClientAgentMembershipService } from '../testing/agent-manager.testing';
 import { OpenAiApiError } from '../utils/openai-compatible-errors';
 import { toConversationId, toItemId, toResponseId } from '../utils/openai-compatible-request.utils';
 
@@ -93,8 +92,9 @@ describe('OpenAiCompatibleController (HTTP)', () => {
       providers: [
         { provide: OpenAiCompatibleService, useValue: openAi },
         { provide: ClientAgentChatsProxyService, useValue: chatsProxy },
-        { provide: ClientsRepository, useValue: {} },
+        { provide: WORKSPACES, useValue: {} },
         { provide: ClientUsersRepository, useValue: {} },
+        { provide: WORKSPACE_AGENTS, useValue: membership },
         { provide: ClientAgentMembershipService, useValue: membership },
         { provide: OpenAiClientToolTurnsService, useValue: clientToolTurns },
         { provide: APP_GUARD, useClass: FakeAuthGuard },
@@ -103,7 +103,7 @@ describe('OpenAiCompatibleController (HTTP)', () => {
           useFactory: (reflector: Reflector) => new PatScopesGuard(reflector),
           inject: [Reflector],
         },
-        { provide: APP_INTERCEPTOR, useClass: ClientAgentMembershipInterceptor },
+        { provide: APP_INTERCEPTOR, useClass: ClientAgentMembershipAccess },
       ],
     }).compile();
 

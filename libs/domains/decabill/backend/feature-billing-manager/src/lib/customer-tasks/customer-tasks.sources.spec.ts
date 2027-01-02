@@ -1,10 +1,11 @@
-import type { BillingAddonModule } from '../services/addon-module-registry.service';
+import type { BillingAddonModule, CustomerTaskContext } from '@forepath/decabill/backend/util-contributor-host';
+
+import { listServiceConditions } from '../service-conditions/service-conditions';
+import { ACME_REGISTRATIONS } from '../testing/acme-registrations.testing';
 
 import { CustomerAccountTasksSource } from './customer-account-tasks.source';
 import { CustomerServiceTasksSource } from './customer-service-tasks.source';
 import { ADDON_TASKS_TIMEOUT_MS } from './customer-tasks.constants';
-import type { CustomerTaskContext } from './customer-tasks.types';
-import { SERVICE_TASK_CONDITIONS } from './service-task-conditions';
 
 const now = new Date('2026-12-31T12:00:00Z');
 const context = (extra: Partial<CustomerTaskContext> = {}): CustomerTaskContext => ({
@@ -75,7 +76,7 @@ describe('CustomerAccountTasksSource', () => {
 describe('CustomerServiceTasksSource', () => {
   const query = jest.fn();
   const modules = { list: jest.fn() };
-  const create = () => new CustomerServiceTasksSource({ query } as never, modules as never);
+  const create = () => new CustomerServiceTasksSource({ query } as never, modules as never, ACME_REGISTRATIONS);
   const services = (...keys: string[]) => [
     { item_id: 'item-1', subscription_id: 'sub-1', name: 'web', module_keys: keys },
   ];
@@ -110,8 +111,8 @@ describe('CustomerServiceTasksSource', () => {
   });
 
   it('checks only conditions of active add-ons, for own services only', async () => {
-    query.mockResolvedValueOnce(services('update-manager')).mockImplementation(async (sql: string) =>
-      sql.includes('reboot_required = true')
+    query.mockResolvedValueOnce(services('acme')).mockImplementation(async (sql: string) =>
+      sql.includes('FROM acme_checks')
         ? [
             { item_id: 'item-1', count: null, at: now },
             { item_id: 'foreign', count: null, at: now },
@@ -121,21 +122,21 @@ describe('CustomerServiceTasksSource', () => {
 
     expect(await create().collect(context())).toEqual([
       {
-        type: 'service.reboot_required',
+        type: 'service.acme_broken',
         itemId: 'item-1',
-        severity: 'warning',
+        severity: 'danger',
         occurredAt: now.toISOString(),
         params: { subscriptionId: 'sub-1', serviceItemId: 'item-1', name: 'web' },
       },
     ]);
-    expect(query).toHaveBeenCalledTimes(3);
+    expect(query).toHaveBeenCalledTimes(2);
+    expect(query.mock.calls[1][0]).toContain('WHERE x.item_id = ANY($2::uuid[])');
     expect(query.mock.calls[1][1]).toEqual(['acme', ['item-1'], 20]);
   });
 
   it('limits every condition to the tenant and the given services', () => {
-    for (const { select } of SERVICE_TASK_CONDITIONS) {
+    for (const { select } of listServiceConditions(ACME_REGISTRATIONS)) {
       expect(select).toMatch(/tenant_id = \$1/);
-      expect(select).toMatch(/item_id = ANY\(\$2::uuid\[\]\)/);
     }
   });
 
@@ -169,18 +170,12 @@ describe('CustomerServiceTasksSource', () => {
   });
 
   const byScope = {
-    'antivirus:read': [
-      'service.antivirus_threats',
-      'service.antivirus_scanner_down',
-      'service.antivirus_signatures_outdated',
-    ],
-    'system_updates:read': ['service.reboot_required', 'service.security_updates_pending'],
-    'interconnect:read': ['service.interconnect_link_down'],
-    'applications:read': ['service.app_installations_failing'],
-    'backups:read': ['service.backups_failed', 'service.backups_overdue', 'service.backups_no_target'],
+    'acme:read': ['service.acme_broken'],
     'alerts:read': ['alert-manager.firing'],
   };
-  const moduleKeys = [...new Set(SERVICE_TASK_CONDITIONS.map((condition) => condition.moduleKey)), 'alert-manager'];
+  const moduleKeys = [
+    ...new Set([...listServiceConditions(ACME_REGISTRATIONS).map(({ moduleKey }) => moduleKey), 'alert-manager']),
+  ];
   const typesFor = async (mayRead: CustomerTaskContext['mayRead']) => {
     query.mockImplementation(async (sql: string) =>
       sql.includes('AS module_keys') ? services(...moduleKeys) : [{ item_id: 'item-1', count: null, at: now }],

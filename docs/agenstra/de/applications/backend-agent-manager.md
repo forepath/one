@@ -22,7 +22,7 @@ Diese Anwendung bietet:
 - **Automatische Migrationen** Automatische Migration des Datenbankschemas beim Start
 - **Rate Limiting** Konfigurierbares Rate Limiting für alle API-Endpoints
 - **CORS-Konfiguration** Für den Produktivbetrieb sichere CORS-Standardwerte
-- **Plugin-basierte Agent-Provider** Unterstützung für Agenten-Implementierungen (OpenCode über die API seines HTTP-Servers; weitere Typen über Plugins)
+- **KI-Assistenten als Erweiterungen** OpenCode über die API seines HTTP-Servers ist eingebaut; Pakete können weitere Assistenten ergänzen
 
 ## Architektur
 
@@ -285,12 +285,16 @@ Die Zugangsdaten des Workspaces werden nur für Repositorys mit dem Schema, Host
 - `AGENT_ISOLATION_PROBE_IMAGE` - Image für die Prüfung (Standard: das Worker-Image)
 - `AGENT_ISOLATION_FAILURE_THRESHOLD` - Anzahl aufeinanderfolgender Runtime-Fehler einer gVisor-Stufe, die eine erneute Prüfung auslöst (Standard: `3`)
 
-**Dynamische Provider-Plugins (optional):** `DYNAMIC_AGENT_PROVIDERS` - Zusätzliche Pakete für Agent-Backends
+**Pakete (optional):** `AGENSTRA_CONTRIBUTORS` - Pakete mit KI-Assistenten oder Chat-Filtern, durch Kommas getrennt
 
-- `DYNAMIC_CHAT_FILTERS` - Zusätzliche Pakete für Chat-Filter
+- `AGENSTRA_CONTRIBUTORS_CONFIRMED` - Prüfsummen von Paketen ohne vertrauenswürdige Signatur, die laufen dürfen
+- `CONTRIBUTOR_TRUSTED_KEYS` - Öffentliche Schlüssel von Herausgebern, deren Pakete ohne Rückfrage laufen
+- `DYNAMIC_CHAT_FILTERS` - Zusätzliche Pakete für Chat-Filter (ältere Variable, funktioniert weiterhin)
 - `DYNAMIC_PROVIDER_PLUGIN_PATH` / `DYNAMIC_PROVIDER_PLUGIN_INSTALL` - Nach dem Build eingehängte Plugins und Installation beim Start
 
-Siehe [Dynamische Provider-Plugins](../features/dynamic-provider-plugins.md).
+Der Agent-Manager hat keine Seite für Pakete. Er lässt jedes Paket aus, das weder eine vertrauenswürdige Signatur noch eine bestätigte Prüfsumme hat. Sein Protokoll nennt das Paket und die Prüfsumme.
+
+Siehe [Pakete](../features/packages.md) und [Dynamische Provider-Plugins](../features/dynamic-provider-plugins.md).
 
 ## Datenbank einrichten
 

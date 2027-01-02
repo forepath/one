@@ -1,4 +1,4 @@
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
+import type { CustomerRecord } from '@decabill/profiles-api';
 
 import { assertCustomerPostalAddress, resolveCustomerPostalAddress } from './customer-postal-address.util';
 
@@ -9,7 +9,7 @@ describe('customer-postal-address.util', () => {
     postalCode: '20095',
     city: 'Hamburg',
     country: 'de',
-  } as CustomerProfileEntity;
+  } as CustomerRecord;
 
   it('resolves a complete postal address with normalized country', () => {
     expect(resolveCustomerPostalAddress(completeBuyer)).toEqual({
@@ -26,7 +26,7 @@ describe('customer-postal-address.util', () => {
       resolveCustomerPostalAddress({
         ...completeBuyer,
         city: ' ',
-      } as CustomerProfileEntity),
+      } as CustomerRecord),
     ).toBeNull();
   });
 
@@ -35,7 +35,7 @@ describe('customer-postal-address.util', () => {
       assertCustomerPostalAddress({
         ...completeBuyer,
         postalCode: undefined,
-      } as CustomerProfileEntity),
+      } as CustomerRecord),
     ).toThrow('Buyer address is incomplete for e-invoice');
   });
 });

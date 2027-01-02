@@ -110,6 +110,7 @@ class DunningWorld {
     const notifications: any = {
       publish: (event: string) => this.events.push(event),
       publishDunningNoticeSent: () => this.events.push('dunning_notice.sent'),
+      publishCustomerBlocked: () => this.events.push('customer_profile.updated'),
     };
 
     this.service = new DunningService(
@@ -145,12 +146,12 @@ class DunningWorld {
         readNoticePdf: async (key: string) => Buffer.from(key),
       } as any,
       {
-        spoolDunningNotice: async (id: string) => {
+        sendDocument: async ({ documentId }: any) => {
           if (this.sendingFails) {
             throw new Error('no email address');
           }
 
-          this.sent.push(id);
+          this.sent.push(documentId);
         },
       } as any,
       notifications,

@@ -1,0 +1,101 @@
+import { Injectable, inject } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { take } from 'rxjs';
+
+import type { CustomDataChange } from '../../types/custom-data.types';
+import type { CreateAdminEmployeeProfileDto, EmployeeProfileDto } from '../../types/profile-requests.types';
+
+import {
+  createAdminEmployeeProfile,
+  deleteAdminEmployeeProfile,
+  loadAdminEmployeeProfiles,
+  saveAdminEmployeeProfileCustomData,
+  updateAdminEmployeeProfile,
+  clearAdminEmployeeProfilesMutationError,
+} from './admin-employee-profiles.actions';
+import {
+  selectAdminEmployeeProfiles,
+  selectAdminEmployeeProfilesCreating,
+  selectAdminEmployeeProfilesCustomDataSaving,
+  selectAdminEmployeeProfilesDeleting,
+  selectAdminEmployeeProfilesError,
+  selectAdminEmployeeProfilesMutationError,
+  selectAdminEmployeeProfilesLoading,
+  selectAdminEmployeeProfilesPage,
+  selectAdminEmployeeProfilesPageSize,
+  selectAdminEmployeeProfilesState,
+  selectAdminEmployeeProfilesTotal,
+  selectAdminEmployeeProfilesUpdating,
+  selectAdminEmployeeProfileConflict,
+  selectAdminEmployeeProfileRefusal,
+} from './admin-employee-profiles.selectors';
+
+@Injectable()
+export class AdminEmployeeProfilesFacade {
+  private readonly store = inject(Store);
+
+  readonly profiles$ = this.store.select(selectAdminEmployeeProfiles);
+  readonly loading$ = this.store.select(selectAdminEmployeeProfilesLoading);
+  readonly creating$ = this.store.select(selectAdminEmployeeProfilesCreating);
+  readonly updating$ = this.store.select(selectAdminEmployeeProfilesUpdating);
+  readonly deleting$ = this.store.select(selectAdminEmployeeProfilesDeleting);
+  readonly customDataSaving$ = this.store.select(selectAdminEmployeeProfilesCustomDataSaving);
+  readonly error$ = this.store.select(selectAdminEmployeeProfilesError);
+  /** Failed writes (create / update / delete / custom data); `error$` holds load errors only. */
+  readonly mutationError$ = this.store.select(selectAdminEmployeeProfilesMutationError);
+  readonly conflict$ = this.store.select(selectAdminEmployeeProfileConflict);
+  /** A failed write or a conflict. Either way the dialog stays open. */
+  readonly refusal$ = this.store.select(selectAdminEmployeeProfileRefusal);
+  readonly total$ = this.store.select(selectAdminEmployeeProfilesTotal);
+  readonly page$ = this.store.select(selectAdminEmployeeProfilesPage);
+  readonly pageSize$ = this.store.select(selectAdminEmployeeProfilesPageSize);
+
+  /** Loads page 1 (or the given page) of the filtered profiles; the page replaces the current rows. */
+  loadProfiles(params?: { search?: string; page?: number; pageSize?: number }): void {
+    this.store.dispatch(
+      loadAdminEmployeeProfiles({ search: params?.search, page: params?.page, pageSize: params?.pageSize }),
+    );
+  }
+
+  /** Loads the same page again after a live notice, without a sign of loading. */
+  refresh(): void {
+    this.store
+      .select(selectAdminEmployeeProfilesState)
+      .pipe(take(1))
+      .subscribe(({ search, page, pageSize }) =>
+        this.store.dispatch(loadAdminEmployeeProfiles({ search: search ?? undefined, page, pageSize, isQuiet: true })),
+      );
+  }
+
+  /** Loads another page of the current search (replace-page). */
+  loadPage(page: number, pageSize?: number): void {
+    this.store
+      .select(selectAdminEmployeeProfilesState)
+      .pipe(take(1))
+      .subscribe((state) =>
+        this.store.dispatch(
+          loadAdminEmployeeProfiles({ search: state.search ?? undefined, page, pageSize: pageSize ?? state.pageSize }),
+        ),
+      );
+  }
+
+  createProfile(dto: CreateAdminEmployeeProfileDto): void {
+    this.store.dispatch(createAdminEmployeeProfile({ dto }));
+  }
+
+  updateProfile(id: string, dto: EmployeeProfileDto, version: string): void {
+    this.store.dispatch(updateAdminEmployeeProfile({ id, dto, version }));
+  }
+
+  deleteProfile(id: string): void {
+    this.store.dispatch(deleteAdminEmployeeProfile({ id }));
+  }
+
+  saveCustomData(id: string, change: CustomDataChange): void {
+    this.store.dispatch(saveAdminEmployeeProfileCustomData({ id, change }));
+  }
+
+  clearMutationError(): void {
+    this.store.dispatch(clearAdminEmployeeProfilesMutationError());
+  }
+}

@@ -1,10 +1,7 @@
 import * as path from 'path';
 
-import {
-  containerRuntimeForIsolationLevel,
-  type DockerService,
-  EGRESS_GUARD_PROXY_URL,
-} from '@forepath/agenstra/backend/feature-agent-manager';
+import { containerRuntimeForIsolationLevel } from '@agenstra/containers-api';
+import { type DockerService, EGRESS_GUARD_PROXY_URL } from '@forepath/agenstra/backend/feature-agent-manager';
 
 import {
   buildIsolationLabScenarios,
@@ -17,10 +14,11 @@ import { REPO_ROOT, requireLabKvm, runHostScript } from './harness/lab-host';
 import {
   applyLabGuardPolicy,
   buildLabWorkerImage,
-  createLabDockerService,
+  createLabManager,
   execInLabContainer,
   LAB_EGRESS_GUARD_IMAGE,
   LAB_WORKER_IMAGE,
+  setLabEnvironment,
   waitForLabGuard,
 } from './harness/manager';
 import { docker as hostDocker } from './harness/process';
@@ -57,10 +55,10 @@ describe('isolation lab: networking per level and topology', () => {
   let docker: DockerService;
   let kvm = false;
   let contextIp = '';
-  const previousNetwork = process.env['AGENT_DOCKER_NETWORK'];
+  let restoreEnvironment: () => void = () => undefined;
 
   beforeAll(async () => {
-    process.env['AGENT_DOCKER_NETWORK'] = ISOLATION_LAB_AGENT_NETWORK;
+    restoreEnvironment = setLabEnvironment(process.env, { AGENT_DOCKER_NETWORK: ISOLATION_LAB_AGENT_NETWORK });
 
     // The guard image is built from the repository so the lab tests the current guard.
     await hostDocker(
@@ -89,7 +87,7 @@ describe('isolation lab: networking per level and topology', () => {
 
     await vm.loadImage(LAB_EGRESS_GUARD_IMAGE);
     await buildLabWorkerImage(vm);
-    docker = createLabDockerService(await vm.dockerSocket());
+    ({ docker } = await createLabManager(await vm.dockerSocket()));
     await docker.ensureNetworkExists(ISOLATION_LAB_AGENT_NETWORK);
 
     // Stand-in for the agent manager's context API: the guard's platform allow must keep it reachable.
@@ -104,11 +102,7 @@ describe('isolation lab: networking per level and topology', () => {
   }, VM_BOOT_TIMEOUT);
 
   afterAll(async () => {
-    if (previousNetwork === undefined) {
-      delete process.env['AGENT_DOCKER_NETWORK'];
-    } else {
-      process.env['AGENT_DOCKER_NETWORK'] = previousNetwork;
-    }
+    restoreEnvironment();
 
     await vm?.stop();
   });
@@ -122,7 +116,7 @@ describe('isolation lab: networking per level and topology', () => {
       return;
     }
 
-    const runtime = containerRuntimeForIsolationLevel(scenario.level, {});
+    const runtime = containerRuntimeForIsolationLevel(scenario.level);
     const suffix = `${scenario.level}-${scenario.topology}${scenario.mode ? `-${scenario.mode}` : ''}`;
     let guardId: string | undefined;
     let workerId: string | undefined;

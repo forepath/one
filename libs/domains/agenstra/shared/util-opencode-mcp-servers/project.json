@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/agenstra/shared/util-opencode-mcp-servers/src",
   "projectType": "library",
-  "tags": ["domain:agenstra", "scope:shared", "type:util"],
+  "tags": ["domain:agenstra", "scope:shared", "type:util", "license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -13,7 +13,8 @@
         "main": "libs/domains/agenstra/shared/util-opencode-mcp-servers/src/index.ts",
         "tsConfig": "libs/domains/agenstra/shared/util-opencode-mcp-servers/tsconfig.lib.json",
         "assets": [
-          "libs/domains/agenstra/shared/util-opencode-mcp-servers/*.md"
+          "libs/domains/agenstra/shared/util-opencode-mcp-servers/*.md",
+          "libs/domains/agenstra/shared/util-opencode-mcp-servers/LICENSE"
         ]
       }
     }

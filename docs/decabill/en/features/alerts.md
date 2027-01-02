@@ -8,8 +8,8 @@ Customers open **Alert channels** and **Alert presets** in the **Modules** tab o
 
 The Alerts add-on is a **self-contained first-party contributor**:
 
-- **Backend** (`contributors/alert-manager`): Nest module with its controllers, services, entities, repositories, settings, jobs and the add-on module definition.
-- **Console** (`contributors/alert-manager`): service tab, the two pages, setting labels and notifications.
+- **Backend** (`libs/domains/decabill/contributors/alert-manager/backend`): a library of its own with controllers, services, entities, repositories, settings, jobs, emails and one root file (`alert-manager.contributor.ts`) that declares everything it adds.
+- **Console** (`libs/domains/decabill/contributors/alert-manager/console`): a library of its own with the root file `alert-manager.contributor-ui.ts`, the service tab, the two pages, the lines in the charts of a service, its NgRx store, setting labels and notifications.
 
 ## Overview
 

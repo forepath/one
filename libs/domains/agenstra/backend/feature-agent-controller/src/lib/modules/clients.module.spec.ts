@@ -1,9 +1,12 @@
+import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
+import * as workspaces from '@agenstra/workspaces-api';
 import {
   ClientAgentCredentialEntity,
   ClientAgentCredentialsRepository,
   ClientAgentCredentialsService,
   ClientEntity,
   ClientUserEntity,
+  LiveGateway,
   OidcClientCredentialsService,
   RevokedUserTokenEntity,
   SocketAuthService,
@@ -11,19 +14,12 @@ import {
   UserPersonalAccessTokenEntity,
   UsersRepository,
 } from '@forepath/identity/backend';
-import {
-  ActionCenterSilenceEntity,
-  InAppNotificationBusService,
-  InAppNotificationRelayService,
-  InAppNotificationStoreService,
-} from '@forepath/shared/backend';
+import { JobEnqueuer, ActionCenterSilenceEntity } from '@forepath/shared/backend';
 import { RedisCacheService } from '@forepath/shared/backend/util-redis-cache';
-import { getQueueToken } from '@nestjs/bullmq';
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
-import { ClientsController } from '../controllers/clients.controller';
 import { AgenstraAttachmentEntity } from '../entities/agenstra-attachment.entity';
 import { AgentHandoffEntity } from '../entities/agent-handoff.entity';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
@@ -32,25 +28,15 @@ import { AtlassianSiteConnectionEntity } from '../entities/atlassian-site-connec
 import { ChatPlanActivityEntity } from '../entities/chat-plan-activity.entity';
 import { ChatPlanEntity } from '../entities/chat-plan.entity';
 import { ClientAgentAutonomyEntity } from '../entities/client-agent-autonomy.entity';
-import { ClientIsolationSnapshotEntity } from '../entities/client-isolation-snapshot.entity';
-import { ClientOpencodeConfigEntity } from '../entities/client-opencode-config.entity';
 import { DeploymentConnectionEntity } from '../entities/deployment-connection.entity';
 import { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { EgressEventIngestCursorEntity } from '../entities/egress-event-ingest-cursor.entity';
 import { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
-import { GlobalOpencodeConfigEntity } from '../entities/global-opencode-config.entity';
 import { KnowledgeNodeEmbeddingEntity } from '../entities/knowledge-node-embedding.entity';
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
 import { KnowledgePageActivityEntity } from '../entities/knowledge-page-activity.entity';
 import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
-import { McpOAuthPendingFlowEntity } from '../entities/mcp-oauth-pending-flow.entity';
-import { OpencodeConfigSyncTargetEntity } from '../entities/opencode-config-sync-target.entity';
-import { OpencodeLayerFileSyncTargetEntity } from '../entities/opencode-layer-file-sync-target.entity';
-import { OpencodeLayerFileEntity } from '../entities/opencode-layer-file.entity';
-import { OpencodeMcpServerEntity } from '../entities/opencode-mcp-server.entity';
-import { OpencodeProviderEntity } from '../entities/opencode-provider.entity';
-import { ProvisioningReferenceEntity } from '../entities/provisioning-reference.entity';
 import { StatisticsAgentEntity } from '../entities/statistics-agent.entity';
 import { StatisticsChatFilterDropEntity } from '../entities/statistics-chat-filter-drop.entity';
 import { StatisticsChatFilterFlagEntity } from '../entities/statistics-chat-filter-flag.entity';
@@ -73,16 +59,13 @@ import { UserChatSessionReadStateEntity } from '../entities/user-chat-session-re
 import { UserEnvironmentReadStateEntity } from '../entities/user-environment-read-state.entity';
 import { WorkspaceGraphSnapshotEntity } from '../entities/workspace-graph-snapshot.entity';
 import { ClientsGateway } from '../gateways/clients.gateway';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
 import { ClientAgentFileSystemProxyService } from '../services/client-agent-file-system-proxy.service';
 import { ClientAgentProxyService } from '../services/client-agent-proxy.service';
-import { ClientsService } from '../services/clients.service';
 import { ExternalImportSyncMarkerService } from '../services/external-import-sync-marker.service';
 
-import { AgenstraNotificationsModule, AGENSTRA_CONTROLLER_QUEUE_NAME } from './agenstra-notifications.module';
+import { agenstraLiveModule } from './agenstra-live.module';
 import { ClientsModule } from './clients.module';
 import { ContextImportModule } from './context-import.module';
 
@@ -100,44 +83,54 @@ import { ContextImportModule } from './context-import.module';
 })
 class StubContextImportModule {}
 
+@Global()
 @Module({
   providers: [
     {
-      provide: AgenstraNotificationPublisher,
+      provide: AGENSTRA_EVENTS,
       useValue: {
-        publishClient: jest.fn(),
-        publishTicket: jest.fn(),
-        publishAgentConfigUpdated: jest.fn(),
         publish: jest.fn(),
         addListener: jest.fn(() => () => undefined),
       },
     },
-    {
-      provide: InAppNotificationBusService,
-      useValue: { subscribe: jest.fn(() => () => undefined), publish: jest.fn() },
-    },
-    {
-      provide: InAppNotificationRelayService,
-      useValue: { publish: jest.fn(), publishLimited: jest.fn(), refreshUser: jest.fn() },
-    },
-    {
-      provide: InAppNotificationStoreService,
-      useValue: {
-        list: jest.fn().mockResolvedValue({ items: [], unreadCount: 0, nextBefore: null }),
-        markRead: jest.fn(),
-        remove: jest.fn(),
-        clear: jest.fn(),
-      },
-    },
   ],
-  exports: [
-    AgenstraNotificationPublisher,
-    InAppNotificationBusService,
-    InAppNotificationRelayService,
-    InAppNotificationStoreService,
-  ],
+  exports: [AGENSTRA_EVENTS],
 })
-class StubAgenstraNotificationsModule {}
+class StubEventsModule {}
+
+const WORKSPACE_APIS = [
+  workspaces.WORKSPACES,
+  workspaces.WORKSPACE_ACCESS,
+  workspaces.WORKSPACE_ADMINISTRATION,
+  workspaces.WORKSPACE_AGENTS,
+  workspaces.WORKSPACE_ISOLATION,
+  workspaces.AGENT_MANAGER,
+  workspaces.AGENT_MANAGER_SOCKETS,
+  workspaces.AGENT_MANAGER_STATES,
+  workspaces.ENVIRONMENT_REQUESTS,
+];
+
+/** The area `workspaces`, which the application registers. */
+@Global()
+@Module({
+  providers: WORKSPACE_APIS.map((provide) => ({
+    provide,
+    useValue: { listIds: async () => [], listForStatistics: async () => [] },
+  })),
+  exports: WORKSPACE_APIS,
+})
+class StubWorkspacesModule {}
+
+@Module({})
+class StubLiveModule {}
+
+/** Unit test: never open real Redis connections. */
+@Global()
+@Module({
+  providers: [{ provide: JobEnqueuer, useValue: { enqueue: jest.fn(), queue: jest.fn() } }],
+  exports: [JobEnqueuer],
+})
+class StubQueueModule {}
 
 describe('ClientsModule', () => {
   let module: TestingModule;
@@ -176,15 +169,12 @@ describe('ClientsModule', () => {
 
   beforeEach(async () => {
     const moduleBuilder = Test.createTestingModule({
-      imports: [ClientsModule],
+      imports: [ClientsModule, StubQueueModule, StubEventsModule, StubWorkspacesModule],
     })
       .overrideModule(ContextImportModule)
       .useModule(StubContextImportModule)
-      .overrideModule(AgenstraNotificationsModule)
-      .useModule(StubAgenstraNotificationsModule)
-      // Unit test: never open real Redis connections (BullMQ creates queue clients eagerly on compile).
-      .overrideProvider(getQueueToken(AGENSTRA_CONTROLLER_QUEUE_NAME))
-      .useValue({ add: jest.fn().mockResolvedValue(undefined), close: jest.fn().mockResolvedValue(undefined) })
+      .overrideModule(agenstraLiveModule)
+      .useModule(StubLiveModule)
       .overrideProvider(RedisCacheService)
       .useValue({
         getJson: jest.fn().mockResolvedValue(null),
@@ -210,8 +200,6 @@ describe('ClientsModule', () => {
       .overrideProvider(getRepositoryToken(ClientEntity))
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(ClientAgentCredentialEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(ProvisioningReferenceEntity))
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(ClientUserEntity))
       .useValue(mockRepository)
@@ -281,29 +269,11 @@ describe('ClientsModule', () => {
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(UserEnvironmentReadStateEntity))
       .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(GlobalOpencodeConfigEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(ClientOpencodeConfigEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(OpencodeProviderEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(OpencodeMcpServerEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(McpOAuthPendingFlowEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(OpencodeLayerFileEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(OpencodeLayerFileSyncTargetEntity))
-      .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(ActionCenterSilenceEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(OpencodeConfigSyncTargetEntity))
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(StatisticsEgressEventEntity))
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(EgressEventIngestCursorEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(ClientIsolationSnapshotEntity))
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(WorkspaceGraphSnapshotEntity))
       .useValue(mockRepository)
@@ -318,7 +288,10 @@ describe('ClientsModule', () => {
       .overrideProvider(getRepositoryToken(DeploymentRunEntity))
       .useValue(mockRepository)
       .overrideProvider(UsersRepository)
-      .useValue(mockRepository);
+      .useValue(mockRepository)
+      // Its bus is global in the application
+      .overrideProvider(LiveGateway)
+      .useValue({});
 
     module = await moduleBuilder.compile();
   });
@@ -331,39 +304,6 @@ describe('ClientsModule', () => {
 
   it('should be defined', () => {
     expect(module).toBeDefined();
-  });
-
-  it('should provide ClientsService', () => {
-    const service = module.get<ClientsService>(ClientsService);
-
-    expect(service).toBeDefined();
-    expect(service).toBeInstanceOf(ClientsService);
-  });
-
-  it('should provide ClientsRepository', () => {
-    const repository = module.get<ClientsRepository>(ClientsRepository);
-
-    expect(repository).toBeDefined();
-    expect(repository).toBeInstanceOf(ClientsRepository);
-  });
-
-  it('should provide ClientsController', () => {
-    const controller = module.get<ClientsController>(ClientsController);
-
-    expect(controller).toBeDefined();
-    expect(controller).toBeInstanceOf(ClientsController);
-  });
-
-  it('should export ClientsService', () => {
-    const service = module.get<ClientsService>(ClientsService);
-
-    expect(service).toBeDefined();
-  });
-
-  it('should export ClientsRepository', () => {
-    const repository = module.get<ClientsRepository>(ClientsRepository);
-
-    expect(repository).toBeDefined();
   });
 
   it('should provide OidcClientCredentialsService', () => {

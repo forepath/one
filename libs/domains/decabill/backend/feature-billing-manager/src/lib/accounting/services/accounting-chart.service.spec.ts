@@ -1,11 +1,15 @@
+import {
+  AccountingAccountRole as R,
+  AccountingAccountType as T,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 
-import { AccountingAccountRole as R, AccountingAccountType as T } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
 import { AccountingChartEntity } from '../entities/accounting-chart.entity';
 import { AccountingJournalLineEntity } from '../entities/accounting-journal-line.entity';
 import { AccountingTaxCodeEntity } from '../entities/accounting-tax-code.entity';
-import { CHART_TEMPLATES } from '../profiles/accounting-profiles.registry';
+import { AccountingCountriesService } from '../profiles/accounting-countries.service';
+import { GERMAN_REGISTRATIONS, GERMAN_TEMPLATE } from '../testing/germany.testing';
 
 import { AccountingChartService } from './accounting-chart.service';
 
@@ -84,11 +88,11 @@ describe('AccountingChartService', () => {
       [AccountingJournalLineEntity, memoryRepo('line')],
     ]);
     repo(AccountingChartEntity).rows.push({ id: 'c1', code: 'MY-CHART', name: 'Mine' });
-    service = new AccountingChartService(dataSource as never);
+    service = new AccountingChartService(dataSource as never, new AccountingCountriesService(GERMAN_REGISTRATIONS));
   });
 
   describe('createFromTemplate', () => {
-    const template = CHART_TEMPLATES['DE-SKR03'];
+    const template = GERMAN_TEMPLATE;
 
     it('instantiates accounts, tax codes, automatic accounts and VAT account roles in one transaction', async () => {
       const chart = await service.createFromTemplate('DE-SKR03', { code: ' skr03-2027 ' });

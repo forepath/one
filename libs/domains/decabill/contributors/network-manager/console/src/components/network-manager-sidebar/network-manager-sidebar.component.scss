@@ -1,0 +1,35 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.network-manager-sidebar__section-header {
+  flex-shrink: 0;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.network-manager-sidebar__sidebar-list {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.network-manager-sidebar__row-title,
+.network-manager-sidebar__row-meta {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Row chips sit at the right end of the list row (title left, chips right).
+.network-manager-sidebar__row-chips {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}

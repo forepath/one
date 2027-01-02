@@ -1,6 +1,5 @@
+import { ChatFilter, FilterDirection } from '@forepath/agenstra/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
-
-import { ChatFilter, FilterDirection } from './chat-filter.interface';
 
 /**
  * Factory service for managing chat filters.

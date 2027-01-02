@@ -30,6 +30,7 @@ import {
   type KnowledgeRelationDto,
   type TicketResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { resolveNamedDisplayLabel } from '@forepath/agenstra/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -51,6 +52,7 @@ import {
   type FpcBadgeTone,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { Actions } from '@ngrx/effects';
 import {
   EMPTY,
@@ -66,7 +68,6 @@ import {
   switchMap,
 } from 'rxjs';
 
-import { resolveNamedDisplayLabel } from '../../display-name.util';
 import { AttachmentChipsComponent } from '../../shared/attachment-chips/attachment-chips.component';
 import { WorkspaceChipComponent } from '../../shared/workspace-chip/workspace-chip.component';
 import { WorkspaceSwitchTableComponent } from '../../shared/workspace-switch-table/workspace-switch-table.component';
@@ -654,7 +655,7 @@ export class KnowledgeBoardComponent implements AfterViewInit, OnDestroy {
     this.knowledgeService
       .downloadAttachment(attachment)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((blob) => this.saveBlob(blob, attachment.fileName));
+      .subscribe((blob) => saveFile(blob, attachment.fileName));
   }
 
   deletePageAttachment(node: KnowledgeNodeDto | null, attachment: AttachmentResponseDto): void {
@@ -666,16 +667,6 @@ export class KnowledgeBoardComponent implements AfterViewInit, OnDestroy {
       .deleteAttachment(node.id, attachment.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.knowledgeFacade.removeAttachment(node.id, attachment.id));
-  }
-
-  private saveBlob(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
   }
 
   openRelationsModal(): void {

@@ -1,9 +1,7 @@
 import { CommonModule } from '@angular/common';
 import {
-  afterNextRender,
   Component,
   DestroyRef,
-  ElementRef,
   computed,
   effect,
   inject,
@@ -11,7 +9,6 @@ import {
   Input,
   OnInit,
   signal,
-  viewChild,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -32,13 +29,14 @@ import {
   type ProjectTicketResponse,
   type ProjectTicketStatus,
   type ProjectTimeEntryResponse,
-  type ProjectTicketActivityResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingClockRange } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbBulkSummary, dbCopyIdItem, dbOpenItem, DB_DL_DELETE } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
-  FpcBoardLaneComponent,
   FpcBreadcrumbItemComponent,
   FpcBreadcrumbsComponent,
   FpcButtonComponent,
@@ -50,18 +48,13 @@ import {
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcLabelComponent,
-  FpcLaneHeaderComponent,
-  FpcListEditorComponent,
-  FpcListEditorItemActionsDirective,
-  FpcListEditorItemDirective,
+  FpcLaneBoardComponent,
   FpcListToolbarComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcProgressComponent,
   FpcSearchFieldComponent,
   FpcSpinnerComponent,
-  FpcTabComponent,
-  FpcTabGroupComponent,
   FpcTableCellDirective,
   fpcCopyText,
   fpcListQueryState,
@@ -69,27 +62,32 @@ import {
   type FpcFilterChip,
   type FpcMenuItem,
   type FpcTableColumn,
-  type FpcTableRowDropEvent,
+  type FpcLane,
+  type FpcLaneMoveEvent,
   type FpcTableSort,
   type FpcBadgeTone,
-  FpcSectionRowComponent,
-  FpcSectionColumnComponent,
   FpcDatePipe,
   FpcItemCardComponent,
+  FpcActivityListComponent,
+  FpcAttachmentListComponent,
+  FpcCommentsComponent,
+  FpcEditableTextComponent,
+  type FpcActivity,
+  type FpcComment,
 } from '@forepath/shared/frontend/ui-components';
-import { Actions, ofType } from '@ngrx/effects';
-import { filter, firstValueFrom, pairwise, take } from 'rxjs';
-
-import { formatBillingClockRange } from '../billing-format';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import {
-  BILLING_MODAL_TRANSITION_MS,
-  hideBillingModal,
-  restoreUnderlyingBillingModal,
-  showBillingModal,
-  swapToOverlayBillingModal,
-  watchBillingMutationModalClose,
-  type BillingModalSwapState,
-} from '../billing-modal';
+  MODAL_TRANSITION_MS,
+  hideModal,
+  restoreUnderlyingModal,
+  showModal,
+  swapToOverlayModal,
+  watchMutationModalClose,
+  type ModalSwapState,
+} from '@forepath/shared/frontend/util-modal-flow';
+import { Actions, ofType } from '@ngrx/effects';
+import { filter, firstValueFrom, pairwise, take, map } from 'rxjs';
+
 import { getUnavailableLabel, isProjectTimeEntryBilled } from '../billing-status-labels';
 import { ProjectMilestoneSelectComponent } from '../project-milestone-select/project-milestone-select.component';
 import {
@@ -98,8 +96,6 @@ import {
 } from '../project-ticket-activity-labels';
 import { ProjectTicketEditorComponent } from '../project-ticket-editor/project-ticket-editor.component';
 import { projectTicketLaneStatusLabel } from '../project-ticket-lane-status-label';
-import { dbBulkSummary, dbCopyIdItem, dbOpenItem, DB_DL_DELETE } from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { timeEntryBillingState } from '../shared/table-states';
 
 import {
@@ -133,17 +129,15 @@ interface ProjectTicketDetailSubtaskRow {
   selector: 'framework-project-board',
   standalone: true,
   imports: [
+    FpcLaneBoardComponent,
     FpcItemCardComponent,
     FpcDatePipe,
-    FpcSectionRowComponent,
-    FpcSectionColumnComponent,
     CommonModule,
     FormsModule,
     ProjectMilestoneSelectComponent,
     ProjectTicketEditorComponent,
     FpcAlertComponent,
     FpcBadgeComponent,
-    FpcBoardLaneComponent,
     FpcBreadcrumbItemComponent,
     FpcBreadcrumbsComponent,
     FpcButtonComponent,
@@ -156,18 +150,16 @@ interface ProjectTicketDetailSubtaskRow {
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcLabelComponent,
-    FpcLaneHeaderComponent,
     FpcListToolbarComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcProgressComponent,
     FpcSearchFieldComponent,
     FpcSpinnerComponent,
-    FpcTabComponent,
-    FpcTabGroupComponent,
-    FpcListEditorComponent,
-    FpcListEditorItemDirective,
-    FpcListEditorItemActionsDirective,
+    FpcActivityListComponent,
+    FpcAttachmentListComponent,
+    FpcCommentsComponent,
+    FpcEditableTextComponent,
   ],
   templateUrl: './project-board.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -180,7 +172,6 @@ export class ProjectBoardComponent implements OnInit {
   copyText(value: string): void {
     fpcCopyText(value);
   }
-  readonly commentInputAriaLabel = $localize`:@@featureProjectBoard-commentPlaceholder:Add a comment...`;
   readonly laneSearchPlaceholder = $localize`:@@featureProjectBoard-searchLanePlaceholder:Search tickets`;
   readonly laneSearchAriaLabel = $localize`:@@featureProjectBoard-searchLaneLabel:Search tickets`;
   readonly addTitle = $localize`:@@featureProjectBoard-add:Add`;
@@ -195,13 +186,11 @@ export class ProjectBoardComponent implements OnInit {
   @Input({ required: true }) projectId!: string;
   @Input() isAdmin = false;
 
-  private readonly detailTitleInputRef = viewChild<ElementRef<HTMLInputElement>>('detailTitleInput');
-
   readonly detailModalOpen = signal(false);
   readonly createModalOpen = signal(false);
   readonly createTimeModalOpen = signal(false);
   readonly deleteTicketConfirmModalOpen = signal(false);
-  private readonly ticketsFacade = inject(ProjectTicketsFacade);
+  protected readonly ticketsFacade = inject(ProjectTicketsFacade);
   private readonly ticketsService = inject(ProjectTicketsService);
   private readonly milestonesFacade = inject(ProjectMilestonesFacade);
   private readonly timeEntriesFacade = inject(ProjectTimeEntriesFacade);
@@ -212,25 +201,22 @@ export class ProjectBoardComponent implements OnInit {
 
   /** Lanes: one stacked `fpc-data-table` per lane; rows drag between the lanes of this group. */
   readonly laneDropGroup = 'decabill-project-board-lanes';
-  /** Lanes render every ticket (variable-height cards; drag and drop is off in the table's virtual mode). */
-  readonly laneVirtualThreshold = Number.MAX_SAFE_INTEGER;
   readonly lanes = BOARD_LANE_STATUSES;
+  readonly boardLanes: readonly FpcLane[] = BOARD_LANE_STATUSES.map((id) => ({
+    id,
+    label: projectTicketLaneStatusLabel(id),
+  }));
   readonly statusOptions = ALL_TICKET_STATUSES;
   readonly priorityOptions = PRIORITY_OPTIONS;
-  readonly selectedLane = signal<BoardLaneStatus>('todo');
-  readonly activityOccurredAtFormat = 'MMM d, y, h:mm a';
+  readonly selectedLane = signal<string>('todo');
 
   readonly createParentId = signal<string | null>(null);
   readonly descriptionDraft = signal('');
-  readonly commentBody = signal('');
-  readonly detailTitleEditing = signal(false);
-  readonly detailTitleDraft = signal('');
 
   readonly ticketPendingDelete = signal<{ id: string; title: string } | null>(null);
 
   private lastDetailIdForDraft: string | null = null;
-  private detailTitleEditSyncDetailId: string | null = null;
-  private readonly detailModalSwap: BillingModalSwapState = { suspended: false };
+  private readonly detailModalSwap: ModalSwapState = { suspended: false };
   /** Bumps on each {@link openTicketDetailFlow} so stale load completions cannot reopen the modal. */
   private ticketDetailOpenGeneration = 0;
 
@@ -297,6 +283,12 @@ export class ProjectBoardComponent implements OnInit {
       ProjectTicketBoardRow[]
     >;
   });
+  /** Lanes whose tickets are all hidden by the search or the filter. */
+  readonly filteredLanes = computed(() =>
+    this.lanes.filter(
+      (lane) => (this.laneRowsByStatus()?.[lane]?.length ?? 0) > 0 && this.laneTableRows()[lane].length === 0,
+    ),
+  );
   readonly hiddenMatchesTitle = $localize`:@@featureProjectBoard-moreMatchesTitle:Matches in other statuses (for example closed tickets) — show them in the table with all statuses`;
   /** Removable chips of the applied filters (status when not the default board statuses, priority). */
   readonly ticketChips = computed((): FpcFilterChip[] => [
@@ -371,8 +363,6 @@ export class ProjectBoardComponent implements OnInit {
   readonly loadingList$ = this.ticketsFacade.loadingList$;
   readonly detail$ = this.ticketsFacade.detail$;
   readonly detailBreadcrumb$ = this.ticketsFacade.detailBreadcrumb$;
-  readonly comments$ = this.ticketsFacade.comments$;
-  readonly activity$ = this.ticketsFacade.activity$;
   readonly loadingDetail$ = this.ticketsFacade.loadingDetail$;
   readonly saving$ = this.ticketsFacade.saving$;
   readonly error$ = this.ticketsFacade.error$;
@@ -386,11 +376,40 @@ export class ProjectBoardComponent implements OnInit {
   readonly detail = toSignal(this.detail$, { initialValue: null as ProjectTicketResponse | null });
   readonly saving = toSignal(this.saving$, { initialValue: false });
   readonly ticketTimeEntries = toSignal(this.ticketTimeEntries$, { initialValue: [] as ProjectTimeEntryResponse[] });
-  readonly activity = toSignal(this.activity$, { initialValue: [] as ProjectTicketActivityResponse[] });
+  /** Oldest first, as the server sends them. Comments of our staff show no address to customers. */
+  readonly comments = toSignal(
+    this.ticketsFacade.comments$.pipe(
+      map((comments) =>
+        comments.map(
+          (comment): FpcComment => ({
+            ...comment,
+            author:
+              comment.userEmail ||
+              (comment.authorIsStaff ? $localize`:@@featureProjectBoard-commentAuthorSupport:Support` : null),
+          }),
+        ),
+      ),
+    ),
+  );
+  readonly activity = toSignal(
+    this.ticketsFacade.activity$.pipe(
+      map((entries) =>
+        entries.map(
+          (entry): FpcActivity => ({
+            id: entry.id,
+            at: entry.occurredAt,
+            label: projectTicketActivityActionLabel(entry.actionType),
+            tone: projectTicketActivityActionBadgeTone(entry.actionType),
+            actor: entry.actorEmail,
+          }),
+        ),
+      ),
+    ),
+    { initialValue: [] },
+  );
 
   readonly subtasksLabel = $localize`:@@featureProjectBoard-subtasksHeading:Subtasks`;
   readonly timeEntriesLabel = $localize`:@@featureProjectBoard-timeEntriesHeading:Time entries`;
-  readonly activityLabel = $localize`:@@featureProjectBoard-activityHeading:Activity`;
   readonly subtaskRowId = (row: ProjectTicketDetailSubtaskRow): string => row.ticket.id;
   /** Subtasks of the open ticket (tree order, indented by depth): State (lane) · Ticket · Priority. */
   readonly subtaskColumns: FpcTableColumn<ProjectTicketDetailSubtaskRow>[] = [
@@ -454,32 +473,6 @@ export class ProjectBoardComponent implements OnInit {
       priority: 2,
     },
   ];
-  /** Ticket activity feed: State (readable action) · Time · Actor. */
-  readonly activityColumns: FpcTableColumn<ProjectTicketActivityResponse>[] = [
-    {
-      id: 'action',
-      label: $localize`:@@featureProjectBoard-colAction:Action`,
-      type: 'state',
-      state: (event) => ({
-        label: this.activityActionLabel(event.actionType),
-        tone: this.activityActionBadgeTone(event.actionType),
-      }),
-      iconOnly: false,
-    },
-    {
-      id: 'time',
-      label: $localize`:@@featureProjectDetail-colTime:Time`,
-      value: (event) => event.occurredAt,
-      required: true,
-      priority: 1,
-    },
-    {
-      id: 'actor',
-      label: $localize`:@@featureProjectBoard-colActor:Actor`,
-      value: (event) => event.actorEmail ?? '',
-      priority: 1,
-    },
-  ];
   readonly ticketTimeLoading = toSignal(this.ticketTimeLoading$, { initialValue: false });
   /** Server paging of the open ticket's time entries (replace-page; the store loads page 1 when a ticket opens). */
   readonly ticketTimeTotal = toSignal(this.timeEntriesFacade.ticketTotal$, { initialValue: 0 });
@@ -524,17 +517,6 @@ export class ProjectBoardComponent implements OnInit {
         this.descriptionDraft.set(d.content ?? '');
       }
     });
-
-    effect(() => {
-      const id = this.detail()?.id ?? null;
-
-      if (id === this.detailTitleEditSyncDetailId) {
-        return;
-      }
-
-      this.detailTitleEditSyncDetailId = id;
-      this.detailTitleEditing.set(false);
-    });
   }
 
   ngOnInit(): void {
@@ -566,7 +548,7 @@ export class ProjectBoardComponent implements OnInit {
         this.createTimeModalOpen() ? $localize`:@@featureProjectBoard-timeEntryCreatedToast:Time entry added.` : null,
     });
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.saving$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -589,22 +571,22 @@ export class ProjectBoardComponent implements OnInit {
         this.openTicketDetailFlow(ticket.id);
       });
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.ticketTimeSaving$,
       error$: this.timeEntriesFacade.mutationError$,
       open: this.createTimeModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.resetTicketTimeForm();
-        // `hideBillingModal` does not emit `fpc-modal` `(closed)`, so restore here (cancel still uses `(closed)`).
-        restoreUnderlyingBillingModal({
+        // `hideModal` does not emit `fpc-modal` `(closed)`, so restore here (cancel still uses `(closed)`).
+        restoreUnderlyingModal({
           underlyingOpen: this.detailModalOpen,
           swapState: this.detailModalSwap,
         });
       },
     });
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.saving$,
       error$: this.mutationError$,
       open: this.deleteTicketConfirmModalOpen,
@@ -765,12 +747,6 @@ export class ProjectBoardComponent implements OnInit {
     return projectTicketLaneStatusLabel(status);
   }
 
-  onSelectedLaneTabChange(tabId: string | null): void {
-    if (tabId && (this.lanes as readonly string[]).includes(tabId)) {
-      this.selectedLane.set(tabId as BoardLaneStatus);
-    }
-  }
-
   milestoneLabel(milestoneId: string | null | undefined): string {
     if (!milestoneId) {
       return $localize`:@@featureProjectBoard-milestoneNone:None`;
@@ -785,14 +761,6 @@ export class ProjectBoardComponent implements OnInit {
 
   priorityLabel(priority: ProjectTicketPriority): string {
     return projectTicketPriorityLabel(priority);
-  }
-
-  activityActionLabel(actionType: string): string {
-    return projectTicketActivityActionLabel(actionType);
-  }
-
-  activityActionBadgeTone(actionType: string): FpcBadgeTone {
-    return projectTicketActivityActionBadgeTone(actionType);
   }
 
   ticketPriorityBadgeTone(priority: ProjectTicketPriority): FpcBadgeTone {
@@ -835,17 +803,17 @@ export class ProjectBoardComponent implements OnInit {
     this.detailModalSwap.suspended = false;
     const closingOverlay = this.createModalOpen() || this.createTimeModalOpen() || this.deleteTicketConfirmModalOpen();
 
-    hideBillingModal(this.createModalOpen);
-    hideBillingModal(this.createTimeModalOpen);
-    hideBillingModal(this.deleteTicketConfirmModalOpen);
+    hideModal(this.createModalOpen);
+    hideModal(this.createTimeModalOpen);
+    hideModal(this.deleteTicketConfirmModalOpen);
 
     const wasOpen = this.detailModalOpen();
 
     if (wasOpen) {
-      hideBillingModal(this.detailModalOpen);
+      hideModal(this.detailModalOpen);
     }
 
-    const closeMs = wasOpen || closingOverlay ? BILLING_MODAL_TRANSITION_MS : 0;
+    const closeMs = wasOpen || closingOverlay ? MODAL_TRANSITION_MS : 0;
 
     setTimeout(() => {
       if (generation !== this.ticketDetailOpenGeneration) {
@@ -865,7 +833,7 @@ export class ProjectBoardComponent implements OnInit {
           return;
         }
 
-        showBillingModal(this.detailModalOpen);
+        showModal(this.detailModalOpen);
       });
     }, closeMs);
   }
@@ -877,9 +845,7 @@ export class ProjectBoardComponent implements OnInit {
 
   onDetailModalClosed(): void {
     this.detailModalSwap.suspended = false;
-    this.detailTitleEditing.set(false);
     this.ticketsFacade.closeDetail();
-    this.commentBody.set('');
   }
 
   showCreateTicketModal(): void {
@@ -887,7 +853,7 @@ export class ProjectBoardComponent implements OnInit {
 
     this.createParentId.set(null);
     this.resetCreateForm();
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
   }
 
   showCreateSubtaskModal(): void {
@@ -906,7 +872,7 @@ export class ProjectBoardComponent implements OnInit {
       milestoneId: parent.milestoneId ?? undefined,
     };
 
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.detailModalOpen,
       overlayOpen: this.createModalOpen,
       swapState: this.detailModalSwap,
@@ -914,7 +880,7 @@ export class ProjectBoardComponent implements OnInit {
   }
 
   onCreateModalClosed(): void {
-    restoreUnderlyingBillingModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.detailModalOpen,
       swapState: this.detailModalSwap,
     });
@@ -923,7 +889,7 @@ export class ProjectBoardComponent implements OnInit {
   }
 
   closeCreateModal(): void {
-    hideBillingModal(this.createModalOpen);
+    hideModal(this.createModalOpen);
     this.onCreateModalClosed();
   }
 
@@ -984,7 +950,7 @@ export class ProjectBoardComponent implements OnInit {
     if (!this.isAdmin || ticket.locked) return;
 
     this.ticketPendingDelete.set({ id: ticket.id, title: ticket.title });
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.detailModalOpen,
       overlayOpen: this.deleteTicketConfirmModalOpen,
       swapState: this.detailModalSwap,
@@ -992,7 +958,7 @@ export class ProjectBoardComponent implements OnInit {
   }
 
   onDeleteTicketConfirmModalClosed(): void {
-    restoreUnderlyingBillingModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.detailModalOpen,
       swapState: this.detailModalSwap,
     });
@@ -1019,7 +985,7 @@ export class ProjectBoardComponent implements OnInit {
     if (!this.isAdmin || !this.detail()?.id || this.detail()?.locked) return;
 
     this.resetTicketTimeForm();
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.detailModalOpen,
       overlayOpen: this.createTimeModalOpen,
       swapState: this.detailModalSwap,
@@ -1027,7 +993,7 @@ export class ProjectBoardComponent implements OnInit {
   }
 
   onCreateTimeModalClosed(): void {
-    restoreUnderlyingBillingModal({
+    restoreUnderlyingModal({
       underlyingOpen: this.detailModalOpen,
       swapState: this.detailModalSwap,
     });
@@ -1076,10 +1042,6 @@ export class ProjectBoardComponent implements OnInit {
     return entry.startedAt;
   }
 
-  activityTime(event: ProjectTicketActivityResponse): string {
-    return event.occurredAt;
-  }
-
   subtaskDepth(row: ProjectTicketDetailSubtaskRow): number {
     return row.depth;
   }
@@ -1109,47 +1071,6 @@ export class ProjectBoardComponent implements OnInit {
     return new Date(this.timeFormEndedAt).getTime() > new Date(this.timeFormStartedAt).getTime();
   }
 
-  onDetailTitleClick(ticket: ProjectTicketResponse): void {
-    if (!this.isAdmin || ticket.locked) return;
-
-    this.detailTitleDraft.set(ticket.title);
-    this.detailTitleEditing.set(true);
-    afterNextRender(
-      () => {
-        this.detailTitleInputRef()?.nativeElement?.querySelector('input')?.focus() ??
-          this.detailTitleInputRef()?.nativeElement?.focus();
-      },
-      { injector: this.injector },
-    );
-  }
-
-  onDetailTitleBlur(): void {
-    const d = this.detail();
-
-    if (!d || !this.detailTitleEditing() || !this.isAdmin || d.locked) {
-      return;
-    }
-
-    const trimmed = this.detailTitleDraft().trim();
-    const current = d.title.trim();
-
-    if (trimmed === current) {
-      this.detailTitleEditing.set(false);
-
-      return;
-    }
-
-    if (!trimmed.length) {
-      this.detailTitleDraft.set(d.title);
-      this.detailTitleEditing.set(false);
-
-      return;
-    }
-
-    this.ticketsFacade.update(this.projectId, d.id, { title: trimmed });
-    this.detailTitleEditing.set(false);
-  }
-
   onDescriptionDraftCommit(): void {
     const d = this.detail();
 
@@ -1162,12 +1083,7 @@ export class ProjectBoardComponent implements OnInit {
     this.ticketsFacade.update(this.projectId, d.id, { content });
   }
 
-  onTicketAttachmentSelected(event: Event, ticket: ProjectTicketResponse): void {
-    const input = event.target as HTMLInputElement;
-    const files = Array.from(input.files ?? []);
-
-    if (files.length === 0) return;
-
+  uploadTicketAttachments(files: readonly File[], ticket: ProjectTicketResponse): void {
     for (const file of files) {
       this.ticketsService
         .uploadAttachment(this.projectId, ticket.id, file)
@@ -1180,19 +1096,14 @@ export class ProjectBoardComponent implements OnInit {
             }),
         });
     }
-
-    input.value = '';
   }
-
-  /** Accessible row name of an attachment in the list editor (remove button, announcements). */
-  readonly attachmentItemLabel = (attachment: ProjectTicketAttachmentResponse): string => attachment.fileName;
 
   downloadTicketAttachment(attachment: ProjectTicketAttachmentResponse, ticket: ProjectTicketResponse): void {
     this.ticketsService
       .downloadAttachment(this.projectId, ticket.id, attachment.id)
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (blob) => this.saveBlob(blob, attachment.fileName),
+        next: (blob) => saveFile(blob, attachment.fileName),
         error: (error: unknown) =>
           this.notify.error(error, {
             fallback: $localize`:@@featureProjectBoard-attachmentDownloadFailedToast:${attachment.fileName}:fileName: could not be downloaded.`,
@@ -1215,36 +1126,11 @@ export class ProjectBoardComponent implements OnInit {
       });
   }
 
-  private saveBlob(blob: Blob, filename: string): void {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
-  }
-
-  submitComment(): void {
-    const ticketId = this.detail()?.id;
-    const body = this.commentBody().trim();
-
-    if (!ticketId || !body || this.detail()?.locked) return;
-
-    this.ticketsFacade.addComment(this.projectId, ticketId, body);
-    this.commentBody.set('');
-  }
-
   /** A lane card dropped on another lane: same status update as before, admins and unlocked tickets only. */
-  onLaneRowDrop(event: FpcTableRowDropEvent<ProjectTicketBoardRow>): void {
-    const status = event.toData as BoardLaneStatus;
-    const ticket = event.row.ticket;
-
-    if (!(this.lanes as readonly string[]).includes(status) || ticket.status === status) return;
-
+  onLaneRowMove({ row: { ticket }, toLane }: FpcLaneMoveEvent<ProjectTicketBoardRow>): void {
     if (!this.isTicketDraggable(ticket)) return;
 
-    this.ticketsFacade.update(this.projectId, ticket.id, { status });
+    this.ticketsFacade.update(this.projectId, ticket.id, { status: toLane as BoardLaneStatus });
   }
 
   private resetCreateForm(): void {

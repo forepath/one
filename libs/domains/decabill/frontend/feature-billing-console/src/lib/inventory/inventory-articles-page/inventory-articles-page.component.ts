@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { InventoryFacade, type InventoryArticle } from '@forepath/decabill/frontend/data-access-billing-console';
+import { dbCopyIdItem, dbOpenItem, DB_DL_EDIT } from '@forepath/decabill/frontend/ui-texts';
 import {
   FpcButtonComponent,
   fpcCopyText,
@@ -13,9 +14,8 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal } from '@forepath/shared/frontend/util-modal-flow';
 
-import { showBillingModal } from '../../billing-modal';
-import { dbCopyIdItem, dbOpenItem, DB_DL_EDIT } from '../../shared/data-list';
 import { dbServerPaging } from '../../shared/server-paging';
 import { InventoryArticleFormComponent } from '../inventory-article-form/inventory-article-form.component';
 import { InventoryLabelPrintDialogComponent } from '../inventory-label-print-dialog/inventory-label-print-dialog.component';
@@ -138,11 +138,11 @@ export class InventoryArticlesPageComponent implements OnInit, OnDestroy {
 
   openForm(article: InventoryArticle | null): void {
     this.editArticle.set(article);
-    showBillingModal(this.formOpen);
+    showModal(this.formOpen);
   }
 
   openLabels(): void {
-    if (this.selected().length > 0) showBillingModal(this.labelOpen);
+    if (this.selected().length > 0) showModal(this.labelOpen);
   }
 
   onRowAction(row: InventoryArticle, action: string): void {

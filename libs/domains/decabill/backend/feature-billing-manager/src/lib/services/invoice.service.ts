@@ -1,63 +1,68 @@
+import { mapDocumentTermsToResponse, normalizeDocumentNote } from '@decabill/documents-api';
+import { DeliverableDocumentType, DocumentDeliveryChannel, OUTPUT_API, type OutputApi } from '@decabill/output-api';
+import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
+import {
+  type CustomerReferenceSnapshot,
+  CUSTOMERS,
+  type CustomersApi,
+  mergeCustomerReferences,
+  toCustomerReferencesPayload,
+  TRUST_SCORES,
+  type TrustScoresApi,
+} from '@decabill/profiles-api';
+import { EUR_LIMITS, type EurLimitsApi } from '@decabill/tax-currency-api';
+import {
+  invoiceCountsTowardOssLedger,
+  type LineItemInput,
+  OSS_THRESHOLD,
+  type OssThresholdApi,
+  TAX_CALCULATION,
+  TAX_CONTEXT,
+  type TaxCalculationApi,
+  TaxCategory,
+  type TaxContextApi,
+} from '@decabill/tax-currency-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
 import { isAutoPaymentBlocking } from '../constants/auto-payment-status.constants';
-import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
-import { mapDocumentTermsToResponse } from '../dto/document-terms.dto';
 import type { InvoiceDetailResponseDto } from '../dto/invoice-detail-response.dto';
 import type { InvoiceResponseDto } from '../dto/invoice-response.dto';
 import type { InvoicePromotionApplicationDraft } from '../dto/promotion.dto';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { InvoiceCreditDocumentEntity } from '../entities/invoice-credit-document.entity';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../inventory/utils/inventory-article-references.util';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEmailsService } from '../notifications/invoices/invoices-emails.service';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { ProjectEffortReportService } from '../projects/services/project-effort-report.service';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
 import { InvoiceVoidDocumentsRepository } from '../repositories/invoice-void-documents.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { mapInvoiceToSearchDocument } from '../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
-import { PreferredLetterService } from '../spooler/preferred-letter.service';
-import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
+import { mapInvoiceToSearchDocument } from '../search/invoices/invoices-search-document.utils';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
-import {
-  type CustomerReferenceSnapshot,
-  mergeCustomerReferences,
-  toCustomerReferencesPayload,
-} from '../utils/customer-reference.utils';
-import { normalizeDocumentNote } from '../utils/document-note.utils';
-import { renderLocalizedText, type LocalizedText } from '../utils/line-text.util';
+import { type LocalizedText, renderLocalizedText } from '../utils/line-text.util';
 import { resolveManualSentAt } from '../utils/manual-delivery.util';
-import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { roundMoney } from '../utils/settlement-state.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
+import { unconvertedEurLimits } from '../utils/unconverted-eur-limits.utils';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { buildCreditNoteNumber } from './e-invoice-document-options';
-import { EurLimitService } from './eur-limit.service';
 import { InvoiceIssuanceService } from './invoice-issuance.service';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfService } from './invoice-pdf.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { resolveInvoicingPeriod } from './invoicing-period.util';
-import { OssThresholdService } from './oss-threshold.service';
 import { PromotionApplicationService } from './promotion-application.service';
 import { resolvePurchaseOrderReference } from './purchase-order-reference.util';
-import type { LineItemInput } from './tax-calculation.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 export interface CreateInvoiceDraftParams {
   subscriptionId?: string;
@@ -81,37 +86,36 @@ export interface CreateInvoiceDraftParams {
 }
 
 /** Without the injected service (unit tests) limits compare unconverted amounts. */
-const UNCONVERTED_LIMITS = new EurLimitService();
 
 @Injectable()
 export class InvoiceService {
   constructor(
     private readonly invoicesRepository: InvoicesRepository,
     private readonly invoiceLineItemsRepository: InvoiceLineItemsRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly taxCalculationService: TaxCalculationService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
     private readonly invoicePdfService: InvoicePdfService,
     private readonly invoiceVoidDocumentsRepository: InvoiceVoidDocumentsRepository,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
-    private readonly auditLog: BillingAuditLogService,
+    private readonly billingEmailPublisher: InvoicesEmailsService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly projectEffortReportService: ProjectEffortReportService,
     private readonly invoicePromotionApplicationsRepository: InvoicePromotionApplicationsRepository,
     private readonly promotionApplicationService: PromotionApplicationService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly customerTrustScoreService: CustomerTrustScoreService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
-    private readonly ossThresholdService: OssThresholdService,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    private readonly billingNotificationPublisher: InvoicesEventsService,
+    @Inject(TRUST_SCORES) private readonly customerTrustScoreService: TrustScoresApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
+    @Inject(OSS_THRESHOLD) private readonly ossThresholdService: OssThresholdApi,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
-    @Optional() private readonly preferredLetter?: PreferredLetterService,
-    @Optional() private readonly eurLimits?: EurLimitService,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
+    @Optional() @Inject(EUR_LIMITS) private readonly eurLimits?: EurLimitsApi,
   ) {}
 
   async createAndIssue(params: CreateInvoiceDraftParams): Promise<{ invoiceRefId: string; invoiceNumber?: string }> {
@@ -221,10 +225,7 @@ export class InvoiceService {
     });
 
     this.billingNotificationPublisher.publishInvoice('invoice.created', invoice);
-    this.billingSearchIndexService.scheduleUpsert(
-      'invoices',
-      mapInvoiceToSearchDocument(invoice, getRequiredTenantId()),
-    );
+    this.searchIndex.scheduleUpsert('invoices', mapInvoiceToSearchDocument(invoice, getRequiredTenantId()));
 
     return invoice;
   }
@@ -390,7 +391,7 @@ export class InvoiceService {
       }
 
       // Customers who prefer letters also get the credit note posted (in addition to the email).
-      await this.preferredLetter?.sendIfPreferred({
+      await this.output?.sendPreferredLetter({
         documentType: DeliverableDocumentType.CREDIT_NOTE,
         documentId: invoiceId,
         documentNumber: buildCreditNoteNumber(invoice.invoiceNumber),
@@ -905,7 +906,7 @@ export class InvoiceService {
     const belowMinimum =
       open &&
       balance > 0 &&
-      !(this.eurLimits ?? UNCONVERTED_LIMITS).meetsMinCheckoutPaymentSync(balance, invoice.currency);
+      !(this.eurLimits ?? unconvertedEurLimits).meetsMinCheckoutPaymentSync(balance, invoice.currency);
     const payable = open && balance > 0 && !belowMinimum && !isAutoPaymentBlocking(invoice.autoPaymentStatus);
     const previewable = invoice.status !== InvoiceStatus.DRAFT;
     const voided = invoice.status === InvoiceStatus.VOID;

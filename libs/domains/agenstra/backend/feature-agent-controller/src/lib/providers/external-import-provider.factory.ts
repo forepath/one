@@ -1,10 +1,8 @@
+import type { ExternalContextImportProvider } from '@forepath/agenstra/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
-
-import type { ExternalContextImportProvider } from './external-import-provider.interface';
 
 /**
  * Resolves external context import implementations by provider id (e.g. {@code atlassian}).
- * Same registration model as {@link ProvisioningProviderFactory}.
  */
 @Injectable()
 export class ExternalImportProviderFactory {

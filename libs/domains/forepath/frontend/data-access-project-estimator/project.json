@@ -4,6 +4,11 @@
   "sourceRoot": "libs/domains/forepath/frontend/data-access-project-estimator/src",
   "prefix": "forepath",
   "projectType": "library",
-  "tags": ["domain:forepath", "scope:frontend", "type:data-access"],
+  "tags": [
+    "domain:forepath",
+    "scope:frontend",
+    "type:data-access",
+    "license:source-available"
+  ],
   "targets": {}
 }

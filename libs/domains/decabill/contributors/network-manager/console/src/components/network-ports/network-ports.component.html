@@ -1,0 +1,23 @@
+@if (overview(); as ov) {
+  <fpc-panel-grid stretchLast [columns]="2" data-testid="network-manager-panels">
+    <fpc-panel [title]="title" [span]="2" flush data-testid="network-manager-ports">
+      <fpc-data-table
+        nested
+        [ariaLabel]="title"
+        [columns]="columns"
+        [rows]="ov.listeningPorts"
+        [rowId]="rowId"
+        emptyIcon="ethernet"
+      >
+        <span fpcDataTableEmpty>
+          <fpc-empty-state
+            size="sm"
+            icon="ethernet"
+            i18n-message="@@network-manager-noPorts"
+            message="No listening ports."
+          />
+        </span>
+      </fpc-data-table>
+    </fpc-panel>
+  </fpc-panel-grid>
+}

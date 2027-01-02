@@ -1,6 +1,5 @@
+import type { DocumentBranding } from '@decabill/platform-api';
 import type { OutputLanguage } from '@forepath/shared/backend';
-
-import type { BillingDocumentBranding } from './billing-document-branding-config.service';
 
 export interface InvoicePdfAddressView {
   name: string;
@@ -70,5 +69,5 @@ export interface InvoicePdfViewModel {
   /** Identity short SHA stamped when file signing is enabled. */
   authenticityShortSha?: string;
   /** Logo and accent color (`BILLING_DOCUMENT_*`). */
-  branding: BillingDocumentBranding;
+  branding: DocumentBranding;
 }

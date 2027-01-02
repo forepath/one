@@ -1,13 +1,24 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Req, Res, StreamableFile } from '@nestjs/common';
+import { CUSTOMER_REFERENCES, type CustomerReferencesApi, customerReferencesFromPayload } from '@decabill/profiles-api';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
+import {
+  Inject,
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  Req,
+  Res,
+  StreamableFile,
+} from '@nestjs/common';
 import type { Response } from 'express';
 
 import { DunningOrderGateService } from '../../dunning/services/dunning-order-gate.service';
-import { CustomerReferencesService } from '../../services/customer-references.service';
 import { ShippingPreviewQueryDto, type ShippingPreviewDto } from '../../shipping/dto/shipping.dto';
 import { ShippingPreviewService } from '../../shipping/services/shipping-preview.service';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
-import { customerReferencesFromPayload } from '../../utils/customer-reference.utils';
 import {
   CreateArticleOrderDto,
   DecideArticleOrderDto,
@@ -34,6 +45,7 @@ import { requireUserId } from './customer-delivery-addresses.controller';
 const UUID = new ParseUUIDPipe({ version: '4' });
 
 /** Customer shop catalog: sellable articles, article presentation of plans, pictures. */
+@SignedIn()
 @Controller('shop')
 export class ShopCatalogController {
   constructor(
@@ -96,13 +108,14 @@ export class ShopCatalogController {
 }
 
 /** The calling customer's article orders. */
+@SignedIn()
 @Controller('article-orders')
 export class ArticleOrdersController {
   constructor(
     private readonly orders: ArticleOrdersService,
     private readonly dunningOrderGate: DunningOrderGateService,
     private readonly withdrawal: ArticleOrderWithdrawalService,
-    private readonly customerReferences: CustomerReferencesService,
+    @Inject(CUSTOMER_REFERENCES) private readonly customerReferences: CustomerReferencesApi,
   ) {}
 
   @RequireScopes('orders:write')

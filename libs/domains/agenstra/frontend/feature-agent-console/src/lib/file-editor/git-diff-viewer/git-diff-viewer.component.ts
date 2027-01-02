@@ -22,9 +22,8 @@ import {
   FpcSpinnerComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { MonacoLoaderService } from '@forepath/shared/frontend/util-monaco';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import type { editor } from 'monaco-editor';
-
-import { ThemeService } from '../../theme.service';
 
 /**
  * Decode base64 string to UTF-8 string.

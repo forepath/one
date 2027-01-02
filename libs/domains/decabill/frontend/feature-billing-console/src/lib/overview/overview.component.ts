@@ -14,10 +14,10 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { OWN_CUSTOMER } from '@decabill/profiles-api';
 import {
   BackordersFacade,
   BillingDashboardSocketFacade,
-  CustomerProfileFacade,
   getBillingServerLocationLabel,
   InvoicesFacade,
   isBillingServerOff,
@@ -39,8 +39,18 @@ import {
   type SubscriptionWithServerInfo,
   ContributorNavigationFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import type { Environment } from '@forepath/decabill/frontend/util-configuration';
-import { ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
+import {
+  dbBulkSummary,
+  dbCopyIdItem,
+  dbOpenItem,
+  DB_DL_START,
+  DB_DL_STOP,
+  DB_DL_RESTART,
+  DB_DL_SSH_KEY,
+  DB_DL_CONSOLE,
+} from '@forepath/decabill/frontend/ui-texts';
+import { type Environment, ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcTabGroupComponent,
@@ -68,26 +78,16 @@ import {
   type FpcBadgeTone,
   FpcFormTextDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
 import { combineLatest, distinctUntilChanged, filter, finalize, firstValueFrom, map, pairwise, take } from 'rxjs';
 
-import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../billing-status-labels';
 import {
   collectContributorPages,
   contributorAreaRows,
   type ContributorAreaRow,
 } from '../contributors/contributor-ui.registry';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
-import {
-  dbBulkSummary,
-  dbCopyIdItem,
-  dbOpenItem,
-  DB_DL_START,
-  DB_DL_STOP,
-  DB_DL_RESTART,
-  DB_DL_SSH_KEY,
-  DB_DL_CONSOLE,
-} from '../shared/data-list';
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
 import { dbServerPaging } from '../shared/server-paging';
 import { ServiceNameComponent } from '../shared/service-name/service-name.component';
 import {
@@ -146,7 +146,7 @@ export class OverviewComponent implements OnInit {
   private readonly notify = inject(NotifyService);
   private readonly backordersFacade = inject(BackordersFacade);
   private readonly projectsFacade = inject(ProjectsFacade);
-  private readonly customerProfileFacade = inject(CustomerProfileFacade);
+  private readonly customerProfileFacade = inject(offeredToken(OWN_CUSTOMER));
   private readonly invoicesFacade = inject(InvoicesFacade);
 
   readonly sshAccessConfirmModalOpen = signal(false);
@@ -355,10 +355,10 @@ export class OverviewComponent implements OnInit {
   readonly projectsLoading$ = this.projectsFacade.loading$;
   readonly projectsError$ = this.projectsFacade.error$;
 
-  readonly customerProfile$ = this.customerProfileFacade.getCustomerProfile$();
-  readonly customerProfileLoading$ = this.customerProfileFacade.getCustomerProfileLoading$();
-  readonly isCustomerProfileComplete$ = this.customerProfileFacade.isCustomerProfileComplete$();
-  readonly isCustomerProfileComplete = toSignal(this.customerProfileFacade.isCustomerProfileComplete$(), {
+  readonly customerProfile$ = this.customerProfileFacade.profile$;
+  readonly customerProfileLoading$ = this.customerProfileFacade.loading$;
+  readonly isCustomerProfileComplete$ = this.customerProfileFacade.isComplete$;
+  readonly isCustomerProfileComplete = toSignal(this.customerProfileFacade.isComplete$, {
     initialValue: false,
   });
   private readonly shopFacade = inject(ShopFacade);
@@ -378,7 +378,7 @@ export class OverviewComponent implements OnInit {
   // --- Tabs: services and the add-on areas with their own page (e.g. Interconnect's networks) ---------------------
   private readonly route = inject(ActivatedRoute);
   private readonly contributorNavigationFacade = inject(ContributorNavigationFacade);
-  private readonly contributorPages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).customer;
+  private readonly contributorPages = collectContributorPages(inject(CONTRIBUTOR_UI_MODULES)).customer;
 
   /** Add-on areas the backend lists for the user that have a console page. */
   readonly addonAreas = toSignal(
@@ -487,7 +487,7 @@ export class OverviewComponent implements OnInit {
     this.backordersFacade.loadBackorders();
     this.projectsFacade.loadProjects();
     this.projectsFacade.loadCatalogSummary();
-    this.customerProfileFacade.loadCustomerProfile();
+    this.customerProfileFacade.load();
     this.shopFacade.loadDeliveryAddresses();
     this.shipmentsFacade.loadSummary();
     this.invoicesFacade.loadInvoicesSummary();
@@ -600,7 +600,7 @@ export class OverviewComponent implements OnInit {
     this.sshRevealError = null;
     this.sshRevealLoading = false;
     this.revealedSshPrivateKey = null;
-    showBillingModal(this.sshAccessConfirmModalOpen);
+    showModal(this.sshAccessConfirmModalOpen);
   }
 
   confirmSshAccessReveal(): void {
@@ -626,8 +626,8 @@ export class OverviewComponent implements OnInit {
           this.serverInfoFacade.markSshAccessGranted(target.subscription.id);
           this.revealedSshPrivateKey = response.privateKey;
           this.sshAccessKeyCopied = false;
-          hideBillingModal(this.sshAccessConfirmModalOpen);
-          showBillingModal(this.sshAccessDisplayModalOpen);
+          hideModal(this.sshAccessConfirmModalOpen);
+          showModal(this.sshAccessDisplayModalOpen);
         },
         error: (error: unknown) => {
           const status =
@@ -649,7 +649,7 @@ export class OverviewComponent implements OnInit {
     this.revealedSshPrivateKey = null;
     this.sshRevealTarget = null;
     this.sshAccessKeyCopied = false;
-    hideBillingModal(this.sshAccessDisplayModalOpen);
+    hideModal(this.sshAccessDisplayModalOpen);
   }
 
   async copySshPrivateKey(): Promise<void> {

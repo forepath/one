@@ -1,14 +1,12 @@
+import { DEFAULT_DNS_PROVIDER, type DnsProvider } from '@forepath/decabill/backend/util-contributor-host';
+import { isValidSubdomainHostname } from '@forepath/shared/backend/util-hostnames';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { isValidSubdomainHostname } from '../../utils/hostname-generator.utils';
-import { DEFAULT_DNS_PROVIDER } from '../constants/dns.constants';
 import type { DnsZoneEntity } from '../entities/dns-zone.entity';
 import { DnsProviderFactory } from '../providers/dns-provider.factory';
-import type { DnsProvider } from '../providers/dns-provider.interface';
 import { DnsZonesRepository } from '../repositories/dns-zones.repository';
-import { normalizeZoneName } from '../utils/dns-name.utils';
 
-import { LEGACY_DEFAULT_BASE_DOMAIN } from './service-hostname-dns.service';
+import { legacyServiceBaseDomain } from './service-hostname-dns.service';
 
 /** A label leased in the hostname zone (`HostnameReservationService.leaseLabel`) and where its record lives. */
 export interface LeasedLabelRecord {
@@ -36,6 +34,11 @@ export class LeasedHostnameDnsService {
     private readonly zonesRepository: DnsZonesRepository,
     private readonly providerFactory: DnsProviderFactory,
   ) {}
+
+  /** Domain of host names that belong to no zone (legacy configuration `DNS_BASE_DOMAIN`). */
+  defaultBaseDomain(): string {
+    return legacyServiceBaseDomain();
+  }
 
   /** FQDN a label gets in the current hostname zone; null when no hostname zone is usable. */
   async fqdnOf(label: string): Promise<string | null> {
@@ -126,7 +129,7 @@ export class LeasedHostnameDnsService {
       zone: null,
       provider,
       zoneRef,
-      baseDomain: normalizeZoneName(process.env['DNS_BASE_DOMAIN']) ?? LEGACY_DEFAULT_BASE_DOMAIN,
+      baseDomain: legacyServiceBaseDomain(),
     };
   }
 }

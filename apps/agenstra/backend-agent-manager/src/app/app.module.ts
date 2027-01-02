@@ -1,4 +1,9 @@
-import { AgentsModule, AgenstraOtelModule } from '@forepath/agenstra/backend/feature-agent-manager';
+import {
+  AGENSTRA_MANAGER_APPLICATION,
+  AgenstraOtelModule,
+  AgentPlatformModule,
+  AgentsModule,
+} from '@forepath/agenstra/backend/feature-agent-manager';
 import {
   CountingThrottlerGuard,
   getAuthenticationMethod,
@@ -7,11 +12,15 @@ import {
   OidcModule,
 } from '@forepath/identity/backend';
 import { MonitoringModule } from '@forepath/shared/backend';
-import { Module } from '@nestjs/common';
+import { AccessCheckModule } from '@forepath/shared/backend/util-access';
+import { type RegistrationSet, RegistrationsModule } from '@forepath/shared/backend/util-contributors';
+import { VersionsModule } from '@forepath/shared/backend/util-versions';
+import { type DynamicModule, Module, type Type } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { createRegistrations } from '../registrations';
 import { typeormConfig } from '../typeorm.config';
 
 const authMethod = getAuthenticationMethod();
@@ -26,7 +35,8 @@ if (authMethod !== 'api-key' && authMethod !== 'oidc' && authMethod !== 'mtls') 
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot(typeormConfig),
+    AccessCheckModule,
+    VersionsModule,
     ThrottlerModule.forRoot(getRateLimitConfig()),
     ...(authMethod === 'oidc' ? [OidcModule] : []),
     AgentsModule,
@@ -43,4 +53,18 @@ if (authMethod !== 'api-key' && authMethod !== 'oidc' && authMethod !== 'mtls') 
     },
   ],
 })
-export class AppModule {}
+export class AppModule {
+  /** `registrations` are the checked areas and contributors of the application. */
+  static register(registrations: RegistrationSet = createRegistrations()): DynamicModule {
+    // Tables of packages are only known after the packages were loaded
+    const entities = [...new Set([...(typeormConfig.entities as Type<unknown>[]), ...registrations.entities])];
+
+    return {
+      module: AppModule,
+      imports: [
+        TypeOrmModule.forRoot({ ...typeormConfig, entities }),
+        RegistrationsModule.forRoot(AGENSTRA_MANAGER_APPLICATION, registrations, [AgentPlatformModule]),
+      ],
+    };
+  }
+}

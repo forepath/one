@@ -19,6 +19,7 @@ import {
   type WorkspaceSearchMatchDto,
   type WorkspaceSearchMode,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { fileIconNameForName } from '@forepath/agenstra/frontend/util-file-tree';
 import {
   FpcAccordionComponent,
   FpcAccordionItemComponent,
@@ -46,8 +47,6 @@ import {
   Subject,
   switchMap,
 } from 'rxjs';
-
-import { fileIconNameForName } from '../file-icon.util';
 
 import { buildPathPrefixSuggestions } from './path-prefix-suggestions.util';
 

@@ -1,21 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { DOCUMENT_TERMS, type DocumentTermsApi, normalizeDocumentNote } from '@decabill/documents-api';
+import type { IssuerProfile } from '@decabill/platform-api';
+import type { CustomerRecord } from '@decabill/profiles-api';
+import { localizeTaxNote } from '@decabill/tax-currency-api';
+import { Inject, Injectable } from '@nestjs/common';
 import { create } from 'xmlbuilder2';
 import type { XMLBuilder } from 'xmlbuilder2/lib/interfaces';
 
 import { EAS_VAT_SCHEME_BY_COUNTRY, type EInvoiceFormatDefinition } from '../constants/e-invoice-format.constants';
-import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { BILLING_MESSAGES } from '../i18n/billing-messages';
-import { normalizeDocumentNote } from '../utils/document-note.utils';
-import { formatPaymentTerms } from '../utils/document-terms.utils';
 
-import type { BillingIssuerConfig } from './billing-issuer-config.service';
 import { assertCustomerPostalAddress, resolveCustomerPostalAddress } from './customer-postal-address.util';
 import type { EInvoiceDocumentOptions } from './e-invoice-document-options';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
 import type { InvoicingPeriod } from './invoicing-period.util';
-import { localizeTaxNote } from './tax-treatment.service';
 
 const NS_INVOICE = 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2';
 const NS_CREDIT_NOTE = 'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2';
@@ -29,12 +28,14 @@ const NS_CBC = 'urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponen
  */
 @Injectable()
 export class EInvoiceUblService {
+  constructor(@Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi) {}
+
   build(
     definition: EInvoiceFormatDefinition,
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
-    buyer: CustomerProfileEntity,
+    issuer: IssuerProfile,
+    buyer: CustomerRecord,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
     options: EInvoiceDocumentOptions,
@@ -194,7 +195,9 @@ export class EInvoiceUblService {
 
     const termsText =
       options.paymentTermsDescription ??
-      (options.includeDocumentTerms ? formatPaymentTerms(invoice.paymentDueDays, language) : undefined);
+      (options.includeDocumentTerms
+        ? this.documentTerms.formatPaymentTerms(invoice.paymentDueDays, language)
+        : undefined);
 
     if (termsText) {
       cbc(doc.ele(NS_CAC, 'cac:PaymentTerms'), 'Note', termsText);

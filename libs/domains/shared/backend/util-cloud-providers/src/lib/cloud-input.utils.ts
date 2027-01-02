@@ -14,6 +14,10 @@ export function requirePattern(value: unknown, pattern: RegExp, label: string): 
   return value;
 }
 
+export function isSshPublicKey(value: string | undefined): boolean {
+  return value !== undefined && SSH_PUBLIC_KEY.test(value.trim());
+}
+
 /** Lower-case name of letters, digits and single hyphens, starting with a letter. */
 export function toResourceName(name: string, maxLength: number): string {
   const slug = name

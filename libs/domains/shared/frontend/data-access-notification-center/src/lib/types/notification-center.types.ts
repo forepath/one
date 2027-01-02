@@ -1,13 +1,13 @@
-/** Severity of a notification (toast colour, list icon). Mirrors the backend `InAppNotificationSeverity`. */
-export type NotificationSeverity = 'success' | 'info' | 'warning' | 'danger';
+import type {
+  NotificationDefaultMessage,
+  NotificationLink,
+  NotificationSeverity,
+  ServerNotificationEvent,
+} from '@forepath/shared/frontend/util-contributor-ui';
+
+export type { NotificationDefaultMessage, NotificationLink, NotificationSeverity, ServerNotificationEvent };
 
 export const NOTIFICATION_SEVERITIES: readonly NotificationSeverity[] = ['success', 'info', 'warning', 'danger'];
-
-/** In-app target of a notification (router commands, never an external URL). */
-export interface NotificationLink {
-  commands: readonly unknown[];
-  queryParams?: Record<string, string | number | boolean | null | undefined>;
-}
 
 /**
  * One entry of the notification center. Server events are stored per user (history, read state, synced across tabs
@@ -67,23 +67,6 @@ export interface NotifyOptions {
   read?: boolean;
   /** The reported problem has cleared already. */
   resolved?: boolean;
-}
-
-/** Plain-text fallback message per language (server events of modules without a console presenter). */
-export interface NotificationDefaultMessage {
-  en?: string;
-  de?: string;
-}
-
-/** Event pushed by the in-app notification socket (`notification`). */
-export interface ServerNotificationEvent {
-  id: string;
-  type: string;
-  severity: NotificationSeverity;
-  occurredAt: string;
-  params: Record<string, string | number | boolean | null>;
-  source: string;
-  defaultMessage?: NotificationDefaultMessage;
 }
 
 /** A stored server event with its read state (history endpoint). */

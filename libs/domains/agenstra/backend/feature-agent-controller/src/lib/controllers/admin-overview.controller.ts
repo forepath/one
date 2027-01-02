@@ -1,25 +1,27 @@
+import { WORKSPACE_ACCESS, type WorkspaceAccessApi } from '@agenstra/workspaces-api';
 import {
+  SignedIn,
   getUserFromRequest,
   isAdministrativeRole,
   type RequestWithUser,
   RequireScopes,
 } from '@forepath/identity/backend';
-import { Controller, ForbiddenException, Get, Query, Req } from '@nestjs/common';
+import { Inject, Controller, ForbiddenException, Get, Query, Req } from '@nestjs/common';
 
 import type { AdminOverviewResponseDto } from '../dto/statistics/admin-overview.dto';
 import { AdminOverviewService } from '../services/admin-overview.service';
-import { ClientsService } from '../services/clients.service';
 
 /**
  * Admin overview (dashboard) of the instance: admins and managers only (enforced here, like the other admin
  * controllers). The workspaces in scope are those the caller may access: every workspace for console admins and
  * managers, member workspaces for PATs (no console-admin bypass for `amr: pat`).
  */
+@SignedIn()
 @Controller('admin/overview')
 @RequireScopes('statistics:admin')
 export class AdminOverviewController {
   constructor(
-    private readonly clientsService: ClientsService,
+    @Inject(WORKSPACE_ACCESS) private readonly clientsService: WorkspaceAccessApi,
     private readonly adminOverviewService: AdminOverviewService,
   ) {}
 

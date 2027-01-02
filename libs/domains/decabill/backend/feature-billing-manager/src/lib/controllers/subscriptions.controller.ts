@@ -1,5 +1,8 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { CUSTOMER_REFERENCES, type CustomerReferencesApi, customerReferencesFromPayload } from '@decabill/profiles-api';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
+  Inject,
   BadRequestException,
   Body,
   Controller,
@@ -28,18 +31,16 @@ import { SubscriptionResponseDto } from '../dto/subscription-response.dto';
 import { SubscriptionsSummaryResponseDto } from '../dto/subscriptions-summary-response.dto';
 import { WithdrawSubscriptionDto } from '../dto/withdraw-subscription.dto';
 import { DunningOrderGateService } from '../dunning/services/dunning-order-gate.service';
-import { CustomerReferencesService } from '../services/customer-references.service';
 import { CustomerServicesService } from '../services/customer-services.service';
 import { MeterBillingService } from '../services/meter-billing.service';
 import { ServiceSuspensionService } from '../services/service-suspension.service';
 import { SubscriptionConfigChangeService } from '../services/subscription-config-change.service';
 import { SubscriptionReferencesService } from '../services/subscription-references.service';
 import { SubscriptionService } from '../services/subscription.service';
-import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
-import { customerReferencesFromPayload } from '../utils/customer-reference.utils';
 import { assertDomainOrderConfirmed } from '../utils/domain-plan.utils';
 import { parseMeterHistoryDateRange } from '../utils/meter-history-date.util';
 
+@SignedIn()
 @Controller('subscriptions')
 export class SubscriptionsController {
   constructor(
@@ -49,7 +50,7 @@ export class SubscriptionsController {
     private readonly serviceSuspension: ServiceSuspensionService,
     private readonly dunningOrderGate: DunningOrderGateService,
     private readonly subscriptionReferences: SubscriptionReferencesService,
-    private readonly customerReferences: CustomerReferencesService,
+    @Inject(CUSTOMER_REFERENCES) private readonly customerReferences: CustomerReferencesApi,
     private readonly customerServices: CustomerServicesService,
   ) {}
 

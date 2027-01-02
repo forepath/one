@@ -1,0 +1,204 @@
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-mcpTimeoutsHeading">Timeouts</h3>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldMcpTimeoutStartup"
+  title="Startup timeout (ms)"
+  forId="agentConfigMcpStartup"
+  i18n-description="@@opencode-fieldMcpTimeoutStartupHelp"
+  description="Max wait for an MCP server to become ready"
+  path="mcp.timeout.startup"
+>
+  <fpc-form-control
+    controlId="agentConfigMcpStartup"
+    controlType="input"
+    inputType="number"
+    [ngModel]="draft.numberValue('mcp.timeout.startup') ?? ''"
+    (ngModelChange)="values.setNumber('mcp.timeout.startup', $event)"
+    [disabled]="draft.isLocked('/mcp/timeout')"
+  />
+</opencode-settings-row>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldMcpTimeoutRequest"
+  title="Request timeout (ms)"
+  forId="agentConfigMcpRequest"
+  i18n-description="@@opencode-fieldMcpTimeoutRequestHelp"
+  description="Max wait for a single MCP request round-trip"
+  path="mcp.timeout.request"
+>
+  <fpc-form-control
+    controlId="agentConfigMcpRequest"
+    controlType="input"
+    inputType="number"
+    [ngModel]="draft.numberValue('mcp.timeout.request') ?? ''"
+    (ngModelChange)="values.setNumber('mcp.timeout.request', $event)"
+    [disabled]="draft.isLocked('/mcp/timeout')"
+  />
+</opencode-settings-row>
+<h3
+  class="agent-config-editor__section-heading agent-config-editor__section-heading--with-lock"
+  opencodeLockHeading="/mcp/servers"
+>
+  <span i18n="@@opencode-mcpServersHeading">Servers</span>
+</h3>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldMcpAllow"
+  title="MCP allowlist"
+  forId="agentConfigMcpAllow"
+  i18n-description="@@opencode-fieldMcpAllowHelp"
+  description="Registry names or custom, one per line"
+  path="mcp_allow"
+>
+  <fpc-form-control
+    controlId="agentConfigMcpAllow"
+    controlType="textarea"
+    [rows]="4"
+    [ngModel]="draft.stringListValue('mcp_allow')"
+    (ngModelChange)="values.setStringList('mcp_allow', $event)"
+    [disabled]="draft.isLocked('/mcp_allow')"
+  />
+  @if (!draft.isLocked('/mcp_allow')) {
+    <div class="agent-config-editor__known-provider-add mt-2">
+      <fpc-form-field
+        forId="agentConfigAllowKnownMcp"
+        i18n-label="@@opencode-addKnownMcpLabel"
+        label="Add known MCP server"
+      >
+        <opencode-catalog-typeahead
+          [search]="mcpSearch"
+          field="mcp_allow"
+          inputId="agentConfigAllowKnownMcp"
+          i18n-placeholder="@@opencode-mcpTypeaheadPlaceholder"
+          placeholder="Search MCP registry..."
+          (picked)="values.appendKnownMcpToList('mcp_allow', $event.name)"
+        />
+      </fpc-form-field>
+      <div class="d-flex justify-content-end mt-1">
+        <fpc-button
+          variant="secondary"
+          [disabled]="draft.stringListItems('mcp_allow').includes(customToken)"
+          (clicked)="values.appendKnownMcpToList('mcp_allow', customToken)"
+          i18n="@@opencode-addCustomMcpAllowDenyToken"
+        >
+          Add “custom”
+        </fpc-button>
+      </div>
+    </div>
+  }
+</opencode-settings-row>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldMcpDeny"
+  title="MCP denylist"
+  forId="agentConfigMcpDeny"
+  i18n-description="@@opencode-fieldMcpDenyHelp"
+  description="Overrides allowlist when both match"
+  path="mcp_deny"
+>
+  <fpc-form-control
+    controlId="agentConfigMcpDeny"
+    controlType="textarea"
+    [rows]="4"
+    [ngModel]="draft.stringListValue('mcp_deny')"
+    (ngModelChange)="values.setStringList('mcp_deny', $event)"
+    [disabled]="draft.isLocked('/mcp_deny')"
+  />
+  @if (!draft.isLocked('/mcp_deny')) {
+    <div class="agent-config-editor__known-provider-add mt-2">
+      <fpc-form-field
+        forId="agentConfigDenyKnownMcp"
+        i18n-label="@@opencode-addKnownMcpLabel"
+        label="Add known MCP server"
+      >
+        <opencode-catalog-typeahead
+          [search]="mcpSearch"
+          field="mcp_deny"
+          inputId="agentConfigDenyKnownMcp"
+          i18n-placeholder="@@opencode-mcpTypeaheadPlaceholder"
+          placeholder="Search MCP registry..."
+          (picked)="values.appendKnownMcpToList('mcp_deny', $event.name)"
+        />
+      </fpc-form-field>
+      <div class="d-flex justify-content-end mt-1">
+        <fpc-button
+          variant="secondary"
+          [disabled]="draft.stringListItems('mcp_deny').includes(customToken)"
+          (clicked)="values.appendKnownMcpToList('mcp_deny', customToken)"
+          i18n="@@opencode-addCustomMcpAllowDenyToken"
+        >
+          Add “custom”
+        </fpc-button>
+      </div>
+    </div>
+  }
+</opencode-settings-row>
+<p class="agent-config-editor__note" i18n="@@opencode-mcpServersHelp">
+  Pick a registry MCP server to seed command/URL and secret names, or add a custom id. Secret values are stored in layer
+  secrets, not in config JSON.
+</p>
+@if (!draft.isLocked('/mcp/servers')) {
+  <div class="agent-config-editor__provider-add">
+    <fpc-form-field forId="agentConfigBuiltinMcp" i18n-label="@@opencode-mcpSelectLabel" label="MCP server">
+      <opencode-catalog-typeahead
+        [search]="mcpSearch"
+        field="servers"
+        inputId="agentConfigBuiltinMcp"
+        i18n-placeholder="@@opencode-mcpTypeaheadPlaceholder"
+        placeholder="Search MCP registry..."
+        (picked)="servers.addRegistryServer($event)"
+      />
+      <div class="d-flex justify-content-end mt-1">
+        @if (allowDeny.customMcpAllowed()) {
+          <fpc-button variant="secondary" (clicked)="toggleCustomServer()" i18n="@@opencode-customMcpOption">
+            Custom MCP server
+          </fpc-button>
+        }
+      </div>
+    </fpc-form-field>
+    @if (servers.isCustomMcpMode() && allowDeny.customMcpAllowed()) {
+      <fpc-form-field forId="agentConfigCustomMcp" i18n-label="@@opencode-customMcpLabel" label="Custom MCP server id">
+        <fpc-input-group>
+          <fpc-form-control
+            controlId="agentConfigCustomMcp"
+            [ngModel]="servers.draftCustomMcpServerId()"
+            (ngModelChange)="servers.draftCustomMcpServerId.set($event)"
+            i18n-placeholder="@@opencode-customMcpPlaceholder"
+            placeholder="my-mcp-server"
+          />
+          <fpc-button
+            fpcInputGroupSuffix
+            variant="secondary"
+            iconOnly
+            [disabled]="!servers.draftCustomMcpServerId().trim()"
+            (clicked)="servers.addCustomMcpServer()"
+            i18n-ariaLabel="@@opencode-addEntry"
+            ariaLabel="Add"
+          >
+            <i class="bi bi-plus" aria-hidden="true"></i>
+          </fpc-button>
+        </fpc-input-group>
+      </fpc-form-field>
+    }
+  </div>
+}
+@if (context.showMcpRuntimeAuth() && locks.isTabLockedByParent('mcp')) {
+  <p class="agent-config-editor__note px-3" i18n="@@opencode-mcpLockedOauthOnly">
+    MCP configuration is locked by a higher layer. You can still authenticate servers on this Environment.
+  </p>
+}
+<opencode-configuration-map-list
+  [entries]="servers.mcpServerEntries()"
+  [entryTemplate]="mcpEntryTpl"
+  [leadingActionsTemplate]="mcpLeadingActionsTpl"
+  [disabled]="draft.isLocked('/mcp/servers')"
+  [showAddChrome]="false"
+  [(expandedKey)]="servers.mcpMapExpandedKey"
+  emptyLabel="No MCP servers yet."
+  ariaLabel="MCP servers"
+  (remove)="entries.removeMapEntry('mcp.servers', $event)"
+/>
+<ng-template #mcpLeadingActionsTpl let-key let-entry="entry">
+  @if (context.showMcpRuntimeAuth() && !entry.deleted) {
+    <opencode-mcp-sign-in-button [entryKey]="key" />
+  }
+</ng-template>
+<ng-template #mcpEntryTpl let-key let-entry="entry"
+  ><opencode-mcp-entry [entryKey]="key" [entry]="entry"
+/></ng-template>

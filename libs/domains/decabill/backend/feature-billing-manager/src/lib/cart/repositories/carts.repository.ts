@@ -1,9 +1,9 @@
+import type { CustomerReferenceSnapshot } from '@decabill/profiles-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, Repository } from 'typeorm';
 
-import type { CustomerReferenceSnapshot } from '../../utils/customer-reference.utils';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { CART_CHECKOUT_CLAIM_TTL_MINUTES } from '../constants/cart.constants';
 import { CartItemEntity } from '../entities/cart-item.entity';
 import { CartEntity } from '../entities/cart.entity';

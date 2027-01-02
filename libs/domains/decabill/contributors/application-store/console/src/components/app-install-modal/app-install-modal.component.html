@@ -1,0 +1,111 @@
+<!-- Steps aside while the dialog about local data or earlier passwords is open. -->
+<fpc-modal
+  size="lg"
+  [open]="open() && !questions.current() && !run.keptData()"
+  (openChange)="open.set($event)"
+  [title]="t.title"
+  [closable]="!run.busy()"
+  [guardClose]="run.busy()"
+  data-testid="app-install-modal"
+>
+  @if (choice.error(); as message) {
+    <fpc-alert variant="danger" [message]="message" class="d-block mb-3" data-testid="app-install-error" />
+  }
+
+  <fpc-stepper
+    [steps]="steps()"
+    [(active)]="active"
+    [busy]="run.busy()"
+    [backLabel]="t.back"
+    [nextLabel]="t.next"
+    [finishLabel]="t.install"
+    (finished)="run.install()"
+  >
+    @if (choice.template() && choice.chosenTarget()) {
+      <fpc-button
+        fpcStepperActions
+        variant="secondary"
+        [title]="t.advancedHint"
+        [disabled]="run.busy() || choice.loading() || choice.invalid().settings || choice.invalid().access"
+        (clicked)="run.customize()"
+        data-testid="app-install-advanced-mode"
+      >
+        <i class="bi bi-code-square me-1" aria-hidden="true"></i>{{ t.advanced }}
+      </fpc-button>
+    }
+
+    @switch (steps()[active()]?.id) {
+      @case ('app') {
+        <decabill-app-install-target />
+      }
+      @case ('settings') {
+        @if (choice.template(); as current) {
+          <decabill-app-install-settings
+            [template]="current"
+            [values]="choice.values"
+            [openAdvanced]="openAdvanced()"
+            (changed)="choice.changed()"
+          />
+          <decabill-app-install-resources
+            class="d-block mt-3"
+            [template]="current"
+            [hostOptions]="choice.hostOptions()"
+            [bindings]="choice.bindings"
+            [limits]="choice.limits"
+            (changed)="choice.changed()"
+          />
+        }
+      }
+      @case ('access') {
+        @if (choice.template(); as current) {
+          @if (choice.inSwarm() && current.http.length > 0 && choice.swarm(); as target) {
+            <decabill-app-entry-server-card
+              class="d-block mb-3"
+              [overview]="target"
+              [adminMode]="adminMode()"
+              [(busy)]="run.busy"
+              (chosen)="choice.entryChosen($event)"
+            />
+            <decabill-app-missing-modules />
+          }
+          <decabill-app-install-access
+            [entryServer]="choice.entryServer()"
+            [template]="current"
+            [overview]="choice.access()"
+            [swarm]="choice.inSwarm()"
+            [hostOptions]="choice.hostOptions()"
+            [bindings]="choice.bindings"
+            (changed)="choice.changed()"
+          />
+        }
+      }
+      @case ('review') {
+        <fpc-item-card [title]="t.summary">
+          <fpc-key-value-list [items]="summaryItems()" data-testid="app-install-summary" />
+        </fpc-item-card>
+      }
+    }
+  </fpc-stepper>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [open]="!!run.keptData()"
+  (openChange)="!$event && run.keptData.set(null)"
+  [title]="t.keptTitle"
+  [message]="t.keptText"
+  [confirmLabel]="t.installAnyway"
+  [alternativeLabel]="t.enterPasswords"
+  warning
+  (confirmed)="run.installAnyway()"
+  (alternative)="enterPasswords()"
+  data-testid="app-install-kept-data"
+>
+  <ul class="my-3">
+    @for (field of run.keptData()?.fields ?? []; track field.key) {
+      <li>{{ choice.text(field.label, field.key) }}</li>
+    }
+  </ul>
+  <p class="mb-0">{{ t.keptHint }}</p>
+</fpc-confirm-dialog>
+
+<ng-container [decabillOfferedDialog]="volumesDialog" [context]="run.volumesQuestion()" />

@@ -1,0 +1,35 @@
+@if (options().length > 0) {
+  <fpc-button
+    variant="outline-secondary"
+    size="sm"
+    ariaHaspopup="dialog"
+    data-testid="settings-level-switch"
+    i18n-title="@@featureSettings-levelSwitchTitle"
+    title="Choose what to configure"
+    (clicked)="isOpen.set(true)"
+  >
+    <i class="bi bi-diagram-3 me-1" aria-hidden="true"></i>{{ activeLabel() }}
+  </fpc-button>
+}
+
+<fpc-modal [(open)]="isOpen" size="md" i18n-title="@@featureSettings-levelSwitchTitle" title="Choose what to configure">
+  <p class="text-body-secondary small" i18n="@@featureSettings-levelSwitchHint">
+    A tenant value applies to that tenant only. The value for all tenants applies to every tenant without its own value.
+    Without either, the environment variable applies.
+  </p>
+  <div class="list-group" data-testid="settings-level-options">
+    @for (option of options(); track option.id) {
+      <button
+        type="button"
+        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+        [class.active]="option.id === activeId()"
+        [attr.aria-current]="option.id === activeId() ? 'true' : null"
+        [attr.data-testid]="'settings-level-option-' + option.id"
+        (click)="select(option)"
+      >
+        <span>{{ option.label }}</span>
+        <small [class.text-body-secondary]="option.id !== activeId()">{{ option.description }}</small>
+      </button>
+    }
+  </div>
+</fpc-modal>

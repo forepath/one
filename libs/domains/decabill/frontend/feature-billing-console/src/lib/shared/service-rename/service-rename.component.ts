@@ -18,9 +18,8 @@ import {
   FpcModalFooterDirective,
   type FpcMenuItem,
 } from '@forepath/shared/frontend/ui-components';
+import { hideModal, showModal } from '@forepath/shared/frontend/util-modal-flow';
 import { filter, pairwise, withLatestFrom } from 'rxjs';
-
-import { hideBillingModal, showBillingModal } from '../../billing-modal';
 
 export const SERVICE_ALIAS_MAX_LENGTH = 255;
 
@@ -92,7 +91,7 @@ export class ServiceRenameComponent {
         takeUntilDestroyed(inject(DestroyRef)),
       )
       .subscribe(([, error]) => {
-        if (!error) hideBillingModal(this.modalOpen);
+        if (!error) hideModal(this.modalOpen);
       });
   }
 
@@ -101,7 +100,7 @@ export class ServiceRenameComponent {
     this.service.set(service);
     this.draft.set(resolveServiceAlias(service) ?? '');
     this.submitted.set(false);
-    showBillingModal(this.modalOpen);
+    showModal(this.modalOpen);
   }
 
   protected save(): void {
@@ -112,7 +111,7 @@ export class ServiceRenameComponent {
     const alias = this.draft().trim() || null;
 
     if (alias === resolveServiceAlias(service)) {
-      hideBillingModal(this.modalOpen);
+      hideModal(this.modalOpen);
 
       return;
     }

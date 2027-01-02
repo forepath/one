@@ -4,7 +4,8 @@ import type {
   ContributorNavigationEntry,
   ServiceKind,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import type { SettingsAdminLabels } from '@forepath/shared/frontend/feature-settings';
+import { contributorPageLink } from '@forepath/decabill/frontend/util-contributor-host';
+import { mergeSettingsLabels, type SettingsLabels } from '@forepath/shared/frontend/util-contributor-ui';
 
 import type {
   DecabillNotificationContext,
@@ -13,31 +14,36 @@ import type {
 
 import type {
   ContributorNavItem,
-  ContributorNgrxRegistration,
   ContributorPage,
   ContributorPageTab,
   ContributorUiModule,
-  OfferPlanFieldsComponent,
+  LazyDnsAccountSection,
+  LazyServiceChartLines,
+  LazyServiceTab,
+  OfferPlanFields,
   OrderPlanFields,
-  ServiceDetailTabComponent,
 } from './contributor-ui.types';
 
-export function collectContributorTabComponents(
-  modules: readonly ContributorUiModule[],
-): Record<string, ServiceDetailTabComponent> {
-  const registry: Record<string, ServiceDetailTabComponent> = {};
+export { contributorPageLink };
 
-  for (const module of modules) {
-    for (const [tabId, component] of Object.entries(module.tabComponents ?? {})) {
-      if (registry[tabId]) {
-        continue;
-      }
+/** Tabs of contributor libraries by tab id (first module wins). They are loaded when they are opened. */
+export function collectContributorLazyTabs(modules: readonly ContributorUiModule[]): Record<string, LazyServiceTab> {
+  return Object.assign({}, ...[...modules].reverse().map((module) => module.lazyTabs ?? {}));
+}
 
-      registry[tabId] = component;
-    }
-  }
+/** What the modules show on the page of an own DNS account, in their order. */
+export function collectDnsAccountSections(modules: readonly ContributorUiModule[]): readonly LazyDnsAccountSection[] {
+  return modules.flatMap((module) => module.dnsAccountSections ?? []);
+}
 
-  return registry;
+/** What the modules draw into the charts of a service. */
+export function collectServiceChartLines(modules: readonly ContributorUiModule[]): readonly LazyServiceChartLines[] {
+  return modules.flatMap((module) => module.serviceChartLines ?? []);
+}
+
+/** The page of a DNS zone in the administration (first module wins). */
+export function collectDnsZoneRoutes(modules: readonly ContributorUiModule[]): Route[] {
+  return modules.flatMap((module) => module.dnsZoneRoutes ?? []).slice(0, 1);
 }
 
 /** Localized service tab names by tab id (first module wins). Call after the locale is loaded. */
@@ -48,7 +54,7 @@ export function collectContributorTabLabels(modules: readonly ContributorUiModul
 /** Offer fields per service kind (first module wins). */
 export function collectOfferPlanFields(
   modules: readonly ContributorUiModule[],
-): Partial<Record<ServiceKind, OfferPlanFieldsComponent>> {
+): Partial<Record<ServiceKind, OfferPlanFields>> {
   return Object.assign({}, ...[...modules].reverse().map((module) => module.offerPlanFields ?? {}));
 }
 
@@ -57,34 +63,6 @@ export function collectOrderPlanFields(
   modules: readonly ContributorUiModule[],
 ): Partial<Record<ServiceKind, OrderPlanFields>> {
   return Object.assign({}, ...[...modules].reverse().map((module) => module.orderPlanFields ?? {}));
-}
-
-export function collectContributorNgrx(modules: readonly ContributorUiModule[]): ContributorNgrxRegistration {
-  return {
-    facades: modules.flatMap((module) => module.ngrx?.facades ?? []),
-    states: modules.flatMap((module) => module.ngrx?.states ?? []),
-    effects: Object.assign({}, ...modules.map((module) => module.ngrx?.effects ?? {})),
-  };
-}
-
-export function collectContributorRoutes(modules: readonly ContributorUiModule[]): {
-  customer: NonNullable<NonNullable<ContributorUiModule['routes']>['customer']>;
-  admin: NonNullable<NonNullable<ContributorUiModule['routes']>['admin']>;
-} {
-  return {
-    customer: modules.flatMap((module) => module.routes?.customer ?? []),
-    admin: modules.flatMap((module) => module.routes?.admin ?? []),
-  };
-}
-
-export function collectContributorNavItems(modules: readonly ContributorUiModule[]): {
-  customer: ContributorNavItem[];
-  admin: ContributorNavItem[];
-} {
-  return {
-    customer: modules.flatMap((module) => module.navItems?.customer ?? []),
-    admin: modules.flatMap((module) => module.navItems?.admin ?? []),
-  };
 }
 
 /** Route data keys of a contributor page route (read by `contributorPageGuard`). */
@@ -106,13 +84,6 @@ export const CONTRIBUTOR_PAGE_SEGMENT: Readonly<Record<ContributorNavigationArea
   customer: 'addons',
   admin: 'extensions',
 };
-
-/** Router link of a contributor page: `/addons/<id>` (customer) or `/administration/extensions/<id>` (admin). */
-export function contributorPageLink(area: ContributorNavigationArea, id: string): string[] {
-  return area === 'admin'
-    ? ['/administration', CONTRIBUTOR_PAGE_SEGMENT.admin, id]
-    : [`/${CONTRIBUTOR_PAGE_SEGMENT.customer}`, id];
-}
 
 /**
  * Pages of all contributors per area, keyed by entry id (first wins per area; ids that are not slugs are skipped). An
@@ -238,11 +209,14 @@ export function contributorAreaRows(
 
 /** Host settings labels plus the labels contributors bring for their own settings (host labels win). */
 export function withContributorSettingLabels(
-  labels: SettingsAdminLabels,
+  labels: SettingsLabels,
   modules: readonly ContributorUiModule[],
-): SettingsAdminLabels {
+): SettingsLabels {
   return {
-    ...labels,
+    ...mergeSettingsLabels(
+      labels,
+      modules.map(({ settingLabels }) => ({ labels: { settings: settingLabels ?? {} } })),
+    ),
     ...(labels.categoryFallback
       ? {
           categoryFallback: (id, settings) => {
@@ -256,7 +230,6 @@ export function withContributorSettingLabels(
           },
         }
       : {}),
-    settings: Object.assign({}, ...modules.map((module) => module.settingLabels ?? {}), labels.settings),
   };
 }
 

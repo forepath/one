@@ -1,11 +1,11 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   AGENT_TASK_ACTIVE_RUN_STATUSES,
   buildAgentTaskResumeSessionSuffix,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { JobEnqueuer } from '@forepath/shared/backend';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { Queue } from 'bullmq';
 import { type FindOptionsWhere, In, IsNull, LessThan, QueryFailedError, Repository } from 'typeorm';
 
 import {
@@ -22,8 +22,8 @@ import { AgentHandoffEntity } from '../entities/agent-handoff.entity';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { AgentTaskEntity } from '../entities/agent-task.entity';
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
-import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { AgentTaskEventType } from '../notifications/agent-tasks/agent-tasks-events.types';
+import { toAgentHandoffEvent, toAgentTaskRunEvent } from '../notifications/agent-tasks/agent-tasks-events.utils';
 import { recordAgentTaskRunFinished } from '../utils/agenstra-metrics.utils';
 import { enqueueAgentHandoff, isAgentHandoffDeliveryAccepted } from '../utils/agent-handoff-queue.utils';
 import { buildAgentTaskRunPrompt, truncateAgentTaskOutput } from '../utils/agent-task-prompt.utils';
@@ -76,8 +76,8 @@ export class AgentTaskRunnerService {
     private readonly remoteChat: RemoteAgentsSessionService,
     private readonly tasks: AgentTasksService,
     private readonly chatSync: AgentTaskChatSyncService,
-    @Optional() @InjectQueue(AGENSTRA_CONTROLLER_QUEUE_NAME) private readonly controllerQueue?: Queue,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() private readonly jobs?: JobEnqueuer,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<AgentTaskEventType>,
   ) {}
 
   /**
@@ -445,12 +445,12 @@ export class AgentTaskRunnerService {
   }
 
   private async enqueueDelivery(handoffId: string): Promise<void> {
-    if (!this.controllerQueue) {
+    if (!this.jobs) {
       return;
     }
 
     try {
-      await enqueueAgentHandoff(this.controllerQueue, { handoffId }, { delivery: true });
+      await enqueueAgentHandoff(this.jobs, { handoffId }, { delivery: true });
     } catch (error) {
       // The handoff coordinator re-enqueues undelivered responses.
       this.logger.warn(
@@ -489,7 +489,7 @@ export class AgentTaskRunnerService {
     }
 
     await this.taskRepo.update({ id: task.id }, { lastRunAt: run.startedAt, lastRunStatus: 'running' });
-    this.notificationPublisher?.publishAgentTaskRun('agent_task_run.created', run);
+    this.notificationPublisher?.publish('agent_task_run.created', toAgentTaskRunEvent(run));
     await this.publish(task.id, run);
 
     return run;
@@ -519,7 +519,7 @@ export class AgentTaskRunnerService {
 
     Object.assign(run, finished);
     recordAgentTaskRunFinished(status);
-    this.notificationPublisher?.publishAgentTaskRun('agent_task_run.completed', run);
+    this.notificationPublisher?.publish('agent_task_run.completed', toAgentTaskRunEvent(run));
     const undeliverable = 'The task run that made this handoff ended before the response arrived.'.slice(
       0,
       AGENT_HANDOFF_FAILURE_MESSAGE_MAX_LENGTH,
@@ -548,7 +548,7 @@ export class AgentTaskRunnerService {
     });
 
     for (const handoff of handoffs) {
-      this.notificationPublisher.publishAgentHandoff('agent_handoff.delivery_failed', handoff);
+      this.notificationPublisher.publish('agent_handoff.delivery_failed', toAgentHandoffEvent(handoff));
     }
   }
 

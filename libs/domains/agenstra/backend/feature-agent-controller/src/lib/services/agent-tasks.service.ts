@@ -1,3 +1,5 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import type {
   AgentTaskActorType,
   AgentTaskCreateInput,
@@ -22,17 +24,17 @@ import {
   getUserFromRequest,
   type RequestWithUser,
 } from '@forepath/identity/backend';
-import { InjectQueue } from '@nestjs/bullmq';
+import { JobEnqueuer } from '@forepath/shared/backend';
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
   Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { Queue } from 'bullmq';
 import { In, Repository, type FindOptionsSelect } from 'typeorm';
 
 import {
@@ -51,9 +53,8 @@ import type {
 } from '../dto/agent-tasks';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { AgentTaskEntity } from '../entities/agent-task.entity';
-import { AGENSTRA_CONTROLLER_QUEUE_NAME } from '../modules/agenstra-notifications.module';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { ClientsRepository } from '../repositories/clients.repository';
+import type { AgentTaskEventType } from '../notifications/agent-tasks/agent-tasks-events.types';
+import { toAgentTaskEvent } from '../notifications/agent-tasks/agent-tasks-events.utils';
 import { assertAgentGrantPatScopes } from '../utils/agent-grant-scopes.utils';
 import { agentTaskEntityToDto, agentTaskRunEntityToDto } from '../utils/agent-task-mappers';
 import { enqueueAgentTaskOccurrence } from '../utils/agent-task-queue.utils';
@@ -105,12 +106,12 @@ export class AgentTasksService {
     private readonly taskRepo: Repository<AgentTaskEntity>,
     @InjectRepository(AgentTaskRunEntity)
     private readonly runRepo: Repository<AgentTaskRunEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly clientAgentCredentialsRepository: ClientAgentCredentialsRepository,
     private readonly realtime: AgentTaskRealtimeService,
-    @Optional() @InjectQueue(AGENSTRA_CONTROLLER_QUEUE_NAME) private readonly controllerQueue?: Queue,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() private readonly jobs?: JobEnqueuer,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<AgentTaskEventType>,
   ) {}
 
   // --- workspace users -------------------------------------------------------------------------------------
@@ -238,7 +239,7 @@ export class AgentTasksService {
     const saved = await this.findTaskOrThrow(clientId, agentId, taskId);
 
     this.emitTaskUpsert(saved);
-    this.notificationPublisher?.publishAgentTask('agent_task.updated', saved);
+    this.notificationPublisher?.publish('agent_task.updated', toAgentTaskEvent(saved));
 
     return agentTaskEntityToDto(saved);
   }
@@ -323,7 +324,7 @@ export class AgentTasksService {
     );
 
     this.emitTaskUpsert(saved);
-    this.notificationPublisher?.publishAgentTask('agent_task.created', saved);
+    this.notificationPublisher?.publish('agent_task.created', toAgentTaskEvent(saved));
 
     return agentTaskEntityToDto(saved);
   }
@@ -354,7 +355,7 @@ export class AgentTasksService {
     });
 
     this.emitTaskUpsert(saved);
-    this.notificationPublisher?.publishAgentTask('agent_task.updated', saved);
+    this.notificationPublisher?.publish('agent_task.updated', toAgentTaskEvent(saved));
 
     return agentTaskEntityToDto(saved);
   }
@@ -456,11 +457,11 @@ export class AgentTasksService {
   private async removeInternal(task: AgentTaskEntity): Promise<void> {
     await this.taskRepo.delete({ id: task.id });
     this.realtime.emitTaskRemoved({ clientId: task.clientId, agentId: task.agentId, taskId: task.id });
-    this.notificationPublisher?.publishAgentTask('agent_task.deleted', task);
+    this.notificationPublisher?.publish('agent_task.deleted', toAgentTaskEvent(task));
   }
 
   private async runNowInternal(task: AgentTaskEntity, actor: TaskActor): Promise<AgentTaskRunNowResponseDto> {
-    if (!this.controllerQueue) {
+    if (!this.jobs) {
       throw new ServiceUnavailableException('Task runs are unavailable (queue not configured)');
     }
 
@@ -488,7 +489,7 @@ export class AgentTasksService {
       return { taskId: task.id, queued: false };
     }
 
-    await enqueueAgentTaskOccurrence(this.controllerQueue, {
+    await enqueueAgentTaskOccurrence(this.jobs, {
       taskId: task.id,
       scheduledFor: new Date().toISOString(),
       trigger: 'manual',

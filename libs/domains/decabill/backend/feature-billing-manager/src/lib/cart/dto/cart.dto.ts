@@ -1,3 +1,4 @@
+import type { ServiceKind } from '@forepath/decabill/backend/util-contributor-host';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -26,7 +27,6 @@ import {
 } from '../../dto/customer-reference.dto';
 import type { BillingIntervalType } from '../../entities/service-plan.entity';
 import { ARTICLE_ORDER_MAX_QUANTITY_PER_LINE, type ShopStockStatus } from '../../shop/constants/shop.constants';
-import type { ServiceKind } from '../../utils/service-kind.utils';
 import {
   CART_CUSTOMER_NOTE_MAX_LENGTH,
   CartItemKind,

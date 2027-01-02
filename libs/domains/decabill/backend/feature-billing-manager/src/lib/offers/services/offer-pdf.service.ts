@@ -1,30 +1,29 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import type { IssuerProfile } from '@decabill/platform-api';
+import { CUSTOMER_REFERENCES, type CustomerRecord, type CustomerReferencesApi } from '@decabill/profiles-api';
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, Optional } from '@nestjs/common';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
-import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
-import type { BillingIssuerConfig } from '../../services/billing-issuer-config.service';
-import { CustomerReferencesService } from '../../services/customer-references.service';
 import {
-  buildOfferDocumentOptions,
   type EInvoiceDocumentOptions,
+  buildOfferDocumentOptions,
   withCustomerReferenceDocumentOptions,
 } from '../../services/e-invoice-document-options';
 import { EInvoiceEmbedService } from '../../services/e-invoice-embed.service';
 import { EInvoiceXmlService } from '../../services/e-invoice-xml.service';
-import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { facturXMetadata } from '../../services/invoice-pdf.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
-import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
 import { buildOfferPdfStorageKey } from '../utils/offer-pdf-storage.util';
 
-import { buildOfferPdfPresentation, type OfferPdfPresentationOptions } from './offer-pdf-presentation.util';
+import { type OfferPdfPresentationOptions, buildOfferPdfPresentation } from './offer-pdf-presentation.util';
 import {
+  OfferPdfTemplateService,
   mapOfferLinesToInvoiceLineItems,
   mapOfferToInvoiceDocument,
-  OfferPdfTemplateService,
 } from './offer-pdf-template.service';
 
 /** Another document rendered from the offer (order confirmation). */
@@ -40,11 +39,11 @@ export class OfferPdfService {
     private readonly eInvoiceXmlService: EInvoiceXmlService,
     private readonly eInvoiceEmbedService: EInvoiceEmbedService,
     private readonly offerPdfTemplateService: OfferPdfTemplateService,
-    private readonly invoicePdfHtmlRendererService: InvoicePdfHtmlRendererService,
+    private readonly invoicePdfHtmlRendererService: HtmlPdfRendererService,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
-    @Optional() private readonly customerReferences?: CustomerReferencesService,
-    @Optional() private readonly platformSeal?: PlatformPdfSealService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
+    @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferences?: CustomerReferencesApi,
+    @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
   /** Embedded platform seal (best effort), after every other change to the PDF (e-invoice XML embedding). */
@@ -59,8 +58,8 @@ export class OfferPdfService {
   async generateAndStore(
     offer: OfferEntity,
     lineItems: OfferLineItemEntity[],
-    issuer: BillingIssuerConfig,
-    buyer: CustomerProfileEntity,
+    issuer: IssuerProfile,
+    buyer: CustomerRecord,
     variant?: OfferDocumentVariant,
   ): Promise<string> {
     const invoiceDocument = mapOfferToInvoiceDocument(offer);

@@ -1,18 +1,18 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 
+import {
+  BILLING_BASE_PRICE_CONFIG_KEY,
+  BILLING_FIRST_BASE_PRICE_CONFIG_KEY,
+} from '../../catalog/constants/period-price.constants';
+import { extractBillingBasePriceOverride } from '../../catalog/utils/period-price.utils';
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../entities/subscription-item.entity';
 import { type SubscriptionEntity, SubscriptionStatus } from '../../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { SubscriptionsEventsService } from '../../notifications/subscriptions/subscriptions-events.service';
 import { OpenPositionsRepository } from '../../repositories/open-positions.repository';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
 import { SubscriptionTeardownService } from '../../services/subscription-teardown.service';
-import {
-  BILLING_BASE_PRICE_CONFIG_KEY,
-  BILLING_FIRST_BASE_PRICE_CONFIG_KEY,
-  extractBillingBasePriceOverride,
-} from '../../utils/server-type-billing.utils';
 import type { ServiceLifecycleEventEntity } from '../entities/service-lifecycle-event.entity';
 
 import { ServiceLifecycleEventsService } from './service-lifecycle-events.service';
@@ -27,7 +27,7 @@ export class ServiceLifecycleHandlerService implements OnModuleInit {
     private readonly plans: ServicePlansRepository,
     private readonly openPositions: OpenPositionsRepository,
     private readonly teardown: SubscriptionTeardownService,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: SubscriptionsEventsService,
   ) {}
 
   onModuleInit(): void {

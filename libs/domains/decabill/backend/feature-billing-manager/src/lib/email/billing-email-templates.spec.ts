@@ -1,12 +1,11 @@
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
 
 import { OUTPUT_LANGUAGES } from '@forepath/shared/backend';
 import { EmailTemplateRendererService, resolveEmailSubject } from '@forepath/shared/backend/util-email';
 
 import { BILLING_MESSAGES } from '../i18n/billing-messages';
+import { BILLING_EMAIL_SUBJECTS } from '../notifications/notification-catalogs.constants';
 
-import { BILLING_EMAIL_SUBJECTS } from './billing-email-subject.constants';
 import { resolveBillingEmailTemplateRoots } from './resolve-billing-email-template-roots';
 
 /** Every optional value set, so every branch with a translated text renders. */
@@ -137,7 +136,9 @@ describe('billing email templates', () => {
 
   it('has a subject for every email template (without one the email is never sent)', () => {
     const noEmail = /(-pdf|-labels|-cover-page)$/;
-    const files = readdirSync(join(__dirname, '../templates'))
+    const files = roots
+      .filter((root) => existsSync(root))
+      .flatMap((root) => readdirSync(root))
       .filter((name) => name.endsWith('.template.html'))
       .map((name) => name.replace('.template.html', ''));
 
@@ -184,35 +185,6 @@ describe('billing email templates', () => {
     expect(text).toContain('Ihr Abonnement „Pro“ wurde beendet und der Zugang entfernt.');
   });
 
-  it('names the swarm of an application, and tells a failed change from one that stopped working', () => {
-    const text = (language: (typeof OUTPUT_LANGUAGES)[number], more: object) =>
-      renderer.render(
-        roots,
-        'app-installation-failed',
-        {
-          ...FULL_CONTEXT,
-          appTitle: 'Blog',
-          installationName: 'blog, shop',
-          serviceName: 'web',
-          operation: 'update',
-          ...more,
-        },
-        { messages: BILLING_MESSAGES, language },
-      ).text;
-
-    expect(text('en', {})).toContain('Applications tab of the service');
-    expect(text('en', { inSwarm: true })).toContain('The update of Blog (blog, shop) on web did not complete.');
-    expect(text('en', { inSwarm: true })).toContain('Applications tab of the swarm');
-    expect(text('de', { inSwarm: true })).toContain('Im Tab Anwendungen des Swarms');
-
-    for (const language of OUTPUT_LANGUAGES) {
-      const problem = text(language, { inSwarm: true, hasProblem: true });
-
-      expect(problem).toMatch(/swarm web ha.*: blog, shop/i);
-      expect(problem).not.toMatch(/update|Dienst|service/i);
-    }
-  });
-
   it('escapes values inside translated HTML texts', () => {
     const { html } = renderer.render(
       roots,
@@ -247,38 +219,6 @@ describe('billing email templates', () => {
         de,
       ),
     ).toBe('1. Mahnung zur Rechnung INV-1');
-  });
-
-  it('renders the document emails in German (signature request, code, completion)', () => {
-    const request = renderer.render(roots, 'document-signature-requested', FULL_CONTEXT, {
-      messages: BILLING_MESSAGES,
-      language: 'de',
-    });
-    const code = renderer.render(roots, 'document-signing-code', FULL_CONTEXT, {
-      messages: BILLING_MESSAGES,
-      language: 'de',
-    });
-    const completed = renderer.render(roots, 'document-completed', FULL_CONTEXT, {
-      messages: BILLING_MESSAGES,
-      language: 'en',
-    });
-    const de = BILLING_MESSAGES.forLanguage('de');
-
-    expect(request.text).toContain('Acme GmbH bittet Sie, das Dokument „NDA“ (DOC-2026-00001) zu unterschreiben.');
-    expect(request.text).toContain('Dokument prüfen und unterschreiben: https://console.example.com/sign/token');
-    expect(request.text).toContain('Dieser Link ist persönlich');
-    expect(code.html).toContain('ABC123');
-    expect(code.text).toContain('Der Code ist 15 Minuten gültig.');
-    expect(completed.text).toContain('The signed document with its signature protocol is attached.');
-    expect(completed.text).toContain('with the Document ID a1b2c3d');
-    expect(
-      resolveEmailSubject(
-        BILLING_EMAIL_SUBJECTS,
-        'document-signature-requested',
-        { documentTitle: 'NDA', documentNumber: 'DOC-2026-00001' },
-        de,
-      ),
-    ).toBe('Bitte unterschreiben: NDA (DOC-2026-00001)');
   });
 
   it('builds the same English subjects with and without the catalog', () => {

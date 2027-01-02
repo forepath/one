@@ -1,34 +1,30 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import {
+  AGENT_MANAGER,
+  type AgentManagerApi,
+  LONG_CALL_TIMEOUT_MS,
+  type RelativeAgentManagerCall,
+  WORKSPACE_AGENTS,
+  type WorkspaceAgentsApi,
+  describeIsolationFailure,
+} from '@agenstra/workspaces-api';
 import {
   AgentEgressDetailsDto,
   AgentEgressEventsPageDto,
   AgentModelsResponseDto,
   AgentResponseDto,
-  ConfigResponseDto,
   CreateAgentDto,
   CreateAgentResponseDto,
+  DEFAULT_ASSISTANT_TYPE,
   EnvironmentProgressDto,
   UpdateAgentDto,
-  HostIsolationCapabilitiesDto,
-  ISOLATION_RUNTIME_FAILURE_CODE,
-  isIsolationLevel,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import { AuthenticationType, ClientAgentCredentialsService } from '@forepath/identity/backend';
-import {
-  BadRequestException,
-  ConflictException,
-  forwardRef,
-  Inject,
-  Injectable,
-  Logger,
-  NotFoundException,
-  Optional,
-} from '@nestjs/common';
-import axios, { AxiosError, AxiosRequestConfig } from 'axios';
+import { ClientAgentCredentialsService } from '@forepath/identity/backend';
+import { Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
-import type { ClientPingResponseDto } from '../dto/client-ping-response.dto';
 import { StatisticsEntityType } from '../entities/statistics-entity-event.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { ClientsRepository } from '../repositories/clients.repository';
+import type { AgentEventType } from '../notifications/agents/agents-events.types';
+import { toAgentEvent } from '../notifications/agents/agents-events.utils';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
   matchesInMemoryListSearch,
@@ -36,13 +32,7 @@ import {
   sanitizeListSearch,
   tryAgenstraSearchIds,
 } from '../search/agenstra-search-list.util';
-import { getClientEndpointTlsPolicy, validateClientEndpointWithDnsOrThrow } from '../utils/client-endpoint-security';
-import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-authorization';
-import { buildClientProxyRequestHeaders } from '../utils/client-proxy-request-headers';
-import { describeUpstreamFailure } from '../utils/upstream-error-log.utils';
 
-import { ClientAgentMembershipService } from './client-agent-membership.service';
-import { ClientsService } from './clients.service';
 import { StatisticsService } from './statistics.service';
 import { WorkspaceGraphChangeNotifierService } from './workspace-graph-change-notifier.service';
 
@@ -55,14 +45,12 @@ export class ClientAgentProxyService {
   private readonly logger = new Logger(ClientAgentProxyService.name);
 
   constructor(
-    @Inject(forwardRef(() => ClientsService))
-    private readonly clientsService: ClientsService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(AGENT_MANAGER) private readonly manager: AgentManagerApi,
     private readonly clientAgentCredentialsService: ClientAgentCredentialsService,
     private readonly statisticsService: StatisticsService,
     private readonly searchIndex: AgenstraSearchIndexService,
-    @Optional() private readonly membership?: ClientAgentMembershipService,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() @Inject(WORKSPACE_AGENTS) private readonly membership?: WorkspaceAgentsApi,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<AgentEventType>,
     @Optional() private readonly graphChanges?: WorkspaceGraphChangeNotifierService,
   ) {}
 
@@ -71,206 +59,26 @@ export class ClientAgentProxyService {
     return this.membership ? await this.membership.filterMembers(clientId, agents) : agents;
   }
 
-  /**
-   * Get authentication header for a client.
-   * @param clientId - The UUID of the client
-   * @returns Authorization header value
-   * @throws BadRequestException if client authentication is not properly configured
-   */
-  private async getAuthHeader(clientId: string): Promise<string> {
-    const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    if (clientEntity.authenticationType === AuthenticationType.API_KEY) {
-      if (!clientEntity.apiKey) {
-        throw new BadRequestException('API key is not configured for this client');
-      }
-
-      return `Bearer ${clientEntity.apiKey}`;
-    } else if (clientEntity.authenticationType === AuthenticationType.OIDC) {
-      const token = await this.clientsService.getAccessToken(clientId);
-
-      return `Bearer ${token}`;
-    } else if (clientEntity.authenticationType === AuthenticationType.MTLS) {
-      return createClientMtlsAuthorizationHeader(clientEntity);
-    } else {
-      throw new BadRequestException(`Unsupported authentication type: ${clientEntity.authenticationType}`);
-    }
-  }
-
-  /**
-   * Build the base URL for agent API requests.
-   * @param endpoint - The client's endpoint URL
-   * @returns The base URL for agent API requests
-   */
-  private buildAgentApiUrl(endpoint: string): string {
-    // Remove trailing slash if present
-    const baseUrl = endpoint.replace(/\/$/, '');
-
-    // Ensure /api/agents path
-    return `${baseUrl}/api/agents`;
-  }
-
-  /**
-   * Build the base URL for config API requests.
-   * @param endpoint - The client's endpoint URL
-   * @returns The base URL for config API requests
-   */
-  private buildConfigApiUrl(endpoint: string): string {
-    // Remove trailing slash if present
-    const baseUrl = endpoint.replace(/\/$/, '');
-
-    // Ensure /api/config path
-    return `${baseUrl}/api/config`;
-  }
-
-  /**
-   * Make an HTTP request to the client's agent-manager service.
-   * @param clientId - The UUID of the client
-   * @param config - Axios request configuration
-   * @returns The response data
-   * @throws NotFoundException if client is not found
-   * @throws BadRequestException if request fails
-   */
   private async makeRequest<T>(
     clientId: string,
-    config: AxiosRequestConfig,
+    { url = '', ...call }: RelativeAgentManagerCall,
     scope: 'agents' | 'api' = 'agents',
   ): Promise<T> {
-    const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    await validateClientEndpointWithDnsOrThrow(clientEntity.endpoint);
-    const authHeader = await this.getAuthHeader(clientId);
-    const baseUrl =
-      scope === 'agents'
-        ? this.buildAgentApiUrl(clientEntity.endpoint)
-        : `${clientEntity.endpoint.replace(/\/$/, '')}/api`;
-    const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
-
-    try {
-      this.logger.debug(`Proxying request to ${baseUrl}${config.url || ''} for client ${clientId}`);
-
-      const response = await axios.request<T>({
-        ...config,
-        url: config.url ? `${baseUrl}${config.url}` : baseUrl,
-        headers: buildClientProxyRequestHeaders(config.headers, authHeader),
-        validateStatus: (status) => status < 500, // Don't throw on 4xx errors
-        timeout: config.timeout ?? (process.env.REQUEST_TIMEOUT ? parseInt(process.env.REQUEST_TIMEOUT) : 600000), // 10 minutes timeout for long-running processes
-        httpsAgent: baseUrl.startsWith('https://')
-          ? new (require('https').Agent)({
-              rejectUnauthorized: tlsPolicy.rejectUnauthorized,
-            })
-          : undefined,
-      });
-
-      // Handle error responses
-      if (response.status >= 400) {
-        const errorMessage = (response.data as { message?: string })?.message || 'Request failed';
-
-        this.logger.error(
-          `Request to ${baseUrl}${config.url || ''} failed with status ${response.status}: ${errorMessage}`,
-        );
-
-        if (response.status === 404) {
-          throw new NotFoundException(errorMessage);
-        } else if (response.status === 400) {
-          throw new BadRequestException(this.isolationRuntimeFailureBody(response.data, errorMessage) ?? errorMessage);
-        } else if (response.status === 409) {
-          // e.g. stale or unavailable container isolation level (agent manager re-validation)
-          throw new ConflictException(errorMessage);
-        } else {
-          throw new BadRequestException(`Request failed: ${errorMessage}`);
-        }
-      }
-
-      return response.data;
-    } catch (error) {
-      if (
-        error instanceof NotFoundException ||
-        error instanceof BadRequestException ||
-        error instanceof ConflictException
-      ) {
-        throw error;
-      }
-
-      const axiosError = error as AxiosError;
-
-      if (axiosError.response) {
-        const errorMessage =
-          (axiosError.response.data as { message?: string })?.message || axiosError.message || 'Request failed';
-
-        this.logger.error(
-          describeUpstreamFailure(`${baseUrl}${config.url || ''}`, axiosError.response.status, errorMessage),
-        );
-
-        if (axiosError.response.status === 404) {
-          throw new NotFoundException(errorMessage);
-        } else if (axiosError.response.status === 400) {
-          throw new BadRequestException(errorMessage);
-        } else {
-          throw new BadRequestException(`Request failed: ${errorMessage}`);
-        }
-      } else if (axiosError.request) {
-        // Check for timeout errors
-        if (axiosError.code === 'ECONNABORTED' || axiosError.message?.includes('timeout')) {
-          this.logger.error(
-            `Request to ${baseUrl}${config.url || ''} timed out after 10 minutes for client ${clientId}`,
-          );
-          throw new BadRequestException(
-            'Request timed out after 10 minutes. The operation may still be processing on the remote server.',
-          );
-        }
-
-        this.logger.error(`No response received from ${baseUrl}${config.url || ''}: ${axiosError.message}`);
-        throw new BadRequestException(`Failed to connect to client endpoint: ${axiosError.message}`);
-      } else {
-        this.logger.error(`Error setting up request to ${baseUrl}${config.url || ''}: ${axiosError.message}`);
-        throw new BadRequestException(`Request setup failed: ${axiosError.message}`);
-      }
-    }
-  }
-
-  /**
-   * Container isolation capabilities of the workspace host (`GET /api/isolation`).
-   */
-  async getClientIsolation(clientId: string): Promise<HostIsolationCapabilitiesDto> {
-    return await this.makeRequest<HostIsolationCapabilitiesDto>(
+    return await this.manager.request<T>(
       clientId,
-      { method: 'GET', url: '/isolation', timeout: 10_000 },
-      'api',
-    );
-  }
-
-  /**
-   * Body of a gVisor runtime failure of the agent manager (`code: E_ISOLATION_RUNTIME_FAILED`), passed
-   * through with its machine-readable fields; `null` for every other error (forwarded as message only).
-   */
-  private isolationRuntimeFailureBody(
-    data: unknown,
-    message: string,
-  ): { statusCode: number; error: string; message: string; code: string; isolationLevel?: string } | null {
-    if (!data || typeof data !== 'object' || (data as { code?: unknown }).code !== ISOLATION_RUNTIME_FAILURE_CODE) {
-      return null;
-    }
-
-    const isolationLevel = (data as { isolationLevel?: unknown }).isolationLevel;
-
-    return {
-      statusCode: 400,
-      error: 'Bad Request',
-      message,
-      code: ISOLATION_RUNTIME_FAILURE_CODE,
-      ...(isIsolationLevel(isolationLevel) ? { isolationLevel } : {}),
-    };
-  }
-
-  /**
-   * Re-probe the container isolation capabilities of the workspace host (`POST /api/isolation/probe`).
-   */
-  async probeClientIsolation(clientId: string): Promise<HostIsolationCapabilitiesDto> {
-    return await this.makeRequest<HostIsolationCapabilitiesDto>(
-      clientId,
-      { method: 'POST', url: '/isolation/probe', timeout: 5 * 60_000 },
-      'api',
+      {
+        ...call,
+        path: `${scope === 'agents' ? '/agents' : ''}${url}`,
+        defaultTimeout: LONG_CALL_TIMEOUT_MS,
+      },
+      {
+        logger: this.logger,
+        announce: { subject: 'request' },
+        // e.g. stale or unavailable container isolation level (agent manager re-validation)
+        passConflict: true,
+        describeBadRequest: describeIsolationFailure,
+        explainTimeout: true,
+      },
     );
   }
 
@@ -421,7 +229,7 @@ export class ClientAgentProxyService {
   }
 
   /**
-   * Reply to an OpenCode permission request (proxied to agent-manager).
+   * Reply to a permission request (proxied to agent-manager).
    */
   async replyClientAgentPermission(
     clientId: string,
@@ -437,7 +245,7 @@ export class ClientAgentProxyService {
   }
 
   /**
-   * Reply to (or reject) an OpenCode question request (proxied to agent-manager).
+   * Reply to (or reject) a question request (proxied to agent-manager).
    */
   async replyClientAgentQuestion(
     clientId: string,
@@ -489,7 +297,7 @@ export class ClientAgentProxyService {
           result.id,
           {
             clientId,
-            agentType: createAgentDto.agentType ?? 'opencode',
+            agentType: createAgentDto.agentType ?? DEFAULT_ASSISTANT_TYPE,
             isolationLevel: result.isolation?.level ?? 'standard',
             name: createAgentDto.name,
             description: createAgentDto.description,
@@ -497,7 +305,7 @@ export class ClientAgentProxyService {
           userId,
         )
         .catch(() => undefined);
-      this.notificationPublisher?.publishAgent('agent.created', clientId, result);
+      this.notificationPublisher?.publish('agent.created', toAgentEvent(clientId, result));
     }
 
     this.graphChanges?.notify(clientId, 'agent.created');
@@ -537,7 +345,7 @@ export class ClientAgentProxyService {
         userId,
       )
       .catch(() => undefined);
-    this.notificationPublisher?.publishAgent('agent.updated', clientId, result);
+    this.notificationPublisher?.publish('agent.updated', toAgentEvent(clientId, result));
     this.graphChanges?.notify(clientId, 'agent.updated');
 
     return result;
@@ -557,7 +365,7 @@ export class ClientAgentProxyService {
     // Cleanup stored credentials for this client/agent pair
     await this.clientAgentCredentialsService.deleteCredentials(clientId, agentId);
     this.membership?.forget(clientId, agentId);
-    this.notificationPublisher?.publishAgent('agent.deleted', clientId, { id: agentId, clientId });
+    this.notificationPublisher?.publish('agent.deleted', toAgentEvent(clientId, { id: agentId }));
     this.graphChanges?.notify(clientId, 'agent.deleted');
   }
 
@@ -573,11 +381,7 @@ export class ClientAgentProxyService {
       url: `/${agentId}/start`,
     });
 
-    this.notificationPublisher?.publishAgent(
-      'agent.started',
-      clientId,
-      result?.id ? result : { id: agentId, clientId },
-    );
+    this.notificationPublisher?.publish('agent.started', toAgentEvent(clientId, result?.id ? result : { id: agentId }));
 
     return result;
   }
@@ -594,11 +398,7 @@ export class ClientAgentProxyService {
       url: `/${agentId}/stop`,
     });
 
-    this.notificationPublisher?.publishAgent(
-      'agent.stopped',
-      clientId,
-      result?.id ? result : { id: agentId, clientId },
-    );
+    this.notificationPublisher?.publish('agent.stopped', toAgentEvent(clientId, result?.id ? result : { id: agentId }));
 
     return result;
   }
@@ -615,114 +415,11 @@ export class ClientAgentProxyService {
       url: `/${agentId}/restart`,
     });
 
-    this.notificationPublisher?.publishAgent(
+    this.notificationPublisher?.publish(
       'agent.restarted',
-      clientId,
-      result?.id ? result : { id: agentId, clientId },
+      toAgentEvent(clientId, result?.id ? result : { id: agentId }),
     );
 
     return result;
-  }
-
-  /**
-   * Reachability check of the workspace's agent-manager via its public health endpoint (`GET /api/health`).
-   * Never throws: failures are reported as `{ reachable: false, error }` and logged at debug level only, so
-   * pinging a list of workspaces cannot flood the logs.
-   */
-  async pingClient(clientId: string): Promise<ClientPingResponseDto> {
-    const checkedAt = new Date().toISOString();
-    const timeoutMs = Number.parseInt(process.env.CLIENT_PING_TIMEOUT_MS ?? '', 10) || 5000;
-
-    try {
-      const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
-
-      await validateClientEndpointWithDnsOrThrow(clientEntity.endpoint);
-      const url = `${clientEntity.endpoint.replace(/\/$/, '')}/api/health`;
-      const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
-      const response = await axios.request({
-        method: 'GET',
-        url,
-        validateStatus: () => true,
-        timeout: timeoutMs,
-        httpsAgent: url.startsWith('https://')
-          ? new (require('https').Agent)({ rejectUnauthorized: tlsPolicy.rejectUnauthorized })
-          : undefined,
-      });
-
-      if (response.status >= 200 && response.status < 300) {
-        return { reachable: true, checkedAt };
-      }
-
-      return { reachable: false, error: `Workspace health check failed (HTTP ${response.status})`, checkedAt };
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      const message =
-        axiosError.code === 'ECONNABORTED' || axiosError.message?.includes('timeout')
-          ? `Workspace did not respond within ${Math.round(timeoutMs / 1000)}s`
-          : `Failed to connect to client endpoint: ${axiosError.message ?? String(error)}`;
-
-      this.logger.debug(`Ping failed for client ${clientId}: ${message}`);
-
-      return { reachable: false, error: message, checkedAt };
-    }
-  }
-
-  /**
-   * Get configuration from the client's agent-manager service.
-   * Returns undefined if the request fails (e.g., agent-manager is unreachable).
-   * @param clientId - The UUID of the client
-   * @returns The config response DTO, or undefined if the request fails
-   */
-  async getClientConfig(clientId: string): Promise<ConfigResponseDto | undefined> {
-    try {
-      const clientEntity = await this.clientsRepository.findByIdOrThrow(clientId);
-
-      await validateClientEndpointWithDnsOrThrow(clientEntity.endpoint);
-      const authHeader = await this.getAuthHeader(clientId);
-      const baseUrl = this.buildConfigApiUrl(clientEntity.endpoint);
-      const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
-
-      this.logger.debug(`Fetching config from ${baseUrl} for client ${clientId}`);
-
-      const response = await axios.request<ConfigResponseDto>({
-        method: 'GET',
-        url: baseUrl,
-        headers: {
-          Authorization: authHeader,
-          'Content-Type': 'application/json',
-        },
-        validateStatus: (status) => status < 500, // Don't throw on 4xx errors
-        timeout: 5000, // 5 second timeout
-        httpsAgent: baseUrl.startsWith('https://')
-          ? new (require('https').Agent)({
-              rejectUnauthorized: tlsPolicy.rejectUnauthorized,
-            })
-          : undefined,
-      });
-
-      // Handle error responses
-      if (response.status >= 400) {
-        this.logger.warn(`Failed to fetch config from ${baseUrl} for client ${clientId}: status ${response.status}`);
-
-        return undefined;
-      }
-
-      return response.data;
-    } catch (error) {
-      // Log but don't throw - config is optional
-      const axiosError = error as AxiosError;
-
-      if (axiosError.response) {
-        this.logger.warn(
-          `Failed to fetch config for client ${clientId}: ${axiosError.response.status} ${axiosError.message}`,
-        );
-      } else if (axiosError.request) {
-        this.logger.warn(`No response received when fetching config for client ${clientId}: ${axiosError.message}`);
-      } else {
-        this.logger.warn(`Error setting up config request for client ${clientId}: ${axiosError.message}`);
-      }
-
-      return undefined;
-    }
   }
 }

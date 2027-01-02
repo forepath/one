@@ -1,3 +1,8 @@
+import {
+  MAX_CHILD_ADDONS,
+  MAX_OS_IMAGE_PATTERN_LENGTH,
+  MAX_OS_IMAGE_PATTERNS,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -17,8 +22,6 @@ import {
 } from 'class-validator';
 
 import type { AdminScriptProvisioningMode } from '../entities/script.entity';
-import { MAX_CHILD_ADDONS } from '../utils/addon-children.utils';
-import { MAX_OS_IMAGE_PATTERN_LENGTH, MAX_OS_IMAGE_PATTERNS } from '../utils/os-image.utils';
 
 import { ScriptEnvVariableDefinitionDto, ScriptServiceTabDefinitionDto } from './create-script.dto';
 

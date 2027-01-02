@@ -1,0 +1,54 @@
+@if (defaultModel.defaultModelUsesPicker()) {
+  <div class="agent-config-editor__known-model-add-row">
+    <fpc-form-control
+      controlId="agentConfigModelProvider"
+      controlType="select"
+      [ngModel]="allowDeny.draftDefaultModelProviderId()"
+      (ngModelChange)="defaultModel.chooseProvider($event)"
+      [disabled]="draft.isLocked('/model')"
+      i18n-ariaLabel="@@opencode-knownModelProviderAria"
+      ariaLabel="Provider"
+    >
+      <option value="" i18n="@@opencode-knownModelProviderPlaceholder">Provider</option>
+      @for (provider of defaultModel.defaultModelProviderOptions(); track provider.id) {
+        <option [value]="provider.id">{{ providerLabel(provider) }}</option>
+      }
+    </fpc-form-control>
+    @if (defaultModel.defaultModelUsesCatalogSelect()) {
+      <fpc-form-control
+        controlId="agentConfigModel"
+        controlType="select"
+        [ngModel]="allowDeny.draftDefaultModelId()"
+        (ngModelChange)="defaultModel.chooseModel($event)"
+        [disabled]="draft.isLocked('/model') || !allowDeny.draftDefaultModelProviderId().trim()"
+        i18n-ariaLabel="@@opencode-knownModelAria"
+        ariaLabel="Model"
+      >
+        <option value="" i18n="@@opencode-knownModelPlaceholder">Model</option>
+        @for (model of defaultModel.defaultModelOptions(); track model.id) {
+          <option [value]="model.id">{{ modelLabel(model) }}</option>
+        }
+      </fpc-form-control>
+    } @else {
+      <fpc-form-control
+        controlId="agentConfigModel"
+        [ngModel]="allowDeny.draftDefaultModelId()"
+        (ngModelChange)="defaultModel.chooseModel($event)"
+        [disabled]="draft.isLocked('/model') || !allowDeny.draftDefaultModelProviderId().trim()"
+        i18n-placeholder="@@opencode-knownModelIdPlaceholder"
+        placeholder="model-id"
+        i18n-ariaLabel="@@opencode-knownModelAria"
+        ariaLabel="Model"
+      />
+    }
+  </div>
+} @else {
+  <fpc-form-control
+    controlId="agentConfigModel"
+    [ngModel]="draft.stringValue('model')"
+    (ngModelChange)="defaultModel.changeText($event)"
+    [disabled]="draft.isLocked('/model')"
+    i18n-placeholder="@@opencode-fieldModelPlaceholder"
+    placeholder="provider/model"
+  />
+}

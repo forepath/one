@@ -1,0 +1,194 @@
+# admin, all functions
+{"routerLink":["/dashboard"],"activePaths":["/dashboard"],"icon":"bi-speedometer2","navKey":"dashboard","title":"Dashboard","label":"Dashboard"}
+{"routerLink":["/orders"],"activePaths":["/orders"],"icon":"bi-bag","navKey":"orders","title":"Orders","label":"Orders"}
+{"routerLink":["/promotions"],"activePaths":["/promotions"],"icon":"bi-tag","navKey":"promotions","title":"Promotions","label":"Promotions"}
+{"routerLink":["/offers"],"activePaths":["/offers"],"icon":"bi-file-earmark-text","navKey":"offers","title":"Offers","label":"Offers"}
+{"routerLink":["/invoices"],"activePaths":["/invoices"],"icon":"bi-receipt","navKey":"invoices","title":"Invoices","label":"Billing"}
+{"routerLink":["/documents"],"activePaths":["/documents"],"icon":"bi-file-earmark-check","navKey":"documents","title":"Documents","label":"Documents"}
+{"routerLink":["/projects"],"activePaths":["/projects"],"icon":"bi-kanban","navKey":"projects","title":"Projects","label":"Projects"}
+{"group":"Account","routerLink":["/settings/security"],"activePaths":["/settings/security"],"icon":"bi-shield-lock","navKey":"security","title":"Security","label":"Security"}
+{"group":"Account","routerLink":["/settings/tokens"],"activePaths":["/settings/tokens"],"icon":"bi-key","navKey":"tokens","title":"Access Tokens","label":"Tokens"}
+{"group":"Account","routerLink":["/settings/apps"],"activePaths":["/settings/apps"],"icon":"bi-plug","navKey":"apps","title":"Authorized apps","label":"Apps"}
+{"group":"Account","routerLink":["/cloud-accounts"],"activePaths":["/cloud-accounts"],"icon":"bi-cloud","navKey":"cloud-accounts","title":"Cloud accounts","label":"Cloud accounts"}
+{"routerLink":["/administration/overview"],"activePaths":["/administration/overview"],"icon":"bi-speedometer2","title":"Dashboard","label":"Dashboard"}
+{"group":"Sales","routerLink":["/administration/customer-profiles"],"activePaths":["/administration/customer-profiles"],"icon":"bi-person-badge","title":"Billing Profiles","label":"Customers"}
+{"group":"Sales","routerLink":["/administration/subscriptions"],"activePaths":["/administration/subscriptions"],"icon":"bi-collection","title":"Subscriptions","label":"Subscriptions"}
+{"group":"Sales","routerLink":["/administration/article-orders"],"activePaths":["/administration/article-orders"],"icon":"bi-bag-check","title":"Goods","label":"Goods"}
+{"group":"Sales","routerLink":["/administration/backorders"],"activePaths":["/administration/backorders"],"icon":"bi-box-seam","title":"Backorders","label":"Backorders"}
+{"group":"Sales","routerLink":["/administration/offers"],"activePaths":["/administration/offers"],"icon":"bi-file-earmark-text","title":"Offers","label":"Offers"}
+{"group":"Sales","routerLink":["/administration/promotions"],"activePaths":["/administration/promotions"],"icon":"bi-tag","title":"Promotions","label":"Promotions"}
+{"group":"Finance","routerLink":["/administration/billing"],"activePaths":["/administration/billing"],"icon":"bi-receipt-cutoff","title":"Billing","label":"Billing"}
+{"group":"Finance","routerLink":["/administration/dunning"],"activePaths":["/administration/dunning"],"icon":"bi-envelope-exclamation","title":"Dunning: reminders and collection","label":"Dunning"}
+{"group":"Finance","routerLink":["/administration/accounting"],"activePaths":["/administration/accounting"],"icon":"bi-journal-bookmark","title":"Accounting","label":"Accounting"}
+{"group":"Finance","routerLink":["/administration/cost-centers"],"activePaths":["/administration/cost-centers"],"icon":"bi-diagram-3","title":"Cost accounting","label":"Cost centers"}
+{"group":"Finance","routerLink":["/administration/exchange-rates"],"activePaths":["/administration/exchange-rates"],"icon":"bi-currency-exchange","title":"Exchange rates","label":"Exchange rates"}
+{"group":"Finance","routerLink":["/administration/datev-exports"],"activePaths":["/administration/datev-exports"],"icon":"bi-file-earmark-spreadsheet","title":"DATEV Exports","label":"DATEV"}
+{"group":"Operations","routerLink":["/administration/projects"],"activePaths":["/administration/projects"],"icon":"bi-kanban-fill","title":"Projects","label":"Projects"}
+{"group":"Operations","routerLink":["/administration/supplier-profiles"],"activePaths":["/administration/supplier-profiles"],"icon":"bi-truck","title":"Supplier Profiles","label":"Suppliers"}
+{"group":"Operations","routerLink":["/administration/inventory"],"activePaths":["/administration/inventory"],"icon":"bi-box-seam","title":"Inventory","label":"Inventory"}
+{"group":"Operations","routerLink":["/administration/shipments"],"activePaths":["/administration/shipments"],"icon":"bi-send","title":"Shipments","label":"Shipments"}
+{"group":"Operations","routerLink":["/administration/vehicles"],"activePaths":["/administration/vehicles"],"icon":"bi-truck","title":"Fleet: vehicles, logbook, fuel, maintenance and accidents","label":"Vehicles"}
+{"group":"Documents","routerLink":["/administration/documents"],"activePaths":["/administration/documents"],"inactivePaths":["/administration/documents/templates","/administration/documents/building-blocks","/administration/documents/signing-keys"],"icon":"bi-file-earmark-text","title":"Documents","label":"Documents"}
+{"group":"Documents","routerLink":["/administration/documents/templates"],"activePaths":["/administration/documents/templates"],"icon":"bi-file-earmark-ruled","title":"Document templates","label":"Templates"}
+{"group":"Documents","routerLink":["/administration/documents/building-blocks"],"activePaths":["/administration/documents/building-blocks"],"icon":"bi-puzzle","title":"Reusable building blocks of documents","label":"Building blocks"}
+{"group":"Documents","routerLink":["/administration/file-explorer"],"activePaths":["/administration/file-explorer"],"icon":"bi-folder2-open","title":"File Explorer","label":"Files"}
+{"group":"Documents","routerLink":["/administration/spooler"],"activePaths":["/administration/spooler"],"icon":"bi-printer","title":"Spooler: printouts and document sends","label":"Spooler"}
+{"group":"Documents","routerLink":["/administration/documents/signing-keys"],"activePaths":["/administration/documents/signing-keys"],"icon":"bi-key","title":"Document signing keys and root certificates","label":"Signing keys"}
+{"group":"Catalog","routerLink":["/administration/service-plans"],"activePaths":["/administration/service-plans"],"icon":"bi-cart","title":"Plans","label":"Plans"}
+{"group":"Catalog","routerLink":["/administration/service-types"],"activePaths":["/administration/service-types","/administration/dns-zones"],"icon":"bi-box","title":"Providers","label":"Providers"}
+{"group":"Catalog","routerLink":["/administration/scripts"],"activePaths":["/administration/scripts"],"icon":"bi-sliders","title":"Scripts","label":"Scripts"}
+{"group":"Catalog","routerLink":["/administration/addons"],"activePaths":["/administration/addons"],"icon":"bi-puzzle","title":"Add-ons","label":"Add-ons"}
+{"group":"Catalog","routerLink":["/administration/meters"],"activePaths":["/administration/meters"],"icon":"bi-speedometer2","title":"Meters","label":"Meters"}
+{"group":"HR","routerLink":["/administration/employee-profiles"],"activePaths":["/administration/employee-profiles"],"icon":"bi-person-vcard","title":"Employee profiles","label":"Employees"}
+{"group":"System","routerLink":["/users"],"activePaths":["/users"],"icon":"bi-people","title":"User Management","label":"Users"}
+{"group":"System","routerLink":["/apps"],"activePaths":["/apps"],"icon":"bi-app-indicator","title":"App management","label":"Apps"}
+{"group":"System","routerLink":["/mcp"],"activePaths":["/mcp"],"icon":"bi-stars","title":"MCP server for AI clients","label":"MCP server"}
+{"group":"System","routerLink":["/webhooks"],"activePaths":["/webhooks"],"icon":"bi-broadcast","title":"Webhooks","label":"Webhooks"}
+{"group":"System","routerLink":["/queues"],"activePaths":["/queues"],"icon":"bi-stack","title":"Queues: background jobs, schedules and services","label":"Queues"}
+{"group":"System","routerLink":["/packages"],"activePaths":["/packages"],"icon":"bi-box-seam","title":"Packages: additional software inside the application","label":"Packages"}
+{"group":"System","routerLink":["/updates"],"activePaths":["/updates"],"icon":"bi-arrow-repeat","navKey":"updates","title":"Updates","label":"Updates"}
+{"group":"System","routerLink":["/administration/settings"],"activePaths":["/administration/settings"],"icon":"bi-sliders","title":"Settings","label":"Settings"}
+# admin
+{"routerLink":["/dashboard"],"activePaths":["/dashboard"],"icon":"bi-speedometer2","navKey":"dashboard","title":"Dashboard","label":"Dashboard"}
+{"routerLink":["/orders"],"activePaths":["/orders"],"icon":"bi-bag","navKey":"orders","title":"Orders","label":"Orders"}
+{"routerLink":["/promotions"],"activePaths":["/promotions"],"icon":"bi-tag","navKey":"promotions","title":"Promotions","label":"Promotions"}
+{"routerLink":["/offers"],"activePaths":["/offers"],"icon":"bi-file-earmark-text","navKey":"offers","title":"Offers","label":"Offers"}
+{"routerLink":["/invoices"],"activePaths":["/invoices"],"icon":"bi-receipt","navKey":"invoices","title":"Invoices","label":"Billing"}
+{"routerLink":["/documents"],"activePaths":["/documents"],"icon":"bi-file-earmark-check","navKey":"documents","title":"Documents","label":"Documents"}
+{"routerLink":["/projects"],"activePaths":["/projects"],"icon":"bi-kanban","navKey":"projects","title":"Projects","label":"Projects"}
+{"group":"Account","routerLink":["/settings/security"],"activePaths":["/settings/security"],"icon":"bi-shield-lock","navKey":"security","title":"Security","label":"Security"}
+{"group":"Account","routerLink":["/settings/tokens"],"activePaths":["/settings/tokens"],"icon":"bi-key","navKey":"tokens","title":"Access Tokens","label":"Tokens"}
+{"group":"Account","routerLink":["/settings/apps"],"activePaths":["/settings/apps"],"icon":"bi-plug","navKey":"apps","title":"Authorized apps","label":"Apps"}
+{"group":"Account","routerLink":["/cloud-accounts"],"activePaths":["/cloud-accounts"],"icon":"bi-cloud","navKey":"cloud-accounts","title":"Cloud accounts","label":"Cloud accounts"}
+{"routerLink":["/administration/overview"],"activePaths":["/administration/overview"],"icon":"bi-speedometer2","title":"Dashboard","label":"Dashboard"}
+{"group":"Sales","routerLink":["/administration/customer-profiles"],"activePaths":["/administration/customer-profiles"],"icon":"bi-person-badge","title":"Billing Profiles","label":"Customers"}
+{"group":"Sales","routerLink":["/administration/subscriptions"],"activePaths":["/administration/subscriptions"],"icon":"bi-collection","title":"Subscriptions","label":"Subscriptions"}
+{"group":"Sales","routerLink":["/administration/article-orders"],"activePaths":["/administration/article-orders"],"icon":"bi-bag-check","title":"Goods","label":"Goods"}
+{"group":"Sales","routerLink":["/administration/backorders"],"activePaths":["/administration/backorders"],"icon":"bi-box-seam","title":"Backorders","label":"Backorders"}
+{"group":"Sales","routerLink":["/administration/offers"],"activePaths":["/administration/offers"],"icon":"bi-file-earmark-text","title":"Offers","label":"Offers"}
+{"group":"Sales","routerLink":["/administration/promotions"],"activePaths":["/administration/promotions"],"icon":"bi-tag","title":"Promotions","label":"Promotions"}
+{"group":"Finance","routerLink":["/administration/billing"],"activePaths":["/administration/billing"],"icon":"bi-receipt-cutoff","title":"Billing","label":"Billing"}
+{"group":"Finance","routerLink":["/administration/dunning"],"activePaths":["/administration/dunning"],"icon":"bi-envelope-exclamation","title":"Dunning: reminders and collection","label":"Dunning"}
+{"group":"Finance","routerLink":["/administration/cost-centers"],"activePaths":["/administration/cost-centers"],"icon":"bi-diagram-3","title":"Cost accounting","label":"Cost centers"}
+{"group":"Finance","routerLink":["/administration/exchange-rates"],"activePaths":["/administration/exchange-rates"],"icon":"bi-currency-exchange","title":"Exchange rates","label":"Exchange rates"}
+{"group":"Operations","routerLink":["/administration/projects"],"activePaths":["/administration/projects"],"icon":"bi-kanban-fill","title":"Projects","label":"Projects"}
+{"group":"Operations","routerLink":["/administration/supplier-profiles"],"activePaths":["/administration/supplier-profiles"],"icon":"bi-truck","title":"Supplier Profiles","label":"Suppliers"}
+{"group":"Operations","routerLink":["/administration/inventory"],"activePaths":["/administration/inventory"],"icon":"bi-box-seam","title":"Inventory","label":"Inventory"}
+{"group":"Operations","routerLink":["/administration/shipments"],"activePaths":["/administration/shipments"],"icon":"bi-send","title":"Shipments","label":"Shipments"}
+{"group":"Operations","routerLink":["/administration/vehicles"],"activePaths":["/administration/vehicles"],"icon":"bi-truck","title":"Fleet: vehicles, logbook, fuel, maintenance and accidents","label":"Vehicles"}
+{"group":"Documents","routerLink":["/administration/documents"],"activePaths":["/administration/documents"],"inactivePaths":["/administration/documents/templates","/administration/documents/building-blocks","/administration/documents/signing-keys"],"icon":"bi-file-earmark-text","title":"Documents","label":"Documents"}
+{"group":"Documents","routerLink":["/administration/documents/templates"],"activePaths":["/administration/documents/templates"],"icon":"bi-file-earmark-ruled","title":"Document templates","label":"Templates"}
+{"group":"Documents","routerLink":["/administration/documents/building-blocks"],"activePaths":["/administration/documents/building-blocks"],"icon":"bi-puzzle","title":"Reusable building blocks of documents","label":"Building blocks"}
+{"group":"Documents","routerLink":["/administration/file-explorer"],"activePaths":["/administration/file-explorer"],"icon":"bi-folder2-open","title":"File Explorer","label":"Files"}
+{"group":"Documents","routerLink":["/administration/spooler"],"activePaths":["/administration/spooler"],"icon":"bi-printer","title":"Spooler: printouts and document sends","label":"Spooler"}
+{"group":"Documents","routerLink":["/administration/documents/signing-keys"],"activePaths":["/administration/documents/signing-keys"],"icon":"bi-key","title":"Document signing keys and root certificates","label":"Signing keys"}
+{"group":"Catalog","routerLink":["/administration/service-plans"],"activePaths":["/administration/service-plans"],"icon":"bi-cart","title":"Plans","label":"Plans"}
+{"group":"Catalog","routerLink":["/administration/service-types"],"activePaths":["/administration/service-types","/administration/dns-zones"],"icon":"bi-box","title":"Providers","label":"Providers"}
+{"group":"Catalog","routerLink":["/administration/scripts"],"activePaths":["/administration/scripts"],"icon":"bi-sliders","title":"Scripts","label":"Scripts"}
+{"group":"Catalog","routerLink":["/administration/addons"],"activePaths":["/administration/addons"],"icon":"bi-puzzle","title":"Add-ons","label":"Add-ons"}
+{"group":"Catalog","routerLink":["/administration/meters"],"activePaths":["/administration/meters"],"icon":"bi-speedometer2","title":"Meters","label":"Meters"}
+{"group":"HR","routerLink":["/administration/employee-profiles"],"activePaths":["/administration/employee-profiles"],"icon":"bi-person-vcard","title":"Employee profiles","label":"Employees"}
+{"group":"System","routerLink":["/users"],"activePaths":["/users"],"icon":"bi-people","title":"User Management","label":"Users"}
+{"group":"System","routerLink":["/apps"],"activePaths":["/apps"],"icon":"bi-app-indicator","title":"App management","label":"Apps"}
+{"group":"System","routerLink":["/mcp"],"activePaths":["/mcp"],"icon":"bi-stars","title":"MCP server for AI clients","label":"MCP server"}
+{"group":"System","routerLink":["/webhooks"],"activePaths":["/webhooks"],"icon":"bi-broadcast","title":"Webhooks","label":"Webhooks"}
+{"group":"System","routerLink":["/updates"],"activePaths":["/updates"],"icon":"bi-arrow-repeat","navKey":"updates","title":"Updates","label":"Updates"}
+{"group":"System","routerLink":["/administration/settings"],"activePaths":["/administration/settings"],"icon":"bi-sliders","title":"Settings","label":"Settings"}
+# manager, all functions
+{"routerLink":["/dashboard"],"activePaths":["/dashboard"],"icon":"bi-speedometer2","navKey":"dashboard","title":"Dashboard","label":"Dashboard"}
+{"routerLink":["/orders"],"activePaths":["/orders"],"icon":"bi-bag","navKey":"orders","title":"Orders","label":"Orders"}
+{"routerLink":["/promotions"],"activePaths":["/promotions"],"icon":"bi-tag","navKey":"promotions","title":"Promotions","label":"Promotions"}
+{"routerLink":["/offers"],"activePaths":["/offers"],"icon":"bi-file-earmark-text","navKey":"offers","title":"Offers","label":"Offers"}
+{"routerLink":["/invoices"],"activePaths":["/invoices"],"icon":"bi-receipt","navKey":"invoices","title":"Invoices","label":"Billing"}
+{"routerLink":["/documents"],"activePaths":["/documents"],"icon":"bi-file-earmark-check","navKey":"documents","title":"Documents","label":"Documents"}
+{"routerLink":["/projects"],"activePaths":["/projects"],"icon":"bi-kanban","navKey":"projects","title":"Projects","label":"Projects"}
+{"group":"Account","routerLink":["/settings/security"],"activePaths":["/settings/security"],"icon":"bi-shield-lock","navKey":"security","title":"Security","label":"Security"}
+{"group":"Account","routerLink":["/settings/tokens"],"activePaths":["/settings/tokens"],"icon":"bi-key","navKey":"tokens","title":"Access Tokens","label":"Tokens"}
+{"group":"Account","routerLink":["/settings/apps"],"activePaths":["/settings/apps"],"icon":"bi-plug","navKey":"apps","title":"Authorized apps","label":"Apps"}
+{"group":"Account","routerLink":["/cloud-accounts"],"activePaths":["/cloud-accounts"],"icon":"bi-cloud","navKey":"cloud-accounts","title":"Cloud accounts","label":"Cloud accounts"}
+{"routerLink":["/administration/overview"],"activePaths":["/administration/overview"],"icon":"bi-speedometer2","title":"Dashboard","label":"Dashboard"}
+{"group":"Sales","routerLink":["/administration/customer-profiles"],"activePaths":["/administration/customer-profiles"],"icon":"bi-person-badge","title":"Billing Profiles","label":"Customers"}
+{"group":"Sales","routerLink":["/administration/subscriptions"],"activePaths":["/administration/subscriptions"],"icon":"bi-collection","title":"Subscriptions","label":"Subscriptions"}
+{"group":"Sales","routerLink":["/administration/article-orders"],"activePaths":["/administration/article-orders"],"icon":"bi-bag-check","title":"Goods","label":"Goods"}
+{"group":"Sales","routerLink":["/administration/backorders"],"activePaths":["/administration/backorders"],"icon":"bi-box-seam","title":"Backorders","label":"Backorders"}
+{"group":"Sales","routerLink":["/administration/offers"],"activePaths":["/administration/offers"],"icon":"bi-file-earmark-text","title":"Offers","label":"Offers"}
+{"group":"Sales","routerLink":["/administration/promotions"],"activePaths":["/administration/promotions"],"icon":"bi-tag","title":"Promotions","label":"Promotions"}
+{"group":"Finance","routerLink":["/administration/billing"],"activePaths":["/administration/billing"],"icon":"bi-receipt-cutoff","title":"Billing","label":"Billing"}
+{"group":"Finance","routerLink":["/administration/dunning"],"activePaths":["/administration/dunning"],"icon":"bi-envelope-exclamation","title":"Dunning: reminders and collection","label":"Dunning"}
+{"group":"Finance","routerLink":["/administration/accounting"],"activePaths":["/administration/accounting"],"icon":"bi-journal-bookmark","title":"Accounting","label":"Accounting"}
+{"group":"Finance","routerLink":["/administration/cost-centers"],"activePaths":["/administration/cost-centers"],"icon":"bi-diagram-3","title":"Cost accounting","label":"Cost centers"}
+{"group":"Finance","routerLink":["/administration/exchange-rates"],"activePaths":["/administration/exchange-rates"],"icon":"bi-currency-exchange","title":"Exchange rates","label":"Exchange rates"}
+{"group":"Finance","routerLink":["/administration/datev-exports"],"activePaths":["/administration/datev-exports"],"icon":"bi-file-earmark-spreadsheet","title":"DATEV Exports","label":"DATEV"}
+{"group":"Operations","routerLink":["/administration/projects"],"activePaths":["/administration/projects"],"icon":"bi-kanban-fill","title":"Projects","label":"Projects"}
+{"group":"Operations","routerLink":["/administration/supplier-profiles"],"activePaths":["/administration/supplier-profiles"],"icon":"bi-truck","title":"Supplier Profiles","label":"Suppliers"}
+{"group":"Operations","routerLink":["/administration/inventory"],"activePaths":["/administration/inventory"],"icon":"bi-box-seam","title":"Inventory","label":"Inventory"}
+{"group":"Operations","routerLink":["/administration/shipments"],"activePaths":["/administration/shipments"],"icon":"bi-send","title":"Shipments","label":"Shipments"}
+{"group":"Operations","routerLink":["/administration/vehicles"],"activePaths":["/administration/vehicles"],"icon":"bi-truck","title":"Fleet: vehicles, logbook, fuel, maintenance and accidents","label":"Vehicles"}
+{"group":"Documents","routerLink":["/administration/documents"],"activePaths":["/administration/documents"],"inactivePaths":["/administration/documents/templates","/administration/documents/building-blocks","/administration/documents/signing-keys"],"icon":"bi-file-earmark-text","title":"Documents","label":"Documents"}
+{"group":"Documents","routerLink":["/administration/documents/templates"],"activePaths":["/administration/documents/templates"],"icon":"bi-file-earmark-ruled","title":"Document templates","label":"Templates"}
+{"group":"Documents","routerLink":["/administration/documents/building-blocks"],"activePaths":["/administration/documents/building-blocks"],"icon":"bi-puzzle","title":"Reusable building blocks of documents","label":"Building blocks"}
+{"group":"Documents","routerLink":["/administration/file-explorer"],"activePaths":["/administration/file-explorer"],"icon":"bi-folder2-open","title":"File Explorer","label":"Files"}
+{"group":"Documents","routerLink":["/administration/spooler"],"activePaths":["/administration/spooler"],"icon":"bi-printer","title":"Spooler: printouts and document sends","label":"Spooler"}
+{"group":"Catalog","routerLink":["/administration/service-plans"],"activePaths":["/administration/service-plans"],"icon":"bi-cart","title":"Plans","label":"Plans"}
+{"group":"Catalog","routerLink":["/administration/service-types"],"activePaths":["/administration/service-types","/administration/dns-zones"],"icon":"bi-box","title":"Providers","label":"Providers"}
+{"group":"Catalog","routerLink":["/administration/scripts"],"activePaths":["/administration/scripts"],"icon":"bi-sliders","title":"Scripts","label":"Scripts"}
+{"group":"Catalog","routerLink":["/administration/addons"],"activePaths":["/administration/addons"],"icon":"bi-puzzle","title":"Add-ons","label":"Add-ons"}
+{"group":"Catalog","routerLink":["/administration/meters"],"activePaths":["/administration/meters"],"icon":"bi-speedometer2","title":"Meters","label":"Meters"}
+{"group":"System","routerLink":["/users"],"activePaths":["/users"],"icon":"bi-people","title":"User Management","label":"Users"}
+{"group":"System","routerLink":["/webhooks"],"activePaths":["/webhooks"],"icon":"bi-broadcast","title":"Webhooks","label":"Webhooks"}
+{"group":"System","routerLink":["/updates"],"activePaths":["/updates"],"icon":"bi-arrow-repeat","navKey":"updates","title":"Updates","label":"Updates"}
+# customer
+{"routerLink":["/dashboard"],"activePaths":["/dashboard"],"icon":"bi-speedometer2","navKey":"dashboard","title":"Dashboard","label":"Dashboard"}
+{"routerLink":["/orders"],"activePaths":["/orders"],"icon":"bi-bag","navKey":"orders","title":"Orders","label":"Orders"}
+{"routerLink":["/promotions"],"activePaths":["/promotions"],"icon":"bi-tag","navKey":"promotions","title":"Promotions","label":"Promotions"}
+{"routerLink":["/offers"],"activePaths":["/offers"],"icon":"bi-file-earmark-text","navKey":"offers","title":"Offers","label":"Offers"}
+{"routerLink":["/invoices"],"activePaths":["/invoices"],"icon":"bi-receipt","navKey":"invoices","title":"Invoices","label":"Billing"}
+{"routerLink":["/documents"],"activePaths":["/documents"],"icon":"bi-file-earmark-check","navKey":"documents","title":"Documents","label":"Documents"}
+{"routerLink":["/projects"],"activePaths":["/projects"],"icon":"bi-kanban","navKey":"projects","title":"Projects","label":"Projects"}
+{"group":"Account","routerLink":["/settings/security"],"activePaths":["/settings/security"],"icon":"bi-shield-lock","navKey":"security","title":"Security","label":"Security"}
+{"group":"Account","routerLink":["/settings/tokens"],"activePaths":["/settings/tokens"],"icon":"bi-key","navKey":"tokens","title":"Access Tokens","label":"Tokens"}
+{"group":"Account","routerLink":["/settings/apps"],"activePaths":["/settings/apps"],"icon":"bi-plug","navKey":"apps","title":"Authorized apps","label":"Apps"}
+{"group":"Account","routerLink":["/cloud-accounts"],"activePaths":["/cloud-accounts"],"icon":"bi-cloud","navKey":"cloud-accounts","title":"Cloud accounts","label":"Cloud accounts"}
+# admin with API key
+{"routerLink":["/dashboard"],"activePaths":["/dashboard"],"icon":"bi-speedometer2","navKey":"dashboard","title":"Dashboard","label":"Dashboard"}
+{"routerLink":["/orders"],"activePaths":["/orders"],"icon":"bi-bag","navKey":"orders","title":"Orders","label":"Orders"}
+{"routerLink":["/promotions"],"activePaths":["/promotions"],"icon":"bi-tag","navKey":"promotions","title":"Promotions","label":"Promotions"}
+{"routerLink":["/offers"],"activePaths":["/offers"],"icon":"bi-file-earmark-text","navKey":"offers","title":"Offers","label":"Offers"}
+{"routerLink":["/invoices"],"activePaths":["/invoices"],"icon":"bi-receipt","navKey":"invoices","title":"Invoices","label":"Billing"}
+{"routerLink":["/documents"],"activePaths":["/documents"],"icon":"bi-file-earmark-check","navKey":"documents","title":"Documents","label":"Documents"}
+{"routerLink":["/projects"],"activePaths":["/projects"],"icon":"bi-kanban","navKey":"projects","title":"Projects","label":"Projects"}
+{"group":"Account","routerLink":["/cloud-accounts"],"activePaths":["/cloud-accounts"],"icon":"bi-cloud","navKey":"cloud-accounts","title":"Cloud accounts","label":"Cloud accounts"}
+{"routerLink":["/administration/overview"],"activePaths":["/administration/overview"],"icon":"bi-speedometer2","title":"Dashboard","label":"Dashboard"}
+{"group":"Sales","routerLink":["/administration/customer-profiles"],"activePaths":["/administration/customer-profiles"],"icon":"bi-person-badge","title":"Billing Profiles","label":"Customers"}
+{"group":"Sales","routerLink":["/administration/subscriptions"],"activePaths":["/administration/subscriptions"],"icon":"bi-collection","title":"Subscriptions","label":"Subscriptions"}
+{"group":"Sales","routerLink":["/administration/article-orders"],"activePaths":["/administration/article-orders"],"icon":"bi-bag-check","title":"Goods","label":"Goods"}
+{"group":"Sales","routerLink":["/administration/backorders"],"activePaths":["/administration/backorders"],"icon":"bi-box-seam","title":"Backorders","label":"Backorders"}
+{"group":"Sales","routerLink":["/administration/offers"],"activePaths":["/administration/offers"],"icon":"bi-file-earmark-text","title":"Offers","label":"Offers"}
+{"group":"Sales","routerLink":["/administration/promotions"],"activePaths":["/administration/promotions"],"icon":"bi-tag","title":"Promotions","label":"Promotions"}
+{"group":"Finance","routerLink":["/administration/billing"],"activePaths":["/administration/billing"],"icon":"bi-receipt-cutoff","title":"Billing","label":"Billing"}
+{"group":"Finance","routerLink":["/administration/dunning"],"activePaths":["/administration/dunning"],"icon":"bi-envelope-exclamation","title":"Dunning: reminders and collection","label":"Dunning"}
+{"group":"Finance","routerLink":["/administration/cost-centers"],"activePaths":["/administration/cost-centers"],"icon":"bi-diagram-3","title":"Cost accounting","label":"Cost centers"}
+{"group":"Finance","routerLink":["/administration/exchange-rates"],"activePaths":["/administration/exchange-rates"],"icon":"bi-currency-exchange","title":"Exchange rates","label":"Exchange rates"}
+{"group":"Operations","routerLink":["/administration/projects"],"activePaths":["/administration/projects"],"icon":"bi-kanban-fill","title":"Projects","label":"Projects"}
+{"group":"Operations","routerLink":["/administration/supplier-profiles"],"activePaths":["/administration/supplier-profiles"],"icon":"bi-truck","title":"Supplier Profiles","label":"Suppliers"}
+{"group":"Operations","routerLink":["/administration/inventory"],"activePaths":["/administration/inventory"],"icon":"bi-box-seam","title":"Inventory","label":"Inventory"}
+{"group":"Operations","routerLink":["/administration/shipments"],"activePaths":["/administration/shipments"],"icon":"bi-send","title":"Shipments","label":"Shipments"}
+{"group":"Operations","routerLink":["/administration/vehicles"],"activePaths":["/administration/vehicles"],"icon":"bi-truck","title":"Fleet: vehicles, logbook, fuel, maintenance and accidents","label":"Vehicles"}
+{"group":"Documents","routerLink":["/administration/documents"],"activePaths":["/administration/documents"],"inactivePaths":["/administration/documents/templates","/administration/documents/building-blocks","/administration/documents/signing-keys"],"icon":"bi-file-earmark-text","title":"Documents","label":"Documents"}
+{"group":"Documents","routerLink":["/administration/documents/templates"],"activePaths":["/administration/documents/templates"],"icon":"bi-file-earmark-ruled","title":"Document templates","label":"Templates"}
+{"group":"Documents","routerLink":["/administration/documents/building-blocks"],"activePaths":["/administration/documents/building-blocks"],"icon":"bi-puzzle","title":"Reusable building blocks of documents","label":"Building blocks"}
+{"group":"Documents","routerLink":["/administration/file-explorer"],"activePaths":["/administration/file-explorer"],"icon":"bi-folder2-open","title":"File Explorer","label":"Files"}
+{"group":"Documents","routerLink":["/administration/spooler"],"activePaths":["/administration/spooler"],"icon":"bi-printer","title":"Spooler: printouts and document sends","label":"Spooler"}
+{"group":"Documents","routerLink":["/administration/documents/signing-keys"],"activePaths":["/administration/documents/signing-keys"],"icon":"bi-key","title":"Document signing keys and root certificates","label":"Signing keys"}
+{"group":"Catalog","routerLink":["/administration/service-plans"],"activePaths":["/administration/service-plans"],"icon":"bi-cart","title":"Plans","label":"Plans"}
+{"group":"Catalog","routerLink":["/administration/service-types"],"activePaths":["/administration/service-types","/administration/dns-zones"],"icon":"bi-box","title":"Providers","label":"Providers"}
+{"group":"Catalog","routerLink":["/administration/scripts"],"activePaths":["/administration/scripts"],"icon":"bi-sliders","title":"Scripts","label":"Scripts"}
+{"group":"Catalog","routerLink":["/administration/addons"],"activePaths":["/administration/addons"],"icon":"bi-puzzle","title":"Add-ons","label":"Add-ons"}
+{"group":"Catalog","routerLink":["/administration/meters"],"activePaths":["/administration/meters"],"icon":"bi-speedometer2","title":"Meters","label":"Meters"}
+{"group":"HR","routerLink":["/administration/employee-profiles"],"activePaths":["/administration/employee-profiles"],"icon":"bi-person-vcard","title":"Employee profiles","label":"Employees"}
+{"group":"System","routerLink":["/users"],"activePaths":["/users"],"icon":"bi-people","title":"User Management","label":"Users"}
+{"group":"System","routerLink":["/apps"],"activePaths":["/apps"],"icon":"bi-app-indicator","title":"App management","label":"Apps"}
+{"group":"System","routerLink":["/mcp"],"activePaths":["/mcp"],"icon":"bi-stars","title":"MCP server for AI clients","label":"MCP server"}
+{"group":"System","routerLink":["/webhooks"],"activePaths":["/webhooks"],"icon":"bi-broadcast","title":"Webhooks","label":"Webhooks"}
+{"group":"System","routerLink":["/updates"],"activePaths":["/updates"],"icon":"bi-arrow-repeat","navKey":"updates","title":"Updates","label":"Updates"}
+{"group":"System","routerLink":["/administration/settings"],"activePaths":["/administration/settings"],"icon":"bi-sliders","title":"Settings","label":"Settings"}

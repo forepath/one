@@ -12,7 +12,7 @@ module.exports = {
     }),
   },
   plugins: [
-    // Leave `@opencode-ai/sdk` as a runtime ESM import (see OpenCodeClientFactory webpackIgnore).
+    // Leave `@opencode-ai/sdk` as a runtime ESM import (see webpackIgnore in OpenCodeServerClient).
     // Do not externalize as commonjs — the package only declares "import" exports.
     new NxAppWebpackPlugin({
       target: 'node',
@@ -20,6 +20,11 @@ module.exports = {
       main: './src/main.ts',
       tsConfig: './tsconfig.app.json',
       assets: [
+        {
+          glob: 'LICENSE',
+          input: 'apps/agenstra/backend-agent-manager',
+          output: '.',
+        },
         './src/assets',
         './src/migrations',
         {

@@ -1,6 +1,5 @@
+import { decimalTransformer } from '@forepath/shared/backend/util-database';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-
-import { decimalTransformer } from '../utils/decimal.transformer';
 
 /** Tenant dunning level (built-in defaults apply while a tenant has no rows). */
 /** Per-language overrides of a dunning level's texts. */

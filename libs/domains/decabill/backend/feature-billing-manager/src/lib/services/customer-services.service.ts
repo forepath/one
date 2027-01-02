@@ -1,13 +1,14 @@
+import {
+  providerKindOf,
+  resolveItemProvider,
+  serviceDefaultName,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
 import type { CustomerServiceListDto, CustomerServiceListItemDto } from '../dto/customer-service.dto';
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
-import { providerKindOf } from '../utils/service-kind.utils';
-import { serviceDefaultName } from '../utils/service-name.utils';
-
-import { SubscriptionItemServerService } from './subscription-item-server.service';
+import { SubscriptionItemServerService } from '../subscriptions/services/subscription-item-server.service';
 
 export const DEFAULT_SERVICE_LIST_LIMIT = 5;
 export const MAX_SERVICE_LIST_LIMIT = 50;

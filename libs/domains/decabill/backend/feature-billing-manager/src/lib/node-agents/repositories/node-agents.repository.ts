@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, LessThan, Not, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { NodeAgentEntity, type NodeAgentStatus } from '../entities/node-agent.entity';
 
 @Injectable()
@@ -162,6 +162,15 @@ export class NodeAgentsRepository {
       .andWhere('agent.identity_public_key = :key', { key: identityPublicKey })
       .andWhere('agent.enrolled_at >= :since', { since })
       .getOne();
+  }
+
+  /** Every tenant: how many enrolled agents are connected, and how many are not. */
+  async countByConnection(): Promise<{ online: number; offline: number }> {
+    const [online, offline] = await Promise.all(
+      [true, false].map((connected) => this.repository.count({ where: { status: 'enrolled', connected } })),
+    );
+
+    return { online, offline };
   }
 
   /** Every tenant: connections of a restarted API process are gone; reset their flags (marked offline by the job). */

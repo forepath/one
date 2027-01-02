@@ -1,0 +1,91 @@
+<fpc-lane-header class="network-manager-sidebar__section-header" flush>
+  <span fpcLaneHeaderTitle i18n="@@network-manager-listTitle">Network</span>
+  <fpc-button-group fpcLaneHeaderActions size="sm" [ariaLabel]="refreshLabel">
+    <fpc-button
+      variant="secondary"
+      iconOnly
+      [title]="refreshLabel"
+      [ariaLabel]="refreshLabel"
+      [loading]="loading()"
+      (clicked)="refresh()"
+      data-testid="network-manager-refresh"
+    >
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-button-group>
+</fpc-lane-header>
+<fpc-list-search
+  class="network-manager-sidebar__sidebar-list"
+  [(query)]="searchQuery"
+  [placeholder]="searchPlaceholder"
+  [ariaLabel]="searchPlaceholder"
+  data-testid="network-manager-search"
+>
+  @if (overview(); as ov) {
+    @if (toolingMissing()) {
+      <fpc-empty-state
+        icon="hdd-network"
+        [message]="ov.toolingBusy ? toolingBusyText : toolingMissingText"
+        data-testid="network-manager-tooling-missing"
+      >
+        @if (!ov.readOnly) {
+          <fpc-button
+            fpcEmptyStateActions
+            variant="primary"
+            [disabled]="ov.toolingBusy || toolingRequested()"
+            [loading]="ov.toolingBusy || toolingRequested()"
+            (clicked)="installTooling()"
+            data-testid="network-manager-install"
+          >
+            <span i18n="@@network-manager-install">Install</span>
+          </fpc-button>
+        }
+      </fpc-empty-state>
+    } @else if (groups().length === 0) {
+      <fpc-empty-state
+        size="sm"
+        icon="search"
+        message="Nothing matches the search."
+        i18n-message="@@network-manager-noMatches"
+      />
+    } @else {
+      @for (group of groups(); track group.type) {
+        <fpc-list-header [title]="group.title" [attr.data-testid]="'network-manager-group-' + group.type" />
+        <fpc-list [flush]="true">
+          @for (row of group.rows; track row.ref.type + ':' + (row.ref.id ?? '')) {
+            <fpc-list-item
+              nowrap
+              [clickable]="true"
+              [active]="isActive(row.ref)"
+              (selected)="opened.emit(row.ref)"
+              [count]="row.count"
+              [attr.data-testid]="'network-manager-row-' + row.ref.type"
+            >
+              <span fpcListItemTitle fpcTruncateTitle class="network-manager-sidebar__row-title">{{ row.title }}</span>
+              @if (row.meta) {
+                <span fpcListItemMeta fpcTruncateTitle class="network-manager-sidebar__row-meta">{{ row.meta }}</span>
+              }
+              <!-- Icons only: what marks the entry (e.g. primary) as a plain icon, its state as an icon badge. -->
+              <span fpcListItemActions class="network-manager-sidebar__row-chips">
+                @if (row.marker; as marker) {
+                  <i
+                    class="bi bi-{{ marker.icon }} text-body-secondary"
+                    role="img"
+                    [attr.aria-label]="marker.label"
+                    [title]="marker.label"
+                    data-testid="network-manager-row-marker"
+                  ></i>
+                }
+                @if (row.state; as state) {
+                  <fpc-badge [tone]="state.tone" [icon]="state.icon ?? null" iconOnly [label]="state.label" />
+                }
+              </span>
+            </fpc-list-item>
+          }
+        </fpc-list>
+      }
+    }
+  } @else if (loading()) {
+    <fpc-empty-state size="sm" loading />
+  }
+</fpc-list-search>

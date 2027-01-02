@@ -3147,8 +3147,8 @@
         <target> AGPL-3.0-Lizenz </target>
       </trans-unit>
       <trans-unit id="featurePortalPricing-openSourceFeature1" datatype="html">
-        <source><x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>Agenstra Studio<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> includes workspaces, tickets, and agent oversight</source>
-        <target><x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>Agenstra Studio<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> umfasst Workspaces, Tickets und Agenten-Übersicht</target>
+        <source><x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>Agent manager<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> runs agents in isolated containers, with a complete API</source>
+        <target state="translated"><x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>Agent Manager<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> führt Agenten in isolierten Containern aus, mit vollständiger API</target>
       </trans-unit>
       <trans-unit id="featurePortalPricing-openSourceFeature2" datatype="html">
         <source>Single-machine agent runtime</source>
@@ -3195,8 +3195,8 @@
         <target> Agent-Laufzeitumgebung-Orchestrierung für mehrere Maschinen </target>
       </trans-unit>
       <trans-unit id="featurePortalPricing-startupFeature4" datatype="html">
-        <source>Full web console for agent management</source>
-        <target> Umfangreiche Web-UI für Agent-Management </target>
+        <source><x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>Agenstra Studio<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>, the full web console with workspaces, tickets, and agent oversight</source>
+        <target state="translated"><x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>Agenstra Studio<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>, die vollständige Weboberfläche mit Workspaces, Tickets und Agenten-Übersicht</target>
       </trans-unit>
       <trans-unit id="featurePortalPricing-startupNote" datatype="html">
         <source>For businesses with Total Finances &lt; <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/>/year</source>

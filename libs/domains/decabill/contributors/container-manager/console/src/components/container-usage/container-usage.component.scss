@@ -1,0 +1,32 @@
+.container-usage__metric-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.container-usage__metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.container-usage__metric-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background-color: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+
+  .bi {
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+}

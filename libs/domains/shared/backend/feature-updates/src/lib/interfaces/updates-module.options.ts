@@ -7,7 +7,6 @@ export interface UpdatesModuleOptions {
   productScope: 'agenstra' | 'decabill';
   serviceName: 'billing-manager' | 'agent-controller' | 'agent-manager';
   controllerPath: string;
-  queueName: string;
   assertAdmin: (req: Request) => void;
   resolveScopeKey: () => string;
   github?: { owner?: string; repo?: string; tokenEnv?: string };

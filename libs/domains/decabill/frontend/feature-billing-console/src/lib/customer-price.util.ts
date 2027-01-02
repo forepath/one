@@ -1,6 +1,5 @@
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import type { FpcMoneyOptions } from '@forepath/shared/frontend/ui-components';
-
-import { formatBillingMoney } from './billing-format';
 
 /** Shown instead of a price that does not exist in the customer's currency (no explicit price, no exchange rate). */
 export function priceUnavailableLabel(): string {

@@ -1,0 +1,56 @@
+@if (container().stats; as stats) {
+  <dl class="row small mb-0">
+    <dt class="col-sm-3 text-body-secondary" i18n="@@container-manager-cpu">CPU</dt>
+    <dd class="col-sm-9">
+      {{ formatPercent(stats.cpuPercent) }}
+      <span class="text-body-secondary">({{ cpuLimit() }})</span>
+    </dd>
+    <dt class="col-sm-3 text-body-secondary" i18n="@@container-manager-memory">Memory</dt>
+    <dd class="col-sm-9">
+      {{ formatPercent(stats.memoryPercent) }}
+      @if (stats.memoryUsageBytes !== null) {
+        ({{ formatBytes(stats.memoryUsageBytes) }}
+        @if (stats.memoryLimitBytes !== null) {
+          / {{ formatBytes(stats.memoryLimitBytes) }}
+        }
+        )
+      }
+      <span class="text-body-secondary">({{ memoryLimit() }})</span>
+    </dd>
+    <dt class="col-sm-3 text-body-secondary" i18n="@@container-manager-pids">Processes</dt>
+    <dd class="col-sm-9">
+      {{ stats.pids ?? '-' }}
+      <span class="text-body-secondary">({{ pidsLimit() }})</span>
+    </dd>
+    <dt class="col-sm-3 text-body-secondary" i18n="@@container-manager-network">Network</dt>
+    <dd class="col-sm-9">
+      <div class="container-usage__metric-row">
+        <span class="container-usage__metric">
+          <span class="container-usage__metric-circle" aria-hidden="true">
+            <i class="bi bi-arrow-down"></i>
+          </span>
+          <span>{{ formatBytes(stats.networkRxBytes) }}</span>
+        </span>
+        <span class="container-usage__metric">
+          <span class="container-usage__metric-circle" aria-hidden="true">
+            <i class="bi bi-arrow-up"></i>
+          </span>
+          <span>{{ formatBytes(stats.networkTxBytes) }}</span>
+        </span>
+      </div>
+    </dd>
+    <dt class="col-sm-3 text-body-secondary" i18n="@@container-manager-blockIo">Block I/O</dt>
+    <dd class="col-sm-9">
+      <div class="container-usage__metric-row">
+        <span class="container-usage__metric">
+          <span class="container-usage__metric-circle" aria-hidden="true">R</span>
+          <span>{{ formatBytes(stats.blockReadBytes) }}</span>
+        </span>
+        <span class="container-usage__metric">
+          <span class="container-usage__metric-circle" aria-hidden="true">W</span>
+          <span>{{ formatBytes(stats.blockWriteBytes) }}</span>
+        </span>
+      </div>
+    </dd>
+  </dl>
+}

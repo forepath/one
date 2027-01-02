@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import type { ShipmentCarrier } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcFormControlComponent,
   FpcFormFieldComponent,
@@ -7,12 +8,11 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 
 import {
-  getShipmentCarrierLabel,
-  SHIPMENT_CARRIERS,
   SHIPMENT_CARRIER_NAME_MAX,
   SHIPMENT_NOTE_MAX,
   SHIPMENT_TRACKING_NUMBER_MAX,
   SHIPMENT_TRACKING_URL_MAX,
+  shipmentCarrierOptions,
   validateShipmentCarrierForm,
   type ShipmentCarrierForm,
   type ShipmentCarrierFormErrors,
@@ -42,10 +42,11 @@ export class ShipmentCarrierFieldsComponent {
   readonly form = model.required<ShipmentCarrierForm>();
   /** Ship rules: carrier required, tracking number required unless the carrier is "other". */
   readonly forShipping = input(false, { transform: booleanAttribute });
+  /** Delivery services that the server offers. */
+  readonly carriers = input.required<readonly ShipmentCarrier[]>();
   readonly idPrefix = input('shipment');
 
-  readonly carriers = SHIPMENT_CARRIERS;
-  readonly carrierLabel = getShipmentCarrierLabel;
+  readonly options = computed(() => shipmentCarrierOptions(this.carriers(), this.form().carrier));
   readonly carrierNameMax = SHIPMENT_CARRIER_NAME_MAX;
   readonly trackingNumberMax = SHIPMENT_TRACKING_NUMBER_MAX;
   readonly trackingUrlMax = SHIPMENT_TRACKING_URL_MAX;

@@ -8,4 +8,4 @@ Run `nx test spirde-frontend-util-configuration` to execute the unit tests.
 
 ## License
 
-Source-available. See [LICENSE](./LICENSE).
+This library is **source available**. You may read it, and start it on your own computer to prepare a contribution. See [LICENSE](./LICENSE).

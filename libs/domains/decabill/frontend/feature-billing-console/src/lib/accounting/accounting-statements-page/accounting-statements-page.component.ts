@@ -13,6 +13,7 @@ import {
   type AccountingStatementNode,
   spoolJobErrorMessage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -27,9 +28,9 @@ import {
   FpcPanelGridComponent,
   FpcSpinnerComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
 import { firstValueFrom } from 'rxjs';
 
-import { formatBillingDate } from '../../billing-format';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import {
   ACCOUNTING_ALL_TENANTS,
@@ -42,7 +43,6 @@ import {
   accountingYearStart,
   emptyAccountingResource,
   exportKindLabel,
-  saveAccountingBlob,
 } from '../accounting-ui';
 
 /** One rendered row of a statement section (positions nested by `level`, accounts below leaf positions). */
@@ -334,7 +334,7 @@ export class AccountingStatementsPageComponent implements OnInit {
         this.service.downloadExport(kind, { from: this.from, to: this.to }, accountingTenantParam(this.viewTenantId())),
       );
 
-      saveAccountingBlob(blob, this.exportFileName(kind));
+      saveFile(blob, this.exportFileName(kind));
     } catch (error) {
       this.notify.error(
         spoolJobErrorMessage(error) ??

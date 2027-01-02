@@ -1,19 +1,16 @@
 import { posix } from 'node:path';
 
+import { AGENTS, type AgentsApi, type StoredAgent } from '@agenstra/agents-api';
 import {
   AGENSTRA_WORKSPACE_MOUNT_ROOT,
   type AgentGraphEnvironmentSummary,
   type AgentGraphEnvironmentsResponse,
   type AgentHandoffAgentSummary,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-
-import type { AgentEntity } from '../entities/agent.entity';
-import { AgentsRepository } from '../repositories/agents.repository';
+import { ForbiddenException, Injectable, Logger, NotFoundException, Inject } from '@nestjs/common';
 
 import { AgentGraphCollectorService } from './agent-graph-collector.service';
-import type { AgentGraphPathBase } from './agent-graph.service';
-import { AgentGraphService } from './agent-graph.service';
+import { type AgentGraphPathBase, AgentGraphService } from './agent-graph.service';
 import { AgentHandoffsApiService } from './agent-handoffs-api.service';
 import { workspaceMountIdOf } from './agent-workspace-mounts.service';
 import { DockerService } from './docker.service';
@@ -58,7 +55,7 @@ export class AgentGraphAccessService {
   >();
 
   constructor(
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly dockerService: DockerService,
     private readonly handoffs: AgentHandoffsApiService,
     private readonly graphs: AgentGraphService,
@@ -68,7 +65,7 @@ export class AgentGraphAccessService {
   async environments(callerId: string): Promise<AgentGraphEnvironmentsResponse> {
     const { self, others, peers, complete, mounted } = await this.reachable(callerId);
     const statuses = await this.graphs.statuses([self.id, ...others.map((agent) => agent.id)]);
-    const summary = (agent: AgentEntity, isSelf: boolean): AgentGraphEnvironmentSummary => {
+    const summary = (agent: StoredAgent, isSelf: boolean): AgentGraphEnvironmentSummary => {
       const peer = peers.get(agent.id);
       const status = statuses.get(agent.id);
       const mountId = workspaceMountIdOf(agent.volumePath);
@@ -122,7 +119,7 @@ export class AgentGraphAccessService {
       base: { root: this.collector.workingDirectoryOf(self) },
       ...(relativePath !== undefined ? { relativePath } : {}),
     });
-    const otherTarget = (agent: AgentEntity, relativePath?: string): AgentGraphAccessTarget => {
+    const otherTarget = (agent: StoredAgent, relativePath?: string): AgentGraphAccessTarget => {
       const mountId = workspaceMountIdOf(agent.volumePath) as string;
 
       return {
@@ -202,8 +199,8 @@ export class AgentGraphAccessService {
   }
 
   private async reachable(callerId: string): Promise<{
-    self: AgentEntity;
-    others: AgentEntity[];
+    self: StoredAgent;
+    others: StoredAgent[];
     peers: Map<string, AgentHandoffAgentSummary>;
     complete: boolean;
     mounted: boolean;
@@ -222,7 +219,7 @@ export class AgentGraphAccessService {
     }
 
     // Exactly what the read-only /opt/agents bind exposes: every environment of this host with a working directory.
-    const others = (await this.agentsRepository.findAllWithContainers()).filter(
+    const others = (await this.agentsRepository.listWithContainers()).filter(
       (agent) => agent.id !== self.id && !!workspaceMountIdOf(agent.volumePath),
     );
 

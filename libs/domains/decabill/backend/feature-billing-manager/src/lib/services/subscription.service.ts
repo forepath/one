@@ -1,25 +1,49 @@
+import {
+  CUSTOMERS,
+  CUSTOMER_CURRENCIES,
+  type CustomerCurrenciesApi,
+  type CustomerReferenceSnapshot,
+  type CustomersApi,
+  TRUST_SCORES,
+  type TrustScoresApi,
+  pickCustomerReferences,
+  toCustomerReferencesPayload,
+} from '@decabill/profiles-api';
+import { TAX_CALCULATION, TAX_CONTEXT, type TaxCalculationApi, type TaxContextApi } from '@decabill/tax-currency-api';
+import {
+  OS_IMAGE_CONFIG_KEY,
+  fallbackServerTypeOf,
+  isCustomerCloudVariant,
+  isDomainProvider,
+  resolveItemProvider,
+  resolveProvisioningOsImageConfig,
+  serviceKindOf,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
-import { isCustomerCloudVariant } from '../cloud-accounts/constants/customer-cloud.constants';
+import { planPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
+import { buildBackorderRequestedConfigSnapshot, resolvePeriodTotalPrice } from '../catalog/utils/period-price.utils';
 import { CustomerCloudAccountsService } from '../cloud-accounts/services/customer-cloud-accounts.service';
 import {
   CustomerCloudCredentialsService,
   resolveItemCredentials,
 } from '../cloud-accounts/services/customer-cloud-credentials.service';
-import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { PromotionRedemptionContext } from '../constants/promotion.constants';
+import { HostnameReservationService } from '../dns/services/hostname-reservation.service';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import type { SubscriptionResponseDto } from '../dto/subscription-response.dto';
 import type { WithdrawalEligibilityDto, WithdrawalResultDto } from '../dto/withdrawal-policy.dto';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import {
-  SubscriptionOrderPreparationService,
   type PreparedPlanOrderContext,
+  SubscriptionOrderPreparationService,
 } from '../offers/services/subscription-order-preparation.service';
 import { BackordersRepository } from '../repositories/backorders.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -27,38 +51,23 @@ import { ServiceTypesRepository } from '../repositories/service-types.repository
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionNumberSequencesRepository } from '../repositories/subscription-number-sequences.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { mapSubscriptionToSearchDocument } from '../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { mapSubscriptionToSearchDocument } from '../search/subscriptions/subscriptions-search-document.utils';
+import { ScriptDeliveryService } from '../servers/services/script-delivery.service';
+import { ignoreProviderPriceUnavailable } from '../servers/utils/provider-price.utils';
 import { type DeliveryAddressSnapshot, OrderHandling } from '../shop/constants/shop.constants';
 import { describeShortages } from '../shop/services/inventory-reservation.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
-import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { assertAddonConfigsValid } from '../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
-import {
-  type CustomerReferenceSnapshot,
-  pickCustomerReferences,
-  toCustomerReferencesPayload,
-} from '../utils/customer-reference.utils';
 import { subscriptionFirstRate } from '../utils/first-rate.util';
-import { OS_IMAGE_CONFIG_KEY, resolveProvisioningOsImageConfig } from '../utils/os-image.utils';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
-import { fallbackServerTypeOf } from '../utils/provider-defaults.utils';
 import { resolveProviderInfrastructureConfig } from '../utils/provider-infrastructure-config.utils';
 import { mirrorGeographyInConfig, resolveProvisioningRegion } from '../utils/provider-location.utils';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
-import {
-  buildBackorderRequestedConfigSnapshot,
-  ignoreProviderPriceUnavailable,
-  resolvePeriodTotalPrice,
-} from '../utils/server-type-billing.utils';
-import { isDomainProvider, serviceKindOf } from '../utils/service-kind.utils';
 import { generateSshKeyPair } from '../utils/ssh-key.utils';
 import { mapSubscriptionItemToResponse } from '../utils/subscription-item-response.utils';
 import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-price-display.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
 import { AddonOrderingService } from './addon-ordering.service';
@@ -67,12 +76,8 @@ import { AvailabilityService } from './availability.service';
 import { BackorderService } from './backorder.service';
 import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
 import { CancellationPolicyService } from './cancellation-policy.service';
-import { CustomerCurrencyService } from './customer-currency.service';
-import { CustomerProfilesService } from './customer-profiles.service';
-import { HostnameReservationService } from './hostname-reservation.service';
 import { IntegratedScriptCatalogService } from './integrated-script-catalog.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { MeterBillingService } from './meter-billing.service';
 import { PricingService } from './pricing.service';
 import { PromotionRedemptionService } from './promotion-redemption.service';
@@ -80,7 +85,6 @@ import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.serv
 import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
-import { ScriptDeliveryService } from './script-delivery.service';
 import { ScriptDispatchService } from './script-dispatch.service';
 import { ScriptService } from './script.service';
 import { SshExecutorService } from './ssh-executor.service';
@@ -89,7 +93,6 @@ import { SubscriptionBackorderedException } from './subscription-backordered.exc
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { SubscriptionPeriodChargeService } from './subscription-period-charge.service';
 import { SubscriptionSetupFeeService } from './subscription-setup-fee.service';
-import { TaxCalculationService } from './tax-calculation.service';
 import { WithdrawalPolicyService } from './withdrawal-policy.service';
 import { WithdrawalRefundService } from './withdrawal-refund.service';
 
@@ -119,29 +122,29 @@ export class SubscriptionService {
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly hostnameReservationService: HostnameReservationService,
     private readonly serviceHostnameDnsService: ServiceHostnameDnsService,
-    private readonly customerProfilesService: CustomerProfilesService,
+    @Inject(CUSTOMERS) private readonly customerProfilesService: CustomersApi,
     private readonly scriptService: ScriptService,
     private readonly addonService: AddonService,
     private readonly addonLifecycleService: AddonLifecycleService,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly withdrawalPolicyService: WithdrawalPolicyService,
     private readonly withdrawalRefundService: WithdrawalRefundService,
     private readonly backordersRepository: BackordersRepository,
     private readonly promotionRedemptionService: PromotionRedemptionService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly customerTrustScoreService: CustomerTrustScoreService,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
+    @Inject(TRUST_SCORES) private readonly customerTrustScoreService: TrustScoresApi,
     private readonly subscriptionPeriodChargeService: SubscriptionPeriodChargeService,
     private readonly sshExecutor: SshExecutorService,
     private readonly meterBillingService: MeterBillingService,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     private readonly scriptDispatchService: ScriptDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
-    @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrencyService?: CustomerCurrenciesApi,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
@@ -1466,7 +1469,7 @@ export class SubscriptionService {
   }
 
   private indexSubscription(subscription: SubscriptionEntity, planName?: string): void {
-    this.billingSearchIndexService.scheduleUpsert(
+    this.searchIndex.scheduleUpsert(
       'subscriptions',
       mapSubscriptionToSearchDocument(subscription, getRequiredTenantId(), { planName }),
     );

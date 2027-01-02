@@ -15,7 +15,7 @@ Der Agent Controller ist die zentrale Steuerungsebene für mehrere verteilte Age
 - **Im Swagger Editor ansehen**: [Im Swagger Editor öffnen](https://editor.swagger.io/?url=https://docs.agenstra.com/spec/agent-controller/openapi.yaml)
 - **Herunterladen**: [openapi.yaml](/spec/agent-controller/openapi.yaml)
 
-Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml`
+Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml`. Bereiche und Contributors ergänzen eigene Dateien in `src/spec/`, der Build führt sie zusammen.
 
 Die HTTP-API des Agent Controllers bietet:
 
@@ -35,6 +35,12 @@ Die HTTP-API des Agent Controllers bietet:
 - Weitergeleitete Dateioperationen (Lesen, Schreiben, Anlegen, Löschen, Verschieben)
 - Weitergeleitete Operationen der Versionsverwaltung (einschließlich prepare-clean für den Workspace und verify-commands für die Automatisierung)
 - Server-Bereitstellung (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest)
+
+#### Schutz vor Überschreiben
+
+Einträge, die Sie bearbeiten können, enthalten eine `version`. Senden Sie diese beim Ändern oder Löschen im Header **`X-Entry-Version`** zurück. Hat inzwischen jemand anderes den Eintrag geändert, wird nichts gespeichert. Die Antwort ist dann **409** mit dem Code `ENTRY_CHANGED` und dem aktuellen Eintrag. Ohne den Header wird nichts verglichen, bestehende Integrationen funktionieren also weiter. Welche Routen den Header unterstützen, steht in der OpenAPI-Spezifikation.
+
+Der Code `ENTRY_BUSY` bedeutet, dass eine andere Änderung am selben Eintrag ungewöhnlich lange dauert. Versuchen Sie es kurz danach erneut.
 
 #### Wissen per REST
 
@@ -63,7 +69,7 @@ OpenAPI dokumentiert auch zusammengesetzte Schnittstellen ohne Controller in `fe
 - **In AsyncAPI Studio ansehen**: [In AsyncAPI Studio öffnen](https://studio.asyncapi.com/?url=https://docs.agenstra.com/spec/agent-controller/asyncapi.yaml)
 - **Herunterladen**: [asyncapi.yaml](/spec/agent-controller/asyncapi.yaml)
 
-Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml`
+Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml`. Bereiche und Contributors ergänzen eigene Dateien in `src/spec/`, der Build führt sie zusammen.
 
 Das WebSocket-Gateway des Agent Controllers bietet:
 
@@ -83,7 +89,7 @@ Der Agent Manager verwaltet den Lebenszyklus der Agenten und die Ausführung in 
 - **Im Swagger Editor ansehen**: [Im Swagger Editor öffnen](https://editor.swagger.io/?url=https://docs.agenstra.com/spec/agent-manager/openapi.yaml)
 - **Herunterladen**: [openapi.yaml](/spec/agent-manager/openapi.yaml)
 
-Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml`
+Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml`. Bereiche und Contributors ergänzen eigene Dateien in `src/spec/`, der Build führt sie zusammen.
 
 Die HTTP-API des Agent Managers bietet:
 
@@ -108,7 +114,7 @@ Die HTTP-API des Agent Managers bietet:
 - **In AsyncAPI Studio ansehen**: [In AsyncAPI Studio öffnen](https://studio.asyncapi.com/?url=https://docs.agenstra.com/spec/agent-manager/asyncapi.yaml)
 - **Herunterladen**: [asyncapi.yaml](/spec/agent-manager/asyncapi.yaml)
 
-Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/asyncapi.yaml`
+Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/asyncapi.yaml`. Bereiche und Contributors ergänzen eigene Dateien in `src/spec/`, der Build führt sie zusammen.
 
 Das WebSocket-Gateway des Agent Managers bietet:
 

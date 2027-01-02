@@ -1,10 +1,16 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  AGENT_DETAILS,
+  type AgentDetailsApi,
+  AGENTS,
+  type AgentsApi,
+  expandProviderPathTildeInContainer,
+  type StoredAgent,
+} from '@agenstra/agents-api';
+import { ASSISTANTS, type AssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
+import { BadRequestException, Injectable, Logger, NotFoundException, Inject } from '@nestjs/common';
 
 import { AgentFileProbeResult, AgentFileReadResult } from '../dto/agent-file-read-result';
 import { FileNodeDto } from '../dto/file-node.dto';
-import { AgentEntity } from '../entities/agent.entity';
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { AgentsRepository } from '../repositories/agents.repository';
 import type { AgentFileManagerContext } from '../utils/agent-file-manager-context';
 import {
   DEFAULT_AGENT_WORKSPACE_ROOT,
@@ -15,7 +21,6 @@ import {
   type ResolvedWorkspaceFilePath,
 } from '../utils/agent-file-path.utils';
 import { classifyAgentFile } from '../utils/agent-file-type';
-import { expandProviderPathTildeInContainer } from '../utils/provider-container-path.utils';
 
 import { AgentDirectoryIndexService } from './agent-directory-index.service';
 import {
@@ -25,7 +30,6 @@ import {
   AGENT_SYSTEM_FS_SCRIPT,
 } from './agent-file-system.scripts';
 import { AgentGitStateBroadcastService } from './agent-git-state-broadcast.service';
-import { AgentsService } from './agents.service';
 import { DockerService } from './docker.service';
 import { WorkspaceChangeNotifierService } from './workspace-change-notifier.service';
 
@@ -53,7 +57,7 @@ type PathContainmentMode = 'follow' | 'nofollow' | 'exact';
 
 /** Agent container plus the provider workspace root used for path resolution. */
 interface AgentFileTarget {
-  agentEntity: AgentEntity;
+  agentEntity: StoredAgent;
   containerId: string;
   workspaceRoot: string;
 }
@@ -66,7 +70,7 @@ interface AgentFileTarget {
  * - Public (user-reachable) operations are confined to the agent workspace (`/app`): paths are resolved
  *   lexically, then canonically inside the container (`realpath`, so parent/target symlinks cannot escape),
  *   and every command runs as the unprivileged runtime user that owns the workspace.
- * - `*System*` operations serve trusted internal writers only (OpenCode layer files, context attachments)
+ * - `*System*` operations serve trusted internal writers only (layer files of the assistant, context attachments)
  *   via the dedicated `system-files` API. Paths outside the workspace are written as root and hardened
  *   (root-owned, read-only for the runtime user) and must not contain symlinks.
  */
@@ -78,11 +82,11 @@ export class AgentFileSystemService {
   /** Maximum assembled size for chunked uploads (100MB). */
   private readonly MAX_ASSEMBLED_FILE_SIZE = 100 * 1024 * 1024;
   private readonly DEFAULT_BASE_PATH = DEFAULT_AGENT_WORKSPACE_ROOT;
-  /** Docker exec User for workspace FS ops — the OpenCode runtime user that owns the workspace. */
+  /** Docker exec User for workspace FS ops — the user of the assistant that owns the workspace. */
   private static readonly WORKSPACE_EXEC_USER = 'agenstra';
   /** Docker exec User for privileged FS ops outside the workspace (worker has no sudo mkdir/tee). */
   private static readonly ROOT_EXEC_USER = '0';
-  /** Fixed system PATH for root execs (the image PATH starts with agent-writable dirs such as `~/.opencode/bin`). */
+  /** Fixed system PATH for root execs (the image PATH starts with agent-writable dirs). */
   private static readonly ROOT_EXEC_PATH = 'PATH=/usr/sbin:/usr/bin:/sbin:/bin';
   /**
    * Exec environment overrides for root execs. Root commands run via `/usr/bin/env -i` (see {@link commandFor}),
@@ -109,10 +113,10 @@ export class AgentFileSystemService {
   private readonly uploadStaging = new Map<string, UploadStagingEntry>();
 
   constructor(
-    private readonly agentsService: AgentsService,
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENT_DETAILS) private readonly agentDetails: AgentDetailsApi,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly dockerService: DockerService,
-    private readonly agentProviderFactory: AgentProviderFactory,
+    @Inject(ASSISTANTS) private readonly agentProviderFactory: AssistantsApi,
     private readonly gitStateBroadcast: AgentGitStateBroadcastService,
     private readonly workspaceChangeNotifier: WorkspaceChangeNotifierService,
     private readonly directoryIndex: AgentDirectoryIndexService,
@@ -174,8 +178,8 @@ export class AgentFileSystemService {
    * @throws NotFoundException if the agent or its container is missing
    */
   private async getAgentFileTarget(agentId: string): Promise<AgentFileTarget> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -304,7 +308,7 @@ export class AgentFileSystemService {
 
   /**
    * Run a privileged system file operation as root via {@link AGENT_SYSTEM_FS_SCRIPT}.
-   * Injected paths stay root-owned and world-readable but not writable by the OpenCode runtime user
+   * Injected paths stay root-owned and world-readable but not writable by the user of the assistant
    * (prevents agent manipulation of VFS context).
    * @throws BadRequestException when the path traverses a symlink or leaves the expected directory chain
    */
@@ -1065,7 +1069,7 @@ export class AgentFileSystemService {
   }
 
   /**
-   * Write a file for trusted system writers (OpenCode layer files, context attachments).
+   * Write a file for trusted system writers (layer files of the assistant, context attachments).
    * Workspace paths behave like {@link writeFile}; absolute paths outside the workspace are written as root,
    * hardened read-only for the runtime user, and must not traverse symlinks.
    * Never expose this through user-facing routes.

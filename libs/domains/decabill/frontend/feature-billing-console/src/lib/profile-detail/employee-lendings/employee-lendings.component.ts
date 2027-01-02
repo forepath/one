@@ -7,6 +7,8 @@ import {
   type InventoryArticle,
   type InventoryLending,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate } from '@forepath/decabill/frontend/ui-billing-format';
+import { dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import {
   FpcButtonComponent,
   FpcFormFieldComponent,
@@ -17,18 +19,16 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { showModal } from '@forepath/shared/frontend/util-modal-flow';
 import { forkJoin, type Observable } from 'rxjs';
 
-import { formatBillingDate } from '../../billing-format';
-import { showBillingModal } from '../../billing-modal';
 import { InventoryArticleSelectComponent } from '../../inventory/inventory-article-select/inventory-article-select.component';
-import { saveInventoryBlob } from '../../inventory/inventory-labels';
 import { InventoryLendingReturnDialogComponent } from '../../inventory/inventory-lending-return-dialog/inventory-lending-return-dialog.component';
 import {
   InventoryMoveDialogComponent,
   type InventoryMoveArticle,
 } from '../../inventory/inventory-move-dialog/inventory-move-dialog.component';
-import { dbCopyIdItem } from '../../shared/data-list';
 import { onMutationSuccess } from '../profile-detail.util';
 import {
   ProfileRelatedListComponent,
@@ -122,7 +122,7 @@ export class EmployeeLendingsComponent {
   openNewLending(): void {
     this.pickedArticleId = null;
     this.pickedArticle.set(null);
-    showBillingModal(this.pickArticleOpen);
+    showModal(this.pickArticleOpen);
   }
 
   continueNewLending(): void {
@@ -139,7 +139,7 @@ export class EmployeeLendingsComponent {
       unit: article.unit,
       serialTracking: article.serialTracking,
     });
-    showBillingModal(this.lendOpen);
+    showModal(this.lendOpen);
   }
 
   onRowAction(row: InventoryLending, action: string): void {
@@ -149,7 +149,7 @@ export class EmployeeLendingsComponent {
 
         this.facade.clearError();
         this.returnLending.set(row);
-        showBillingModal(this.returnOpen);
+        showModal(this.returnOpen);
         break;
       case 'pdf':
         this.downloadDocuments(row);
@@ -174,7 +174,7 @@ export class EmployeeLendingsComponent {
         forkJoin(movements.items.map((movement) => this.service.downloadMovementPdf(movement.id)))
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe((blobs) =>
-            blobs.forEach((blob, index) => saveInventoryBlob(blob, `${movements.items[index]?.documentNumber}.pdf`)),
+            blobs.forEach((blob, index) => saveFile(blob, `${movements.items[index]?.documentNumber}.pdf`)),
           );
       });
   }

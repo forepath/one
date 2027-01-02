@@ -1,13 +1,12 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
-
-import { BillingAuditLogService } from './billing-audit-log.service';
 
 @Injectable()
 export class InvoiceOverdueJobHandler {
@@ -17,8 +16,8 @@ export class InvoiceOverdueJobHandler {
   constructor(
     private readonly invoicesRepository: InvoicesRepository,
     @Optional() private readonly supplierInvoicesRepository?: SupplierInvoicesRepository,
-    @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
-    @Optional() private readonly auditLog?: BillingAuditLogService,
+    @Optional() private readonly billingNotificationPublisher?: InvoicesEventsService,
+    @Optional() @Inject(AUDIT_LOGS) private readonly auditLog?: AuditLogsApi,
   ) {}
 
   /** Supplier invoices past their due date (current tenant) become overdue. */

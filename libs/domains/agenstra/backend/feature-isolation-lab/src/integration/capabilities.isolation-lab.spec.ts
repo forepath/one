@@ -1,36 +1,23 @@
-import { type DockerService, IsolationCapabilitiesService } from '@forepath/agenstra/backend/feature-agent-manager';
+import type { HostIsolationApi } from '@agenstra/containers-api';
 
 import { ISOLATION_LAB_AGENT_NETWORK } from '../lib/isolation-lab.config';
 
 import { requireLabKvm, runHostScript } from './harness/lab-host';
-import { createLabDockerService } from './harness/manager';
+import { createLabManager, setLabEnvironment } from './harness/manager';
 import { type LabVm, startLabVm } from './harness/vm';
 
 const VM_BOOT_TIMEOUT = 45 * 60_000;
 /** Probe image: provides sh, python3 (shared-namespace probe), id and dmesg like the worker image. */
 const PROBE_IMAGE = 'python:3.12-alpine';
 
-class LabIsolationCapabilitiesService extends IsolationCapabilitiesService {
-  constructor(
-    docker: DockerService,
-    private readonly labEnv: NodeJS.ProcessEnv,
-  ) {
-    super(docker);
-  }
-
-  protected override get env(): NodeJS.ProcessEnv {
-    return this.labEnv;
-  }
-}
-
 /**
- * The agent manager's real capability probe (IsolationCapabilitiesService + DockerService) against real
+ * The agent manager's real capability probe (the area `containers`) against real
  * hosts: egress guard enabled and workers on the agent network, so the shared-namespace and embedded
  * DNS checks run for every gVisor runtime pair.
  */
 describe('isolation lab: capability probes', () => {
-  const previousNetwork = process.env['AGENT_DOCKER_NETWORK'];
-  const env: NodeJS.ProcessEnv = {
+  let restoreEnvironment: () => void = () => undefined;
+  const env: Record<string, string> = {
     AGENT_DOCKER_NETWORK: ISOLATION_LAB_AGENT_NETWORK,
     AGENT_EGRESS_GUARD_ENABLED: 'true',
     AGENT_ISOLATION_PROBE_IMAGE: PROBE_IMAGE,
@@ -41,22 +28,17 @@ describe('isolation lab: capability probes', () => {
   };
 
   beforeAll(() => {
-    // DockerService reads the agent network from the process environment for the namespace probe.
-    process.env['AGENT_DOCKER_NETWORK'] = ISOLATION_LAB_AGENT_NETWORK;
+    restoreEnvironment = setLabEnvironment(process.env, env);
   });
 
   afterAll(() => {
-    if (previousNetwork === undefined) {
-      delete process.env['AGENT_DOCKER_NETWORK'];
-    } else {
-      process.env['AGENT_DOCKER_NETWORK'] = previousNetwork;
-    }
+    restoreEnvironment();
   });
 
   describe('host with hardware virtualization', () => {
     let vm: LabVm;
     let kvm = false;
-    let service: LabIsolationCapabilitiesService;
+    let service: HostIsolationApi;
 
     beforeAll(async () => {
       vm = await startLabVm('caps-kvm');
@@ -68,14 +50,13 @@ describe('isolation lab: capability probes', () => {
         throw new Error(`Host preparation failed:\n${prepared.output.slice(-3000)}`);
       }
 
-      const docker = createLabDockerService(await vm.dockerSocket());
+      const { docker, isolation } = await createLabManager(await vm.dockerSocket());
 
       await docker.ensureNetworkExists(ISOLATION_LAB_AGENT_NETWORK);
-      service = new LabIsolationCapabilitiesService(docker, env);
+      service = isolation;
     }, VM_BOOT_TIMEOUT);
 
     afterAll(async () => {
-      service?.onModuleDestroy();
       await vm?.stop();
     });
 
@@ -152,10 +133,8 @@ test ! -c /dev/kvm`,
     });
 
     it('honours the administrative switch of the KVM level', async () => {
-      const disabled = new LabIsolationCapabilitiesService(createLabDockerService(await vm.dockerSocket()), {
-        ...env,
-        AGENT_ISOLATION_SANDBOX_KVM_ENABLED: 'false',
-      });
+      const { isolation: disabled } = await createLabManager(await vm.dockerSocket());
+      const restore = setLabEnvironment(process.env, { AGENT_ISOLATION_SANDBOX_KVM_ENABLED: 'false' });
 
       try {
         const capabilities = await disabled.probe();
@@ -163,14 +142,14 @@ test ! -c /dev/kvm`,
         expect(capabilities.levels['sandboxed-kvm'].state).toBe('disabled-by-admin');
         expect(capabilities.recommendedLevel).toBe('sandboxed');
       } finally {
-        disabled.onModuleDestroy();
+        restore();
       }
     });
   });
 
   describe('ordinary cloud VM (no nested virtualization)', () => {
     let vm: LabVm;
-    let service: LabIsolationCapabilitiesService;
+    let service: HostIsolationApi;
 
     beforeAll(async () => {
       vm = await startLabVm('caps-plain', { exposeVirtualization: false });
@@ -181,14 +160,13 @@ test ! -c /dev/kvm`,
         throw new Error(`Host preparation failed:\n${prepared.output.slice(-3000)}`);
       }
 
-      const docker = createLabDockerService(await vm.dockerSocket());
+      const { docker, isolation } = await createLabManager(await vm.dockerSocket());
 
       await docker.ensureNetworkExists(ISOLATION_LAB_AGENT_NETWORK);
-      service = new LabIsolationCapabilitiesService(docker, env);
+      service = isolation;
     }, VM_BOOT_TIMEOUT);
 
     afterAll(async () => {
-      service?.onModuleDestroy();
       await vm?.stop();
     });
 

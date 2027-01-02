@@ -1,3 +1,4 @@
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -26,7 +27,6 @@ import { SubscriptionMeterHistoryQueryDto } from '../dto/subscription-meter-hist
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { MeterBillingService } from '../services/meter-billing.service';
 import { UsageService } from '../services/usage.service';
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 import { parseMeterHistoryDateRange } from '../utils/meter-history-date.util';
 
 /** Largest page of `GET :id/meter-entries`. */

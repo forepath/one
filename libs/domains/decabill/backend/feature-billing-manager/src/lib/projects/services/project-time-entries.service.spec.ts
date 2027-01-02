@@ -4,7 +4,7 @@ import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PROJECTS_BOARD_EVENTS } from './project-board-realtime.constants';
 import { ProjectTimeEntriesService } from './project-time-entries.service';
 
-jest.mock('../../utils/tenant-query.utils', () => ({ getRequiredTenantId: () => 't1' }));
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({ getRequiredTenantId: () => 't1' }));
 
 describe('ProjectTimeEntriesService', () => {
   const projectsRepository = { findByIdOrThrow: jest.fn() };

@@ -1,8 +1,12 @@
 import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 
+import { ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
+import { generateConfirmationCode, validateConfirmationCode } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   Logger,
   Optional,
@@ -20,9 +24,8 @@ import type {
 } from '../dto/public-withdrawal-response.dto';
 import type { RequestPublicWithdrawalDto } from '../dto/request-public-withdrawal.dto';
 import type { VerifyPublicWithdrawalCodeDto } from '../dto/verify-public-withdrawal-code.dto';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { PUBLIC_WITHDRAWAL_MAX_CODE_ATTEMPTS } from '../entities/public-withdrawal-request.entity';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
 import { PublicWithdrawalRequestsRepository } from '../repositories/public-withdrawal-requests.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
@@ -39,12 +42,7 @@ import {
   PUBLIC_WITHDRAWAL_MATCH_ERROR,
 } from '../utils/customer-profile-match.utils';
 import { matchesSubscriptionDates, toUtcCalendarDate } from '../utils/subscription-date-match.utils';
-import {
-  generateWithdrawalConfirmationCode,
-  validateWithdrawalConfirmationCode,
-} from '../utils/withdrawal-confirmation-code.utils';
 
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
 import { SubscriptionService } from './subscription.service';
 
 const INVALID_CODE_MESSAGE = 'Invalid or expired confirmation code';
@@ -81,10 +79,10 @@ export class PublicWithdrawalService {
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly publicWithdrawalRequestsRepository: PublicWithdrawalRequestsRepository,
     private readonly subscriptionService: SubscriptionService,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
     @Optional() private readonly articleOrdersRepository?: ArticleOrdersRepository,
-    @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
+    @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
     @Optional() private readonly articleOrderWithdrawal?: ArticleOrderWithdrawalService,
   ) {}
 
@@ -155,7 +153,7 @@ export class PublicWithdrawalService {
       now,
     );
 
-    const code = generateWithdrawalConfirmationCode();
+    const code = generateConfirmationCode();
     const expiresAt = computePublicWithdrawalExpiresAt(now);
     const request = await this.publicWithdrawalRequestsRepository.createRequest(match.subscription.id, code, expiresAt);
     const profileEmail = match.profile.email?.trim();
@@ -209,7 +207,7 @@ export class PublicWithdrawalService {
 
     await this.publicWithdrawalRequestsRepository.invalidateExpiredForArticleOrder(order.id, now);
 
-    const code = generateWithdrawalConfirmationCode();
+    const code = generateConfirmationCode();
     const expiresAt = computePublicWithdrawalExpiresAt(now);
     const request = await this.publicWithdrawalRequestsRepository.createArticleOrderRequest(order.id, code, expiresAt);
     const profileEmail = profile.email?.trim();
@@ -241,7 +239,7 @@ export class PublicWithdrawalService {
     const normalizedCode = dto.code.trim().toUpperCase();
 
     // Also when the code was verified before (resumed request): every token needs the code again.
-    if (!validateWithdrawalConfirmationCode(normalizedCode, request.confirmationCode)) {
+    if (!validateConfirmationCode(normalizedCode, request.confirmationCode)) {
       const attempts = await this.publicWithdrawalRequestsRepository.registerFailedCodeAttempt(
         request.id,
         now,

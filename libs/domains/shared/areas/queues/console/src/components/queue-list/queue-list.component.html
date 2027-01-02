@@ -1,0 +1,20 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="title"
+  [columns]="columns"
+  [rows]="queues()"
+  [rowId]="rowId"
+  [rowLink]="link()"
+  paging="client"
+  persistKey="shared-queues"
+  [searchPlaceholder]="searchPlaceholder"
+  emptyIcon="stack"
+  data-testid="queues-table"
+>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state size="sm" icon="stack" message="There are no queues" i18n-message="@@queues-noQueues" />
+  </span>
+  <ng-template fpcTableCell="oldest" let-row>
+    <span [attr.title]="row.oldestWaitingSince | fpcDate: 'datetime'">{{ age(row.oldestWaitingSince) }}</span>
+  </ng-template>
+</fpc-data-table>

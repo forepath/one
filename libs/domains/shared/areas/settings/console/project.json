@@ -1,0 +1,14 @@
+{
+  "name": "shared-area-settings-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/areas/settings/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:shared",
+    "scope:frontend",
+    "type:area",
+    "area:settings",
+    "license:agpl"
+  ],
+  "targets": {}
+}

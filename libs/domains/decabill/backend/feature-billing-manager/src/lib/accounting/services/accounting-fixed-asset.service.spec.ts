@@ -1,4 +1,4 @@
-import { AccountingAccountRole as R } from '../constants/accounting.constants';
+import { AccountingAccountRole as R } from '@forepath/decabill/backend/util-contributor-host';
 
 import { AccountingFixedAssetService } from './accounting-fixed-asset.service';
 

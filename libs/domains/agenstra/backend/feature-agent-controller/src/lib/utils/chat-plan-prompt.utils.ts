@@ -1,6 +1,6 @@
 import { AGENSTRA_PLAN_TURN_STATUS_SCHEMA } from '@forepath/agenstra/shared/util-opencode-config';
 
-/** Prefix for chat plan-mode hidden OpenCode sessions (`-plan-{planId}`). */
+/** Prefix for chat plan-mode hidden sessions (`-plan-{planId}`). */
 export const CHAT_PLAN_RESUME_SESSION_SUFFIX_PREFIX = '-plan-';
 
 export function buildChatPlanResumeSessionSuffix(planId: string): string {

@@ -1,32 +1,38 @@
-import { DEFAULT_CURRENCY, currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable } from '@nestjs/common';
+import {
+  catalogPriceDecimals,
+  type CatalogPriceTargetType,
+  CURRENCY_PRICING,
+  type CurrencyPricingApi,
+  roundToDecimals,
+} from '@decabill/tax-currency-api';
+import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
+import {
+  currencyMinorUnits,
+  DEFAULT_CURRENCY,
+  normalizeCurrency,
+  roundCurrencyAmount,
+} from '@forepath/shared/shared/util-currency';
+import { Inject, Injectable } from '@nestjs/common';
 
-import { toBookingDate } from '../accounting/utils/accounting-date.util';
 import {
   addonFirstCatalogTarget,
   addonSetupCatalogTarget,
   ignoresInfrastructureBase,
   planFirstCatalogTarget,
   planSetupCatalogTarget,
-} from '../cloud-accounts/utils/customer-cloud-pricing.utils';
+} from '../catalog/utils/customer-cloud-pricing.utils';
 import {
-  type CatalogPriceTargetType,
-  catalogPriceDecimals,
-  roundToDecimals,
-} from '../constants/catalog-price.constants';
+  extractFirstBillingBasePrice,
+  resolveSubscriptionBillingBaseOverride,
+  type SubscriptionItemBillingContext,
+} from '../catalog/utils/period-price.utils';
 import type { AddonEntity } from '../entities/addon.entity';
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
-import { roundCurrencyAmount } from '../utils/currency-amount.util';
-import {
-  extractFirstBillingBasePrice,
-  resolveSubscriptionBillingBaseOverride,
-  type SubscriptionItemBillingContext,
-} from '../utils/server-type-billing.utils';
 
-import { CurrencyPriceUnavailableException, CurrencyPricingService } from './currency-pricing.service';
 import { PricingService } from './pricing.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 
@@ -74,7 +80,7 @@ interface StartRateOptions {
 export class StartRatesService {
   constructor(
     private readonly pricing: PricingService,
-    private readonly currencyPricing: CurrencyPricingService,
+    @Inject(CURRENCY_PRICING) private readonly currencyPricing: CurrencyPricingApi,
     private readonly serverTypes: ProviderServerTypesService,
   ) {}
 

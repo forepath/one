@@ -1,0 +1,691 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template" target-language="de">
+    <body>
+      <trans-unit id="dns-manager-account-errorRejected" datatype="html">
+        <source>The provider rejected the credentials.</source>
+        <target>Der Anbieter hat die Zugangsdaten abgelehnt.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-accountDomainHelp" datatype="html">
+        <source>The domain stays in your own DNS account. Existing records are kept and can be managed here.</source>
+        <target>Die Domain bleibt in Ihrem eigenen DNS-Konto. Bestehende Einträge bleiben erhalten und können hier verwaltet werden.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-accountNewZone" datatype="html">
+        <source>Create a new domain in the account</source>
+        <target>Neue Domain im Konto anlegen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-accountZone" datatype="html">
+        <source>Domain in the account</source>
+        <target>Domain im Konto</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-addAccountLink" datatype="html">
+        <source>Add a DNS account</source>
+        <target>DNS-Konto hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-addDomain" datatype="html">
+        <source>Add domain</source>
+        <target state="translated">Domain hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-addDomainCardTitle" datatype="html">
+        <source>Domain</source>
+        <target>Domain</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-addKind" datatype="html">
+        <source>Kind of domain</source>
+        <target>Art der Domain</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-addRecord" datatype="html">
+        <source>Add record</source>
+        <target state="translated">Eintrag hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-addedByTeam" datatype="html">
+        <source>By our team</source>
+        <target>Durch unser Team</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-assignService" datatype="html">
+        <source>Assign to a service</source>
+        <target>Einem Dienst zuordnen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-assignSubmit" datatype="html">
+        <source>Assign</source>
+        <target>Zuordnen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+        <target>Zurück zum Dashboard</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-backToDomains" datatype="html">
+        <source>Back to domains</source>
+        <target>Zurück zu den Domains</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-backToZones" datatype="html">
+        <source>Back to DNS zones</source>
+        <target>Zurück zu den DNS-Zonen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-claimSubmit" datatype="html">
+        <source>Add subdomain</source>
+        <target state="translated">Subdomain hinzufügen</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-claimed" datatype="html">
+        <source>Subdomain added.</source>
+        <target state="translated">Subdomain hinzugefügt.</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-colAccess" datatype="html">
+        <source>Customer access</source>
+        <target>Kundenzugriff</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-colAdded" datatype="html">
+        <source>Added</source>
+        <target>Hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-colContent" datatype="html">
+        <source>Content</source>
+        <target state="translated">Inhalt</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-colCustomer" datatype="html">
+        <source>Customer</source>
+        <target>Kunde</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-colDomain" datatype="html">
+        <source>Domain</source>
+        <target>Domain</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-colHosting" datatype="html">
+        <source>Managed at</source>
+        <target>Verwaltet bei</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-colKind" datatype="html">
+        <source>Type</source>
+        <target>Typ</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-colName" datatype="html">
+        <source>Name</source>
+        <target state="translated">Name</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-colService" datatype="html">
+        <source>Service</source>
+        <target>Dienst</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-colServices" datatype="html">
+        <source>Services</source>
+        <target>Dienste</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-colSubscription" datatype="html">
+        <source>Subscription</source>
+        <target>Abonnement</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-colTtl" datatype="html">
+        <source>TTL</source>
+        <target state="translated">TTL</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-colType" datatype="html">
+        <source>Type</source>
+        <target state="translated">Typ</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-content" datatype="html">
+        <source>Content</source>
+        <target state="translated">Inhalt</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-copied" datatype="html">
+        <source>Copied</source>
+        <target>Kopiert</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-copyDomain" datatype="html">
+        <source>Copy domain</source>
+        <target>Domain kopieren</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-copyRecordContent" datatype="html">
+        <source>Copy content</source>
+        <target>Inhalt kopieren</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-copyRecordName" datatype="html">
+        <source>Copy name</source>
+        <target>Namen kopieren</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-customerAccess" datatype="html">
+        <source>Customer: <x id="INTERPOLATION" equiv-text="{{ grant.access === &apos;write&apos; ? writeLabel : readLabel }}"/></source>
+        <target state="translated">Kunde: <x id="INTERPOLATION" equiv-text="{{ grant.access === &apos;write&apos; ? writeLabel : readLabel }}"/></target>
+        </trans-unit>
+      <trans-unit id="dns-manager-customerAccessLabel" datatype="html">
+        <source>Customer access</source>
+        <target state="translated">Kundenzugriff</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-delete" datatype="html">
+        <source>Delete</source>
+        <target state="translated">Löschen</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-deleteDomain" datatype="html">
+        <source>Delete domain</source>
+        <target>Domain löschen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-deleteDomainMessage" datatype="html">
+        <source>Delete <x id="domain" equiv-text="domain"/>? The domain and all its records are deleted at our DNS provider.</source>
+        <target><x id="domain" equiv-text="domain"/> löschen? Die Domain und alle ihre Einträge werden bei unserem DNS-Anbieter gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-deleteRecord" datatype="html">
+        <source>Delete record</source>
+        <target state="translated">Eintrag löschen</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-deleteRecordMessage" datatype="html">
+        <source>Delete the <x id="INTERPOLATION" equiv-text="{{ record.type }}"/> record <x id="INTERPOLATION_1" equiv-text="{{ record.name }}"/>?</source>
+        <target state="translated">Den <x id="INTERPOLATION" equiv-text="{{ record.type }}"/>-Eintrag <x id="INTERPOLATION_1" equiv-text="{{ record.name }}"/> löschen?</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-detailDescription" datatype="html">
+        <source>Description</source>
+        <target>Beschreibung</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-detailHosting" datatype="html">
+        <source>Kept in</source>
+        <target>Verwaltet in</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-detailLastChecked" datatype="html">
+        <source>Delegation last checked</source>
+        <target>Delegation zuletzt geprüft</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-detailNameservers" datatype="html">
+        <source>Nameservers</source>
+        <target>Nameserver</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-detailParentZone" datatype="html">
+        <source>Part of</source>
+        <target>Teil von</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-detailProvider" datatype="html">
+        <source>DNS provider</source>
+        <target>DNS-Provider</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-detailRecordQuota" datatype="html">
+        <source>Record limit</source>
+        <target>Maximale Einträge</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-detailUses" datatype="html">
+        <source>Used for</source>
+        <target>Verwendet für</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-disconnectDomain" datatype="html">
+        <source>Disconnect domain</source>
+        <target>Domain trennen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-disconnectDomainMessage" datatype="html">
+        <source>Disconnect <x id="domain" equiv-text="domain"/>? The domain and its records stay in your DNS account.</source>
+        <target><x id="domain" equiv-text="domain"/> trennen? Die Domain und ihre Einträge bleiben in Ihrem DNS-Konto.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-displayName" datatype="html">
+        <source>DNS</source>
+        <target>DNS</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-domain" datatype="html">
+        <source>Domain</source>
+        <target state="translated">Domain</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-domainActionsAria" datatype="html">
+        <source>Domain actions</source>
+        <target>Domain-Aktionen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-domainAdded" datatype="html">
+        <source>Domain added. Delegate it to the nameservers shown to activate it.</source>
+        <target state="translated">Domain hinzugefügt. Delegieren Sie sie an die angezeigten Nameserver, um sie zu aktivieren.</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-domainAssigned" datatype="html">
+        <source>Domain assigned to this service.</source>
+        <target>Domain dem Dienst zugeordnet.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-domainConnected" datatype="html">
+        <source>Domain added.</source>
+        <target>Domain hinzugefügt.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-domainRemoved" datatype="html">
+        <source>Domain removed.</source>
+        <target>Domain entfernt.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-domainUnassigned" datatype="html">
+        <source>Domain removed from the service.</source>
+        <target>Domain vom Dienst entfernt.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-domainVerified" datatype="html">
+        <source>Domain checked: <x id="status" equiv-text="status"/>.</source>
+        <target>Domain geprüft: <x id="status" equiv-text="status"/>.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-domainsEmpty" datatype="html">
+        <source>No domains yet.</source>
+        <target>Noch keine Domains.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-domainsSearch" datatype="html">
+        <source>Search domain or service</source>
+        <target>Domain oder Dienst suchen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-domainsTitle" datatype="html">
+        <source>Domains</source>
+        <target>Domains</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-editRecord" datatype="html">
+        <source>Edit record</source>
+        <target state="translated">Eintrag bearbeiten</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-errorAccountProhibited" datatype="html">
+        <source>The plan does not allow domains in your own DNS account.</source>
+        <target>Der Tarif erlaubt keine Domains im eigenen DNS-Konto.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorAccountRequired" datatype="html">
+        <source>The plan of this service needs domains in your own DNS account.</source>
+        <target>Der Tarif dieses Dienstes erfordert Domains in Ihrem eigenen DNS-Konto.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorAccountUnavailable" datatype="html">
+        <source>The DNS account of this domain cannot be used at the moment. Check it under Cloud accounts.</source>
+        <target>Das DNS-Konto dieser Domain kann derzeit nicht verwendet werden. Prüfen Sie es unter Cloud-Konten.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorAssigned" datatype="html">
+        <source>The domain is still assigned to services. Remove it from them first.</source>
+        <target>Die Domain ist noch Diensten zugeordnet. Entfernen Sie sie zuerst von diesen.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorLimit" datatype="html">
+        <source>The maximum of <x id="count" equiv-text="count"/> own domains is reached.</source>
+        <target>Die maximale Anzahl von <x id="count" equiv-text="count"/> eigenen Domains ist erreicht.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorManaged" datatype="html">
+        <source>This domain is already managed.</source>
+        <target>Diese Domain wird bereits verwaltet.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorNotAllowed" datatype="html">
+        <source>Own domains are not available.</source>
+        <target>Eigene Domains sind nicht verfügbar.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorOffer" datatype="html">
+        <source>Subdomains of <x id="zone" equiv-text="zone"/> are added in the DNS tab of a service.</source>
+        <target>Subdomains von <x id="zone" equiv-text="zone"/> werden im Tab DNS eines Dienstes hinzugefügt.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorOpen" datatype="html">
+        <source>Open it there</source>
+        <target>Dort öffnen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorOwnChild" datatype="html">
+        <source>Your domain <x id="domain" equiv-text="domain"/> is part of this domain. Remove it first.</source>
+        <target>Ihre Domain <x id="domain" equiv-text="domain"/> ist Teil dieser Domain. Entfernen Sie sie zuerst.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorOwnParent" datatype="html">
+        <source>This name is part of your domain <x id="domain" equiv-text="domain"/>. Add it there as a record.</source>
+        <target>Dieser Name gehört zu Ihrer Domain <x id="domain" equiv-text="domain"/>. Fügen Sie ihn dort als Eintrag hinzu.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorOwnSame" datatype="html">
+        <source>You already have the domain <x id="domain" equiv-text="domain"/>.</source>
+        <target>Sie haben die Domain <x id="domain" equiv-text="domain"/> bereits.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorReadOnly" datatype="html">
+        <source>This domain is read-only.</source>
+        <target>Diese Domain kann nur gelesen werden.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-errorUsed" datatype="html">
+        <source><x id="addon" equiv-text="addon"/> still uses this domain on the service.</source>
+        <target><x id="addon" equiv-text="addon"/> nutzt diese Domain noch auf dem Dienst.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-filterAll" datatype="html">
+        <source>All</source>
+        <target>Alle</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-generate" datatype="html">
+        <source>Generate</source>
+        <target state="translated">Generieren</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-grant" datatype="html">
+        <source>Grant zone</source>
+        <target state="translated">Zone freigeben</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-grantRemoved" datatype="html">
+        <source>Zone removed from this service.</source>
+        <target state="translated">Zone von diesem Service entfernt.</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-grantSubmit" datatype="html">
+        <source>Grant</source>
+        <target state="translated">Freigeben</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-heldUntil" datatype="html">
+        <source> Reserved for you until <x id="INTERPOLATION" equiv-text="{{ until | date: &apos;shortTime&apos; }}"/>. It is only added when you click Add subdomain. </source>
+        <target> Bis <x id="INTERPOLATION" equiv-text="{{ until | date: &apos;shortTime&apos; }}"/> für Sie reserviert. Hinzugefügt wird sie erst mit „Subdomain hinzufügen“. </target>
+      </trans-unit>
+      <trans-unit id="dns-manager-hostingOperator" datatype="html">
+        <source>Our DNS</source>
+        <target>Unser DNS</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-hostingOwnAccount" datatype="html">
+        <source>Own DNS account</source>
+        <target>Eigenes DNS-Konto</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-kindOwnDomain" datatype="html">
+        <source>Own domain</source>
+        <target state="translated">Eigene Domain</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-kindSubdomain" datatype="html">
+        <source>Subdomain</source>
+        <target state="translated">Subdomain</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-limitReached" datatype="html">
+        <source>You have reached the maximum number of own domains at our DNS.</source>
+        <target>Sie haben die maximale Anzahl eigener Domains bei unserem DNS erreicht.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-list-copyId" datatype="html">
+        <source>Copy ID</source>
+        <target>ID kopieren</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-list-delete" datatype="html">
+        <source>Delete</source>
+        <target>Löschen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-list-edit" datatype="html">
+        <source>Edit</source>
+        <target>Bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-list-open" datatype="html">
+        <source>Open</source>
+        <target>Öffnen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-modeCustom" datatype="html">
+        <source>Choose your subdomain</source>
+        <target state="translated">Wählen Sie Ihre Subdomain</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-modeEither" datatype="html">
+        <source>Choose a subdomain or generate one</source>
+        <target state="translated">Wählen Sie eine Subdomain oder lassen Sie eine generieren</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-modeGenerated" datatype="html">
+        <source>A subdomain is generated</source>
+        <target state="translated">Eine Subdomain wird generiert</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-name" datatype="html">
+        <source>Name (@ for the zone itself)</source>
+        <target state="translated">Name (@ für die Zone selbst)</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-nameservers" datatype="html">
+        <source>Set these nameservers at your registrar: <x id="nameservers" equiv-text="nameservers"/></source>
+        <target state="translated">Tragen Sie diese Nameserver bei Ihrem Registrar ein: <x id="nameservers" equiv-text="nameservers"/></target>
+        </trans-unit>
+      <trans-unit id="dns-manager-navAdminZonesTitle" datatype="html">
+        <source>DNS zones and domains of all customers</source>
+        <target>DNS-Zonen und Domains aller Kunden</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-navDomainsTitle" datatype="html">
+        <source>DNS zones and subdomains of your services</source>
+        <target>DNS-Zonen und Subdomains Ihrer Dienste</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-noAccountHint" datatype="html">
+        <source>Domains can also be kept in your own DNS account.</source>
+        <target>Domains können auch in Ihrem eigenen DNS-Konto geführt werden.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-noAssignableService" datatype="html">
+        <source>There is no service with the DNS add-on this domain can be assigned to.</source>
+        <target>Es gibt keinen Dienst mit dem DNS-Add-on, dem diese Domain zugeordnet werden kann.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-noGrants" datatype="html">
+        <source>No zones are available for this service yet.</source>
+        <target state="translated">Für diesen Service sind noch keine Zonen verfügbar.</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-noRecords" datatype="html">
+        <source>No records yet.</source>
+        <target state="translated">Noch keine Einträge.</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-noService" datatype="html">
+        <source>Not assigned</source>
+        <target>Nicht zugeordnet</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-noticeRecordsLeftMessage" datatype="html">
+        <source>Records of an ended service could not be deleted in the domain <x id="domain" equiv-text="domain"/>. Delete them with your DNS provider.</source>
+        <target>Einträge eines beendeten Dienstes konnten in der Domain <x id="domain" equiv-text="domain"/> nicht gelöscht werden. Löschen Sie sie bei Ihrem DNS-Anbieter.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-noticeRecordsLeftTitle" datatype="html">
+        <source>DNS records left</source>
+        <target>DNS-Einträge zurückgeblieben</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-noticeZoneActivatedMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="domain"/> is delegated and its records are live.</source>
+        <target>Die Domain <x id="domain" equiv-text="domain"/> ist delegiert und ihre Einträge sind aktiv.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-noticeZoneActivatedTitle" datatype="html">
+        <source>Domain active</source>
+        <target>Domain aktiv</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-noticeZoneExpiredMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="domain"/> was never delegated and has been removed.</source>
+        <target>Die Domain <x id="domain" equiv-text="domain"/> wurde nie delegiert und wurde entfernt.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-noticeZoneExpiredTitle" datatype="html">
+        <source>Unused domain removed</source>
+        <target>Ungenutzte Domain entfernt</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-noticeZoneExpiringMessage" datatype="html">
+        <source>The domain <x id="domain" equiv-text="domain"/> was never delegated and is removed soon. Delegate it or assign it to a service to keep it.</source>
+        <target>Die Domain <x id="domain" equiv-text="domain"/> wurde nie delegiert und wird bald entfernt. Delegieren Sie sie oder ordnen Sie sie einem Dienst zu, um sie zu behalten.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-noticeZoneExpiringTitle" datatype="html">
+        <source>Unused domain will be removed</source>
+        <target>Ungenutzte Domain wird entfernt</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-ownDomainHelp" datatype="html">
+        <source> The domain is set up at our DNS provider. Afterwards, set the nameservers shown at your registrar to activate it. </source>
+        <target state="translated"> Die Domain wird bei unserem DNS-Anbieter eingerichtet. Tragen Sie anschließend die angezeigten Nameserver bei Ihrem Registrar ein, um sie zu aktivieren. </target>
+        </trans-unit>
+      <trans-unit id="dns-manager-ownDomainKind" datatype="html">
+        <source>Own domain</source>
+        <target>Eigene Domain</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-ownSource" datatype="html">
+        <source>Source</source>
+        <target>Quelle</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-ownedTitle" datatype="html">
+        <source>Managed by <x id="module" equiv-text="owner.label"/></source>
+        <target>Verwaltet von <x id="module" equiv-text="owner.label"/></target>
+      </trans-unit>
+      <trans-unit id="dns-manager-priority" datatype="html">
+        <source>Priority</source>
+        <target state="translated">Priorität</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-protected" datatype="html">
+        <source>Managed by the platform</source>
+        <target state="translated">Von der Plattform verwaltet</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-proxied" datatype="html">
+        <source>Proxied by the DNS provider</source>
+        <target state="translated">Über den DNS-Anbieter geproxyt</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-read" datatype="html">
+        <source>Read-only</source>
+        <target state="translated">Nur lesen</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-readOnlyAccess" datatype="html">
+        <source>You can view the records of this domain but not change them.</source>
+        <target>Sie können die Einträge dieser Domain ansehen, aber nicht ändern.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-readOnlyAccount" datatype="html">
+        <source>The provider rejects the credentials of the DNS account this domain is in. Update them under Cloud accounts to change records again.</source>
+        <target>Der Anbieter lehnt die Zugangsdaten des DNS-Kontos ab, in dem diese Domain liegt. Aktualisieren Sie sie unter Cloud-Konten, um wieder Einträge zu ändern.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-readOnlySuspended" datatype="html">
+        <source>A service using this domain is suspended. Its records cannot be changed until the service runs again.</source>
+        <target>Ein Dienst, der diese Domain nutzt, ist gesperrt. Ihre Einträge können erst wieder geändert werden, wenn der Dienst läuft.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-readOnlyUnavailable" datatype="html">
+        <source>The service of this domain is not available at the moment. Its records cannot be changed.</source>
+        <target>Der Dienst dieser Domain ist derzeit nicht verfügbar. Ihre Einträge können nicht geändert werden.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-recordCardTitle" datatype="html">
+        <source>Record</source>
+        <target>Eintrag</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-recordDeleted" datatype="html">
+        <source>Record deleted.</source>
+        <target state="translated">Eintrag gelöscht.</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-recordOptionsCardTitle" datatype="html">
+        <source>Options</source>
+        <target>Optionen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-recordSaved" datatype="html">
+        <source>Record saved.</source>
+        <target state="translated">Eintrag gespeichert.</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-records" datatype="html">
+        <source>DNS records</source>
+        <target state="translated">DNS-Einträge</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-recordsUnavailable" datatype="html">
+        <source>The records are available once the service is running.</source>
+        <target>Die Einträge sind verfügbar, sobald der Dienst läuft.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-removalAt" datatype="html">
+        <source>Unused domains that are not delegated are removed automatically, this one on <x id="date" equiv-text="date"/>.</source>
+        <target>Ungenutzte Domains, die nicht delegiert sind, werden automatisch entfernt, diese am <x id="date" equiv-text="date"/>.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-remove" datatype="html">
+        <source>Remove</source>
+        <target state="translated">Entfernen</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-removeGrant" datatype="html">
+        <source>Remove zone</source>
+        <target state="translated">Zone entfernen</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-removeSubdomainMessage" datatype="html">
+        <source>Remove <x id="INTERPOLATION" equiv-text="{{ grant.root }}"/>? All records under this subdomain are deleted.</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{ grant.root }}"/> entfernen? Alle Einträge unter dieser Subdomain werden gelöscht.</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-save" datatype="html">
+        <source>Save</source>
+        <target state="translated">Speichern</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-servicesEmpty" datatype="html">
+        <source>This domain is not assigned to a service yet.</source>
+        <target>Diese Domain ist noch keinem Dienst zugeordnet.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-setting-description-BILLING_DNS_MAX_DOMAINS_PER_CUSTOMER" datatype="html">
+        <source>Maximum number of own domains a customer can add, with or without a service.</source>
+        <target>Maximale Anzahl eigener Domains, die ein Kunde mit oder ohne Dienst hinzufügen kann.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-setting-description-BILLING_DNS_PENDING_DOMAIN_DAYS" datatype="html">
+        <source>Domains customers added that were never delegated and belong to no service are removed after this time (0: never). The customer is told a week before.</source>
+        <target>Von Kunden hinzugefügte Domains, die nie delegiert wurden und zu keinem Dienst gehören, werden nach dieser Zeit entfernt (0: nie). Der Kunde wird eine Woche vorher informiert.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-setting-title-BILLING_DNS_MAX_DOMAINS_PER_CUSTOMER" datatype="html">
+        <source>Own domains per customer</source>
+        <target>Eigene Domains pro Kunde</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-setting-title-BILLING_DNS_PENDING_DOMAIN_DAYS" datatype="html">
+        <source>Remove unused domains after (days)</source>
+        <target>Ungenutzte Domains entfernen nach (Tagen)</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-sourceExisting" datatype="html">
+        <source>A domain you already added</source>
+        <target>Eine bereits hinzugefügte Domain</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-sourceOperator" datatype="html">
+        <source>New domain at our DNS</source>
+        <target>Neue Domain bei unserem DNS</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-subdomain" datatype="html">
+        <source>Subdomain</source>
+        <target state="translated">Subdomain</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-subdomainOf" datatype="html">
+        <source>Subdomain of <x id="zone" equiv-text="zone"/></source>
+        <target>Subdomain von <x id="zone" equiv-text="zone"/></target>
+      </trans-unit>
+      <trans-unit id="dns-manager-subdomainOptional" datatype="html">
+        <source>Subdomain (empty: generated)</source>
+        <target state="translated">Subdomain (leer: generiert)</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-subdomainsEmpty" datatype="html">
+        <source>No subdomains of this zone are in use.</source>
+        <target>Es werden keine Subdomains dieser Zone genutzt.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-suspended" datatype="html">
+        <source>Suspended</source>
+        <target>Gesperrt</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-tabRecords" datatype="html">
+        <source>Records</source>
+        <target>Einträge</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-tabSubdomains" datatype="html">
+        <source>Subdomains</source>
+        <target>Subdomains</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-toggleAccess" datatype="html">
+        <source>Switch customer access</source>
+        <target state="translated">Kundenzugriff umschalten</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-ttl" datatype="html">
+        <source>TTL (seconds)</source>
+        <target state="translated">TTL (Sekunden)</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-ttlAuto" datatype="html">
+        <source>Auto</source>
+        <target state="translated">Automatisch</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-type" datatype="html">
+        <source>Type</source>
+        <target state="translated">Typ</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-unassignMessage" datatype="html">
+        <source>Remove <x id="domain" equiv-text="domain"/> from <x id="service" equiv-text="service"/>? The domain and its records stay.</source>
+        <target><x id="domain" equiv-text="domain"/> von <x id="service" equiv-text="service"/> entfernen? Die Domain und ihre Einträge bleiben erhalten.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-unassignService" datatype="html">
+        <source>Remove from service</source>
+        <target>Vom Dienst entfernen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-unassignZoneMessage" datatype="html">
+        <source>Remove <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> from this service? The domain and its records stay on the Domains page.</source>
+        <target><x id="INTERPOLATION" equiv-text="INTERPOLATION"/> von diesem Dienst entfernen? Die Domain und ihre Einträge bleiben auf der Seite Domains erhalten.</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-useServiceHostnames" datatype="html">
+        <source>Service hostnames</source>
+        <target>Hostnamen von Services</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-useSubdomains" datatype="html">
+        <source>Customer subdomains</source>
+        <target>Subdomains für Kunden</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-verifyDomain" datatype="html">
+        <source>Check delegation</source>
+        <target>Delegation prüfen</target>
+      </trans-unit>
+      <trans-unit id="dns-manager-write" datatype="html">
+        <source>Writable</source>
+        <target state="translated">Bearbeitbar</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-zone" datatype="html">
+        <source>Zone</source>
+        <target state="translated">Zone</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-zone-kindPlatform" datatype="html">
+        <source>Platform</source>
+        <target state="translated">Plattform</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-zone-statusActive" datatype="html">
+        <source>Active</source>
+        <target state="translated">Aktiv</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-zone-statusError" datatype="html">
+        <source>Error</source>
+        <target state="translated">Fehler</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-zone-statusPending" datatype="html">
+        <source>Pending delegation</source>
+        <target state="translated">Delegierung ausstehend</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-zone-title" datatype="html">
+        <source>DNS zones</source>
+        <target state="translated">DNS-Zonen</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-zonePending" datatype="html">
+        <source>Waiting for delegation</source>
+        <target state="translated">Wartet auf Delegierung</target>
+        </trans-unit>
+      <trans-unit id="dns-manager-zoneSelect" datatype="html">
+        <source>Zone</source>
+        <target state="translated">Zone</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

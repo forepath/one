@@ -1,5 +1,0 @@
-{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
-
-{{#if inOwnAccount}}{{{t "email.dnsDomainExpired.bodyOwnAccount" domain=domain}}}{{else}}{{{t "email.dnsDomainExpired.body" domain=domain}}}{{/if}}
-
-{{{t "email.dnsDomainExpired.action"}}}

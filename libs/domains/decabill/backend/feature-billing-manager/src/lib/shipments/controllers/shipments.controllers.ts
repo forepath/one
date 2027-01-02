@@ -1,10 +1,10 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
 
 import type { InventoryWithdrawalRequestResponseDto } from '../../inventory/dto/inventory.dto';
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
 import { requireUserId } from '../../shop/controllers/customer-delivery-addresses.controller';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   AddShipmentRequestsDto,
   CreateShipmentDto,
@@ -12,15 +12,18 @@ import {
   ListShipmentsQueryDto,
   ShipmentCarrierCostDto,
   ShipmentCarrierDataDto,
+  ShipmentCarrierDto,
   type ShipmentResponseDto,
   type ShipmentsPageDto,
   type ShipmentsSummaryDto,
 } from '../dto/shipment.dto';
+import { ShipmentCarriersService } from '../services/shipment-carriers.service';
 import { ShipmentsService } from '../services/shipments.service';
 
 const UUID = new ParseUUIDPipe({ version: '4' });
 
 /** The caller's shipped and delivered shipments (open ones are still being packed). */
+@SignedIn()
 @Controller('shipments')
 export class ShipmentsController {
   constructor(private readonly shipments: ShipmentsService) {}
@@ -50,6 +53,7 @@ export class ShipmentsController {
 export class AdminShipmentsController {
   constructor(
     private readonly shipments: ShipmentsService,
+    private readonly carriers: ShipmentCarriersService,
     private readonly requests: InventoryWithdrawalRequestsService,
   ) {}
 
@@ -63,6 +67,13 @@ export class AdminShipmentsController {
   @Get('summary')
   async summary(): Promise<ShipmentsSummaryDto> {
     return await this.shipments.summary();
+  }
+
+  /** Delivery services to choose from. `other` is always possible and not in the list. */
+  @RequireScopes('inventory:admin')
+  @Get('carriers')
+  listCarriers(): ShipmentCarrierDto[] {
+    return this.carriers.list().map(({ code, label }) => ({ code, label }));
   }
 
   @RequireScopes('inventory:admin')

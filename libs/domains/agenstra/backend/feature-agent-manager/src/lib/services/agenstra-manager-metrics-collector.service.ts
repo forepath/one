@@ -1,14 +1,14 @@
+import { DEFAULT_ASSISTANT_TYPE, type StoredAgent } from '@agenstra/agents-api';
+import { ISOLATION_LEVELS } from '@agenstra/containers-api';
 import { setGauge, shouldCollectOtelDbMetrics } from '@forepath/shared/backend/util-otel';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { AGENT_CHAT_SESSION_KINDS } from '../constants/chat-session.constants';
-import { ISOLATION_LEVELS } from '../constants/container-isolation.constants';
 import { AgentChatSessionEntity } from '../entities/agent-chat-session.entity';
 import { AgentEgressEventEntity } from '../entities/agent-egress-event.entity';
 import { AgentMessageEntity } from '../entities/agent-message.entity';
-import { AgentEntity } from '../entities/agent.entity';
 
 const METER_NAME = 'forepath.agenstra';
 const POLL_INTERVAL_MS = 60_000;
@@ -23,8 +23,6 @@ export class AgenstraManagerMetricsCollectorService implements OnModuleInit, OnM
   private intervalHandle: NodeJS.Timeout | undefined;
 
   constructor(
-    @InjectRepository(AgentEntity)
-    private readonly agentRepository: Repository<AgentEntity>,
     @InjectRepository(AgentMessageEntity)
     private readonly messageRepository: Repository<AgentMessageEntity>,
     @InjectRepository(AgentEgressEventEntity)
@@ -51,6 +49,11 @@ export class AgenstraManagerMetricsCollectorService implements OnModuleInit, OnM
     }
   }
 
+  /** By the name of the table, because the entity belongs to the area `agents`. */
+  private get agentRepository(): Repository<StoredAgent> {
+    return this.messageRepository.manager.getRepository<StoredAgent>('agents');
+  }
+
   private async collectMetrics(): Promise<void> {
     try {
       await this.collectAgentMetrics();
@@ -70,7 +73,7 @@ export class AgenstraManagerMetricsCollectorService implements OnModuleInit, OnM
       .groupBy('agent.agentType')
       .getRawMany<{ agentType: string; count: string }>();
     const byAgentType = new Map(agentRows.map((row) => [row.agentType, parseInt(row.count, 10)]));
-    const agentTypes = new Set<string>([...agentRows.map((row) => row.agentType), 'opencode']);
+    const agentTypes = new Set<string>([...agentRows.map((row) => row.agentType), DEFAULT_ASSISTANT_TYPE]);
 
     for (const agentType of agentTypes) {
       setGauge(METER_NAME, 'agenstra.manager.agents', byAgentType.get(agentType) ?? 0, { agent_type: agentType });

@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/shared/shared/util-release-keys/src",
   "projectType": "library",
-  "tags": ["domain:shared", "scope:shared", "type:util"],
+  "tags": ["domain:shared", "scope:shared", "type:util", "license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -12,7 +12,10 @@
         "outputPath": "dist/libs/domains/shared/shared/util-release-keys",
         "main": "libs/domains/shared/shared/util-release-keys/src/index.ts",
         "tsConfig": "libs/domains/shared/shared/util-release-keys/tsconfig.lib.json",
-        "assets": ["libs/domains/shared/shared/util-release-keys/*.md"]
+        "assets": [
+          "libs/domains/shared/shared/util-release-keys/*.md",
+          "libs/domains/shared/shared/util-release-keys/LICENSE"
+        ]
       }
     }
   }

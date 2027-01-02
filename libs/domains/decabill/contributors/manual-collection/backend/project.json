@@ -1,0 +1,28 @@
+{
+  "name": "decabill-contributor-manual-collection-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/manual-collection/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:contributor",
+    "contributor:manual-collection",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/manual-collection/backend",
+        "main": "libs/domains/decabill/contributors/manual-collection/backend/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/manual-collection/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/manual-collection/backend/*.md",
+          "libs/domains/decabill/contributors/manual-collection/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

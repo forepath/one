@@ -1,18 +1,15 @@
+import {
+  AddonConfigFieldDefinition,
+  type ScriptEnvVariableDefinition,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException } from '@nestjs/common';
+import { generateSecureRandomString, normalizeRandomDefaultLength } from '@shared/backend/util-crypto';
 
 import type { ScriptOrderFieldDto } from '../dto/script-response.dto';
-import type { ScriptEnvVariableDefinition } from '../entities/script.entity';
 
-import { generateSecureRandomString, normalizeRandomDefaultLength } from './generate-secure-random.utils';
 import { ScriptTemplateContext, interpolateScriptTemplate } from './scripts/template-interpolation.utils';
 
 const ENV_KEY_PATTERN = /^[A-Z][A-Z0-9_]*$/;
-
-export type AddonConfigFieldDefinition = Omit<ScriptEnvVariableDefinition, 'hasDefault'> & {
-  hasDefault?: boolean;
-  /** Module default used when the admin sets none (module config fields only). */
-  defaultValue?: string;
-};
 
 export interface AddonConfigSchema {
   environmentVariables: ScriptEnvVariableDefinition[];

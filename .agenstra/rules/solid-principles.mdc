@@ -1,43 +1,15 @@
 ---
 id: solid-principles
-name: SOLID Design Principles
-description: Apply SOLID principles to ensure maintainable, flexible, and testable code
-globs: []
-alwaysApply: true
+name: Dividing Code
+description: When and how to split classes, services and components
+globs: ["libs/domains/**/*.ts", "apps/**/*.ts"]
+alwaysApply: false
 ---
-# SOLID Design Principles
+# Dividing Code
 
-## Single Responsibility Principle (SRP)
-
-- **Definition:** A class or module should have only one reason to change
-- **Practice:** Each function/method should do one thing well
-- **Benefit:** Easier to test, maintain, and reason about code
-- **Example:** Separate user authentication from user data storage
-
-## Open/Closed Principle (OCP)
-
-- **Definition:** Software entities should be open for extension but closed for modification
-- **Practice:** Use inheritance and composition to extend functionality without modifying existing code
-- **Benefit:** Reduces risk of breaking existing functionality
-- **Example:** Use strategy pattern for different algorithms
-
-## Liskov Substitution Principle (LSP)
-
-- **Definition:** Subtypes must be substitutable for their base types
-- **Practice:** Derived classes should preserve base class contracts
-- **Benefit:** Enables polymorphism without breaking abstractions
-- **Example:** All Dog types can do what Animal type promises
-
-## Interface Segregation Principle (ISP)
-
-- **Definition:** Clients should depend on small, focused interfaces
-- **Practice:** Create specific interfaces rather than large, monolithic ones
-- **Benefit:** Reduces coupling and unnecessary implementations
-- **Example:** Separate "Readable" and "Writable" interfaces instead of one "File" interface
-
-## Dependency Inversion Principle (DIP)
-
-- **Definition:** Depend on abstractions, not concrete implementations
-- **Practice:** Inject dependencies at class construction time
-- **Benefit:** Easier to test and swap implementations
-- **Example:** Use dependency injection frameworks; pass repositories to services
+- **One reason to change.** If the description of a class needs an "and", it is two classes. A service has one task, such as issuing offers, and not one entity.
+- **Split by task, not by size.** First separate what has different reasons to change: reading and changing, rules and calls to other systems, customer and administrator.
+- **Calculations become functions** in `utils/`. They are the easiest part to test.
+- **New cases without changing old ones.** If a third `if` asks for the name of a provider, the provider should bring the answer itself.
+- **Depend on what you need.** An interface of another area contains only the methods that somebody really calls.
+- **Do not split too far.** A class with one short method that is called once belongs to its caller.

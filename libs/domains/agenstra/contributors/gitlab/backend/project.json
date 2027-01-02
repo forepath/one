@@ -1,0 +1,28 @@
+{
+  "name": "agenstra-contributor-gitlab-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/contributors/gitlab/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:backend",
+    "type:contributor",
+    "contributor:gitlab",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/agenstra/contributors/gitlab/backend",
+        "main": "libs/domains/agenstra/contributors/gitlab/backend/src/index.ts",
+        "tsConfig": "libs/domains/agenstra/contributors/gitlab/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/agenstra/contributors/gitlab/backend/*.md",
+          "libs/domains/agenstra/contributors/gitlab/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

@@ -1,3 +1,6 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
+import { CatalogPriceInputDto } from '@forepath/shared/backend/util-currency-input';
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import {
   isValidGtin,
   normalizeGtin,
@@ -28,8 +31,6 @@ import {
   type ValidationOptions,
 } from 'class-validator';
 
-import { TaxCategory } from '../../constants/tax-category.constants';
-import { CatalogPriceInputDto } from '../../dto/catalog-price.dto';
 import type { ShipmentStatus } from '../../shipments/constants/shipment.constants';
 import {
   ORDER_HANDLINGS,
@@ -40,7 +41,6 @@ import {
   type ShopArticleHighlight,
   type ShopArticleSpecification,
 } from '../../shop/constants/shop.constants';
-import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import {
   INVENTORY_ARTICLE_UNITS,
   INVENTORY_LABEL_KINDS,

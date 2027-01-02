@@ -1,13 +1,13 @@
+import { WORKSPACES } from '@agenstra/workspaces-api';
 import { LatestAgentMessageDto } from '@forepath/agenstra/backend/feature-agent-manager';
-import { AuthenticationType, ClientEntity } from '@forepath/identity/backend';
+import { AuthenticationType, ClientEntity, OidcClientCredentialsService } from '@forepath/identity/backend';
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios from 'axios';
 
-import { ClientsRepository } from '../repositories/clients.repository';
+import { AGENT_MANAGER_PROVIDERS } from '../testing/agent-manager.testing';
 
 import { ClientAgentMessagesProxyService } from './client-agent-messages-proxy.service';
-import { ClientsService } from './clients.service';
 
 jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -26,21 +26,22 @@ describe('ClientAgentMessagesProxyService', () => {
     createdAt: new Date(),
     updatedAt: new Date(),
   };
-  const mockClientsService = { getAccessToken: jest.fn() };
-  const mockClientsRepository = { findByIdOrThrow: jest.fn() };
+  const mockOidcClientCredentials = { getAccessToken: jest.fn() };
+  const mockClientsRepository = { getById: jest.fn() };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        ...AGENT_MANAGER_PROVIDERS,
         ClientAgentMessagesProxyService,
-        { provide: ClientsService, useValue: mockClientsService },
-        { provide: ClientsRepository, useValue: mockClientsRepository },
+        { provide: OidcClientCredentialsService, useValue: mockOidcClientCredentials },
+        { provide: WORKSPACES, useValue: mockClientsRepository },
       ],
     }).compile();
 
     service = module.get(ClientAgentMessagesProxyService);
     jest.clearAllMocks();
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+    mockClientsRepository.getById.mockResolvedValue(mockClientEntity);
   });
 
   describe('getLatestAgentMessage', () => {

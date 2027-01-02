@@ -3,4 +3,5 @@ export interface NativeGeneratorSchema {
   domain?: string;
   frontendProject?: string;
   title?: string;
+  license?: string;
 }

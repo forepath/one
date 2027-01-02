@@ -3,6 +3,14 @@ import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectio
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
+  documentTermsFormFromTerms,
+  documentTermsFormToInput,
+  emptyDocumentTermsForm,
+  isDocumentTermsFormValid,
+  type DocumentTermsFormModel,
+  type EffectiveDocumentTerms,
+} from '@decabill/documents-api';
+import {
   ServicePlansFacade,
   ServiceTypesFacade,
   ServiceTypesService,
@@ -52,7 +60,6 @@ import {
   type TaxCategory,
   type TaxPreviewRates,
   type UpdateServicePlanDto,
-  type EffectiveDocumentTerms,
   isNoneServiceTypeId,
   AdminDnsZonesService,
   type DnsPlanZoneOffer,
@@ -62,7 +69,17 @@ import {
   OS_IMAGE_CONFIG_KEY,
   isValidOsImageId,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
+import {
+  DB_DL_DELETE,
+  dbBulkSummary,
+  dbCopyIdItem,
+  type DbBulkResult,
+  DB_DL_EDIT,
+} from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -96,6 +113,8 @@ import {
   FpcFormTextDirective,
   FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
+import { optionalNumberInput, requiredNumberInput } from '@forepath/shared/frontend/util-number-input';
 import {
   formatProvisioningLocationLabel,
   providerLocationCatalogFromList,
@@ -117,8 +136,6 @@ import {
   tap,
 } from 'rxjs';
 
-import { formatBillingMoney } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
 import {
   getBillingIntervalLabel,
@@ -127,18 +144,10 @@ import {
   getUnavailableLabel,
 } from '../billing-status-labels';
 import { DNS_LABEL_MODE_OPTIONS, dnsLabelModeLabels } from '../dns-zones-page/dns-label-modes';
-import { DocumentTermsFieldsComponent } from '../document-terms/document-terms-fields/document-terms-fields.component';
-import {
-  documentTermsFormFromTerms,
-  documentTermsFormToInput,
-  emptyDocumentTermsForm,
-  isDocumentTermsFormValid,
-  type DocumentTermsFormModel,
-} from '../document-terms/document-terms.util';
+import { DocumentTermsFieldsDirective } from '../documents/directives/document-terms-fields.directive';
 import { DOMAIN_TLDS_CONFIG_KEY, isDomainServiceType } from '../domain-plan.util';
 import { InventoryArticleImagesComponent } from '../inventory/inventory-article-images/inventory-article-images.component';
 import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select/inventory-article-select.component';
-import { optionalNumberInput, requiredNumberInput } from '../optional-number-input.util';
 import {
   CatalogCurrencyPricesComponent,
   catalogPriceRows,
@@ -146,8 +155,6 @@ import {
   MeterOverridePriceRows,
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
-import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
-import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import {
   applyMeterIncludedUsageOverride,
   applyMeterOverridePrices,
@@ -167,7 +174,6 @@ import {
   toPendingAttachedMeter,
 } from '../shared/meter-attachments/meter-attachments';
 import { MeterCustomerCloudOverrideComponent } from '../shared/meter-attachments/meter-customer-cloud-override/meter-customer-cloud-override.component';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { StartRatesFieldsComponent } from '../shared/start-rates-fields/start-rates-fields.component';
 import {
@@ -268,7 +274,7 @@ interface ServerTypeProviderGroup {
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,
-    DocumentTermsFieldsComponent,
+    DocumentTermsFieldsDirective,
     InventoryArticleSelectComponent,
     PlanPricesDialogComponent,
   ],
@@ -3708,7 +3714,7 @@ export class ServicePlansPageComponent implements OnInit {
     this.providerLocationsLoading = false;
     this.resetProductDefaultsCollapse('create');
     this.dnsZoneOffers.load('create');
-    showBillingModal(this.createModalOpen);
+    showModal(this.createModalOpen);
   }
 
   openEditModal(plan: ServicePlanResponse): void {
@@ -3798,12 +3804,12 @@ export class ServicePlansPageComponent implements OnInit {
       });
     this.resetProductDefaultsCollapse('edit');
     this.dnsZoneOffers.load('edit', plan.id);
-    showBillingModal(this.editModalOpen);
+    showModal(this.editModalOpen);
   }
 
   openDeleteConfirm(plan: ServicePlanResponse): void {
     this.planToDelete = plan;
-    showBillingModal(this.deleteConfirmModalOpen);
+    showModal(this.deleteConfirmModalOpen);
   }
 
   onSubmitCreate(): void {
@@ -4191,7 +4197,7 @@ export class ServicePlansPageComponent implements OnInit {
       });
     }
 
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.creating$,
       error$: this.mutationError$,
       open: this.createModalOpen,
@@ -4210,7 +4216,7 @@ export class ServicePlansPageComponent implements OnInit {
         this.flushPendingCreateDnsZoneOffers(pendingDnsZoneOffers);
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.updating$,
       error$: this.mutationError$,
       open: this.editModalOpen,
@@ -4230,7 +4236,7 @@ export class ServicePlansPageComponent implements OnInit {
         }
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deleting$,
       error$: this.mutationError$,
       open: this.deleteConfirmModalOpen,

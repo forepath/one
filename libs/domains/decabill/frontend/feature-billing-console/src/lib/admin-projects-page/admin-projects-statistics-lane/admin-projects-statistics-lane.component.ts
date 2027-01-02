@@ -9,29 +9,25 @@ import {
   type ProjectStatisticsEmployee,
   type ProjectStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateRange, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
 import {
-  FpcAlertComponent,
-  FpcBoardLaneComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcKeyValueListComponent,
-  FpcLaneHeaderComponent,
-  FpcListToolbarComponent,
   fpcListQueryState,
   FpcPanelComponent,
-  FpcPanelGridComponent,
+  FpcStatisticsLaneComponent,
   type FpcKeyValueItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 import { catchError, map, of, Subject, switchMap } from 'rxjs';
 
 import { accountingPercent, accountingToday, accountingYearStart } from '../../accounting/accounting-ui';
-import { formatBillingDateRange, formatBillingMoney } from '../../billing-format';
 import { formatProjectMinutes, getProjectPricingModelLabel } from '../../billing-status-labels';
 import { CostCenterChartComponent } from '../../cost-centers/cost-center-chart/cost-center-chart.component';
-import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
 import { projectState } from '../../shared/table-states';
 import { projectsActivityChart, projectsStatisticsGroupBy } from '../admin-projects-statistics';
 
@@ -56,17 +52,13 @@ interface StatisticsResult {
   imports: [
     FormsModule,
     CostCenterChartComponent,
-    FpcAlertComponent,
-    FpcBoardLaneComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcKeyValueListComponent,
-    FpcLaneHeaderComponent,
-    FpcListToolbarComponent,
     FpcPanelComponent,
-    FpcPanelGridComponent,
+    FpcStatisticsLaneComponent,
     FxNoticeComponent,
   ],
   templateUrl: './admin-projects-statistics-lane.component.html',
@@ -88,22 +80,18 @@ export class AdminProjectsStatisticsLaneComponent implements OnInit {
   readonly noDataLabel = $localize`:@@featureAdminProjects-statsNoData:No project activity in the selected period.`;
   readonly loadErrorLabel = $localize`:@@featureAdminProjects-statsLoadError:The project statistics could not be loaded.`;
 
-  readonly filtersCollapsed = signal(true);
+  readonly filtersOpen = signal(false);
   readonly fromDate = signal(accountingYearStart());
   readonly toDate = signal(accountingToday());
   readonly status = signal<StatusFilter>('');
   /** Applied period and status in the URL (`?sf=`, own key next to the project list). */
-  readonly filterState = fpcListQueryState({
+  readonly filterState = fpcListQueryState<{ from: string; to: string; status: StatusFilter }>({
     filters: { from: this.fromDate, to: this.toDate, status: this.status },
-    open: computed(() => !this.filtersCollapsed()),
+    open: this.filtersOpen,
+    countAs: { from: 'period', to: 'period' },
     changed: () => this.onApply(),
     defaults: () => ({ from: accountingYearStart(), to: accountingToday(), status: '' as StatusFilter }),
     url: { search: 'sq', filters: 'sf', page: 'sp', pageSize: 'sn', sort: 'ss' },
-  });
-  readonly activeFilterCount = computed(() => {
-    const f = this.filterState.applied();
-
-    return (f.from !== accountingYearStart() || f.to !== accountingToday() ? 1 : 0) + (f.status ? 1 : 0);
   });
   readonly scopeLabel = computed(() => formatBillingDateRange(this.fromDate() || null, this.toDate() || null, ''));
 
@@ -349,15 +337,8 @@ export class AdminProjectsStatisticsLaneComponent implements OnInit {
   }
 
   onApply(): void {
-    this.filtersCollapsed.set(true);
+    this.filtersOpen.set(false);
     this.load();
-  }
-
-  onReset(): void {
-    this.fromDate.set(accountingYearStart());
-    this.toDate.set(accountingToday());
-    this.status.set('');
-    this.onApply();
   }
 
   openProject(row: TopProjectRow): void {

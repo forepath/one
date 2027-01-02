@@ -1,3 +1,4 @@
+import { boundedPageLimit, boundedPageOffset } from '@forepath/shared/backend/util-security';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 import {
@@ -18,7 +19,6 @@ import type { StatisticsEgressEventEntity } from '../entities/statistics-egress-
 import { StatisticsEntityEventType, StatisticsEntityType } from '../entities/statistics-entity-event.entity';
 import { StatisticsSecurityRepository } from '../repositories/statistics-security.repository';
 import { StatisticsRepository } from '../repositories/statistics.repository';
-import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
 
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$/;
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;

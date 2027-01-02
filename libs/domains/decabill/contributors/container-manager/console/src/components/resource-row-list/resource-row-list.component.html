@@ -1,0 +1,29 @@
+@if (rows().length === 0) {
+  <p class="small text-body-secondary mb-0 px-3 py-2 border-bottom" i18n="@@container-manager-noneLinked">None</p>
+} @else {
+  <fpc-list [flush]="true">
+    @for (row of rows(); track row.ref.type + ':' + row.ref.id) {
+      <fpc-list-item
+        nowrap
+        [clickable]="true"
+        [active]="tab.isOpen(row.ref.type, row.ref.id)"
+        (selected)="tab.open(row.ref)"
+        [count]="row.count ?? null"
+        [attr.data-testid]="'container-manager-row-' + row.ref.type"
+      >
+        <span fpcListItemTitle fpcTruncateTitle class="resource-row-list__text">{{ row.title }}</span>
+        @if (row.meta) {
+          <span fpcListItemMeta fpcTruncateTitle class="resource-row-list__text">{{ row.meta }}</span>
+        }
+        <span fpcListItemActions class="d-flex align-items-center gap-2 small text-body-secondary">
+          @if (row.aside) {
+            <span>{{ row.aside }}</span>
+          }
+          @if (row.state; as state) {
+            <fpc-badge [tone]="state.tone" [icon]="state.icon ?? null" iconOnly [label]="state.label" />
+          }
+        </span>
+      </fpc-list-item>
+    }
+  </fpc-list>
+}

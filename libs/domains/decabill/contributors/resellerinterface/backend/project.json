@@ -1,0 +1,28 @@
+{
+  "name": "decabill-contributor-resellerinterface-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/resellerinterface/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:contributor",
+    "contributor:resellerinterface",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/resellerinterface/backend",
+        "main": "libs/domains/decabill/contributors/resellerinterface/backend/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/resellerinterface/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/resellerinterface/backend/*.md",
+          "libs/domains/decabill/contributors/resellerinterface/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

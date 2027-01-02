@@ -1,7 +1,7 @@
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 import type { DeliveryAddressSnapshot } from '../../shop/constants/shop.constants';
-import { ShipmentStatus, type ShipmentCarrier } from '../constants/shipment.constants';
+import { ShipmentStatus } from '../constants/shipment.constants';
 
 /**
  * Parcel of withdrawn articles for one customer and one destination (`SHP-{year}-{nnnnn}`). Its contents are the
@@ -36,7 +36,7 @@ export class ShipmentEntity {
   deliveryAddress!: DeliveryAddressSnapshot;
 
   @Column({ type: 'varchar', length: 24, nullable: true, name: 'carrier' })
-  carrier?: ShipmentCarrier | null;
+  carrier?: string | null;
 
   /** Name of the delivery service when `carrier` is `other`. */
   @Column({ type: 'varchar', length: 120, nullable: true, name: 'carrier_name' })

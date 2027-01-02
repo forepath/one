@@ -1,0 +1,19 @@
+{
+  "name": "@decabill/accounting-at",
+  "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "dependencies": {
+    "@forepath/decabill/backend/util-contributor-host": "*",
+    "tslib": "2.8.1"
+  }
+}

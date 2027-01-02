@@ -1,5 +1,6 @@
+import type { ServiceKind } from '@forepath/decabill/backend/util-contributor-host';
+
 import { BillingIntervalType, ServicePlanOrderingHighlight } from '../entities/service-plan.entity';
-import type { ServiceKind } from '../utils/service-kind.utils';
 
 import { EffectiveDocumentTermsResponseDto } from './document-terms.dto';
 import { WithdrawalPolicyDto } from './withdrawal-policy.dto';

@@ -3,12 +3,10 @@ import type {
   AgentGraphLayer,
   AgentGraphLayerStats,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Column, CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn } from 'typeorm';
 
 import type { AgentGraphListedEntry, AgentGraphParsedFile } from '../utils/agent-graph-builder.utils';
 import type { AgentGraphImplicitContext } from '../utils/agent-graph-references.utils';
-
-import { AgentEntity } from './agent.entity';
 
 /**
  * Graph index of one environment (agent). Holds the worker file listing and per-file scan results (so rebuilds only
@@ -19,10 +17,6 @@ import { AgentEntity } from './agent.entity';
 export class AgentGraphEntity {
   @PrimaryColumn({ name: 'agent_id', type: 'uuid' })
   agentId!: string;
-
-  @OneToOne(() => AgentEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'agent_id' })
-  agent?: AgentEntity;
 
   @Column({ type: 'varchar', length: 16, default: 'missing' })
   status!: AgentGraphBuildStatus;
@@ -64,7 +58,7 @@ export class AgentGraphEntity {
   @Column({ name: 'referenced_mount_ids', type: 'jsonb', default: () => "'[]'::jsonb" })
   referencedMountIds!: string[];
 
-  /** Names of the implicitly loaded OpenCode configuration (captured on config sync). */
+  /** Names of the implicitly loaded configuration (captured on config sync). */
   @Column({ name: 'implicit_context', type: 'jsonb', nullable: true })
   implicitContext!: AgentGraphImplicitContext | null;
 

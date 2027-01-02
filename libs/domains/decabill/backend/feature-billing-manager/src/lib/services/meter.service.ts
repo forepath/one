@@ -1,9 +1,19 @@
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import {
+  CATALOG_PRICES,
+  type CatalogPricesApi,
+  CatalogPriceTargetType,
+  CUSTOMER_CLOUD_CATALOG_TARGET,
+} from '@decabill/tax-currency-api';
+import {
+  assertDeclaredMeterCollectionInterval,
+  type DeclaredMeterDefinition,
+  resolveServiceTypeAllowedProviders,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { type CatalogPriceInputDto } from '@forepath/shared/backend/util-currency-input';
+import { BadRequestException, Inject, Injectable, Optional } from '@nestjs/common';
 
-import { CatalogPriceTargetType, CUSTOMER_CLOUD_CATALOG_TARGET } from '../constants/catalog-price.constants';
 import type { MeterAttachmentSource } from '../constants/meter-attachment.constants';
-import type { CatalogPriceInputDto } from '../dto/catalog-price.dto';
-import { assertDeclaredMeterCollectionInterval, type DeclaredMeterDefinition } from '../dto/declared-meter.dto';
 import type { AttachedMeterResponseDto, MeterResponseDto } from '../dto/meter-response.dto';
 import type { CreateMeterDto, UpdateMeterDto } from '../dto/meter.dto';
 import type { AddonMeterEntity } from '../entities/addon-meter.entity';
@@ -12,19 +22,16 @@ import type { MeterEntity } from '../entities/meter.entity';
 import type { ServicePlanMeterEntity } from '../entities/service-plan-meter.entity';
 import type { ServiceTypeMeterEntity } from '../entities/service-type-meter.entity';
 import type { ServiceTypeEntity } from '../entities/service-type.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { MeteringEventsService } from '../notifications/metering/metering-events.service';
 import { AddonMetersRepository } from '../repositories/addon-meters.repository';
 import { MetersRepository } from '../repositories/meters.repository';
 import { ServicePlanMetersRepository } from '../repositories/service-plan-meters.repository';
 import { ServiceTypeMetersRepository } from '../repositories/service-type-meters.repository';
 import { UsageRecordsRepository } from '../repositories/usage-records.repository';
-import { mapMeterToSearchDocument } from '../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { mapMeterToSearchDocument } from '../search/metering/metering-search-document.utils';
 import { resolveEffectiveIncludedUsage, resolveEffectiveUnitPriceNet } from '../utils/meter-aggregation.util';
-import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
-import { CatalogPricesService } from './catalog-prices.service';
 import { ProviderRegistryService } from './provider-registry.service';
 
 type MeterLinkEntity = ServicePlanMeterEntity | AddonMeterEntity | ServiceTypeMeterEntity;
@@ -93,11 +100,11 @@ export class MeterService {
     private readonly addonMetersRepository: AddonMetersRepository,
     private readonly serviceTypeMetersRepository: ServiceTypeMetersRepository,
     private readonly usageRecordsRepository: UsageRecordsRepository,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: MeteringEventsService,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly providerRegistry: ProviderRegistryService,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
-    @Optional() private readonly catalogPrices?: CatalogPricesService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
+    @Optional() @Inject(CATALOG_PRICES) private readonly catalogPrices?: CatalogPricesApi,
   ) {}
 
   mapMeterToResponse(row: MeterEntity): MeterResponseDto {
@@ -258,7 +265,7 @@ export class MeterService {
     }));
   }
 
-  /** Validates explicit override prices before anything is written (see `CatalogPricesService.validatePrice`). */
+  /** Validates explicit override prices before anything is written (see `CatalogPricesApi.validatePrice`). */
   private validateOverridePrices(
     targetType: CatalogPriceTargetType,
     prices: CatalogPriceInputDto[] | null | undefined,
@@ -494,7 +501,7 @@ export class MeterService {
       defaultUnitPriceNet: Number(row.defaultUnitPriceNet),
       defaultIncludedUsage: Number(row.defaultIncludedUsage ?? 0),
     });
-    this.billingSearchIndexService.scheduleUpsert('meters', mapMeterToSearchDocument(row));
+    this.searchIndex.scheduleUpsert('meters', mapMeterToSearchDocument(row));
 
     return row;
   }
@@ -541,7 +548,7 @@ export class MeterService {
       defaultUnitPriceNet: Number(row.defaultUnitPriceNet),
       defaultIncludedUsage: Number(row.defaultIncludedUsage ?? 0),
     });
-    this.billingSearchIndexService.scheduleUpsert('meters', mapMeterToSearchDocument(row));
+    this.searchIndex.scheduleUpsert('meters', mapMeterToSearchDocument(row));
 
     return row;
   }
@@ -566,7 +573,7 @@ export class MeterService {
       meterId: row.id,
       key: row.key,
     });
-    this.billingSearchIndexService.scheduleDelete('meters', id);
+    this.searchIndex.scheduleDelete('meters', id);
   }
 
   async listPlanMeters(servicePlanId: string): Promise<AttachedMeterResponseDto[]> {

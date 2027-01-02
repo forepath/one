@@ -1,12 +1,15 @@
+import type { AgentUpdateRequest } from '@agenstra/agents-api';
 import { AGENT_HANDOFF_LIMITS } from '@forepath/agenstra/shared/util-opencode-config';
-import { IsIn, IsOptional, MaxLength, IsString } from 'class-validator';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
+
+import { IsInstalledAssistant } from './is-installed-assistant.dto';
 
 /**
  * DTO for updating an existing agent.
  * All fields are optional to support partial updates.
  * Note: Password cannot be updated after creation.
  */
-export class UpdateAgentDto {
+export class UpdateAgentDto implements AgentUpdateRequest {
   @IsOptional()
   @IsString({ message: 'Name must be a string' })
   name?: string;
@@ -25,6 +28,6 @@ export class UpdateAgentDto {
 
   @IsOptional()
   @IsString({ message: 'Agent type must be a string' })
-  @IsIn(['opencode'], { message: 'Agent type must be one of: opencode' })
+  @IsInstalledAssistant()
   agentType?: string;
 }

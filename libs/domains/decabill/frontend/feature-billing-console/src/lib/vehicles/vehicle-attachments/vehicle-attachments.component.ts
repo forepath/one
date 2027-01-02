@@ -20,6 +20,8 @@ import {
   type VehicleAttachmentOwner,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_DELETE, DB_DL_DOWNLOAD, DB_DL_PREVIEW } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -32,17 +34,16 @@ import {
   FpcListEditorItemDirective,
   FpcModalComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import {
+  type ModalSwapState,
+  restoreUnderlyingModal,
+  swapToOverlayModal,
+} from '@forepath/shared/frontend/util-modal-flow';
 import { firstValueFrom } from 'rxjs';
 
-import { formatBillingDateTime } from '../../billing-format';
-import {
-  type BillingModalSwapState,
-  restoreUnderlyingBillingModal,
-  swapToOverlayBillingModal,
-} from '../../billing-modal';
-import { DB_DL_DELETE, DB_DL_DOWNLOAD, DB_DL_PREVIEW } from '../../shared/data-list';
 import { billingDownloadErrorMessage } from '../../shared/download-error';
-import { emptyVehicleResource, formatFileSize, saveVehicleBlob, vehicleMutationSuccessMessage } from '../vehicles-ui';
+import { emptyVehicleResource, formatFileSize, vehicleMutationSuccessMessage } from '../vehicles-ui';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf';
 
@@ -98,7 +99,7 @@ export class VehicleAttachmentsComponent {
    */
   readonly hostModalOpen = input<WritableSignal<boolean> | null>(null);
   /** The host's swap state, so it can tell a return from an overlay (`restoring`) from a fresh open. */
-  readonly hostSwap = input<BillingModalSwapState | null>(null);
+  readonly hostSwap = input<ModalSwapState | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
   private readonly notify = inject(NotifyService);
@@ -155,7 +156,7 @@ export class VehicleAttachmentsComponent {
   readonly confirmDeleteOpen = signal(false);
   readonly deleteTarget = signal<VehicleAttachment | null>(null);
   private readonly previews = new Map<string, string>();
-  private readonly ownSwap: BillingModalSwapState = { suspended: false };
+  private readonly ownSwap: ModalSwapState = { suspended: false };
 
   constructor() {
     effect(() => {
@@ -275,7 +276,7 @@ export class VehicleAttachmentsComponent {
   }
 
   async download(item: VehicleAttachment): Promise<void> {
-    await this.fetch(item, async (blob) => saveVehicleBlob(blob, item.fileName));
+    await this.fetch(item, async (blob) => saveFile(blob, item.fileName));
   }
 
   askDelete(item: VehicleAttachment): void {
@@ -302,12 +303,12 @@ export class VehicleAttachmentsComponent {
     if (input) input.value = '';
   }
 
-  private swapState(): BillingModalSwapState {
+  private swapState(): ModalSwapState {
     return this.hostSwap() ?? this.ownSwap;
   }
 
   private openOverlay(overlayOpen: WritableSignal<boolean>): void {
-    swapToOverlayBillingModal({
+    swapToOverlayModal({
       underlyingOpen: this.hostModalOpen() ?? undefined,
       overlayOpen,
       swapState: this.swapState(),
@@ -317,7 +318,7 @@ export class VehicleAttachmentsComponent {
   private restoreHost(): void {
     const host = this.hostModalOpen();
 
-    if (host) restoreUnderlyingBillingModal({ underlyingOpen: host, swapState: this.swapState() });
+    if (host) restoreUnderlyingModal({ underlyingOpen: host, swapState: this.swapState() });
   }
 
   /**

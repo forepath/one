@@ -4,6 +4,11 @@
   "sourceRoot": "libs/domains/decabill/frontend/data-access-billing-console/src",
   "prefix": "framework",
   "projectType": "library",
-  "tags": ["domain:decabill", "scope:frontend", "type:data-access"],
+  "tags": [
+    "domain:decabill",
+    "scope:frontend",
+    "type:data-access",
+    "license:busl"
+  ],
   "targets": {}
 }

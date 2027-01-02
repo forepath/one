@@ -1,4 +1,9 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import {
+  getAuthenticatedUserFromRequest,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -13,8 +18,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import type { RequestWithUser } from '../../utils/billing-access.utils';
-import { getAuthenticatedUserFromRequest, getUserFromRequest } from '../../utils/billing-access.utils';
 import {
   CreateProjectMilestoneDto,
   UpdateProjectMilestoneDto,
@@ -22,6 +25,7 @@ import {
 } from '../dto/project-milestone.dto';
 import { ProjectMilestonesService } from '../services/project-milestones.service';
 
+@SignedIn()
 @Controller('projects/:projectId/milestones')
 export class ProjectMilestonesController {
   constructor(private readonly milestonesService: ProjectMilestonesService) {}

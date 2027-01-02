@@ -1,0 +1,19 @@
+{
+  "name": "agenstra-frontend-ui-reference-combobox",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/frontend/ui-reference-combobox/src",
+  "prefix": "agenstra",
+  "projectType": "library",
+  "tags": ["domain:agenstra", "scope:frontend", "type:ui", "license:busl"],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "dependsOn": ["^build"],
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "options": {
+        "project": "libs/domains/agenstra/frontend/ui-reference-combobox/ng-package.json",
+        "tsConfig": "libs/domains/agenstra/frontend/ui-reference-combobox/tsconfig.lib.json"
+      }
+    }
+  }
+}

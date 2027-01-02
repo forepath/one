@@ -1,0 +1,13 @@
+<fpc-item-card class="d-block" flush [title]="title()">
+  <fpc-data-table
+    nested
+    paging="client"
+    [ariaLabel]="title()"
+    [columns]="columns()"
+    [rows]="entries()"
+    [persistKey]="persistKey()"
+    [searchable]="false"
+  >
+    <ng-template fpcTableCell="time" let-row>{{ row.at | fpcDate: 'datetime' }}</ng-template>
+  </fpc-data-table>
+</fpc-item-card>

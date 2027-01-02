@@ -1,0 +1,10 @@
+:host {
+  position: relative;
+}
+
+// An outline takes no space, so nothing moves while a file is dragged over
+:host(.fpc-file-drop--over) {
+  outline: 2px dashed var(--bs-primary);
+  outline-offset: 0.25rem;
+  border-radius: var(--bs-border-radius);
+}

@@ -1,10 +1,10 @@
 import { Global, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { PortClaimsService } from '../contributor-host/port-claims.service';
 import { DnsProviderFactory } from '../dns/providers/dns-provider.factory';
 import { ServiceLifecycleEventEntity } from '../lifecycle/entities/service-lifecycle-event.entity';
 import { ServiceLifecycleEventsService } from '../lifecycle/services/service-lifecycle-events.service';
-import { BillingNotificationSinkModule } from '../notifications/billing-notification-sink.module';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonOrderingService } from '../services/addon-ordering.service';
 import { AddonRuntimeGuardService } from '../services/addon-runtime-guard.service';
@@ -21,8 +21,7 @@ import { SshExecutorService } from '../services/ssh-executor.service';
  */
 @Global()
 @Module({
-  // Module sink (`BillingNotificationSinkService`): notices of contributors become `addon.notice`.
-  imports: [BillingNotificationSinkModule, TypeOrmModule.forFeature([ServiceLifecycleEventEntity])],
+  imports: [TypeOrmModule.forFeature([ServiceLifecycleEventEntity])],
   providers: [
     AddonModuleRegistryService,
     AddonOrderingService,
@@ -38,6 +37,7 @@ import { SshExecutorService } from '../services/ssh-executor.service';
     // Registry of DNS providers (Cloudflare and DYNAMIC_DNS_PROVIDERS, registered by BillingModule): one instance for
     // the core DNS services and the DNS Manager contributor.
     DnsProviderFactory,
+    PortClaimsService,
   ],
   exports: [
     AddonModuleRegistryService,
@@ -51,7 +51,7 @@ import { SshExecutorService } from '../services/ssh-executor.service';
     SshExecutorService,
     NodeExecutionService,
     DnsProviderFactory,
-    BillingNotificationSinkModule,
+    PortClaimsService,
   ],
 })
 export class BillingContributorHostModule {}

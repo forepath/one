@@ -1,6 +1,14 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import {
+  isLiveAccessibleSubscriptionStatus,
+  type ProviderSuspensionState,
+  resolveItemProvider,
+  SUSPENDED_SERVICE_MESSAGE,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
 import {
+  Inject,
   BadRequestException,
   ForbiddenException,
   Injectable,
@@ -18,20 +26,13 @@ import {
   ServiceSuspensionSource,
   SubscriptionItemEntity,
 } from '../entities/subscription-item.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
-import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-import type { ProviderSuspensionState } from './provider-module-registry.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 
 export const SUSPENSION_REASON_MAX_LENGTH = 500;
-
-/** Message customers get for any action on a suspended service. */
-export const SUSPENDED_SERVICE_MESSAGE = 'This service is suspended. Please contact support.';
 
 export const SUSPENDED_CUSTOMER_ORDER_MESSAGE =
   'New orders are not possible while one of your services is suspended. Please contact support.';
@@ -66,8 +67,8 @@ export class ServiceSuspensionService {
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly provisioningDispatchService: ProvisioningDispatchService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly auditLog: BillingAuditLogService,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 

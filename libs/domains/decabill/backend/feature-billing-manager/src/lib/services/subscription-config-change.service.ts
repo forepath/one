@@ -1,11 +1,20 @@
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import {
+  collectRequiredAddonIds,
+  expandAddonSelection,
+  isOsImageCompatible,
+  isValidOsImageId,
+  OS_IMAGE_CONFIG_KEY,
+  resolveItemProvider,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { DEFAULT_CURRENCY, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
+import { addonPricingViewFor, planPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
+import { resolveSubscriptionBillingBaseOverride } from '../catalog/utils/period-price.utils';
 import {
   CustomerCloudCredentialsService,
   resolveItemProviderDefaults,
 } from '../cloud-accounts/services/customer-cloud-credentials.service';
-import { addonPricingViewFor, planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { CONFIG_CHANGE_ERROR_CODES, throwConfigChangeBadRequest } from '../constants/config-change-error.constants';
 import type { ConfigChangeErrorCode } from '../constants/config-change-error.constants';
 import type {
@@ -18,7 +27,6 @@ import type {
 } from '../dto/config-change-preview-response.dto';
 import type { ConfigChangeRequestDto } from '../dto/config-change-request.dto';
 import type { ConfigChangeResponseDto } from '../dto/config-change-response.dto';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { AddonEntity } from '../entities/addon.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
@@ -31,7 +39,8 @@ import type {
 import type { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { SubscriptionsEmailsService } from '../notifications/subscriptions/subscriptions-emails.service';
+import { SubscriptionsEventsService } from '../notifications/subscriptions/subscriptions-events.service';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -39,24 +48,19 @@ import { SubscriptionAddonsRepository } from '../repositories/subscription-addon
 import { SubscriptionConfigChangesRepository } from '../repositories/subscription-config-changes.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { collectRequiredAddonIds, expandAddonSelection } from '../utils/addon-children.utils';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
 import { assertAddonConfigsValid } from '../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import { moduleKeyOfAddon } from '../utils/addon-runtime-guard.utils';
-import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { addonRatedPrice, restorePriceChangeRates } from '../utils/first-rate.util';
-import { isOsImageCompatible, isValidOsImageId, OS_IMAGE_CONFIG_KEY } from '../utils/os-image.utils';
 import { parsePlanAllowedAddonIds, parsePlanMandatoryAddonIds } from '../utils/plan-addons.utils';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolveProvisioningRegion } from '../utils/provider-location.utils';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
 import {
   allowsAnyServerType,
   assertServerTypeAllowed,
   normalizeAllowedServerTypes,
 } from '../utils/provider-server-type.utils';
-import { resolveSubscriptionBillingBaseOverride } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { AddonChildrenService } from './addon-children.service';
@@ -126,8 +130,8 @@ export class SubscriptionConfigChangeService {
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
     private readonly addonService: AddonService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    private readonly billingNotificationPublisher: SubscriptionsEventsService,
+    private readonly billingEmailPublisher: SubscriptionsEmailsService,
     private readonly addonChildren: AddonChildrenService,
     private readonly planPrices: PlanInfrastructurePriceService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,

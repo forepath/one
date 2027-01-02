@@ -1,64 +1,20 @@
 ---
 id: version-control
-name: Version Control and Git Workflow
-description: Git workflow, branching strategy, and collaboration practices
+name: Git
+description: Branches, commits and pushes
 globs: []
 alwaysApply: true
 ---
-# Version Control and Git Workflow
+# Git
 
-## Repository Setup
-
-- **`.gitignore`:** Maintain comprehensive `.gitignore` for:
-  - Dependency directories (node_modules, vendor, target)
-  - Build artifacts
-  - IDE/editor files
-  - OS-specific files
-  - Secrets and environment variables
-- **No Secrets:** Never commit secrets, passwords, or API keys
-- **No Large Files:** Keep repository size manageable; use Git LFS for large binary files
-- **README.md:** Comprehensive setup and contribution instructions
-
-## Branching Strategy
-
-- **Main Branch:** Protected branch requiring code review and passing tests
-- **Development Branch:** Optional staging branch for integration
-- **Feature Branches:** Create from main, name: `feature/description` or `feat/description`
-- **Bug Branches:** Name: `bugfix/description` or `fix/description`
-- **Release Branches:** Name: `release/version`
-- **Hotfix Branches:** Name: `hotfix/description`
-
-## Commit Practices
-
-- **Atomic Commits:** One logical change per commit
-- **Conventional Commits:** Use format: `type(scope): description`
-  - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`
-  - Scopes:
-    - Prefer the Nx project `name` from the touched `project.json` when a single project changes
-    - Domain libraries under `libs/domains/<domain>/...` often use `{domain}-{scope}-{type}-{name}`
-    - Exact literals and app naming: follow schemas in your workspace Nx plugin (e.g. `tools/<plugin>/`, `tools/code`)
-    - Typical generated app prefixes (when those generators exist): `backend-*`, `frontend-*`, `mcp-*`, `keycloak-theme-*`
-    - Multi-project or workspace-wide changes: Nx tags `backend`, `frontend`, `keycloak`, `shared`, or `repo`, `ci`, `deps`, `nx`, `tools`
-- **Descriptive Messages:** First line ≤50 chars; body explains why, not what
-- **Frequency:** Commit frequently; small, logical units
-- **No Merge Commits:** Use rebase or squash to keep history clean
-
-## Pull Request Process
-
-- **Size Limit:** Keep PRs to 200-400 lines of code
-- **Single Responsibility:** Each PR should address one concern
-- **Description:** Provide clear description of changes and rationale
-- **Tests:** Include test coverage for new functionality
-- **No WIP Merges:** Don't merge incomplete work
-- **Code Review:** Require at least one approval before merging
-- **CI Checks:** All automated checks must pass
-
-## Code Review Standards
-
-See `code-review` rule for detailed code review practices.
-
-## Merge Strategy
-
-- **Squash for Features:** Squash feature branch commits before merging
-- **Preserve Release Commits:** Preserve release commit history
-- **Delete Branches:** Delete merged feature branches
+- **Commit, push or open pull requests only when asked.** Never push to `main`, never use `--force` or `--no-verify`.
+- **One subject per commit,** and only its files. Look at `git status` first: changes you did not make stay out.
+- **Message:** `type(scope): subject`, in lower case, without a full stop, for example `fix(decabill): keep the order of offer positions`.
+  - Types: `feat`, `fix`, `docs`, `refactor`, `cleanup`, `chore`, `ci`.
+  - Scopes: `agenstra`, `decabill`, `forepath`, `spirde`, `shared`.
+  - The first line has at most 100 characters. The text below it explains why.
+- **Branches:** `feat/<subject>`, `fix/<subject>`, `refactor/<subject>`.
+- **No mention of AI tools** in commits, branches, pull requests and comments.
+- **Before every push** the new commits are searched for secrets with `gitleaks`.
+- **The commit hook** checks formatting, vulnerabilities, lint, tests and builds of everything affected, and updates `graph/graph.json`. Run the same checks before, so that it only confirms them.
+- **Releases** depend on the type of the commits. `BREAKING CHANGE` is decided by the owners.

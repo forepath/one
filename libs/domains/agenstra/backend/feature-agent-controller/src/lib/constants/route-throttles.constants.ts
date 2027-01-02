@@ -4,8 +4,6 @@
  */
 const perMinute = (limit: number) => ({ default: { limit, ttl: 60_000 } });
 
-/** Server provisioning creates paid cloud servers with the operator's provider token. */
-export const PROVISIONING_THROTTLE = perMinute(5);
 /** OpenAI-compatible completions / responses (each request runs a full agent turn). */
 export const COMPLETIONS_THROTTLE = perMinute(60);
 /** Atlassian connection tests and manual context-import runs (remote API crawl + embedding). */

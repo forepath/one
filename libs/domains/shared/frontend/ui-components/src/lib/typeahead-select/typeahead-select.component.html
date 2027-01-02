@@ -19,6 +19,7 @@
     [attr.aria-label]="ariaLabel()"
     [attr.aria-expanded]="open()"
     [attr.aria-controls]="listboxId()"
+    [attr.aria-activedescendant]="activeOptionId()"
     [attr.aria-required]="required() ? true : null"
     [disabled]="disabled()"
     [value]="query()"

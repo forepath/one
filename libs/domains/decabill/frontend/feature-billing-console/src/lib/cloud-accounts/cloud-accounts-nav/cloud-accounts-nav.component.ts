@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
-import { FpcTabComponent, FpcTabGroupComponent } from '@forepath/shared/frontend/ui-components';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { type FpcSectionTab, FpcSectionTabsComponent } from '@forepath/shared/frontend/ui-components';
 
 export type CloudAccountsSection = 'cloud' | 'dns' | 'domains';
 
@@ -12,17 +11,15 @@ export type CloudAccountsSection = 'cloud' | 'dns' | 'domains';
   selector: 'framework-cloud-accounts-nav',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FpcTabComponent, FpcTabGroupComponent],
+  imports: [FpcSectionTabsComponent],
   templateUrl: './cloud-accounts-nav.component.html',
 })
 export class CloudAccountsNavComponent {
-  private readonly router = inject(Router);
-
   readonly active = input.required<CloudAccountsSection>();
 
-  navigate(section: string | null): void {
-    if (!section || section === this.active()) return;
-
-    void this.router.navigate(section === 'cloud' ? ['/cloud-accounts'] : ['/cloud-accounts', section]);
-  }
+  protected readonly tabs: readonly FpcSectionTab[] = [
+    { id: 'cloud', label: $localize`:@@featureCloudAccounts-navCloud:Cloud`, link: '/cloud-accounts' },
+    { id: 'dns', label: $localize`:@@featureCloudAccounts-navDns:DNS`, link: '/cloud-accounts/dns' },
+    { id: 'domains', label: $localize`:@@featureCloudAccounts-navDomains:Domains`, link: '/cloud-accounts/domains' },
+  ];
 }

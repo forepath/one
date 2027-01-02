@@ -47,6 +47,57 @@
   color: var(--bs-primary-text-emphasis);
 }
 
+// Backgrounds of nodes, also together with the selection.
+@each $tone in info, success, warning {
+  .fpc-tree__row--#{$tone} {
+    background-color: color-mix(in srgb, var(--bs-#{$tone}) 12%, var(--bs-body-bg));
+  }
+
+  .fpc-tree__row--selected.fpc-tree__row--#{$tone} {
+    background-color: color-mix(in srgb, var(--bs-#{$tone}) 12%, var(--bs-primary-bg-subtle));
+  }
+}
+
+.fpc-tree__row--draft,
+.fpc-tree__row--draft:hover {
+  background-color: var(--bs-secondary-bg);
+  cursor: default;
+}
+
+.fpc-tree__draft {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 0.375rem;
+  font-size: inherit;
+}
+
+.fpc-tree__draft-button {
+  --bs-btn-padding-y: 0;
+  --bs-btn-padding-x: 0.25rem;
+
+  flex: 0 0 auto;
+}
+
+.fpc-tree__actions {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  display: flex;
+  background-color: var(--bs-body-bg);
+  border-radius: var(--bs-border-radius-sm);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease-in-out;
+}
+
+.fpc-tree__row:hover .fpc-tree__actions,
+.fpc-tree__row:focus-within .fpc-tree__actions,
+.fpc-tree__viewport:focus-visible .fpc-tree__row--active .fpc-tree__actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .fpc-tree__row--disabled {
   opacity: 0.6;
   cursor: default;

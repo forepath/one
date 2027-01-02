@@ -43,8 +43,14 @@
         "message": "What ui would you like to use?",
         "type": "list",
         "items": [
-          { "value": "bootstrap", "label": "Bootstrap (Twitter)" },
-          { "value": "none", "label": "None" }
+          {
+            "value": "bootstrap",
+            "label": "Bootstrap (Twitter)"
+          },
+          {
+            "value": "none",
+            "label": "None"
+          }
         ]
       }
     },
@@ -77,6 +83,12 @@
       },
       "default": true,
       "x-prompt": "Enable server-side rendering (SSR)?"
+    },
+    "license": {
+      "type": "string",
+      "enum": ["agpl", "busl", "source-available"],
+      "default": "agpl",
+      "description": "License group in tools/structure/layout.json. Anything but the default is a decision of the owners"
     }
   },
   "required": ["name", "prefix"]

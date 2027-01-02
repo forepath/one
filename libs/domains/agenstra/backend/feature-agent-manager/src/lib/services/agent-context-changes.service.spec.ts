@@ -13,7 +13,7 @@ import { AgentContextTicketsService } from './agent-context-tickets.service';
 
 jest.mock('../constants/agent-context.constants', () => ({
   ...jest.requireActual('../constants/agent-context.constants'),
-  AGENT_CONTEXT_ACCESS_WAIT_MS: 50,
+  AGENT_CONTEXT_ACCESS_WAIT_MS: 300,
 }));
 
 const TICKET_SHA = 'a'.repeat(40);
@@ -47,6 +47,9 @@ describe('AgentContextChangesService', () => {
         (request): request is Extract<AgentContextControllerRequest, { op: 'change' }> => request.op === 'change',
       );
   const questionId = () => bridge.publishContextChangeQuestion.mock.calls.at(-1)?.[1] as string;
+  const questionAsked = async (): Promise<void> => {
+    while (bridge.publishContextChangeQuestion.mock.calls.length === 0) await new Promise(setImmediate);
+  };
 
   beforeEach(() => {
     tickets = new AgentContextTicketsService();
@@ -317,7 +320,7 @@ describe('AgentContextChangesService', () => {
       const record = mint({ items: [{ kind: 'plan', title: 'Login plan', sha: PLAN_SHA, content: 'PLAN' }] });
       const pending = service.requestChange(record, service.parse(planChange));
 
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await questionAsked();
 
       const prompt = bridge.publishContextChangeQuestion.mock.calls.at(-1)?.[2] as string;
 
@@ -349,7 +352,7 @@ describe('AgentContextChangesService', () => {
       });
       const pending = service.requestChange(record, service.parse(planChange));
 
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await questionAsked();
       await service.decide(record.agentId, questionId(), 'once');
       await expect(pending).resolves.toMatchObject({
         decision: 'failed',

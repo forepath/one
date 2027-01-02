@@ -38,11 +38,9 @@ The library follows Domain-Driven Design (DDD) principles with clear separation 
   - `ClientAgentCredentialEntity` - Stores credentials for agents created via proxied requests
   - `ClientUserEntity` - Many-to-many relationship between users and clients with per-client roles
 - **Repositories**:
-  - `ClientsRepository` - Data access layer for client operations
   - `ClientAgentCredentialsRepository` - Data access layer for agent credentials
   - `ClientUsersRepository` - Data access layer for client-user relationships
 - **Services**:
-  - `ClientsService` - Business logic orchestration for clients with permission checks
   - `ClientUsersService` - Manages client-user relationships and role-based access control
   - `ClientAgentProxyService` - Proxies HTTP requests to remote agent-manager services
   - `ClientAgentFileSystemProxyService` - Proxies file system operations to remote agent-manager services
@@ -54,7 +52,8 @@ The library follows Domain-Driven Design (DDD) principles with clear separation 
   - `UpdateClientDto` - Input validation for updating clients
   - `ClientResponseDto` - Safe API responses (excludes sensitive data, includes proxied config with agent types from remote agent-manager)
   - `CreateClientResponseDto` - Response when creating client (includes API key if applicable)
-- **Controllers**: `ClientsController` - HTTP endpoints for client and proxied agent management (protected by the configured authentication method)
+- **Controllers**: `ClientsController` - HTTP endpoints for clients, with one controller per topic next to it, such as `ClientAgentsController` or `ClientAgentFilesController` (protected by the configured authentication method)
+- **Clients**: `AgentManagerClient` - all HTTP calls to the agent manager of a client, used by the proxy services. Its options describe in what the callers differ
 - **Gateways**: `ClientsGateway` - WebSocket gateway for forwarding events to remote agent-manager WebSocket endpoints
 - **Modules**: `ClientsModule` - NestJS module wiring all dependencies
 
@@ -71,7 +70,7 @@ All diagrams are available in the [`docs/`](./docs/) directory:
 
 - **[Overview Diagram](./docs/overview.mmd)** - High-level flowchart showing HTTP REST API for clients, proxied agent operations, and WebSocket event forwarding
 - **[Egress Events Ingestion](./docs/egress-events-ingest.mmd)** - `egress-events-ingest` coordinator/unit jobs pulling guard decisions from managers into `statistics_egress_events`; see [Egress Filtering](../../../../docs/agenstra/en/features/egress-filtering.md)
-- **[Isolation Capabilities](./docs/isolation-capabilities.mmd)** - Container isolation probes on the agent manager, workspace summaries and `client_isolation_snapshots`, `isolation-capabilities` coordinator/unit jobs, transition notifications and isolation validation on environment creation; see [Container Isolation Levels](../../../../docs/agenstra/en/features/container-isolation.md)
+- **[Isolation Capabilities](../../areas/workspaces/controller/docs/isolation-capabilities.mmd)** - Container isolation probes on the agent manager, workspace summaries and `client_isolation_snapshots`, `isolation-capabilities` coordinator/unit jobs, transition notifications and isolation validation on environment creation; see [Container Isolation Levels](../../../../docs/agenstra/en/features/container-isolation.md)
 - **[Statistics Model](./docs/statistics-architecture.mmd)** - Flowchart of shadow tables and statistics/event tables; persistent statistics (chat I/O, filter drops, entity lifecycle), collection points, REST API
 - **[HTTP Statistics Sequence Diagram](./docs/sequence-http-statistics.mmd)** - Sequence diagram for Statistics REST API (client-scoped and aggregate endpoints)
 - **[HTTP Sequence Diagram](./docs/sequence-http.mmd)** - Detailed sequence diagram for all HTTP CRUD operations (client management and proxied agent operations)
@@ -106,22 +105,14 @@ export class AppModule {}
 
 ### Use the Service
 
+Workspaces are an area of their own. Inject what [`@agenstra/workspaces-api`](../../areas/workspaces/api/README.md) offers:
+
 ```typescript
-import { ClientsService } from '@forepath/agenstra/backend';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 
 @Injectable()
 export class MyService {
-  constructor(private readonly clientsService: ClientsService) {}
-
-  async createClient(name: string, endpoint: string) {
-    const result = await this.clientsService.create({
-      name,
-      endpoint,
-      authenticationType: 'api_key',
-    });
-    // result.apiKey contains the auto-generated API key (if API_KEY type)
-    return result;
-  }
+  constructor(@Inject(WORKSPACES) private readonly workspaces: WorkspacesApi) {}
 }
 ```
 
@@ -277,6 +268,7 @@ REST endpoints for querying chat I/O, filter drops, filter flags, and entity lif
 Instance-wide CI/CD connections (`DeploymentConnectionsController`). Global admins only (in-code admin check; API key mode allowed); PATs additionally need `connections:admin`. Secrets (`token`, `privateKey`) are write-only, stored AES-256-GCM encrypted (`ENCRYPTION_KEY`) and never returned, logged or indexed.
 
 - `GET /api/connections/deployments` - List connections (`limit` default 10, `offset`, `search`, `provider`)
+- `GET /api/connections/deployments/providers` - List the installed pipelines with what a connection needs
 - `GET /api/connections/deployments/:id` - Get a connection
 - `POST /api/connections/deployments` - Create a connection (`provider` `github` | `gitlab` | `jenkins`; GitHub `authType` `app` (default: `appId`, `installationId`, `privateKey`) or `token`; GitLab `token`; Jenkins `username` + `token`, `baseUrl` required; `workspaceAccess` `all` | `selected` with `allowedClientIds`)
 - `PUT /api/connections/deployments/:id` - Update a connection (provider immutable; omitted secrets are kept, switching `authType` requires the new secrets)
@@ -315,80 +307,7 @@ Environments use the same workflows through the `agenstra_deployments_*` MCP too
 
 ### Server Provisioning
 
-- `GET /api/clients/provisioning/providers` - List available provisioning providers with complete credentials (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest and plugins)
-- `GET /api/clients/provisioning/providers/:providerType/server-types?location=` - Get available server types for a provider, with the `currency` of their prices (types and prices depend on the location for Vultr, Akamai (Linode), AWS, Azure and dataforest)
-- `GET /api/clients/provisioning/providers/:providerType/locations` - Get geography options with human-readable labels (API-backed with static fallbacks; cached in Valkey, default TTL 24h)
-- `POST /api/clients/provisioning/provision` - Provision a new server and create a client
-- `GET /api/clients/:id/provisioning/info` - Get server information for a provisioned client
-- `DELETE /api/clients/:id/provisioning` - Delete a provisioned server and its associated client
-
-#### Provisioning Request
-
-The provisioning endpoint accepts a `ProvisionServerDto` with the following fields:
-
-**Required Fields:**
-
-- `providerType` - Provider identifier (`"hetzner"`, `"digital-ocean"`, `"vultr"`, `"linode"`, `"aws"`, `"azure"`, `"dataforest"` or a plugin)
-- `serverType` - Server type identifier (e.g., `"cx11"` for Hetzner, `"s-1vcpu-1gb"` for DigitalOcean)
-- `name` - Server name (auto-generated if not provided)
-- `authenticationType` - Authentication type (`"api_key"` or `"oidc"`)
-
-**Optional Fields:**
-
-- `description` - Server description
-- `location` - Datacenter location (e.g., `"fsn1"`, `"nbg1"` for Hetzner; `"fra1"`, `"nyc3"` for DigitalOcean)
-- `apiKey` - API key for API_KEY authentication (auto-generated if not provided)
-- `oidcClientId` - OIDC client ID (required for OIDC authentication)
-- `oidcClientSecret` - OIDC client secret (required for OIDC authentication)
-- `oidcIssuer` - OIDC issuer (optional, defaults to `OIDC_ISSUER`)
-- `oidcScope` - Scopes for the client credentials grant (optional)
-- `gitRepositorySetupMode` - `clone` (default) or `empty` (git init without remote)
-- `gitRepositoryUrl` - Git repository URL for agent workspace (clone mode)
-- `gitUsername` - Git username for repository access
-- `gitToken` - Git token/personal access token for repository access
-- `gitPassword` - Git password for repository access (alternative to token)
-- `agentDefaultImage` - Default Docker image for agents (defaults to `ghcr.io/forepath/agenstra-manager-worker:latest`)
-
-#### Provisioning Process
-
-When provisioning a server:
-
-1. **Server Creation**: The provider creates a cloud server instance (e.g., Hetzner, DigitalOcean, AWS)
-2. **Docker Installation**: The server automatically installs Docker CE via cloud-init user data script
-3. **Database Setup**: PostgreSQL container is started with health checks
-4. **Agent-Manager Deployment**: Agent-manager container is deployed with:
-   - Authentication configuration (API key or OIDC)
-   - Database connection to PostgreSQL
-   - Git repository configuration (if provided)
-   - Agent default image override (if provided)
-5. **Client Creation**: A client entity is created in the database with the server's endpoint
-6. **Reference Storage**: A provisioning reference links the client to the cloud server
-
-#### Supported Providers
-
-- **Hetzner** (`providerType: "hetzner"`): Requires `HETZNER_API_TOKEN` environment variable
-- **DigitalOcean** (`providerType: "digital-ocean"`): Requires `DIGITALOCEAN_API_TOKEN` environment variable
-- **Vultr** (`providerType: "vultr"`): Requires `VULTR_API_KEY`
-- **Akamai (Linode)** (`providerType: "linode"`): Requires `LINODE_API_TOKEN`
-- **AWS** (`providerType: "aws"`): Requires `AWS_PROVISIONING_ACCESS_KEY_ID` and `AWS_PROVISIONING_SECRET_ACCESS_KEY`
-- **Azure** (`providerType: "azure"`): Requires `AZURE_PROVISIONING_TENANT_ID`, `AZURE_PROVISIONING_CLIENT_ID`, `AZURE_PROVISIONING_CLIENT_SECRET` and `AZURE_PROVISIONING_SUBSCRIPTION_ID`
-- **dataforest** (`providerType: "dataforest"`): Requires `DATAFOREST_API_TOKEN` and `DATAFOREST_PROJECT_ID`
-
-A provider is only listed and accepted while its credentials are complete (environment or controller settings). Vultr, Akamai (Linode), AWS, Azure and dataforest share the clients of `libs/domains/shared/backend/util-cloud-providers`; they were tested against a simulator of the documented APIs, not against real accounts.
-
-The provisioned server exposes:
-
-- **HTTP / Socket.IO / VNC**: Port 3000 (`/api/`, `/socket/agents`, `/socket/vnc`, `/socket.io/`)
-
-#### Environment Variables Interpolation
-
-All configuration values are properly interpolated into the docker-compose.yml file on the provisioned server:
-
-- **Authentication**: `STATIC_API_KEY` or OIDC variables (`AUTHENTICATION_METHOD=oidc`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_AUTHORIZED_PARTIES=<clientId>`)
-- **Git Configuration**: `GIT_REPOSITORY_URL`, `GIT_USERNAME`, `GIT_TOKEN`, `GIT_PASSWORD`
-- **Agent Image**: `AGENT_DEFAULT_IMAGE`
-
-Values are securely passed from the frontend through the backend to the user data script, which generates the docker-compose.yml with all environment variables properly set.
+An area of its own: [`libs/domains/agenstra/areas/provisioning`](../../areas/provisioning/controller/README.md). For users, see [Server Provisioning](../../../../../docs/agenstra/en/features/server-provisioning.md).
 
 ### Client Configuration
 
@@ -789,10 +708,4 @@ nx test agenstra-backend-feature-agent-controller --coverage
 
 ## License
 
-This library is licensed under the **Business Source License 1.1 (BUSL-1.1)**.
-
-Copyright (c) 2025 IPvX UG (haftungsbeschränkt)
-
-See the [LICENSE](./LICENSE) file for full license text.
-
-**Note**: This component is sublicensed under BUSL-1.1, while the rest of the project remains under the MIT License.
+This library is licensed under the **Business Source License 1.1 (BUSL-1.1)** with an Additional Use Grant: free in production for companies with total finances up to €2,000,000 per year. Each version becomes AGPL-3.0 three years after its release. See [LICENSE](./LICENSE).

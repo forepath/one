@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
+import { TaxCategory, TaxMode } from '@decabill/tax-currency-api';
+import { Inject, Injectable } from '@nestjs/common';
 
 import { DatevExportScope, DATEV_BOOKING_ROW_FIELD_COUNT } from '../constants/datev-export.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
-import { TaxMode } from '../constants/tax-mode.constants';
 import type { InvoiceCreditDocumentEntity } from '../entities/invoice-credit-document.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
@@ -20,7 +20,6 @@ import {
   truncateDatevText,
 } from '../utils/datev-format.util';
 
-import { BillingOutputLanguageService } from './billing-output-language.service';
 import type { DatevTenantExportConfig } from './datev-export-config.service';
 import { buildCreditNoteNumber } from './e-invoice-document-options';
 
@@ -72,7 +71,7 @@ export interface DatevSupplierBookingRowInput extends DatevRowCurrency {
 
 @Injectable()
 export class DatevBookingMapperService {
-  constructor(private readonly outputLanguage: BillingOutputLanguageService) {}
+  constructor(@Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi) {}
 
   mapIssuedLineItem(
     params: {

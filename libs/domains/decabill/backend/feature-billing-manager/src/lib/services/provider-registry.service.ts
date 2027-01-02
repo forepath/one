@@ -1,10 +1,12 @@
+import {
+  ProviderDetailDto,
+  registerProviderEnvDefaultFields,
+  registerProviderKind,
+  registerProviderProvisioningDefaults,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable } from '@nestjs/common';
 
-import { ProviderDetailDto } from '../dto/provider-detail.dto';
-import { registerProviderProvisioningDefaults } from '../utils/provider-defaults.utils';
-import { registerProviderEnvDefaultFields } from '../utils/provider-env-defaults.utils';
 import { getGeographyEnumFromSchema } from '../utils/provider-location.utils';
-import { registerProviderKind } from '../utils/service-kind.utils';
 
 /**
  * Registry of billing/provisioning providers.

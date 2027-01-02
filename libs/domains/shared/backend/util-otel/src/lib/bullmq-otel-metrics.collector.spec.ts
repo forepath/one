@@ -42,6 +42,7 @@ describe('BullMqOtelMetricsCollector', () => {
     jest.clearAllMocks();
     getJobCounts.mockResolvedValue({
       waiting: 1,
+      prioritized: 4,
       active: 2,
       delayed: 0,
       paused: 0,
@@ -72,6 +73,12 @@ describe('BullMqOtelMetricsCollector', () => {
     await new Promise((resolve) => setImmediate(resolve));
 
     expect(getJobCounts).toHaveBeenCalled();
+
+    const observe = jest.fn();
+
+    // The gauges are created in the order of the states; "waiting" is the first.
+    addCallback.mock.calls[0][0]({ observe });
+    expect(observe).toHaveBeenCalledWith(5, { queue: 'billing' });
 
     await collector.onModuleDestroy();
 

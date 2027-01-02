@@ -1,11 +1,10 @@
-import { BadRequestException, HttpException, Injectable, Logger, Optional } from '@nestjs/common';
-
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
-import { isoToday } from '../accounting/utils/accounting-date.util';
-import { ServerTypeDto } from '../dto/server-type.dto';
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
+import { isoToday } from '@forepath/decabill/backend/util-booking-date';
+import { type ServerTypeCatalogOptions, ServerTypeDto } from '@forepath/decabill/backend/util-contributor-host';
+import { BadRequestException, HttpException, Injectable, Logger, Optional, Inject } from '@nestjs/common';
+import { type EntityManager } from 'typeorm';
 
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
-import type { ServerTypeCatalogOptions } from './provider-module-registry.service';
 
 /** Currency of plans, subscriptions and every price derived from provider catalogs. */
 export const PROVIDER_PRICE_TARGET_CURRENCY = 'EUR';
@@ -51,7 +50,7 @@ export class ProviderServerTypesService {
 
   constructor(
     private readonly catalogDispatch: ProviderCatalogDispatchService,
-    @Optional() private readonly fx?: AccountingFxService,
+    @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
   ) {}
 
   async getServerTypes(

@@ -6,8 +6,9 @@ First-party Decabill add-on module that connects a customer's servers (and exter
 
 Interconnect is a **self-contained first-party contributor**:
 
-- **Backend** (`contributors/interconnect`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, navigation entries, required modules, readiness, jobs, settings, `getServiceSummary`, `getMetrics`). All host changes go through the internal API of the [Network add-on](./network-manager.md#internal-module-api).
-- **Console** (`contributors/interconnect`): the Interconnect contributor UI module with the service tab, the customer and admin **Networks** pages (registered as `pages` for the navigation entry `networks`), its NgRx store, HTTP service, browser key helpers, types and the labels of its settings.
+- **Backend** (`libs/domains/decabill/contributors/interconnect/backend`): a library of its own with controllers, services, entities, repositories, settings, jobs, emails and one root file (`interconnect.contributor.ts`) that declares everything it adds. The rest of Decabill only knows the generic add-on module hooks (service tabs, navigation entries, required modules, readiness, jobs, settings, `getServiceSummary`, `getMetrics`). All host changes go through the internal API of the [Network add-on](./network-manager.md#internal-module-api).
+- **Console** (`libs/domains/decabill/contributors/interconnect/console`): a library of its own with the root file `interconnect.contributor-ui.ts`, the service tab, the customer and admin **Networks** pages (`routes` for the navigation entry `networks`), its NgRx store, HTTP service, browser key helpers, types and the labels of its settings.
+- **API** (`libs/domains/decabill/contributors/interconnect/api`): the interface `InterconnectApi` behind the token `INTERCONNECT_API`, which other add-ons use to run something over networks.
 
 ## Overview
 
@@ -148,7 +149,7 @@ Add-ons can open ports between members for their own use, for example a Docker s
 
 ### Network integration
 
-Interconnect never touches the firewall or the network configuration of the server itself. Every host change is one owned change through `NetworkManagerModuleApi.applyOwnedChange` (owner module `interconnect`, reference = link or member id), so it shares the per-service lock, the host lock `/run/decabill-network-change.lock`, commit-confirm with the automatic rollback and the Network change history (kinds `interconnect.*`). The Network add-on owns for Interconnect:
+Interconnect never touches the firewall or the network configuration of the server itself. Every host change is one owned change through `NetworkManagerApi.applyOwnedChange` (owner module `interconnect`, reference = link or member id), so it shares the per-service lock, the host lock `/run/decabill-network-change.lock`, commit-confirm with the automatic rollback and the Network change history (kinds `interconnect.*`). The Network add-on owns for Interconnect:
 
 - input openings for the UDP port of each WireGuard and VXLAN link (source: the peer's underlay address) and for GRE (protocol `gre`) of GRE and gretap links,
 - accepting traffic on `dic-*` interfaces (exact interface names on firewalld, which has no wildcards),

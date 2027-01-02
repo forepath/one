@@ -1,0 +1,36 @@
+<fpc-modal [(open)]="open" [title]="title" accent="danger">
+  <div class="d-flex flex-column gap-3">
+    <p class="form-text fpc-form-text--wrap mt-0 mb-0" i18n="@@documents-signing-declineIntro">
+      Declining ends the signing process for all parties. Tell the sender why.
+    </p>
+    <fpc-item-card
+      class="d-block"
+      title="Reason"
+      i18n-title="@@documents-signing-declineReason"
+      data-testid="document-signing-decline-card"
+    >
+      <fpc-form-control
+        controlType="textarea"
+        controlId="signingDeclineReason"
+        name="signingDeclineReason"
+        [ariaLabel]="reasonLabel"
+        [rows]="4"
+        maxLength="1000"
+        [required]="true"
+        [ngModel]="reason()"
+        (ngModelChange)="reason.set($event)"
+        data-testid="document-signing-decline-reason"
+      />
+    </fpc-item-card>
+  </div>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="danger"
+      [disabled]="!reason().trim()"
+      (clicked)="submit()"
+      data-testid="document-signing-decline-submit"
+      i18n="@@documents-signing-declineSubmit"
+      >Decline document</fpc-button
+    >
+  </div>
+</fpc-modal>

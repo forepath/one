@@ -1,3 +1,6 @@
+import { AGENTS, type AgentsApi } from '@agenstra/agents-api';
+import { AGENT_ASSISTANTS, type AgentAssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -9,26 +12,26 @@ import {
   ParseUUIDPipe,
   Optional,
   Post,
+  Inject,
 } from '@nestjs/common';
 
 import { ReplyPermissionDto, ReplyQuestionDto } from '../dto/reply-permission.dto';
 import { AgentsGateway } from '../gateways/agents.gateway';
-import { OpenCodeRuntimeService } from '../providers/opencode/opencode-runtime.service';
-import { AgentsRepository } from '../repositories/agents.repository';
 import { AgentContextAccessService } from '../services/agent-context-access.service';
 import { AgentContextApiService } from '../services/agent-context-api.service';
 import { AgentContextChangesService } from '../services/agent-context-changes.service';
 import { AgentDeploymentActionsService } from '../services/agent-deployment-actions.service';
 
 /**
- * HTTP endpoints for OpenCode permission and question replies.
+ * HTTP endpoints for permission and question replies.
  * Controller proxies these; ChatFilter stack is untouched.
  */
+@ServiceAccess()
 @Controller('agents')
 export class AgentsPermissionsController {
   constructor(
-    private readonly agentsRepository: AgentsRepository,
-    private readonly openCodeRuntime: OpenCodeRuntimeService,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
+    @Inject(AGENT_ASSISTANTS) private readonly assistants: AgentAssistantsApi,
     private readonly agentsGateway: AgentsGateway,
     @Optional() private readonly contextApi?: AgentContextApiService,
     @Optional() private readonly contextChanges?: AgentContextChangesService,
@@ -57,7 +60,7 @@ export class AgentsPermissionsController {
     @Body() dto: ReplyPermissionDto,
   ): Promise<void> {
     // Context access, content change and deployment action prompts (agenstra MCP) are decided by the manager, not by
-    // OpenCode.
+    // the assistant.
     if (this.contextApi && AgentContextAccessService.isAccessRequestId(permissionId)) {
       if (!(await this.agentsRepository.findById(agentId))) {
         throw new NotFoundException(`Agent '${agentId}' was not found`);
@@ -109,7 +112,7 @@ export class AgentsPermissionsController {
     const { containerId } = await this.requireRunningAgent(agentId);
 
     try {
-      const answeredIds = await this.openCodeRuntime.replyPermission(
+      const answeredIds = await this.assistants.replyPermission(
         agentId,
         containerId,
         permissionId,
@@ -144,7 +147,7 @@ export class AgentsPermissionsController {
     const { containerId } = await this.requireRunningAgent(agentId);
 
     try {
-      const answeredIds = await this.openCodeRuntime.replyQuestion(
+      const answeredIds = await this.assistants.replyQuestion(
         agentId,
         containerId,
         questionId,

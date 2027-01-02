@@ -1,11 +1,10 @@
-import { IsBoolean, IsNotEmpty, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
-
 import {
   CUSTOMER_CLOUD_ACCOUNT_NAME_MAX_LENGTH,
   type CustomerCloudAccountStatus,
-} from '../../cloud-accounts/constants/customer-cloud.constants';
-import type { ProviderEnvDefaultField } from '../../dto/provider-detail.dto';
-import type { DnsZoneStatus } from '../constants/dns.constants';
+  type DnsZoneStatus,
+  type ProviderEnvDefaultField,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { IsBoolean, IsNotEmpty, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class CreateCustomerDnsAccountDto {
   @IsString()

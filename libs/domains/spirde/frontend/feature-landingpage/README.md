@@ -13,4 +13,4 @@ The `/providers` page lists what the platform supports (`src/lib/providers/provi
 
 ## License
 
-Source-available. See [LICENSE](./LICENSE).
+This library is **source available**. You may read it, and start it on your own computer to prepare a contribution. See [LICENSE](./LICENSE).

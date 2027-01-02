@@ -430,6 +430,18 @@ channels:
         $ref: '#/components/messages/TicketsBoardError'
     description: |
       Errors for status namespace (e.g. unauthenticated socket, missing clientId/agentId, or unauthorized).
+  live/watch:
+    address: live/watch
+    description: What the open page shows (client to server). Always the complete list; the answer names the allowed areas.
+    messages:
+      watchCommand:
+        $ref: '#/components/messages/LiveWatch'
+  live/changed:
+    address: live/changed
+    description: Entries that the account may read have changed (server to client). Load them again through the REST API.
+    messages:
+      changedEvent:
+        $ref: '#/components/messages/LiveChanged'
   notifications/notification:
     address: notifications/notification
     messages:
@@ -721,6 +733,40 @@ operations:
       - $ref: '#/channels/notifications~1notificationState/messages/notificationsNotificationStateEvent'
 components:
   messages:
+    LiveWatch:
+      name: watch
+      payload:
+        type: object
+        required: [watches]
+        properties:
+          watches:
+            type: array
+            maxItems: 100
+            items:
+              type: object
+              required: [area]
+              properties:
+                area: { type: string }
+                id: { type: string, description: Only this entry }
+    LiveChanged:
+      name: changed
+      payload:
+        type: object
+        required: [changes]
+        properties:
+          changes:
+            type: array
+            items:
+              type: object
+              required: [area, action]
+              properties:
+                area: { type: string }
+                id:
+                  {
+                    type: string,
+                    description: Missing if several entries have changed,
+                  }
+                action: { type: string, enum: [created, updated, deleted] }
     InAppNotificationState:
       name: InAppNotificationState
       title: In-app notification state change

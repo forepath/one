@@ -19,22 +19,11 @@ describe('AgentMessagesService', () => {
     createdAt: new Date(),
     updatedAt: new Date(),
   };
-  const mockAgent = {
-    id: 'agent-uuid-123',
-    name: 'Test Agent',
-    description: 'Test Description',
-    hashedPassword: 'hashed-password',
-    containerId: 'container-id-123',
-    volumePath: '/opt/agents/test-volume-uuid',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
   const mockMessage: AgentMessageEntity = {
     id: 'message-uuid-123',
     agentId: 'agent-uuid-123',
     chatSessionId: primaryChatSessionId,
     chatSession: mockPrimarySession as any,
-    agent: mockAgent as any,
     actor: 'user',
     message: 'Test message content',
     filtered: false,

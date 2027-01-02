@@ -1,31 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
 import { InventoryFacade } from '@forepath/decabill/frontend/data-access-billing-console';
-import { FpcTabComponent, FpcTabGroupComponent } from '@forepath/shared/frontend/ui-components';
+import { type FpcSectionTab, FpcSectionTabsComponent } from '@forepath/shared/frontend/ui-components';
 
 export type InventorySection = 'warehouses' | 'articles' | 'requests' | 'lendings' | 'documents';
-
-const SECTION_LINKS: Record<InventorySection, string> = {
-  warehouses: '/administration/inventory',
-  articles: '/administration/inventory/articles',
-  requests: '/administration/inventory/requests',
-  lendings: '/administration/inventory/lendings',
-  documents: '/administration/inventory/documents',
-};
 
 /** Section tabs of the inventory pages; requests show the pending count, lendings the overdue count. */
 @Component({
   selector: 'framework-inventory-nav',
   standalone: true,
-  imports: [FpcTabGroupComponent, FpcTabComponent],
+  imports: [FpcSectionTabsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-nav.component.html',
 })
 export class InventoryNavComponent {
   readonly active = input.required<InventorySection>();
 
-  private readonly router = inject(Router);
   private readonly facade = inject(InventoryFacade);
   private readonly summary = toSignal(this.facade.summary$, { initialValue: null });
 
@@ -41,11 +31,40 @@ export class InventoryNavComponent {
     return count > 0 ? count : null;
   });
 
-  navigate(id: string | null): void {
-    const section = id as InventorySection | null;
-
-    if (section && section !== this.active() && SECTION_LINKS[section]) {
-      void this.router.navigateByUrl(SECTION_LINKS[section]);
-    }
-  }
+  protected readonly tabs = computed((): FpcSectionTab[] => [
+    {
+      id: 'warehouses',
+      label: $localize`:@@featureInventoryNav-warehouses:Warehouses`,
+      link: '/administration/inventory',
+      icon: 'building',
+    },
+    {
+      id: 'articles',
+      label: $localize`:@@featureInventoryNav-articles:Articles`,
+      link: '/administration/inventory/articles',
+      icon: 'box-seam',
+    },
+    {
+      id: 'requests',
+      label: $localize`:@@featureInventoryNav-requests:Requests`,
+      link: '/administration/inventory/requests',
+      icon: 'inbox',
+      badge: this.pending(),
+      badgeLabel: $localize`:@@featureInventoryNav-pendingBadge:Pending withdrawal requests`,
+    },
+    {
+      id: 'lendings',
+      label: $localize`:@@featureInventoryNav-lendings:Lendings`,
+      link: '/administration/inventory/lendings',
+      icon: 'person-up',
+      badge: this.overdue(),
+      badgeLabel: $localize`:@@featureInventoryNav-overdueBadge:Overdue lendings`,
+    },
+    {
+      id: 'documents',
+      label: $localize`:@@featureInventoryNav-documents:Documents`,
+      link: '/administration/inventory/documents',
+      icon: 'file-earmark-text',
+    },
+  ]);
 }

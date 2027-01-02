@@ -1,23 +1,26 @@
+import { assertProductionClientEndpointAllowlistConfigured } from '@agenstra/workspaces-controller';
 import {
-  assertProductionClientEndpointAllowlistConfigured,
-  getMcpOAuthCallbackGlobalPrefixExcludes,
+  AGENSTRA_CONTROLLER_APPLICATION,
   OPENAI_COMPATIBLE_CHAT_ID_HEADER,
   OPENAI_COMPATIBLE_MAX_BODY_SIZE,
   OPENAI_COMPATIBLE_ROUTE_PATTERN,
 } from '@forepath/agenstra/backend/feature-agent-controller';
 import { configureTrustProxy, createOriginAllowlistMiddleware, getMtlsHttpsOptions } from '@forepath/identity/backend';
-import { createMcpBodyMiddleware } from '@forepath/identity/backend/feature-mcp';
-import { assertProductionEncryptionKeyOrExit } from '@forepath/shared/backend';
+import { createMcpBodyMiddleware, registerMcpOpenApiDocument } from '@forepath/identity/backend/feature-mcp';
 import {
   assertBullBoardAuthConfigured,
+  assertProductionEncryptionKeyOrExit,
   getBullBoardGlobalPrefixExcludes,
   getQueueRole,
   readBullBoardAuthConfig,
   readBullBoardPath,
-  shouldEnableBullBoard,
   runPendingMigrationsIfRoleAllows,
+  shouldEnableBullBoard,
   shouldRunApiHttp,
+  shouldRunMigrations,
 } from '@forepath/shared/backend';
+import { reportPackages } from '@forepath/shared/backend/util-contributor-packages';
+import { contributorMigrationsOf, runContributorMigrations } from '@forepath/shared/backend/util-contributors';
 import {
   CorrelationAwareConsoleLogger,
   CorrelationAwareSocketIoAdapter,
@@ -43,9 +46,12 @@ import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import axios from 'axios';
 import * as express from 'express';
+import { DataSource } from 'typeorm';
 
 import { AppModule } from './app/app.module';
-import { MCP_OAUTH_CALLBACK_HTML_PATH_PATTERN } from './html-routes';
+import { getBrowserPageGlobalPrefixExcludes, getHtmlPathPatterns } from './html-routes';
+import { loadPackages } from './packages/load-packages';
+import { createRegistrations } from './registrations';
 import { preloadControllerSettingsOverrides } from './settings-overrides.preload';
 import { typeormConfig } from './typeorm.config';
 
@@ -84,7 +90,17 @@ export async function bootstrap(): Promise<void> {
   assertProductionClientEndpointAllowlistConfigured(new Logger('ClientEndpointAllowlist'));
   assertProductionWebhookEscapeHatchesDisabled(new Logger('WebhookSafety'));
 
-  await preloadControllerSettingsOverrides();
+  await preloadControllerSettingsOverrides(createRegistrations());
+
+  const installed = await loadPackages();
+
+  reportPackages(installed.packages, new Logger('Packages'));
+
+  const registrations = createRegistrations(installed);
+
+  if (installed.external.length > 0) await preloadControllerSettingsOverrides(registrations);
+
+  for (const [key, document] of registrations.openapi) registerMcpOpenApiDocument(key, document);
 
   const role = getQueueRole();
 
@@ -93,7 +109,9 @@ export async function bootstrap(): Promise<void> {
   const runHttp = shouldRunApiHttp(role) || shouldEnableBullBoard(role);
 
   if (!runHttp) {
-    const context = await NestFactory.createApplicationContext(AppModule, { logger: appLogger });
+    const context = await NestFactory.createApplicationContext(AppModule.register(registrations), {
+      logger: appLogger,
+    });
 
     Logger.log(`Agent controller queue process started (QUEUE_ROLE=${role})`);
     await context.init();
@@ -103,7 +121,11 @@ export async function bootstrap(): Promise<void> {
 
   // Opt-in native TLS listener requesting client certificates (AUTHENTICATION_METHOD=mtls + MTLS_SERVER_CERT/KEY).
   const httpsOptions = getMtlsHttpsOptions();
-  const app = await NestFactory.create(AppModule, { logger: appLogger, bodyParser: false, httpsOptions });
+  const app = await NestFactory.create(AppModule.register(registrations), {
+    logger: appLogger,
+    bodyParser: false,
+    httpsOptions,
+  });
   const scheme = httpsOptions ? 'https' : 'http';
   const httpLogger = new Logger('HTTP');
 
@@ -116,7 +138,7 @@ export async function bootstrap(): Promise<void> {
   app.use(
     createApiSecurityHeadersMiddleware({
       htmlPathPrefixes: shouldEnableBullBoard(role) ? [readBullBoardPath()] : [],
-      htmlPathPatterns: [MCP_OAUTH_CALLBACK_HTML_PATH_PATTERN],
+      htmlPathPatterns: getHtmlPathPatterns(registrations),
     }),
   );
   // Opt-in (TRUST_PROXY): real client addresses for rate limits behind a reverse proxy.
@@ -174,6 +196,12 @@ export async function bootstrap(): Promise<void> {
 
   await runPendingMigrationsIfRoleAllows(app, role, typeormConfig);
 
+  if (shouldRunMigrations(role)) {
+    const migrations = contributorMigrationsOf(registrations.startOrder, AGENSTRA_CONTROLLER_APPLICATION);
+
+    await runContributorMigrations(app.get(DataSource), migrations, new Logger('ContributorMigrations'));
+  }
+
   // Non-HttpException errors become a generic 500 (logged with the correlation id); stack traces never reach clients.
   app.useGlobalFilters(new SafeExceptionFilter());
   app.useGlobalPipes(
@@ -188,7 +216,7 @@ export async function bootstrap(): Promise<void> {
   const globalPrefixExcludes = [
     ...getBullBoardGlobalPrefixExcludes(),
     ...getOtelMetricsGlobalPrefixExcludes(),
-    ...getMcpOAuthCallbackGlobalPrefixExcludes(),
+    ...getBrowserPageGlobalPrefixExcludes(registrations),
   ];
 
   app.setGlobalPrefix(globalPrefix, globalPrefixExcludes.length > 0 ? { exclude: globalPrefixExcludes } : undefined);

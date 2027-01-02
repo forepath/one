@@ -10,6 +10,8 @@ Die meisten der unten aufgeführten Einstellungen des Agent Controllers (alles a
 
 Eine Überschreibung hat Vorrang vor der Umgebungsvariable. Beim Zurücksetzen wird die Überschreibung entfernt, sodass wieder die Umgebungsvariable gilt; die Umgebung selbst wird nie verändert. Mit **Neustart erforderlich** gekennzeichnete Einstellungen (Scheduler-Intervalle, beim Start gelesene Werte) wirken erst nach einem Neustart der Controller-Prozesse. Andere Prozesse (API, Scheduler, Worker) übernehmen Änderungen innerhalb von `SETTINGS_OVERRIDES_REFRESH_INTERVAL_MS` (Standard `30000`). API: `GET/PUT/DELETE /api/admin/settings[/:settingKey]` (Admins, Scope `clients:admin`). Die Werte werden in `controller_settings_overrides` gespeichert und mit `ENCRYPTION_KEY` verschlüsselt (AES-256-GCM); geheime Einstellungen können nur geschrieben werden.
 
+Ändert jemand anderes denselben Wert, während Sie ihn bearbeiten, wird nichts überschrieben: Die Konsole zeigt beide Werte, und Sie entscheiden, welcher bleibt. Änderungen anderer erscheinen von selbst auf der geöffneten Seite, Ihre nicht gespeicherte Eingabe bleibt erhalten. Aufrufer der API können das Feld `version` einer Einstellung im Header `X-Entry-Version` mitsenden; hat sich die Einstellung seitdem geändert, ist die Antwort `409` mit dem Code `ENTRY_CHANGED`.
+
 ## Backend Agent Controller
 
 ### Anwendungskonfiguration
@@ -216,6 +218,9 @@ Optionale Laufzeiterweiterungen für Bereitstellung und Kontextimport. Auflösun
 - `DYNAMIC_PROVIDERS_FAIL_FAST` - Bei `true` bricht der Start ab, wenn ein **kritischer** dynamischer Provider nicht geladen werden kann.
 - `DYNAMIC_PROVIDER_PLUGIN_PATH` - Absolutes Plugin-Stammverzeichnis für das Laden nach dem Build (standardmäßig nicht gesetzt; verwenden Sie beim Aktivieren von Plugins `/var/lib/forepath/provider-plugins` mit dem Compose-Volume).
 - `DYNAMIC_PROVIDER_PLUGIN_INSTALL` - Kommagetrennte `npm install`-Ziele, die beim Container-Start in den Plugin-Pfad installiert werden.
+- `AGENSTRA_CONTRIBUTORS` - Pakete, die neben der Anwendung geladen werden, durch Kommas getrennt (optional, siehe [Pakete](../features/packages.md)).
+- `AGENSTRA_CONTRIBUTORS_CONFIRMED` - Prüfsummen von Paketen ohne vertrauenswürdige Signatur, die laufen dürfen.
+- `CONTRIBUTOR_TRUSTED_KEYS` - Öffentliche Schlüssel (PEM) von Herausgebern, deren Pakete ohne Rückfrage laufen.
 
 ## Backend Agent Manager
 
@@ -367,7 +372,9 @@ Beim Bauen von `Dockerfile.api`-Images, die `/var/run/docker.sock` einbinden:
 
 Optionale Laufzeiterweiterungen für Agenten und Chat-Filter. Siehe [Dynamische Provider-Plugins](../features/dynamic-provider-plugins.md).
 
-- `DYNAMIC_AGENT_PROVIDERS` - Kommagetrennte zusätzliche Pakete für Agent-Backends.
+- `AGENSTRA_CONTRIBUTORS` - Pakete mit KI-Assistenten oder Chat-Filtern, durch Kommas getrennt (optional, siehe [Pakete](../features/packages.md)).
+- `AGENSTRA_CONTRIBUTORS_CONFIRMED` - Prüfsummen von Paketen ohne vertrauenswürdige Signatur, die laufen dürfen.
+- `CONTRIBUTOR_TRUSTED_KEYS` - Öffentliche Schlüssel (PEM) von Herausgebern, deren Pakete ohne Rückfrage laufen.
 - `DYNAMIC_CHAT_FILTERS` - Kommagetrennte zusätzliche Pakete für Chat-Filter.
 - `DYNAMIC_PROVIDERS_FAIL_FAST` - Bei `true` bricht der Start ab, wenn ein **kritischer** dynamischer Provider nicht geladen werden kann (die Register des Managers sind optional; dies betrifft vor allem die gemeinsame Loader-Richtlinie in Kombination mit kritischen Umgebungsvariablen anderer Services).
 - `DYNAMIC_PROVIDER_PLUGIN_PATH` - Absolutes Plugin-Stammverzeichnis für das Laden nach dem Build (standardmäßig nicht gesetzt; verwenden Sie beim Aktivieren von Plugins `/var/lib/forepath/provider-plugins` mit dem Compose-Volume).
@@ -385,6 +392,7 @@ Die Angular-Apps **agenstra-frontend-agent-console**, **agenstra-frontend-landin
   - Ist sie nicht gesetzt oder schlägt der Abruf fehl, verwendet die Anwendung die Standardwerte aus dem Build
   - Beispiel: `CONFIG=https://config.example.com/agenstra/billing.json` (Billing-Konsole) oder `…/agenstra/landingpage.json` (Landingpage). Overlays der Agent Console gelten pro Bereitstellung (verschachtelter Abschnitt `console`; keine gemeinsame Datei unter `configs/`).
   - Für die Users-Authentifizierung nehmen Sie `authentication: { type: "users", disableSignup: true }` auf, um den Registrierungslink auszublenden und die Registrierung zu deaktivieren, wenn das Backend DISABLE_SIGNUP=true gesetzt hat
+- `CONSOLE_PARTS_API_URL` - Nur Agent Console: Adresse der API des Agent Controllers, von der der Server die [Seiten von Paketen](../features/packages.md) holt (Standard: `console.urls.restApi` aus `CONFIG`)
 
 Die Links zu Impressum, Nutzungsbedingungen, Datenschutzerklärung und Statusseite (Anmeldeseiten, unterer Rand der Konsolenseiten, Ende der Dokumentationsseiten) kommen aus `cookieConsent.urls` (`legalDisclosure`, `terms`, `privacyPolicy`, `status`). Installationen mit eigenen Rechtstexten setzen dort ihre URLs; ein leerer Text blendet einen Link aus. In Apps mit Cookie-Hinweis folgt ein Link „Cookie-Einstellungen“, der den Hinweis erneut öffnet; er entfällt, wenn `cookieConsent.enabled` auf `false` steht. Der Statuslink steht auch in der Fußzeile der Landingpage.
 
@@ -451,11 +459,15 @@ Wird vom **Backend Agent Controller** verwendet. Siehe [Hintergrund-Jobs](./back
 | `VALKEY_KEY_PREFIX`                        | Präfix der Schlüssel                                                                                                          | `agenstra-controller`                                                                              |
 | `CACHE_CLIENT`                             | Client-Bibliothek für alle Valkey-Verbindungen (BullMQ-Queues, Caches, Update-Zustand): `glide` (Valkey GLIDE) oder `ioredis` | `glide`                                                                                            |
 | `QUEUE_ROLE`                               | `api`, `scheduler`, `worker` oder `all`                                                                                       | lokal `all`                                                                                        |
-| `QUEUE_WORKER_CONCURRENCY`                 | Parallelität der Worker                                                                                                       | `5`                                                                                                |
-| `QUEUE_BULL_BOARD_ENABLED`                 | Bull Board aktivieren                                                                                                         | `true` in der Entwicklung für `all`/`scheduler`                                                    |
+| `QUEUE_WORKER_CONCURRENCY`                 | Gleichzeitige Jobs einer Queue ohne eigenen Wert                                                                              | `5`                                                                                                |
+| `QUEUE_WORKER_CONCURRENCY_<QUEUE>`         | Gleichzeitige Jobs einer Queue, siehe [Queues](./background-jobs.md#queues)                                                   | siehe Tabelle der Queues                                                                           |
+| `QUEUE_WORKER_QUEUES`                      | Queues, die dieser Worker bedient, durch Kommas getrennt                                                                      | leer (alle)                                                                                        |
+| `QUEUE_HISTORY_CLEANUP_INTERVAL`           | Wie oft beendete Jobs nach Ablauf ihrer Zeit gelöscht werden                                                                  | `1h`                                                                                               |
+| `DB_POOL_SIZE`                             | Datenbankverbindungen je Prozess                                                                                              | `20`                                                                                               |
+| `QUEUE_BULL_BOARD_ENABLED`                 | Bull Board aktivieren                                                                                                         | `false`                                                                                            |
 | `QUEUE_BULL_BOARD_PATH`                    | Pfad von Bull Board                                                                                                           | `/admin/queues`                                                                                    |
 | `QUEUE_BULL_BOARD_USERNAME`                | HTTP-Basic-Benutzer für Bull Board                                                                                            | `admin` in Entwicklung / Test; sonst **Pflicht**, wenn Bull Board aktiviert ist                    |
-| `QUEUE_BULL_BOARD_PASSWORD`                | HTTP-Basic-Passwort für Bull Board                                                                                            | Pflicht; `bullmq` im lokalen Compose                                                               |
+| `QUEUE_BULL_BOARD_PASSWORD`                | HTTP-Basic-Passwort für Bull Board                                                                                            | leer; erforderlich, wenn Bull Board aktiviert ist                                                  |
 | `OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS`   | Aktualisierungsintervall des models.dev-Katalogs                                                                              | `86400000` (24h); `0` deaktiviert den wiederkehrenden Job                                          |
 | `OPENCODE_PROVIDERS_MODELS_DEV_URL`        | URL des Katalog-JSON                                                                                                          | `https://models.dev/api.json`                                                                      |
 | `OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS` | Aktualisierungsintervall des MCP-Registry-Katalogs                                                                            | `86400000` (24h); `0` deaktiviert den wiederkehrenden Job                                          |

@@ -1227,8 +1227,8 @@
         <target state="translated">Eine Plattform, flexible Oberflächen</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-ecosystemLead" datatype="html">
-        <source> Decabill is the billing platform your team runs revenue on. Deploy the open source stack on your infrastructure or choose Decabill Cloud when you want us to operate the platform. </source>
-        <target state="translated">Decabill ist die Abrechnungsplattform, auf der Ihr Team Umsatz steuert. Stellen Sie den Open-Source-Stack auf Ihrer Infrastruktur bereit oder wählen Sie Decabill Cloud, wenn wir die Plattform für Sie betreiben sollen.</target>
+        <source>Decabill is the billing platform your team runs revenue on. Run it on your own infrastructure or choose Decabill Cloud when you want us to operate the platform.</source>
+        <target state="translated">Decabill ist die Abrechnungsplattform, auf der Ihr Team Umsatz steuert. Betreiben Sie sie auf Ihrer eigenen Infrastruktur oder wählen Sie Decabill Cloud, wenn wir die Plattform für Sie betreiben sollen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-ecosystemOpenSourceBadge" datatype="html">
         <source>Open source</source>
@@ -1239,12 +1239,12 @@
         <target state="translated">Decabill Open Source</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-ecosystemOpenSourceLead" datatype="html">
-        <source> The full billing stack you run yourself: billing manager, customer console, and landing surfaces in one deployable platform your team controls end to end. </source>
-        <target state="translated">Der vollständige Abrechnungs-Stack zum Selbstbetrieb: Billing Manager, Kundenkonsole und Landing-Oberflächen in einer bereitstellbaren Plattform, die Ihr Team durchgängig kontrolliert.</target>
+        <source>The billing manager and its connections to server providers, registrars, and payment services are open source. Your team controls the heart of your billing end to end.</source>
+        <target state="translated">Der Billing Manager und seine Anbindungen an Serveranbieter, Registrare und Zahlungsdienste sind Open Source. Ihr Team kontrolliert das Herz Ihrer Abrechnung durchgängig.</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-ecosystemOpenSourceAside" datatype="html">
-        <source> Self-hosted on your infrastructure. Same product capabilities without handing operations to a vendor. </source>
-        <target state="translated">Self-hosted auf Ihrer Infrastruktur. Dieselben Produktfähigkeiten, ohne den Betrieb an einen Anbieter abzugeben.</target>
+        <source>Self-hosted on your infrastructure. The customer console and the add-ons are included from the Startup plan on, which is free for smaller companies.</source>
+        <target state="translated">Self-hosted auf Ihrer Infrastruktur. Die Kundenkonsole und die Add-ons gehören ab dem Plan Startup dazu, der für kleinere Unternehmen kostenlos ist.</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-ecosystemOpenSourceCta" datatype="html">
         <source>Get started</source>
@@ -2226,6 +2226,10 @@
         <source>Automatic product provisioning from subscriptions</source>
         <target state="translated">Automatische Produktbereitstellung aus Abonnements</target>
       </trans-unit>
+      <trans-unit id="featureDecabillPricing-startupFeature5" datatype="html">
+        <source><x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>Add-ons<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> to sell with your servers: Antivirus, Updates, Network, Interconnect, Containers, DNS, Domains, Backups, Alerts, and Application Store</source>
+        <target state="translated"><x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/>Add-ons<x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> zum Verkauf mit Ihren Servern: Antivirus, Updates, Netzwerk, Interconnect, Container, DNS, Domains, Backups, Alarme und Application Store</target>
+      </trans-unit>
       <trans-unit id="featureDecabillPricing-startupNote" datatype="html">
         <source>For businesses with Total Finances &lt; <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/>/year</source>
         <target state="translated">Für Unternehmen mit Jahresumsatz &lt; <x id="INTERPOLATION" equiv-text="{{ 2000000 | landingPrice: 0 }}"/></target>
@@ -2839,8 +2843,8 @@
         <target state="translated">Die ganze Plattform, ohne sie selbst zu betreiben</target>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-teaserLead" datatype="html">
-        <source>Decabill Cloud is the same billing platform as the open source stack. We handle the infrastructure, upgrades, and scaling, so your team spends its time on customers and revenue.</source>
-        <target state="translated">Decabill Cloud ist dieselbe Abrechnungsplattform wie der Open-Source-Stack. Wir kümmern uns um Infrastruktur, Updates und Skalierung, damit Ihr Team sich auf Kunden und Umsatz konzentriert.</target>
+        <source>Decabill Cloud is the same billing platform as the self-hosted version. We handle the infrastructure, upgrades, and scaling, so your team spends its time on customers and revenue.</source>
+        <target state="translated">Decabill Cloud ist dieselbe Abrechnungsplattform wie die selbst betriebene Version. Wir kümmern uns um Infrastruktur, Updates und Skalierung, damit Ihr Team sich auf Kunden und Umsatz konzentriert.</target>
       </trans-unit>
       <trans-unit id="featureDecabillCloud-teaserVisualBadge" datatype="html">
         <source>Managed billing platform</source>

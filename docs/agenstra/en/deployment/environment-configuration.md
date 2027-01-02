@@ -10,6 +10,8 @@ Most agent controller settings below (everything except infrastructure, cryptogr
 
 An override takes precedence over the environment variable. Resetting removes the override, so the environment variable applies again; the environment itself is never changed. Settings marked **Restart required** (scheduler intervals, values read at startup) apply after the controller processes restart. Other processes (API, scheduler, worker) pick up changes within `SETTINGS_OVERRIDES_REFRESH_INTERVAL_MS` (default `30000`). API: `GET/PUT/DELETE /api/admin/settings[/:settingKey]` (admins, scope `clients:admin`). Values are stored in `controller_settings_overrides`, encrypted with `ENCRYPTION_KEY` (AES-256-GCM); secret settings are write-only.
 
+If somebody else changes the same value while you are editing it, nothing is overwritten: the console shows both values and you decide which one stays. Changes made by others appear on the open page by themselves, and your unsaved input is kept. API callers can send the field `version` of a setting in the header `X-Entry-Version`; if the setting has changed since, the answer is `409` with the code `ENTRY_CHANGED`.
+
 ## Backend Agent Controller
 
 ### Application Configuration
@@ -216,6 +218,9 @@ Optional runtime extensions for provisioning and context import. See [Dynamic pr
 - `DYNAMIC_PROVIDERS_FAIL_FAST` - When `true`, abort startup if a **critical** dynamic provider fails to load.
 - `DYNAMIC_PROVIDER_PLUGIN_PATH` - Absolute plugin root for post-build loading (unset by default; use `/var/lib/forepath/provider-plugins` with the compose volume when enabling plugins).
 - `DYNAMIC_PROVIDER_PLUGIN_INSTALL` - Comma-separated `npm install` targets into the plugin path at container startup.
+- `AGENSTRA_CONTRIBUTORS` - Packages to load next to the application, separated by commas (optional, see [Packages](../features/packages.md)).
+- `AGENSTRA_CONTRIBUTORS_CONFIRMED` - Checksums of packages without a trusted signature that may run.
+- `CONTRIBUTOR_TRUSTED_KEYS` - Public keys (PEM) of publishers whose packages run without a question.
 
 ## Backend Agent Manager
 
@@ -367,7 +372,9 @@ When building `Dockerfile.api` images that mount `/var/run/docker.sock`:
 
 Optional runtime extensions for agents and chat filters. See [Dynamic provider plugins](../features/dynamic-provider-plugins.md).
 
-- `DYNAMIC_AGENT_PROVIDERS` - Comma-separated extra agent backend packages.
+- `AGENSTRA_CONTRIBUTORS` - Packages with AI assistants or chat filters, separated by commas (optional, see [Packages](../features/packages.md)).
+- `AGENSTRA_CONTRIBUTORS_CONFIRMED` - Checksums of packages without a trusted signature that may run.
+- `CONTRIBUTOR_TRUSTED_KEYS` - Public keys (PEM) of publishers whose packages run without a question.
 - `DYNAMIC_CHAT_FILTERS` - Comma-separated extra chat filter packages.
 - `DYNAMIC_PROVIDERS_FAIL_FAST` - When `true`, abort startup if a **critical** dynamic provider fails to load (manager registries are optional; this mainly affects shared loader policy when combined with critical env on other services).
 - `DYNAMIC_PROVIDER_PLUGIN_PATH` - Absolute plugin root for post-build loading (unset by default; use `/var/lib/forepath/provider-plugins` with the compose volume when enabling plugins).
@@ -385,6 +392,7 @@ The Angular apps **agenstra-frontend-agent-console**, **agenstra-frontend-landin
   - If not set or fetch fails, the application falls back to build-time defaults
   - Example: `CONFIG=https://config.example.com/agenstra/billing.json` (billing console) or `…/agenstra/landingpage.json` (landing). Agent-console overlays are per-deployment (nested `console` section; no shared file under `configs/`).
   - For users auth, include `authentication: { type: "users", disableSignup: true }` to hide the signup link and disable registration when backend has DISABLE_SIGNUP=true
+- `CONSOLE_PARTS_API_URL` - Agent console only: address of the agent controller API from which the server fetches the [pages of packages](../features/packages.md) (default: `console.urls.restApi` from `CONFIG`)
 
 The links to the legal disclosure, terms of service, privacy policy and status page (sign-in pages, bottom of the console pages, end of the docs pages) come from `cookieConsent.urls` (`legalDisclosure`, `terms`, `privacyPolicy`, `status`). Installations with their own legal pages set their URLs there; an empty string hides a link. In apps with a cookie prompt, a "Cookie Settings" link follows, which reopens the prompt; it does not appear when `cookieConsent.enabled` is `false`. The status link also appears in the landing page footer.
 
@@ -451,11 +459,15 @@ Used by **backend agent controller**. See [Background jobs](./background-jobs.md
 | `VALKEY_KEY_PREFIX`                        | Key prefix                                                                                                           | `agenstra-controller`                                                         |
 | `CACHE_CLIENT`                             | Client library for all Valkey connections (BullMQ queues, caches, update state): `glide` (Valkey GLIDE) or `ioredis` | `glide`                                                                       |
 | `QUEUE_ROLE`                               | `api`, `scheduler`, `worker`, or `all`                                                                               | `all` locally                                                                 |
-| `QUEUE_WORKER_CONCURRENCY`                 | Worker concurrency                                                                                                   | `5`                                                                           |
-| `QUEUE_BULL_BOARD_ENABLED`                 | Enable Bull Board                                                                                                    | `true` in dev for `all`/`scheduler`                                           |
+| `QUEUE_WORKER_CONCURRENCY`                 | Parallel jobs of a queue without a value of its own                                                                  | `5`                                                                           |
+| `QUEUE_WORKER_CONCURRENCY_<QUEUE>`         | Parallel jobs of one queue, see [Queues](./background-jobs.md#queues)                                                | see the table of queues                                                       |
+| `QUEUE_WORKER_QUEUES`                      | Queues this worker serves, separated by commas                                                                       | empty (all)                                                                   |
+| `QUEUE_HISTORY_CLEANUP_INTERVAL`           | How often finished jobs past their time are deleted                                                                  | `1h`                                                                          |
+| `DB_POOL_SIZE`                             | Database connections per process                                                                                     | `20`                                                                          |
+| `QUEUE_BULL_BOARD_ENABLED`                 | Enable Bull Board                                                                                                    | `false`                                                                       |
 | `QUEUE_BULL_BOARD_PATH`                    | Bull Board path                                                                                                      | `/admin/queues`                                                               |
 | `QUEUE_BULL_BOARD_USERNAME`                | Bull Board HTTP Basic user                                                                                           | `admin` in development / test; **required** otherwise when Bull Board is on   |
-| `QUEUE_BULL_BOARD_PASSWORD`                | Bull Board HTTP Basic password                                                                                       | required; `bullmq` in local compose                                           |
+| `QUEUE_BULL_BOARD_PASSWORD`                | Bull Board HTTP Basic password                                                                                       | empty; required when Bull Board is on                                         |
 | `OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS`   | models.dev catalog refresh interval                                                                                  | `86400000` (24h); `0` disables repeatable job                                 |
 | `OPENCODE_PROVIDERS_MODELS_DEV_URL`        | Catalog JSON URL                                                                                                     | `https://models.dev/api.json`                                                 |
 | `OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS` | MCP Registry catalog refresh interval                                                                                | `86400000` (24h); `0` disables repeatable job                                 |

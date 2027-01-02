@@ -1,0 +1,34 @@
+import type { NavigationPart } from '@forepath/decabill/frontend/util-contributor-host';
+
+import { accountingNavigation } from './accounting.navigation';
+import { catalogNavigation } from './catalog.navigation';
+import { cloudAccountsNavigation } from './cloud-accounts.navigation';
+import { costCentersNavigation } from './cost-centers.navigation';
+import { datevNavigation } from './datev.navigation';
+import { dunningNavigation } from './dunning.navigation';
+import { inventoryNavigation } from './inventory.navigation';
+import { invoicesNavigation } from './invoices.navigation';
+import { offersNavigation } from './offers.navigation';
+import { overviewNavigation } from './overview.navigation';
+import { projectsNavigation } from './projects.navigation';
+import { promotionsNavigation } from './promotions.navigation';
+import { subscriptionsNavigation } from './subscriptions.navigation';
+import { vehiclesNavigation } from './vehicles.navigation';
+
+/** One file per business area. It moves into the library of the area, which then uses `navigationUi`. */
+export const NAVIGATION_PARTS: readonly (() => NavigationPart)[] = [
+  accountingNavigation,
+  catalogNavigation,
+  cloudAccountsNavigation,
+  costCentersNavigation,
+  datevNavigation,
+  dunningNavigation,
+  inventoryNavigation,
+  invoicesNavigation,
+  offersNavigation,
+  overviewNavigation,
+  projectsNavigation,
+  promotionsNavigation,
+  subscriptionsNavigation,
+  vehiclesNavigation,
+];

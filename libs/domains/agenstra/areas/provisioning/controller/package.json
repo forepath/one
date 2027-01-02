@@ -1,0 +1,31 @@
+{
+  "name": "@agenstra/provisioning-controller",
+  "version": "0.0.1",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@agenstra/agents-api": "*",
+    "@agenstra/notifications-api": "*",
+    "@agenstra/provisioning-api": "*",
+    "@agenstra/workspaces-api": "*",
+    "@forepath/agenstra/backend/util-contributor-host": "*",
+    "@forepath/shared/backend/util-cloud-providers": "*",
+    "@forepath/shared/backend/util-container-runtime": "*",
+    "@forepath/shared/backend/util-contributors": "*",
+    "@forepath/shared/backend/util-dynamic-provider-registry": "*",
+    "@forepath/shared/backend/util-provisioning-geography": "*",
+    "@forepath/shared/backend/util-queue": "*",
+    "@forepath/shared/backend/util-redis-cache": "*",
+    "@forepath/shared/backend/util-settings-overrides": "*",
+    "@forepath/shared/shared/util-contributor-contract": "*",
+    "@nestjs/common": "11.2.11",
+    "@nestjs/throttler": "6.8.0",
+    "@nestjs/typeorm": "11.0.3",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "typeorm": "1.1.3"
+  }
+}

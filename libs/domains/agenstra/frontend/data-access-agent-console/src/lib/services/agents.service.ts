@@ -1,7 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import type { Environment } from '@forepath/agenstra/frontend/util-configuration';
-import { ENVIRONMENT } from '@forepath/agenstra/frontend/util-configuration';
+import { type Environment, ENVIRONMENT } from '@forepath/agenstra/frontend/util-configuration';
 import { Observable } from 'rxjs';
 
 import type {
@@ -65,7 +64,7 @@ export class AgentsService {
   }
 
   /**
-   * Reply to an OpenCode permission request (`once` | `always` | `reject`).
+   * Reply to a permission request (`once` | `always` | `reject`).
    */
   replyClientAgentPermission(
     clientId: string,
@@ -80,7 +79,7 @@ export class AgentsService {
   }
 
   /**
-   * Reply to (or reject) an OpenCode question / form request.
+   * Reply to (or reject) a question / form request.
    */
   replyClientAgentQuestion(
     clientId: string,

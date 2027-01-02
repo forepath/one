@@ -29,6 +29,12 @@
       },
       "default": true,
       "x-prompt": "Enable authenticated routes?"
+    },
+    "license": {
+      "type": "string",
+      "enum": ["agpl", "busl", "source-available"],
+      "default": "agpl",
+      "description": "License group in tools/structure/layout.json. Anything but the default is a decision of the owners"
     }
   },
   "required": ["name"]

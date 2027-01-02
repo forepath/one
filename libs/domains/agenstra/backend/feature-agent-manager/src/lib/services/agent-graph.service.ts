@@ -1,5 +1,6 @@
 import { posix } from 'node:path';
 
+import { AGENTS, type AgentsApi, type StoredAgent } from '@agenstra/agents-api';
 import {
   AGENSTRA_WORKSPACE_MOUNT_ROOT,
   AGENT_GRAPH_LIMITS,
@@ -26,12 +27,11 @@ import {
   OnApplicationBootstrap,
   OnModuleDestroy,
   OnModuleInit,
+  Inject,
 } from '@nestjs/common';
 
 import type { AgentGraphEntity } from '../entities/agent-graph.entity';
-import type { AgentEntity } from '../entities/agent.entity';
 import { AgentGraphsRepository } from '../repositories/agent-graphs.repository';
-import { AgentsRepository } from '../repositories/agents.repository';
 import {
   AGENT_GRAPH_ENVIRONMENT_NODE_ID,
   agentGraphFileNodeId,
@@ -105,7 +105,7 @@ export class AgentGraphService implements OnModuleInit, OnApplicationBootstrap, 
   private readonly startupTimers = new Set<NodeJS.Timeout>();
 
   constructor(
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly graphsRepository: AgentGraphsRepository,
     private readonly collector: AgentGraphCollectorService,
     private readonly references: AgentGraphReferencesService,
@@ -137,7 +137,7 @@ export class AgentGraphService implements OnModuleInit, OnApplicationBootstrap, 
 
   /** Rebuild the graphs of all environments that have a worker container. */
   async rebuildAll(retryFailures = false): Promise<{ built: number; failed: string[] }> {
-    const agents = await this.agentsRepository.findAllWithContainers();
+    const agents = await this.agentsRepository.listWithContainers();
 
     if (agents.length === 0) {
       return { built: 0, failed: [] };
@@ -745,7 +745,7 @@ export class AgentGraphService implements OnModuleInit, OnApplicationBootstrap, 
     limit: number | undefined,
     names: Record<string, string> = {},
   ): Promise<AgentGraphDocument> {
-    const agents = await this.agentsRepository.findByIds(environmentIds);
+    const agents = await this.agentsRepository.listByIds(environmentIds);
     // Without a limit every node is included (the controller paginates the composed graph).
     const perEnvironmentLimit =
       limit === undefined ? Number.MAX_SAFE_INTEGER : Math.max(50, Math.floor(limit / Math.max(1, agents.length)));
@@ -849,13 +849,13 @@ export class AgentGraphService implements OnModuleInit, OnApplicationBootstrap, 
   }
 
   /** `/opt/workspace/<mount id>` of an environment (where other environments see its files). */
-  mountPathOf(agent: Pick<AgentEntity, 'volumePath'>): string | undefined {
+  mountPathOf(agent: Pick<StoredAgent, 'volumePath'>): string | undefined {
     const mountId = workspaceMountIdOf(agent.volumePath);
 
     return mountId ? posix.join(AGENSTRA_WORKSPACE_MOUNT_ROOT, mountId) : undefined;
   }
 
-  private async requireAgent(agentId: string): Promise<AgentEntity> {
+  private async requireAgent(agentId: string): Promise<StoredAgent> {
     const agent = await this.agentsRepository.findById(agentId);
 
     if (!agent) {

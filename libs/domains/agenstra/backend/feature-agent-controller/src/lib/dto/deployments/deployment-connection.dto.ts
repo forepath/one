@@ -1,12 +1,11 @@
 import {
   CONNECTION_AUTH_TYPES,
   DEPLOYMENT_LIMITS,
-  DEPLOYMENT_PROVIDERS,
   type ConnectionAuthType,
   type DeploymentConnectionWorkspaceAccess,
-  type DeploymentProvider,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import {
+  Allow,
   ArrayMaxSize,
   IsArray,
   IsIn,
@@ -21,10 +20,10 @@ import {
 const WORKSPACE_ACCESS: readonly DeploymentConnectionWorkspaceAccess[] = ['all', 'selected'];
 
 /**
- * Admin create body. `authType` defaults per provider (GitHub: `app`; GitLab / Jenkins: `token`). Required fields per
- * auth type are enforced by `DeploymentConnectionsService`:
- * - GitHub `app`: `appId`, `installationId`, `privateKey`; GitHub / GitLab `token`: `token`
- * - Jenkins: `baseUrl`, `username`, `token`
+ * Admin create body. `authType` defaults to the first one of the pipeline. Required fields per auth type are enforced by
+ * `DeploymentConnectionsService`:
+ * - `app`: `appId`, `installationId`, `privateKey`
+ * - `token`: `token`, and `baseUrl` or `username` when the pipeline needs them
  */
 export class CreateDeploymentConnectionDto {
   @IsString()
@@ -32,8 +31,9 @@ export class CreateDeploymentConnectionDto {
   @MaxLength(DEPLOYMENT_LIMITS.labelMaxLength)
   label!: string;
 
-  @IsIn(DEPLOYMENT_PROVIDERS)
-  provider!: DeploymentProvider;
+  /** Checked by `DeploymentConnectionsService`, because contributors can add pipelines. */
+  @Allow()
+  provider!: string;
 
   @IsOptional()
   @IsString()
@@ -90,7 +90,7 @@ export class UpdateDeploymentConnectionDto {
   @MaxLength(DEPLOYMENT_LIMITS.labelMaxLength)
   label?: string;
 
-  /** `null` or empty string resets to the provider default (not allowed for Jenkins). */
+  /** `null` or empty string resets to the provider default (not allowed when the pipeline has none). */
   @IsOptional()
   @IsString()
   @MaxLength(DEPLOYMENT_LIMITS.baseUrlMaxLength)

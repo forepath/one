@@ -1,16 +1,18 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
-import { BadRequestException, Controller, Get, Param, ParseUUIDPipe, Query, Req } from '@nestjs/common';
-
 import {
   ensureAdmin,
   getAuthenticatedUserFromRequest,
   getUserFromRequest,
   type RequestWithUser,
-} from '../utils/billing-access.utils';
+} from '@forepath/decabill/backend/util-billing-access';
+import {
+  isMetricRange,
+  type MetricRange,
+  type ServiceMetricsResponse,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { BadRequestException, Controller, Get, Param, ParseUUIDPipe, Query, Req } from '@nestjs/common';
 
 import { ServiceMetricsService } from './service-metrics.service';
-import type { MetricRange, ServiceMetricsResponse } from './service-metrics.types';
-import { isMetricRange } from './service-metrics.utils';
 
 const uuid = new ParseUUIDPipe({ version: '4' });
 
@@ -25,6 +27,7 @@ function parseRange(raw: string | undefined): MetricRange {
 }
 
 /** Standard metric charts of a service (provider + add-ons) for its owner. */
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/metrics')
 export class ServiceMetricsController {
   constructor(private readonly metrics: ServiceMetricsService) {}

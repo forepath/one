@@ -1503,6 +1503,37 @@ paths:
           description: Self-lock is not allowed
         '404':
           description: User not found
+  /users/{id}/sessions/revoke:
+    post:
+      summary: Sign a user out everywhere (admin or manager)
+      operationId: revokeUserSessions
+      x-mcp-access: delete
+      security:
+        - bearerAuth: [users:admin]
+      description: >
+        Ends every interactive session and app session of the account and invalidates its access tokens. Personal
+        access tokens stay valid (locking the account revokes them too). Not allowed for the caller's own account;
+        managers can only act on regular user accounts. Publishes `user.updated` with `changed: [sessions_revoked]`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Sessions ended
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string }
+        '400':
+          description: Not allowed for the own account
+        '403':
+          description: Not allowed for the caller's role, or insufficient token scope
+        '404':
+          description: User not found
   /users/{id}/unlock:
     post:
       summary: Unlock user account (admin or manager)
@@ -2988,360 +3019,6 @@ paths:
         '403':
           description: |
             No client access, or workspace management rights required (plain client member cannot update autonomy).
-  /clients:
-    get:
-      summary: List clients
-      description: |
-        Returns all clients the user has access to. In api-key and mtls mode, returns all clients.
-        For regular users, only returns clients where:
-        - The user is the creator (user_id matches)
-        - The user is in the client_users relationship table
-        Global admins see all clients.
-      operationId: listClients
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: query
-          name: limit
-          schema:
-            type: integer
-            maximum: 500
-            minimum: 0
-          description: Maximum number of clients to return (default 10)
-        - in: query
-          name: offset
-          schema:
-            type: integer
-            minimum: 0
-          description: Number of clients to skip (default 0)
-        - in: query
-          name: search
-          schema:
-            type: string
-          description: Case-insensitive search across name, description, id
-      responses:
-        '200':
-          description: Array of clients
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ClientResponseDto'
-    post:
-      summary: Create client
-      description: |
-        Creates a new client. The user_id is automatically set to the logged-in user.
-        In api-key mode, user_id is set to null.
-      operationId: createClient
-      security:
-        - bearerAuth: [clients:write]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateClientDto'
-      responses:
-        '201':
-          description: Created client with generated API key (if applicable)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CreateClientResponseDto'
-  /clients/{id}/ping:
-    get:
-      summary: Check workspace reachability
-      description: |
-        Lightweight reachability check of the workspace's agent-manager (public health endpoint, short timeout,
-        env `CLIENT_PING_TIMEOUT_MS`, default 5000). Used by the console to flag unreachable workspaces in the list
-        without loading their environments. Never fails for an unreachable workspace; `reachable` is false instead.
-      operationId: pingClient
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Reachability result
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [reachable, checkedAt]
-                properties:
-                  reachable:
-                    type: boolean
-                  error:
-                    type: string
-                    description: Why the workspace cannot be reached (only when reachable is false)
-                  checkedAt:
-                    type: string
-                    format: date-time
-        '403':
-          description: User does not have access to this client
-  /clients/{id}:
-    get:
-      summary: Get client by id
-      description: |
-        Returns a client by ID. Only accessible if the user has access to the client.
-        Access is granted if:
-        - The user is a global admin
-        - The user is the creator (user_id matches)
-        - The user is in the client_users relationship table
-        In api-key and mtls mode, access is always granted.
-      operationId: getClient
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Client
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ClientResponseDto'
-        '403':
-          description: User does not have access to this client
-    post:
-      summary: Update client
-      description: |
-        Updates a client. Requires workspace management rights: global admin, workspace creator,
-        client_users role `admin`, API key authentication, or api-key server mode (not plain client_users `user`).
-        See `canManageWorkspaceConfiguration` on ClientResponseDto.
-        When `endpoint` (compared normalized), `authenticationType` or (OIDC) `oidcIssuer` changes, the credentials
-        of the effective authentication type must be sent again in the same request; otherwise 400.
-      operationId: updateClient
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateClientDto'
-      responses:
-        '400':
-          description: Invalid input, or the endpoint, authentication type or OIDC issuer changed without re-supplying the credentials of the (new) authentication type (`apiKey`; `oidcClientId` + `oidcClientSecret`; `mtlsCertificate` + `mtlsPrivateKey`). Stored credentials are never sent to a changed target.
-        '200':
-          description: Updated client
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ClientResponseDto'
-        '403':
-          description: |
-            Forbidden — no access to this client, or caller lacks workspace management rights
-            (same rule as POST for updates).
-    delete:
-      summary: Delete client
-      description: |
-        Deletes a client. Same workspace management requirement as POST /clients/{id} (not available to plain client_users `user`).
-      operationId: deleteClient
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '204':
-          description: Deleted
-        '403':
-          description: |
-            Forbidden — no access to this client, or caller lacks workspace management rights.
-  /clients/{id}/users:
-    get:
-      summary: List users associated with a client
-      description: |
-        Returns all users associated with a client through the client_users relationship table.
-        Only accessible if the user has access to the client.
-        Note: In api-key mode, users do not play a role; this endpoint is intended for users, oidc and saml authentication.
-      operationId: getClientUsers
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-          description: The UUID of the client
-      responses:
-        '200':
-          description: Array of client-user relationships
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ClientUserResponseDto'
-        '403':
-          description: User does not have access to this client
-    post:
-      summary: Add a user to a client
-      description: |
-        Adds a user to a client by email address. The user is identified by their email.
-        Permissions:
-        - Global admins can add any role
-        - Client creators can add any role
-        - Client admins can only add 'user' role
-        - Client users cannot add anyone
-        Note: In api-key mode, users do not play a role; this endpoint is not applicable. Use users, oidc or saml authentication.
-      operationId: addClientUser
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-          description: The UUID of the client
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AddClientUserDto'
-      responses:
-        '201':
-          description: User added to client
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ClientUserResponseDto'
-        '400':
-          description: User not found or relationship already exists
-        '403':
-          description: |
-            User does not have access to this client, or may not add users (client admins can only add the
-            `user` role)
-  /clients/{id}/users/{relationshipId}:
-    delete:
-      summary: Remove a user from a client
-      description: |
-        Removes a user from a client by deleting the client_users relationship.
-        Permissions:
-        - Global admins can remove anyone
-        - Client creators can remove anyone
-        - Client admins can remove users (but not other admins)
-        - Client users cannot remove anyone
-        Note: In api-key mode, users do not play a role; this endpoint is not applicable. Use users, oidc or saml authentication.
-      operationId: removeClientUser
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-          description: The UUID of the client
-        - in: path
-          name: relationshipId
-          required: true
-          schema:
-            type: string
-            format: uuid
-          description: The UUID of the client_users relationship to remove
-      responses:
-        '204':
-          description: User removed from client
-        '400':
-          description: Relationship does not belong to this client
-        '403':
-          description: |
-            User does not have access to this client, or may not remove this member (client admins cannot
-            remove other admins)
-  /clients/{id}/isolation:
-    get:
-      summary: Get container isolation summary of a workspace host
-      description: |
-        Returns the container isolation levels of the workspace's agent manager host: state of the
-        `standard` (runc), `sandboxed` (gVisor), `sandboxed-kvm` (gVisor on KVM) and `microvm` (KVM microVM)
-        levels, recommended level
-        and the capability revision to
-        submit with environment creation. When the agent manager is unreachable, the last stored snapshot is
-        returned with `stale: true`. Agent managers without isolation support are reported as
-        `supported: false` (standard only).
-        Requires the `clients:read` scope and access to the client.
-      operationId: getClientIsolation
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-          description: The UUID of the client
-      responses:
-        '200':
-          description: Isolation summary
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ClientIsolationSummaryDto'
-        '403':
-          description: User does not have access to this client
-        '404':
-          description: Client not found
-  /clients/{id}/isolation/probe:
-    post:
-      summary: Re-probe container isolation levels of a workspace host
-      description: |
-        Asks the workspace's agent manager to probe every isolation level now (`POST /api/isolation/probe` on
-        the manager; joins a running probe, results younger than 30 seconds are reused) and returns the new
-        summary. Capability transitions are recorded and published as `isolation.*` notifications.
-        Requires the `clients:write` scope and workspace management rights (see ClientResponseDto.canManageWorkspaceConfiguration).
-      operationId: probeClientIsolation
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-          description: The UUID of the client
-      responses:
-        '200':
-          description: Isolation summary after the probe
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ClientIsolationSummaryDto'
-        '403':
-          description: No client access, or workspace management rights required
-        '404':
-          description: Client not found
   /clients/{id}/agents:
     get:
       summary: List agents for a client
@@ -5831,6 +5508,23 @@ paths:
           description: Validation error (unsupported auth type, missing credentials, invalid base URL, unknown workspaces)
         '403':
           description: Forbidden
+  /connections/deployments/providers:
+    get:
+      summary: List the installed CI/CD pipelines (admin only)
+      operationId: listDeploymentProviders
+      security:
+        - bearerAuth: [connections:admin]
+      responses:
+        '200':
+          description: Installed pipelines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeploymentProviderSummary'
+        '403':
+          description: Forbidden (not an instance admin)
   /connections/deployments/{id}:
     parameters:
       - in: path
@@ -7218,149 +6912,6 @@ paths:
           description: User does not have access to this client
         '404':
           description: Client, agent, or file not found
-  /clients/provisioning/providers:
-    get:
-      summary: List available provisioning providers
-      operationId: listProvisioningProviders
-      security:
-        - bearerAuth: [clients:read]
-      responses:
-        '200':
-          description: Provisioning providers with complete credentials
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ProvisioningProviderInfo'
-  /clients/provisioning/providers/{providerType}/server-types:
-    get:
-      summary: Get available server types for a provisioning provider
-      operationId: getServerTypes
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: providerType
-          required: true
-          schema:
-            type: string
-            enum:
-              [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
-          description: The provisioning provider type (e.g., 'hetzner', 'digital-ocean')
-        - in: query
-          name: location
-          required: false
-          schema:
-            type: string
-            maxLength: 63
-          description: Location the types and prices are for (default - the provider's default location)
-      responses:
-        '200':
-          description: Array of server types with specifications and pricing
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ServerType'
-        '400':
-          description: Provider unknown or without complete credentials
-  /clients/provisioning/providers/{providerType}/locations:
-    get:
-      summary: Get available geography options for a provisioning provider
-      operationId: getProviderLocations
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: providerType
-          required: true
-          schema:
-            type: string
-            enum:
-              [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
-          description: The provisioning provider type (e.g., 'hetzner', 'digital-ocean')
-      responses:
-        '200':
-          description: Array of locations/regions with human-readable labels
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ProviderLocation'
-        '400':
-          description: Provider type not found or invalid
-  /clients/provisioning/provision:
-    post:
-      summary: Provision a new server and create a client
-      operationId: provisionServer
-      security:
-        - bearerAuth: [clients:write]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ProvisionServerDto'
-      responses:
-        '429':
-          description: Too many requests (per-route rate limit)
-        '201':
-          description: Provisioned server with client information
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ProvisionedServerResponseDto'
-        '400':
-          description: Invalid request or provisioning failed
-  /clients/{id}/provisioning/info:
-    get:
-      summary: Get server information for a provisioned client
-      operationId: getServerInfo
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-          description: The UUID of the client
-      responses:
-        '200':
-          description: Server information
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ServerInfo'
-        '404':
-          description: No provisioning reference found for client or client not found
-  /clients/{id}/provisioning:
-    delete:
-      summary: Delete a provisioned server and its associated client
-      operationId: deleteProvisionedServer
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-          description: The UUID of the client
-      responses:
-        '204':
-          description: Server and client deleted successfully
-        '400':
-          description: No provisioning reference found for client
-        '403':
-          description: Only workspace managers may delete the provisioned server (it also deletes the workspace)
-        '404':
-          description: Client not found
   /clients/{id}/agents/{agentId}/vnc/sessions:
     post:
       summary: Create a short-lived VNC desktop session ticket
@@ -8442,6 +7993,11 @@ paths:
           in: path
           required: true
           schema: { type: string, format: uuid }
+        - name: X-Entry-Version
+          in: header
+          required: false
+          description: The `version` that was loaded. If the webhook has changed since, nothing is saved (409).
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -8455,6 +8011,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookEndpointResponseDto'
+        '409':
+          description: Somebody else has changed the webhook. The answer has the saved one in `current`.
     delete:
       tags: [Admin]
       summary: Delete webhook endpoint (admin)
@@ -8546,6 +8104,208 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedWebhookDeliveriesResponseDto'
+  /admin/packages:
+    get:
+      tags: [Admin]
+      summary: Installed packages and their signatures (admin)
+      description: Only in an interactive session, not with an access token.
+      operationId: listControllerPackages
+      x-mcp-access: none
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Packages that the operator has installed next to the application
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InstalledPackageDto'
+        '403':
+          description: Not an administrator
+  /admin/packages/confirmations:
+    post:
+      tags: [Admin]
+      summary: Confirm a package without a trusted signature (admin)
+      description: |
+        The package gets the rights of the application itself. It is loaded with the next start. The confirmation is
+        valid for exactly the files with this checksum. Only in an interactive session, not with an access token.
+      operationId: confirmControllerPackage
+      x-mcp-access: none
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [checksum]
+              properties:
+                checksum:
+                  type: string
+                  pattern: '^[0-9a-f]{64}$'
+                  description: SHA-256 checksum of the package, as in the list
+      responses:
+        '204':
+          description: Confirmed
+        '403':
+          description: Not an administrator
+        '404':
+          description: No package with this checksum waits for a confirmation
+  /admin/queues:
+    get:
+      tags: [Admin]
+      summary: Queues, services and their state (admin)
+      operationId: getAgenstraQueuesOverview
+      security:
+        - bearerAuth: [queues:read]
+      responses:
+        '200':
+          description: Overview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueuesOverviewDto'
+        '403':
+          description: Not an administrator
+  /admin/queues/schedules:
+    get:
+      tags: [Admin]
+      summary: All schedules with their last and next run (admin)
+      operationId: listAgenstraQueueSchedules
+      security:
+        - bearerAuth: [queues:read]
+      responses:
+        '200':
+          description: Schedules
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueScheduleListDto'
+        '403':
+          description: Not an administrator
+  /admin/queues/schedules/{name}/run:
+    post:
+      tags: [Admin]
+      summary: Run a schedule now (admin)
+      operationId: runAgenstraQueueSchedule
+      x-mcp-access: none
+      security:
+        - bearerAuth: [queues:admin]
+      parameters:
+        - in: path
+          name: name
+          required: true
+          description: Name of the schedule
+          schema: { type: string }
+      responses:
+        '202':
+          description: Started
+        '403':
+          description: Not an administrator
+        '404':
+          description: Not found
+        '409':
+          description: The schedule is switched off
+  /admin/queues/{queue}/jobs:
+    get:
+      tags: [Admin]
+      summary: Jobs of a queue, newest first (admin)
+      operationId: listAgenstraQueueJobs
+      security:
+        - bearerAuth: [queues:read]
+      parameters:
+        - in: path
+          name: queue
+          required: true
+          description: Name of the queue
+          schema: { type: string }
+        - in: query
+          name: state
+          description: Only jobs in this state
+          schema: { $ref: '#/components/schemas/QueueJobState' }
+        - in: query
+          name: name
+          description: Name of the job or a part of it
+          schema: { type: string, maxLength: 100 }
+        - in: query
+          name: limit
+          description: Jobs per page
+          schema: { type: integer, minimum: 1, maximum: 100 }
+        - in: query
+          name: offset
+          description: Jobs to skip
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Jobs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueJobListDto'
+        '403':
+          description: Not an administrator
+        '404':
+          description: Not found
+  /admin/queues/{queue}/jobs/{id}:
+    get:
+      tags: [Admin]
+      summary: One job with its notes (admin)
+      operationId: getAgenstraQueueJob
+      security:
+        - bearerAuth: [queues:read]
+      parameters:
+        - in: path
+          name: queue
+          required: true
+          description: Name of the queue
+          schema: { type: string }
+        - in: path
+          name: id
+          required: true
+          description: Id of the job
+          schema: { type: string }
+      responses:
+        '200':
+          description: Job
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueJobDetailsDto'
+        '403':
+          description: Not an administrator
+        '404':
+          description: Not found
+  /admin/queues/{queue}/jobs/{id}/retry:
+    post:
+      tags: [Admin]
+      summary: Retry a failed job (admin)
+      operationId: retryAgenstraQueueJob
+      x-mcp-access: none
+      security:
+        - bearerAuth: [queues:admin]
+      parameters:
+        - in: path
+          name: queue
+          required: true
+          description: Name of the queue
+          schema: { type: string }
+        - in: path
+          name: id
+          required: true
+          description: Id of the job
+          schema: { type: string }
+      responses:
+        '202':
+          description: Started
+        '403':
+          description: Not an administrator
+        '404':
+          description: Not found
+        '409':
+          description: The job has not failed
   /admin/updates:
     get:
       tags: [Admin]
@@ -8588,136 +8348,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UpdateCheckTriggerResultDto'
-  /opencode/providers:
-    get:
-      tags: [OpenCode]
-      summary: List cached built-in OpenCode LLM providers
-      description: |
-        Returns the models.dev provider catalog cached in the database
-        (including model id/name pairs). Refreshed by the `opencode-providers.refresh` BullMQ job.
-        Supports optional search (OpenSearch with ILIKE fallback) and pagination for typeahead UIs.
-        Requires authenticated access with `clients:read`.
-      operationId: listOpencodeProviders
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: query
-          name: search
-          schema:
-            type: string
-          description: Case-insensitive filter across id, name, npm package, api, env, and models
-        - in: query
-          name: limit
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 100
-            default: 20
-        - in: query
-          name: offset
-          schema:
-            type: integer
-            minimum: 0
-            default: 0
-      responses:
-        '200':
-          description: Provider catalog page
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeProvidersListDto'
-        '401':
-          description: Not authenticated
-  /opencode/providers/{id}:
-    get:
-      tags: [OpenCode]
-      summary: Get a cached OpenCode LLM provider
-      operationId: getOpencodeProvider
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-          description: Provider id (models.dev id)
-      responses:
-        '200':
-          description: Provider
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeProviderDto'
-        '401':
-          description: Not authenticated
-        '404':
-          description: Provider not found
-  /opencode/mcp-servers:
-    get:
-      tags: [OpenCode]
-      summary: List cached MCP Registry servers
-      description: |
-        Returns the official MCP Registry catalog cached in the database (latest versions).
-        Refreshed by the `opencode-mcp-servers.refresh` BullMQ job, which walks all
-        upstream cursor pages before upserting. Supports optional search (OpenSearch with ILIKE
-        fallback) and pagination for typeahead UIs. Requires authenticated access with `clients:read`.
-      operationId: listOpencodeMcpServers
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: query
-          name: search
-          schema:
-            type: string
-          description: Case-insensitive filter across name, title, description, and status
-        - in: query
-          name: limit
-          schema:
-            type: integer
-            minimum: 1
-            maximum: 100
-            default: 20
-        - in: query
-          name: offset
-          schema:
-            type: integer
-            minimum: 0
-            default: 0
-      responses:
-        '200':
-          description: MCP server catalog page
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeMcpServersListDto'
-        '401':
-          description: Not authenticated
-  /opencode/mcp-servers/{name}:
-    get:
-      tags: [OpenCode]
-      summary: Get a cached MCP Registry server
-      operationId: getOpencodeMcpServer
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: name
-          required: true
-          schema:
-            type: string
-          description: Reverse-DNS MCP Registry server name
-      responses:
-        '200':
-          description: MCP server
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeMcpServerDto'
-        '401':
-          description: Not authenticated
-        '404':
-          description: MCP server not found
   /admin/settings:
     description: Admins only (not available to managers).
     get:
@@ -8750,6 +8380,11 @@ paths:
           in: path
           required: true
           schema: { type: string }
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` of the setting as the caller has read it. Without the header nothing is compared.
       requestBody:
         required: true
         content:
@@ -8769,6 +8404,8 @@ paths:
           description: Admin access required
         '404':
           description: Unknown setting
+        '409':
+          description: Somebody else has changed the setting in the meantime (`code` is `ENTRY_CHANGED`, `current` is the setting as it is now). Nothing is saved.
     delete:
       tags: [Admin]
       summary: Reset one setting to its default (removes the override)
@@ -8780,6 +8417,11 @@ paths:
           in: path
           required: true
           schema: { type: string }
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` of the setting as the caller has read it. Without the header nothing is compared.
       responses:
         '200':
           description: Setting after the reset
@@ -8791,396 +8433,8 @@ paths:
           description: Admin access required
         '404':
           description: Unknown setting
-  /admin/opencode/config:
-    get:
-      tags: [Admin]
-      summary: Get global OpenCode config
-      operationId: getGlobalOpencodeConfig
-      security:
-        - bearerAuth: [clients:admin]
-      responses:
-        '200':
-          description: Global OpenCode config overlay
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeConfigResponseDto'
-    put:
-      tags: [Admin]
-      summary: Update global OpenCode config
-      operationId: putGlobalOpencodeConfig
-      security:
-        - bearerAuth: [clients:admin]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpsertOpencodeConfigDto'
-      responses:
-        '200':
-          description: Updated global OpenCode config
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeConfigResponseDto'
-  /admin/opencode/config/files:
-    get:
-      tags: [Admin]
-      summary: List children under a global layer path
-      operationId: listGlobalOpencodeLayerFiles
-      security:
-        - bearerAuth: [clients:admin]
-      parameters:
-        - in: query
-          name: path
-          schema:
-            type: string
-            default: '.'
-      responses:
-        '200':
-          description: Directory listing
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeLayerFileListResponseDto'
-    post:
-      tags: [Admin]
-      summary: Create a global layer file or directory
-      operationId: createGlobalOpencodeLayerFile
-      security:
-        - bearerAuth: [clients:admin]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateOpencodeLayerFileDto'
-      responses:
-        '200':
-          description: Created entry
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeLayerFileResponseDto'
-  /admin/opencode/config/files/ensure:
-    post:
-      tags: [Admin]
-      summary: Ensure a global layer file or directory exists
-      description: |
-        Idempotent create: returns the existing entry when `path` is already stored, otherwise creates it
-        (kind from `entryKind` or inferred from the path). `.` returns the virtual listing root.
-        Admin only (role check in the controller).
-      operationId: ensureGlobalOpencodeLayerFile
-      security:
-        - bearerAuth: [clients:admin]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateOpencodeLayerFileDto'
-      responses:
-        '201':
-          description: Existing or newly created entry
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeLayerFileResponseDto'
-        '400':
-          description: Invalid path
-        '403':
-          description: Not an admin, or insufficient token scope
-  /admin/opencode/config/files/{path}:
-    get:
-      tags: [Admin]
-      summary: Get a global OpenCode layer file
-      operationId: getGlobalOpencodeLayerFile
-      security:
-        - bearerAuth: [clients:admin]
-      parameters:
-        - in: path
-          name: path
-          required: true
-          schema:
-            type: string
-          description: Path as entered in config (no managed prefix rewrite)
-      responses:
-        '200':
-          description: Global layer file
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeLayerFileResponseDto'
-        '404':
-          description: Layer file not found
-    put:
-      tags: [Admin]
-      summary: Create or update a global OpenCode layer file
-      operationId: putGlobalOpencodeLayerFile
-      security:
-        - bearerAuth: [clients:admin]
-      parameters:
-        - in: path
-          name: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpsertOpencodeLayerFileDto'
-      responses:
-        '200':
-          description: Saved global layer file (fan-out emit started)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeLayerFileResponseDto'
-    delete:
-      tags: [Admin]
-      summary: Delete a global OpenCode layer file
-      operationId: deleteGlobalOpencodeLayerFile
-      security:
-        - bearerAuth: [clients:admin]
-      parameters:
-        - in: path
-          name: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [ok]
-                properties:
-                  ok:
-                    type: boolean
-  /clients/{id}/opencode/config:
-    get:
-      summary: Get workspace OpenCode config
-      operationId: getClientOpencodeConfig
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Workspace OpenCode config overlay
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeConfigResponseDto'
-    put:
-      summary: Update workspace OpenCode config
-      operationId: putClientOpencodeConfig
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpsertOpencodeConfigDto'
-      responses:
-        '200':
-          description: Updated workspace OpenCode config
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeConfigResponseDto'
-  /clients/{id}/opencode/config/files:
-    get:
-      summary: List children under a workspace layer path
-      operationId: listClientOpencodeLayerFiles
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: query
-          name: path
-          schema:
-            type: string
-            default: '.'
-      responses:
-        '200':
-          description: Directory listing
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeLayerFileListResponseDto'
-    post:
-      summary: Create a workspace layer file or directory
-      operationId: createClientOpencodeLayerFile
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateOpencodeLayerFileDto'
-      responses:
-        '400':
-          description: Invalid path. Workspace layer paths must be relative to the agent workspace or absolute below `/app`, `/home/agenstra/.config/opencode` or `/opt/skills` (other absolute paths are reserved for the admin global layer).
-        '200':
-          description: Created entry
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeLayerFileResponseDto'
-  /clients/{id}/opencode/config/files/ensure:
-    post:
-      summary: Ensure a workspace layer file or directory exists
-      description: |
-        Idempotent create: returns the existing entry when `path` is already stored, otherwise creates it
-        (kind from `entryKind` or inferred from the path). `.` returns the virtual listing root.
-        Requires workspace management access (see ClientResponseDto.canManageWorkspaceConfiguration).
-      operationId: ensureClientOpencodeLayerFile
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateOpencodeLayerFileDto'
-      responses:
-        '201':
-          description: Existing or newly created entry
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeLayerFileResponseDto'
-        '400':
-          description: Invalid path
-        '403':
-          description: No workspace management access, or insufficient token scope
-  /clients/{id}/opencode/config/files/{path}:
-    get:
-      summary: Get a workspace OpenCode layer file
-      operationId: getClientOpencodeLayerFile
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: path
-          required: true
-          schema:
-            type: string
-          description: Path as entered in config (no managed prefix rewrite)
-      responses:
-        '200':
-          description: Workspace layer file
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeLayerFileResponseDto'
-        '404':
-          description: Layer file not found
-    put:
-      summary: Create or update a workspace OpenCode layer file
-      operationId: putClientOpencodeLayerFile
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpsertOpencodeLayerFileDto'
-      responses:
-        '400':
-          description: Invalid path. Workspace layer paths must be relative to the agent workspace or absolute below `/app`, `/home/agenstra/.config/opencode` or `/opt/skills` (other absolute paths are reserved for the admin global layer).
-        '200':
-          description: Saved workspace layer file (fan-out emit started)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeLayerFileResponseDto'
-    delete:
-      summary: Delete a workspace OpenCode layer file
-      operationId: deleteClientOpencodeLayerFile
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [ok]
-                properties:
-                  ok:
-                    type: boolean
+        '409':
+          description: Somebody else has changed the setting in the meantime (`code` is `ENTRY_CHANGED`, `current` is the setting as it is now). Nothing is saved.
   /clients/{id}/agents/{agentId}/egress:
     get:
       summary: Get agent egress guard details
@@ -9258,357 +8512,6 @@ paths:
           description: Access denied to this client
         '404':
           description: Client or agent not found
-  /clients/{id}/agents/{agentId}/opencode/config:
-    get:
-      summary: Get agent OpenCode config
-      operationId: getClientAgentOpencodeConfig
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: agentId
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Agent OpenCode config with effective merge
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeConfigResponseDto'
-    put:
-      summary: Update agent OpenCode config
-      operationId: putClientAgentOpencodeConfig
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: agentId
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpsertOpencodeConfigDto'
-      responses:
-        '200':
-          description: Updated agent OpenCode config with effective merge
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeConfigResponseDto'
-  /clients/{id}/agents/{agentId}/opencode/config/agents:
-    get:
-      summary: List effective OpenCode agents for a remote worker
-      operationId: listClientAgentOpencodeAgents
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: agentId
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Effective OpenCode agents (primary + subagents)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeAgentsListResponseDto'
-  /clients/{id}/agents/{agentId}/opencode/config/commands:
-    get:
-      summary: List slash-invokable OpenCode commands for a remote worker
-      description: >
-        Proxies the agent-manager list of OpenCode `GET /command` entries (config commands,
-        builtins, skills, MCP prompts).
-      operationId: listClientAgentOpencodeCommands
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: agentId
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Slash commands available on the worker
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeCommandsListResponseDto'
-  /clients/{id}/agents/{agentId}/opencode/mcp:
-    get:
-      summary: List live MCP server statuses for an Environment
-      description: >
-        Environment-only. Proxies OpenCode `GET /mcp` via the agent manager. Use to detect
-        servers that need interactive OAuth (`needs_auth` / `needs_client_registration`).
-      operationId: listClientAgentOpencodeMcpStatuses
-      security:
-        - bearerAuth: [clients:read]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: agentId
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: MCP server statuses
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeMcpStatusListResponseDto'
-  /clients/{id}/agents/{agentId}/opencode/mcp/{name}/auth:
-    post:
-      summary: Start interactive MCP OAuth for an Environment MCP server
-      description: >
-        Environment-only. Builds a signed public callback URL, sets it as the worker
-        oauth.redirectUri, then proxies OpenCode `POST /mcp/{name}/auth`.
-      operationId: startClientAgentOpencodeMcpAuth
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: agentId
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: name
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OAuth flow started
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeMcpAuthStartResponseDto'
-        '400':
-          description: Agent not running, MCP OAuth unsupported, or callback env not configured
-        '409':
-          description: The Environment configuration is still being applied; retry once it is synced
-    delete:
-      summary: Remove MCP OAuth credentials for an Environment MCP server
-      operationId: removeClientAgentOpencodeMcpAuth
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: agentId
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: name
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OAuth credentials removed
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [success]
-                properties:
-                  success:
-                    type: boolean
-                    enum: [true]
-  /clients/{id}/agents/{agentId}/opencode/mcp/{name}/auth/callback:
-    post:
-      summary: Complete MCP OAuth with a pasted authorization response
-      description: >
-        For authorizations whose redirect could not reach the public callback: the user pastes the
-        authorization response (`code`, `state` and, when the authorization server sends it, the RFC 9207
-        `iss`). Checked against the pending flow of this Environment and server exactly like the public
-        callback (state hash, issuer origin, 10 minutes, single use) before the code reaches OpenCode.
-      operationId: completeClientAgentOpencodeMcpAuth
-      security:
-        - bearerAuth: [clients:write]
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: agentId
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: name
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [code, state]
-              properties:
-                code:
-                  type: string
-                  minLength: 1
-                  maxLength: 4096
-                state:
-                  type: string
-                  minLength: 1
-                  maxLength: 2048
-                iss:
-                  type: string
-                  maxLength: 2048
-                  description: RFC 9207 issuer; must match the authorization server origin when present
-      responses:
-        '200':
-          description: Updated MCP status after OAuth
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpencodeMcpServerStatusDto'
-        '400':
-          description: >
-            Missing or invalid parameters, unknown / reused / expired flow (wrong state), unexpected issuer,
-            or OAuth failed
-        '409':
-          description: The Environment configuration is still being applied; retry once it is synced
-  /clients/{clientId}/agents/{agentId}/opencode/mcp/{name}/oauth/callback:
-    get:
-      summary: Public MCP OAuth redirect callback (no /api prefix)
-      description: >
-        IdP redirect target for Environment interactive MCP auth. Verifies HMAC `sig`/`exp`
-        query params (`MCP_OAUTH_CALLBACK_SECRET`), consumes the pending flow started for this
-        Environment and server (matching `state`, RFC 9207 `iss` origin when present, 10 minutes,
-        single use), then proxies the authorization `code` to the agent manager OpenCode
-        auth/callback. Repeated parameters are rejected. Mounted outside the Nest `/api` global prefix.
-      operationId: publicClientAgentOpencodeMcpOAuthCallback
-      servers:
-        - url: http://localhost:3100
-      security: []
-      parameters:
-        - in: path
-          name: clientId
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: agentId
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - in: path
-          name: name
-          required: true
-          schema:
-            type: string
-        - in: query
-          name: code
-          schema:
-            type: string
-        - in: query
-          name: state
-          schema:
-            type: string
-        - in: query
-          name: iss
-          description: RFC 9207 issuer identifier; must match the authorization server origin when present
-          schema:
-            type: string
-        - in: query
-          name: exp
-          required: true
-          schema:
-            type: integer
-        - in: query
-          name: sig
-          required: true
-          schema:
-            type: string
-        - in: query
-          name: error
-          schema:
-            type: string
-        - in: query
-          name: error_description
-          schema:
-            type: string
-      responses:
-        '200':
-          description: HTML success page after completing worker auth
-          content:
-            text/html:
-              schema:
-                type: string
-        '400':
-          description: >
-            Missing code or state, unknown / reused / expired flow, unexpected issuer, or auth completion
-            failed
-        '403':
-          description: Invalid or expired signature
   /clients/{id}/agents/{agentId}/graph/status:
     get:
       summary: Environment graph build status (proxied)
@@ -10468,6 +9371,7 @@ components:
           hasInheritedValue,
           inheritedSource,
           effectiveSource,
+          version,
         ]
       properties:
         key:
@@ -10534,6 +9438,9 @@ components:
         inheritedSource: { type: string, enum: [global, environment, default] }
         effectiveSource:
           { type: string, enum: [tenant, global, environment, default] }
+        version:
+          type: string
+          description: Changes with the override of this level, `0` without one. Send it back in `X-Entry-Version` to save or reset.
     SettingsOverviewResponse:
       type: object
       required:
@@ -10815,13 +9722,6 @@ components:
         sessionId:
           type: string
           description: OpenCode session the question belongs to (optional)
-    AuthenticationType:
-      type: string
-      description: Controller → agent-manager authentication (`mtls` is not available for provisioned servers)
-      enum:
-        - api_key
-        - oidc
-        - mtls
     AuthenticationMethod:
       type: string
       enum:
@@ -11620,160 +10520,6 @@ components:
           description: >
             Only when the email changes to an unconfirmed address. With false no code is sent and the address
             stays unconfirmed until an admin confirms it.
-    ClientResponseDto:
-      type: object
-      required:
-        [
-          id,
-          name,
-          endpoint,
-          authenticationType,
-          isAutoProvisioned,
-          canManageWorkspaceConfiguration,
-          createdAt,
-          updatedAt,
-        ]
-      properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        description:
-          type: string
-        endpoint:
-          type: string
-          format: uri
-        authenticationType:
-          $ref: '#/components/schemas/AuthenticationType'
-        mtlsCertificate:
-          type: object
-          description: Stored client certificate (mtls authentication type only; the private key is never returned)
-          properties:
-            fingerprint256:
-              type: string
-              description: SHA-256 fingerprint of the leaf certificate (lowercase hex)
-            commonName:
-              type: string
-            validTo:
-              type: string
-              format: date-time
-        config:
-          $ref: '#/components/schemas/ConfigResponseDto'
-          description: Configuration from the agent-manager instance (optional, may be undefined if agent-manager is unreachable)
-        isolation:
-          $ref: '#/components/schemas/ClientIsolationSummaryDto'
-          description: |
-            Container isolation levels of the workspace host (recommendation, ready levels, capability revision).
-            Optional; served from the last stored snapshot (`stale: true`) when the agent-manager is unreachable.
-        isAutoProvisioned:
-          type: boolean
-          description: Indicates whether the client was auto-provisioned via server provisioning. Used to determine if server info endpoints should be called.
-        canManageWorkspaceConfiguration:
-          type: boolean
-          description: |
-            True if the current caller may change prototype autonomy, agent environment variables, agent CRUD,
-            and workspace (client) update/delete. Requires global admin, workspace creator, client_users admin,
-            API key authentication, or api-key server mode.
-        sharedManagerWorkspaceCount:
-          type: integer
-          minimum: 0
-          description: |
-            Administrators (global admin / manager sessions and API key authentication) only: number of other
-            workspaces whose endpoint (normalized) is the same agent-manager. Environments on one agent-manager can
-            read the files of every environment it hosts (shared read-only `/opt/workspace` mount), so a value above 0
-            means this workspace is not a separate trust domain. Omitted for other callers.
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-    CreateClientDto:
-      type: object
-      required: [name, endpoint, authenticationType]
-      properties:
-        name:
-          type: string
-        description:
-          type: string
-        endpoint:
-          type: string
-          format: uri
-        authenticationType:
-          $ref: '#/components/schemas/AuthenticationType'
-        apiKey:
-          type: string
-          description: API key (optional, will be auto-generated if not provided for API_KEY type)
-        oidcClientId:
-          type: string
-          description: OIDC client ID (required for oidc authentication type)
-        oidcClientSecret:
-          type: string
-          writeOnly: true
-          description: OIDC client secret (required for oidc authentication type; never returned)
-        oidcIssuer:
-          type: string
-          format: uri
-          description: OIDC issuer (optional, defaults to the controller's OIDC_ISSUER; other issuers must pass the client endpoint SSRF policy)
-        oidcScope:
-          type: string
-          description: Optional space separated scopes for the client credentials grant
-        mtlsCertificate:
-          type: string
-          maxLength: 32768
-          description: Client certificate chain (PEM, leaf first) for the mtls authentication type; its CA must be trusted by the agent-manager (MTLS_CA_CERT)
-        mtlsPrivateKey:
-          type: string
-          writeOnly: true
-          maxLength: 32768
-          description: Unencrypted PEM private key of the client certificate (mtls; stored encrypted, never returned). Certificate and key are replaced together
-    UpdateClientDto:
-      type: object
-      properties:
-        name:
-          type: string
-        description:
-          type: string
-        endpoint:
-          type: string
-          format: uri
-        authenticationType:
-          $ref: '#/components/schemas/AuthenticationType'
-        apiKey:
-          type: string
-          description: API key (can be updated but will never be included in responses)
-        oidcClientId:
-          type: string
-          description: OIDC client ID (required for oidc authentication type)
-        oidcClientSecret:
-          type: string
-          writeOnly: true
-          description: OIDC client secret (required for oidc authentication type; never returned)
-        oidcIssuer:
-          type: string
-          format: uri
-          description: OIDC issuer (optional, defaults to the controller's OIDC_ISSUER; other issuers must pass the client endpoint SSRF policy)
-        oidcScope:
-          type: string
-          description: Optional space separated scopes for the client credentials grant
-        mtlsCertificate:
-          type: string
-          maxLength: 32768
-          description: Client certificate chain (PEM, leaf first) for the mtls authentication type; its CA must be trusted by the agent-manager (MTLS_CA_CERT)
-        mtlsPrivateKey:
-          type: string
-          writeOnly: true
-          maxLength: 32768
-          description: Unencrypted PEM private key of the client certificate (mtls; stored encrypted, never returned). Certificate and key are replaced together
-    CreateClientResponseDto:
-      allOf:
-        - $ref: '#/components/schemas/ClientResponseDto'
-        - type: object
-          properties:
-            apiKey:
-              type: string
-              description: The API key for the client (only for API_KEY authentication type, only returned once during creation)
     CreateAgentDto:
       type: object
       required: [name]
@@ -11875,18 +10621,6 @@ components:
           properties:
             password:
               type: string
-    AgentTypeInfo:
-      type: object
-      required: [type, displayName, capabilities]
-      properties:
-        type:
-          type: string
-          description: The unique type identifier (e.g., 'opencode')
-        displayName:
-          type: string
-          description: Human-readable display name (e.g., 'OpenCode')
-        capabilities:
-          $ref: '#/components/schemas/AgentTypeCapabilities'
     AgentTypeCapabilities:
       type: object
       required:
@@ -11904,25 +10638,6 @@ components:
           type: boolean
         supportsQuestions:
           type: boolean
-    ConfigResponseDto:
-      type: object
-      required: [agentTypes]
-      properties:
-        gitRepositoryUrl:
-          type: [string, 'null']
-          description: Git repository URL used for cloning repositories when creating agents
-        gitRepositorySetupMode:
-          type: string
-          enum: [clone, empty]
-          description: Default setup mode for new agents on this instance
-        agentTypes:
-          type: array
-          items:
-            $ref: '#/components/schemas/AgentTypeInfo'
-          description: Array of available agent provider types with display names
-        isolation:
-          $ref: '#/components/schemas/HostIsolationCapabilitiesDto'
-          description: Container isolation levels the agent-manager host can run (absent for agent managers without isolation support)
     IsolationLevel:
       type: string
       enum: [standard, sandboxed, sandboxed-kvm, microvm]
@@ -11932,17 +10647,6 @@ components:
         runs it on gVisor's KVM platform (`runsc --platform=kvm`, hardware virtualization, needs
         `/dev/kvm` on the host); `microvm` runs it as a KVM microVM with its own guest kernel (libvirt/QEMU
         inside a hardened runc launcher container of the microVM worker image, needs `/dev/kvm`).
-    IsolationRuntimeState:
-      type: string
-      enum:
-        [
-          ready,
-          unsupported,
-          installation-failed,
-          probe-failed,
-          disabled-by-admin,
-        ]
-      description: Runtime state of an isolation level on a host (derived from real probes, never from configuration alone)
     IsolationRuntimeFailureDto:
       type: object
       required: [statusCode, message]
@@ -11962,125 +10666,6 @@ components:
           description: Present when a gVisor or microVM environment container could not be started (never retried on another runtime)
         isolationLevel:
           $ref: '#/components/schemas/IsolationLevel'
-    IsolationLevelCapabilityDto:
-      type: object
-      required: [rank, runtime, state]
-      properties:
-        rank:
-          type: integer
-          description: Strength rank (`1` = standard, `2` = sandboxed, `3` = sandboxed-kvm, `4` = microvm); higher is stronger
-        runtime:
-          type: string
-          description: Docker runtime name used for this level (`runc`, `runsc-systrap`, `runsc-kvm`; `runc` for the microVM launcher)
-        state:
-          $ref: '#/components/schemas/IsolationRuntimeState'
-        reasonCode:
-          type: string
-          description: |
-            Stable machine-readable reason when the level is not `ready`, e.g. `E_RUNTIME_NOT_REGISTERED`,
-            `E_DOCKER_BASELINE_UNAVAILABLE`, `E_RUNC_PROBE_FAILED`, `E_PROBE_PENDING`, `E_PROBE_IMAGE_UNAVAILABLE`,
-            `E_PROBE_START_FAILED`, `E_PROBE_EXEC_FAILED`, `E_PROBE_FILESYSTEM_FAILED`, `E_PROBE_LOGS_FAILED`,
-            `E_PROBE_RUNTIME_MISMATCH`, `E_PROBE_TIMEOUT`, `E_SHARED_NETNS_FAILED`, `E_REPEATED_RUNTIME_FAILURES`,
-            `E_DISABLED_BY_ADMIN`, `E_SHARED_NETNS_RUNTIME_NOT_REGISTERED`, `E_KVM_UNAVAILABLE` (the KVM platform
-            or the microVM launcher cannot open `/dev/kvm`), `E_RUNTIME_MISCONFIGURED` (runtime registered with
-            another gVisor platform / network mode), `E_MICROVM_IMAGE_UNSUPPORTED` (microVM image without this
-            manager's bridge protocol), `E_MICROVM_BOOT_FAILED` (probe microVM did not boot or failed the worker
-            contract); `E_MANAGER_UNSUPPORTED` (controller only) for agent managers without isolation support or
-            without the level (older releases)
-        reason:
-          type: string
-          description: Short operator-facing explanation (never contains secrets or workspace content)
-    HostIsolationCapabilitiesDto:
-      type: object
-      required:
-        [revision, probedAt, probing, levels, recommendedLevel, availableLevels]
-      description: Isolation capability record reported by an agent manager (`GET /api/isolation` on the manager)
-      properties:
-        revision:
-          type: string
-          description: Content hash (`sha256:...`) of the probed host state; changes whenever capabilities change
-        probedAt:
-          type: [string, 'null']
-          format: date-time
-          description: Time of the last completed probe (`null` before the first probe finished)
-        probing:
-          type: boolean
-          description: True while a probe is running (states reflect the previous probe)
-        levels:
-          type: object
-          required: [standard, sandboxed, sandboxed-kvm, microvm]
-          properties:
-            standard:
-              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
-            sandboxed:
-              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
-            sandboxed-kvm:
-              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
-            microvm:
-              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
-        recommendedLevel:
-          oneOf:
-            - $ref: '#/components/schemas/IsolationLevel'
-            - type: 'null'
-          description: Strongest ready level, or `null` when the host cannot run environments (standard baseline not ready)
-        availableLevels:
-          type: array
-          items:
-            $ref: '#/components/schemas/IsolationLevel'
-          description: Ready levels, strongest first (empty when the standard baseline is not ready)
-    ClientIsolationSummaryDto:
-      type: object
-      required:
-        [
-          supported,
-          recommendedLevel,
-          availableLevels,
-          levels,
-          revision,
-          probedAt,
-          probing,
-          stale,
-        ]
-      description: Container isolation summary of a workspace host
-      properties:
-        supported:
-          type: boolean
-          description: |
-            False when the agent manager predates isolation levels (it runs every environment with the standard
-            Docker runtime and accepts no isolation selection)
-        recommendedLevel:
-          oneOf:
-            - $ref: '#/components/schemas/IsolationLevel'
-            - type: 'null'
-          description: Strongest ready level (preselected for new environments); `null` when the host cannot run environments
-        availableLevels:
-          type: array
-          items:
-            $ref: '#/components/schemas/IsolationLevel'
-          description: Ready levels, strongest first
-        levels:
-          type: object
-          required: [standard, sandboxed, sandboxed-kvm, microvm]
-          properties:
-            standard:
-              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
-            sandboxed:
-              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
-            sandboxed-kvm:
-              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
-            microvm:
-              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
-        revision:
-          type: [string, 'null']
-          description: Capability revision to submit as `capabilityRevision` with environment creation (`null` for legacy agent managers)
-        probedAt:
-          type: [string, 'null']
-          format: date-time
-        probing:
-          type: boolean
-        stale:
-          type: boolean
-          description: True when served from the last stored snapshot because the agent manager was unreachable
     AgentIsolationSelectionDto:
       type: object
       required: [effectiveSelection, selectionSource, selectedAt]
@@ -12345,184 +10930,6 @@ components:
           type: string
           enum: [yours, mine, both]
           description: Merge strategy - 'yours' (accept incoming), 'mine' (accept current), 'both' (keep both)
-    ProvisioningProviderInfo:
-      type: object
-      required: [type, displayName]
-      properties:
-        type:
-          type: string
-          enum: [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
-          description: The unique provider type identifier (e.g., 'hetzner', 'digital-ocean')
-        displayName:
-          type: string
-          description: Human-readable display name (e.g., 'Hetzner', 'DigitalOcean')
-    ProviderLocation:
-      type: object
-      required: [id, name]
-      properties:
-        id:
-          type: string
-          description: Technical slug used for provisioning (e.g. fsn1, fra1)
-        name:
-          type: string
-          description: Human-readable display name from provider API or static fallback
-        city:
-          type: string
-          description: City when provided by the provider API (Hetzner)
-        country:
-          type: string
-          description: ISO country code when provided by the provider API
-    ServerType:
-      type: object
-      required: [id, name, cores, memory, disk]
-      properties:
-        id:
-          type: string
-          description: Unique identifier for the server type (e.g., 'cx11', 'cpx11')
-        name:
-          type: string
-          description: Human-readable name (e.g., 'CX11', 'CPX11')
-        cores:
-          type: integer
-          description: Number of CPU cores
-        memory:
-          type: number
-          description: Amount of RAM in GB
-        disk:
-          type: integer
-          description: Disk size in GB
-        priceMonthly:
-          type: number
-          description: Price per month in EUR (or provider's currency)
-        priceHourly:
-          type: number
-          description: Price per hour in EUR (or provider's currency)
-        currency:
-          type: string
-          description: ISO 4217 currency of the prices (EUR when omitted)
-        description:
-          type: string
-          description: Additional description or notes
-    ProvisionServerDto:
-      type: object
-      required: [providerType, serverType, name, authenticationType]
-      properties:
-        providerType:
-          type: string
-          enum: [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
-          description: The provisioning provider type (e.g., 'hetzner', 'digital-ocean')
-        serverType:
-          type: string
-          description: Server type identifier (e.g., 'cx11', 'cpx11' for Hetzner; 's-1vcpu-1gb', 's-2vcpu-2gb' for DigitalOcean)
-        name:
-          type: string
-          description: Server name/label
-        description:
-          type: string
-          description: Optional description
-        location:
-          type: string
-          description: Location/datacenter identifier (e.g., 'nbg1', 'fsn1' for Hetzner; 'fra1', 'nyc3' for DigitalOcean)
-        authenticationType:
-          $ref: '#/components/schemas/AuthenticationType'
-        apiKey:
-          type: string
-          description: API key (optional, will be auto-generated if not provided for API_KEY type)
-        oidcClientId:
-          type: string
-          description: OIDC client ID (required for oidc authentication type)
-        oidcClientSecret:
-          type: string
-          writeOnly: true
-          description: OIDC client secret (required for oidc authentication type; never returned)
-        oidcIssuer:
-          type: string
-          format: uri
-          description: OIDC issuer (optional, defaults to the controller's OIDC_ISSUER; other issuers must pass the client endpoint SSRF policy)
-        oidcScope:
-          type: string
-          description: Optional space separated scopes for the client credentials grant
-        gitRepositorySetupMode:
-          type: string
-          enum: [clone, empty]
-          description: |
-            Default Git workspace setup for agents on the provisioned instance. `empty` runs `git init` without a remote;
-            omit git URL and credentials when using empty mode.
-        gitRepositoryUrl:
-          type: string
-          description: Optional Git repository URL for agent workspace (clone mode)
-        gitUsername:
-          type: string
-        gitToken:
-          type: string
-        gitPassword:
-          type: string
-        gitPrivateKey:
-          type: string
-        agentDefaultImage:
-          type: string
-        autoEnrichEnabledGlobal:
-          type: string
-          enum: ['true', 'false']
-          description: >
-            Sets AUTO_ENRICH_ENABLED_GLOBAL on the provisioned agent-manager (`false` disables prompt auto-enrichment
-            for that workspace unless a chat turn explicitly enables it).
-        autoEnrichVectorMaxCosineDistance:
-          type: number
-          minimum: 0
-          maximum: 2
-          description: >
-            Sets AUTO_ENRICH_VECTOR_MAX_COSINE_DISTANCE on the provisioned agent-manager (pgvector cosine distance `<=>`;
-            only knowledge chunks with distance <= this value qualify for vector auto-enrichment; default on controller is 1).
-    ProvisionedServerResponseDto:
-      allOf:
-        - $ref: '#/components/schemas/ClientResponseDto'
-        - type: object
-          required: [providerType, serverId, serverName, publicIp, serverStatus]
-          properties:
-            providerType:
-              type: string
-              enum:
-                [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
-              description: Provider type used for provisioning (e.g., 'hetzner', 'digital-ocean')
-            serverId:
-              type: string
-              description: Provider-specific server ID
-            serverName:
-              type: string
-              description: Server name
-            publicIp:
-              type: string
-              description: Public IP address of the server
-            privateIp:
-              type: string
-              description: Private IP address of the server (if applicable)
-            serverStatus:
-              type: string
-              description: Server status (e.g., 'running', 'starting')
-    ServerInfo:
-      type: object
-      required: [serverId, providerType]
-      properties:
-        serverId:
-          type: string
-          description: Provider-specific server ID
-        serverName:
-          type: string
-          description: Server name
-        publicIp:
-          type: string
-          description: Public IP address of the server
-        privateIp:
-          type: string
-          description: Private IP address of the server (if applicable)
-        serverStatus:
-          type: string
-          description: Server status (e.g., 'running', 'starting')
-        providerType:
-          type: string
-          enum: [hetzner, digital-ocean, vultr, linode, aws, azure, dataforest]
-          description: Provider type used for provisioning (e.g., 'hetzner', 'digital-ocean')
     CreateEnvironmentVariableDto:
       type: object
       required: [variable, content]
@@ -12755,48 +11162,6 @@ components:
           enum: [override, default_env, unset]
         hasOverride:
           type: boolean
-    AddClientUserDto:
-      type: object
-      required: [email, role]
-      properties:
-        email:
-          type: string
-          format: email
-          description: Email address of the user to add
-        role:
-          type: string
-          enum: [admin, user]
-          description: Role for the user in this client (admin or user)
-    ClientUserResponseDto:
-      type: object
-      required: [id, userId, clientId, role, createdAt, updatedAt]
-      properties:
-        id:
-          type: string
-          format: uuid
-          description: The UUID of the client_users relationship
-        userId:
-          type: string
-          format: uuid
-          description: The UUID of the user
-        clientId:
-          type: string
-          format: uuid
-          description: The UUID of the client
-        role:
-          type: string
-          enum: [admin, user]
-          description: Role for the user in this client
-        userEmail:
-          type: string
-          format: email
-          description: Email address of the user
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
     AdminOverviewWorkspaceMetrics:
       type: object
       description: Chat activity and runs of the period, tickets and knowledge pages as of now
@@ -14410,7 +12775,33 @@ components:
             the edit form approves only when it sends the complete content including allowedDeploymentOperations.
     DeploymentProvider:
       type: string
-      enum: [github, gitlab, jenkins]
+      description: >-
+        Key of an installed pipeline, see `GET /connections/deployments/providers`. `github`, `gitlab` and `jenkins`
+        are built in, packages can add more.
+      example: github
+    DeploymentProviderSummary:
+      type: object
+      required:
+        [key, displayName, icon, authTypes, requiresBaseUrl, requiresUsername]
+      properties:
+        key:
+          $ref: '#/components/schemas/DeploymentProvider'
+        displayName:
+          type: string
+        icon:
+          type: string
+          description: Name of a Bootstrap icon without `bi-`.
+        authTypes:
+          type: array
+          description: Ways to sign in. The first one is the default.
+          items:
+            $ref: '#/components/schemas/ConnectionAuthType'
+        requiresBaseUrl:
+          type: boolean
+          description: There is no public instance, so a connection needs the address of one.
+        requiresUsername:
+          type: boolean
+          description: A token only works together with the name of its user.
     ConnectionAuthType:
       type: string
       enum: [app, token]
@@ -14450,6 +12841,9 @@ components:
           type: string
         provider:
           $ref: '#/components/schemas/DeploymentProvider'
+        providerName:
+          type: string
+          description: Name of the provider, or its key when it is no longer installed.
         baseUrl:
           type: string
           nullable: true
@@ -14599,6 +12993,9 @@ components:
           type: string
         provider:
           $ref: '#/components/schemas/DeploymentProvider'
+        providerName:
+          type: string
+          description: Name of the provider, or its key when it is no longer installed.
         lastTestStatus:
           $ref: '#/components/schemas/ConnectionTestStatus'
     DeploymentRepositorySummary:
@@ -14702,6 +13099,9 @@ components:
           format: uuid
         provider:
           $ref: '#/components/schemas/DeploymentProvider'
+        providerName:
+          type: string
+          description: Name of the provider, or its key when it is no longer installed.
         connectionLabel:
           type: string
         name:
@@ -15672,6 +14072,176 @@ components:
         shared:
           type: array
           items: { $ref: '#/components/schemas/ChangelogEntryDto' }
+    QueueJobState:
+      type: string
+      enum: [waiting, active, delayed, failed, completed]
+    QueueWaitingLineDto:
+      type: object
+      description: Work that waits in the memory of a service
+      properties:
+        name: { type: string }
+        waiting: { type: integer }
+        oldestWaitingSince: { type: [string, 'null'], format: date-time }
+    QueueSummaryDto:
+      type: object
+      properties:
+        name: { type: string }
+        counts:
+          type: object
+          properties:
+            waiting: { type: integer }
+            active: { type: integer }
+            delayed: { type: integer }
+            failed: { type: integer }
+            completed: { type: integer }
+        oldestWaitingSince: { type: [string, 'null'], format: date-time }
+        workers:
+          { type: integer, description: Running workers that serve this queue }
+        isLegacy:
+          {
+            type: boolean,
+            description: A queue of the previous release that is being emptied,
+          }
+    QueueServiceDto:
+      type: object
+      properties:
+        id: { type: string }
+        serviceName: { type: string }
+        role: { type: string, enum: [api, worker, scheduler, all] }
+        label: { type: [string, 'null'] }
+        hostname: { type: string }
+        version: { type: string }
+        state: { type: string, enum: [online, limited, unreachable, unknown] }
+        lastSeenAt: { type: [string, 'null'], format: date-time }
+        unreachableSince: { type: [string, 'null'], format: date-time }
+        problem: { type: [string, 'null'] }
+        waitingLines:
+          type: array
+          items: { $ref: '#/components/schemas/QueueWaitingLineDto' }
+    InstalledPackageDto:
+      type: object
+      required:
+        [
+          name,
+          displayName,
+          version,
+          publisher,
+          state,
+          signature,
+          isOfficial,
+          needsConfirmation,
+          isRestartNeeded,
+          checksum,
+          publicRoutes,
+          problem,
+        ]
+      properties:
+        name: { type: string, description: npm name }
+        displayName: { type: string }
+        version: { type: string, nullable: true }
+        publisher: { type: string, nullable: true }
+        state:
+          type: string
+          enum: [loaded, waiting, failed]
+        signature:
+          type: string
+          nullable: true
+          enum: [signed, unknown, unsigned, changed]
+        isOfficial:
+          {
+            type: boolean,
+            description: Signed by the makers of this application,
+          }
+        needsConfirmation: { type: boolean }
+        isRestartNeeded:
+          {
+            type: boolean,
+            description: Confirmed,
+            and loaded with the next start,
+          }
+        checksum: { type: string, nullable: true }
+        publicRoutes:
+          type: array
+          description: Addresses that everybody can call without signing in
+          items: { type: string }
+        problem: { type: string, nullable: true }
+    QueuesOverviewDto:
+      type: object
+      properties:
+        queues:
+          type: array
+          items: { $ref: '#/components/schemas/QueueSummaryDto' }
+        isSchedulerRunning: { type: boolean }
+        services:
+          type: array
+          items: { $ref: '#/components/schemas/QueueServiceDto' }
+        groups:
+          type: array
+          description: Many services of the same kind in one line
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              online: { type: integer }
+              offline: { type: integer }
+    QueueJobDto:
+      type: object
+      properties:
+        id: { type: string }
+        queue: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [find, run] }
+        state: { $ref: '#/components/schemas/QueueJobState' }
+        attemptsMade: { type: integer }
+        maxAttempts: { type: integer }
+        createdAt: { type: string, format: date-time }
+        dueAt: { type: [string, 'null'], format: date-time }
+        startedAt: { type: [string, 'null'], format: date-time }
+        finishedAt: { type: [string, 'null'], format: date-time }
+        durationMs: { type: [integer, 'null'] }
+        error: { type: [string, 'null'] }
+        fields:
+          type: object
+          description: Only the fields that the job names as visible
+          additionalProperties: { type: [string, number, boolean, 'null'] }
+    QueueJobDetailsDto:
+      allOf:
+        - $ref: '#/components/schemas/QueueJobDto'
+        - type: object
+          properties:
+            notes:
+              type: array
+              description: Who has started or retried the job by hand, and when
+              items: { type: string }
+    QueueJobListDto:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/QueueJobDto' }
+        total: { type: integer }
+        isIncomplete:
+          type: boolean
+          description: A filter by name only looks at the newest jobs. True if there are more.
+    QueueScheduleListDto:
+      type: array
+      items:
+        type: object
+        properties:
+          name: { type: string }
+          queue: { type: string }
+          isEnabled: { type: boolean }
+          everyMs: { type: [integer, 'null'] }
+          pattern: { type: [string, 'null'] }
+          timezone: { type: [string, 'null'] }
+          lastRun:
+            type: [object, 'null']
+            properties:
+              startedAt: { type: string, format: date-time }
+              finishedAt: { type: string, format: date-time }
+              result: { type: string, enum: [completed, failed] }
+              error: { type: [string, 'null'] }
+          nextRunAt: { type: [string, 'null'], format: date-time }
     ServiceInstanceRecordDto:
       type: object
       properties:
@@ -15684,6 +14254,15 @@ components:
         lastHeartbeatAt: { type: string, format: date-time }
         dependencies:
           { $ref: '#/components/schemas/InstanceDependencyHealthDto' }
+        state: { type: string, enum: [online, limited, unreachable, unknown] }
+        unreachableSince: { type: [string, 'null'], format: date-time }
+        label:
+          {
+            type: string,
+            description: What the installation calls the service,
+            such as the name of a workspace,
+          }
+        problem: { type: string }
     ReleaseSnapshotDto:
       type: object
       properties:
@@ -15773,6 +14352,9 @@ components:
       type: object
       properties:
         id: { type: string, format: uuid }
+        version:
+          type: string
+          description: Send it back in the header `X-Entry-Version` when saving.
         scopeKey: { type: string }
         clientId: { type: string, format: uuid, nullable: true }
         name: { type: string }
@@ -16031,87 +14613,6 @@ components:
         total:
           type: integer
           minimum: 0
-    OpencodeLayerFileResponseDto:
-      type: object
-      required:
-        [
-          id,
-          scope,
-          path,
-          emittedPath,
-          entryKind,
-          content,
-          contentSha,
-          updatedAt,
-        ]
-      properties:
-        id:
-          type: string
-          format: uuid
-        scope:
-          type: string
-          enum: [global, workspace]
-        clientId:
-          type: string
-          format: uuid
-          nullable: true
-        path:
-          type: string
-          description: Path as entered (sanitized; no managed prefix)
-        emittedPath:
-          type: string
-          description: Same as path; written into agent `/app` trees as entered
-        entryKind:
-          type: string
-          enum: [file, directory]
-        content:
-          type: string
-          description: Plaintext after AES-256-GCM decrypt (empty for directories)
-        contentSha:
-          type: string
-        updatedAt:
-          type: string
-          format: date-time
-    OpencodeLayerFileListEntryDto:
-      type: object
-      required: [name, path, entryKind]
-      properties:
-        name:
-          type: string
-        path:
-          type: string
-        entryKind:
-          type: string
-          enum: [file, directory]
-    OpencodeLayerFileListResponseDto:
-      type: object
-      required: [path, entries]
-      properties:
-        path:
-          type: string
-        entries:
-          type: array
-          items:
-            $ref: '#/components/schemas/OpencodeLayerFileListEntryDto'
-    CreateOpencodeLayerFileDto:
-      type: object
-      required: [path, entryKind]
-      properties:
-        path:
-          type: string
-        entryKind:
-          type: string
-          enum: [file, directory]
-        content:
-          type: string
-    UpsertOpencodeLayerFileDto:
-      type: object
-      properties:
-        content:
-          type: string
-        entryKind:
-          type: string
-          enum: [file, directory]
     EffectiveEgressPolicy:
       type: object
       description: Fully resolved egress policy with per-entry provenance
@@ -16235,19 +14736,6 @@ components:
         source:
           type: string
           enum: [global, workspace, environment]
-    EffectivePlatformSecurityPolicy:
-      type: object
-      description: >
-        Effective platform security policy for a scope (Security: Web traffic / Message filters),
-        resolved global, workspace, environment with per-entry provenance.
-      required: [egress, messageFilters]
-      properties:
-        egress:
-          $ref: '#/components/schemas/EffectiveEgressPolicy'
-        messageFilters:
-          type: array
-          items:
-            $ref: '#/components/schemas/EffectiveMessageFilterRule'
     AgentEgressGuardRuntimeDto:
       type: object
       required: [running, startedAt, activeRevision, proxyRunning, dnsRunning]
@@ -16430,321 +14918,6 @@ components:
           nullable: true
           enum: [http, https, null]
           description: Plain-HTTP URL rules only apply to http:// URLs (HTTPS paths are not visible without TLS interception)
-    OpencodeConfigResponseDto:
-      type: object
-      required: [config, overrides, locks, secretKeys]
-      properties:
-        config:
-          type: object
-          additionalProperties: true
-        overrides:
-          type: object
-          additionalProperties: true
-          description: >
-            Raw JSON overrides for this layer, merged over `config` before
-            cross-layer merge (same heredity locks as `config`).
-        locks:
-          type: array
-          items:
-            type: string
-          description: >
-            Explicit JSON Pointer locks authored on this layer (global / workspace).
-            Empty on Environment responses. Lower layers receive these via expanded lockedPaths.
-        secretKeys:
-          type: array
-          items:
-            type: string
-        effective:
-          type: object
-          additionalProperties: true
-          description: >
-            Full merged config for this scope (agent → workspace → global).
-            Each layer is compose(config, overrides) before cross-layer merge.
-            Platform keys such as model_allow / model_deny are retained for the editor;
-            worker sync materializes them separately.
-            The `config` / `overrides` fields remain the editable overlays for the current layer only.
-        lockedPaths:
-          type: array
-          items:
-            type: string
-          description: >
-            JSON Pointer paths locked by a higher layer (presence-derived and explicit locks,
-            including expanded /tabs/{id} locks)
-        inheritedAdditive:
-          type: array
-          items:
-            type: object
-            required: [path]
-            properties:
-              path:
-                type: string
-              keys:
-                type: array
-                items:
-                  type: string
-              items:
-                type: array
-        platformPolicy:
-          $ref: '#/components/schemas/EffectivePlatformSecurityPolicy'
-        egress:
-          $ref: '#/components/schemas/AgentEgressStatusDto'
-        updatedAt:
-          type: string
-          format: date-time
-        sync:
-          type: object
-          nullable: true
-          description: Durable per-agent effective-config sync target (agent GET/PUT)
-          properties:
-            syncStatus:
-              type: string
-              enum: [pending, synced, failed]
-            desiredRevision:
-              type: string
-            appliedRevision:
-              type: string
-              nullable: true
-            lastError:
-              type: string
-              nullable: true
-            lastSyncedAt:
-              type: string
-              format: date-time
-              nullable: true
-            unavailableModels:
-              type: array
-              nullable: true
-              items:
-                type: string
-              description: >
-                Whitelisted provider/model refs the worker's OpenCode did not offer after the
-                last successful sync (e.g. models deprecated in the models.dev catalog, or a
-                provider OpenCode cannot use). Null when every whitelisted model is offered.
-        unavailableModels:
-          type: array
-          description: >
-            Effective model_allow entries OpenCode will not offer according to the models.dev
-            catalog: deprecated models are always dropped, alpha models unless experimental
-            models are enabled. Saving still succeeds; this is a warning for the editor.
-          items:
-            type: object
-            required: [ref, reason]
-            properties:
-              ref:
-                type: string
-                description: provider/model as configured
-              reason:
-                type: string
-                enum: [deprecated, alpha]
-    OpencodeProviderDto:
-      type: object
-      required: [id, name, env, models]
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        env:
-          type: array
-          items:
-            type: string
-        models:
-          type: array
-          items:
-            type: object
-            required: [id, name]
-            properties:
-              id:
-                type: string
-              name:
-                type: string
-              status:
-                type: string
-                enum: [alpha, beta, deprecated]
-                description: >
-                  models.dev release status; absent means active. OpenCode never offers
-                  deprecated models and offers alpha models only with experimental models enabled.
-        npm:
-          type: string
-        api:
-          type: string
-    OpencodeProvidersListDto:
-      type: object
-      required: [providers, total, limit, offset]
-      properties:
-        providers:
-          type: array
-          items:
-            $ref: '#/components/schemas/OpencodeProviderDto'
-        total:
-          type: integer
-        limit:
-          type: integer
-        offset:
-          type: integer
-    OpencodeMcpServerDto:
-      type: object
-      required: [name, title, description, version, status, packages, remotes]
-      properties:
-        name:
-          type: string
-          description: Reverse-DNS MCP Registry server name
-        title:
-          type: string
-        description:
-          type: string
-        version:
-          type: string
-        status:
-          type: string
-          description: Registry lifecycle status (active, deprecated)
-        websiteUrl:
-          type: string
-        packages:
-          type: array
-          items:
-            type: object
-            additionalProperties: true
-        remotes:
-          type: array
-          items:
-            type: object
-            additionalProperties: true
-        repository:
-          type: object
-          additionalProperties: true
-        publishedAt:
-          type: string
-          format: date-time
-        registryUpdatedAt:
-          type: string
-          format: date-time
-    OpencodeMcpServersListDto:
-      type: object
-      required: [servers, total, limit, offset]
-      properties:
-        servers:
-          type: array
-          items:
-            $ref: '#/components/schemas/OpencodeMcpServerDto'
-        total:
-          type: integer
-        limit:
-          type: integer
-        offset:
-          type: integer
-    OpencodeAgentsListResponseDto:
-      type: object
-      required: [agents]
-      properties:
-        agents:
-          type: array
-          items:
-            type: object
-            required: [name, mode, builtIn]
-            properties:
-              name:
-                type: string
-              description:
-                type: string
-              mode:
-                type: string
-                enum: [subagent, primary, all]
-              builtIn:
-                type: boolean
-              prompt:
-                type: string
-              temperature:
-                type: number
-              color:
-                type: string
-              model:
-                type: object
-                properties:
-                  modelID:
-                    type: string
-                  providerID:
-                    type: string
-    OpencodeCommandsListResponseDto:
-      type: object
-      required: [commands]
-      properties:
-        commands:
-          type: array
-          items:
-            type: object
-            required: [name]
-            properties:
-              name:
-                type: string
-              description:
-                type: string
-              agent:
-                type: string
-              model:
-                type: string
-              subtask:
-                type: boolean
-              source:
-                type: string
-                enum: [command, mcp, skill]
-    OpencodeMcpServerStatusDto:
-      type: object
-      required: [name, status]
-      properties:
-        name:
-          type: string
-        status:
-          type: string
-          enum:
-            [connected, disabled, failed, needs_auth, needs_client_registration]
-        error:
-          type: string
-    OpencodeMcpStatusListResponseDto:
-      type: object
-      required: [servers]
-      properties:
-        servers:
-          type: array
-          items:
-            $ref: '#/components/schemas/OpencodeMcpServerStatusDto'
-    OpencodeMcpAuthStartResponseDto:
-      type: object
-      required: [authorizationUrl]
-      properties:
-        authorizationUrl:
-          type: string
-          format: uri
-        oauthState:
-          type: string
-    UpsertOpencodeConfigDto:
-      type: object
-      properties:
-        config:
-          type: object
-          nullable: true
-          additionalProperties: true
-        overrides:
-          type: object
-          nullable: true
-          additionalProperties: true
-          description: >
-            Raw JSON patch merged over `config` for this layer.
-            Same credential, v1-key, and heredity checks as `config`.
-            Empty object clears overrides when provided.
-        locks:
-          type: array
-          nullable: true
-          items:
-            type: string
-          description: >
-            Explicit JSON Pointer locks for lower layers (global / workspace only).
-            Empty array clears locks. Rejected on Environment PUT when non-empty.
-        secrets:
-          type: object
-          nullable: true
-          additionalProperties:
-            type: string
     CreateClientVncSessionResponseDto:
       type: object
       required: [ticket, expiresIn]

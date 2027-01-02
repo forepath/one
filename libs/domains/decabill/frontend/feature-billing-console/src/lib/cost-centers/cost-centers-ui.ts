@@ -7,6 +7,12 @@ import type {
   CostCenterSourceType,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
+  BILLING_CHART_RESPONSIVE,
+  billingLocale,
+  DEFAULT_BILLING_CURRENCY,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import {
   FPC_CHART_GRID,
   FPC_CHART_LEGEND,
   FPC_CHART_LABEL_STYLE,
@@ -25,8 +31,6 @@ import type {
 } from 'ng-apexcharts';
 
 import { accountingDonutChart, accountingMonthLabel, accountingSeriesChart } from '../accounting/accounting-ui';
-import { BILLING_CHART_RESPONSIVE } from '../billing-chart';
-import { billingLocale, DEFAULT_BILLING_CURRENCY, formatBillingMoney } from '../billing-format';
 
 /** Initial value of `toSignal(facade.xxx$)` resource signals. */
 export function emptyCostCenterResource<T>(): CostCenterResource<T> {

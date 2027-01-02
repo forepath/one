@@ -1,10 +1,12 @@
-import {
-  buildProviderLocationCatalog,
-  resolveHetznerLocationNameFromMetadata,
-  resolveProviderLocationLabel,
-} from './provider-location.utils';
+import { registerProviderLocationLabels } from './provider-location-fallbacks';
+import { buildProviderLocationCatalog, resolveProviderLocationLabel } from './provider-location.utils';
 
 describe('provider location utils', () => {
+  beforeAll(() => {
+    registerProviderLocationLabels('hetzner', { fsn1: 'Falkenstein', nbg1: 'Nuremberg' });
+    registerProviderLocationLabels('digital-ocean', { fra1: 'Frankfurt 1' });
+  });
+
   describe('resolveProviderLocationLabel', () => {
     it('should prefer catalog entry over static map', () => {
       expect(resolveProviderLocationLabel('hetzner', 'fsn1', [{ id: 'fsn1', name: 'Falkenstein (API)' }])).toBe(
@@ -23,10 +25,6 @@ describe('provider location utils', () => {
     it('should resolve DigitalOcean region from static map', () => {
       expect(resolveProviderLocationLabel('digital-ocean', 'fra1')).toBe('Frankfurt 1');
     });
-
-    it('should resolve the dataforest region from the static map', () => {
-      expect(resolveProviderLocationLabel('dataforest', 'fra01')).toBe('Frankfurt 1');
-    });
   });
 
   describe('buildProviderLocationCatalog', () => {
@@ -42,16 +40,6 @@ describe('provider location utils', () => {
 
       expect(catalog.find((item) => item.id === 'fra1')?.name).toBe('Frankfurt 1');
       expect(catalog.length).toBeGreaterThan(0);
-    });
-  });
-
-  describe('resolveHetznerLocationNameFromMetadata', () => {
-    it('should prefer city from API metadata', () => {
-      expect(resolveHetznerLocationNameFromMetadata('fsn1', 'Falkenstein')).toBe('Falkenstein');
-    });
-
-    it('should fall back to static map when city is missing', () => {
-      expect(resolveHetznerLocationNameFromMetadata('hel1', undefined)).toBe('Helsinki');
     });
   });
 });

@@ -1,33 +1,37 @@
+import {
+  deliveryTermsFromColumns,
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  normalizeDocumentNote,
+} from '@decabill/documents-api';
+import {
+  DEFAULT_DOCUMENT_BRANDING,
+  DOCUMENT_BRANDING,
+  type DocumentBranding,
+  type DocumentBrandingApi,
+  type IssuerProfile,
+} from '@decabill/platform-api';
+import type { CustomerRecord } from '@decabill/profiles-api';
+import { localizeTaxNote } from '@decabill/tax-currency-api';
 import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
-import { Injectable, Optional } from '@nestjs/common';
+import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
-import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
-import {
-  type BillingDocumentBranding,
-  BillingDocumentBrandingConfigService,
-  DEFAULT_DOCUMENT_BRANDING,
-} from '../../services/billing-document-branding-config.service';
-import type { BillingIssuerConfig } from '../../services/billing-issuer-config.service';
 import {
   documentEnumLabel,
   documentLanguageOf,
   formatDocumentAmount,
   formatDocumentDate,
 } from '../../services/invoice-pdf-amount.util';
-import { localizeTaxNote } from '../../services/tax-treatment.service';
-import { resolveCountryDisplayName } from '../../utils/country-display-name.util';
-import { normalizeDocumentNote } from '../../utils/document-note.utils';
-import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } from '../../utils/document-terms.utils';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
 import { loadOfferPdfTemplate } from '../templates/offer-pdf-template.loader';
 import { describeOfferStartPrices } from '../utils/map-offer-line-items.util';
 
-import type { OfferPdfPresentationOptions } from './offer-pdf-presentation.util';
-import { buildOfferPdfPresentation } from './offer-pdf-presentation.util';
+import { buildOfferPdfPresentation, type OfferPdfPresentationOptions } from './offer-pdf-presentation.util';
 
 export interface OfferPdfViewModel {
   /** Output language of the document: read by the template's `{{t}}` labels (also `<html lang>`). */
@@ -82,20 +86,23 @@ export interface OfferPdfViewModel {
   sections: Array<{ heading: string; lines: string[] }>;
   authenticityShortSha?: string;
   /** Logo and accent color (`BILLING_DOCUMENT_*`). */
-  branding: BillingDocumentBranding;
+  branding: DocumentBranding;
 }
 
 @Injectable()
 export class OfferPdfTemplateService {
   private readonly compiledTemplate = billingPdfHandlebars.compile(loadOfferPdfTemplate());
 
-  constructor(@Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService) {}
+  constructor(
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
+    @Optional() @Inject(DOCUMENT_BRANDING) private readonly brandingConfig?: DocumentBrandingApi,
+  ) {}
 
   buildHtml(
     offer: OfferEntity,
     lineItems: OfferLineItemEntity[],
-    issuer: BillingIssuerConfig,
-    buyer: CustomerProfileEntity,
+    issuer: IssuerProfile,
+    buyer: CustomerRecord,
     presentation: OfferPdfPresentationOptions = buildOfferPdfPresentation(offer),
     authenticityShortSha?: string,
   ): string {
@@ -107,16 +114,16 @@ export class OfferPdfTemplateService {
   buildViewModel(
     offer: OfferEntity,
     lineItems: OfferLineItemEntity[],
-    issuer: BillingIssuerConfig,
-    buyer: CustomerProfileEntity,
+    issuer: IssuerProfile,
+    buyer: CustomerRecord,
     presentation: OfferPdfPresentationOptions = buildOfferPdfPresentation(offer),
     authenticityShortSha?: string,
   ): OfferPdfViewModel {
     const lang = presentation.language ?? documentLanguageOf(offer);
     const t = BILLING_MESSAGES.forLanguage(lang);
     const amount = (value: number | string | null | undefined) => formatDocumentAmount(value, lang);
-    const paymentTerms = formatPaymentTerms(offer.paymentDueDays, lang);
-    const deliveryTerms = formatDeliveryTerms(deliveryTermsFromColumns(offer), lang);
+    const paymentTerms = this.documentTerms.formatPaymentTerms(offer.paymentDueDays, lang);
+    const deliveryTerms = this.documentTerms.formatDeliveryTerms(deliveryTermsFromColumns(offer), lang);
     const note = normalizeDocumentNote(offer.note);
 
     return {
@@ -161,7 +168,7 @@ export class OfferPdfTemplateService {
     };
   }
 
-  private buildIssuerAddress(issuer: BillingIssuerConfig, language: OutputLanguage): OfferPdfViewModel['issuer'] {
+  private buildIssuerAddress(issuer: IssuerProfile, language: OutputLanguage): OfferPdfViewModel['issuer'] {
     const countryLine = resolveCountryDisplayName(issuer.country, language);
     const lines = [
       `${issuer.addressLine1}`,
@@ -179,7 +186,7 @@ export class OfferPdfTemplateService {
   }
 
   private buildBuyerAddress(
-    buyer: CustomerProfileEntity,
+    buyer: CustomerRecord,
     offer: OfferEntity,
     language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
   ): OfferPdfViewModel['buyer'] {

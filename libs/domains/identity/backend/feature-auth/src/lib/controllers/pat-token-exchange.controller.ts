@@ -17,7 +17,7 @@ export class PatTokenExchangeController {
   constructor(private readonly authService: AuthService) {}
 
   /** Exchange a personal access token for a machine JWT (`amr: pat`). Token-only; no email. */
-  @Public()
+  @Public({ reason: 'Exchanges an access token for a session', protectedBy: 'access token and request limit' })
   @Throttle(AUTH_SECRET_THROTTLE)
   @Post('token')
   @HttpCode(HttpStatus.OK)

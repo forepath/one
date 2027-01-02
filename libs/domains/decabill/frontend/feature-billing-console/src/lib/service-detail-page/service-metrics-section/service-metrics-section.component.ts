@@ -4,7 +4,6 @@ import {
   Component,
   DestroyRef,
   Input,
-  LOCALE_ID,
   OnChanges,
   computed,
   inject,
@@ -19,6 +18,10 @@ import {
   type ServiceMetricsResponse,
   type ServiceMetricsSource,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { BILLING_CHART_RESPONSIVE } from '@forepath/decabill/frontend/ui-billing-format';
+import { MetricRangeSelectorComponent } from '@forepath/decabill/frontend/ui-server-resources';
+import type { ChartLine } from '@forepath/decabill/frontend/util-contributor-host';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcBadgeComponent,
   FPC_CHART_AXIS,
@@ -32,31 +35,22 @@ import {
   fpcChart,
   fpcChartColors,
 } from '@forepath/shared/frontend/ui-components';
-import type {
-  ApexAnnotations,
-  ApexAxisChartSeries,
-  ApexChart,
-  ApexDataLabels,
-  ApexLegend,
-  ApexStroke,
-  ApexTooltip,
-  ApexXAxis,
-  ApexYAxis,
+import {
+  type ApexAnnotations,
+  type ApexAxisChartSeries,
+  type ApexChart,
+  type ApexDataLabels,
+  type ApexLegend,
+  type ApexStroke,
+  type ApexTooltip,
+  type ApexXAxis,
+  type ApexYAxis,
+  NgApexchartsModule,
 } from 'ng-apexcharts';
-import { NgApexchartsModule } from 'ng-apexcharts';
 import type { Subscription } from 'rxjs';
 
-import { BILLING_CHART_RESPONSIVE } from '../../billing-chart';
-import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
-import { MetricRangeSelectorComponent } from '../../shared/metric-range-selector/metric-range-selector.component';
-import { AlertThresholdsService } from '../alert-thresholds/alert-thresholds.service';
-import {
-  maxWithLines,
-  metricThresholdLines,
-  thresholdAnnotations,
-  type AlertThreshold,
-  type ThresholdLine,
-} from '../alert-thresholds/alert-thresholds.utils';
+import { chartLineAnnotations, maxWithLines, NO_CHART_LINES } from '../chart-lines/chart-lines.utils';
+import { ServiceChartLinesService } from '../chart-lines/service-chart-lines.service';
 
 import { formatMetricValue } from './service-metrics.format';
 
@@ -75,7 +69,7 @@ export interface RenderedMetricChart {
   yaxis: ApexYAxis;
   tooltip: ApexTooltip;
   legend: ApexLegend;
-  /** Thresholds of the Alerts add-on. */
+  /** Lines of contributors, for example thresholds. */
   annotations: ApexAnnotations;
   /** No sample in the time range yet: axes and legend only. */
   empty: boolean;
@@ -88,7 +82,7 @@ export interface RenderedMetricChart {
 export function renderMetricChart(
   chart: MetricChart,
   window?: Pick<ServiceMetricsResponse, 'from' | 'to'>,
-  thresholds: readonly ThresholdLine[] = [],
+  lines: readonly ChartLine[] = [],
 ): RenderedMetricChart {
   const empty = chart.series.every((s) => s.points.length === 0);
   const min = window ? Date.parse(window.from) : NaN;
@@ -126,8 +120,8 @@ export function renderMetricChart(
         ? { max: empty ? 100 : (max: number) => Math.max(100, Math.ceil(max)) }
         : empty
           ? { max: 4, tickAmount: 4 }
-          : thresholds.length > 0
-            ? { max: (max: number) => maxWithLines(max, thresholds) }
+          : lines.length > 0
+            ? { max: (max: number) => maxWithLines(max, lines) }
             : {}),
       labels: {
         style: FPC_CHART_LABEL_STYLE,
@@ -138,7 +132,7 @@ export function renderMetricChart(
     tooltip: { enabled: !empty, x: { format: 'dd MMM HH:mm' }, y: { formatter: format } },
     legend: { show: chart.series.length > 1, position: 'bottom' },
     // The axis of an empty chart is made up, so a line would have no meaning there.
-    annotations: thresholdAnnotations(empty && chart.unit !== 'percent' ? [] : thresholds),
+    annotations: chartLineAnnotations(empty && chart.unit !== 'percent' ? [] : lines),
   };
 }
 
@@ -150,7 +144,7 @@ export function renderMetricChart(
   selector: 'framework-service-metrics-section',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     CommonModule,
     NgApexchartsModule,
     FpcBadgeComponent,
@@ -176,10 +170,9 @@ export class ServiceMetricsSectionComponent implements OnChanges {
   private readonly service = inject(ServiceMetricsService);
   private readonly destroyRef = inject(DestroyRef);
   private request?: Subscription;
-  private thresholdRequest?: Subscription;
-  private readonly thresholdService = inject(AlertThresholdsService);
-  private readonly locale = inject(LOCALE_ID);
-  private readonly thresholds = signal<AlertThreshold[]>([]);
+  private lineRequest?: Subscription;
+  private readonly lineService = inject(ServiceChartLinesService);
+  private readonly lines = signal(NO_CHART_LINES);
 
   readonly responsive = BILLING_CHART_RESPONSIVE;
   readonly chartHeight = CHART_HEIGHT;
@@ -192,7 +185,7 @@ export class ServiceMetricsSectionComponent implements OnChanges {
 
   ngOnChanges(): void {
     this.load();
-    this.loadThresholds();
+    this.loadLines();
   }
 
   setRange(range: MetricRange): void {
@@ -223,13 +216,13 @@ export class ServiceMetricsSectionComponent implements OnChanges {
       });
   }
 
-  private loadThresholds(): void {
-    this.thresholdRequest?.unsubscribe();
-    this.thresholds.set([]);
-    this.thresholdRequest = this.thresholdService
-      .thresholds(this.subscriptionId, this.itemId, this.adminMode)
+  private loadLines(): void {
+    this.lineRequest?.unsubscribe();
+    this.lines.set(NO_CHART_LINES);
+    this.lineRequest = this.lineService
+      .lines(this.subscriptionId, this.itemId, this.adminMode)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((thresholds) => this.thresholds.set(thresholds));
+      .subscribe((lines) => this.lines.set(lines));
   }
 
   /** Sources that failed (shown as one-line notes with the reason). */
@@ -251,11 +244,7 @@ export class ServiceMetricsSectionComponent implements OnChanges {
       .filter((source) => source.status === 'ok')
       .flatMap((source) =>
         source.charts.map((chart) => ({
-          ...renderMetricChart(
-            chart,
-            this.data() ?? undefined,
-            metricThresholdLines(this.thresholds(), source, chart, this.locale),
-          ),
+          ...renderMetricChart(chart, this.data() ?? undefined, this.lines().listMetricLines(source, chart)),
           sourceLabel: this.sourceLabel(source),
           trackKey: `${source.sourceType}-${source.sourceKey}-${chart.key}`,
         })),

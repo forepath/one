@@ -1,0 +1,58 @@
+@if (error(); as message) {
+  <fpc-alert class="d-block mb-3" flush variant="danger" [message]="message" data-testid="domain-order-error" />
+}
+@if (loading()) {
+  <fpc-empty-state size="sm" loading />
+} @else if (accountMissing()) {
+  <fpc-alert variant="warning" data-testid="domain-order-account-missing">
+    <span i18n="@@domain-manager-accountRequired"
+      >This plan manages domains in your own registrar account. Add the account first.</span
+    >
+    <a class="ms-1" routerLink="/cloud-accounts/domains" target="_blank" rel="noopener"
+      ><span i18n="@@domain-manager-addAccount">Add domain account</span></a
+    >
+  </fpc-alert>
+} @else {
+  <decabill-domain-order-name
+    [form]="form()"
+    [(query)]="query"
+    [accounts]="accounts()"
+    [accountRequired]="accountMode() === 'required'"
+    [actions]="actions()"
+    [results]="results()"
+    [connectable]="connectable()"
+    [checking]="checking()"
+    (accountChosen)="chooseAccount($event)"
+    (actionChosen)="chooseAction($event)"
+    (checkRequested)="check()"
+    (changed)="set($event)"
+  />
+  @if (form().action !== 'connect') {
+    <decabill-domain-order-contacts
+      [form]="form()"
+      [contacts]="contacts()"
+      [missingFields]="missingFields()"
+      [privacyOffered]="privacyOffered()"
+      [(otherContacts)]="otherContacts"
+      (contactRequested)="openContact($event)"
+      (changed)="set($event)"
+    />
+  }
+  <decabill-domain-order-dns
+    [form]="form()"
+    [accounts]="dnsAccounts()"
+    [accountRequired]="dnsAccountMode() === 'required'"
+    (changed)="set($event)"
+  />
+}
+
+<!-- Rendered next to the wizard (context.dialogHost). -->
+<ng-template #contactDialog>
+  <decabill-domain-contact-modal
+    [open]="contactOpen()"
+    (openChange)="onContactOpenChange($event)"
+    [contact]="editingContact()"
+    [fields]="contactFields()"
+    (saved)="onContactSaved($event)"
+  />
+</ng-template>

@@ -18,6 +18,8 @@ Resetting removes the override, so the next layer applies again; the environment
 
 Access: billing admins manage the tenant settings of their own tenant. Admins of tenants listed in `TENANTS_ALLOW_GLOBAL_VIEWS` also manage the overrides for all tenants and the settings of every configured tenant (tenant switch in the page header). API: `GET/PUT/DELETE /api/admin/billing/settings[/:settingKey]?level=global|tenant&viewTenantId=…` (scope `settings:admin`).
 
+If somebody else changes the same value while you are editing it, nothing is overwritten: the console shows both values and you decide which one stays. Changes made by others appear on the open page by themselves, and your unsaved input is kept. API callers can send the field `version` of a setting in the header `X-Entry-Version`; if the setting has changed since, the answer is `409` with the code `ENTRY_CHANGED`.
+
 The sidebar section **Providers** holds the credentials and options of the providers, one category per provider kind: **Provisioning** (`HETZNER_API_TOKEN`, `DIGITALOCEAN_API_TOKEN`, `VULTR_API_KEY`, `LINODE_API_TOKEN`, `AWS_PROVISIONING_*`, `AZURE_PROVISIONING_*`, `DATAFOREST_*`), **DNS** (`BILLING_DEFAULT_DNS_PROVIDER`, Cloudflare settings, legacy hostname zone), **Payment** (`STRIPE_*`), **Postal** (`PINGEN_*`) and **Collection**. Within a category, settings are grouped per provider. The sidebar section **Add-ons** below it has one tab per add-on module with its declared settings, named after the module (e.g. **Containers** `BILLING_CONTAINER_MANAGER_*`, **Antivirus** `BILLING_ANTIVIRUS_*`, **Updates** `BILLING_UPDATE_MANAGER_*`, **Network** `BILLING_NETWORK_MANAGER_*`, **Application Store** `BILLING_APP_STORE_*`). The SSH key of template repositories is environment-only: `BILLING_APP_STORE_SSH_PRIVATE_KEY` (with `BILLING_APP_STORE_SSH_KNOWN_HOSTS` for SSH hosts other than github.com), see [Application Store](../features/application-store.md#template-repositories). Provider plugins and add-on modules can add their own settings there (see [Dynamic provider plugins](../features/dynamic-provider-plugins.md#provider-settings)).
 
 Values are stored in `billing_settings_overrides`, encrypted with `ENCRYPTION_KEY` (AES-256-GCM). Secret settings are write-only: the API never returns their values, and tenant admins without global access do not see the values they inherit (only that one is configured and from which layer).
@@ -312,6 +314,9 @@ The `STRIPE_*` settings are listed in the console under **Providers → Payment*
 | `DYNAMIC_PROVIDERS_FAIL_FAST`                  | Abort startup if critical dynamic provider fails                                                                                                                                               |
 | `DYNAMIC_PROVIDER_PLUGIN_PATH`                 | Plugin root (e.g. `/var/lib/forepath/provider-plugins`)                                                                                                                                        |
 | `DYNAMIC_PROVIDER_PLUGIN_INSTALL`              | `npm install` targets at container startup                                                                                                                                                     |
+| `DECABILL_CONTRIBUTORS`                        | Packages to load next to the application, separated by commas (optional, see [Packages](../features/packages.md))                                                                              |
+| `DECABILL_CONTRIBUTORS_CONFIRMED`              | Checksums of packages without a trusted signature that may run                                                                                                                                 |
+| `CONTRIBUTOR_TRUSTED_KEYS`                     | Public keys (PEM) of publishers whose packages run without a question                                                                                                                          |
 
 ### Email (SMTP)
 
@@ -502,6 +507,8 @@ These variables control repeatable **coordinator** intervals in milliseconds:
 | `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS`           | `120000`        | Mid-life / teardown addon SSH script timeout                                      |
 | `BILLING_ADDON_METRICS_COLLECT_INTERVAL`         | `300000`        | Add-on metrics scripts over SSH                                                   |
 | `BILLING_ADDON_METRICS_RETENTION_DAYS`           | `30`            | Add-on metric sample retention (days)                                             |
+| `BILLING_CONTAINER_MANAGER_COLLECT_INTERVAL`     | `60000`         | Containers usage collection interval (ms, 15s to 24h)                             |
+| `BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY`  | `3`             | Parallel servers during the collection of Containers                              |
 | `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS` | `30`            | Containers usage sample retention (days)                                          |
 | `BILLING_ANTIVIRUS_COLLECT_INTERVAL`             | `300000`        | Antivirus status collection (ms)                                                  |
 | `BILLING_ANTIVIRUS_COLLECT_CONCURRENCY`          | `3`             | Parallel antivirus status requests                                                |
@@ -563,17 +570,18 @@ See **[Background Jobs](./background-jobs.md)** for queue roles and job names.
 
 ### Runtime Configuration (`CONFIG`)
 
-| Variable                     | Description                                                                                                                                |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CONFIG`                     | URL to remote JSON merged at runtime via `/config` (repo examples: `configs/<domain>/billing.json`, `landingpage.json`)                    |
-| `CONFIG_ALLOWED_HOSTS`       | Hostname allowlist for `CONFIG`. **Required in production** when `CONFIG` is set                                                           |
-| `CONFIG_ALLOW_INSECURE_HTTP` | Allow `http://` CONFIG URLs in production when `true` (default `false`)                                                                    |
-| `CONFIG_ALLOW_INTERNAL_HOST` | Allow private/loopback CONFIG targets when `true` (default `false`)                                                                        |
-| `CONFIG_FETCH_TIMEOUT_MS`    | Fetch timeout (default `10000`)                                                                                                            |
-| `CONFIG_FETCH_MAX_BYTES`     | Max response size (default `262144`)                                                                                                       |
-| `CONFIG_JSON_MAX_DEPTH`      | Max JSON depth (default `12`)                                                                                                              |
-| `CONFIG_JSON_MAX_KEYS`       | Max JSON keys (default `512`)                                                                                                              |
-| `CONFIG_CACHE_TTL_MS`        | In-process CONFIG success-cache TTL in ms (default `60000`; `0` disables). Also used when injecting warm config into console `index.html`. |
+| Variable                     | Description                                                                                                                                                                            |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CONFIG`                     | URL to remote JSON merged at runtime via `/config` (repo examples: `configs/<domain>/billing.json`, `landingpage.json`)                                                                |
+| `CONFIG_ALLOWED_HOSTS`       | Hostname allowlist for `CONFIG`. **Required in production** when `CONFIG` is set                                                                                                       |
+| `CONSOLE_PARTS_API_URL`      | Billing console only: address of the billing manager API from which the server fetches the [pages of packages](../features/packages.md). Default: `billing.urls.restApi` from `CONFIG` |
+| `CONFIG_ALLOW_INSECURE_HTTP` | Allow `http://` CONFIG URLs in production when `true` (default `false`)                                                                                                                |
+| `CONFIG_ALLOW_INTERNAL_HOST` | Allow private/loopback CONFIG targets when `true` (default `false`)                                                                                                                    |
+| `CONFIG_FETCH_TIMEOUT_MS`    | Fetch timeout (default `10000`)                                                                                                                                                        |
+| `CONFIG_FETCH_MAX_BYTES`     | Max response size (default `262144`)                                                                                                                                                   |
+| `CONFIG_JSON_MAX_DEPTH`      | Max JSON depth (default `12`)                                                                                                                                                          |
+| `CONFIG_JSON_MAX_KEYS`       | Max JSON keys (default `512`)                                                                                                                                                          |
+| `CONFIG_CACHE_TTL_MS`        | In-process CONFIG success-cache TTL in ms (default `60000`; `0` disables). Also used when injecting warm config into console `index.html`.                                             |
 
 The links to the legal disclosure, terms of service, privacy policy and status page (sign-in pages, bottom of the console pages, end of the docs pages) come from `cookieConsent.urls` (`legalDisclosure`, `terms`, `privacyPolicy`, `status`). Installations with their own legal pages set their URLs there; an empty string hides a link. In apps with a cookie prompt, a "Cookie Settings" link follows, which reopens the prompt; it does not appear when `cookieConsent.enabled` is `false`. The status link also appears in the landing page footer.
 
@@ -625,21 +633,25 @@ The bundled Compose stacks run **[Valkey](https://valkey.io)**, the open-source,
 
 Used by **backend billing manager only**. See **[Background Jobs](./background-jobs.md)**.
 
-| Variable                    | Description                                                                                                          | Default                                                                 |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `VALKEY_HOST`               | Valkey host                                                                                                          | `localhost` (compose: `valkey`)                                         |
-| `VALKEY_PORT`               | Valkey port inside container/network                                                                                 | `6379`                                                                  |
-| `VALKEY_HOST_PORT`          | Host port published by compose                                                                                       | `6380`                                                                  |
-| `VALKEY_PASSWORD`           | Optional password                                                                                                    | empty                                                                   |
-| `VALKEY_DB`                 | Valkey DB index                                                                                                      | `0`                                                                     |
-| `VALKEY_KEY_PREFIX`         | Key prefix                                                                                                           | `decabill-billing`                                                      |
-| `CACHE_CLIENT`              | Client library for all Valkey connections (BullMQ queues, caches, update state): `glide` (Valkey GLIDE) or `ioredis` | `glide`                                                                 |
-| `QUEUE_ROLE`                | `api`, `scheduler`, `worker`, or `all`                                                                               | `all` locally; `api` in API container                                   |
-| `QUEUE_WORKER_CONCURRENCY`  | Worker concurrency                                                                                                   | `5`                                                                     |
-| `QUEUE_BULL_BOARD_ENABLED`  | Enable Bull Board on API / `all`                                                                                     | `true` in dev API compose                                               |
-| `QUEUE_BULL_BOARD_PATH`     | Bull Board path                                                                                                      | `/admin/queues`                                                         |
-| `QUEUE_BULL_BOARD_USERNAME` | Bull Board HTTP Basic user                                                                                           | `admin` in development / test; required otherwise when Bull Board is on |
-| `QUEUE_BULL_BOARD_PASSWORD` | Bull Board HTTP Basic password                                                                                       | required in production                                                  |
+| Variable                           | Description                                                                                                          | Default                                                                 |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `VALKEY_HOST`                      | Valkey host                                                                                                          | `localhost` (compose: `valkey`)                                         |
+| `VALKEY_PORT`                      | Valkey port inside container/network                                                                                 | `6379`                                                                  |
+| `VALKEY_HOST_PORT`                 | Host port published by compose                                                                                       | `6380`                                                                  |
+| `VALKEY_PASSWORD`                  | Optional password                                                                                                    | empty                                                                   |
+| `VALKEY_DB`                        | Valkey DB index                                                                                                      | `0`                                                                     |
+| `VALKEY_KEY_PREFIX`                | Key prefix                                                                                                           | `decabill-billing`                                                      |
+| `CACHE_CLIENT`                     | Client library for all Valkey connections (BullMQ queues, caches, update state): `glide` (Valkey GLIDE) or `ioredis` | `glide`                                                                 |
+| `QUEUE_ROLE`                       | `api`, `scheduler`, `worker`, or `all`                                                                               | `all` locally; `api` in API container                                   |
+| `QUEUE_WORKER_CONCURRENCY`         | Parallel jobs of a queue without a value of its own                                                                  | `5`                                                                     |
+| `QUEUE_WORKER_CONCURRENCY_<QUEUE>` | Parallel jobs of one queue, see [Queues](./background-jobs.md#queues)                                                | see the table of queues                                                 |
+| `QUEUE_WORKER_QUEUES`              | Queues this worker serves, separated by commas                                                                       | empty (all)                                                             |
+| `QUEUE_HISTORY_CLEANUP_INTERVAL`   | How often finished jobs past their time are deleted                                                                  | `1h`                                                                    |
+| `DB_POOL_SIZE`                     | Database connections per process                                                                                     | `20`                                                                    |
+| `QUEUE_BULL_BOARD_ENABLED`         | Enable Bull Board on API / `all`                                                                                     | `false`                                                                 |
+| `QUEUE_BULL_BOARD_PATH`            | Bull Board path                                                                                                      | `/admin/queues`                                                         |
+| `QUEUE_BULL_BOARD_USERNAME`        | Bull Board HTTP Basic user                                                                                           | `admin` in development / test; required otherwise when Bull Board is on |
+| `QUEUE_BULL_BOARD_PASSWORD`        | Bull Board HTTP Basic password                                                                                       | empty; required when Bull Board is on                                   |
 
 ## OpenSearch (Search Indexes)
 

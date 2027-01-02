@@ -1,18 +1,22 @@
+import { CUSTOMER_CURRENCIES, type CustomerCurrenciesApi } from '@decabill/profiles-api';
+import {
+  CATALOG_PRICES,
+  type CatalogPricesApi,
+  CatalogPriceTargetType,
+  CURRENCY_PRICING,
+  type CurrencyPricingApi,
+} from '@decabill/tax-currency-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
-import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
 import { servicePlanArticleMode, type ServicePlanEntity } from '../../entities/service-plan.entity';
 import type { InventoryArticleImageEntity } from '../../inventory/entities/inventory-article-image.entity';
 import { InventoryArticleEntity } from '../../inventory/entities/inventory-article.entity';
 import { InventoryArticleImagesService } from '../../inventory/services/inventory-article-images.service';
 import { toNumberOrNull } from '../../inventory/utils/inventory-query.utils';
-import { CatalogPricesRepository } from '../../repositories/catalog-prices.repository';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
-import { CurrencyPricingService } from '../../services/currency-pricing.service';
-import { CustomerCurrencyService } from '../../services/customer-currency.service';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { OrderHandling, ShopStockStatus } from '../constants/shop.constants';
 import type { ShopArticleResponseDto, ShopArticlesPageDto, ShopPlanArticlesResponseDto } from '../dto/shop.dto';
 
@@ -32,9 +36,9 @@ export class ShopCatalogService {
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly reservations: InventoryReservationService,
     private readonly images: InventoryArticleImagesService,
-    private readonly catalogPrices: CatalogPricesRepository,
-    private readonly currencyPricing: CurrencyPricingService,
-    @Optional() private readonly customerCurrency?: CustomerCurrencyService,
+    @Inject(CATALOG_PRICES) private readonly catalogPrices: CatalogPricesApi,
+    @Inject(CURRENCY_PRICING) private readonly currencyPricing: CurrencyPricingApi,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency?: CustomerCurrenciesApi,
   ) {}
 
   async list(
@@ -199,25 +203,22 @@ export class ShopCatalogService {
    */
   async pricesIn(rows: InventoryArticleEntity[], currency: string): Promise<Map<string, number | null>> {
     const out = new Map<string, number | null>();
-    const explicit = new Map(
-      (
-        await this.catalogPrices.findForTargets(
-          CatalogPriceTargetType.INVENTORY_ARTICLE,
-          rows.map((row) => row.id),
-          currency,
-        )
-      ).map((price) => [price.targetId, Number(price.amount)]),
+    const explicit = await this.catalogPrices.listForTargets(
+      CatalogPriceTargetType.INVENTORY_ARTICLE,
+      rows.map((row) => row.id),
+      currency,
     );
 
     for (const row of rows) {
       const own = toNumberOrNull(row.salesPriceNet);
+      const fixed = explicit.get(row.id)?.[0];
 
       if (own === null) {
         out.set(row.id, null);
       } else if (normalizeCurrency(row.currency) === currency) {
         out.set(row.id, own);
-      } else if (explicit.has(row.id)) {
-        out.set(row.id, explicit.get(row.id)!);
+      } else if (fixed) {
+        out.set(row.id, fixed.amount);
       } else {
         const converted = await this.currencyPricing
           .convert(own, row.currency, currency, CatalogPriceTargetType.INVENTORY_ARTICLE)

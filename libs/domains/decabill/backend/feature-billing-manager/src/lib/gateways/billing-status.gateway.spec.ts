@@ -5,8 +5,8 @@ import type { Socket } from 'socket.io';
 
 import { SubscriptionStatus } from '../entities/subscription.entity';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { SubscriptionItemServerService } from '../services/subscription-item-server.service';
 import { SubscriptionService } from '../services/subscription.service';
+import { SubscriptionItemServerService } from '../subscriptions/services/subscription-item-server.service';
 
 import { BillingMeterRealtimeService } from './billing-meter-realtime.service';
 import { BillingStatusGateway } from './billing-status.gateway';

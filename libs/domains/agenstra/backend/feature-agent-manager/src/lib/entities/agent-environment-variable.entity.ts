@@ -1,15 +1,5 @@
 import { createAes256GcmTransformer } from '@forepath/shared/backend';
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
-
-import { AgentEntity } from './agent.entity';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 /**
  * Agent environment variable entity representing an environment variable bound to an agent.
@@ -22,10 +12,6 @@ export class AgentEnvironmentVariableEntity {
 
   @Column({ type: 'uuid', name: 'agent_id' })
   agentId!: string;
-
-  @ManyToOne(() => AgentEntity, { onDelete: 'CASCADE', onUpdate: 'CASCADE' })
-  @JoinColumn({ name: 'agent_id' })
-  agent!: AgentEntity;
 
   @Column({ type: 'varchar', length: 255, name: 'variable' })
   variable!: string;

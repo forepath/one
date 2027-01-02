@@ -10,42 +10,28 @@ import type { FpcBadgeTone, FpcTableState } from '@forepath/shared/frontend/ui-c
 
 export const SHIPMENT_STATUSES: readonly ShipmentStatus[] = ['open', 'shipped', 'delivered'];
 
-export const SHIPMENT_CARRIERS: readonly ShipmentCarrier[] = [
-  'dhl',
-  'dpd',
-  'gls',
-  'ups',
-  'hermes',
-  'fedex',
-  'deutsche_post',
-  'other',
-];
+/** Name of a delivery service. Codes of services that are not offered any more stay as they are. */
+export function getShipmentCarrierLabel(
+  carrier: string | null | undefined,
+  carriers: readonly ShipmentCarrier[] = [],
+): string {
+  if (carrier === 'other') return $localize`:@@featureShipments-carrierOther:Other`;
 
-/** Carrier names are brands (not translated); only "Other" is. */
-export function getShipmentCarrierLabel(carrier: ShipmentCarrier | string | null | undefined): string {
-  switch (carrier) {
-    case 'dhl':
-      return 'DHL';
-    case 'dpd':
-      return 'DPD';
-    case 'gls':
-      return 'GLS';
-    case 'ups':
-      return 'UPS';
-    case 'hermes':
-      return 'Hermes';
-    case 'fedex':
-      return 'FedEx';
-    case 'deutsche_post':
-      return 'Deutsche Post';
-    case 'other':
-      return $localize`:@@featureShipments-carrierOther:Other`;
-    default:
-      return carrier ?? '';
-  }
+  return carriers.find(({ code }) => code === carrier)?.label ?? carrier ?? '';
 }
 
-/** Display name of a shipment's carrier (the backend label, else the carrier code's label), empty when unset. */
+/** What can be chosen: the offered services, the current one even if it is not offered any more, and "Other". */
+export function shipmentCarrierOptions(
+  carriers: readonly ShipmentCarrier[],
+  current: string,
+): readonly ShipmentCarrier[] {
+  const codes = carriers.map(({ code }) => code);
+  const former = current && current !== 'other' && !codes.includes(current) ? [current] : [];
+
+  return [...codes, ...former, 'other'].map((code) => ({ code, label: getShipmentCarrierLabel(code, carriers) }));
+}
+
+/** Display name of a shipment's carrier (the label of the server, else the code), empty when unset. */
 export function shipmentCarrierText(shipment: Pick<Shipment, 'carrier' | 'carrierLabel' | 'carrierName'>): string {
   return shipment.carrierLabel?.trim() || shipment.carrierName?.trim() || getShipmentCarrierLabel(shipment.carrier);
 }
@@ -94,7 +80,8 @@ export function shipmentState(status: ShipmentStatus): FpcTableState {
 
 /** Draft of the carrier / tracking dialogs (empty strings for unset fields). */
 export interface ShipmentCarrierForm {
-  carrier: ShipmentCarrier | '';
+  /** Code of the delivery service, `other`, or empty. */
+  carrier: string;
   carrierName: string;
   trackingNumber: string;
   trackingUrl: string;

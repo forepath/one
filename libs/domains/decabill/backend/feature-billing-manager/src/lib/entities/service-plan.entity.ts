@@ -1,3 +1,5 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
+import { TaxCategory } from '@decabill/tax-currency-api';
 import {
   Column,
   CreateDateColumn,
@@ -8,8 +10,6 @@ import {
   JoinColumn,
 } from 'typeorm';
 
-import { DeliveryTermsCode } from '../constants/document-terms.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
 import { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
 
 import { ServiceTypeEntity } from './service-type.entity';

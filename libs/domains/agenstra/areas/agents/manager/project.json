@@ -1,0 +1,14 @@
+{
+  "name": "agenstra-area-agents-manager",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/areas/agents/manager/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:backend",
+    "type:area",
+    "area:agents",
+    "license:agpl"
+  ],
+  "targets": {}
+}

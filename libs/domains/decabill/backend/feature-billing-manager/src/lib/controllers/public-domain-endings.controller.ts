@@ -10,7 +10,7 @@ export const PUBLIC_DOMAIN_ENDINGS_THROTTLE = { default: { limit: 30, ttl: 60_00
 
 /** Domain endings with their prices for websites. Read only; the availability of names is never checked here. */
 @Controller('public/domain-endings')
-@Public()
+@Public({ reason: 'The website shows the domain endings', protectedBy: 'only published plans, and request limit' })
 @Throttle(PUBLIC_DOMAIN_ENDINGS_THROTTLE)
 export class PublicDomainEndingsController {
   constructor(private readonly endings: PublicDomainEndingsService) {}

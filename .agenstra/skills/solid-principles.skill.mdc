@@ -1,180 +1,73 @@
 ---
 id: solid-principles
-name: SOLID Principles Application
-description: How to apply SOLID principles in practice
+name: Dividing Code in Practice
+description: How to split classes and depend on interfaces, with examples from Decabill and Agenstra
 ---
-# SOLID Principles in Practice
+# Dividing Code in Practice
 
-## Single Responsibility Principle (SRP)
+Use this skill when a class or component grows too large, or when a change touches the same `if` in many places.
 
-**Definition:** A class should have only one reason to change.
+## One reason to change
 
-**Recognizing SRP Violations:**
-- Class doing too many things
-- Difficulty naming the class
-- Changes to different requirements affect same class
-- Test requires mocking many dependencies
+Signs that it is time to split: the name needs an "and", the constructor gets more than about seven parts, or a test has to replace things the case is not about.
 
-**Example Violation:**
-```java
-class User {
-  void saveToDatabase() { }
-  void sendEmail() { }
-  void generateReport() { }
+```ts
+// Before: everything about offers
+class OffersService {
+  issue() {}
+  renderPdf() {}
+  remindCustomers() {}
+}
+
+// After: one class per task
+class OfferIssueService {}
+class OfferPdfService {}
+class OfferReminderService {}
+```
+
+Move calculations without side effects to `utils/` first. What remains is often small enough.
+
+## New cases without changing old ones
+
+```ts
+// Before: every new provider changes this function
+if (provider === 'hetzner') return hetznerRegions();
+if (provider === 'aws') return awsRegions();
+
+// After: the provider brings the answer
+interface ServerProvider {
+  readonly key: string;
+  listRegions(): Promise<Region[]>;
 }
 ```
 
-**Solution - Separate Concerns:**
-```java
-class User { /* user data only */ }
-class UserRepository { void save(User) { } }
-class EmailService { void sendEmail(String) { } }
-class ReportGenerator { void generate(User) { } }
-```
+The list of providers is filled at the start of the application. The code that uses it does not know their names.
 
-## Open/Closed Principle (OCP)
+## A stand-in behaves like the original
 
-**Definition:** Open for extension, closed for modification.
+Everybody who uses a `ServerProvider` relies on its description. If a provider cannot do something, it says so before (`supports.snapshots: false`), instead of throwing an error when it is called.
 
-**Recognizing OCP Violations:**
-- Adding new features requires modifying existing classes
-- Switch statements checking types
-- Conditional logic based on type
+## Small interfaces
 
-**Example Violation:**
-```java
-class PaymentProcessor {
-  void process(Payment payment) {
-    if (payment instanceof CreditCard) { /* process CC */ }
-    else if (payment instanceof PayPal) { /* process PayPal */ }
-  }
+An area offers in its `api` part only what others call. Two callers with different needs get two interfaces.
+
+## Depend on what you need, not on who delivers it
+
+Invoices have to be booked, but they do not know accounting. So invoices describe what they need, and accounting delivers it:
+
+```ts
+// Front door of invoices
+export interface InvoicePosting {
+  post(invoiceId: string): Promise<void>;
+}
+
+// Accounting fills it
+@Injectable()
+export class AccountingInvoicePosting implements InvoicePosting {
+  async post(invoiceId: string): Promise<void> {}
 }
 ```
 
-**Solution - Use Polymorphism:**
-```java
-interface PaymentMethod {
-  void process(Payment payment);
-}
+## When not to split
 
-class CreditCardProcessor implements PaymentMethod { }
-class PayPalProcessor implements PaymentMethod { }
-
-class PaymentProcessor {
-  void process(PaymentMethod method, Payment payment) {
-    method.process(payment);
-  }
-}
-```
-
-## Liskov Substitution Principle (LSP)
-
-**Definition:** Derived classes should be substitutable for base classes.
-
-**Recognizing LSP Violations:**
-- Downcasting required
-- Subclass throws different exceptions
-- Subclass changes semantics of base method
-- Tests fail when swapping implementations
-
-**Example Violation:**
-```java
-class Bird {
-  void fly() { }
-}
-
-class Penguin extends Bird {
-  @Override
-  void fly() {
-    throw new UnsupportedOperationException("Cannot fly");
-  }
-}
-```
-
-**Solution - Correct Abstraction:**
-```java
-interface Flyer {
-  void fly();
-}
-
-interface Swimmer {
-  void swim();
-}
-
-class Bird implements Flyer { }
-class Penguin implements Swimmer { }
-```
-
-## Interface Segregation Principle (ISP)
-
-**Definition:** Clients should depend on small, focused interfaces.
-
-**Recognizing ISP Violations:**
-- Interfaces with many methods
-- Implementations that throw NotImplementedError
-- Clients don't use all interface methods
-
-**Example Violation:**
-```java
-interface Worker {
-  void work();
-  void eat();
-  void sleep();
-}
-```
-
-**Solution - Segregate Interfaces:**
-```java
-interface Workable {
-  void work();
-}
-
-interface Eatable {
-  void eat();
-}
-
-interface Sleepable {
-  void sleep();
-}
-
-class Robot implements Workable { }
-class Human implements Workable, Eatable, Sleepable { }
-```
-
-## Dependency Inversion Principle (DIP)
-
-**Definition:** Depend on abstractions, not concrete implementations.
-
-**Recognizing DIP Violations:**
-- Creating dependencies with `new`
-- Hard to test due to tight coupling
-- Difficult to swap implementations
-- Changes to implementation affect consumers
-
-**Example Violation:**
-```java
-class UserService {
-  private MySQLDatabase db = new MySQLDatabase();
-
-  void saveUser(User user) {
-    db.save(user);
-  }
-}
-```
-
-**Solution - Inject Abstractions:**
-```java
-class UserService {
-  private Database db;
-
-  UserService(Database db) {
-    this.db = db;
-  }
-
-  void saveUser(User user) {
-    db.save(user);
-  }
-}
-
-// Can now inject any Database implementation
-```
+Two places that look similar today may change for different reasons tomorrow. Share code when the third one appears, or when a difference between them would be a mistake.

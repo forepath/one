@@ -1,10 +1,7 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { DEFAULT_DOCUMENT_BRANDING, DOCUMENT_BRANDING, type DocumentBrandingApi } from '@decabill/platform-api';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import { billingPdfHandlebars } from '../../i18n/billing-messages';
-import {
-  BillingDocumentBrandingConfigService,
-  DEFAULT_DOCUMENT_BRANDING,
-} from '../../services/billing-document-branding-config.service';
 import { loadEffortReportPdfTemplate } from '../../templates/effort-report-pdf-template.loader';
 
 import type { ProjectEffortReportViewModel } from './project-effort-report-pdf-view.model';
@@ -13,7 +10,7 @@ import type { ProjectEffortReportViewModel } from './project-effort-report-pdf-v
 export class ProjectEffortReportPdfTemplateService {
   private readonly compiledTemplate = billingPdfHandlebars.compile(loadEffortReportPdfTemplate());
 
-  constructor(@Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService) {}
+  constructor(@Optional() @Inject(DOCUMENT_BRANDING) private readonly brandingConfig?: DocumentBrandingApi) {}
 
   buildHtml(viewModel: ProjectEffortReportViewModel): string {
     return this.compiledTemplate({ ...this.buildViewModel(viewModel), lang: viewModel.lang ?? 'en' });

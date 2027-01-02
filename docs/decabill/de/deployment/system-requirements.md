@@ -111,15 +111,15 @@ Planen Sie Reserven für gleichzeitigen REST-Traffic und WebSocket-Verbindungen 
 
 ### Worker (`QUEUE_ROLE=worker`)
 
-Verarbeitet einzelne BullMQ-Jobs: Abrechnungszyklen, Ablauf, Erinnerungen, Bereitstellung, Rechnungs-PDFs, SSH-Stack-Updates und DATEV-Exporteinheiten. Standardwert **`QUEUE_WORKER_CONCURRENCY=5`**.
+Verarbeitet einzelne BullMQ-Jobs: Abrechnungszyklen, Ablauf, Erinnerungen, Bereitstellung, Rechnungs-PDFs, SSH-Stack-Updates und DATEV-Exporteinheiten. Jede Queue hat ihre eigene Anzahl gleichzeitiger Jobs (siehe [Queues](./background-jobs.md#queues)).
 
 | Profil              | vCPU | Speicherlimit | Hinweise                                              |
 | ------------------- | ---- | ------------- | ----------------------------------------------------- |
-| Lokal / Staging     | 1    | 2 GiB         | `QUEUE_WORKER_CONCURRENCY=2` auf Laptops ausreichend  |
+| Lokal / Staging     | 1    | 2 GiB         |                                                       |
 | Produktion (leicht) | 1-2  | 2-4 GiB       | Überwiegend E-Mails und Status-Polling                |
 | Produktion (schwer) | 2-4  | 4-8 GiB       | Bereitstellung, PDF-Batches oder hohe Nebenläufigkeit |
 
-Skalieren Sie **Worker-Replikate** horizontal. Stimmen Sie `QUEUE_WORKER_CONCURRENCY` auf die CPU-Anzahl und die Rate Limits externer APIs ab (Stripe, Cloud-Provider).
+Skalieren Sie **Worker-Replikate** horizontal. Stimmen Sie `QUEUE_WORKER_CONCURRENCY_<QUEUE>` auf die CPU-Anzahl und die Rate Limits externer APIs ab (Stripe, Cloud-Provider).
 
 ### Scheduler (`QUEUE_ROLE=scheduler`)
 

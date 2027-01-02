@@ -59,6 +59,12 @@ function autoMock(base: Record<string, unknown> = {}): unknown {
   });
 }
 
+const PROVIDERS = [
+  { key: 'github', displayName: 'GitHub Actions', icon: 'github', authTypes: ['app', 'token'] },
+  { key: 'gitlab', displayName: 'GitLab CI/CD', icon: 'gitlab', authTypes: ['token'] },
+  { key: 'bitbucket', displayName: 'Bitbucket Pipelines', icon: 'bucket', authTypes: ['token'] },
+].map((provider) => ({ ...provider, requiresBaseUrl: false, requiresUsername: provider.key === 'bitbucket' }));
+
 describe('DeploymentConnectionsAdminComponent', () => {
   let fixture: ComponentFixture<DeploymentConnectionsAdminComponent>;
   let facade: Record<string, jest.Mock> & { saving$: BehaviorSubject<boolean>; error$: BehaviorSubject<string | null> };
@@ -69,6 +75,8 @@ describe('DeploymentConnectionsAdminComponent', () => {
   beforeEach(async () => {
     facade = autoMock({
       connections$: new BehaviorSubject([connection()]),
+      providers$: new BehaviorSubject(PROVIDERS),
+      loadProviders: jest.fn(),
       hasNext$: new BehaviorSubject(false),
       loading$: new BehaviorSubject(false),
       saving$: new BehaviorSubject(false),
@@ -126,7 +134,7 @@ describe('DeploymentConnectionsAdminComponent', () => {
     component.openCreate();
     component.onProviderChange('gitlab');
     expect(component.form().authType).toBe('token');
-    expect(component.authTypes()).toEqual(['token']);
+    expect(component.provider().authTypes).toEqual(['token']);
     component.patchForm({ label: 'GitLab', token: 'glpat' });
     expect(component.formError()).toBeNull();
     component.onSave();
@@ -145,6 +153,41 @@ describe('DeploymentConnectionsAdminComponent', () => {
     facade.saving$.next(false);
     fixture.detectChanges();
     expect(component.editorOpen()).toBe(false);
+  });
+
+  it('offers the pipelines of packages with what they need', () => {
+    const component = fixture.componentInstance;
+
+    expect(facade['loadProviders']).toHaveBeenCalled();
+    component.openCreate();
+    expect(component.form().provider).toBe('github');
+    component.onProviderChange('bitbucket');
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const options = [...element.querySelectorAll('[data-testid="deployment-connection-provider"] option')];
+
+    expect(options.map((option) => option.textContent?.trim())).toEqual([
+      'GitHub Actions',
+      'GitLab CI/CD',
+      'Bitbucket Pipelines',
+    ]);
+    expect(element.querySelector('[data-testid="deployment-connection-username"]')).not.toBeNull();
+    expect(component.providerIcon('bitbucket')).toBe('bucket');
+  });
+
+  it('still shows the provider of a connection that is no longer installed', () => {
+    const component = fixture.componentInstance;
+
+    component.openEdit(connection({ provider: 'drone', providerName: 'Drone', authType: 'token' }));
+    fixture.detectChanges();
+
+    const select = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="deployment-connection-provider"]',
+    );
+
+    expect(select?.textContent).toContain('Drone');
+    expect(component.formError()).toBeNull();
   });
 
   it('keeps stored secrets on edit', () => {

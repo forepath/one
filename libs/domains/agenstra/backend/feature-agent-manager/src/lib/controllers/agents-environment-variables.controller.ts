@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import {
   Body,
   Controller,
@@ -22,6 +23,7 @@ import { AgentEnvironmentVariablesService } from '../services/agent-environment-
  * Controller for agent environment variables management endpoints.
  * Provides CRUD operations for agent environment variables.
  */
+@ServiceAccess()
 @Controller('agents/:agentId/environment')
 export class AgentsEnvironmentVariablesController {
   constructor(private readonly agentEnvironmentVariablesService: AgentEnvironmentVariablesService) {}

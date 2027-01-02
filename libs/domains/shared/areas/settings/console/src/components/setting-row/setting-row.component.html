@@ -1,0 +1,87 @@
+<div class="setting-row" [class.setting-row--changed]="isChanged()" [attr.data-testid]="'setting-row-' + setting().key">
+  <div class="setting-row__copy">
+    <label class="setting-row__title" [attr.for]="'setting-' + setting().key">{{ title() }}</label>
+    <div class="setting-row__meta">
+      <code class="setting-row__key">{{ setting().key }}</code>
+      <fpc-badge size="sm" [pill]="true" [tone]="tone()" [attr.data-testid]="'setting-source-' + setting().key">{{
+        source()
+      }}</fpc-badge>
+      @if (setting().restartRequired) {
+        <fpc-badge
+          size="sm"
+          [pill]="true"
+          tone="warning"
+          icon="arrow-repeat"
+          i18n-title="@@featureSettings-restartRequiredTitle"
+          title="Applies after the backend restarts"
+          i18n="@@featureSettings-restartRequired"
+          >Restart required</fpc-badge
+        >
+      }
+    </div>
+    @if (description(); as text) {
+      <div class="form-text">{{ text }}</div>
+    }
+    @if (isOutdated()) {
+      <div
+        class="form-text text-warning-emphasis"
+        role="status"
+        [attr.data-testid]="'setting-outdated-' + setting().key"
+        i18n="@@settings-outdated"
+      >
+        Somebody else has changed this value. Your input is kept.
+      </div>
+    } @else {
+      <div class="setting-row__inherited form-text" [attr.data-testid]="'setting-inherited-' + setting().key">
+        {{ inherited() }}
+      </div>
+    }
+    @if (error(); as message) {
+      <div class="text-danger small" role="alert">{{ message }}</div>
+    }
+  </div>
+  <div class="setting-row__control">
+    <shared-setting-control
+      [setting]="setting()"
+      [value]="value()"
+      [label]="label()"
+      (edited)="edited.emit($event)"
+      (refused)="refused.emit($event)"
+      (confirmed)="save()"
+    />
+    <div class="setting-row__actions">
+      <fpc-button
+        variant="primary"
+        size="sm"
+        [loading]="isPending()"
+        [disabled]="!isChanged() || isPending()"
+        [attr.data-testid]="'setting-save-' + setting().key"
+        (clicked)="save()"
+      >
+        <i class="bi bi-check-lg me-1" aria-hidden="true"></i><span i18n="@@featureSettings-save">Save</span>
+      </fpc-button>
+      @if (isChanged()) {
+        <fpc-button
+          variant="outline-secondary"
+          size="sm"
+          [attr.data-testid]="'setting-discard-' + setting().key"
+          (clicked)="discarded.emit()"
+        >
+          <span i18n="@@featureSettings-discard">Discard</span>
+        </fpc-button>
+      }
+      <fpc-button
+        variant="outline-danger"
+        size="sm"
+        [disabled]="!setting().hasOverride || isPending()"
+        i18n-title="@@featureSettings-resetTitle"
+        title="Remove the override so the default applies again"
+        [attr.data-testid]="'setting-reset-' + setting().key"
+        (clicked)="removed.emit()"
+      >
+        <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i
+        ><span i18n="@@featureSettings-reset">Reset to default</span>
+      </fpc-button>
+    </div>
+  </div>
+</div>

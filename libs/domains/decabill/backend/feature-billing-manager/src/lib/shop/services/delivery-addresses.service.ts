@@ -1,6 +1,6 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { Inject, BadRequestException, Injectable } from '@nestjs/common';
 
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { DELIVERY_ADDRESSES_MAX_PER_USER, type DeliveryAddressSnapshot } from '../constants/shop.constants';
 import type {
   DeliveryAddressDto,
@@ -21,7 +21,7 @@ export const DELIVERY_ADDRESS_REQUIRED_MESSAGE = 'A default delivery address is 
 export class DeliveryAddressesService {
   constructor(
     private readonly repository: CustomerDeliveryAddressesRepository,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
   ) {}
 
   async list(userId: string): Promise<DeliveryAddressesResponseDto> {

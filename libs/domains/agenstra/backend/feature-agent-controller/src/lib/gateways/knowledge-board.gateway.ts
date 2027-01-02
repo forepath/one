@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   SocketAuthService,
@@ -7,8 +8,9 @@ import {
   socketRoomsForUser,
   type SocketUserInfo,
 } from '@forepath/identity/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
-import { ForbiddenException, Logger } from '@nestjs/common';
+import { Inject, ForbiddenException, Logger } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -26,13 +28,13 @@ import {
   PAGES_SOCKET_INBOUND_SCOPES,
   PAGES_SOCKET_OUTBOUND_SCOPES,
 } from '../auth/agenstra-websocket.scopes';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { KnowledgeBoardRealtimeService } from '../services/knowledge-board-realtime.service';
 
 interface SetClientPayload {
   clientId?: string;
 }
 
+@LiveConnection({ access: 'signedIn', inbound: PAGES_SOCKET_INBOUND_SCOPES, outbound: PAGES_SOCKET_OUTBOUND_SCOPES })
 @WebSocketGateway({
   namespace: process.env.KNOWLEDGE_WEBSOCKET_NAMESPACE || 'socket/pages',
   cors: {
@@ -48,7 +50,7 @@ export class KnowledgeBoardGateway implements OnGatewayInit, OnGatewayConnection
   private readonly settingClientBySocket = new Map<string, string>();
 
   constructor(
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly socketAuthService: SocketAuthService,
     private readonly knowledgeBoardRealtime: KnowledgeBoardRealtimeService,

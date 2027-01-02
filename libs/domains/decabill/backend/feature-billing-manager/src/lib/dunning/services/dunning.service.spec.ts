@@ -1,4 +1,4 @@
-import { EurLimitService } from '../../services/eur-limit.service';
+import { eurLimitsOf } from '../../testing/prices.testing';
 import { DEFAULT_DUNNING_LEVELS } from '../constants/dunning.constants';
 
 import { DunningService } from './dunning.service';
@@ -10,7 +10,7 @@ describe('DunningService EUR limits and charges', () => {
     new (DunningService as unknown as new (...args: unknown[]) => DunningService)(
       ...Array.from({ length: 17 }, () => ({})),
       undefined,
-      withLimits ? new EurLimitService(fx as never) : undefined,
+      withLimits ? eurLimitsOf(fx) : undefined,
     );
   const helpers = (service: DunningService) =>
     service as unknown as {
@@ -126,7 +126,7 @@ describe('DunningService notice language', () => {
       {},
       { listForDocument: async () => [] },
       { ensureNoticePdf: jest.fn() },
-      { spoolDunningNotice: jest.fn() },
+      { sendDocument: jest.fn() },
       { publish: jest.fn() },
       { log: jest.fn() },
       {},

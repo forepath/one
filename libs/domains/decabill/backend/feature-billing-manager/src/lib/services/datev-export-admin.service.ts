@@ -1,3 +1,4 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { DEFAULT_TENANT, getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
@@ -20,16 +21,14 @@ import type {
 import type { DatevExportEntity } from '../entities/datev-export.entity';
 import { DATEV_EXPORT_ENQUEUE, type DatevExportEnqueuePort } from '../queue/datev-export-enqueue.token';
 import { DatevExportRepository } from '../repositories/datev-export.repository';
-import { resolveAdminViewTenant } from '../utils/admin-view-tenant.util';
 
 import { DatevExportConfigService } from './datev-export-config.service';
-import { TenantsGlobalViewsConfigService } from './tenants-global-views-config.service';
 
 @Injectable()
 export class DatevExportAdminService {
   constructor(
     private readonly configService: DatevExportConfigService,
-    private readonly tenantsGlobalViewsConfig: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly tenantsGlobalViewsConfig: TenantsApi,
     private readonly exportRepository: DatevExportRepository,
     private readonly fileStorage: FileStorageService,
     @Optional() @Inject(DATEV_EXPORT_ENQUEUE) private readonly enqueuePort?: DatevExportEnqueuePort,
@@ -57,7 +56,7 @@ export class DatevExportAdminService {
 
     const tenantId =
       scope === DatevExportScope.TENANT
-        ? resolveAdminViewTenant(this.tenantsGlobalViewsConfig, viewTenantId)
+        ? this.tenantsGlobalViewsConfig.resolveViewTenant(viewTenantId)
         : getTenantIdOrDefault();
     const result = await this.exportRepository.findAllForAdmin({
       scope,
@@ -103,7 +102,7 @@ export class DatevExportAdminService {
     const tenantId =
       scope === DatevExportScope.UNIFIED
         ? getTenantIdOrDefault()
-        : resolveAdminViewTenant(this.tenantsGlobalViewsConfig, dto.viewTenantId);
+        : this.tenantsGlobalViewsConfig.resolveViewTenant(dto.viewTenantId);
 
     if (scope === DatevExportScope.UNIFIED) {
       this.assertUnifiedAccessAllowed();
@@ -178,7 +177,7 @@ export class DatevExportAdminService {
       return entity;
     }
 
-    const allowedTenantId = resolveAdminViewTenant(this.tenantsGlobalViewsConfig, viewTenantId);
+    const allowedTenantId = this.tenantsGlobalViewsConfig.resolveViewTenant(viewTenantId);
 
     if (entity.tenantId !== allowedTenantId) {
       throw new ForbiddenException('Export belongs to another tenant');

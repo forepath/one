@@ -48,7 +48,7 @@
           </span>
         </fpc-summary-card>
       </fpc-summary-bar>
-      <framework-fx-notice [unconverted]="statistics()?.unconverted" />
+      <decabill-fx-notice [unconverted]="statistics()?.unconverted" />
     }
 
     <!-- Phone: one column at a time; md and up show Statistics and Offers side by side (as billing admin). -->
@@ -143,7 +143,7 @@
                     [responsive]="chart.responsive"
                   ></apx-chart>
                 } @else {
-                  <framework-empty-chart
+                  <fpc-empty-chart
                     message="No statistics for the selected period."
                     i18n-message="@@featureAdminOffers-noStatistics"
                   />
@@ -441,7 +441,8 @@
     <fpc-alert flush variant="danger" [message]="message" />
   }
   @if (pendingAccept(); as offer) {
-    <framework-customer-references-order-form
+    <ng-container
+      decabillReferenceOrderFields
       prefix="adminOfferAccept"
       [requireOrderReference]="offer.customerReferenceRequired ?? false"
       [suggestionScope]="acceptScope()"
@@ -601,7 +602,8 @@
     title="Payment and delivery terms"
     i18n-title="@@featureServicePlans-documentTerms"
   >
-    <framework-document-terms-fields
+    <ng-container
+      frameworkDocumentTermsFields
       [form]="createTermsForm"
       idPrefix="createOffer"
       [inherited]="documentTermsDefaults()"
@@ -611,7 +613,7 @@
     <framework-offer-invoicing-fields [form]="createInvoicingForm" idPrefix="createOffer" />
   </fpc-item-card>
   <fpc-item-card class="d-block mb-3" title="Customer references" i18n-title="@@featureAdminOffers-referencesTitle">
-    <framework-customer-references-fields prefix="createOfferRefs" [(value)]="createReferences" />
+    <ng-container decabillReferenceFields prefix="createOfferRefs" [(value)]="createReferences" />
     <fpc-form-check
       checkId="createOfferReferenceRequired"
       [(checked)]="createReferenceRequired"
@@ -632,7 +634,7 @@
     i18n-title="@@featureAdminOffers-createNoteCardTitle"
     data-testid="admin-offers-create-note-card"
   >
-    <framework-document-note-field controlId="createOfferNote" [(value)]="createNote" />
+    <ng-container frameworkDocumentNoteField controlId="createOfferNote" [(value)]="createNote" />
   </fpc-item-card>
   <div *fpcModalFooter class="d-flex flex-column align-items-stretch gap-3 w-100">
     <framework-pricing-totals-summary
@@ -691,7 +693,8 @@
       title="Payment and delivery terms"
       i18n-title="@@featureServicePlans-documentTerms"
     >
-      <framework-document-terms-fields
+      <ng-container
+        frameworkDocumentTermsFields
         [form]="editTermsForm"
         idPrefix="editOffer"
         [inherited]="documentTermsDefaults()"
@@ -701,7 +704,7 @@
       <framework-offer-invoicing-fields [form]="editInvoicingForm" idPrefix="editOffer" />
     </fpc-item-card>
     <fpc-item-card class="d-block mb-3" title="Customer references" i18n-title="@@featureAdminOffers-referencesTitle">
-      <framework-customer-references-fields prefix="editOfferRefs" [(value)]="editReferences" />
+      <ng-container decabillReferenceFields prefix="editOfferRefs" [(value)]="editReferences" />
       <fpc-form-check
         checkId="editOfferReferenceRequired"
         [(checked)]="editReferenceRequired"
@@ -722,7 +725,7 @@
       i18n-title="@@featureAdminOffers-editNoteCardTitle"
       data-testid="admin-offers-edit-note-card"
     >
-      <framework-document-note-field controlId="editOfferNote" [(value)]="editNote" />
+      <ng-container frameworkDocumentNoteField controlId="editOfferNote" [(value)]="editNote" />
     </fpc-item-card>
     @if (editForm.id) {
       <fpc-collapsible-card
@@ -733,7 +736,12 @@
         [flush]="true"
         data-testid="admin-offer-edit-documents"
       >
-        <framework-linked-documents linkType="offer" [targetId]="editForm.id" [hostModalOpen]="editModalOpen" />
+        <ng-container
+          decabillLinkedDocuments
+          linkType="offer"
+          [targetId]="editForm.id"
+          [hostModalOpen]="editModalOpen"
+        />
       </fpc-collapsible-card>
     }
   }
@@ -863,11 +871,11 @@
         </div>
       </fpc-item-card>
 
-      <framework-document-terms-summary [terms]="detail.effectiveDocumentTerms ?? detail" />
+      <ng-container frameworkDocumentTermsSummary [terms]="detail.effectiveDocumentTerms ?? detail" />
 
-      <framework-customer-references-summary [references]="detail.customerReferences" />
+      <ng-container decabillReferenceSummary [references]="detail.customerReferences" />
 
-      <framework-document-note-summary [note]="detail.note" />
+      <ng-container frameworkDocumentNoteSummary [note]="detail.note" />
 
       <fpc-item-card
         class="d-block"
@@ -994,7 +1002,12 @@
         [flush]="true"
         data-testid="admin-offer-preview-documents"
       >
-        <framework-linked-documents linkType="offer" [targetId]="detail.id" [hostModalOpen]="previewOfferModalOpen" />
+        <ng-container
+          decabillLinkedDocuments
+          linkType="offer"
+          [targetId]="detail.id"
+          [hostModalOpen]="previewOfferModalOpen"
+        />
       </fpc-collapsible-card>
     </article>
   }

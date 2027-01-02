@@ -1,0 +1,77 @@
+<div class="verification-result__results mt-3" aria-live="polite">
+  @if (facade.error(); as errorText) {
+    <fpc-alert flush variant="danger" [message]="errorText" data-testid="verify-error" />
+  }
+
+  @if (facade.fileResult(); as result) {
+    <section data-testid="verify-file-result">
+      <fpc-alert flush [variant]="variants[result.verdict]" [message]="describeVerdict(result.verdict)" />
+      <dl class="row small mb-3">
+        @if (facade.fileName()) {
+          <dt class="col-sm-4" i18n="@@signing-verify-file">File</dt>
+          <dd class="col-sm-8 text-break">{{ facade.fileName() }}</dd>
+        }
+        @if (result.documentId) {
+          <dt class="col-sm-4" i18n="@@signing-verify-documentId">Document ID</dt>
+          <dd class="col-sm-8 font-monospace">{{ result.documentId }}</dd>
+        }
+        @if (result.registeredAt) {
+          <dt class="col-sm-4" i18n="@@signing-verify-registeredAt">Registered</dt>
+          <dd class="col-sm-8">{{ formatDate(result.registeredAt) }}</dd>
+        }
+        @if (result.contentSha256) {
+          <dt class="col-sm-4" i18n="@@signing-verify-sha256">SHA-256</dt>
+          <dd class="col-sm-8 font-monospace verification-result__hash">{{ result.contentSha256 }}</dd>
+        }
+      </dl>
+      <h2 class="h6" i18n="@@signing-verify-signatures">Signatures</h2>
+      @if (result.signatures.length === 0) {
+        <p class="small text-body-secondary" i18n="@@signing-verify-noSignatures">The file contains no signatures.</p>
+      } @else {
+        <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+          @for (signature of result.signatures; track $index) {
+            <li class="d-flex flex-wrap align-items-center gap-2" data-testid="verify-signature">
+              <fpc-badge
+                size="sm"
+                [tone]="signature.valid ? 'success' : 'danger'"
+                [icon]="signature.valid ? 'check-circle' : 'x-circle'"
+                >{{ signature.valid ? validLabel : invalidLabel }}</fpc-badge
+              >
+              <fpc-badge size="sm" tone="neutral">{{ describeKind(signature) }}</fpc-badge>
+              @if (signature.signerName) {
+                <span class="fw-semibold">{{ signature.signerName }}</span>
+              }
+              @if (signature.signingTime) {
+                <span class="text-body-secondary">{{ formatDate(signature.signingTime) }}</span>
+              }
+              @if (signature.reason) {
+                <span class="text-body-secondary">({{ signature.reason }})</span>
+              }
+              @if (signature.location) {
+                <span class="text-body-secondary">{{ signature.location }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  @if (facade.lookupResult(); as lookup) {
+    <section data-testid="verify-lookup-result">
+      @if (lookup.found) {
+        <fpc-alert flush variant="success" [message]="describeLookup(lookup)" />
+        <p class="small text-body-secondary mb-0" i18n="@@signing-verify-lookupUploadHint">
+          To check that your copy is unchanged, upload the file.
+        </p>
+      } @else {
+        <fpc-alert
+          flush
+          variant="warning"
+          i18n-message="@@signing-verify-lookupNotFound"
+          message="No document with this ID is registered here."
+        />
+      }
+    </section>
+  }
+</div>

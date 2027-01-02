@@ -1,0 +1,38 @@
+<div class="agent-config-editor__raw p-3">
+  <fpc-form-field forId="agentConfigRawJson" i18n-label="@@opencode-rawJsonLabel" label="Configuration JSON">
+    <fpc-form-control
+      controlId="agentConfigRawJson"
+      controlType="textarea"
+      [rows]="18"
+      [ngModel]="rawJson.rawJson()"
+      (ngModelChange)="rawJson.changeRaw($event)"
+      [disabled]="draft.isFullyLocked()"
+    />
+    <span
+      fpcFormFieldHint
+      i18n="@@opencode-rawJsonHelp"
+      i18n-title="@@opencode-rawJsonHelpFull"
+      title="Composed view of structured settings plus Advanced overrides for this layer. Saving absorbs the JSON into structured config and clears overrides."
+    >
+      Structured settings plus overrides; saving merges them.
+    </span>
+  </fpc-form-field>
+  @if (rawJson.rawError(); as rawErr) {
+    <fpc-alert flush variant="warning">{{ rawErr }}</fpc-alert>
+  }
+  @if (context.layer() !== 'global') {
+    <div class="agent-config-editor__accumulated mt-3">
+      <div class="form-label mb-1" i18n="@@opencode-accumulatedJsonLabel">Accumulated configuration</div>
+      <p class="form-text mt-0 mb-2" i18n="@@opencode-accumulatedJsonHelp">
+        Read-only merged result for this stage, including higher layers.
+      </p>
+      <pre
+        class="agent-config-editor__accumulated-code small mb-0 font-monospace bg-body-tertiary rounded border p-3 overflow-auto"
+        tabindex="0"
+        role="region"
+        i18n-aria-label="@@opencode-accumulatedJsonAria"
+        aria-label="Accumulated configuration JSON"
+      ><code>{{ accumulatedJson() }}</code></pre>
+    </div>
+  }
+</div>

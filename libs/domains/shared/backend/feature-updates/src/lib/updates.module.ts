@@ -1,10 +1,9 @@
 import { OpenSearchModule, OpenSearchService } from '@forepath/shared/backend/util-opensearch';
-import { BullModule, getQueueToken } from '@nestjs/bullmq';
+import { JobEnqueuer } from '@forepath/shared/backend/util-queue';
 import { DynamicModule, Module, Provider } from '@nestjs/common';
-import { Queue } from 'bullmq';
 import { DataSource } from 'typeorm';
 
-import { UPDATES_MODULE_OPTIONS } from './constants/updates.constants';
+import { UPDATES_MODULE_OPTIONS, updateCheckTarget } from './constants/updates.constants';
 import { createUpdatesController } from './controllers/updates.controller';
 import type { UpdatesModuleOptions } from './interfaces/updates-module.options';
 import { GitHubReleasesClient } from './services/github-releases.client';
@@ -24,7 +23,7 @@ export class UpdatesModule {
 
     return {
       module: UpdatesModule,
-      imports: [BullModule.registerQueue({ name: options.queueName }), OpenSearchModule],
+      imports: [OpenSearchModule],
       controllers: [createUpdatesController(options.controllerPath)],
       providers: [
         optionsProvider,
@@ -38,23 +37,30 @@ export class UpdatesModule {
             store: UpdatesRedisStore,
             githubClient: GitHubReleasesClient,
             moduleOptions: UpdatesModuleOptions,
-            queue: Queue,
-          ) => new UpdateCheckService(store, githubClient, moduleOptions, queue),
-          inject: [UpdatesRedisStore, GitHubReleasesClient, UPDATES_MODULE_OPTIONS, getQueueToken(options.queueName)],
+            jobs: JobEnqueuer,
+          ) => new UpdateCheckService(store, githubClient, moduleOptions, jobs),
+          inject: [UpdatesRedisStore, GitHubReleasesClient, UPDATES_MODULE_OPTIONS, JobEnqueuer],
         },
         {
           provide: InstanceHeartbeatService,
           useFactory: (
             store: UpdatesRedisStore,
             moduleOptions: UpdatesModuleOptions,
-            queue: Queue,
+            jobs: JobEnqueuer,
             dataSource?: DataSource,
             openSearch?: OpenSearchService,
-          ) => new InstanceHeartbeatService(store, moduleOptions, queue, dataSource ?? null, openSearch ?? null),
+          ) =>
+            new InstanceHeartbeatService(
+              store,
+              moduleOptions,
+              jobs.queue(updateCheckTarget.queue),
+              dataSource ?? null,
+              openSearch ?? null,
+            ),
           inject: [
             UpdatesRedisStore,
             UPDATES_MODULE_OPTIONS,
-            getQueueToken(options.queueName),
+            JobEnqueuer,
             { token: DataSource, optional: true },
             { token: OpenSearchService, optional: true },
           ],

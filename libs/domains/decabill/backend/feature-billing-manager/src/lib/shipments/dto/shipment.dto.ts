@@ -1,3 +1,4 @@
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -17,17 +18,14 @@ import {
 } from 'class-validator';
 
 import type { DeliveryAddressSnapshot } from '../../shop/constants/shop.constants';
-import { IsKnownCurrency } from '../../utils/known-currency.validator';
 import {
   SHIPMENT_CARRIER_NAME_MAX_LENGTH,
-  SHIPMENT_CARRIERS,
   SHIPMENT_MAX_REQUESTS_PER_CALL,
   SHIPMENT_NOTE_MAX_LENGTH,
   SHIPMENT_STATUSES,
   SHIPMENT_TRACKING_NUMBER_MAX_LENGTH,
   SHIPMENT_TRACKING_NUMBER_PATTERN,
   SHIPMENT_TRACKING_URL_MAX_LENGTH,
-  type ShipmentCarrier,
   type ShipmentStatus,
 } from '../constants/shipment.constants';
 
@@ -45,8 +43,9 @@ const trimToNull = ({ value }: { value: unknown }) => {
 export class ShipmentCarrierDataDto {
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
-  @IsIn(SHIPMENT_CARRIERS)
-  carrier?: ShipmentCarrier | null;
+  @IsString()
+  @MaxLength(24)
+  carrier?: string | null;
 
   /** Name of the delivery service when `carrier` is `other`. */
   @IsOptional()
@@ -185,7 +184,7 @@ export interface ShipmentResponseDto {
   /** Administrators only (null for customers). */
   customerEmail: string | null;
   deliveryAddress: DeliveryAddressSnapshot;
-  carrier: ShipmentCarrier | null;
+  carrier: string | null;
   carrierName: string | null;
   /** Display name of the delivery service. */
   carrierLabel: string | null;
@@ -218,4 +217,10 @@ export interface ShipmentsSummaryDto {
   toShip: number;
   /** Deliveries still to arrive: goods orders not dispatched yet plus dispatched shipments not delivered yet. */
   awaitingDelivery: number;
+}
+
+/** A delivery service to choose from. */
+export class ShipmentCarrierDto {
+  code!: string;
+  label!: string;
 }

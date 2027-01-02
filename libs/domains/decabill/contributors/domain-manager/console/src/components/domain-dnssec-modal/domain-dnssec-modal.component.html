@@ -1,0 +1,96 @@
+<fpc-modal [(open)]="open" [title]="title" [guardClose]="busy()" data-testid="domain-dnssec-modal">
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" />
+  }
+  <p i18n="@@domain-manager-dnssecExternal">
+    The domain uses other nameservers. Sign the zone there and enter the key (DS record) your DNS provider shows you. A
+    wrong key makes the domain unreachable.
+  </p>
+  <fpc-item-card class="d-block" title="DS record" i18n-title="@@domain-manager-dsRecord">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <fpc-form-field forId="domainDsKeyTag" i18n-label="@@domain-manager-dsKeyTag" label="Key tag" required>
+          <fpc-form-control
+            inputType="number"
+            min="0"
+            max="65535"
+            controlId="domainDsKeyTag"
+            name="domainDsKeyTag"
+            [ngModel]="form().keyTag"
+            (ngModelChange)="set({ keyTag: $event })"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field forId="domainDsAlgorithm" i18n-label="@@domain-manager-dsAlgorithm" label="Algorithm" required>
+          <fpc-form-control
+            inputType="number"
+            min="1"
+            max="255"
+            controlId="domainDsAlgorithm"
+            name="domainDsAlgorithm"
+            [ngModel]="form().algorithm"
+            (ngModelChange)="set({ algorithm: $event })"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="domainDsDigestType"
+          i18n-label="@@domain-manager-dsDigestType"
+          label="Digest type"
+          required
+        >
+          <fpc-form-control
+            inputType="number"
+            min="1"
+            max="255"
+            controlId="domainDsDigestType"
+            name="domainDsDigestType"
+            [ngModel]="form().digestType"
+            (ngModelChange)="set({ digestType: $event })"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-form-field forId="domainDsDigest" i18n-label="@@domain-manager-dsDigest" label="Digest" required>
+          <fpc-form-control
+            controlId="domainDsDigest"
+            name="domainDsDigest"
+            controlClass="font-monospace"
+            [ngModel]="form().digest"
+            (ngModelChange)="set({ digest: $event })"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-form-field
+          forId="domainDsPublicKey"
+          i18n-label="@@domain-manager-dsPublicKey"
+          label="Public key (some endings such as .de need it)"
+        >
+          <fpc-form-control
+            controlType="textarea"
+            [rows]="3"
+            controlId="domainDsPublicKey"
+            name="domainDsPublicKey"
+            controlClass="font-monospace"
+            [ngModel]="form().publicKey"
+            (ngModelChange)="set({ publicKey: $event })"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="busy() || !record()"
+      [loading]="busy()"
+      (clicked)="submit()"
+      data-testid="domain-dnssec-submit"
+    >
+      <span i18n="@@domain-manager-dnssecSubmit">Switch on</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

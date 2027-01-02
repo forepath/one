@@ -1,3 +1,9 @@
+import { AGENTS, type AgentsApi, DEFAULT_ASSISTANT_TYPE } from '@agenstra/agents-api';
+import {
+  ASSISTANTS,
+  type AssistantsApi,
+  HANDOFF_PROFILE_RESUME_SESSION_SUFFIX,
+} from '@forepath/agenstra/backend/util-contributor-host';
 import {
   AGENT_HANDOFF_LIMITS,
   parseAgentTaskIdFromResumeSessionSuffix,
@@ -20,11 +26,8 @@ import {
   Logger,
   NotFoundException,
   ServiceUnavailableException,
+  Inject,
 } from '@nestjs/common';
-
-import { HANDOFF_PROFILE_RESUME_SESSION_SUFFIX } from '../constants/chat-session.constants';
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { AgentsRepository } from '../repositories/agents.repository';
 
 import { AgentActiveTurnsService } from './agent-active-turns.service';
 import { AgentChatSessionsService } from './agent-chat-sessions.service';
@@ -73,8 +76,8 @@ export class AgentHandoffsApiService {
   constructor(
     private readonly activeTurns: AgentActiveTurnsService,
     private readonly chatSessions: AgentChatSessionsService,
-    private readonly agentsRepository: AgentsRepository,
-    private readonly providerFactory: AgentProviderFactory,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
+    @Inject(ASSISTANTS) private readonly providerFactory: AssistantsApi,
   ) {}
 
   registerBridge(bridge: AgentHandoffsGatewayBridge): void {
@@ -198,7 +201,7 @@ export class AgentHandoffsApiService {
     let text = '';
 
     try {
-      const provider = this.providerFactory.getProvider(agent.agentType || 'opencode');
+      const provider = this.providerFactory.getProvider(agent.agentType || DEFAULT_ASSISTANT_TYPE);
       const raw = await provider.sendMessage(agent.id, agent.containerId, AGENT_HANDOFF_PROFILE_PROMPT, {
         ...(model ? { model } : {}),
         resumeSessionSuffix: HANDOFF_PROFILE_RESUME_SESSION_SUFFIX,

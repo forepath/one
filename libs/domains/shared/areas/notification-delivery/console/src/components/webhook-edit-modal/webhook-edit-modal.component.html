@@ -1,0 +1,34 @@
+<fpc-modal
+  [open]="true"
+  i18n-title="@@featureNotifications-editWebhookModalTitle"
+  title="Edit webhook"
+  size="lg"
+  [closable]="!saving()"
+  (closed)="closed.emit()"
+>
+  <form (ngSubmit)="save()">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" data-testid="webhook-edit-error" />
+    }
+    <shared-webhook-form
+      idPrefix="edit"
+      [(value)]="form"
+      [eventTypes]="eventTypes()"
+      [eventsLoading]="eventsLoading()"
+      [disabled]="saving()"
+      [hasAuthValue]="webhook().hasAuthValue"
+    />
+    <div *fpcModalFooter>
+      <fpc-button type="submit" variant="primary" [disabled]="saving() || !isValid()" [loading]="saving()">
+        <span i18n="@@featureNotifications-update">Save</span>
+      </fpc-button>
+    </div>
+  </form>
+</fpc-modal>
+
+<fpc-conflict-dialog
+  [rows]="conflictRows()"
+  (applied)="applyMine()"
+  (discarded)="discardMine()"
+  (closed)="conflictClosed.emit()"
+/>

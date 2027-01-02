@@ -1,0 +1,161 @@
+/**: open -> /
+/: configured guard
+/: open
+/addons/alert-channels: authGuard + contributorPageGuard
+/addons/alert-presets: authGuard + contributorPageGuard
+/addons/application-store: authGuard + contributorPageGuard
+/addons/applications: authGuard + contributorPageGuard
+/addons/backup-targets: authGuard + contributorPageGuard
+/addons/backups: authGuard + contributorPageGuard
+/addons/domain-contacts: authGuard + contributorPageGuard
+/addons/domains/:domainId: authGuard + contributorPageGuard
+/addons/domains: authGuard + contributorPageGuard
+/addons/firewall-presets: authGuard + contributorPageGuard
+/addons/ips-presets: authGuard + contributorPageGuard
+/addons/networks/:networkId: authGuard + contributorPageGuard
+/addons/networks: authGuard + contributorPageGuard
+/addons/registered-domains/:domainId: authGuard + contributorPageGuard
+/addons/registered-domains: authGuard + contributorPageGuard
+/addons/swarms/:swarmId: authGuard + contributorPageGuard
+/addons/swarms: authGuard + contributorPageGuard
+/administration/accounting/accounts: authGuard + billingAdminGuard + accountingEnabledGuard
+/administration/accounting/assets: authGuard + billingAdminGuard + accountingEnabledGuard + accountingGlobalAccessGuard
+/administration/accounting/banking: authGuard + billingAdminGuard + accountingEnabledGuard
+/administration/accounting/journal: authGuard + billingAdminGuard + accountingEnabledGuard
+/administration/accounting/open-items: authGuard + billingAdminGuard + accountingEnabledGuard
+/administration/accounting/statements: authGuard + billingAdminGuard + accountingEnabledGuard
+/administration/accounting/vat-returns: authGuard + billingAdminGuard + accountingEnabledGuard + accountingGlobalAccessGuard
+/administration/accounting: authGuard + billingAdminGuard + accountingEnabledGuard
+/administration/addons: authGuard + billingAdminGuard
+/administration/article-orders: authGuard + billingAdminGuard
+/administration/backorders: authGuard + billingAdminGuard
+/administration/billing: authGuard + billingAdminGuard
+/administration/cloud-init-configs: open -> /scripts
+/administration/cost-centers/:costCenterId: authGuard + billingAdminGuard
+/administration/cost-centers/allocations: authGuard + billingAdminGuard
+/administration/cost-centers/assignments: authGuard + billingAdminGuard
+/administration/cost-centers/journal: authGuard + billingAdminGuard
+/administration/cost-centers/statistics: authGuard + billingAdminGuard
+/administration/cost-centers: authGuard + billingAdminGuard
+/administration/customer-profiles/:profileId/:tab: authGuard + billingAdminGuard
+/administration/customer-profiles/:profileId: authGuard + billingAdminGuard -> /:profileId/overview
+/administration/customer-profiles: authGuard + billingAdminGuard
+/administration/datev-exports: authGuard + billingAdminGuard + datevExportEnabledGuard
+/administration/dns-zones/:domainId: authGuard + billingAdminGuard
+/administration/dns-zones: authGuard + billingAdminGuard
+/administration/documents/:id/sign: authGuard + billingAdminGuard
+/administration/documents/:id: authGuard + billingAdminGuard
+/administration/documents/building-blocks/:id: authGuard + billingAdminGuard
+/administration/documents/building-blocks: authGuard + billingAdminGuard
+/administration/documents/new: authGuard + billingAdminGuard -> /…
+/administration/documents/signing-keys: authGuard + billingAdminGuard + adminOnlyGuard
+/administration/documents/templates/:id: authGuard + billingAdminGuard
+/administration/documents/templates: authGuard + billingAdminGuard
+/administration/documents: authGuard + billingAdminGuard + adminDocumentsLegacyTabRedirect
+/administration/dunning/:section: authGuard + billingAdminGuard
+/administration/dunning: authGuard + billingAdminGuard
+/administration/employee-profiles/:profileId/:tab: authGuard + adminOnlyGuard
+/administration/employee-profiles/:profileId: authGuard + adminOnlyGuard -> /:profileId/overview
+/administration/employee-profiles: authGuard + adminOnlyGuard
+/administration/exchange-rates: authGuard + billingAdminGuard
+/administration/extensions/alert-channels: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/alert-presets: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/application-store: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/applications: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/backup-targets: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/backups: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/domain-contacts: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/domains: authGuard + billingAdminGuard + contributorPageGuard -> /administration/dns-zones
+/administration/extensions/firewall-presets: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/ips-presets: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/networks/:networkId: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/networks: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/registered-domains/:domainId: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/registered-domains: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/swarms/:swarmId: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/swarms: authGuard + billingAdminGuard + contributorPageGuard
+/administration/extensions/template-repositories: authGuard + billingAdminGuard + contributorPageGuard
+/administration/file-explorer: authGuard + billingAdminGuard
+/administration/inventory/articles/:articleId: authGuard + billingAdminGuard
+/administration/inventory/articles: authGuard + billingAdminGuard
+/administration/inventory/documents: authGuard + billingAdminGuard
+/administration/inventory/lendings: authGuard + billingAdminGuard
+/administration/inventory/requests: authGuard + billingAdminGuard
+/administration/inventory: authGuard + billingAdminGuard
+/administration/meters: authGuard + billingAdminGuard
+/administration/offers: authGuard + billingAdminGuard
+/administration/overview: authGuard + billingAdminGuard
+/administration/projects/:projectId/:tab: authGuard + billingAdminGuard
+/administration/projects/:projectId: authGuard + billingAdminGuard -> /board
+/administration/projects: authGuard + billingAdminGuard
+/administration/promotions: authGuard + billingAdminGuard
+/administration/scripts: authGuard + billingAdminGuard
+/administration/service-plans: authGuard + billingAdminGuard
+/administration/service-types: authGuard + billingAdminGuard
+/administration/settings: authGuard + adminOnlyGuard
+/administration/shipments/zones: authGuard + billingAdminGuard
+/administration/shipments: authGuard + billingAdminGuard
+/administration/shipping: open -> /shipments/zones
+/administration/spooler: authGuard + billingAdminGuard
+/administration/subscriptions/:subscriptionId/services/:itemId/:tab: authGuard + billingAdminGuard
+/administration/subscriptions/:subscriptionId/services/:itemId: authGuard + billingAdminGuard -> /details
+/administration/subscriptions: authGuard + billingAdminGuard
+/administration/supplier-profiles/:profileId/:tab: authGuard + billingAdminGuard
+/administration/supplier-profiles/:profileId: authGuard + billingAdminGuard -> /:profileId/overview
+/administration/supplier-profiles: authGuard + billingAdminGuard
+/administration/vehicles/:vehicleId: authGuard + billingAdminGuard
+/administration/vehicles/accidents: authGuard + billingAdminGuard
+/administration/vehicles/drivers: authGuard + billingAdminGuard
+/administration/vehicles/fuel: authGuard + billingAdminGuard
+/administration/vehicles/logbook: authGuard + billingAdminGuard
+/administration/vehicles/maintenance: authGuard + billingAdminGuard
+/administration/vehicles/statistics: authGuard + billingAdminGuard
+/administration/vehicles: authGuard + billingAdminGuard
+/apps: authGuard + adminOnlyGuard + patUiGuard
+/authorize: appAuthorizeGuard
+/backup-codes: authGuard
+/cloud-accounts/:id: authGuard
+/cloud-accounts/dns/:id: authGuard
+/cloud-accounts/dns: authGuard
+/cloud-accounts/domains: authGuard
+/cloud-accounts: authGuard
+/confirm-email: loginGuard
+/dashboard: authGuard
+/documents/:id: authGuard
+/documents: authGuard
+/invoices: authGuard
+/login-2fa: loginGuard
+/login/oidc/callback: open -> /login
+/login/saml/callback: open
+/login: loginGuard
+/mcp: authGuard + adminOnlyGuard
+/offers: authGuard
+/orders/articles: authGuard
+/orders/backorders: authGuard
+/orders/checkout: authGuard
+/orders/shipments: authGuard
+/orders/subscriptions: authGuard
+/orders: authGuard -> /subscriptions
+/packages: authGuard + adminOnlyGuard
+/projects/:projectId/:tab: authGuard
+/projects/:projectId: authGuard -> /board
+/projects: authGuard
+/promotions: authGuard
+/queues/:queue: authGuard + adminOnlyGuard
+/queues: authGuard + adminOnlyGuard
+/register: signupDisabledGuard + loginGuard
+/request-password-reset-confirmation: loginGuard
+/request-password-reset: loginGuard
+/reset-password: loginGuard
+/settings/apps: authGuard + patUiGuard
+/settings/security: authGuard
+/settings/tokens: authGuard + patUiGuard
+/sign/:token: open
+/subscriptions/:subscriptionId/services/:itemId/:tab: authGuard
+/subscriptions/:subscriptionId/services/:itemId: authGuard -> /details
+/subscriptions: authGuard -> /…
+/updates: authGuard + billingAdminGuard
+/users: authGuard + adminGuard
+/verify: open
+/webhooks: authGuard + adminGuard
+/withdrawal: publicWithdrawalAccessGuard

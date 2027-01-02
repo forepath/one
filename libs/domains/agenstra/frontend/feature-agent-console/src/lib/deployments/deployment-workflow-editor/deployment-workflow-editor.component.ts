@@ -19,6 +19,7 @@ import {
   type AgentResponseDto,
   type CreateDeploymentWorkflowDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { resolveNamedDisplayLabel } from '@forepath/agenstra/frontend/ui-texts';
 import {
   DEPLOYMENT_LIMITS,
   type DeploymentBranchSummary,
@@ -46,7 +47,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { catchError, debounceTime, distinctUntilChanged, filter, of, switchMap, tap } from 'rxjs';
 
-import { resolveNamedDisplayLabel } from '../../display-name.util';
 import { deploymentProviderLabel } from '../deployment-labels';
 import {
   deploymentInputsEditorLabels,

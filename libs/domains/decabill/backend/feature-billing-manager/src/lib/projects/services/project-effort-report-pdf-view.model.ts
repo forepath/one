@@ -1,6 +1,5 @@
+import type { DocumentBranding } from '@decabill/platform-api';
 import type { OutputLanguage } from '@forepath/shared/backend/util-i18n';
-
-import type { BillingDocumentBranding } from '../../services/billing-document-branding-config.service';
 
 export interface ProjectEffortReportEntryView {
   period: string;
@@ -36,5 +35,5 @@ export interface ProjectEffortReportViewModel {
   totalTravelDuration?: string;
   authenticityShortSha?: string;
   /** Logo and accent color; filled in by the template service when absent. */
-  branding?: BillingDocumentBranding;
+  branding?: DocumentBranding;
 }

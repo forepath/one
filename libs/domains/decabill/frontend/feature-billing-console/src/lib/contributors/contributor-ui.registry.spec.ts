@@ -1,89 +1,17 @@
 import {
   buildContributorPageRoutes,
-  collectContributorNavItems,
-  collectContributorNgrx,
   collectContributorPages,
   collectContributorPageTabs,
-  collectContributorRoutes,
-  collectContributorTabComponents,
   contributorPageLink,
   contributorAreaRows,
   contributorPageNavItems,
+  collectDnsAccountSections,
+  collectDnsZoneRoutes,
+  collectServiceChartLines,
 } from './contributor-ui.registry';
 import type { ContributorUiModule } from './contributor-ui.types';
 
 describe('contributor UI registry merge', () => {
-  const extraTab = class ExtraTab {
-    subscriptionId = '';
-    itemId = '';
-    adminMode = false;
-  };
-  const extra: ContributorUiModule = {
-    tabComponents: { 'extra-tab': extraTab },
-    ngrx: {
-      facades: [class ExtraFacade {}],
-      states: [{ name: 'extra', reducer: ((state: unknown) => state) as never }],
-      effects: { extraEffect$: {} },
-    },
-    routes: {
-      customer: [{ path: 'extra-customer' }],
-      admin: [{ path: 'extra-admin' }],
-    },
-    navItems: {
-      customer: [
-        {
-          routerLink: ['/extra'],
-          activePaths: ['/extra'],
-          icon: 'bi-star',
-          title: 'Extra',
-          label: 'Extra',
-        },
-      ],
-      admin: [
-        {
-          routerLink: ['/administration/extra'],
-          activePaths: ['/administration/extra'],
-          icon: 'bi-star',
-          title: 'Extra admin',
-          label: 'Extra admin',
-        },
-      ],
-    },
-  };
-
-  it('merges tab components without overwriting the first id', () => {
-    const first = class FirstTab {
-      subscriptionId = '';
-      itemId = '';
-      adminMode = false;
-    };
-    const registry = collectContributorTabComponents([
-      { tabComponents: { shared: first } },
-      { tabComponents: { shared: extraTab, other: extraTab } },
-    ]);
-
-    expect(registry.shared).toBe(first);
-    expect(registry.other).toBe(extraTab);
-  });
-
-  it('spreads ngrx facades, states, and effects', () => {
-    const ngrx = collectContributorNgrx([extra]);
-
-    expect(ngrx.facades).toHaveLength(1);
-    expect(ngrx.states).toEqual([expect.objectContaining({ name: 'extra' })]);
-    expect(ngrx.effects).toEqual({ extraEffect$: {} });
-  });
-
-  it('spreads customer and admin routes and nav items', () => {
-    const routes = collectContributorRoutes([extra]);
-    const nav = collectContributorNavItems([extra]);
-
-    expect(routes.customer).toEqual([{ path: 'extra-customer' }]);
-    expect(routes.admin).toEqual([{ path: 'extra-admin' }]);
-    expect(nav.customer).toHaveLength(1);
-    expect(nav.admin).toHaveLength(1);
-  });
-
   describe('add-on pages (navigation entries)', () => {
     const page = class NetworksPage {};
     const adminPage = class AdminNetworksPage {};
@@ -100,7 +28,7 @@ describe('contributor UI registry merge', () => {
     const guard = () => true;
 
     it('collects pages per area (first wins, invalid ids skipped)', () => {
-      const pages = collectContributorPages([mesh, later, extra]);
+      const pages = collectContributorPages([mesh, later, {}]);
 
       expect(Object.keys(pages.customer)).toEqual(['networks']);
       expect(pages.customer['networks'].label).toBe('Networks (localized)');
@@ -222,8 +150,26 @@ describe('contributor UI registry merge', () => {
     });
   });
 
+  it('collects the sections for DNS accounts, and only the first page for DNS zones', () => {
+    const section = { ui: { key: 'x' }, load: jest.fn() };
+    const modules: ContributorUiModule[] = [
+      {},
+      { dnsAccountSections: [section], dnsZoneRoutes: [{ path: 'first' }] },
+      { dnsZoneRoutes: [{ path: 'second' }] },
+    ];
+
+    expect(collectDnsAccountSections(modules)).toEqual([section]);
+    expect(collectDnsZoneRoutes(modules)).toEqual([{ path: 'first' }]);
+  });
+
+  it('collects what modules draw into the charts of a service', () => {
+    const lines = { ui: { key: 'x' }, load: jest.fn() };
+
+    expect(collectServiceChartLines([{}, { serviceChartLines: [lines] }])).toEqual([lines]);
+  });
+
   it('collects the tabs modules add to pages of others (first wins per id)', () => {
-    const tab = (id: string, label: string) => ({ id, label, component: class {} as never });
+    const tab = (id: string, label: string) => ({ id, label, lazy: {} as never });
     const tabs = collectContributorPageTabs([
       { pageTabs: { swarms: [tab('apps', 'first')] } },
       {},

@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { CartFacade, ShopFacade, type ShopArticle } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -25,11 +26,10 @@ import {
   FpcSpinnerComponent,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 
-import { formatBillingMoney } from '../../billing-format';
 import { inventoryUnitLabel } from '../../inventory/inventory-labels';
-import { numberInputValue } from '../../optional-number-input.util';
 import { ShippingPreviewComponent } from '../shipping-preview/shipping-preview.component';
 import { ShopArticleCoverComponent } from '../shop-article-cover/shop-article-cover.component';
 import { ShopArticleInfoComponent } from '../shop-article-info/shop-article-info.component';

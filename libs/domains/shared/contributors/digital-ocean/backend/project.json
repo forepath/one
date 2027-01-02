@@ -1,0 +1,28 @@
+{
+  "name": "shared-contributor-digital-ocean-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/contributors/digital-ocean/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:shared",
+    "scope:backend",
+    "type:contributor",
+    "contributor:digital-ocean",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/contributors/digital-ocean/backend",
+        "main": "libs/domains/shared/contributors/digital-ocean/backend/src/index.ts",
+        "tsConfig": "libs/domains/shared/contributors/digital-ocean/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/contributors/digital-ocean/backend/*.md",
+          "libs/domains/shared/contributors/digital-ocean/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

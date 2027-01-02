@@ -1,0 +1,71 @@
+---
+id: areas
+name: Areas
+description: How business code is divided into areas, and who may use whom
+globs: ["libs/domains/**/*", "apps/**/*"]
+alwaysApply: false
+---
+# Areas
+
+An area is one business topic that always belongs to the product, such as `offers`. Everything about it is in one folder: `libs/domains/<domain>/areas/<key>/<part>`. New business code goes into an area, never into a new `feature-` or `data-access-` library.
+
+| Part | Contains |
+| ---- | -------- |
+| `backend` (Agenstra: `controller`, `manager`) | API, services, tables, jobs |
+| `console` | Pages, components and state |
+| `api` | Interfaces, types and event names that others may use |
+
+- **Front door:** other areas use only the `api` part. Everything else is private.
+- **One direction:** an area only calls areas below it. For the way back it publishes an event or offers an interface that the other area fills.
+- **Registration:** `<key>.area.ts` lists tables, migrations, jobs, routes, settings and events. Nothing is registered anywhere else.
+- **Tables of other areas** are referenced by id. Their entity classes are not imported.
+- **Calls through the front door** do not pass the checks for routes. A method takes the user, or says in its name that it works without one.
+- Create everything with the generators `area` and `file` of `@forepath/code`.
+
+## State of the migration
+
+`files`, `notifications`, `search`, `signing` and `tax-currency` of Decabill are areas, and `notification-delivery`, `packages`, `queues` and `search-index` are areas of all products. The events, emails and notices of each other area of Decabill are in the feature libraries below `notifications/<area>`; take them along when the area moves. What each other area finds is in the feature library below `search/<area>` (backend) and in `quick-search/<area>.quick-search.ts` (console); take it along when the area moves. All other business code is still in `libs/domains/decabill/backend/feature-billing-manager`, `libs/domains/agenstra/backend/feature-agent-controller` and the other `feature-` and `data-access-` libraries. Change existing code where it is, and do not add new violations: `tools/structure/check.mjs` counts them.
+
+## Folders
+
+<!-- layout:folders -->
+| Part | Folder | Contains | Endings |
+| ---- | ------ | -------- | ------- |
+| backend | `clients/` | HTTP or SDK clients of other systems | `.client.ts` |
+| backend | `constants/` | Values that several files need, fixed choices, settings, scopes, names for injection | `.constants.ts`, `.settings.ts`, `.scopes.ts`, `.tokens.ts` |
+| backend | `contributions/` | Classes behind the contribution types, such as antivirus.addon.ts | `.action-source.ts`, `.addon.ts`, `.alerts.ts`, `.assistant.ts`, `.carrier.ts`, `.charts.ts`, `.collection.ts`, `.country-profile.ts`, `.customer-tasks.ts`, `.datasets.ts`, `.delivery.ts`, `.dns.ts`, `.filter.ts`, `.import.ts`, `.meters.ts`, `.navigation.ts`, `.payment.ts`, `.pipeline.ts`, `.postal.ts`, `.provider.ts`, `.quick-search.ts`, `.registrar.ts`, `.search.ts`, `.spool.ts`, `.stack.ts`, `.summary.ts` |
+| backend | `controllers/` | One class per resource | `.controller.ts` |
+| backend | `dto/` | Requests, responses and event payloads | `.dto.ts` |
+| backend | `entities/` | Tables | `.entity.ts` |
+| backend | `events/` | Events with their webhook, notice and email | `.events.ts`, `.listener.ts` |
+| backend | `guards/` | Only rules beyond sign-in and role | `.guard.ts`, `.access.ts` |
+| backend | `i18n/` | Texts per language | `.json`, `.xlf`, `.texts.ts` |
+| backend | `jobs/` | One file per job, and own queues | `.job.ts`, `.queue.ts` |
+| backend | `migrations/` | New migrations only, never with a test | `1830000000000-create-offers.ts` |
+| backend | `repositories/` | All queries of one entity | `.repository.ts` |
+| backend | `services/` | One class per task | `.service.ts` |
+| backend | `sockets/` | Live messages and their handlers | `.socket.ts`, `.handler.ts`, `.gateway.ts` |
+| backend | `spec/` | This part's own API description | `.yaml` |
+| backend | `templates/` | Emails, documents and scripts | `.hbs`, `.html`, `.txt`, `.ttf`, `.sh`, `.template.ts` |
+| backend | `testing/` | Test data and fakes, never part of the built library | `.testing.ts` |
+| backend | `types/` | Types that several files need | `.types.ts` |
+| backend | `utils/` | Pure functions without injection | `.utils.ts` |
+| backend | `webhooks/` | Handlers for incoming webhooks | `.webhook.ts` |
+| backend | `workers/` | Worker threads | `.worker.ts` |
+| console | `components/` | One folder per component, form or modal | `.component.ts`, `.component.html`, `.component.scss`, `.store.ts`, `.stories.ts` |
+| console | `constants/` | Values that several files need, fixed choices, settings, scopes, names for injection | `.constants.ts`, `.settings.ts`, `.scopes.ts`, `.tokens.ts` |
+| console | `guards/` | Only rules beyond sign-in and role | `.guard.ts`, `.access.ts` |
+| console | `i18n/` | Texts per language | `.json`, `.xlf`, `.texts.ts` |
+| console | `labels/` | Names of states, settings, scopes, events and notices, with their colours | `.labels.ts`, `.notices.ts`, `.quick-search.ts`, `.tasks.ts` |
+| console | `pages/` | One folder per routed page, and route files | `.component.ts`, `.component.html`, `.component.scss`, `.routes.ts`, `.store.ts`, `.stories.ts` |
+| console | `services/` | One class per task | `.service.ts` |
+| console | `state/` | One folder per NgRx state with the same five files | `.actions.ts`, `.reducer.ts`, `.effects.ts`, `.selectors.ts`, `.facade.ts` |
+| console | `testing/` | Test data and fakes, never part of the built library | `.testing.ts` |
+| console | `types/` | Types that several files need | `.types.ts` |
+| console | `utils/` | Pure functions without injection | `.utils.ts` |
+| api | `constants/` | Values that several files need, fixed choices, settings, scopes, names for injection | `.constants.ts`, `.settings.ts`, `.scopes.ts`, `.tokens.ts` |
+| api | `types/` | Types that several files need | `.types.ts` |
+| api | `utils/` | Pure functions without injection | `.utils.ts` |
+
+Limits: 500 lines per file, 500 per component, 500 per template, 25 files per folder. Changes to this table belong into `tools/structure/layout.json`.
+<!-- /layout -->

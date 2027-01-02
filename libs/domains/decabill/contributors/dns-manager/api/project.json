@@ -1,0 +1,28 @@
+{
+  "name": "decabill-contributor-dns-manager-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/dns-manager/api/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:shared",
+    "type:api",
+    "contributor:dns-manager",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/dns-manager/api",
+        "main": "libs/domains/decabill/contributors/dns-manager/api/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/dns-manager/api/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/dns-manager/api/*.md",
+          "libs/domains/decabill/contributors/dns-manager/api/LICENSE"
+        ]
+      }
+    }
+  }
+}

@@ -40,13 +40,13 @@ import { isDomainPlan } from '../../domain-plan.util';
 import { InventoryArticleSelectComponent } from '../../inventory/inventory-article-select/inventory-article-select.component';
 import { inventoryUnitLabel } from '../../inventory/inventory-labels';
 import { applyInventoryArticlePrefill } from '../../inventory-line-prefill.util';
+import { PricingTotalsSummaryComponent } from '../../pricing-totals-summary/pricing-totals-summary.component';
+import type { PricingTotalsLeadingRow } from '../../pricing-totals-summary/pricing-totals.util';
 import {
   planAllowsCustomerCloud,
   planCustomerCloudMode,
-} from '../../plan-order-configurator/customer-cloud-order.util';
-import { PlanOrderConfiguratorComponent } from '../../plan-order-configurator/plan-order-configurator.component';
-import { PricingTotalsSummaryComponent } from '../../pricing-totals-summary/pricing-totals-summary.component';
-import type { PricingTotalsLeadingRow } from '../../pricing-totals-summary/pricing-totals.util';
+} from '../../subscriptions/plan-order-configurator/customer-cloud-order.util';
+import { PlanOrderConfiguratorComponent } from '../../subscriptions/plan-order-configurator/plan-order-configurator.component';
 import {
   createEmptyOfferFormLine,
   isStandardLikeOfferLineType,

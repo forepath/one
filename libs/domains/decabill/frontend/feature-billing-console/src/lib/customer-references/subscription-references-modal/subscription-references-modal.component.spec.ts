@@ -1,16 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerReferencesService } from '@forepath/decabill/frontend/data-access-billing-console';
+import { SubscriptionReferencesService } from '@forepath/decabill/frontend/data-access-billing-console';
 import { of, throwError } from 'rxjs';
+
+import { PROFILE_PART_STUBS } from '../../testing/profile-parts.testing';
 
 import { SubscriptionReferencesModalComponent } from './subscription-references-modal.component';
 
 describe('SubscriptionReferencesModalComponent', () => {
-  let service: { updateSubscriptionReferences: jest.Mock; list: jest.Mock };
+  let service: { updateOwn: jest.Mock; updateForCustomer: jest.Mock };
 
   function create() {
     TestBed.configureTestingModule({
       imports: [SubscriptionReferencesModalComponent],
-      providers: [{ provide: CustomerReferencesService, useValue: service }],
+      providers: [...PROFILE_PART_STUBS, { provide: SubscriptionReferencesService, useValue: service }],
     });
 
     const fixture = TestBed.createComponent(SubscriptionReferencesModalComponent);
@@ -32,8 +34,8 @@ describe('SubscriptionReferencesModalComponent', () => {
 
   beforeEach(() => {
     service = {
-      updateSubscriptionReferences: jest.fn().mockReturnValue(of({ id: 's1' })),
-      list: jest.fn().mockReturnValue(of({ items: [], total: 0 })),
+      updateOwn: jest.fn().mockReturnValue(of({ id: 's1' })),
+      updateForCustomer: jest.fn().mockReturnValue(of({ id: 's1' })),
     };
   });
 
@@ -48,17 +50,23 @@ describe('SubscriptionReferencesModalComponent', () => {
     component.form.update((form) => ({ ...form, orderReference: 'PO-2026' }));
     component.save();
 
-    expect(service.updateSubscriptionReferences).toHaveBeenCalledWith(
-      { kind: 'customer' },
-      's1',
-      expect.objectContaining({ orderReference: 'PO-2026' }),
-    );
+    expect(service.updateOwn).toHaveBeenCalledWith('s1', expect.objectContaining({ orderReference: 'PO-2026' }));
     expect(saved).toHaveBeenCalledWith({ id: 's1' });
     expect(component.open()).toBe(false);
   });
 
+  it('saves for a customer when staff changes them', () => {
+    const fixture = create();
+
+    fixture.componentRef.setInput('scope', { kind: 'admin', userId: 'u1' });
+    fixture.componentInstance.save();
+
+    expect(service.updateForCustomer).toHaveBeenCalledWith('s1', expect.objectContaining({ orderReference: 'PO-1' }));
+    expect(service.updateOwn).not.toHaveBeenCalled();
+  });
+
   it('keeps the dialog open with the server error', () => {
-    service.updateSubscriptionReferences.mockReturnValue(throwError(() => ({ error: { message: 'ended' } })));
+    service.updateOwn.mockReturnValue(throwError(() => ({ error: { message: 'ended' } })));
 
     const component = create().componentInstance;
 

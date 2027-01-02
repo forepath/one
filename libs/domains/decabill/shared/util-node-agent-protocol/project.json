@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/decabill/shared/util-node-agent-protocol/src",
   "projectType": "library",
-  "tags": ["domain:decabill", "scope:shared", "type:util"],
+  "tags": ["domain:decabill", "scope:shared", "type:util", "license:agpl"],
   "targets": {
     "build": {
       "executor": "@nx/js:tsc",
@@ -12,7 +12,10 @@
         "outputPath": "dist/libs/domains/decabill/shared/util-node-agent-protocol",
         "main": "libs/domains/decabill/shared/util-node-agent-protocol/src/index.ts",
         "tsConfig": "libs/domains/decabill/shared/util-node-agent-protocol/tsconfig.lib.json",
-        "assets": ["libs/domains/decabill/shared/util-node-agent-protocol/*.md"]
+        "assets": [
+          "libs/domains/decabill/shared/util-node-agent-protocol/*.md",
+          "libs/domains/decabill/shared/util-node-agent-protocol/LICENSE"
+        ]
       }
     }
   }

@@ -307,7 +307,13 @@ Contributors will be recognized in:
 
 ## License
 
-By contributing to this framework, you agree that your contributions will be licensed under the MIT or respective sub-license.
+Your contribution comes under the license of the part that you change. The `LICENSE` file in its folder names it, and [README.md](./README.md#license) explains the three groups.
+
+Parts that are source available may not be used. To prepare a contribution to them, you may start them on your own computer.
+
+Before the first merge, we need a short agreement with you. It says that you wrote the contribution yourself, and that IPvX UG (haftungsbeschränkt) may also publish it under other licenses. Without it, we could not offer the commercial parts any more. Your copyright stays with you. We send you the agreement with the first pull request.
+
+A new library or application is under the AGPL. Another license is a decision of the owners.
 
 ## Thank You
 

@@ -3,6 +3,7 @@ import { applicationGenerator as generatorFn } from '@nx/nest';
 
 import { BackendGeneratorSchema } from './schema';
 import { resolveDomainAppPaths } from '../utils/domain-app-paths';
+import { applyLicense } from '../utils/license';
 import { setupDocker as setupDockerGeneratorFn } from '../utils/setup-docker';
 
 export async function backendGenerator(tree: Tree, options: BackendGeneratorSchema) {
@@ -107,6 +108,10 @@ export async function backendGenerator(tree: Tree, options: BackendGeneratorSche
   if (options.protected) {
     // TODO: Bootstrap authentication
   }
+
+  applyLicense(tree, appRoot, options.license);
+
+  if (tree.exists(`${appRoot}-e2e/project.json`)) applyLicense(tree, `${appRoot}-e2e`, options.license);
 
   await formatFiles(tree);
 }

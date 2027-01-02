@@ -1,3 +1,5 @@
+import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
+import { WORKSPACES } from '@agenstra/workspaces-api';
 import { ClientUsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -11,8 +13,6 @@ import { TicketAutomationEntity } from '../entities/ticket-automation.entity';
 import { TicketAutomationLeaseStatus, TicketAutomationRunStatus } from '../entities/ticket-automation.enums';
 import { TicketEntity } from '../entities/ticket.entity';
 import { TicketActionType, TicketStatus } from '../entities/ticket.enums';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { ClientsRepository } from '../repositories/clients.repository';
 
 import { TicketAutomationChatSyncService } from './ticket-automation-chat-sync.service';
 import { TicketAutomationService } from './ticket-automation.service';
@@ -43,7 +43,7 @@ describe('TicketAutomationService', () => {
   const stepRepo = { find: jest.fn() };
   const ticketRepo = { findOne: jest.fn(), save: jest.fn() };
   const activityRepo = { save: jest.fn(), create: jest.fn((x: unknown) => x) };
-  const notificationPublisher = { publishTicketAutomationRun: jest.fn() };
+  const notificationPublisher = { publish: jest.fn() };
   let ticketsService: { publishTicketUpdatedInternal: jest.Mock };
 
   beforeEach(async () => {
@@ -64,11 +64,11 @@ describe('TicketAutomationService', () => {
         { provide: getRepositoryToken(TicketAutomationRunStepEntity), useValue: stepRepo },
         { provide: getRepositoryToken(TicketEntity), useValue: ticketRepo },
         { provide: getRepositoryToken(TicketActivityEntity), useValue: activityRepo },
-        { provide: ClientsRepository, useValue: {} },
+        { provide: WORKSPACES, useValue: {} },
         { provide: ClientUsersRepository, useValue: {} },
         { provide: TicketBoardRealtimeService, useValue: { emitToClient: jest.fn() } },
         { provide: TicketAutomationChatSyncService, useValue: { emitLiveRunUpdateFromEntity: jest.fn() } },
-        { provide: AgenstraNotificationPublisher, useValue: notificationPublisher },
+        { provide: AGENSTRA_EVENTS, useValue: notificationPublisher },
         {
           provide: TicketsService,
           useValue: {
@@ -368,9 +368,11 @@ describe('TicketAutomationService', () => {
         { ticketId: tid },
         { approvalBaselineTicketUpdatedAt: postCancelUpdatedAt },
       );
-      expect(notificationPublisher.publishTicketAutomationRun).toHaveBeenCalledWith(
+      expect(notificationPublisher.publish).toHaveBeenCalledWith(
         'ticket_automation_run.completed',
-        expect.objectContaining({ id: rid, status: TicketAutomationRunStatus.CANCELLED }),
+        expect.objectContaining({
+          data: expect.objectContaining({ id: rid, status: TicketAutomationRunStatus.CANCELLED }),
+        }),
       );
       expect(ticketsService.publishTicketUpdatedInternal).toHaveBeenCalledWith(tid);
     });

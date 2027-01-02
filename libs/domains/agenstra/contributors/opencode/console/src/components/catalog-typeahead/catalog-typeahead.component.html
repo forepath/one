@@ -1,0 +1,22 @@
+<fpc-typeahead-select
+  [inputId]="inputId()"
+  [listboxId]="inputId() + '-listbox'"
+  [placeholder]="placeholder()"
+  [loading]="search().isLoading(field())"
+  [openOnFocus]="false"
+  [query]="search().queryOf(field())"
+  (queryChange)="search().search(field(), $event)"
+  [open]="search().isOpen(field())"
+  (openChange)="search().setOpen(field(), $event)"
+>
+  <div fpcTypeaheadSuggestions>
+    @for (item of search().listSuggestions(field()); track search().describe(item).key) {
+      <button type="button" class="dropdown-item py-2 text-start" (mousedown)="pick(item, $event)">
+        <span class="d-block small fw-medium text-truncate">{{ search().describe(item).label }}</span>
+        <span class="d-block font-monospace text-body-secondary small text-truncate">{{
+          search().describe(item).key
+        }}</span>
+      </button>
+    }
+  </div>
+</fpc-typeahead-select>

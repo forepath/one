@@ -86,6 +86,7 @@ function autoMock(base: Record<string, unknown> = {}): unknown {
 
 describe('TicketsBoardComponent (Table | Lanes)', () => {
   let fixture: ComponentFixture<TicketsBoardComponent>;
+  let facade: { addComment: jest.Mock; update: jest.Mock };
   let actions$: Subject<Action>;
   let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock };
   const tickets = [ticket('a', 'Alpha'), ticket('b', 'Bravo', { status: 'draft', priority: 'high' })];
@@ -117,14 +118,17 @@ describe('TicketsBoardComponent (Table | Lanes)', () => {
         { provide: ActivatedRoute, useValue: route },
         {
           provide: TicketsFacade,
-          useValue: autoMock({
+          useValue: (facade = autoMock({
+            comments$: new BehaviorSubject([]),
+            activity$: new BehaviorSubject([]),
+            saving$: new BehaviorSubject(false),
             tickets$: new BehaviorSubject(tickets),
             ticketsBoardRowsByStatus$: new BehaviorSubject(lanes),
             loadingList$: new BehaviorSubject(false),
             error$: new BehaviorSubject(null),
             detail$: new BehaviorSubject(null),
             detailBreadcrumb$: new BehaviorSubject([]),
-          }),
+          }) as typeof facade),
         },
         {
           provide: ClientsFacade,
@@ -297,6 +301,50 @@ describe('TicketsBoardComponent (Table | Lanes)', () => {
     component.onAutomationDeploymentOperationToggle('deployment.trigger', false);
 
     expect(component['buildTicketAutomationPatchDto']().allowedDeploymentOperations).toEqual(['deployment.cancel']);
+  });
+
+  it('the ticket dialog saves title and comment, and shows comments and history', async () => {
+    await create();
+    const streams = facade as unknown as Record<string, BehaviorSubject<unknown>>;
+
+    streams['comments$'].next([
+      { id: '1', createdAt: '2026-10-01T10:00:00Z', authorEmail: 'anna@example.com', body: 'Hi' },
+    ]);
+    streams['activity$'].next([
+      { id: '1', occurredAt: '2026-10-01T10:00:00Z', actionType: 'CREATED', actorEmail: 'ben@example.com' },
+    ]);
+    streams['detail$'].next({ ...tickets[0], tasks: { open: 0, done: 0, children: { open: 0, done: 0 } } });
+    fixture.componentInstance.ticketDetailModalOpen.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const dialog = document.body;
+    const click = (selector: string): void => {
+      dialog.querySelector<HTMLElement>(selector)?.click();
+      fixture.detectChanges();
+    };
+    const type = (selector: string, text: string): HTMLElement => {
+      const field = dialog.querySelector(selector) as HTMLInputElement;
+
+      field.value = text;
+      field.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      return field;
+    };
+
+    expect(dialog.querySelector('fpc-comments li')?.textContent).toContain('anna@example.com');
+    expect(dialog.querySelector('fpc-activity-list')?.textContent).toContain('ben@example.com');
+
+    type('fpc-comments textarea', ' Looks good ');
+    click('[data-testid="fpc-comments-add"] button');
+    expect(facade.addComment).toHaveBeenCalledWith('a', 'Looks good');
+
+    click('fpc-editable-text [role="button"]');
+    await fixture.whenStable();
+    type('fpc-editable-text input', 'New title').dispatchEvent(new Event('focusout', { bubbles: true }));
+    expect(facade.update).toHaveBeenCalledWith('a', { title: 'New title' });
   });
 
   it('a drag does not open the ticket; a plain click does', async () => {

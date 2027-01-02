@@ -1,3 +1,4 @@
+import type { SpooledDeliveryChannel } from '@decabill/output-api';
 import { createAction, props } from '@ngrx/store';
 
 import type {
@@ -11,7 +12,7 @@ import type {
   UpdateManualInvoiceDto,
   VoidInvoiceDto,
 } from '../../types/billing.types';
-import type { MarkDocumentSentDto, SpooledDeliveryChannel } from '../../types/spooler.types';
+import type { MarkDocumentSentDto } from '../../types/spooler.types';
 
 export const loadAdminInvoiceManager = createAction(
   '[AdminInvoiceManager] Load Invoices',

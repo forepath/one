@@ -7,7 +7,7 @@ import {
   type AgentHandoffResponse,
   type AgentHandoffSelfSummary,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Public } from '@forepath/identity/backend';
+import { ServiceAccess } from '@forepath/identity/backend';
 import { Body, Controller, Get, Headers, HttpCode, HttpStatus, Param, Post, Put } from '@nestjs/common';
 
 import {
@@ -24,11 +24,11 @@ import { authenticateAgentContextCall } from '../utils/agent-context-auth.utils'
 /**
  * Agent-facing handoff API used by the worker `agenstra` MCP server (`agenstra_handoff_*` tools).
  *
- * Same trust model as the context API: user auth guards are bypassed (`@Public`) and callers authenticate
+ * Same trust model as the context API: user auth guards are bypassed (`@ServiceAccess`) and callers authenticate
  * with the per-agent context token. Every request is bound to the authenticated agent; the controller only
  * accepts targets of the same workspace.
  */
-@Public()
+@ServiceAccess('token of the agent')
 @Controller(`${AGENSTRA_CONTEXT_API_ROUTE}/${AGENSTRA_HANDOFFS_API_SEGMENT}`)
 export class AgentsHandoffsController {
   constructor(

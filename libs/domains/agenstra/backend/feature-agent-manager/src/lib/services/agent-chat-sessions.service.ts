@@ -1,18 +1,18 @@
 import { randomUUID } from 'crypto';
 
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { QueryFailedError } from 'typeorm';
-
+import { AGENTS, type AgentsApi } from '@agenstra/agents-api';
 import {
   PRIMARY_CHAT_RESUME_SESSION_SUFFIX,
   buildUserChatResumeSessionSuffix,
-  type CreatableAgentChatSessionKind,
-} from '../constants/chat-session.constants';
+} from '@forepath/agenstra/backend/util-contributor-host';
+import { BadRequestException, Injectable, Logger, Inject } from '@nestjs/common';
+import { QueryFailedError } from 'typeorm';
+
+import { type CreatableAgentChatSessionKind } from '../constants/chat-session.constants';
 import { AgentChatSessionSummaryDto, ChatSessionResponseDto } from '../dto/chat-session-response.dto';
 import { AgentChatSessionEntity } from '../entities/agent-chat-session.entity';
 import { AgentChatSessionsRepository } from '../repositories/agent-chat-sessions.repository';
 import { AgentMessagesRepository } from '../repositories/agent-messages.repository';
-import { AgentsRepository } from '../repositories/agents.repository';
 
 /**
  * Service for user-visible chat sessions nested under an agent (environment).
@@ -24,7 +24,7 @@ export class AgentChatSessionsService {
 
   constructor(
     private readonly agentChatSessionsRepository: AgentChatSessionsRepository,
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly agentMessagesRepository: AgentMessagesRepository,
   ) {}
 
@@ -38,7 +38,7 @@ export class AgentChatSessionsService {
       return existing;
     }
 
-    await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentsRepository.getById(agentId);
 
     try {
       const primary = await this.agentChatSessionsRepository.create({
@@ -81,7 +81,7 @@ export class AgentChatSessionsService {
     title?: string,
     kind: CreatableAgentChatSessionKind = 'user',
   ): Promise<AgentChatSessionEntity> {
-    await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentsRepository.getById(agentId);
     await this.ensurePrimarySession(agentId);
 
     const chatId = randomUUID();
@@ -111,14 +111,14 @@ export class AgentChatSessionsService {
   }
 
   async listSessions(agentId: string, limit = 50, offset = 0): Promise<AgentChatSessionEntity[]> {
-    await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentsRepository.getById(agentId);
     await this.ensurePrimarySession(agentId);
 
     return await this.agentChatSessionsRepository.findByAgentId(agentId, limit, offset);
   }
 
   async countSessions(agentId: string): Promise<number> {
-    await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentsRepository.getById(agentId);
     await this.ensurePrimarySession(agentId);
 
     return await this.agentChatSessionsRepository.countByAgentId(agentId);
@@ -143,7 +143,7 @@ export class AgentChatSessionsService {
     }
 
     await this.agentChatSessionsRepository.delete(session.id);
-    await this.agentsRepository.clearOpencodeSession(agentId, session.resumeSessionSuffix);
+    await this.agentsRepository.clearAssistantSession(agentId, session.resumeSessionSuffix);
 
     this.logger.log(`Deleted chat session ${chatId} for agent ${agentId}`);
   }

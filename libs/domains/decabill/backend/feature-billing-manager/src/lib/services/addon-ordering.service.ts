@@ -1,8 +1,11 @@
+import {
+  addonModuleKindsOf,
+  type AddonOrdering,
+  providerKindOf,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable } from '@nestjs/common';
 
-import { addonModuleKindsOf, providerKindOf } from '../utils/service-kind.utils';
-
-import { AddonModuleRegistryService, type AddonOrdering } from './addon-module-registry.service';
+import { AddonModuleRegistryService } from './addon-module-registry.service';
 
 /** Finds the add-on module that takes part in orders of a provider (for example Domain for registrars). */
 @Injectable()

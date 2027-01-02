@@ -10,7 +10,12 @@
       "de": "apps/agenstra/frontend-landingpage/src/i18n/messages.de.xlf"
     }
   },
-  "tags": ["domain:agenstra", "type:app", "scope:frontend"],
+  "tags": [
+    "domain:agenstra",
+    "type:app",
+    "scope:frontend",
+    "license:source-available"
+  ],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
@@ -30,6 +35,11 @@
           {
             "glob": "**/*",
             "input": "apps/agenstra/frontend-landingpage/public"
+          },
+          {
+            "glob": "LICENSE",
+            "input": "apps/agenstra/frontend-landingpage",
+            "output": "/"
           }
         ],
         "styles": [

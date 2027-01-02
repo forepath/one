@@ -61,7 +61,7 @@
           iconOnly
           fpcSummaryCardActions
           (clicked)="openEditProfileModal()"
-          [disabled]="(customerProfileUpdating$ | async) === true"
+          [disabled]="isCustomerProfileUpdating()"
           title="Edit billing profile"
           i18n-title="@@featureSubscriptions-editProfileButtonTitle"
         >
@@ -293,7 +293,7 @@
                       </div>
                     }
                     @if (row.customerReferences) {
-                      <framework-customer-references-summary [references]="row.customerReferences" />
+                      <ng-container decabillReferenceSummary [references]="row.customerReferences" />
                     }
                     @if (row.customerNote) {
                       <div>
@@ -642,7 +642,9 @@
                 <!-- Kept alive on the other steps, so going back shows the same results. -->
                 @if (orderPlanFieldsContext(); as context) {
                   <div [class.d-none]="getActiveOrderWizardStepId() !== 'fields'" data-testid="order-plan-fields">
-                    <ng-container *ngComponentOutlet="orderPlanFields()?.component ?? null; inputs: { context }" />
+                    @if (orderPlanFields(); as fields) {
+                      <framework-contributor-tab [tab]="fields" [tabInputs]="{ context }" />
+                    }
                   </div>
                 }
                 @switch (getActiveOrderWizardStepId()) {
@@ -2109,29 +2111,16 @@
         } @else {
           <div class="row g-4 order-wizard__layout">
             <div class="col-lg-8 order-wizard__main">
-              <nav
-                class="order-stepper"
-                aria-label="Configuration change steps"
-                i18n-aria-label="@@featureSubscriptions-configChangeStepsAria"
-              >
-                <fpc-step-strip>
-                  <ol class="order-stepper__steps px-3" fpcStepStrip>
-                    @for (step of getConfigChangeWizardSteps(); track step.id; let stepIndex = $index) {
-                      <li class="order-stepper__step">
-                        <span
-                          class="order-stepper__step-button"
-                          [class.order-stepper__step-button--active]="isConfigChangeStepActive(stepIndex)"
-                          [class.order-stepper__step-button--complete]="isConfigChangeStepComplete(stepIndex)"
-                          [attr.aria-current]="isConfigChangeStepActive(stepIndex) ? 'step' : null"
-                        >
-                          <span class="order-stepper__step-indicator">{{ stepIndex + 1 }}</span>
-                          <span class="order-stepper__step-label">{{ step.label }}</span>
-                        </span>
-                      </li>
-                    }
-                  </ol>
-                </fpc-step-strip>
-              </nav>
+              <div class="order-stepper">
+                <fpc-steps
+                  class="px-3"
+                  prominent
+                  [steps]="getConfigChangeWizardSteps()"
+                  [active]="configChangeWizardStepIndex()"
+                  i18n-ariaLabel="@@featureSubscriptions-configChangeStepsAria"
+                  ariaLabel="Configuration change steps"
+                />
+              </div>
 
               @switch (getActiveConfigChangeStepId()) {
                 @case ('serverType') {
@@ -2688,408 +2677,7 @@
   (confirmed)="confirmCancelBackorder()"
 />
 
-<!-- Edit customer profile modal -->
-<fpc-modal
-  [(open)]="editProfileModalOpen"
-  size="lg"
-  [closable]="(customerProfileUpdating$ | async) !== true"
-  [closeOnBackdrop]="(customerProfileUpdating$ | async) !== true"
-  [closeOnEscape]="(customerProfileUpdating$ | async) !== true"
-  i18n-title="@@featureSubscriptions-editProfileTitle"
-  title="Edit customer profile"
->
-  <form (ngSubmit)="onSubmitProfile()">
-    @if (customerProfileError$ | async; as err) {
-      <fpc-alert flush variant="danger" [message]="err" />
-    }
-    <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureSubscriptions-editProfileHint">
-      First name, last name, email, address line 1, city and country are required for invoicing.
-    </p>
-    <fpc-item-card
-      class="d-block mb-3"
-      title="Profile details"
-      i18n-title="@@featureSubscriptions-identityCardTitle"
-      data-testid="profile-identity-card"
-    >
-      @if (customerProfile$ | async; as profile) {
-        @if (profile.customerNumber) {
-          <fpc-form-field
-            forId="profileCustomerNumber"
-            i18n-label="@@featureSubscriptions-customerNumber"
-            label="Customer number"
-          >
-            <fpc-form-control controlId="profileCustomerNumber" [value]="profile.customerNumber" readOnly disabled />
-          </fpc-form-field>
-        }
-      }
-      <div class="row">
-        <div class="col-md-6">
-          <fpc-form-field forId="profileFirstName" i18n-label="@@featureSubscriptions-firstName" label="First name">
-            <fpc-form-control
-              controlId="profileFirstName"
-              name="firstName"
-              [(ngModel)]="profileForm.firstName"
-              [disabled]="(customerProfileUpdating$ | async) === true"
-            />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-6">
-          <fpc-form-field forId="profileLastName" i18n-label="@@featureSubscriptions-lastName" label="Last name">
-            <fpc-form-control
-              controlId="profileLastName"
-              name="lastName"
-              [(ngModel)]="profileForm.lastName"
-              [disabled]="(customerProfileUpdating$ | async) === true"
-            />
-          </fpc-form-field>
-        </div>
-      </div>
-      <fpc-form-field forId="profileCompany" i18n-label="@@featureSubscriptions-company" label="Company">
-        <fpc-form-control
-          controlId="profileCompany"
-          name="company"
-          [(ngModel)]="profileForm.company"
-          [disabled]="(customerProfileUpdating$ | async) === true"
-        />
-      </fpc-form-field>
-      <div class="row">
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="profileCustomerType"
-            i18n-label="@@featureSubscriptions-customerType"
-            label="Customer type"
-          >
-            <fpc-form-control
-              controlType="select"
-              controlId="profileCustomerType"
-              name="customerType"
-              [(ngModel)]="profileForm.customerType"
-              [disabled]="(customerProfileUpdating$ | async) === true"
-            >
-              <option value="consumer" i18n="@@featureBilling-customerTypeConsumer">Consumer</option>
-              <option value="business" i18n="@@featureBilling-customerTypeBusiness">Business</option>
-            </fpc-form-control>
-          </fpc-form-field>
-        </div>
-        <div class="col-md-6">
-          <fpc-form-field forId="profileVatId" i18n-label="@@featureSubscriptions-vatId" label="VAT ID">
-            <fpc-form-control
-              controlId="profileVatId"
-              name="vatId"
-              [(ngModel)]="profileForm.vatId"
-              [disabled]="(customerProfileUpdating$ | async) === true"
-              autocomplete="off"
-            />
-          </fpc-form-field>
-        </div>
-      </div>
-      @if (customerProfile$ | async; as validationProfile) {
-        <fpc-form-field
-          forId="profileVatIdValidation"
-          i18n-label="@@featureSubscriptions-vatIdValidationStatus"
-          label="VAT ID validation"
-        >
-          <fpc-input-group>
-            <span class="input-group-text" fpcInputGroupPrefix data-testid="vat-id-validation-icon">
-              <i
-                [class]="vatIdValidationStatusIconClass(validationProfile.vatIdValidationStatus)"
-                aria-hidden="true"
-              ></i>
-            </span>
-            <fpc-form-control
-              controlId="profileVatIdValidation"
-              [value]="vatIdValidationStatusLabel(validationProfile.vatIdValidationStatus)"
-              readOnly
-              disabled
-            />
-          </fpc-input-group>
-          @if (validationProfile.vatIdValidatedAt) {
-            <div fpcFormFieldHint>
-              <span i18n="@@featureSubscriptions-vatIdValidatedAt">Validated at:</span>
-              {{ formatDate(validationProfile.vatIdValidatedAt) }}
-            </div>
-          }
-        </fpc-form-field>
-      }
-    </fpc-item-card>
-    <fpc-item-card
-      class="d-block mb-3"
-      title="Contact"
-      i18n-title="@@featureSubscriptions-contactCardTitle"
-      data-testid="profile-contact-card"
-    >
-      <div class="row">
-        <div class="col-md-6">
-          <fpc-form-field forId="profileEmail" i18n-label="@@featureSubscriptions-email" label="Email">
-            <fpc-form-control
-              inputType="email"
-              controlId="profileEmail"
-              name="email"
-              [(ngModel)]="profileForm.email"
-              [disabled]="(customerProfileUpdating$ | async) === true"
-            />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-6">
-          <fpc-form-field forId="profilePhone" i18n-label="@@featureSubscriptions-phone" label="Phone">
-            <fpc-form-control
-              controlId="profilePhone"
-              name="phone"
-              [(ngModel)]="profileForm.phone"
-              [disabled]="(customerProfileUpdating$ | async) === true"
-            />
-          </fpc-form-field>
-        </div>
-      </div>
-      <framework-output-language-field
-        class="d-block"
-        controlId="profileLanguage"
-        [disabled]="(customerProfileUpdating$ | async) === true"
-        [value]="profileForm.language ?? null"
-        (valueChange)="profileForm.language = $event"
-      />
-      @if (profilePostalAvailable || profileForm.preferredDeliveryChannel === 'letter') {
-        <framework-delivery-preference-field
-          class="d-block"
-          controlId="profilePreferredDelivery"
-          [available]="profilePostalAvailable"
-          [disabled]="(customerProfileUpdating$ | async) === true"
-          [value]="profileForm.preferredDeliveryChannel ?? 'email'"
-          (valueChange)="profileForm.preferredDeliveryChannel = $event"
-        />
-      }
-    </fpc-item-card>
-    <fpc-item-card
-      class="d-block"
-      title="Address"
-      i18n-title="@@featureSubscriptions-addressCardTitle"
-      data-testid="profile-address-card"
-    >
-      <fpc-form-field
-        forId="profileAddressLine1"
-        i18n-label="@@featureSubscriptions-addressLine1"
-        label="Address line 1"
-      >
-        <fpc-form-control
-          controlId="profileAddressLine1"
-          name="addressLine1"
-          [(ngModel)]="profileForm.addressLine1"
-          [disabled]="(customerProfileUpdating$ | async) === true"
-        />
-      </fpc-form-field>
-      <fpc-form-field
-        forId="profileAddressLine2"
-        i18n-label="@@featureSubscriptions-addressLine2"
-        label="Address line 2"
-      >
-        <fpc-form-control
-          controlId="profileAddressLine2"
-          name="addressLine2"
-          [(ngModel)]="profileForm.addressLine2"
-          [disabled]="(customerProfileUpdating$ | async) === true"
-        />
-      </fpc-form-field>
-      <div class="row">
-        <div class="col-md-4">
-          <fpc-form-field forId="profilePostalCode" i18n-label="@@featureSubscriptions-postalCode" label="Postal code">
-            <fpc-form-control
-              controlId="profilePostalCode"
-              name="postalCode"
-              [(ngModel)]="profileForm.postalCode"
-              [disabled]="(customerProfileUpdating$ | async) === true"
-            />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-4">
-          <fpc-form-field forId="profileCity" i18n-label="@@featureSubscriptions-city" label="City">
-            <fpc-form-control
-              controlId="profileCity"
-              name="city"
-              [(ngModel)]="profileForm.city"
-              [disabled]="(customerProfileUpdating$ | async) === true"
-            />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-4">
-          <fpc-form-field forId="profileState" i18n-label="@@featureSubscriptions-state" label="State / region">
-            <fpc-form-control
-              controlId="profileState"
-              name="state"
-              [(ngModel)]="profileForm.state"
-              [disabled]="(customerProfileUpdating$ | async) === true"
-            />
-          </fpc-form-field>
-        </div>
-      </div>
-      <fpc-form-field forId="profileCountry" i18n-label="@@featureSubscriptions-country" label="Country">
-        <fpc-form-control
-          controlType="select"
-          controlId="profileCountry"
-          name="country"
-          [(ngModel)]="profileForm.country"
-          [disabled]="(customerProfileUpdating$ | async) === true"
-        >
-          <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
-          @for (c of countryOptions; track c.code) {
-            <option [value]="c.code">{{ c.name }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </fpc-item-card>
-    @if (customerProfile$ | async; as profile) {
-      @if (profile.supportsAutoPayment !== false && (isCustomerProfileComplete$ | async) === true) {
-        <fpc-item-card
-          class="d-block mt-3"
-          title="Auto-billing"
-          i18n-title="@@featureSubscriptions-autoBillingHeading"
-          data-testid="auto-billing-card"
-        >
-          @if (autoBillingSetupFeedback === 'waiting') {
-            <fpc-alert flush class="small" variant="success"
-              ><span i18n="@@featureSubscriptions-autoBillingSetupWaiting">
-                Payment method submitted. Waiting for confirmation from the payment provider...
-              </span></fpc-alert
-            >
-          }
-          @if (autoBillingSetupFeedback === 'confirmed') {
-            <fpc-alert flush class="small" variant="success"
-              ><span i18n="@@featureSubscriptions-autoBillingSetupConfirmed">
-                Payment method confirmed and saved.
-              </span></fpc-alert
-            >
-          }
-          @if (autoBillingSetupFeedback === 'canceled') {
-            <fpc-alert flush class="small" variant="warning"
-              ><span i18n="@@featureSubscriptions-autoBillingSetupCanceled">
-                Payment method setup was canceled.
-              </span></fpc-alert
-            >
-          }
-          @if (profile.hasPaymentMethodOnFile) {
-            <p class="small mb-3">
-              <span i18n="@@featureSubscriptions-paymentMethodStatus">Payment method:</span>
-              <span class="text-success" i18n="@@featureSubscriptions-paymentMethodOnFile">On file</span>
-            </p>
-          }
-          <div class="d-flex flex-wrap gap-2">
-            <fpc-button
-              variant="dark"
-              [disabled]="(customerProfileUpdating$ | async) === true || autoBillingSetupFeedback === 'waiting'"
-              (clicked)="onSetupAutoBilling()"
-              i18n="@@featureSubscriptions-addPaymentMethod"
-            >
-              Add payment method
-            </fpc-button>
-            @if (!profile.autoBillingEnabled) {
-              <fpc-button
-                variant="primary"
-                [disabled]="(customerProfileUpdating$ | async) === true || !profile.hasPaymentMethodOnFile"
-                (clicked)="onEnableAutoBilling()"
-                i18n="@@featureSubscriptions-enableAutoBilling"
-              >
-                Enable auto-billing
-              </fpc-button>
-            } @else {
-              <fpc-button
-                variant="danger"
-                [disabled]="(customerProfileUpdating$ | async) === true"
-                (clicked)="onDisableAutoBilling()"
-                i18n="@@featureSubscriptions-disableAutoBilling"
-              >
-                Disable auto-billing
-              </fpc-button>
-            }
-          </div>
-        </fpc-item-card>
-      }
-    }
-    <fpc-collapsible-card
-      class="d-block mt-3"
-      title="Billing currency"
-      i18n-title="@@featureSubscriptions-billingCurrencyCardTitle"
-      collapseId="profileBillingCurrencyCard"
-      [warning]="profileCurrencyChangeable ? null : currencyLockedLabel"
-      data-testid="billing-currency-card"
-    >
-      <framework-billing-currency-field
-        controlId="profileBillingCurrency"
-        [(currency)]="profileCurrency"
-        [changeable]="profileCurrencyChangeable"
-        [blockers]="profileCurrencyBlockers"
-        [disabled]="(customerProfileUpdating$ | async) === true"
-      />
-    </fpc-collapsible-card>
-    <fpc-collapsible-card
-      class="d-block mt-3"
-      title="E-invoicing and order references"
-      i18n-title="@@featureSubscriptions-referencesCardTitle"
-      collapseId="profileReferenceSettings"
-      [forceOpen]="!einvoiceEndpointValid(profileForm.einvoiceEndpoint)"
-      data-testid="reference-settings-card"
-    >
-      @if (profileForm.customerType === 'business') {
-        <fpc-item-card class="d-block mb-3" data-testid="reference-settings-einvoice">
-          <framework-einvoice-settings-fields
-            prefix="profile"
-            [disabled]="(customerProfileUpdating$ | async) === true"
-            [(buyerReference)]="profileForm.buyerReference"
-            [(endpoint)]="profileForm.einvoiceEndpoint"
-          />
-        </fpc-item-card>
-      }
-      <fpc-item-card class="d-block" data-testid="reference-settings-order">
-        <framework-standing-reference-fields
-          prefix="profile"
-          [disabled]="(customerProfileUpdating$ | async) === true"
-          [(standingOrderReference)]="profileForm.standingOrderReference"
-          [(orderReferenceRequired)]="profileForm.orderReferenceRequired"
-        />
-      </fpc-item-card>
-    </fpc-collapsible-card>
-    <framework-notification-routing-fields
-      prefix="profile"
-      [disabled]="(customerProfileUpdating$ | async) === true"
-      [(routing)]="profileRouting"
-    />
-    <fpc-collapsible-card
-      class="d-block mt-3"
-      title="Your references and documents"
-      i18n-title="@@featureSubscriptions-referenceRegistryHeading"
-      collapseId="profileReferenceRegistry"
-      [flush]="true"
-      [(expanded)]="referenceRegistryOpen"
-      data-testid="reference-registry-card"
-    >
-      <framework-customer-references-registry
-        prefix="profileRegistry"
-        [scope]="ownReferences"
-        [reloadToken]="referenceRegistryReload()"
-        (createRequested)="openReferenceCreate()"
-        (detailsRequested)="openReferenceDetails($event)"
-      />
-    </fpc-collapsible-card>
-    <div *fpcModalFooter class="d-flex justify-content-end gap-2">
-      <fpc-button
-        variant="primary"
-        type="submit"
-        [disabled]="(customerProfileUpdating$ | async) === true"
-        [loading]="(customerProfileUpdating$ | async) === true"
-        i18n="@@featureSubscriptions-save"
-      >
-        Save
-      </fpc-button>
-    </div>
-  </form>
-</fpc-modal>
-<framework-customer-reference-dialogs
-  prefix="profileReferenceDialog"
-  [scope]="ownReferences"
-  [(createOpen)]="referenceCreateOpen"
-  [(detailsOpen)]="referenceDetailsOpen"
-  [(detailsItem)]="referenceDetailsItem"
-  (changed)="referenceRegistryReload.set(referenceRegistryReload() + 1)"
-  (closed)="onReferenceDialogClosed()"
-/>
+<ng-container decabillOwnProfileDialog [(open)]="editProfileModalOpen" [paymentSetupReturn]="paymentSetupReturn()" />
 
 <ng-template #orderOsImagePickerTpl>
   <fpc-form-field forId="orderOsImage" i18n-label="@@featureSubscriptions-osImage" label="Operating system" required>

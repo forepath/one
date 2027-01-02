@@ -1,6 +1,11 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
+/** The routes and what the areas add to them. */
+const readRegistrations = (): string =>
+  ['billing-console.routes.ts', ...readdirSync(join(__dirname, 'parts')).map((file) => join('parts', file))]
+    .map((file) => readFileSync(join(__dirname, file), 'utf8').replace(/^import [\s\S]*? from '[^']+';$/gm, ''))
+    .join('\n');
 const STATE_DIR = join(__dirname, '../../../data-access-billing-console/src/lib/state');
 /** Slices whose effects are registered by their contributor module instead of the console routes (contributor slices
  * live in their contributor folder, not in data-access). */
@@ -18,8 +23,7 @@ function effectFiles(dir: string): string[] {
 
 describe('billing console effect registration', () => {
   it('registers every functional effect of the data-access slices (an unregistered effect silently drops its action)', () => {
-    const routes = readFileSync(join(__dirname, 'billing-console.routes.ts'), 'utf8');
-    const registered = routes.slice(routes.indexOf('provideEffects('));
+    const registered = readRegistrations();
     const missing = effectFiles(STATE_DIR).flatMap((file) =>
       [...readFileSync(file, 'utf8').matchAll(/export const (\w+\$) = createEffect/g)]
         .map((match) => match[1])
@@ -30,11 +34,11 @@ describe('billing console effect registration', () => {
   });
 
   it('registers every effect and state once (PreloadAllModules creates every route injector: a slice provided on two routes runs each action twice)', () => {
-    const routes = readFileSync(join(__dirname, 'billing-console.routes.ts'), 'utf8');
+    const routes = readRegistrations();
     const count = (names: string[]) =>
       names.reduce<Record<string, number>>((acc, name) => ({ ...acc, [name]: (acc[name] ?? 0) + 1 }), {});
     const effects = count(
-      [...routes.matchAll(/provideEffects\(\{([^}]*)\}\)/g)].flatMap((block) =>
+      [...routes.matchAll(/(?:provideEffects\(|effects: )\{([^}]*)\}/g)].flatMap((block) =>
         [...block[1].matchAll(/(\w+\$)/g)].map((m) => m[1]),
       ),
     );

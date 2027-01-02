@@ -1,9 +1,10 @@
 import { EINVOICE_FORMATS, EInvoiceFormat } from '../constants/e-invoice-format.constants';
+import { DocumentTermsStub } from '../testing/document-terms.testing';
 
 import { EInvoiceUblService } from './e-invoice-ubl.service';
 
 describe('EInvoiceUblService', () => {
-  const service = new EInvoiceUblService();
+  const service = new EInvoiceUblService(new DocumentTermsStub());
   const issuer = {
     name: 'Forepath GmbH',
     vatId: 'DE123456789',

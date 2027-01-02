@@ -1,4 +1,4 @@
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
+import { createTestOutputLanguage } from '../../testing/output-language.testing';
 import { InventoryMovementReason, InventoryMovementType } from '../constants/inventory.constants';
 import type { InventoryMovementEntity } from '../entities/inventory-movement.entity';
 
@@ -55,7 +55,7 @@ describe('InventoryMovementPdfService', () => {
     {} as never,
     {} as never,
     { getConfig: () => ({ name: 'ACME GmbH' }) } as never,
-    new BillingOutputLanguageService({} as never, {} as never),
+    createTestOutputLanguage(),
   );
 
   it('stores documents per movement type and year', () => {

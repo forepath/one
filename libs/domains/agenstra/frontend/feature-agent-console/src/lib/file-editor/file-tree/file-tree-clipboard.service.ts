@@ -15,16 +15,18 @@ import {
   type FileNodeDto,
   type WriteFileDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
-import { Store } from '@ngrx/store';
-import { Observable, Subject, catchError, concatMap, finalize, firstValueFrom, from, map, of } from 'rxjs';
-
 import {
   type FileTreeClipboardEntry,
   type FileTreeClipboardState,
+  getParentPath,
+  getPathBasename,
+  joinFileTreePath,
   resolveCutDestinationPath,
+  suggestCopyBasename,
   wouldMoveDirectoryIntoSelf,
-} from './file-tree-clipboard.util';
-import { getParentPath, getPathBasename, joinFileTreePath, suggestCopyBasename } from './file-tree-selection.util';
+} from '@forepath/agenstra/frontend/util-file-tree';
+import { Store } from '@ngrx/store';
+import { Observable, Subject, catchError, concatMap, finalize, firstValueFrom, from, map, of } from 'rxjs';
 
 export interface FileTreeBatchContext {
   clientId: string;

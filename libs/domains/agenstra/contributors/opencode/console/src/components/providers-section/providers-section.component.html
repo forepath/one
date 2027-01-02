@@ -1,0 +1,70 @@
+<h3
+  class="agent-config-editor__section-heading agent-config-editor__section-heading--with-lock"
+  opencodeLockHeading="/providers"
+>
+  <span i18n="@@opencode-providersOverridesHeading">Overrides</span>
+</h3>
+<p class="agent-config-editor__note" i18n="@@opencode-providersHelp">
+  Configure provider overrides. Pick a built-in provider to seed credential env names, or add a custom id. Inherited
+  provider ids cannot be changed.
+</p>
+@if (!draft.isLocked('/providers')) {
+  <div class="agent-config-editor__provider-add">
+    <fpc-form-field forId="agentConfigBuiltinProvider" i18n-label="@@opencode-providerSelectLabel" label="Provider">
+      <opencode-catalog-typeahead
+        [search]="providerSearch"
+        field="override"
+        inputId="agentConfigBuiltinProvider"
+        i18n-placeholder="@@opencode-providerTypeaheadPlaceholder"
+        placeholder="Search built-in providers..."
+        (picked)="providers.addCatalogProvider($event)"
+      />
+      <div class="d-flex justify-content-end mt-1">
+        <fpc-button variant="secondary" (clicked)="toggleCustomProvider()" i18n="@@opencode-customProviderOption">
+          Custom provider
+        </fpc-button>
+      </div>
+    </fpc-form-field>
+    @if (providers.isCustomProviderMode()) {
+      <fpc-form-field
+        forId="agentConfigCustomProvider"
+        i18n-label="@@opencode-customProviderLabel"
+        label="Custom provider id"
+      >
+        <fpc-input-group>
+          <fpc-form-control
+            controlId="agentConfigCustomProvider"
+            [ngModel]="providers.draftCustomProviderId()"
+            (ngModelChange)="providers.draftCustomProviderId.set($event)"
+            i18n-placeholder="@@opencode-customProviderPlaceholder"
+            placeholder="my-provider"
+          />
+          <fpc-button
+            fpcInputGroupSuffix
+            variant="secondary"
+            iconOnly
+            [disabled]="!providers.draftCustomProviderId().trim()"
+            (clicked)="providers.addCustomProvider()"
+            i18n-ariaLabel="@@opencode-addEntry"
+            ariaLabel="Add"
+          >
+            <i class="bi bi-plus" aria-hidden="true"></i>
+          </fpc-button>
+        </fpc-input-group>
+      </fpc-form-field>
+    }
+  </div>
+}
+<opencode-configuration-map-list
+  [entries]="providers.providerEntries()"
+  [entryTemplate]="providerEntryTpl"
+  [disabled]="draft.isLocked('/providers')"
+  [showAddChrome]="false"
+  [(expandedKey)]="providers.providerMapExpandedKey"
+  emptyLabel="No provider overrides yet."
+  ariaLabel="Providers"
+  (remove)="entries.removeMapEntry('providers', $event)"
+/>
+<ng-template #providerEntryTpl let-key let-entry="entry"
+  ><opencode-provider-entry [entryKey]="key" [entry]="entry"
+/></ng-template>

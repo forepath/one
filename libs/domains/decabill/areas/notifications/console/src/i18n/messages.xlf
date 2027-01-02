@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="notifications-customer-events-Hint" datatype="html">
+        <source>Receive live notifications about customers' services, payments and documents.</source>
+        </trans-unit>
+      <trans-unit id="notifications-customer-events-Label" datatype="html">
+        <source>Customer events</source>
+        </trans-unit>
+      <trans-unit id="notifications-customer-events-Off" datatype="html">
+        <source>You will no longer receive live notifications about customer events.</source>
+        </trans-unit>
+      <trans-unit id="notifications-customer-events-On" datatype="html">
+        <source>You will receive live notifications about customer events.</source>
+        </trans-unit>
+      <trans-unit id="notifications-name" datatype="html">
+        <source>Notifications</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-addCc" datatype="html">
+        <source>Add CC</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-cc" datatype="html">
+        <source>CC</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-ccAdded" datatype="html">
+        <source>{label} added</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-ccEmpty" datatype="html">
+        <source>No carbon copies.</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-ccRemoved" datatype="html">
+        <source>{label} removed</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-email" datatype="html">
+        <source>Email</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-hintContracts" datatype="html">
+        <source>Renewal reminders, price changes, cancellations and withdrawals.</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-hintDocuments" datatype="html">
+        <source>Signature requests, reminders, signed documents and document notices.</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-hintInvoicing" datatype="html">
+        <source>Invoices, credit notes and partial credits.</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-hintPayments" datatype="html">
+        <source>Payment confirmations, failed payments and dunning notices.</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-hintSales" datatype="html">
+        <source>Offers, order confirmations and shipment notices.</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-hintService" datatype="html">
+        <source>Configuration changes, add-ons and access notices.</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-removeCc" datatype="html">
+        <source>Remove {label}</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-removeRecipient" datatype="html">
+        <source>Remove custom recipient</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-setRecipient" datatype="html">
+        <source>Set recipient</source>
+      </trans-unit>
+      <trans-unit id="notifications-routing-title" datatype="html">
+        <source>Custom notification routing</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

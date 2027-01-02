@@ -1,0 +1,205 @@
+@if (ips(); as ips) {
+  <fpc-panel-grid stretchLast [columns]="2" data-testid="network-ips">
+    @if (view() === 'ips') {
+      <fpc-panel title="IDS / IPS" [span]="2">
+        @if (writable() && !transitional()) {
+          <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="t.actions">
+            @if (ips.status === 'active') {
+              <fpc-button
+                variant="secondary"
+                iconOnly
+                [title]="t.settings"
+                [ariaLabel]="t.settings"
+                [disabled]="busy()"
+                (clicked)="openDialog(settingsOpen)"
+                data-testid="network-ips-edit"
+              >
+                <i class="bi bi-pencil" aria-hidden="true"></i>
+              </fpc-button>
+              <fpc-button
+                variant="danger"
+                iconOnly
+                [title]="t.disable"
+                [ariaLabel]="t.disable"
+                [disabled]="busy()"
+                (clicked)="disableOpen.set(true)"
+                data-testid="network-ips-disable"
+              >
+                <i class="bi bi-shield-slash" aria-hidden="true"></i>
+              </fpc-button>
+            } @else {
+              <fpc-button
+                variant="primary"
+                iconOnly
+                [title]="t.enable"
+                [ariaLabel]="t.enable"
+                [disabled]="busy()"
+                (clicked)="openDialog(enableOpen)"
+                data-testid="network-ips-enable"
+              >
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+              </fpc-button>
+              @if (ips.status === 'failed') {
+                <fpc-button
+                  variant="danger"
+                  iconOnly
+                  [title]="t.disable"
+                  [ariaLabel]="t.disable"
+                  [disabled]="busy()"
+                  (clicked)="disableOpen.set(true)"
+                  data-testid="network-ips-cleanup"
+                >
+                  <i class="bi bi-shield-slash" aria-hidden="true"></i>
+                </fpc-button>
+              }
+            }
+          </fpc-button-group>
+        }
+        @if (notice(); as strip) {
+          <fpc-alert
+            flush
+            [variant]="strip.variant"
+            [message]="strip.message"
+            [attr.data-testid]="'network-ips-notice-' + strip.id"
+          />
+        }
+        @if (ips.live?.foreignJails?.length) {
+          <fpc-alert
+            flush
+            variant="info"
+            [message]="ipsForeignText(ips.live!.foreignJails)"
+            data-testid="network-ips-foreign"
+          />
+        }
+        <fpc-key-value-list [items]="facts()" [columns]="2" />
+      </fpc-panel>
+      <decabill-network-service-presets kind="ips" [ref]="ref()" [writable]="writable() && !transitional()" />
+      <fpc-panel [title]="t.protections" [span]="2" flush>
+        <fpc-data-table
+          nested
+          [ariaLabel]="t.protections"
+          [columns]="protectionColumns"
+          [rows]="ips.protections"
+          [rowId]="protectionId"
+          emptyIcon="shield"
+          data-testid="network-ips-protection-list"
+        />
+      </fpc-panel>
+    } @else if (view() === 'ips-blocked') {
+      <fpc-panel [title]="t.blocked" [span]="2" flush>
+        @if (ips.live && ips.live.blockedCount > ips.live.blocked.length) {
+          <fpc-alert
+            flush
+            variant="info"
+            [message]="ipsMoreBlockedText(ips.live.blocked.length, ips.live.blockedCount)"
+          />
+        }
+        <fpc-data-table
+          nested
+          paging="client"
+          [ariaLabel]="t.blocked"
+          [columns]="blockedColumns"
+          [rows]="ips.live?.blocked ?? []"
+          [rowId]="blockedId"
+          [rowMenu]="blockedMenu"
+          (rowAction)="change({ type: 'unblock', address: $event.row.address })"
+          emptyIcon="slash-circle"
+          data-testid="network-ips-blocked"
+        >
+          @if (writable() && ips.status === 'active') {
+            <fpc-button
+              fpcDataTableToolbar
+              variant="dark"
+              iconOnly
+              [disabled]="busy()"
+              [title]="t.block"
+              [ariaLabel]="t.block"
+              (clicked)="openAddress('block')"
+              data-testid="network-ips-block"
+            >
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            </fpc-button>
+          }
+          <ng-template fpcTableCell="since" let-row>{{
+            row.since ? (row.since | fpcDate: 'datetime') : '-'
+          }}</ng-template>
+          <ng-template fpcTableCell="until" let-row>{{
+            row.until ? (row.until | fpcDate: 'datetime') : untilUnblocked
+          }}</ng-template>
+          <span fpcDataTableEmpty>
+            <fpc-empty-state size="sm" icon="slash-circle" [message]="blockedEmptyText(ips)" />
+          </span>
+        </fpc-data-table>
+      </fpc-panel>
+    } @else {
+      <fpc-panel [title]="t.allowlist" [span]="2" flush>
+        <fpc-data-table
+          nested
+          [ariaLabel]="t.allowlist"
+          [columns]="allowedColumns"
+          [rows]="allowed()"
+          [rowId]="allowedId"
+          [rowMenu]="allowedMenu"
+          (rowAction)="removeAllowed($event.row.value)"
+          emptyIcon="check2-circle"
+          data-testid="network-ips-allowed"
+        >
+          @if (writable() && ips.status === 'active') {
+            <fpc-button
+              fpcDataTableToolbar
+              variant="dark"
+              iconOnly
+              [disabled]="busy()"
+              [title]="t.allow"
+              [ariaLabel]="t.allow"
+              (clicked)="openAddress('allow')"
+              data-testid="network-ips-allow"
+            >
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            </fpc-button>
+          }
+          <span fpcDataTableEmpty>
+            <fpc-empty-state size="sm" icon="check2-circle" [message]="t.noAllowed" />
+          </span>
+        </fpc-data-table>
+      </fpc-panel>
+    }
+  </fpc-panel-grid>
+
+  <decabill-network-ips-settings-modal
+    [(open)]="settingsOpen"
+    [ips]="ips"
+    [busy]="busy()"
+    [error]="actionError()"
+    (submitted)="change({ type: 'saveSettings', settings: $event })"
+  />
+} @else if (error(); as message) {
+  <fpc-alert flush variant="danger" [message]="message" data-testid="network-ips-error" />
+} @else {
+  <fpc-empty-state size="sm" loading />
+}
+
+<decabill-network-ips-enable-modal
+  [(open)]="enableOpen"
+  [currentMode]="ips()?.mode ?? 'detect'"
+  [busy]="busy()"
+  [error]="actionError()"
+  (submitted)="change({ type: 'enable', mode: $event })"
+/>
+<decabill-network-ips-address-modal
+  [(open)]="addressOpen"
+  [purpose]="addressPurpose()"
+  [busy]="busy()"
+  [error]="actionError()"
+  (submitted)="saveAddress($event)"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="disableOpen"
+  [title]="t.disable"
+  [message]="t.disableText"
+  [confirmLabel]="t.disable"
+  danger
+  (confirmed)="disable()"
+  (cancelled)="disableOpen.set(false)"
+/>

@@ -1,6 +1,6 @@
+import { TaxCategory } from '@decabill/tax-currency-api';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
-import { TaxCategory } from '../../constants/tax-category.constants';
 import {
   OrderHandling,
   type ShopArticleHighlight,

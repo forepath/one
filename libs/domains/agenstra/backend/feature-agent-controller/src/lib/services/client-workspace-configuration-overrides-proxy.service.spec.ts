@@ -1,18 +1,18 @@
-import { AuthenticationType } from '@forepath/identity/backend';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
+import { AuthenticationType, OidcClientCredentialsService } from '@forepath/identity/backend';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios from 'axios';
 
-import { ClientsRepository } from '../repositories/clients.repository';
+import { AGENT_MANAGER_PROVIDERS } from '../testing/agent-manager.testing';
 
 import { ClientWorkspaceConfigurationOverridesProxyService } from './client-workspace-configuration-overrides-proxy.service';
-import { ClientsService } from './clients.service';
 
 jest.mock('axios');
 const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 describe('ClientWorkspaceConfigurationOverridesProxyService', () => {
   let service: ClientWorkspaceConfigurationOverridesProxyService;
-  let clientsRepository: jest.Mocked<ClientsRepository>;
+  let clientsRepository: jest.Mocked<WorkspacesApi>;
 
   beforeAll(() => {
     process.env.CLIENT_ENDPOINT_ALLOW_INTERNAL_HOST = 'true';
@@ -25,11 +25,12 @@ describe('ClientWorkspaceConfigurationOverridesProxyService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        ...AGENT_MANAGER_PROVIDERS,
         ClientWorkspaceConfigurationOverridesProxyService,
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: {
-            findByIdOrThrow: jest.fn().mockResolvedValue({
+            getById: jest.fn().mockResolvedValue({
               id: 'client-1',
               endpoint: 'http://localhost:3000',
               authenticationType: AuthenticationType.API_KEY,
@@ -38,14 +39,14 @@ describe('ClientWorkspaceConfigurationOverridesProxyService', () => {
           },
         },
         {
-          provide: ClientsService,
+          provide: OidcClientCredentialsService,
           useValue: { getAccessToken: jest.fn().mockResolvedValue('token') },
         },
       ],
     }).compile();
 
     service = module.get(ClientWorkspaceConfigurationOverridesProxyService);
-    clientsRepository = module.get(ClientsRepository);
+    clientsRepository = module.get(WORKSPACES);
     mockedAxios.request.mockReset();
   });
 
@@ -58,6 +59,6 @@ describe('ClientWorkspaceConfigurationOverridesProxyService', () => {
     const result = await service.getConfigurationOverrides('client-1');
 
     expect(result[0].settingKey).toBe('gitToken');
-    expect(clientsRepository.findByIdOrThrow).toHaveBeenCalledWith('client-1');
+    expect(clientsRepository.getById).toHaveBeenCalledWith('client-1');
   });
 });

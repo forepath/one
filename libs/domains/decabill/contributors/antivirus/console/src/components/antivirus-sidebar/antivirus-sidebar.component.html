@@ -1,0 +1,97 @@
+<fpc-lane-header class="antivirus-sidebar__header" flush>
+  <span fpcLaneHeaderTitle i18n="@@antivirus-title">Antivirus</span>
+  <fpc-button-group fpcLaneHeaderActions size="sm" [ariaLabel]="headerActionsLabel">
+    @if (installed()) {
+      <fpc-button
+        variant="primary"
+        iconOnly
+        [title]="newScanLabel"
+        [ariaLabel]="newScanLabel"
+        [disabled]="scanRunning() || setupRunning() || pendingKey() === 'scan'"
+        (clicked)="scanRequested.emit()"
+        data-testid="antivirus-new-scan"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    <fpc-button
+      variant="secondary"
+      iconOnly
+      [title]="refreshLabel"
+      [ariaLabel]="refreshLabel"
+      [loading]="loading()"
+      (clicked)="refresh()"
+      data-testid="antivirus-refresh"
+    >
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-button-group>
+</fpc-lane-header>
+<fpc-list-search
+  class="antivirus-sidebar__list"
+  [(query)]="searchQuery"
+  [placeholder]="searchPlaceholder"
+  [ariaLabel]="searchPlaceholder"
+  data-testid="antivirus-search"
+>
+  @if (loading() && !overview()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (overview() && !installed()) {
+    <fpc-empty-state
+      icon="shield-x"
+      [message]="setupRunning() ? installingText : notInstalledText"
+      data-testid="antivirus-not-installed"
+    >
+      <fpc-button
+        fpcEmptyStateActions
+        variant="primary"
+        [disabled]="setupRunning() || pendingKey() === 'install'"
+        [loading]="setupRunning() || pendingKey() === 'install'"
+        (clicked)="install()"
+        data-testid="antivirus-install"
+      >
+        <span i18n="@@antivirus-install">Install ClamAV</span>
+      </fpc-button>
+    </fpc-empty-state>
+  } @else if (overview() && groups().length === 0) {
+    <fpc-empty-state
+      size="sm"
+      icon="search"
+      message="Nothing matches the search."
+      i18n-message="@@antivirus-noMatches"
+    />
+  } @else {
+    @if (setupRunning()) {
+      <fpc-alert [flush]="true" variant="info" [message]="installingText" data-testid="antivirus-setup-running" />
+    }
+    @for (group of groups(); track group.key) {
+      <fpc-list-header [title]="group.title" [attr.data-testid]="'antivirus-group-' + group.key" />
+      @if (group.rows.length === 0) {
+        <p class="small text-body-secondary mb-0 px-3 py-2 border-bottom" i18n="@@antivirus-noScans">No scans yet.</p>
+      } @else {
+        <fpc-list [flush]="true">
+          @for (row of group.rows; track row.testId + (row.selection.type === 'scan' ? row.selection.id : '')) {
+            <fpc-list-item
+              nowrap
+              [clickable]="true"
+              [active]="isActive(row.selection)"
+              (selected)="opened.emit(row.selection)"
+              [count]="row.count"
+              [attr.data-testid]="row.testId"
+            >
+              <span fpcListItemTitle fpcTruncateTitle class="d-block text-truncate min-w-0">{{ row.title }}</span>
+              @if (row.meta) {
+                <span fpcListItemMeta fpcTruncateTitle class="d-block text-truncate min-w-0">{{ row.meta }}</span>
+              }
+              <span fpcListItemActions class="d-flex align-items-center gap-2 small text-body-secondary">
+                @if (row.state; as state) {
+                  <fpc-badge [tone]="state.tone" [icon]="state.icon ?? null" iconOnly [label]="state.label" />
+                }
+              </span>
+            </fpc-list-item>
+          }
+        </fpc-list>
+      }
+    }
+  }
+</fpc-list-search>

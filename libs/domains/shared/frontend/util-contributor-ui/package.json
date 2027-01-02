@@ -1,0 +1,13 @@
+{
+  "name": "@forepath/shared/frontend/util-contributor-ui",
+  "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "peerDependencies": {
+    "@angular/core": "22.2.7",
+    "@angular/router": "22.2.7",
+    "@forepath/shared/shared/util-contributor-contract": "*",
+    "rxjs": "7.8.2"
+  },
+  "sideEffects": false
+}

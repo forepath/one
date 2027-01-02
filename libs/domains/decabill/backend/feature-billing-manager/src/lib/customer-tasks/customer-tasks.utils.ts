@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import type { CustomerTask } from './customer-tasks.types';
+import type { CustomerTask } from '@forepath/decabill/backend/util-contributor-host';
 
 const SCOPE_PREFIX = 'customer:';
 const SCOPE_KEY_MAX_LENGTH = 64;

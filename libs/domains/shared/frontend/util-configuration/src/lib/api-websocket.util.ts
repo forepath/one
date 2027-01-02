@@ -10,6 +10,7 @@ const NAMESPACE_SUFFIX: Record<string, string> = {
   pages: '/pages',
   clients: '/clients',
   'action-center': '/action-center',
+  live: '/live',
   notifications: '/notifications',
 };
 
@@ -84,6 +85,7 @@ export function resolveApiWebsocketUrl<E extends string>(
       endpoint === 'projects' ||
       endpoint === 'inventory' ||
       endpoint === 'action-center' ||
+      endpoint === 'live' ||
       endpoint === 'notifications'
     ) {
       return swapNamespaceSuffix(primary, '/billing', toSuffix);

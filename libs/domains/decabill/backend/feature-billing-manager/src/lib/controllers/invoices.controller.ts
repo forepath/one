@@ -1,4 +1,10 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { mergeUnconverted, type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
+import {
+  ensureAdminForForeignRecord,
+  getUserFromRequest,
+  type RequestWithUser,
+} from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -14,10 +20,11 @@ import {
   Req,
   Res,
   StreamableFile,
+  Inject,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { type EntityManager } from 'typeorm';
 
-import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { getMinCheckoutPaymentAmount } from '../constants/payment-amount.constants';
 import { FxUnconvertedAmountDto } from '../dto/admin-billing.dto';
 import { CreateInvoiceDto } from '../dto/create-invoice.dto';
@@ -31,8 +38,6 @@ import { InvoiceCreationService } from '../services/invoice-creation.service';
 import { InvoiceService } from '../services/invoice.service';
 import { PaymentOrchestrationService } from '../services/payment-orchestration.service';
 import { SubscriptionService } from '../services/subscription.service';
-import { ensureAdminForForeignRecord, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
-import { mergeUnconverted } from '../utils/fx-report.util';
 
 export class InvoicesSummaryResponseDto {
   openOverdueCount!: number;
@@ -54,6 +59,7 @@ export class InvoicesSummaryResponseDto {
   historyCount!: number;
 }
 
+@SignedIn()
 @Controller('invoices')
 export class InvoicesController {
   constructor(
@@ -65,7 +71,7 @@ export class InvoicesController {
     private readonly paymentOrchestrationService: PaymentOrchestrationService,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly offerProfileSummaryService: OfferProfileSummaryService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
   ) {}
 
   @RequireScopes('invoices:read')

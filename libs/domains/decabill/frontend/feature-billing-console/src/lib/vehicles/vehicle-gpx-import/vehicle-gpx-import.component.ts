@@ -12,8 +12,8 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 
-import { numberInputValue } from '../../optional-number-input.util';
 import { VehicleRecordSelectComponent } from '../vehicle-record-select/vehicle-record-select.component';
 import { VehicleSelectComponent } from '../vehicle-select/vehicle-select.component';
 import { textOrNull, tripTypeLabel, VEHICLE_TRIP_TYPES, vehicleMutationSuccessMessage } from '../vehicles-ui';

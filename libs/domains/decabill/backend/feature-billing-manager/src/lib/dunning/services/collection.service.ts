@@ -1,3 +1,10 @@
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
+import { TRUST_SCORES, type TrustScoresApi } from '@decabill/profiles-api';
+import {
+  CollectionCaseOutcome,
+  CollectionProviderError,
+  type CollectionProviderEvent,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
 import {
@@ -17,22 +24,15 @@ import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../../accou
 import { OPEN_OVERDUE_INVOICE_STATUSES, SETTLED_INVOICE_STATUSES } from '../../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../../constants/settlement.constants';
 import { InvoiceEntity } from '../../entities/invoice.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { DunningEventsService } from '../../notifications/dunning/dunning-events.service';
+import { InvoicesEventsService } from '../../notifications/invoices/invoices-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
-import { CustomerTrustScoreService } from '../../trust-score/customer-trust-score.service';
 import { roundMoney } from '../../utils/settlement-state.util';
 import { CollectionProviderFactory } from '../collection-providers/collection-provider.factory';
 import {
-  CollectionProviderError,
-  type CollectionProviderEvent,
-} from '../collection-providers/collection-provider.interface';
-import {
   COLLECTION_NOTE_MAX_LENGTH,
   CollectionCaseEventType,
-  CollectionCaseOutcome,
   CollectionCaseStatus,
 } from '../constants/collection.constants';
 import { DunningStatus } from '../constants/dunning.constants';
@@ -97,11 +97,12 @@ export class CollectionService implements OnModuleInit {
     private readonly documents: DunningDocumentsService,
     private readonly dunning: DunningService,
     private readonly store: DunningCaseStore,
-    private readonly notifications: BillingNotificationPublisher,
-    private readonly auditLog: BillingAuditLogService,
+    private readonly notifications: DunningEventsService,
+    private readonly invoiceEvents: InvoicesEventsService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
-    @Optional() private readonly trustScore?: CustomerTrustScoreService,
-    @Optional() private readonly outputLanguage?: BillingOutputLanguageService,
+    @Optional() @Inject(TRUST_SCORES) private readonly trustScore?: TrustScoresApi,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage?: OutputLanguageApi,
   ) {}
 
   onModuleInit(): void {
@@ -477,7 +478,7 @@ export class CollectionService implements OnModuleInit {
     const invoice = await this.invoicesRepository.findByIdOrThrow(closed.invoiceId);
 
     if (wroteOff) {
-      this.notifications.publishInvoice('invoice.written_off', invoice);
+      this.invoiceEvents.publishInvoice('invoice.written_off', invoice);
     }
 
     await this.afterClosed(closed, invoice, note);

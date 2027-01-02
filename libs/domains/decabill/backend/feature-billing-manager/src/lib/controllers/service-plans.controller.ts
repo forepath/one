@@ -1,8 +1,45 @@
 import { randomUUID } from 'crypto';
 
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import {
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  documentTermsLayerFromFields,
+  hasDeliveryTermsInput,
+  mapDocumentTermsToResponse,
+  mapEffectiveDocumentTermsToResponse,
+  toDeliveryTermsColumns,
+} from '@decabill/documents-api';
+import {
+  CATALOG_PRICE_VIEWS,
+  CATALOG_PRICES,
+  type CatalogPricesApi,
+  CatalogPriceTargetType,
+  type CatalogPriceViews,
+  type CatalogPriceViewsApi,
+  sameCatalogPrices,
+} from '@decabill/tax-currency-api';
+import { TaxCategory } from '@decabill/tax-currency-api';
+import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import {
+  allowedOsImagesEqual,
+  allowedProvidersEqual,
+  CustomerCloudAccountMode,
+  CustomerCloudPricingMode,
+  expandAddonSelection,
+  normalizeAllowedOsImages,
+  normalizeAllowedProviders,
+  normalizeCustomerCloudAccountMode,
+  normalizeCustomerCloudPricingMode,
+  normalizeOsImageProviderConfigDefaults,
+  resolveServiceTypeAllowedProviders,
+  type ServiceKind,
+  serviceKindOf,
+  validateAllowedOsImages,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { normalizeDiskSizeGb } from '@forepath/shared/backend/util-cloud-providers';
+import { isPostgresForeignKeyViolation } from '@forepath/shared/backend/util-database';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
@@ -24,23 +61,13 @@ import {
   Req,
 } from '@nestjs/common';
 
-import {
-  normalizeCustomerCloudAccountMode,
-  normalizeCustomerCloudPricingMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
-import {
-  CustomerCloudAccountMode,
-  CustomerCloudPricingMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
-import { CustomerCloudCatalogSettingsService } from '../cloud-accounts/services/customer-cloud-catalog-settings.service';
-import { customerCloudPlanPricingView } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
+import { CustomerCloudCatalogSettingsService } from '../catalog/services/customer-cloud-catalog-settings.service';
+import { PlanProvisioningService } from '../catalog/services/plan-provisioning.service';
+import { customerCloudPlanPricingView } from '../catalog/utils/customer-cloud-pricing.utils';
 import { fromApiServiceTypeId, isNoneServiceTypeId, toApiServiceTypeId } from '../constants/service-type-id.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
 import { PlanAddonOptionDto } from '../dto/addon-response.dto';
 import { CreateServicePlanDto } from '../dto/create-service-plan.dto';
 import type { CustomerPricedAttachedMeterDto } from '../dto/customer-pricing.dto';
-import { mapDocumentTermsToResponse, mapEffectiveDocumentTermsToResponse } from '../dto/document-terms.dto';
 import { AttachedMeterResponseDto } from '../dto/meter-response.dto';
 import { AttachMeterDto, UpdateAttachedMeterDto } from '../dto/meter.dto';
 import { OrderProvisioningOptionDto } from '../dto/order-provisioning-option.dto';
@@ -56,7 +83,7 @@ import {
 } from '../entities/service-plan.entity';
 import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../inventory/utils/inventory-article-references.util';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { CatalogEventsService } from '../notifications/catalog/catalog-events.service';
 import {
   PLAN_PRICE_MIGRATE_ENQUEUE,
   type PlanPriceMigrateEnqueuePort,
@@ -68,13 +95,6 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonService } from '../services/addon.service';
-import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
-import {
-  CatalogPriceViewsService,
-  sameCatalogPrices,
-  type CatalogPriceViews,
-} from '../services/catalog-price-views.service';
-import { CatalogPricesService } from '../services/catalog-prices.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
@@ -82,34 +102,18 @@ import { DISK_SIZE_CONFIG_KEY } from '../services/plan-infrastructure-price.serv
 import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
-import { ScriptService } from '../services/script.service';
 import { StartRatesAdminService } from '../services/start-rates-admin.service';
 import { NO_START_RATES, StartRatesService } from '../services/start-rates.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
 import { ServicePlanImagesService } from '../shop/services/service-plan-images.service';
 import { planShipsGoods } from '../shop/services/shop-catalog.service';
-import { expandAddonSelection } from '../utils/addon-children.utils';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
-import type { RequestWithUser } from '../utils/billing-access.utils';
-import {
-  documentTermsLayerFromFields,
-  hasDeliveryTermsInput,
-  normalizeDeliveryTermsInput,
-  normalizePaymentDueDaysInput,
-  toDeliveryTermsColumns,
-} from '../utils/document-terms.utils';
 import { assertDomainPlanBilling } from '../utils/domain-plan.utils';
 import {
   canViewInternalPricing,
   customerVisibleProviderConfigDefaults,
 } from '../utils/internal-pricing-visibility.util';
-import {
-  allowedOsImagesEqual,
-  normalizeAllowedOsImages,
-  normalizeOsImageProviderConfigDefaults,
-  validateAllowedOsImages,
-} from '../utils/os-image.utils';
 import {
   parsePlanAllowedAddonIds,
   parsePlanMandatoryAddonIds,
@@ -120,14 +124,8 @@ import {
   frozenPricingOf,
   snapshotCommercialPricing,
 } from '../utils/plan-commercial-pricing.utils';
-import { isPostgresForeignKeyViolation } from '../utils/postgres-foreign-key-violation.util';
 import { isPlanOrderable, usablePlanProviders } from '../utils/provider-availability.utils';
 import { effectiveSchemaSupportsLocationSelection } from '../utils/provider-location.utils';
-import {
-  allowedProvidersEqual,
-  normalizeAllowedProviders,
-  resolveServiceTypeAllowedProviders,
-} from '../utils/provider-selection.utils';
 import {
   effectiveSchemaSupportsServerTypeSelection,
   normalizeAllowedServerTypes,
@@ -136,7 +134,6 @@ import {
   normalizePlanProviderConfigDefaults,
   resolvePlanProvisioningOptions,
 } from '../utils/scripts/plan-provisioning-options.utils';
-import { serviceKindOf, type ServiceKind } from '../utils/service-kind.utils';
 
 /** Plans whose customer cloud subscriptions have their own prices. */
 function hasCustomCustomerCloudPricing(plan: ServicePlanEntity): boolean {
@@ -146,6 +143,7 @@ function hasCustomCustomerCloudPricing(plan: ServicePlanEntity): boolean {
   );
 }
 
+@SignedIn()
 @Controller('service-plans')
 export class ServicePlansController {
   private readonly logger = new Logger(ServicePlansController.name);
@@ -154,23 +152,23 @@ export class ServicePlansController {
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly serviceTypesRepository: ServiceTypesRepository,
     private readonly providerRegistry: ProviderRegistryService,
-    private readonly scriptService: ScriptService,
+    private readonly planProvisioning: PlanProvisioningService,
     private readonly addonService: AddonService,
     private readonly meterService: MeterService,
     private readonly addonsRepository: AddonsRepository,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly withdrawalPolicyService: WithdrawalPolicyService,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
-    private readonly notificationPublisher: BillingNotificationPublisher,
-    private readonly documentTermsConfig: BillingDocumentTermsConfigService,
+    private readonly notificationPublisher: CatalogEventsService,
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     @Inject(PLAN_PRICE_MIGRATE_ENQUEUE)
     private readonly planPriceMigrateEnqueue: PlanPriceMigrateEnqueuePort,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     private readonly pricingService: PricingService,
-    private readonly catalogPriceViews: CatalogPriceViewsService,
+    @Inject(CATALOG_PRICE_VIEWS) private readonly catalogPriceViews: CatalogPriceViewsApi,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
     private readonly planBaseCurrency: PlanBaseCurrencyService,
-    private readonly catalogPrices: CatalogPricesService,
+    @Inject(CATALOG_PRICES) private readonly catalogPrices: CatalogPricesApi,
     private readonly planImages: ServicePlanImagesService,
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
@@ -287,7 +285,7 @@ export class ServicePlansController {
       return [];
     }
 
-    return this.scriptService.buildOrderProvisioningOptions(row.providerConfigDefaults ?? {});
+    return this.planProvisioning.buildOrderProvisioningOptions(row.providerConfigDefaults ?? {});
   }
 
   @RequireScopes('catalog:read')
@@ -471,7 +469,7 @@ export class ServicePlansController {
       return [];
     }
 
-    return this.scriptService.getOrderFieldsForPlan(planId, scriptId);
+    return this.planProvisioning.getOrderFieldsForPlan(planId, scriptId);
   }
 
   @RequireScopes('catalog:read')
@@ -544,7 +542,7 @@ export class ServicePlansController {
       })) ?? {};
 
     if (!isNone && dbServiceTypeId) {
-      await this.scriptService.assertActiveConfigForPlanDefaults(dbServiceTypeId, normalizedDefaults);
+      await this.planProvisioning.assertActiveConfigForPlanDefaults(dbServiceTypeId, normalizedDefaults);
       await this.addonService.assertAllowedAddonIdsForPlan(
         dbServiceTypeId,
         parsePlanAllowedAddonIds(normalizedDefaults),
@@ -601,8 +599,8 @@ export class ServicePlansController {
       allowedOsImages,
       taxCategory: dto.taxCategory ?? TaxCategory.STANDARD,
       inventoryArticles: await this.normalizeInventoryArticles(dto.inventoryArticles),
-      paymentDueDays: normalizePaymentDueDaysInput(dto.paymentDueDays),
-      ...toDeliveryTermsColumns(normalizeDeliveryTermsInput(dto)),
+      paymentDueDays: this.documentTerms.normalizePaymentDueDays(dto.paymentDueDays),
+      ...toDeliveryTermsColumns(this.documentTerms.normalizeDeliveryTerms(dto)),
       isActive: dto.isActive ?? true,
       orderHandling: dto.orderHandling ?? OrderHandling.INSTANT,
       ...oneTimeIntervalDefaults(dto.billingIntervalType),
@@ -819,7 +817,7 @@ export class ServicePlansController {
     if (!isNone && existing.serviceTypeId && preparedDefaults !== undefined) {
       const normalizedDefaults = preparedDefaults;
 
-      await this.scriptService.assertActiveConfigForPlanDefaults(existing.serviceTypeId, normalizedDefaults);
+      await this.planProvisioning.assertActiveConfigForPlanDefaults(existing.serviceTypeId, normalizedDefaults);
       await this.addonService.assertAllowedAddonIdsForPlan(
         existing.serviceTypeId,
         parsePlanAllowedAddonIds(normalizedDefaults),
@@ -868,7 +866,7 @@ export class ServicePlansController {
 
     const deliveryTermsUpdate = hasDeliveryTermsInput(dto)
       ? toDeliveryTermsColumns(
-          normalizeDeliveryTermsInput({
+          this.documentTerms.normalizeDeliveryTerms({
             deliveryTermsCode: dto.deliveryTermsCode !== undefined ? dto.deliveryTermsCode : existing.deliveryTermsCode,
             deliveryTermsPlace:
               dto.deliveryTermsPlace !== undefined ? dto.deliveryTermsPlace : existing.deliveryTermsPlace,
@@ -918,7 +916,9 @@ export class ServicePlansController {
       ...(dto.inventoryArticles !== undefined
         ? { inventoryArticles: await this.normalizeInventoryArticles(dto.inventoryArticles) }
         : {}),
-      ...(dto.paymentDueDays !== undefined ? { paymentDueDays: normalizePaymentDueDaysInput(dto.paymentDueDays) } : {}),
+      ...(dto.paymentDueDays !== undefined
+        ? { paymentDueDays: this.documentTerms.normalizePaymentDueDays(dto.paymentDueDays) }
+        : {}),
       ...deliveryTermsUpdate,
       ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
       ...(dto.orderHandling !== undefined ? { orderHandling: dto.orderHandling } : {}),
@@ -1189,7 +1189,7 @@ export class ServicePlansController {
       customerCloudCustomerPrice: this.pricingService.calculate(customerCloudPlanPricingView(row)).totalPrice,
       ...mapDocumentTermsToResponse(row),
       effectiveDocumentTerms: mapEffectiveDocumentTermsToResponse(
-        this.documentTermsConfig.resolve(documentTermsLayerFromFields(row)),
+        this.documentTerms.resolve(documentTermsLayerFromFields(row)),
       ),
       withdrawalPolicy,
       meters: await this.meterService.listEffectivePlanMeters(row.id, row.serviceTypeId),

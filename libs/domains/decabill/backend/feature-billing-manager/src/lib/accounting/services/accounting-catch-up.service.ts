@@ -1,21 +1,22 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
+import { resolveAccountingTimezone } from '@forepath/decabill/backend/util-booking-date';
+import { AccountingAccountRole as R } from '@forepath/decabill/backend/util-contributor-host';
+import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
+import { addDays } from '@forepath/shared/shared/util-iso-dates';
+import { Injectable, Logger, Inject } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
 import {
-  AccountingAccountRole as R,
   CounterpartyType,
   JournalEntryKind,
   JournalLinkRole,
   JournalLinkType,
   JournalSourceType,
 } from '../constants/accounting.constants';
-import { addDays, resolveAccountingTimezone } from '../utils/accounting-date.util';
-import { fromCents, toCents } from '../utils/accounting-money.util';
 
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
-import { AccountingFxService } from './accounting-fx.service';
 import { AccountingJournalService, type JournalLineInput } from './accounting-journal.service';
 import { AccountingPostingService } from './accounting-posting.service';
 
@@ -52,7 +53,7 @@ export class AccountingCatchUpService {
     private readonly journal: AccountingJournalService,
     private readonly fiscalYears: AccountingFiscalYearService,
     private readonly charts: AccountingChartService,
-    private readonly fx: AccountingFxService,
+    @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
   ) {}
 
   async run(): Promise<CatchUpResult | null> {

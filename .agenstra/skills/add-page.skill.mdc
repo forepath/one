@@ -1,0 +1,26 @@
+---
+id: add-page
+name: Add a Page
+description: Add a page to a console with state, live data and translations
+---
+# Add a Page
+
+1. **Look at a neighbouring page** of the same kind, and at the components in `libs/domains/shared/frontend/ui-components`.
+2. **API service:** one method per route.
+3. **State:** actions, reducer, effects, selectors, facade. The first load shows a loading state, later ones keep the old values visible.
+4. **Page:** standalone, `OnPush`, loads through the facade. Lists are normal tables with pages, search and an empty state.
+5. **Dialogs** report their result and close only after saving was successful.
+6. **Route and menu:** loaded when it is opened, with the guards of its neighbours. Customer and admin pages are separate.
+7. **Changes of others** appear through live updates, not by asking at an interval.
+8. **Texts** with ids, in `messages.xlf` and `messages.de.xlf`, edited directly.
+9. **Keyboard, screen reader, narrow window, dark mode** (rule `accessibility`).
+10. **Tests** for state, service and components.
+11. **Documentation** in both languages.
+
+## Checks
+
+```bash
+npx nx run structure:check
+npx nx lint <project>
+npx nx test <project> --maxWorkers=1
+```

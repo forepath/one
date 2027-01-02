@@ -1,8 +1,8 @@
+import { applyProjectTenantFilter } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { applyProjectTenantFilter } from '../../utils/tenant-query.utils';
 import { ProjectTicketActivityEntity } from '../entities/project-ticket-activity.entity';
 
 @Injectable()

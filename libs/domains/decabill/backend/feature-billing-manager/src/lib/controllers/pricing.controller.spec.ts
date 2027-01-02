@@ -1,3 +1,6 @@
+import { CUSTOMER_CURRENCIES } from '@decabill/profiles-api';
+import { CURRENCY_PRICING } from '@decabill/tax-currency-api';
+import { TAX_CALCULATION, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 
@@ -9,20 +12,15 @@ import { ServiceTypesRepository } from '../repositories/service-types.repository
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonService } from '../services/addon.service';
-import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
-import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
-import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
 import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PlanPricingPreviewService } from '../services/plan-pricing-preview.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
 import { ScriptModuleRegistryService } from '../services/script-module-registry.service';
-import { TaxCalculationService } from '../services/tax-calculation.service';
-import { TaxPreviewService } from '../services/tax-preview.service';
-import { TaxRateConfigService } from '../services/tax-rate-config.service';
+import { germanTaxCalculation } from '../testing/tax-calculation.testing';
 
 import { PricingController } from './pricing.controller';
 
@@ -78,11 +76,10 @@ describe('PricingController', () => {
         { provide: ServicePlansRepository, useValue: { findByIdOrThrow: findPlanById } },
         { provide: ServiceTypesRepository, useValue: { findByIdOrThrow: findServiceTypeById } },
         { provide: PricingService, useValue: { calculate } },
-        TaxRateConfigService,
-        TaxCalculationService,
+        { provide: TAX_CALCULATION, useValue: germanTaxCalculation },
         { provide: ProviderServerTypesService, useValue: { getServerTypes } },
         {
-          provide: InvoiceTaxContextService,
+          provide: TAX_CONTEXT,
           useValue: {
             resolveForUser: jest.fn().mockResolvedValue({
               treatment: {
@@ -96,10 +93,6 @@ describe('PricingController', () => {
               forceChargeNonEuIssuerEuB2b: false,
             }),
           },
-        },
-        {
-          provide: TaxPreviewService,
-          useValue: { preview: jest.fn() },
         },
         {
           provide: AddonService,
@@ -126,8 +119,8 @@ describe('PricingController', () => {
         PlanInfrastructurePriceService,
         PlanPricingPreviewService,
         { provide: DataSource, useValue: { query: jest.fn() } },
-        { provide: CurrencyPricingService, useValue: currencyPricing },
-        { provide: CustomerCurrencyService, useValue: customerCurrency },
+        { provide: CURRENCY_PRICING, useValue: currencyPricing },
+        { provide: CUSTOMER_CURRENCIES, useValue: customerCurrency },
       ],
     }).compile();
 

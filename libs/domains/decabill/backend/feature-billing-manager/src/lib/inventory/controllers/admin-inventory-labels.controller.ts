@@ -1,19 +1,19 @@
+import { type SpoolJob } from '@decabill/output-api';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { Body, Controller, Get, HttpCode, Post, Req, Res, StreamableFile } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { SpoolPrintoutService } from '../../spooler/spool-printout.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import { type InventoryLabelOwnerResponseDto, PrintInventoryLabelsDto } from '../dto/inventory.dto';
 import { InventoryLabelsService } from '../services/inventory-labels.service';
+import { InventoryPrintsService } from '../services/inventory-prints.service';
 
 @Controller('admin/billing/inventory/labels')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminInventoryLabelsController {
   constructor(
     private readonly labels: InventoryLabelsService,
-    private readonly printouts: SpoolPrintoutService,
+    private readonly prints: InventoryPrintsService,
   ) {}
 
   /** Company data printed on property stickers (for previews). */
@@ -30,8 +30,8 @@ export class AdminInventoryLabelsController {
   @RequireScopes('inventory:admin', 'spooler:admin')
   @Post('spool')
   @HttpCode(202)
-  async spool(@Body() dto: PrintInventoryLabelsDto, @Req() req: RequestWithUser): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.printouts.spoolInventoryLabels(dto, getUserFromRequest(req).userId));
+  async spool(@Body() dto: PrintInventoryLabelsDto, @Req() req: RequestWithUser): Promise<SpoolJob> {
+    return await this.prints.printLabels(dto, getUserFromRequest(req).userId);
   }
 
   /** Renders the selected labels into one PDF (synchronous export for API clients; at most 1000 labels). */

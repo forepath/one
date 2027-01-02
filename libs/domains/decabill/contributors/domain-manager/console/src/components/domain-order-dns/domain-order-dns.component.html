@@ -1,0 +1,92 @@
+<fpc-item-card class="d-block" title="DNS" i18n-title="@@domain-manager-dnsTitle">
+  <div class="mb-3">
+    <fpc-form-check-group legendId="domainOrderDns" i18n-label="@@domain-manager-nameservers" label="Nameservers">
+      <fpc-form-check
+        type="radio"
+        name="domainOrderDns"
+        checkId="domainOrderDnsZone"
+        value="zone"
+        [checked]="form().nameserverMode === 'zone'"
+        (valueSelect)="changed.emit({ nameserverMode: 'zone' })"
+        i18n-label="@@domain-manager-dnsModeZone"
+        label="Manage DNS here"
+      />
+      <fpc-form-check
+        type="radio"
+        name="domainOrderDns"
+        checkId="domainOrderDnsExternal"
+        value="external"
+        [checked]="form().nameserverMode === 'external'"
+        (valueSelect)="changed.emit({ nameserverMode: 'external' })"
+        i18n-label="@@domain-manager-dnsModeExternal"
+        label="Use other nameservers"
+      />
+    </fpc-form-check-group>
+  </div>
+  @if (form().nameserverMode === 'external') {
+    <fpc-form-field
+      forId="domainOrderNameservers"
+      i18n-label="@@domain-manager-nameserversOwn"
+      label="Own nameservers (one per line)"
+      required
+      i18n-hint="@@domain-manager-orderNameserversHint"
+      hint="2 to 8 names, for example ns1.example.com"
+    >
+      <fpc-form-control
+        controlType="textarea"
+        [rows]="3"
+        controlId="domainOrderNameservers"
+        name="domainOrderNameservers"
+        [invalid]="nameserversInvalid()"
+        [ngModel]="form().nameservers"
+        (ngModelChange)="changed.emit({ nameservers: $event })"
+        data-testid="domain-order-nameservers"
+      />
+    </fpc-form-field>
+  } @else {
+    @if (accountMissing()) {
+      <fpc-alert class="d-block mb-3" variant="warning">
+        <span i18n="@@domain-manager-dnsAccountRequired"
+          >This plan manages DNS in your own DNS account. Add the account first or use other nameservers.</span
+        >
+        <a class="ms-1" routerLink="/cloud-accounts/dns" target="_blank" rel="noopener"
+          ><span i18n="@@domain-manager-addDnsAccount">Add DNS account</span></a
+        >
+      </fpc-alert>
+    } @else if (accounts().length > 0) {
+      <fpc-form-field
+        forId="domainOrderDnsAccount"
+        i18n-label="@@domain-manager-dnsAccount"
+        label="DNS zone at"
+        required
+      >
+        <fpc-form-control
+          controlType="select"
+          controlId="domainOrderDnsAccount"
+          name="domainOrderDnsAccount"
+          [ngModel]="form().dnsAccountId"
+          (ngModelChange)="changed.emit({ dnsAccountId: $event })"
+        >
+          @if (!accountRequired()) {
+            <option value="" i18n="@@domain-manager-dnsAccountOurs">Our DNS</option>
+          }
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id">{{ account.name }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    }
+    <p class="form-text fpc-form-text--wrap mb-0">
+      @if (form().action === 'register') {
+        <span i18n="@@domain-manager-zoneRegisterNote"
+          >A DNS zone is created and connected to the domain automatically.</span
+        >
+      } @else {
+        <span i18n="@@domain-manager-zoneTransferNote"
+          >A DNS zone is created, but the domain keeps its current nameservers until you switch, so your website and
+          email are not interrupted.</span
+        >
+      }
+    </p>
+  }
+</fpc-item-card>

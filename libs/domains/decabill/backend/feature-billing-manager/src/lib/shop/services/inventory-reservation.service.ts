@@ -1,8 +1,8 @@
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { InventoryArticleEntity } from '../../inventory/entities/inventory-article.entity';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { ShopStockStatus, SHOP_RESERVATION_LOCK_NAMESPACE } from '../constants/shop.constants';
 
 /** Stock position of one article: on hand, reserved by open requests / unconfirmed orders, sellable above minimum. */

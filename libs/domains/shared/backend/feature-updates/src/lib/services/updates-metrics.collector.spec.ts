@@ -22,7 +22,6 @@ describe('UpdatesMetricsCollector', () => {
     productScope: 'agenstra',
     serviceName: 'agent-controller',
     controllerPath: 'admin/updates',
-    queueName: 'controller',
     assertAdmin: jest.fn(),
     resolveScopeKey: () => 'default',
   };
@@ -44,6 +43,8 @@ describe('UpdatesMetricsCollector', () => {
         hostname: 'host-a',
         installedVersion: '2.21.0',
         updateState: 'update_available',
+        state: 'online',
+        unreachableSince: null,
         lastHeartbeatAt: '2026-08-01T12:00:00.000Z',
         dependencies: {
           redis: 'healthy',
@@ -59,6 +60,8 @@ describe('UpdatesMetricsCollector', () => {
         hostname: 'host-b',
         installedVersion: '2.22.0',
         updateState: 'up_to_date',
+        state: 'online',
+        unreachableSince: null,
         lastHeartbeatAt: '2026-08-01T12:00:00.000Z',
         dependencies: {
           redis: 'healthy',

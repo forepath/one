@@ -6,10 +6,6 @@ jest.mock('@forepath/shared/backend/util-otel', () => ({
   shouldCollectOtelDbMetrics,
 }));
 
-jest.mock('../entities/agent.entity', () => ({
-  AgentEntity: class AgentEntity {},
-}));
-
 jest.mock('../entities/agent-chat-session.entity', () => ({
   AgentChatSessionEntity: class AgentChatSessionEntity {},
 }));
@@ -26,6 +22,7 @@ describe('AgenstraManagerMetricsCollectorService', () => {
   };
   const messageRepository = {
     createQueryBuilder: messageCreateQueryBuilder,
+    manager: { getRepository: (table: string) => (table === 'agents' ? agentRepository : undefined) },
   };
   const egressEventsRepository = {
     createQueryBuilder: egressCreateQueryBuilder,
@@ -43,7 +40,6 @@ describe('AgenstraManagerMetricsCollectorService', () => {
   it('does not poll in processes that should not collect DB metrics', () => {
     shouldCollectOtelDbMetrics.mockReturnValue(false);
     const service = new AgenstraManagerMetricsCollectorService(
-      agentRepository as never,
       messageRepository as never,
       egressEventsRepository as never,
       chatSessionRepository as never,
@@ -99,7 +95,6 @@ describe('AgenstraManagerMetricsCollectorService', () => {
     });
 
     const service = new AgenstraManagerMetricsCollectorService(
-      agentRepository as never,
       messageRepository as never,
       egressEventsRepository as never,
       chatSessionRepository as never,

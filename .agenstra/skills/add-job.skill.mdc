@@ -1,0 +1,23 @@
+---
+id: add-job
+name: Add a Job
+description: Move work to a queue or repeat it at an interval
+---
+# Add a Job
+
+1. **Choose the queue** by what the job waits for (rule `queues-and-jobs`).
+2. **Service first:** the job only calls it. It gets ids and loads the entries itself.
+3. **Write the job** with `defineJob`: name, queue, runner, `timeout`, and `schedule` if it repeats.
+4. **Many entries:** `find` returns one small entry per record, so that one failure does not stop the others.
+5. **Twice:** check at the beginning whether the work is already done. Set `id` so that it cannot be queued twice, and `lock` if it must not run next to another one.
+6. **Interval as a setting** if administrators may want to change it, with `defineSettings`, in the example file and in the documentation.
+7. **Tests:** the normal run, the second run, an entry that is gone, an error.
+8. **Register it** in the list of jobs of the product, or in the registration of the area.
+
+## Checks
+
+```bash
+npx nx run structure:check
+npx nx lint <project>
+npx nx test <project> --maxWorkers=1
+```

@@ -1,7 +1,12 @@
-import { Injectable } from '@nestjs/common';
-
-import type { ContributorJobDefinition, RegisteredContributorJob } from '../utils/contributor-job.types';
-import { sanitizeContributorJobDefinition } from '../utils/contributor-job.types';
+import {
+  CONTRIBUTOR_JOB_MAX_INTERVAL_MS,
+  type ContributorJobContext,
+  type ContributorJobDefinition,
+  type RegisteredContributorJob,
+  sanitizeContributorJobDefinition,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { type Registration, Registrations } from '@forepath/shared/backend/util-contributors';
+import { Injectable, Optional } from '@nestjs/common';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
@@ -17,6 +22,7 @@ export class ContributorJobRegistryService {
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
     private readonly scriptModuleRegistry: ScriptModuleRegistryService,
     private readonly providerModuleRegistry: ProviderModuleRegistryService,
+    @Optional() private readonly registrations?: Registrations,
   ) {}
 
   /**
@@ -32,11 +38,29 @@ export class ContributorJobRegistryService {
     this.appendJobs(next, seen, 'integrated', this.integratedStackRegistry.list());
     this.appendJobs(next, seen, 'script', this.scriptModuleRegistry.list());
 
+    for (const registration of this.registrations?.set.contributors ?? []) {
+      this.appendJobs(next, seen, registration.family as RegisteredContributorJob['source'], [
+        { key: registration.key, jobs: this.jobsOf(registration) },
+      ]);
+    }
+
     this.jobs = next;
   }
 
   list(): RegisteredContributorJob[] {
     return [...this.jobs];
+  }
+
+  /** Jobs of a root file. Nest creates their handlers. */
+  private jobsOf(registration: Registration): ContributorJobDefinition[] {
+    return (registration.jobs ?? []).map(({ key, run, enabled, intervalMs, cron }) => ({
+      key,
+      isEnabled: enabled,
+      intervalMs: intervalMs?.() ?? CONTRIBUTOR_JOB_MAX_INTERVAL_MS,
+      ...(cron ? { cron } : {}),
+      run: (context: ContributorJobContext) =>
+        (this.registrations as Registrations).instanceOf(registration, run).run(context),
+    }));
   }
 
   private appendJobs(

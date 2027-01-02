@@ -1,8 +1,6 @@
-import type {
-  ScriptEnvVariableDefinition,
-  ScriptServiceTabDefinition,
-  ScriptProvisioningMode,
-} from '../entities/script.entity';
+import type { ScriptEnvVariableDefinition } from '@forepath/decabill/backend/util-contributor-host';
+
+import type { ScriptServiceTabDefinition, ScriptProvisioningMode } from '../entities/script.entity';
 
 import type { ChildAddonLinkDto } from './child-addons.dto';
 

@@ -17,12 +17,8 @@ import {
   withLatestFrom,
 } from 'rxjs';
 
+import { CONFIGURATION_APPLIED_EVENTS, SLASH_COMMAND_LOADER } from '../../constants/assistants.tokens';
 import { AgentsService } from '../../services/agents.service';
-import {
-  OpencodeConfigService,
-  type OpencodeCommandInfoDto,
-  type OpencodeConfigDto,
-} from '../../services/opencode-config.service';
 import { refreshClientIsolation } from '../clients/clients.actions';
 import {
   forwardedEventReceived,
@@ -71,7 +67,7 @@ import {
   updateClientAgentSuccess,
 } from './agents.actions';
 import { selectAgentsRailPage, selectAgentsState } from './agents.selectors';
-import type { AgentSlashCommand, ClientAgentsRailPageQuery } from './agents.types';
+import type { ClientAgentsRailPageQuery } from './agents.types';
 
 /** Longest plain-text error body shown verbatim (longer bodies are proxy/error pages, not messages). */
 const MAX_DISPLAYABLE_ERROR_TEXT_LENGTH = 500;
@@ -118,105 +114,6 @@ function normalizeError(error: unknown): string {
   }
 
   return 'An unexpected error occurred';
-}
-
-/** Normalize slash-command ids for chat typeahead (`ship` → `/ship`). */
-function normalizeCommandName(name: string): string | null {
-  const trimmed = name.trim();
-
-  if (!trimmed) {
-    return null;
-  }
-
-  const withSlash = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-
-  return withSlash.length > 1 ? withSlash : null;
-}
-
-/**
- * OpenCode built-in prompt commands always registered in its Command service
- * (see opencode packages/opencode/src/command/index.ts).
- */
-const OPENCODE_BUILTIN_SLASH_COMMANDS: AgentSlashCommand[] = [
-  { name: '/init', description: 'guided AGENTS.md setup' },
-  { name: '/review', description: 'review changes [commit|branch|pr], defaults to uncommitted' },
-];
-
-function upsertSlashCommand(target: Map<string, AgentSlashCommand>, entry: AgentSlashCommand): void {
-  const normalized = normalizeCommandName(entry.name);
-
-  if (!normalized) {
-    return;
-  }
-
-  const existing = target.get(normalized);
-
-  target.set(normalized, {
-    name: normalized,
-    description: entry.description?.trim() || existing?.description,
-    source: entry.source ?? existing?.source,
-  });
-}
-
-function slashCommandsFromWorker(rows: OpencodeCommandInfoDto[]): AgentSlashCommand[] {
-  const merged = new Map<string, AgentSlashCommand>();
-
-  for (const row of rows) {
-    upsertSlashCommand(merged, {
-      name: row.name,
-      description: row.description,
-      source: row.source,
-    });
-  }
-
-  return [...merged.values()].sort((a, b) => a.name.localeCompare(b.name));
-}
-
-function commandKeysFromMap(value: unknown): Array<{ name: string; description?: string }> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    return [];
-  }
-
-  return Object.entries(value as Record<string, unknown>).map(([name, entry]) => {
-    const description =
-      entry &&
-      typeof entry === 'object' &&
-      !Array.isArray(entry) &&
-      typeof (entry as { description?: unknown }).description === 'string'
-        ? (entry as { description: string }).description
-        : undefined;
-
-    return { name, description };
-  });
-}
-
-/**
- * Offline fallback when the worker `GET /command` list is unavailable.
- * Mirrors OpenCode's registry shape for config commands + builtins (not filesystem skills).
- */
-function slashCommandsFromOpencodeConfig(dto: OpencodeConfigDto): AgentSlashCommand[] {
-  const merged = new Map<string, AgentSlashCommand>();
-
-  for (const builtin of OPENCODE_BUILTIN_SLASH_COMMANDS) {
-    upsertSlashCommand(merged, builtin);
-  }
-
-  const inheritedCommands =
-    dto.inheritedAdditive?.find((entry) => entry.path === '/commands' || entry.path === 'commands')?.keys ?? [];
-
-  for (const name of inheritedCommands) {
-    upsertSlashCommand(merged, { name });
-  }
-
-  for (const entry of commandKeysFromMap((dto.effective as Record<string, unknown> | undefined)?.['commands'])) {
-    upsertSlashCommand(merged, entry);
-  }
-
-  for (const entry of commandKeysFromMap((dto.config as Record<string, unknown> | undefined)?.['commands'])) {
-    upsertSlashCommand(merged, entry);
-  }
-
-  return [...merged.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 const BATCH_SIZE = 10;
@@ -382,7 +279,7 @@ export const loadClientAgentModels$ = createEffect(
 
 /** Refresh catalogs only after config was applied, including updates from other users/layers. */
 export const refreshAgentCatalogsOnConfigSynced$ = createEffect(
-  (actions$ = inject(Actions), store = inject(Store)) =>
+  (actions$ = inject(Actions), store = inject(Store), appliedEvents = inject(CONFIGURATION_APPLIED_EVENTS)) =>
     actions$.pipe(
       ofType(forwardedEventReceived, setClientSuccess, remoteReconnected),
       withLatestFrom(store.select(selectSelectedClientId), store.select(selectAgentsState)),
@@ -391,7 +288,7 @@ export const refreshAgentCatalogsOnConfigSynced$ = createEffect(
         let agentId: string | null = null;
 
         if (action.type === forwardedEventReceived.type) {
-          if (action.event !== 'opencodeConfigSynced' || !selectedClientId) {
+          if (!appliedEvents.includes(action.event) || !selectedClientId) {
             return of();
           }
 
@@ -545,43 +442,18 @@ export const restartClientAgent$ = createEffect(
   { functional: true },
 );
 
-/**
- * Prefer OpenCode worker `GET /command` (commands + skills + MCP prompts + builtins).
- * Fall back to effective config + builtins when the worker is offline.
- */
+/** Asks the assistant of the environment for its commands. */
 export const loadClientAgentCommandsFromConfig$ = createEffect(
-  (actions$ = inject(Actions), opencodeConfigService = inject(OpencodeConfigService)) => {
+  (actions$ = inject(Actions), listCommands = inject(SLASH_COMMAND_LOADER)) => {
     return actions$.pipe(
       ofType(loadClientAgentCommands),
       groupBy(({ clientId, agentId }) => `${clientId}:${agentId}`),
       mergeMap((requests$) =>
         requests$.pipe(
           switchMap(({ clientId, agentId }) =>
-            opencodeConfigService.listAgentCommands(clientId, agentId).pipe(
-              map((dto) => slashCommandsFromWorker(dto.commands ?? [])),
-              catchError(() => of([] as AgentSlashCommand[])),
-              switchMap((fromWorker) => {
-                if (fromWorker.length > 0) {
-                  return of(
-                    loadClientAgentCommandsSuccess({
-                      clientId,
-                      agentId,
-                      commands: fromWorker,
-                    }),
-                  );
-                }
-
-                return opencodeConfigService.getAgent(clientId, agentId).pipe(
-                  map((dto) =>
-                    loadClientAgentCommandsSuccess({
-                      clientId,
-                      agentId,
-                      commands: slashCommandsFromOpencodeConfig(dto),
-                    }),
-                  ),
-                  catchError(() => of(loadClientAgentCommandsFailure({ clientId, agentId }))),
-                );
-              }),
+            listCommands(clientId, agentId).pipe(
+              map((commands) => loadClientAgentCommandsSuccess({ clientId, agentId, commands })),
+              catchError(() => of(loadClientAgentCommandsFailure({ clientId, agentId }))),
             ),
           ),
         ),

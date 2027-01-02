@@ -1,5 +1,7 @@
 import { createHash } from 'crypto';
 
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, WORKSPACE_ACCESS, type WorkspaceAccessApi, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
@@ -9,6 +11,11 @@ import {
   UsersRepository,
   usesStaticCredential,
 } from '@forepath/identity/backend';
+import { boundedPageLimit, boundedPageOffset } from '@forepath/shared/backend/util-security';
+import {
+  buildDescendantCheckboxTaskTotalsByTicketId,
+  countMarkdownCheckboxTasks,
+} from '@forepath/shared/shared/util-checkbox-tasks';
 import {
   BadRequestException,
   ConflictException,
@@ -43,8 +50,8 @@ import { TicketBodyGenerationSessionEntity } from '../entities/ticket-body-gener
 import { TicketCommentEntity } from '../entities/ticket-comment.entity';
 import { TicketEntity } from '../entities/ticket.entity';
 import { TicketActionType, TicketActorType, TicketPriority, TicketStatus } from '../entities/ticket.enums';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { ClientsRepository } from '../repositories/clients.repository';
+import type { TicketEventType } from '../notifications/tickets/tickets-events.types';
+import { toTicketCommentEvent, toTicketEvent } from '../notifications/tickets/tickets-events.utils';
 import { mapTicketToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
@@ -61,13 +68,8 @@ import {
   principalRequest,
   principalUserId,
 } from '../utils/agent-content-writer.utils';
-import { boundedPageLimit, boundedPageOffset } from '../utils/pagination.utils';
 import { assertValidPreferredModel } from '../utils/preferred-model.utils';
 import { derivePatchActionType, type FieldChange } from '../utils/ticket-activity-payload.utils';
-import {
-  buildDescendantCheckboxTaskTotalsByTicketId,
-  countMarkdownCheckboxTasks,
-} from '../utils/ticket-content-checkbox-tasks.utils';
 import {
   buildPrototypePrompt,
   buildPrototypePromptPreamble,
@@ -75,7 +77,6 @@ import {
 } from '../utils/tickets-prototype-prompt.utils';
 
 import { ClientAutomationChatRealtimeService } from './client-automation-chat-realtime.service';
-import { ClientsService } from './clients.service';
 import { ExternalImportSyncMarkerService } from './external-import-sync-marker.service';
 import { TicketAutomationService, TICKET_APPROVAL_INVALIDATION_FIELDS } from './ticket-automation.service';
 import { TICKETS_BOARD_EVENTS } from './ticket-board-realtime.constants';
@@ -107,17 +108,17 @@ export class TicketsService {
     private readonly ticketAutomationRepo: Repository<TicketAutomationEntity>,
     @InjectRepository(AgenstraAttachmentEntity)
     private readonly attachmentRepo: Repository<AgenstraAttachmentEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly usersRepository: UsersRepository,
-    private readonly clientsService: ClientsService,
+    @Inject(WORKSPACE_ACCESS) private readonly clientsService: WorkspaceAccessApi,
     @Inject(forwardRef(() => TicketAutomationService))
     private readonly ticketAutomationService: TicketAutomationService,
     private readonly ticketBoardRealtime: TicketBoardRealtimeService,
     private readonly clientAutomationChatRealtime: ClientAutomationChatRealtimeService,
     @Inject(forwardRef(() => ExternalImportSyncMarkerService))
     private readonly externalImportSyncMarkerService: ExternalImportSyncMarkerService,
-    private readonly notificationPublisher: AgenstraNotificationPublisher,
+    @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher: AgenstraEventsApi<TicketEventType>,
     private readonly searchIndex: AgenstraSearchIndexService,
   ) {}
 
@@ -169,7 +170,7 @@ export class TicketsService {
     const ticket = await this.loadTicketOrThrow(ticketId);
     const dto = await this.mapTicketInWorkspace(ticket);
 
-    this.notificationPublisher.publishTicket('ticket.updated', dto);
+    this.notificationPublisher.publish('ticket.updated', toTicketEvent(dto));
   }
 
   private boardEmitTicketUpsert(clientId: string, dto: TicketResponseDto): void {
@@ -342,7 +343,7 @@ export class TicketsService {
       return accessible;
     }
 
-    return await this.clientsRepository.findAllIds();
+    return await this.clientsRepository.listIds();
   }
 
   async listTickets(query: TicketListQuery, req?: RequestWithUser): Promise<TicketResponseDto[]> {
@@ -565,7 +566,7 @@ export class TicketsService {
     const ticketDto = await this.mapTicket(ticket, eligMap.get(ticket.id) ?? false, descMap);
 
     this.boardEmitTicketUpsert(ticketDto.clientId, ticketDto);
-    this.notificationPublisher.publishTicket('ticket.created', ticketDto);
+    this.notificationPublisher.publish('ticket.created', toTicketEvent(ticketDto));
     void this.searchIndex.upsertSafe('tickets', mapTicketToSearchDocument(ticket));
     const activityRows = await this.activityRepo.find({
       where: { ticketId: ticket.id },
@@ -707,7 +708,7 @@ export class TicketsService {
     }
 
     this.boardEmitTicketUpsert(mapped.clientId, mapped);
-    this.notificationPublisher.publishTicket('ticket.updated', mapped);
+    this.notificationPublisher.publish('ticket.updated', toTicketEvent(mapped));
     void this.searchIndex.upsertSafe('tickets', mapTicketToSearchDocument(refreshed));
     const activityRows = await this.activityRepo.find({
       where: { ticketId: id },
@@ -784,7 +785,7 @@ export class TicketsService {
 
       this.boardEmitTicketUpsert(targetClientId, mapped);
       this.clientAutomationChatRealtime.emitTicketChatUpsert(targetClientId, mapped);
-      this.notificationPublisher.publishTicket('ticket.updated', mapped, { previousClientId: sourceClientId });
+      this.notificationPublisher.publish('ticket.updated', toTicketEvent(mapped, { previousClientId: sourceClientId }));
     }
 
     const activityRows = await this.activityRepo.find({
@@ -852,7 +853,7 @@ export class TicketsService {
       await this.externalImportSyncMarkerService.applyTicketDeleteInTransaction(em, id, releaseExternalSyncMarker);
       await tRepo.delete(id);
     });
-    this.notificationPublisher.publishTicket('ticket.deleted', mapped);
+    this.notificationPublisher.publish('ticket.deleted', toTicketEvent(mapped));
     this.boardEmitTicketRemoved(clientId, id);
     void this.searchIndex.deleteSafe('tickets', id);
   }
@@ -961,7 +962,7 @@ export class TicketsService {
       const mapped = await this.mapTicketInWorkspace(refreshed);
 
       this.boardEmitTicketUpsert(mapped.clientId, mapped);
-      this.notificationPublisher.publishTicket('ticket.updated', mapped);
+      this.notificationPublisher.publish('ticket.updated', toTicketEvent(mapped));
       const activityRows = await this.activityRepo.find({
         where: { ticketId: existingTicketId },
         order: { occurredAt: 'DESC' },
@@ -989,7 +990,7 @@ export class TicketsService {
     const mapped = await this.mapTicketInWorkspace(inserted);
 
     this.boardEmitTicketUpsert(mapped.clientId, mapped);
-    this.notificationPublisher.publishTicket('ticket.created', mapped);
+    this.notificationPublisher.publish('ticket.created', toTicketEvent(mapped));
     const activityRows = await this.activityRepo.find({
       where: { ticketId: inserted.id },
       order: { occurredAt: 'DESC' },
@@ -1046,7 +1047,10 @@ export class TicketsService {
     const ticketRow = await this.loadTicketOrThrow(ticketId);
     const mappedComment = await this.mapComment(saved);
 
-    this.notificationPublisher.publishTicketComment(ticketRow.clientId, mappedComment);
+    this.notificationPublisher.publish(
+      'ticket.comment.created',
+      toTicketCommentEvent(ticketRow.clientId, mappedComment),
+    );
     this.boardEmitTicketComment(ticketRow.clientId, mappedComment);
     await this.boardEmitTicketActivityMapped(ticketRow.clientId, activityRow);
 
@@ -1395,7 +1399,7 @@ export class TicketsService {
     const mappedTicket = await this.mapTicketInWorkspace(refreshed);
 
     this.boardEmitTicketUpsert(mappedTicket.clientId, mappedTicket);
-    this.notificationPublisher.publishTicket('ticket.updated', mappedTicket);
+    this.notificationPublisher.publish('ticket.updated', toTicketEvent(mappedTicket));
     const activityRows = await this.activityRepo.find({
       where: { ticketId },
       order: { occurredAt: 'DESC' },

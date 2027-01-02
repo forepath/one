@@ -45,7 +45,7 @@ export class PlatformUpdatesActionSource implements ActionCenterSource {
 
 /**
  * Webhook endpoints that fail (consecutive failures) or were disabled automatically after too many failures.
- * Shared `feature-notifications` tables, scoped by the notification scope key (tenant / instance).
+ * Tables of the area `notification-delivery`, scoped by the notification scope key (tenant / instance).
  */
 export class PlatformWebhooksActionSource implements ActionCenterSource {
   readonly key = 'platform.webhooks';

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
 import type { InvoiceEntity } from '../../entities/invoice.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
+import { DunningEventsService } from '../../notifications/dunning/dunning-events.service';
 import { DunningCloseReason, DunningStatus } from '../constants/dunning.constants';
 import type { DunningCaseEntity } from '../entities/dunning-case.entity';
 import { DunningCasesRepository } from '../repositories/dunning.repositories';
@@ -16,7 +16,7 @@ export class DunningCaseStore {
   constructor(
     private readonly dataSource: DataSource,
     private readonly cases: DunningCasesRepository,
-    private readonly notifications: BillingNotificationPublisher,
+    private readonly notifications: DunningEventsService,
   ) {}
 
   async save(dunningCase: DunningCaseEntity, manager?: EntityManager): Promise<DunningCaseEntity> {

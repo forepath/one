@@ -1,7 +1,7 @@
+import { DeliveryTermsCode } from '@decabill/documents-api';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
-import { DeliveryTermsCode } from '../../constants/document-terms.constants';
-import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
+import { DocumentTermsStub } from '../../testing/document-terms.testing';
 import { OfferStatus } from '../constants/offer-status.constants';
 
 import { OfferInvoicingConfigService } from './offer-invoicing-config.service';
@@ -20,7 +20,7 @@ describe('OffersCustomerService status guards', () => {
   };
   const offerLineItemsRepository = { findByOfferId: jest.fn().mockResolvedValue([]) };
   const customerProfilesService = {
-    getByUserId: jest.fn(),
+    findByUserId: jest.fn(),
     isProfileComplete: jest.fn(),
   };
   const offerArchiveService = { getPdfBuffer: jest.fn() };
@@ -51,7 +51,7 @@ describe('OffersCustomerService status guards', () => {
     offersRepository as never,
     offerLineItemsRepository as never,
     offerArchiveService as never,
-    new BillingDocumentTermsConfigService(),
+    new DocumentTermsStub(),
     offerResponseService,
     offerConfirmationService as never,
     new OfferInvoicingConfigService(),
@@ -207,7 +207,7 @@ describe('OffersCustomerService status guards', () => {
     };
 
     offersRepository.findByIdOrThrow.mockResolvedValueOnce(archivedOffer).mockResolvedValue(acceptedOffer);
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
 
     const result = await service.accept('user-1', 'offer-1');
@@ -252,7 +252,7 @@ describe('OffersCustomerService status guards', () => {
     offersRepository.findByIdOrThrow
       .mockResolvedValueOnce(unsent)
       .mockResolvedValue({ ...unsent, status: OfferStatus.ACCEPTED });
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
 
     await expect(service.accept('user-1', 'offer-1')).resolves.toEqual(
@@ -267,7 +267,7 @@ describe('OffersCustomerService status guards', () => {
       status: OfferStatus.ARCHIVED,
       expiresAt: null,
     });
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     offersRepository.claimResponse.mockResolvedValue(false);
 
@@ -292,7 +292,7 @@ describe('OffersCustomerService status guards', () => {
       status: OfferStatus.ARCHIVED,
       expiresAt: null,
     });
-    customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile-1' });
+    customerProfilesService.findByUserId.mockResolvedValue({ id: 'profile-1' });
     customerProfilesService.isProfileComplete.mockReturnValue(false);
 
     await expect(service.accept('user-1', 'offer-1')).rejects.toThrow(

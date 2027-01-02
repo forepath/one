@@ -15,10 +15,16 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
+  type CustomerReferenceScope,
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  isCustomerReferencesFormValid,
+  OWN_CUSTOMER,
+} from '@decabill/profiles-api';
+import {
   CART_CUSTOMER_NOTE_MAX_LENGTH,
   CartFacade,
-  CustomerProfileFacade,
-  type CustomerReferenceScope,
   ServicePlansFacade,
   ShopFacade,
   type CartItem,
@@ -29,6 +35,7 @@ import {
   type ServicePlanResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
+import { offeredToken, ReferenceFieldsDirective } from '@forepath/decabill/frontend/util-contributor-host';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -64,14 +71,6 @@ import {
   formatCartAmount,
   type CartBadge,
 } from '../cart/cart-view.util';
-import { CustomerReferencesFieldsComponent } from '../customer-references/customer-references-fields/customer-references-fields.component';
-import {
-  customerReferencesFormToInput,
-  customerReferencesToForm,
-  emptyCustomerReferencesForm,
-  isCustomerReferencesFormValid,
-} from '../customer-references/customer-references.util';
-import { PlanOrderTermsComponent } from '../document-terms/plan-order-terms/plan-order-terms.component';
 import { isDomainPlan } from '../domain-plan.util';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import type {
@@ -81,6 +80,8 @@ import type {
 } from '../pricing-totals-summary/pricing-totals.util';
 import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines/delivery-address-lines.component';
 import { DeliveryAddressesModalComponent } from '../shop/delivery-addresses-modal/delivery-addresses-modal.component';
+
+import { PlanOrderTermsComponent } from './plan-order-terms/plan-order-terms.component';
 
 interface CheckoutResultLink {
   label: string;
@@ -105,7 +106,7 @@ function absoluteUrl(value: string | null | undefined): string | undefined {
   selector: 'framework-checkout-page',
   standalone: true,
   imports: [
-    CustomerReferencesFieldsComponent,
+    ReferenceFieldsDirective,
     CartArticleThumbnailComponent,
     AsyncPipe,
     DeliveryAddressLinesComponent,
@@ -135,7 +136,7 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
   private readonly cartFacade = inject(CartFacade);
   private readonly shopFacade = inject(ShopFacade);
   private readonly servicePlansFacade = inject(ServicePlansFacade);
-  private readonly customerProfileFacade = inject(CustomerProfileFacade);
+  private readonly customerProfileFacade = inject(offeredToken(OWN_CUSTOMER));
   private readonly environment = inject<Environment>(ENVIRONMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
@@ -161,9 +162,9 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
     initialValue: [] as DeliveryAddress[],
   });
   readonly deliveryAddressesComplete = toSignal(this.shopFacade.deliveryAddressesComplete$, { initialValue: false });
-  readonly isCustomerProfileComplete$ = this.customerProfileFacade.isCustomerProfileComplete$();
+  readonly isCustomerProfileComplete$ = this.customerProfileFacade.isComplete$;
   private readonly isCustomerProfileComplete = toSignal(this.isCustomerProfileComplete$, { initialValue: false });
-  private readonly customerProfile = toSignal(this.customerProfileFacade.getCustomerProfile$(), { initialValue: null });
+  private readonly customerProfile = toSignal(this.customerProfileFacade.profile$, { initialValue: null });
   /** The customer requires an order reference on every order (a standing order reference counts). */
   readonly orderReferenceRequired = computed(() => {
     const profile = this.customerProfile();

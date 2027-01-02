@@ -57,7 +57,7 @@ Bei der Modulinitialisierung protokolliert der Prozess eine Zeile:
 
 ### Abrechnungsspezifisch
 
-Der Billing Manager registriert die zentrale BullMQ-Abrechnungs-Queue und stellt Gauges für die Job-Anzahl (`bullmq_queue_jobs_*`) pro Queue-Status bereit, die alle 15 Sekunden abgefragt werden.
+Der Billing Manager stellt Gauges für die Job-Anzahl (`bullmq_queue_jobs_*`) je Queue und Status bereit, die alle 15 Sekunden abgefragt werden.
 
 Fachliche Gauges (Meter `forepath.decabill`, alle 60 Sekunden abgefragt, wenn OTEL aktiviert ist und der Prozess die HTTP-API bedient, `QUEUE_ROLE` `api` oder `all`). Jede Mandanten-Gauge trägt `tenant_id` (ein Satz von Zeitreihen pro konfiguriertem Mandanten). Betrags-Gauges lauten auf die funktionale Währung des Mandanten zum heutigen Kurs (Label `currency`; Beträge ohne Kurs werden ausgelassen); ändert sich die funktionale Währung, entfällt die Zeitreihe der alten Währung. Status-Gauges haben eine Zeitreihe pro bekanntem Status (mit Nullen aufgefüllt); unbekannte Werte werden unter `other` summiert.
 

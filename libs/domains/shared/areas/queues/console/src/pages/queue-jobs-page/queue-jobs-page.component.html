@@ -1,0 +1,46 @@
+<fpc-page-header [title]="queue()">
+  <fpc-button
+    fpcPageHeaderActions
+    variant="dark"
+    iconOnly
+    [title]="backTitle"
+    [ariaLabel]="backTitle"
+    (clicked)="leave()"
+    data-testid="queue-jobs-back"
+  >
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+  </fpc-button>
+</fpc-page-header>
+
+<fpc-section-container>
+  @if (facade.error(); as error) {
+    <fpc-alert flush variant="danger" [message]="error" />
+  }
+  @if (facade.jobs()?.isIncomplete) {
+    <fpc-alert
+      flush
+      variant="info"
+      message="The search by name only covers the newest jobs of this queue."
+      i18n-message="@@queues-incomplete"
+      data-testid="queue-jobs-incomplete"
+    />
+  }
+  <shared-job-list
+    [jobs]="facade.jobs()?.items ?? []"
+    [total]="facade.jobs()?.total ?? 0"
+    [isLoading]="facade.isLoadingJobs()"
+    [(state)]="state"
+    [(name)]="name"
+    [(page)]="page"
+    [(pageSize)]="pageSize"
+    (opened)="facade.openJob(queue(), $event.id)"
+    (retried)="facade.retryJob(queue(), $event.id)"
+  />
+</fpc-section-container>
+
+<shared-job-details-modal
+  [job]="facade.job()"
+  [isStarting]="facade.isStarting()"
+  (closed)="facade.closeJob()"
+  (retried)="facade.retryJob($event.queue, $event.id)"
+/>

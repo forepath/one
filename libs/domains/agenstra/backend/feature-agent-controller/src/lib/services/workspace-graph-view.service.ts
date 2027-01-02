@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   AGENT_GRAPH_LIMITS,
   mergeAgentGraphParts,
@@ -8,9 +9,8 @@ import {
   type AgentGraphScope,
   type AgentGraphViewLayer,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import {
   attachWorkspaceToComposedGraph,
   buildCrossEnvironmentReferenceEdges,
@@ -68,7 +68,7 @@ export class WorkspaceGraphViewService {
   constructor(
     private readonly snapshots: WorkspaceGraphSnapshotService,
     private readonly graphProxy: ClientAgentGraphProxyService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
   ) {}
 
   async page(request: WorkspaceGraphViewRequest): Promise<AgentGraphDocument> {

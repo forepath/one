@@ -10,6 +10,7 @@ import {
   AdminActionCenterController,
   resolveBillingActionCenterViewer,
 } from '../controllers/admin-action-center.controller';
+import { ACME_REGISTRATIONS } from '../testing/acme-registrations.testing';
 
 import { BillingActionCenterGateway } from './billing-action-center.gateway';
 import { BillingActionCenterRegistrar } from './billing-action-center.registrar';
@@ -72,7 +73,7 @@ function setupSource(
       isEnabled: () => overrides.datev ?? false,
       resolveForTenant: () => ('datevConfig' in overrides ? overrides.datevConfig : {}),
     } as never,
-    { isGlobalViewsAllowedForTenant: () => overrides.global ?? false } as never,
+    { isGlobalViewsAllowed: () => overrides.global ?? false } as never,
     overrides.booksCurrency as never,
   );
 }
@@ -131,11 +132,12 @@ describe('Decabill action center sources', () => {
       new BillingDomainsActionSource(runner as never),
       setupSource(runner),
     ].flatMap((source) => source.types);
+    const services = new BillingServicesActionSource({} as never).types;
 
-    expect([...declared].sort()).toEqual([...Object.values(DECABILL_ACTION_TYPES)].sort());
+    expect([...declared].sort()).toEqual([...Object.values(DECABILL_ACTION_TYPES), ...services].sort());
   });
 
-  it('lists services with open threats, a stopped scanner, old signatures, a pending reboot or security updates', async () => {
+  it('lists services with problems that their add-ons report', async () => {
     const row = (id: string, count: number | null) => ({
       id,
       subscription_id: 'sub-1',
@@ -147,20 +149,14 @@ describe('Decabill action center sources', () => {
       total: '1',
     });
     const { runner, captured } = recordingRunner((sql) =>
-      sql.includes('jsonb_array_elements')
-        ? [row('item-1', 3)]
-        : sql.includes('security_count > 0')
-          ? [row('item-2', 4)]
-          : sql.includes('reboot_required')
-            ? [row('item-3', null)]
-            : [],
+      sql.includes('FROM acme_checks') ? [row('item-1', 3), row('item-2', null)] : [],
     );
-    const groups = await new BillingServicesActionSource(runner as never).collect(context);
+    const source = new BillingServicesActionSource(runner as never, ACME_REGISTRATIONS);
+    const groups = await source.collect(context);
 
+    expect(source.types).toContain('decabill.services.acme_broken');
     expect(groups.map((group) => [group.type, group.severity, group.category, group.total])).toEqual([
-      ['decabill.services.antivirus_threats', 'danger', 'subscriptions', 1],
-      ['decabill.services.reboot_required', 'warning', 'subscriptions', 1],
-      ['decabill.services.security_updates_pending', 'warning', 'subscriptions', 1],
+      ['decabill.services.acme_broken', 'danger', 'subscriptions', 2],
     ]);
     expect(groups[0].items[0]).toEqual({
       id: 'item-1',
@@ -174,118 +170,10 @@ describe('Decabill action center sources', () => {
         count: 3,
       },
     });
-    expect(groups[1].items[0].params).not.toHaveProperty('count');
+    expect(groups[0].items[1].params).not.toHaveProperty('count');
 
-    // Only services of live subscriptions with the active add-on count; superseded findings never do.
-    const threats = captured.find(({ sql }) => sql.includes('jsonb_array_elements'))?.sql ?? '';
-
-    expect(threats).toContain("ad.module_key = 'antivirus'");
-    expect(threats).toContain("later.paths = '[]'::jsonb");
-    expect(captured.find(({ sql }) => sql.includes('daemon_expected = true'))?.sql).toContain('daemon_active = false');
-    expect(captured.find(({ sql }) => sql.includes('reboot_required'))?.sql).toContain(
-      "ad.module_key = 'update-manager'",
-    );
-  });
-
-  it('lists servers with Interconnect links that are down (either end, active add-on only)', async () => {
-    const { runner, captured } = recordingRunner((sql) =>
-      sql.includes('billing_interconnect_links')
-        ? [
-            {
-              id: 'item-4',
-              subscription_id: 'sub-4',
-              number: 'SUB-4',
-              label: 'db-1',
-              customer: 'ACME',
-              count: '2',
-              at: new Date('2026-12-22T09:00:00Z'),
-              total: '1',
-            },
-          ]
-        : [],
-    );
-    const groups = await new BillingServicesActionSource(runner as never).collect(context);
-
-    expect(groups.map((group) => [group.type, group.severity, group.category, group.total])).toEqual([
-      ['decabill.services.interconnect_link_down', 'warning', 'subscriptions', 1],
-    ]);
-    expect(groups[0].items[0].params).toEqual({
-      subscriptionId: 'sub-4',
-      itemId: 'item-4',
-      number: 'SUB-4',
-      label: 'db-1',
-      customer: 'ACME',
-      count: 2,
-    });
-
-    const sql = captured.find((entry) => entry.sql.includes('billing_interconnect_links'))?.sql ?? '';
-
-    expect(sql).toContain("l.status = 'down'");
-    expect(sql).toContain('m.id = l.member_a_id OR m.id = l.member_b_id');
-    expect(sql).toContain("ad.module_key = 'interconnect'");
-  });
-
-  it('lists services with failing Application Store installations (active add-on only)', async () => {
-    const { runner, captured } = recordingRunner((sql) =>
-      sql.includes('billing_app_store_installations')
-        ? [
-            {
-              id: 'item-5',
-              subscription_id: 'sub-5',
-              number: 'SUB-5',
-              label: 'apps-1',
-              customer: 'ACME',
-              count: '1',
-              at: new Date('2026-12-23T09:00:00Z'),
-              total: '1',
-            },
-          ]
-        : [],
-    );
-    const groups = await new BillingServicesActionSource(runner as never).collect(context);
-
-    expect(groups.map((group) => [group.type, group.severity, group.total])).toEqual([
-      ['decabill.services.app_installations_failing', 'warning', 1],
-    ]);
-
-    const sql = captured.find((entry) => entry.sql.includes('billing_app_store_installations'))?.sql ?? '';
-
-    expect(sql).toContain("i.status IN ('failed', 'degraded', 'stopped')");
-    expect(sql).toContain("ad.module_key = 'application-store'");
-  });
-
-  it.each([
-    ["r.status = 'failed'", 'decabill.services.backups_failed', 'danger'],
-    ['overdue_notified_at IS NOT NULL', 'decabill.services.backups_overdue', 'warning'],
-    ['FROM billing_backup_targets', 'decabill.services.backups_no_target', 'warning'],
-  ])('lists services whose backups need attention (%s)', async (marker, type, severity) => {
-    const row = { id: 'item-6', subscription_id: 'sub-6', number: 'SUB-6', label: 'web-1', customer: 'ACME' };
-    const { runner, captured } = recordingRunner((sql) =>
-      sql.includes('billing_backup_plans') && sql.includes(marker)
-        ? [{ ...row, count: '1', at: new Date('2026-12-28T09:00:00Z'), total: '1' }]
-        : [],
-    );
-    const groups = await new BillingServicesActionSource(runner as never).collect(context);
-
-    expect(groups.map((group) => [group.type, group.severity, group.total])).toEqual([[type, severity, 1]]);
-    expect(captured.find((entry) => entry.sql.includes(marker))?.sql).toContain("ad.module_key = 'backup-manager'");
-  });
-
-  it('lists services with critical alerts only', async () => {
-    const row = { id: 'item-7', subscription_id: 'sub-7', number: 'SUB-7', label: 'web-2', customer: 'ACME' };
-    const { runner, captured } = recordingRunner((sql) =>
-      sql.includes('FROM billing_alert_incidents')
-        ? [{ ...row, count: '2', at: new Date('2026-12-28T09:00:00Z'), total: '1' }]
-        : [],
-    );
-    const groups = await new BillingServicesActionSource(runner as never).collect(context);
-    const sql = captured.find((entry) => entry.sql.includes('FROM billing_alert_incidents'))?.sql;
-
-    expect(groups.map((group) => [group.type, group.severity])).toEqual([
-      ['decabill.services.alerts_active', 'danger'],
-    ]);
-    expect(sql).toContain("i.status = 'firing' AND i.severity = 'danger'");
-    expect(sql).toContain("ad.module_key = 'alert-manager'");
+    // Only services of live subscriptions with the active add-on count.
+    expect(captured.find(({ sql }) => sql.includes('FROM acme_checks'))?.sql).toContain("ad.module_key = 'acme'");
   });
 
   it('lists failed spool jobs and letters that need attention', async () => {

@@ -1,0 +1,28 @@
+{
+  "name": "decabill-contributor-application-store-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/application-store/api/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:shared",
+    "type:api",
+    "contributor:application-store",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/application-store/api",
+        "main": "libs/domains/decabill/contributors/application-store/api/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/application-store/api/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/application-store/api/*.md",
+          "libs/domains/decabill/contributors/application-store/api/LICENSE"
+        ]
+      }
+    }
+  }
+}

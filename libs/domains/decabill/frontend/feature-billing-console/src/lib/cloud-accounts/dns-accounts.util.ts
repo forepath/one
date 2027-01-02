@@ -3,10 +3,9 @@ import type {
   CustomerDnsAccount,
   UpdateCustomerDnsAccountDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import type { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import type { FpcMenuItem, FpcTableColumn } from '@forepath/shared/frontend/ui-components';
-
-import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '../shared/data-list';
 
 import {
   cloudAccountsErrorMessage,

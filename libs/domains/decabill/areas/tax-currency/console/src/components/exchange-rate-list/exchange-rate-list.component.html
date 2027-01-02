@@ -1,0 +1,99 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="title"
+  [columns]="columns"
+  [rows]="facade.rates()"
+  paging="server"
+  [total]="facade.total()"
+  [(page)]="paging.page"
+  [(pageSize)]="paging.pageSize"
+  [(query)]="paging.search"
+  [searchPlaceholder]="searchPlaceholder"
+  [clientSort]="false"
+  persistKey="decabill-exchange-rates"
+  showFilterButton
+  [(filtersOpen)]="filtersOpen"
+  [filtersActive]="paging.query.activeCount()"
+  (filtersApplied)="paging.query.apply()"
+  (filtersCleared)="paging.query.clear()"
+  [loading]="facade.isLoading()"
+  refreshable
+  (refresh)="reload()"
+  [error]="facade.error()"
+  [rowMenu]="rowMenu"
+  (rowAction)="runAction($event.row, $event.item.id)"
+  emptyIcon="currency-exchange"
+  data-testid="exchange-rates-table"
+>
+  @if (canEdit()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [disabled]="isBusy()"
+      [title]="setRateLabel"
+      [ariaLabel]="setRateLabel"
+      (clicked)="added.emit()"
+      data-testid="exchange-rates-set"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+  @if (canEdit()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="secondary"
+      iconOnly
+      [disabled]="isBusy()"
+      [loading]="facade.isFetching()"
+      [title]="fetchLabel"
+      [ariaLabel]="fetchLabel"
+      (clicked)="facade.fetchEcbRates()"
+      data-testid="exchange-rates-fetch"
+    >
+      <i class="bi bi-cloud-download" aria-hidden="true"></i>
+    </fpc-button>
+  }
+
+  <fpc-form-field fpcDataTableFilters forId="fxFilterCurrency" i18n-label="@@tax-currency-currency" label="Currency">
+    <decabill-currency-select
+      inputId="fxFilterCurrency"
+      [allowEmpty]="true"
+      [currency]="paging.query.draft().currency"
+      (currencyChange)="paging.query.patch({ currency: $event })"
+    />
+  </fpc-form-field>
+  <fpc-form-field fpcDataTableFilters forId="fxFilterFrom" i18n-label="@@tax-currency-from" label="From">
+    <fpc-form-control
+      controlId="fxFilterFrom"
+      inputType="date"
+      [ngModel]="paging.query.draft().from"
+      (ngModelChange)="paging.query.patch({ from: $event })"
+      name="fxFilterFrom"
+    />
+  </fpc-form-field>
+  <fpc-form-field fpcDataTableFilters forId="fxFilterTo" i18n-label="@@tax-currency-to" label="To">
+    <fpc-form-control
+      controlId="fxFilterTo"
+      inputType="date"
+      [ngModel]="paging.query.draft().to"
+      (ngModelChange)="paging.query.patch({ to: $event })"
+      name="fxFilterTo"
+    />
+  </fpc-form-field>
+
+  <ng-template fpcTableCell="source" let-row>
+    <fpc-badge size="sm" [tone]="row.source === 'manual' ? 'info' : 'neutral'">{{
+      describeSource(row.source)
+    }}</fpc-badge>
+  </ng-template>
+
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="currency-exchange"
+      i18n-message="@@tax-currency-empty"
+      message="No exchange rates stored yet."
+    />
+  </span>
+</fpc-data-table>

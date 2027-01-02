@@ -1,27 +1,31 @@
+import {
+  CUSTOMERS,
+  CUSTOMER_CURRENCIES,
+  CUSTOMER_REFERENCES,
+  type CustomerCurrenciesApi,
+  type CustomerReferencesApi,
+  type CustomersApi,
+  customerReferencesFromPayload,
+  resolveCustomerNamesByUserId,
+} from '@decabill/profiles-api';
+import { CATALOG_PRICES, type CatalogPricesApi, CatalogPriceTargetType } from '@decabill/tax-currency-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { type CatalogPriceInputDto } from '@forepath/shared/backend/util-currency-input';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
-import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
-import type { CatalogPriceInputDto } from '../../dto/catalog-price.dto';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
-import { mapProjectToSearchDocument } from '../../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../../search/billing-search-index.service';
-import { CatalogPricesService } from '../../services/catalog-prices.service';
-import { CustomerCurrencyService } from '../../services/customer-currency.service';
-import { CustomerReferencesService } from '../../services/customer-references.service';
-import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.util';
-import { customerReferencesFromPayload } from '../../utils/customer-reference.utils';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
+import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
+import { mapProjectToSearchDocument } from '../../search/projects/projects-search-document.utils';
 import type {
   BillProjectTimeDto,
   BillProjectTimeResponseDto,
   CreateAdminProjectDto,
   PaginatedAdminProjectsResponseDto,
+  ProjectEffortReportRequestDto,
   ProjectResponseDto,
   ProjectSummaryResponseDto,
-  ProjectEffortReportRequestDto,
   ProjectUnbilledTimeBoundsDto,
   UpdateAdminProjectDto,
 } from '../dto/project.dto';
@@ -30,7 +34,7 @@ import { ProjectPricingModel } from '../entities/project.enums';
 import { ProjectsRepository } from '../repositories/projects.repository';
 import { PROJECT_PRICE_EPSILON, resolveProjectPricing } from '../utils/project-pricing.utils';
 
-import { ProjectBillingTermsService, emptyRatePrices, type ProjectRatePrices } from './project-billing-terms.service';
+import { ProjectBillingTermsService, type ProjectRatePrices, emptyRatePrices } from './project-billing-terms.service';
 import { ProjectBillingService } from './project-billing.service';
 import { ProjectEffortReportService } from './project-effort-report.service';
 import { ProjectsService } from './projects.service';
@@ -43,13 +47,13 @@ export class ProjectsAdminService {
     private readonly usersRepository: UsersRepository,
     private readonly projectBillingService: ProjectBillingService,
     private readonly projectEffortReportService: ProjectEffortReportService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
-    @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
-    @Optional() private readonly catalogPrices?: CatalogPricesService,
+    private readonly billingNotificationPublisher: ProjectsEventsService,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
+    @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
+    @Optional() @Inject(CATALOG_PRICES) private readonly catalogPrices?: CatalogPricesApi,
     @Optional() private readonly billingTerms?: ProjectBillingTermsService,
-    @Optional() private readonly customerCurrency?: CustomerCurrencyService,
-    @Optional() private readonly customerReferences?: CustomerReferencesService,
+    @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency?: CustomerCurrenciesApi,
+    @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferences?: CustomerReferencesApi,
   ) {}
 
   /** Registry entries for the project's references (best effort; the project keeps its own values). */
@@ -152,10 +156,7 @@ export class ProjectsAdminService {
     await this.saveRatePrices(project.id, currency, ratePrices);
 
     this.billingNotificationPublisher.publishProject('project.created', project);
-    this.billingSearchIndexService.scheduleUpsert(
-      'projects',
-      mapProjectToSearchDocument(project, getRequiredTenantId()),
-    );
+    this.searchIndex.scheduleUpsert('projects', mapProjectToSearchDocument(project, getRequiredTenantId()));
 
     return await this.mapResponse(project);
   }
@@ -248,10 +249,7 @@ export class ProjectsAdminService {
     await this.saveRatePrices(id, nextCurrency, ratePrices, normalizeCurrency(project.currency) !== nextCurrency);
 
     this.billingNotificationPublisher.publishProject('project.updated', updated);
-    this.billingSearchIndexService.scheduleUpsert(
-      'projects',
-      mapProjectToSearchDocument(updated, getRequiredTenantId()),
-    );
+    this.searchIndex.scheduleUpsert('projects', mapProjectToSearchDocument(updated, getRequiredTenantId()));
 
     return await this.mapResponse(updated);
   }
@@ -277,7 +275,7 @@ export class ProjectsAdminService {
     }
 
     this.billingNotificationPublisher.publishProject('project.deleted', project);
-    this.billingSearchIndexService.scheduleDelete('projects', id);
+    this.searchIndex.scheduleDelete('projects', id);
   }
 
   /** Bills the unbilled effort (time entries and billable trips) of a range. */

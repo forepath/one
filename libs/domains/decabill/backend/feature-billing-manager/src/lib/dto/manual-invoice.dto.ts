@@ -1,3 +1,7 @@
+import { PAYMENT_DUE_DAYS_MAX } from '@decabill/documents-api';
+import { type DocumentDeliveryChannel } from '@decabill/output-api';
+import { TaxCategory } from '@decabill/tax-currency-api';
+import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
   ArrayMinSize,
@@ -13,11 +17,6 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
-
-import type { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
-import { PAYMENT_DUE_DAYS_MAX } from '../constants/document-terms.constants';
-import { TaxCategory } from '../constants/tax-category.constants';
-import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 import { CustomerReferencesField, CustomerReferencesInputDto } from './customer-reference.dto';
 import { IsOptionalNotifyFlag } from './document-delivery.dto';

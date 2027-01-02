@@ -4,4 +4,6 @@ export interface LibGeneratorSchema {
   type: 'data-access' | 'feature' | 'ui' | 'util';
   domain: string;
   baseGenerator: 'js' | 'node' | 'angular';
+  license?: string;
+  description?: string;
 }

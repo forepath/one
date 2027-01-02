@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-documents-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/documents/api/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:shared",
+    "type:api",
+    "area:documents",
+    "license:agpl"
+  ],
+  "targets": {}
+}

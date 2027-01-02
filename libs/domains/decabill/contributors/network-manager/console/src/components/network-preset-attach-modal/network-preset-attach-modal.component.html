@@ -1,0 +1,33 @@
+<fpc-modal [closable]="!busy()" [(open)]="open" [title]="t.add" [guardClose]="busy()">
+  <div class="d-flex flex-column gap-3" data-testid="network-service-preset-form">
+    @if (error(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" />
+    }
+    <fpc-item-card [title]="t.preset">
+      <fpc-form-field forId="nmServicePreset" [label]="t.preset" [hint]="selectedDescription()" required>
+        <fpc-form-control
+          controlType="select"
+          controlId="nmServicePreset"
+          name="nmServicePreset"
+          [(ngModel)]="presetId"
+          data-testid="network-service-preset-select"
+        >
+          @for (preset of presets(); track preset.id) {
+            <option [value]="preset.id" [selected]="preset.id === presetId()">{{ preset.name }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </fpc-item-card>
+    <p class="small text-body-secondary mb-0">{{ kind() === 'ips' ? t.addIpsHint : t.addHint }}</p>
+  </div>
+  <ng-container *fpcModalFooter>
+    <fpc-button
+      variant="primary"
+      [loading]="busy()"
+      [disabled]="!presetId()"
+      (clicked)="submitted.emit(presetId())"
+      data-testid="network-service-preset-save"
+      >{{ t.apply }}</fpc-button
+    >
+  </ng-container>
+</fpc-modal>

@@ -1,3 +1,4 @@
+import type { DeploymentProviderRunSnapshot } from '@forepath/agenstra/backend/util-contributor-host';
 import { DEPLOYMENT_LIMITS } from '@forepath/agenstra/shared/util-opencode-config';
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
@@ -5,7 +6,7 @@ import type { DeploymentConnectionEntity } from '../entities/deployment-connecti
 import type { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import type { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { StatisticsEntityType } from '../entities/statistics-entity-event.entity';
-import type { DeploymentProviderRunSnapshot } from '../providers/deployment/deployment-provider.interface';
+import { toDeploymentRunEvent } from '../notifications/deployments/deployments-events.utils';
 
 import { capDeploymentLogs, DeploymentRunsService, sortDeploymentJobsNewestFirst } from './deployment-runs.service';
 
@@ -174,7 +175,7 @@ describe('DeploymentRunsService', () => {
       upsertSafe: jest.fn().mockResolvedValue(undefined),
       deleteSafe: jest.fn().mockResolvedValue(undefined),
     };
-    publisher = { publishDeploymentRun: jest.fn() };
+    publisher = { publish: jest.fn() };
     sources = { assertSourceAllows: jest.fn().mockResolvedValue(undefined) };
     service = new DeploymentRunsService(
       runRepo as never,
@@ -208,7 +209,7 @@ describe('DeploymentRunsService', () => {
       expect(summary).toEqual(expect.objectContaining({ id: RUN_ID, workflowName: 'Deploy', triggeredBy: 'user' }));
       expect(realtime.emitRunUpsert).toHaveBeenCalledWith(summary);
       expect(searchIndex.upsertSafe).toHaveBeenCalledWith('deployment-runs', expect.objectContaining({ id: RUN_ID }));
-      expect(publisher.publishDeploymentRun).toHaveBeenCalledWith('deployment_run.created', summary);
+      expect(publisher.publish).toHaveBeenCalledWith('deployment_run.created', toDeploymentRunEvent(summary));
       expect(statistics.recordEntityCreated).toHaveBeenCalledWith(
         StatisticsEntityType.DEPLOYMENT_RUN,
         RUN_ID,
@@ -349,9 +350,9 @@ describe('DeploymentRunsService', () => {
 
       await service.getDetail(CLIENT_ID, RUN_ID);
 
-      expect(publisher.publishDeploymentRun).toHaveBeenCalledWith(
+      expect(publisher.publish).toHaveBeenCalledWith(
         'deployment_run.completed',
-        expect.objectContaining({ status: 'completed', conclusion: 'success' }),
+        expect.objectContaining({ data: expect.objectContaining({ status: 'completed', conclusion: 'success' }) }),
       );
       expect(workflows.refreshLastRun).toHaveBeenCalledWith(WORKFLOW_ID);
     });
@@ -693,7 +694,7 @@ describe('DeploymentRunsService', () => {
       expect(runRepo.save).toHaveBeenCalledWith(
         expect.objectContaining({ providerRunId: '1000', triggeredByType: 'external', agentId: null }),
       );
-      expect(publisher.publishDeploymentRun).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
       expect(workflows.refreshLastRun).toHaveBeenCalledWith(WORKFLOW_ID);
 
       connections.isUsableByClient.mockReturnValue(false);

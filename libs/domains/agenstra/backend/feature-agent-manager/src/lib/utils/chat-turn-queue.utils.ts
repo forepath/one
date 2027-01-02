@@ -1,4 +1,4 @@
-import { KeyedFifoQueue } from './keyed-fifo-queue.utils';
+import { KeyedFifoQueue } from '@forepath/shared/backend/util-keyed-queue';
 
 const DEFAULT_CHAT_TURN_QUEUE_TIMEOUT_MS = 900_000;
 const MIN_CHAT_TURN_QUEUE_TIMEOUT_MS = 10_000;
@@ -24,7 +24,7 @@ export class ChatTurnQueueTimeoutError extends Error {
 }
 
 /**
- * FIFO of agent turns per chat session. An OpenCode session processes one prompt at a time; when prompts overlap,
+ * FIFO of agent turns per chat session. A session of an assistant processes one prompt at a time; when prompts overlap,
  * every waiting turn reads the session's next answer, so answers end up at the wrong caller (other API callers,
  * console users or controller replicas sharing the chat). Turns of one chat session therefore run one after another.
  * {@link KeyedFifoQueue.acquire} rejects with {@link ChatTurnQueueTimeoutError} after its timeout.

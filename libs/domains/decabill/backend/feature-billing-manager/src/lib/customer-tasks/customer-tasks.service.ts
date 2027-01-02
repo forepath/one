@@ -1,3 +1,8 @@
+import type {
+  CustomerTask,
+  CustomerTaskContext,
+  CustomerTaskView,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
@@ -10,7 +15,6 @@ import {
   DEFAULT_CHECK_MS,
   MAX_CHECK_MS,
 } from './customer-tasks.constants';
-import type { CustomerTask, CustomerTaskContext, CustomerTaskView } from './customer-tasks.types';
 import { compareCustomerTasks, customerTaskKey } from './customer-tasks.utils';
 
 export interface CustomerTaskCaller {

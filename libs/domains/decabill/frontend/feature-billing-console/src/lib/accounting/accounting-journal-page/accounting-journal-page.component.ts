@@ -22,6 +22,8 @@ import {
   billingTenantDisplayName,
   spoolJobErrorMessage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingDateRange } from '@forepath/decabill/frontend/ui-billing-format';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcAlertComponent,
   FpcBoardLaneComponent,
@@ -53,15 +55,14 @@ import {
   FpcListEditorComponent,
   FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { MODAL_TRANSITION_MS, showModal } from '@forepath/shared/frontend/util-modal-flow';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { catchError, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
 
-import { formatBillingDate, formatBillingDateRange } from '../../billing-format';
-import { BILLING_MODAL_TRANSITION_MS, showBillingModal } from '../../billing-modal';
 import { costCenterOptions$ } from '../../cost-centers/cost-center-select/cost-center-select.component';
-import { EmptyChartComponent } from '../../shared/empty-chart/empty-chart.component';
 import { dbServerPaging } from '../../shared/server-paging';
-import { ThemeService } from '../../theme.service';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';
 import {
@@ -80,7 +81,6 @@ import {
   emptyAccountingResource,
   entryKindLabel,
   linkTypeLabel,
-  saveAccountingBlob,
   sourceTypeLabel,
 } from '../accounting-ui';
 
@@ -123,7 +123,7 @@ function toAmount(value: number | string | null | undefined): number {
   selector: 'framework-accounting-journal-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     FpcItemCardComponent,
     CommonModule,
     FormsModule,
@@ -615,7 +615,7 @@ export class AccountingJournalPageComponent implements OnInit {
     this.reverseOpen.set(false);
     this.downloadError.set(null);
     this.resetLinkForm();
-    showBillingModal(this.entryOpen);
+    showModal(this.entryOpen);
   }
 
   accountLabel(line: AccountingJournalLine): string {
@@ -737,7 +737,7 @@ export class AccountingJournalPageComponent implements OnInit {
         this.service.downloadReceipt(link.targetId, accountingTenantParam(this.viewTenantId())),
       );
 
-      saveAccountingBlob(blob, link.label?.trim() || 'receipt');
+      saveFile(blob, link.label?.trim() || 'receipt');
     } catch (error) {
       this.downloadError.set(
         spoolJobErrorMessage(error) ??
@@ -755,7 +755,7 @@ export class AccountingJournalPageComponent implements OnInit {
     this.manualDescription = '';
     this.manualTenantId = '';
     this.manualLines = [emptyLine(), emptyLine()];
-    showBillingModal(this.manualOpen);
+    showModal(this.manualOpen);
   }
 
   addLine(): void {
@@ -841,7 +841,7 @@ export class AccountingJournalPageComponent implements OnInit {
       // The reducer already shows the created entry; open it once the dialog has closed.
       this.reverseOpen.set(false);
       this.resetLinkForm();
-      setTimeout(() => showBillingModal(this.entryOpen), BILLING_MODAL_TRANSITION_MS);
+      setTimeout(() => showModal(this.entryOpen), MODAL_TRANSITION_MS);
     } else if (kind === 'reverseEntry') {
       this.reverseOpen.set(false);
       this.reverseReason = '';

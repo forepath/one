@@ -1,3 +1,5 @@
+import type { CustomersApi } from '@decabill/profiles-api';
+import type { TaxCalculationApi } from '@decabill/tax-currency-api';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
 import { BillingIntervalType } from '../entities/service-plan.entity';
@@ -8,6 +10,7 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { registerTestClouds } from '../testing/clouds.testing';
 import { validateConfigSchema } from '../utils/config-validation.utils';
 import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
 
@@ -17,7 +20,6 @@ import { AvailabilityService } from './availability.service';
 import { BackorderService } from './backorder.service';
 import { BillingScheduleService } from './billing-schedule.service';
 import { CancellationPolicyService } from './cancellation-policy.service';
-import { CustomerProfilesService } from './customer-profiles.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
 import { PricingService } from './pricing.service';
@@ -63,6 +65,8 @@ afterAll(() => {
 });
 
 describe('SubscriptionService', () => {
+  beforeAll(() => registerTestClouds());
+
   const controllerProvisioningDefaults = {
     provisioningOptions: [{ type: 'integrated', service: 'agenstra-controller' }],
   };
@@ -133,9 +137,9 @@ describe('SubscriptionService', () => {
     country: 'DE',
   };
   const customerProfilesService = {
-    getByUserId: jest.fn().mockResolvedValue(completeProfile),
+    findByUserId: jest.fn().mockResolvedValue(completeProfile),
     isProfileComplete: jest.fn().mockReturnValue(true),
-  } as unknown as CustomerProfilesService;
+  } as unknown as CustomersApi;
   const scriptService = {
     findByIdForProvisioning: jest.fn(),
     resolveEnvironmentVariables: jest.fn(),
@@ -164,7 +168,7 @@ describe('SubscriptionService', () => {
         },
       ],
     }),
-  } as unknown as import('./tax-calculation.service').TaxCalculationService;
+  } as unknown as TaxCalculationApi;
   const invoiceTaxContextService = {
     resolveForUser: jest.fn().mockResolvedValue({
       treatment: { taxMode: 'domestic_vat', taxCountryCode: 'DE', chargeVat: true },
@@ -314,7 +318,7 @@ describe('SubscriptionService', () => {
 
       return 'agenstra-controller';
     });
-    (customerProfilesService.getByUserId as jest.Mock).mockResolvedValue(completeProfile);
+    (customerProfilesService.findByUserId as jest.Mock).mockResolvedValue(completeProfile);
     (customerProfilesService.isProfileComplete as jest.Mock).mockReturnValue(true);
     // createSubscription reloads after insert so the returned entity is fully hydrated.
     (subscriptionsRepository.findByIdOrThrow as jest.Mock).mockResolvedValue({
@@ -1430,7 +1434,7 @@ describe('SubscriptionService', () => {
   });
 
   it('throws BadRequestException when customer profile is null', async () => {
-    (customerProfilesService.getByUserId as jest.Mock).mockResolvedValue(null);
+    (customerProfilesService.findByUserId as jest.Mock).mockResolvedValue(null);
     (customerProfilesService.isProfileComplete as jest.Mock).mockReturnValue(false);
 
     await expect(service.createSubscription('user-1', 'plan-1')).rejects.toThrow(BadRequestException);
@@ -1441,7 +1445,7 @@ describe('SubscriptionService', () => {
   });
 
   it('throws BadRequestException when customer profile is incomplete', async () => {
-    (customerProfilesService.getByUserId as jest.Mock).mockResolvedValue({
+    (customerProfilesService.findByUserId as jest.Mock).mockResolvedValue({
       ...completeProfile,
       firstName: null,
     });

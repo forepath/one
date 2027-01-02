@@ -1,8 +1,31 @@
+import { OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
+import {
+  customerReferenceGroupKey,
+  type CustomerReferenceSnapshot,
+  hasCustomerReferences,
+  pickCustomerReferences,
+} from '@decabill/profiles-api';
+import { EUR_LIMITS, type EurLimitsApi } from '@decabill/tax-currency-api';
+import {
+  type LineItemInput,
+  type TaxCalculationApi,
+  TAX_CALCULATION,
+  type TaxContextApi,
+  TAX_CONTEXT,
+} from '@decabill/tax-currency-api';
 import type { OutputLanguage } from '@forepath/shared/backend';
-import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import {
+  DEFAULT_CURRENCY,
+  formatCurrencyAmount,
+  minBillableAmount,
+  normalizeCurrency,
+  openPositionCurrency,
+  roundCurrencyAmount,
+} from '@forepath/shared/shared/util-currency';
+import { BadRequestException, Injectable, Logger, Optional, Inject } from '@nestjs/common';
 
-import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
+import { planPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
+import { resolveSubscriptionBillingBaseOverride } from '../catalog/utils/period-price.utils';
 import { getMinCheckoutPaymentAmount } from '../constants/payment-amount.constants';
 import type { InvoicePromotionApplicationDraft } from '../dto/promotion.dto';
 import type { OpenPositionEntity } from '../entities/open-position.entity';
@@ -15,19 +38,8 @@ import { SubscriptionAddonsRepository } from '../repositories/subscription-addon
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { UsageRecordsRepository } from '../repositories/usage-records.repository';
+import { ignoreProviderPriceUnavailable } from '../servers/utils/provider-price.utils';
 import { SHIPPING_ADJUSTMENT_KIND, SHIPPING_LINE_KIND } from '../shipping/constants/shipping.constants';
-import {
-  formatCurrencyAmount,
-  minBillableAmount,
-  openPositionCurrency,
-  roundCurrencyAmount,
-} from '../utils/currency-amount.util';
-import {
-  type CustomerReferenceSnapshot,
-  customerReferenceGroupKey,
-  hasCustomerReferences,
-  pickCustomerReferences,
-} from '../utils/customer-reference.utils';
 import { addonRatedPrice, firstRateAdjustment, subscriptionFirstRate } from '../utils/first-rate.util';
 import { customerLineLanguage, DEFAULT_LINE_LANGUAGE, lineText } from '../utils/line-text.util';
 import {
@@ -37,16 +49,10 @@ import {
 } from '../utils/open-position-grouping.util';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
-import {
-  ignoreProviderPriceUnavailable,
-  resolveSubscriptionBillingBaseOverride,
-} from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
+import { unconvertedEurLimits } from '../utils/unconverted-eur-limits.utils';
 
-import { BillingOutputLanguageService } from './billing-output-language.service';
 import { CustomerBillingLockService } from './customer-billing-lock.service';
-import { EurLimitService } from './eur-limit.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { InvoiceService } from './invoice.service';
 import { MeterBillingService, type MeterChargeLine } from './meter-billing.service';
 import { PricingService } from './pricing.service';
@@ -54,8 +60,6 @@ import { PromotionApplicationService, type PromotionRedemptionUpdate } from './p
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { SubscriptionChargePeriodService, type SubscriptionChargePeriod } from './subscription-charge-period.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
-import { TaxCalculationService } from './tax-calculation.service';
-import type { LineItemInput } from './tax-calculation.service';
 
 interface InvoiceCreationOptions {
   billUntil?: Date;
@@ -65,7 +69,6 @@ interface InvoiceCreationOptions {
 type ChargePeriodResult = SubscriptionChargePeriod;
 
 /** Without the injected service (unit tests) limits compare unconverted amounts. */
-const UNCONVERTED_LIMITS = new EurLimitService();
 
 /** Result of an accumulated run: the first invoice plus all invoices (one per currency of the open positions). */
 export interface AccumulatedInvoiceResult {
@@ -89,14 +92,14 @@ export class InvoiceCreationService {
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly promotionApplicationService: PromotionApplicationService,
     private readonly subscriptionChargePeriodService: SubscriptionChargePeriodService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
     private readonly meterBillingService: MeterBillingService,
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
-    @Optional() private readonly eurLimits?: EurLimitService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(EUR_LIMITS) private readonly eurLimits?: EurLimitsApi,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
     @Optional() private readonly billingLock?: CustomerBillingLockService,
   ) {}
 
@@ -841,14 +844,14 @@ export class InvoiceCreationService {
 
   /**
    * Whether a payable amount reaches the minimum payable amount (`BILLING_MIN_CHECKOUT_PAYMENT_AMOUNT`, EUR). EUR is
-   * compared directly (as before); other currencies are converted to EUR at today's rate (EurLimitService).
+   * compared directly (as before); other currencies are converted to EUR at today's rate (`EUR_LIMITS`).
    */
   private async meetsMinCheckoutPayment(amount: number, currency: string): Promise<boolean> {
     if (currency === DEFAULT_CURRENCY) {
       return amount >= getMinCheckoutPaymentAmount();
     }
 
-    return await (this.eurLimits ?? UNCONVERTED_LIMITS).meetsMinCheckoutPayment(amount, currency);
+    return await (this.eurLimits ?? unconvertedEurLimits).meetsMinCheckoutPayment(amount, currency);
   }
 
   /** The minimum payable amount for messages: `1.00` for EUR (as before), `1.08 USD` in other currencies. */
@@ -857,7 +860,7 @@ export class InvoiceCreationService {
       return getMinCheckoutPaymentAmount().toFixed(2);
     }
 
-    const minimum = await (this.eurLimits ?? UNCONVERTED_LIMITS).minCheckoutPaymentIn(currency);
+    const minimum = await (this.eurLimits ?? unconvertedEurLimits).minCheckoutPaymentIn(currency);
 
     return `${formatCurrencyAmount(minimum, currency)} ${currency}`;
   }

@@ -1,9 +1,9 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { getAuthenticatedUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Query, Req } from '@nestjs/common';
 
 import { ProjectsRepository } from '../../projects/repositories/projects.repository';
 import { ensureProjectReadable } from '../../projects/utils/project-access.utils';
-import { getAuthenticatedUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import type { PaginatedVehicleResponseDto, ProjectTripResponseDto } from '../dto/vehicle.dto';
 import { VehicleTripsService } from '../services/vehicle-trips.service';
 
@@ -11,6 +11,7 @@ import { VehicleTripsService } from '../services/vehicle-trips.service';
  * Business trips (travel) of a project, read-only: the assigned customer and admins. Customers see date, times,
  * distance, start and destination, purpose and the licence plate; never the driver or a recorded track.
  */
+@SignedIn()
 @Controller('projects/:projectId/trips')
 export class ProjectTripsController {
   constructor(

@@ -1,4 +1,4 @@
-import { registerProviderProvisioningDefaults } from '../utils/provider-defaults.utils';
+import { registerProviderProvisioningDefaults } from '@forepath/decabill/backend/util-contributor-host';
 
 import { PlanInfrastructurePriceService, PlanSelectionNotPricedException } from './plan-infrastructure-price.service';
 

@@ -1,9 +1,9 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { AuthenticationType, ClientEntity } from '@forepath/identity/backend';
 
 import { FilterDropDirection } from '../entities/statistics-chat-filter-drop.entity';
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
 import { StatisticsEntityEventType, StatisticsEntityType } from '../entities/statistics-entity-event.entity';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { StatisticsSecurityRepository } from '../repositories/statistics-security.repository';
 import { StatisticsRepository } from '../repositories/statistics.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
@@ -13,7 +13,7 @@ import { StatisticsService } from './statistics.service';
 describe('StatisticsService', () => {
   let service: StatisticsService;
   let statisticsRepository: jest.Mocked<Pick<StatisticsRepository, keyof StatisticsRepository>>;
-  let clientsRepository: jest.Mocked<Pick<ClientsRepository, keyof ClientsRepository>>;
+  let clientsRepository: jest.Mocked<Pick<WorkspacesApi, keyof WorkspacesApi>>;
   const mockClient: ClientEntity = {
     id: 'client-uuid',
     name: 'Test Client',
@@ -59,7 +59,7 @@ describe('StatisticsService', () => {
       providers: [
         StatisticsService,
         { provide: StatisticsRepository, useValue: statisticsRepository },
-        { provide: ClientsRepository, useValue: clientsRepository },
+        { provide: WORKSPACES, useValue: clientsRepository },
         { provide: StatisticsSecurityRepository, useValue: securityRepository },
         {
           provide: AgenstraSearchIndexService,

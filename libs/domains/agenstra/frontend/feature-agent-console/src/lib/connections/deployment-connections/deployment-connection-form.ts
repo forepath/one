@@ -4,12 +4,11 @@ import type {
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import {
   DEPLOYMENT_LIMITS,
-  defaultDeploymentProviderAuthType,
-  deploymentProviderSupportsAuthType,
   type ConnectionAuthType,
   type DeploymentConnectionSummary,
   type DeploymentConnectionWorkspaceAccess,
   type DeploymentProvider,
+  type DeploymentProviderSummary,
 } from '@forepath/agenstra/shared/util-opencode-config';
 
 /** Editable values of the connection modal (secrets are write-only: empty on edit = keep the stored ones). */
@@ -27,12 +26,31 @@ export interface DeploymentConnectionFormValue {
   allowedClientIds: string[];
 }
 
-export function emptyDeploymentConnectionForm(provider: DeploymentProvider = 'github'): DeploymentConnectionFormValue {
+/** What the form needs to know of the provider. Without an installed one, a stored connection keeps what it has. */
+export type DeploymentConnectionFormProvider = Pick<
+  DeploymentProviderSummary,
+  'key' | 'authTypes' | 'requiresBaseUrl' | 'requiresUsername'
+>;
+
+export function uninstalledDeploymentProvider(
+  connection: Pick<DeploymentConnectionSummary, 'provider' | 'authType'> | null,
+): DeploymentConnectionFormProvider {
+  return {
+    key: connection?.provider ?? '',
+    authTypes: [connection?.authType ?? 'token'],
+    requiresBaseUrl: false,
+    requiresUsername: false,
+  };
+}
+
+export function emptyDeploymentConnectionForm(
+  provider: Pick<DeploymentConnectionFormProvider, 'key' | 'authTypes'>,
+): DeploymentConnectionFormValue {
   return {
     label: '',
-    provider,
+    provider: provider.key,
     baseUrl: '',
-    authType: defaultDeploymentProviderAuthType(provider),
+    authType: provider.authTypes[0] ?? 'token',
     appId: '',
     installationId: '',
     privateKey: '',
@@ -45,7 +63,7 @@ export function emptyDeploymentConnectionForm(provider: DeploymentProvider = 'gi
 
 export function deploymentConnectionFormFrom(connection: DeploymentConnectionSummary): DeploymentConnectionFormValue {
   return {
-    ...emptyDeploymentConnectionForm(connection.provider),
+    ...emptyDeploymentConnectionForm(uninstalledDeploymentProvider(connection)),
     label: connection.label,
     baseUrl: connection.baseUrl ?? '',
     authType: connection.authType,
@@ -55,11 +73,6 @@ export function deploymentConnectionFormFrom(connection: DeploymentConnectionSum
     workspaceAccess: connection.workspaceAccess,
     allowedClientIds: [...connection.allowedClientIds],
   };
-}
-
-/** Jenkins has no public default; GitHub (Enterprise) and GitLab (self-managed) fall back to the cloud API. */
-export function deploymentConnectionBaseUrlRequired(provider: DeploymentProvider): boolean {
-  return provider === 'jenkins';
 }
 
 /** Absolute `http(s)` URL without credentials, query or fragment (same rule as the controller). */
@@ -105,6 +118,7 @@ export type DeploymentConnectionFormError =
 export function deploymentConnectionFormError(
   form: DeploymentConnectionFormValue,
   existing: DeploymentConnectionSummary | null,
+  provider: DeploymentConnectionFormProvider,
 ): DeploymentConnectionFormError | null {
   const label = form.label.trim();
 
@@ -112,15 +126,11 @@ export function deploymentConnectionFormError(
 
   const baseUrl = form.baseUrl.trim();
 
-  if (
-    deploymentConnectionBaseUrlRequired(form.provider)
-      ? !isValidDeploymentBaseUrl(baseUrl)
-      : baseUrl && !isValidDeploymentBaseUrl(baseUrl)
-  ) {
+  if (provider.requiresBaseUrl ? !isValidDeploymentBaseUrl(baseUrl) : baseUrl && !isValidDeploymentBaseUrl(baseUrl)) {
     return 'baseUrl';
   }
 
-  if (!deploymentProviderSupportsAuthType(form.provider, form.authType)) return 'authType';
+  if (!provider.authTypes.includes(form.authType)) return 'authType';
 
   const secretsRequired = !existing || existing.authType !== form.authType;
 
@@ -141,7 +151,7 @@ export function deploymentConnectionFormError(
     if ((secretsRequired && !form.token.trim()) || form.token.length > DEPLOYMENT_LIMITS.tokenMaxLength) return 'token';
 
     if (
-      (form.provider === 'jenkins' && !form.username.trim()) ||
+      (provider.requiresUsername && !form.username.trim()) ||
       form.username.trim().length > DEPLOYMENT_LIMITS.usernameMaxLength
     ) {
       return 'username';
@@ -159,31 +169,40 @@ export function deploymentConnectionFormError(
 }
 
 /** Create body: only the fields of the chosen auth type; empty optional values are left out. */
-export function deploymentConnectionCreateDto(form: DeploymentConnectionFormValue): CreateDeploymentConnectionDto {
+export function deploymentConnectionCreateDto(
+  form: DeploymentConnectionFormValue,
+  provider: DeploymentConnectionFormProvider,
+): CreateDeploymentConnectionDto {
   return {
     label: form.label.trim(),
     provider: form.provider,
     ...(form.baseUrl.trim() ? { baseUrl: form.baseUrl.trim() } : {}),
     authType: form.authType,
-    ...authFields(form),
+    ...authFields(form, provider),
     workspaceAccess: form.workspaceAccess,
     allowedClientIds: form.workspaceAccess === 'selected' ? [...form.allowedClientIds] : [],
   };
 }
 
 /** Update body: empty secrets are omitted (the stored ones are kept); `baseUrl: null` resets to the default. */
-export function deploymentConnectionUpdateDto(form: DeploymentConnectionFormValue): UpdateDeploymentConnectionDto {
+export function deploymentConnectionUpdateDto(
+  form: DeploymentConnectionFormValue,
+  provider: DeploymentConnectionFormProvider,
+): UpdateDeploymentConnectionDto {
   return {
     label: form.label.trim(),
     baseUrl: form.baseUrl.trim() || null,
     authType: form.authType,
-    ...authFields(form),
+    ...authFields(form, provider),
     workspaceAccess: form.workspaceAccess,
     allowedClientIds: form.workspaceAccess === 'selected' ? [...form.allowedClientIds] : [],
   };
 }
 
-function authFields(form: DeploymentConnectionFormValue): Partial<CreateDeploymentConnectionDto> {
+function authFields(
+  form: DeploymentConnectionFormValue,
+  provider: DeploymentConnectionFormProvider,
+): Partial<CreateDeploymentConnectionDto> {
   if (form.authType === 'app') {
     return {
       appId: form.appId.trim(),
@@ -194,7 +213,6 @@ function authFields(form: DeploymentConnectionFormValue): Partial<CreateDeployme
 
   return {
     ...(form.token.trim() ? { token: form.token.trim() } : {}),
-    // Jenkins authenticates with username + API token (HTTP Basic); GitHub / GitLab tokens stand alone.
-    ...(form.provider === 'jenkins' ? { username: form.username.trim() } : {}),
+    ...(provider.requiresUsername ? { username: form.username.trim() } : {}),
   };
 }

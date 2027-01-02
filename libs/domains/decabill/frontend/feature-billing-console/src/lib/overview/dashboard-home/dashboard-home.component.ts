@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { OWN_CUSTOMER } from '@decabill/profiles-api';
 import {
   CustomerAccountStandingService,
-  CustomerProfileFacade,
   CustomerTasksService,
   ShopFacade,
   type CustomerTask,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { offeredToken } from '@forepath/decabill/frontend/util-contributor-host';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
@@ -35,7 +36,7 @@ import {
   switchMap,
 } from 'rxjs';
 
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../../contributors/first-party-contributor-ui.modules';
+import { CONTRIBUTOR_UI_MODULES } from '../../contributors/contributor-ui.tokens';
 
 import { accountStandingView, type AccountStandingView } from './account-standing';
 import { customerTaskPresenters, customerTaskRows, type CustomerTaskRow } from './customer-task.presenters';
@@ -61,13 +62,13 @@ import { customerTaskPresenters, customerTaskRows, type CustomerTaskRow } from '
 export class DashboardHomeComponent implements OnInit {
   private readonly tasksService = inject(CustomerTasksService);
   private readonly standingService = inject(CustomerAccountStandingService);
-  private readonly profileFacade = inject(CustomerProfileFacade);
+  private readonly profileFacade = inject(offeredToken(OWN_CUSTOMER));
   private readonly shopFacade = inject(ShopFacade);
   private readonly authentication = inject(AuthenticationFacade);
   private readonly notify = inject(NotifyService);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly presenters = customerTaskPresenters(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+  private readonly presenters = customerTaskPresenters(inject(CONTRIBUTOR_UI_MODULES));
   /** null until the first answer. */
   protected readonly tasks = signal<CustomerTaskRow[] | null>(null);
   protected readonly tasksLoading = signal(false);
@@ -163,7 +164,7 @@ export class DashboardHomeComponent implements OnInit {
       );
 
     return merge(
-      once(profileFacade.getCustomerProfile$(), profileFacade.getCustomerProfileLoading$().pipe(map((busy) => !busy))),
+      once(profileFacade.profile$, profileFacade.loading$.pipe(map((busy) => !busy))),
       once(shopFacade.deliveryAddresses$, shopFacade.deliveryAddressesLoaded$),
       once(authentication.twoFactorStatus$, authentication.twoFactorStatus$.pipe(map((status) => !!status))),
     ).pipe(debounceTime(0));

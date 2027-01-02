@@ -57,14 +57,18 @@ describe('sbomExecutor', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+
     for (const key of Object.keys(fileStore)) {
       delete fileStore[key];
     }
+
     mockExistsSync.mockImplementation((p: string) => {
       const s = String(p);
+
       if (s === workspaceCyclonedxCliPath()) {
         return true;
       }
+
       return Object.prototype.hasOwnProperty.call(fileStore, s);
     });
     mockMkdirSync.mockImplementation(() => {});
@@ -75,14 +79,17 @@ describe('sbomExecutor', () => {
       if (Object.prototype.hasOwnProperty.call(fileStore, p)) {
         return fileStore[p];
       }
+
       throw new Error(`ENOENT: ${p}`);
     });
   });
 
   it('should return success when skip is true', async () => {
     const result = await sbomExecutor({ skip: true }, mockContext);
+
     expect(result.success).toBe(true);
     const { logger } = require('@nx/devkit');
+
     expect(logger.log).toHaveBeenCalledWith('SBOM generation skipped for this project.');
     expect(mockWriteFileSync).not.toHaveBeenCalled();
   });
@@ -96,7 +103,6 @@ describe('sbomExecutor', () => {
   it('should generate manifest and lockfile when project has no package.json', async () => {
     const { spawnSync } = require('child_process');
     const { createPackageJson, createLockFile, getLockFileName } = require('@nx/js');
-
     const result = await sbomExecutor({ validate: false }, mockContext);
 
     expect(result.success).toBe(true);
@@ -141,17 +147,19 @@ describe('sbomExecutor', () => {
   it('should use project package.json when it exists', async () => {
     mockExistsSync.mockImplementation((p: string) => {
       const s = String(p);
+
       if (s === workspaceCyclonedxCliPath()) {
         return true;
       }
+
       if (Object.prototype.hasOwnProperty.call(fileStore, s)) {
         return true;
       }
+
       return s.endsWith('package.json') && s.includes('apps/');
     });
     const { spawnSync } = require('child_process');
     const { createPackageJson } = require('@nx/js');
-
     const result = await sbomExecutor({ validate: false }, mockContext);
 
     expect(result.success).toBe(true);
@@ -167,17 +175,20 @@ describe('sbomExecutor', () => {
 
   it('should return failure when cyclonedx-npm fails', async () => {
     const { spawnSync } = require('child_process');
+
     spawnSync.mockReturnValueOnce({ status: 1 });
 
     const result = await sbomExecutor({ validate: false }, mockContext);
 
     expect(result.success).toBe(false);
     const { logger } = require('@nx/devkit');
+
     expect(logger.error).toHaveBeenCalledWith('cyclonedx-npm failed.');
   });
 
   it('should run validation when validate is true', async () => {
     const { spawnSync } = require('child_process');
+
     spawnSync.mockReturnValue({ status: 0 });
 
     await sbomExecutor({ validate: true }, mockContext);
@@ -192,17 +203,20 @@ describe('sbomExecutor', () => {
 
   it('should return failure when validation fails', async () => {
     const { spawnSync } = require('child_process');
+
     spawnSync.mockReturnValueOnce({ status: 0 }).mockReturnValueOnce({ status: 1, error: null });
 
     const result = await sbomExecutor({ validate: true }, mockContext);
 
     expect(result.success).toBe(false);
     const { logger } = require('@nx/devkit');
+
     expect(logger.error).toHaveBeenCalledWith('cyclonedx-cli validate failed.');
   });
 
   it('should pass custom outputPath and specVersion', async () => {
     const { spawnSync } = require('child_process');
+
     await sbomExecutor(
       {
         validate: false,
@@ -212,12 +226,15 @@ describe('sbomExecutor', () => {
       mockContext,
     );
     const spawnArgs = spawnSync.mock.calls[0][1] as string[];
+
     expect(spawnArgs[0]).toBe(workspaceCyclonedxCliPath());
     const outputFileIdx = spawnArgs.indexOf('--output-file');
+
     expect(outputFileIdx).toBeGreaterThanOrEqual(0);
     expect(spawnArgs[outputFileIdx + 1]).toContain('custom');
     expect(spawnArgs[outputFileIdx + 1]).toContain('test.cdx.json');
     const specIdx = spawnArgs.indexOf('--spec-version');
+
     expect(spawnArgs[specIdx + 1]).toBe('1.5');
   });
 
@@ -225,13 +242,14 @@ describe('sbomExecutor', () => {
     const workDir = path.join('/workspace', 'dist', 'sbom-work', 'test');
     const pkgPath = path.join(workDir, 'package.json');
     const lockPath = path.join(workDir, 'package-lock.json');
-
     const result = await sbomExecutor({ validate: false, appVersion: ' 2.3.4 ' }, mockContext);
 
     expect(result.success).toBe(true);
     const finalPkg = JSON.parse(fileStore[pkgPath] as string);
+
     expect(finalPkg.version).toBe('2.3.4');
     const finalLock = JSON.parse(fileStore[lockPath] as string);
+
     expect(finalLock.version).toBe('2.3.4');
   });
 
@@ -239,6 +257,7 @@ describe('sbomExecutor', () => {
     const workDir = path.join('/workspace', 'dist', 'apps/test');
     const pkgPath = path.join(workDir, 'package.json');
     const lockPath = path.join(workDir, 'package-lock.json');
+
     fileStore[pkgPath] = JSON.stringify({ name: 'app', version: '0.0.1' });
     fileStore[lockPath] = JSON.stringify({
       name: 'app',
@@ -248,12 +267,15 @@ describe('sbomExecutor', () => {
     });
     mockExistsSync.mockImplementation((p: string) => {
       const s = String(p);
+
       if (s === workspaceCyclonedxCliPath()) {
         return true;
       }
+
       if (Object.prototype.hasOwnProperty.call(fileStore, s)) {
         return true;
       }
+
       return s.endsWith('package.json') && s.includes('apps/');
     });
 

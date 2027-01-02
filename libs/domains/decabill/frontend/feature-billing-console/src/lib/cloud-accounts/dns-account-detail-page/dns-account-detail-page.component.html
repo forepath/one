@@ -85,11 +85,13 @@
                 </div>
               }
               @case ('domains') {
-                <framework-dns-domains-list
-                  [account]="account()"
-                  (changed)="reload()"
-                  data-testid="dns-account-domains"
-                />
+                @for (section of domainSections; track section) {
+                  <framework-contributor-tab
+                    [tab]="section"
+                    [tabInputs]="sectionInputs()"
+                    data-testid="dns-account-domains"
+                  />
+                }
               }
             }
           }

@@ -1,0 +1,4676 @@
+{
+  "client.created: full": {
+    "event": {
+      "type": "client.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "workspace-1",
+        "name": "Workspace One",
+        "description": "First workspace",
+        "endpoint": "https://agent.example.com",
+        "authenticationType": "api_key",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "client.updated: full": {
+    "event": {
+      "type": "client.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "workspace-1",
+        "name": "Workspace One",
+        "description": "First workspace",
+        "endpoint": "https://agent.example.com",
+        "authenticationType": "api_key",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "client.deleted: full": {
+    "event": {
+      "type": "client.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "workspace-1",
+        "name": "Workspace One",
+        "description": "First workspace",
+        "endpoint": "https://agent.example.com",
+        "authenticationType": "api_key",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "client.deprovision_failed: full": {
+    "event": {
+      "type": "client.deprovision_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "providerType": "example",
+        "serverId": "server-1",
+        "reason": "delete_failed"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "client.deprovision_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "providerType": "example",
+            "serverId": "server-1",
+            "reason": "delete_failed",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "ticket.created: full": {
+    "event": {
+      "type": "ticket.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "ticket-1",
+        "clientId": "workspace-1",
+        "parentId": "ticket-0",
+        "title": "Ticket One",
+        "priority": "high",
+        "status": "todo",
+        "createdByUserId": "user-1",
+        "preferredChatAgentId": "environment-1",
+        "automationEligible": true,
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "ticket.updated: full": {
+    "event": {
+      "type": "ticket.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "ticket-1",
+        "clientId": "workspace-1",
+        "parentId": "ticket-0",
+        "title": "Ticket One",
+        "priority": "high",
+        "status": "todo",
+        "createdByUserId": "user-1",
+        "preferredChatAgentId": "environment-1",
+        "automationEligible": true,
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "ticket.deleted: full": {
+    "event": {
+      "type": "ticket.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "ticket-1",
+        "clientId": "workspace-1",
+        "parentId": "ticket-0",
+        "title": "Ticket One",
+        "priority": "high",
+        "status": "todo",
+        "createdByUserId": "user-1",
+        "preferredChatAgentId": "environment-1",
+        "automationEligible": true,
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "ticket.updated (from another workspace): full": {
+    "event": {
+      "type": "ticket.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "ticket-1",
+        "clientId": "workspace-1",
+        "parentId": "ticket-0",
+        "title": "Ticket One",
+        "priority": "high",
+        "status": "todo",
+        "createdByUserId": "user-1",
+        "preferredChatAgentId": "environment-1",
+        "automationEligible": true,
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z",
+        "previousClientId": "workspace-0"
+      }
+    },
+    "notice": null
+  },
+  "ticket.comment.created: full": {
+    "event": {
+      "type": "ticket.comment.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "comment-1",
+        "ticketId": "ticket-1",
+        "authorUserId": "user-1",
+        "body": "Comment",
+        "createdAt": "2026-08-01T10:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "deployment_workflow.created: full": {
+    "event": {
+      "type": "deployment_workflow.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "workflow-1",
+        "clientId": "workspace-1",
+        "connectionId": "connection-1",
+        "provider": "github",
+        "name": "Deploy",
+        "repository": "example/shop",
+        "workflow": "deploy.yml",
+        "defaultRef": "main",
+        "scope": "environments",
+        "agentIds": ["environment-1"],
+        "agentTriggerEnabled": true,
+        "enabled": true,
+        "approvalStatus": "approved",
+        "approvedAt": "2026-08-01T11:20:30.000Z",
+        "createdBy": "human",
+        "updatedBy": "agent",
+        "createdByAgentId": "environment-1",
+        "createdAt": "2026-08-01T11:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "deployment_workflow.updated: full": {
+    "event": {
+      "type": "deployment_workflow.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "workflow-1",
+        "clientId": "workspace-1",
+        "connectionId": "connection-1",
+        "provider": "github",
+        "name": "Deploy",
+        "repository": "example/shop",
+        "workflow": "deploy.yml",
+        "defaultRef": "main",
+        "scope": "environments",
+        "agentIds": ["environment-1"],
+        "agentTriggerEnabled": true,
+        "enabled": true,
+        "approvalStatus": "approved",
+        "approvedAt": "2026-08-01T11:20:30.000Z",
+        "createdBy": "human",
+        "updatedBy": "agent",
+        "createdByAgentId": "environment-1",
+        "createdAt": "2026-08-01T11:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "deployment_workflow.deleted: full": {
+    "event": {
+      "type": "deployment_workflow.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "workflow-1",
+        "clientId": "workspace-1",
+        "connectionId": "connection-1",
+        "provider": "github",
+        "name": "Deploy",
+        "repository": "example/shop",
+        "workflow": "deploy.yml",
+        "defaultRef": "main",
+        "scope": "environments",
+        "agentIds": ["environment-1"],
+        "agentTriggerEnabled": true,
+        "enabled": true,
+        "approvalStatus": "approved",
+        "approvedAt": "2026-08-01T11:20:30.000Z",
+        "createdBy": "human",
+        "updatedBy": "agent",
+        "createdByAgentId": "environment-1",
+        "createdAt": "2026-08-01T11:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "deployment_run.created: full": {
+    "event": {
+      "type": "deployment_run.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "run-1",
+        "clientId": "workspace-1",
+        "workflowId": "workflow-1",
+        "workflowName": "Deploy",
+        "agentId": "environment-1",
+        "providerRunId": "42",
+        "status": "completed",
+        "conclusion": "failure",
+        "ref": "main",
+        "sha": "commit-sha",
+        "url": "https://ci.example.com/runs/42",
+        "triggeredBy": "human",
+        "triggeredByUserId": "user-1",
+        "startedAt": "2026-08-01T11:20:30.000Z",
+        "completedAt": "2026-08-01T11:20:30.000Z",
+        "createdAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "deployment_run.completed: full": {
+    "event": {
+      "type": "deployment_run.completed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "run-1",
+        "clientId": "workspace-1",
+        "workflowId": "workflow-1",
+        "workflowName": "Deploy",
+        "agentId": "environment-1",
+        "providerRunId": "42",
+        "status": "completed",
+        "conclusion": "failure",
+        "ref": "main",
+        "sha": "commit-sha",
+        "url": "https://ci.example.com/runs/42",
+        "triggeredBy": "human",
+        "triggeredByUserId": "user-1",
+        "startedAt": "2026-08-01T11:20:30.000Z",
+        "completedAt": "2026-08-01T11:20:30.000Z",
+        "createdAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["user:user-1"],
+        "draft": {
+          "type": "deployment_run.completed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "id": "run-1",
+            "clientId": "workspace-1",
+            "workflowId": "workflow-1",
+            "workflowName": "Deploy",
+            "agentId": "environment-1",
+            "status": "completed",
+            "conclusion": "failure",
+            "triggeredBy": "human",
+            "clientName": "Workspace One"
+          },
+          "resolveKey": "deployment_run.failed:workflow-1"
+        }
+      },
+      "recipients": ["user-1"]
+    }
+  },
+  "agent_task.created: full": {
+    "event": {
+      "type": "agent_task.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "task-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "cronExpression": "0 8 * * *",
+        "timezone": "Europe/Berlin",
+        "enabled": true,
+        "approvalStatus": "approved",
+        "approvedAt": "2026-08-01T10:20:30.000Z",
+        "approvedByUserId": "user-1",
+        "createdByType": "human",
+        "updatedByType": "agent",
+        "allowedHandoffAgentIds": ["environment-2"],
+        "allowedContentWrites": ["tickets"],
+        "allowedDeploymentOperations": ["trigger"],
+        "nextRunAt": "2026-08-01T11:20:30.000Z",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "agent_task.updated: full": {
+    "event": {
+      "type": "agent_task.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "task-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "cronExpression": "0 8 * * *",
+        "timezone": "Europe/Berlin",
+        "enabled": true,
+        "approvalStatus": "approved",
+        "approvedAt": "2026-08-01T10:20:30.000Z",
+        "approvedByUserId": "user-1",
+        "createdByType": "human",
+        "updatedByType": "agent",
+        "allowedHandoffAgentIds": ["environment-2"],
+        "allowedContentWrites": ["tickets"],
+        "allowedDeploymentOperations": ["trigger"],
+        "nextRunAt": "2026-08-01T11:20:30.000Z",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "agent_task.deleted: full": {
+    "event": {
+      "type": "agent_task.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "task-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "cronExpression": "0 8 * * *",
+        "timezone": "Europe/Berlin",
+        "enabled": true,
+        "approvalStatus": "approved",
+        "approvedAt": "2026-08-01T10:20:30.000Z",
+        "approvedByUserId": "user-1",
+        "createdByType": "human",
+        "updatedByType": "agent",
+        "allowedHandoffAgentIds": ["environment-2"],
+        "allowedContentWrites": ["tickets"],
+        "allowedDeploymentOperations": ["trigger"],
+        "nextRunAt": "2026-08-01T11:20:30.000Z",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "agent_task_run.created: full": {
+    "event": {
+      "type": "agent_task_run.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "task-run-1",
+        "taskId": "task-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "trigger": "manual",
+        "status": "failed",
+        "failed": true,
+        "scheduledFor": "2026-08-01T10:20:30.000Z",
+        "startedAt": "2026-08-01T10:20:30.000Z",
+        "finishedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "agent_task_run.completed: full": {
+    "event": {
+      "type": "agent_task_run.completed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "task-run-1",
+        "taskId": "task-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "trigger": "manual",
+        "status": "failed",
+        "failed": true,
+        "scheduledFor": "2026-08-01T10:20:30.000Z",
+        "startedAt": "2026-08-01T10:20:30.000Z",
+        "finishedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "agent_task_run.completed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "id": "task-run-1",
+            "taskId": "task-1",
+            "clientId": "workspace-1",
+            "agentId": "environment-1",
+            "trigger": "manual",
+            "status": "failed",
+            "clientName": "Workspace One"
+          },
+          "resolveKey": "agent_task_run.failed:task-1"
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "agent_handoff.created: full": {
+    "event": {
+      "type": "agent_handoff.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "handoff-1",
+        "clientId": "workspace-1",
+        "sourceAgentId": "environment-1",
+        "targetAgentId": "environment-2",
+        "sourceChatId": "chat-1",
+        "targetChatId": "chat-2",
+        "sourceTaskId": "task-1",
+        "sourceTaskRunId": "task-run-1",
+        "parentHandoffId": "handoff-0",
+        "depth": 1,
+        "status": "completed",
+        "deliveryAttempts": 3,
+        "delivered": true,
+        "deliveryFailed": true,
+        "startedAt": "2026-08-01T10:20:30.000Z",
+        "finishedAt": "2026-08-01T11:20:30.000Z",
+        "deliveredAt": "2026-08-01T10:20:30.000Z",
+        "createdAt": "2026-08-01T10:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "agent_handoff.completed: full": {
+    "event": {
+      "type": "agent_handoff.completed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "handoff-1",
+        "clientId": "workspace-1",
+        "sourceAgentId": "environment-1",
+        "targetAgentId": "environment-2",
+        "sourceChatId": "chat-1",
+        "targetChatId": "chat-2",
+        "sourceTaskId": "task-1",
+        "sourceTaskRunId": "task-run-1",
+        "parentHandoffId": "handoff-0",
+        "depth": 1,
+        "status": "completed",
+        "deliveryAttempts": 3,
+        "delivered": true,
+        "deliveryFailed": true,
+        "startedAt": "2026-08-01T10:20:30.000Z",
+        "finishedAt": "2026-08-01T11:20:30.000Z",
+        "deliveredAt": "2026-08-01T10:20:30.000Z",
+        "createdAt": "2026-08-01T10:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "agent_handoff.delivery_failed: full": {
+    "event": {
+      "type": "agent_handoff.delivery_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "handoff-1",
+        "clientId": "workspace-1",
+        "sourceAgentId": "environment-1",
+        "targetAgentId": "environment-2",
+        "sourceChatId": "chat-1",
+        "targetChatId": "chat-2",
+        "sourceTaskId": "task-1",
+        "sourceTaskRunId": "task-run-1",
+        "parentHandoffId": "handoff-0",
+        "depth": 1,
+        "status": "completed",
+        "deliveryAttempts": 3,
+        "delivered": true,
+        "deliveryFailed": true,
+        "startedAt": "2026-08-01T10:20:30.000Z",
+        "finishedAt": "2026-08-01T11:20:30.000Z",
+        "deliveredAt": "2026-08-01T10:20:30.000Z",
+        "createdAt": "2026-08-01T10:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "agent_handoff.delivery_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "id": "handoff-1",
+            "clientId": "workspace-1",
+            "sourceAgentId": "environment-1",
+            "targetAgentId": "environment-2",
+            "sourceChatId": "chat-1",
+            "targetChatId": "chat-2",
+            "deliveryAttempts": 3,
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "ticket_automation_run.created: full": {
+    "event": {
+      "type": "ticket_automation_run.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "automation-run-1",
+        "ticketId": "ticket-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "status": "failed",
+        "phase": "verify",
+        "failureCode": "verification_failed",
+        "cancellationReason": "user",
+        "branchName": "automation/ticket-1",
+        "baseBranch": "main",
+        "iterationCount": 3,
+        "verificationPassed": false,
+        "startedAt": "2026-08-01T10:20:30.000Z",
+        "finishedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "ticket_automation_run.completed: full": {
+    "event": {
+      "type": "ticket_automation_run.completed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "automation-run-1",
+        "ticketId": "ticket-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "status": "failed",
+        "phase": "verify",
+        "failureCode": "verification_failed",
+        "cancellationReason": "user",
+        "branchName": "automation/ticket-1",
+        "baseBranch": "main",
+        "iterationCount": 3,
+        "verificationPassed": false,
+        "startedAt": "2026-08-01T10:20:30.000Z",
+        "finishedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "ticket_automation_run.completed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "id": "automation-run-1",
+            "ticketId": "ticket-1",
+            "clientId": "workspace-1",
+            "agentId": "environment-1",
+            "status": "failed",
+            "phase": "verify",
+            "failureCode": "verification_failed",
+            "iterationCount": 3,
+            "verificationPassed": false,
+            "clientName": "Workspace One"
+          },
+          "resolveKey": "ticket_automation_run.failed:ticket-1"
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "attachment.created: full": {
+    "event": {
+      "type": "attachment.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "attachment-1",
+        "clientId": "workspace-1",
+        "ownerType": "ticket",
+        "ownerId": "ticket-1",
+        "fileName": "plan.pdf",
+        "contentType": "application/pdf",
+        "byteSize": 1234,
+        "contentSha256": "content-hash",
+        "createdByUserId": "user-1",
+        "createdAt": "2026-08-01T10:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "attachment.deleted: full": {
+    "event": {
+      "type": "attachment.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "attachment-1",
+        "clientId": "workspace-1",
+        "ownerType": "ticket",
+        "ownerId": "ticket-1",
+        "fileName": "plan.pdf",
+        "contentType": "application/pdf",
+        "byteSize": 1234,
+        "contentSha256": "content-hash",
+        "createdByUserId": "user-1",
+        "createdAt": "2026-08-01T10:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "knowledge_node.created: full": {
+    "event": {
+      "type": "knowledge_node.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "page-1",
+        "clientId": "workspace-1",
+        "nodeType": "page",
+        "title": "Page One",
+        "parentId": "folder-1",
+        "sortOrder": 2,
+        "longSha": "page-sha",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "knowledge_node.updated: full": {
+    "event": {
+      "type": "knowledge_node.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "page-1",
+        "clientId": "workspace-1",
+        "nodeType": "page",
+        "title": "Page One",
+        "parentId": "folder-1",
+        "sortOrder": 2,
+        "longSha": "page-sha",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "knowledge_node.deleted: full": {
+    "event": {
+      "type": "knowledge_node.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "page-1",
+        "clientId": "workspace-1",
+        "nodeType": "page",
+        "title": "Page One",
+        "parentId": "folder-1",
+        "sortOrder": 2,
+        "longSha": "page-sha",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "knowledge_relation.created: full": {
+    "event": {
+      "type": "knowledge_relation.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "relation-1",
+        "clientId": "workspace-1",
+        "sourceType": "page",
+        "sourceId": "page-1",
+        "targetType": "ticket",
+        "targetId": "node-1"
+      }
+    },
+    "notice": null
+  },
+  "knowledge_relation.deleted: full": {
+    "event": {
+      "type": "knowledge_relation.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "relation-1",
+        "clientId": "workspace-1",
+        "sourceType": "page",
+        "sourceId": "page-1",
+        "targetType": "ticket",
+        "targetId": "node-1"
+      }
+    },
+    "notice": null
+  },
+  "chat_message.created: full": {
+    "event": {
+      "type": "chat_message.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "direction": "incoming",
+        "source": "user",
+        "message": "Hello",
+        "userId": "user-1",
+        "interactionKind": "chat",
+        "chatId": "chat-1"
+      }
+    },
+    "notice": null
+  },
+  "agent.created: full": {
+    "event": {
+      "type": "agent.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "environment-1",
+        "clientId": "workspace-1",
+        "name": "Environment One",
+        "description": "First environment",
+        "agentType": "opencode",
+        "isolationLevel": "sandboxed",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "agent.updated: full": {
+    "event": {
+      "type": "agent.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "environment-1",
+        "clientId": "workspace-1",
+        "name": "Environment One",
+        "description": "First environment",
+        "agentType": "opencode",
+        "isolationLevel": "sandboxed",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "agent.deleted: full": {
+    "event": {
+      "type": "agent.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "environment-1",
+        "clientId": "workspace-1",
+        "name": "Environment One",
+        "description": "First environment",
+        "agentType": "opencode",
+        "isolationLevel": "sandboxed",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "agent.started: full": {
+    "event": {
+      "type": "agent.started",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "environment-1",
+        "clientId": "workspace-1",
+        "name": "Environment One",
+        "description": "First environment",
+        "agentType": "opencode",
+        "isolationLevel": "sandboxed",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "agent.stopped: full": {
+    "event": {
+      "type": "agent.stopped",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "environment-1",
+        "clientId": "workspace-1",
+        "name": "Environment One",
+        "description": "First environment",
+        "agentType": "opencode",
+        "isolationLevel": "sandboxed",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "agent.restarted: full": {
+    "event": {
+      "type": "agent.restarted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "environment-1",
+        "clientId": "workspace-1",
+        "name": "Environment One",
+        "description": "First environment",
+        "agentType": "opencode",
+        "isolationLevel": "sandboxed",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "agent.autonomy_updated: full": {
+    "event": {
+      "type": "agent.autonomy_updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "enabled": true,
+        "changed": ["enabled", "maxIterations"],
+        "updatedByUserId": "user-1"
+      }
+    },
+    "notice": null
+  },
+  "agent.session_failed: full": {
+    "event": {
+      "type": "agent.session_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "message": "Stopped",
+        "code": "session_error"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "agent.session_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "agentId": "environment-1",
+            "code": "session_error",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          }
+        },
+        "limit": {
+          "key": "agent.session_failed:workspace-1:environment-1",
+          "events": 3,
+          "windowMs": 600000
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "agent.permission_denied: full": {
+    "event": {
+      "type": "agent.permission_denied",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "message": "Stopped",
+        "code": "session_error"
+      }
+    },
+    "notice": null
+  },
+  "agent.chat_failed: full": {
+    "event": {
+      "type": "agent.chat_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "message": "Stopped",
+        "code": "session_error"
+      }
+    },
+    "notice": null
+  },
+  "message_filter.triggered: full": {
+    "event": {
+      "type": "message_filter.triggered",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "direction": "outgoing",
+        "status": "filtered",
+        "filterType": "example",
+        "filterDisplayName": "Example",
+        "reason": "word",
+        "wordCount": 2,
+        "charCount": 11,
+        "userId": "user-1",
+        "messagePreview": "Hello world"
+      }
+    },
+    "notice": null
+  },
+  "agent_config.updated: full": {
+    "event": {
+      "type": "agent_config.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "layer": "environment",
+        "changedRoots": ["model", "permissions"],
+        "securityRootsChanged": ["permissions"],
+        "locksChanged": true,
+        "secretKeysChanged": ["provider"],
+        "changedFiles": ["agents/review.md"],
+        "updatedByUserId": "user-1"
+      }
+    },
+    "notice": null
+  },
+  "agent_config.sync_failed: full": {
+    "event": {
+      "type": "agent_config.sync_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "revision": "revision-1",
+        "target": "config",
+        "code": "rejected"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "agent_config.sync_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "agentId": "environment-1",
+            "target": "config",
+            "code": "rejected",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "egress.blocked: full": {
+    "event": {
+      "type": "egress.blocked",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "kind": "http",
+        "decision": "block",
+        "host": "example.com",
+        "rule": "deny",
+        "matchedEntry": "*.example.com",
+        "matchedSource": "workspace",
+        "method": "GET",
+        "count": 4,
+        "firstSeenAt": "2026-08-01T11:20:30.000Z",
+        "lastSeenAt": "2026-08-01T11:20:30.000Z",
+        "omittedDecisions": 2
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "egress.blocked",
+          "severity": "warning",
+          "source": "platform",
+          "params": {
+            "agentId": "environment-1",
+            "kind": "http",
+            "decision": "block",
+            "host": "example.com",
+            "count": 4,
+            "omittedDecisions": 2,
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          }
+        },
+        "limit": {
+          "key": "egress.blocked:workspace-1:environment-1",
+          "events": 3,
+          "windowMs": 600000
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "egress.observed: full": {
+    "event": {
+      "type": "egress.observed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "kind": "http",
+        "decision": "block",
+        "host": "example.com",
+        "rule": "deny",
+        "matchedEntry": "*.example.com",
+        "matchedSource": "workspace",
+        "method": "GET",
+        "count": 4,
+        "firstSeenAt": "2026-08-01T11:20:30.000Z",
+        "lastSeenAt": "2026-08-01T11:20:30.000Z",
+        "omittedDecisions": 2
+      }
+    },
+    "notice": null
+  },
+  "egress.guard_failed: full": {
+    "event": {
+      "type": "egress.guard_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "message": "Guard stopped",
+        "occurredAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "egress.guard_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "agentId": "environment-1",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "egress.policy_applied: full": {
+    "event": {
+      "type": "egress.policy_applied",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "mode": "enforce",
+        "revision": "revision-1",
+        "error": "refused"
+      }
+    },
+    "notice": {
+      "resolves": "egress.policy_failed:environment-1",
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "egress.policy_applied",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "agentId": "environment-1",
+            "mode": "enforce",
+            "revision": "revision-1",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          }
+        },
+        "recoveryOnly": true
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "egress.policy_failed: full": {
+    "event": {
+      "type": "egress.policy_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "mode": "enforce",
+        "revision": "revision-1",
+        "error": "refused"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "egress.policy_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "agentId": "environment-1",
+            "mode": "enforce",
+            "revision": "revision-1",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          },
+          "resolveKey": "egress.policy_failed:environment-1"
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "isolation.sandbox_available: full": {
+    "event": {
+      "type": "isolation.sandbox_available",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "clientName": "Workspace One",
+        "level": "sandboxed",
+        "runtime": "runsc",
+        "previousState": "available",
+        "state": "unavailable",
+        "reasonCode": "probe_failed",
+        "recommendedLevel": "standard",
+        "revision": "revision-1",
+        "probedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "resolves": "isolation.sandbox:workspace-1",
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.sandbox_available",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "clientName": "Workspace One",
+            "level": "sandboxed",
+            "runtime": "runsc",
+            "state": "unavailable",
+            "previousState": "available",
+            "reasonCode": "probe_failed",
+            "recommendedLevel": "standard"
+          }
+        },
+        "recoveryOnly": true
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "isolation.sandbox_unavailable: full": {
+    "event": {
+      "type": "isolation.sandbox_unavailable",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "clientName": "Workspace One",
+        "level": "sandboxed",
+        "runtime": "runsc",
+        "previousState": "available",
+        "state": "unavailable",
+        "reasonCode": "probe_failed",
+        "recommendedLevel": "standard",
+        "revision": "revision-1",
+        "probedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.sandbox_unavailable",
+          "severity": "warning",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "clientName": "Workspace One",
+            "level": "sandboxed",
+            "runtime": "runsc",
+            "state": "unavailable",
+            "previousState": "available",
+            "reasonCode": "probe_failed",
+            "recommendedLevel": "standard"
+          },
+          "resolveKey": "isolation.sandbox:workspace-1"
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "isolation.sandbox_kvm_available: full": {
+    "event": {
+      "type": "isolation.sandbox_kvm_available",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "clientName": "Workspace One",
+        "level": "sandboxed",
+        "runtime": "runsc",
+        "previousState": "available",
+        "state": "unavailable",
+        "reasonCode": "probe_failed",
+        "recommendedLevel": "standard",
+        "revision": "revision-1",
+        "probedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "resolves": "isolation.sandbox_kvm:workspace-1",
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.sandbox_kvm_available",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "clientName": "Workspace One",
+            "level": "sandboxed",
+            "runtime": "runsc",
+            "state": "unavailable",
+            "previousState": "available",
+            "reasonCode": "probe_failed",
+            "recommendedLevel": "standard"
+          }
+        },
+        "recoveryOnly": true
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "isolation.sandbox_kvm_unavailable: full": {
+    "event": {
+      "type": "isolation.sandbox_kvm_unavailable",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "clientName": "Workspace One",
+        "level": "sandboxed",
+        "runtime": "runsc",
+        "previousState": "available",
+        "state": "unavailable",
+        "reasonCode": "probe_failed",
+        "recommendedLevel": "standard",
+        "revision": "revision-1",
+        "probedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.sandbox_kvm_unavailable",
+          "severity": "warning",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "clientName": "Workspace One",
+            "level": "sandboxed",
+            "runtime": "runsc",
+            "state": "unavailable",
+            "previousState": "available",
+            "reasonCode": "probe_failed",
+            "recommendedLevel": "standard"
+          },
+          "resolveKey": "isolation.sandbox_kvm:workspace-1"
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "isolation.microvm_available: full": {
+    "event": {
+      "type": "isolation.microvm_available",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "clientName": "Workspace One",
+        "level": "sandboxed",
+        "runtime": "runsc",
+        "previousState": "available",
+        "state": "unavailable",
+        "reasonCode": "probe_failed",
+        "recommendedLevel": "standard",
+        "revision": "revision-1",
+        "probedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "resolves": "isolation.microvm:workspace-1",
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.microvm_available",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "clientName": "Workspace One",
+            "level": "sandboxed",
+            "runtime": "runsc",
+            "state": "unavailable",
+            "previousState": "available",
+            "reasonCode": "probe_failed",
+            "recommendedLevel": "standard"
+          }
+        },
+        "recoveryOnly": true
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "isolation.microvm_unavailable: full": {
+    "event": {
+      "type": "isolation.microvm_unavailable",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "clientName": "Workspace One",
+        "level": "sandboxed",
+        "runtime": "runsc",
+        "previousState": "available",
+        "state": "unavailable",
+        "reasonCode": "probe_failed",
+        "recommendedLevel": "standard",
+        "revision": "revision-1",
+        "probedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.microvm_unavailable",
+          "severity": "warning",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "clientName": "Workspace One",
+            "level": "sandboxed",
+            "runtime": "runsc",
+            "state": "unavailable",
+            "previousState": "available",
+            "reasonCode": "probe_failed",
+            "recommendedLevel": "standard"
+          },
+          "resolveKey": "isolation.microvm:workspace-1"
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "isolation.baseline_failed: full": {
+    "event": {
+      "type": "isolation.baseline_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "clientName": "Workspace One",
+        "level": "sandboxed",
+        "runtime": "runsc",
+        "previousState": "available",
+        "state": "unavailable",
+        "reasonCode": "probe_failed",
+        "recommendedLevel": "standard",
+        "revision": "revision-1",
+        "probedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.baseline_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "clientName": "Workspace One",
+            "level": "sandboxed",
+            "runtime": "runsc",
+            "state": "unavailable",
+            "previousState": "available",
+            "reasonCode": "probe_failed",
+            "recommendedLevel": "standard"
+          }
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "agent.isolation_overridden: full": {
+    "event": {
+      "type": "agent.isolation_overridden",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "agentName": "Environment One",
+        "automaticSelection": "sandboxed",
+        "effectiveSelection": "standard",
+        "selectedBy": "user-1",
+        "capabilityRevision": "revision-1"
+      }
+    },
+    "notice": null
+  },
+  "agent.sandbox_creation_failed: full": {
+    "event": {
+      "type": "agent.sandbox_creation_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentName": "Environment One",
+        "isolationLevel": "microvm",
+        "runtime": "kata",
+        "error": "not started",
+        "occurredAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "agent.sandbox_creation_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "agentName": "Environment One",
+            "isolationLevel": "microvm",
+            "runtime": "kata",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "environment_variable.created: full": {
+    "event": {
+      "type": "environment_variable.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "variable-1",
+        "agentId": "environment-1",
+        "variable": "EXAMPLE",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "environment_variable.updated: full": {
+    "event": {
+      "type": "environment_variable.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "variable-1",
+        "agentId": "environment-1",
+        "variable": "EXAMPLE",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "environment_variable.deleted: full": {
+    "event": {
+      "type": "environment_variable.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "variable-1",
+        "agentId": "environment-1",
+        "variable": "EXAMPLE",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "chat_session.created: full": {
+    "event": {
+      "type": "chat_session.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "chat-1",
+        "agentId": "environment-1",
+        "title": "Chat One",
+        "kind": "user",
+        "lastMessageAt": "2026-08-01T10:20:30.000Z",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "chat_session.updated: full": {
+    "event": {
+      "type": "chat_session.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "chat-1",
+        "agentId": "environment-1",
+        "title": "Chat One",
+        "kind": "user",
+        "lastMessageAt": "2026-08-01T10:20:30.000Z",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "chat_session.deleted: full": {
+    "event": {
+      "type": "chat_session.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "chat-1",
+        "agentId": "environment-1",
+        "title": "Chat One",
+        "kind": "user",
+        "lastMessageAt": "2026-08-01T10:20:30.000Z",
+        "createdAt": "2026-08-01T10:20:30.000Z",
+        "updatedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "client_user.created: full": {
+    "event": {
+      "type": "client_user.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "id": "member-1",
+        "userId": "user-2",
+        "role": "user"
+      }
+    },
+    "notice": {
+      "refreshUserId": "user-2"
+    }
+  },
+  "client_user.deleted: full": {
+    "event": {
+      "type": "client_user.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "id": "member-1",
+        "userId": "user-2",
+        "role": "user"
+      }
+    },
+    "notice": {
+      "refreshUserId": "user-2"
+    }
+  },
+  "connection.created: full": {
+    "event": {
+      "type": "connection.created",
+      "scopeKey": "instance",
+      "data": {
+        "id": "connection-1",
+        "kind": "atlassian",
+        "provider": "atlassian",
+        "lastTestStatus": "failed",
+        "lastTestedAt": "2026-08-01T10:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "connection.updated: full": {
+    "event": {
+      "type": "connection.updated",
+      "scopeKey": "instance",
+      "data": {
+        "id": "connection-1",
+        "kind": "atlassian",
+        "provider": "atlassian",
+        "lastTestStatus": "failed",
+        "lastTestedAt": "2026-08-01T10:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "connection.deleted: full": {
+    "event": {
+      "type": "connection.deleted",
+      "scopeKey": "instance",
+      "data": {
+        "id": "connection-1",
+        "kind": "atlassian",
+        "provider": "atlassian",
+        "lastTestStatus": "failed",
+        "lastTestedAt": "2026-08-01T10:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "connection.test_failed: full": {
+    "event": {
+      "type": "connection.test_failed",
+      "scopeKey": "instance",
+      "data": {
+        "id": "connection-1",
+        "kind": "atlassian",
+        "provider": "atlassian",
+        "lastTestStatus": "failed",
+        "lastTestedAt": "2026-08-01T10:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "connection.test_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "id": "connection-1",
+            "kind": "atlassian",
+            "provider": "atlassian"
+          }
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "import_config.created: full": {
+    "event": {
+      "type": "import_config.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "import-1",
+        "connectionId": "connection-1",
+        "provider": "atlassian",
+        "importKind": "jira",
+        "clientId": "workspace-1",
+        "enabled": true,
+        "lastRunAt": "2026-08-01T10:20:30.000Z",
+        "hasError": true
+      }
+    },
+    "notice": null
+  },
+  "import_config.updated: full": {
+    "event": {
+      "type": "import_config.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "import-1",
+        "connectionId": "connection-1",
+        "provider": "atlassian",
+        "importKind": "jira",
+        "clientId": "workspace-1",
+        "enabled": true,
+        "lastRunAt": "2026-08-01T10:20:30.000Z",
+        "hasError": true
+      }
+    },
+    "notice": null
+  },
+  "import_config.deleted: full": {
+    "event": {
+      "type": "import_config.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "import-1",
+        "connectionId": "connection-1",
+        "provider": "atlassian",
+        "importKind": "jira",
+        "clientId": "workspace-1",
+        "enabled": true,
+        "lastRunAt": "2026-08-01T10:20:30.000Z",
+        "hasError": true
+      }
+    },
+    "notice": null
+  },
+  "import_config.run_completed: full": {
+    "event": {
+      "type": "import_config.run_completed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "import-1",
+        "connectionId": "connection-1",
+        "provider": "atlassian",
+        "importKind": "jira",
+        "clientId": "workspace-1",
+        "enabled": true,
+        "lastRunAt": "2026-08-01T10:20:30.000Z",
+        "hasError": true
+      }
+    },
+    "notice": {
+      "resolves": "import_config.run_failed:import-1",
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "import_config.run_completed",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "id": "import-1",
+            "connectionId": "connection-1",
+            "provider": "atlassian",
+            "importKind": "jira",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          }
+        },
+        "recoveryOnly": true
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "import_config.run_failed: full": {
+    "event": {
+      "type": "import_config.run_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "import-1",
+        "connectionId": "connection-1",
+        "provider": "atlassian",
+        "importKind": "jira",
+        "clientId": "workspace-1",
+        "enabled": true,
+        "lastRunAt": "2026-08-01T10:20:30.000Z",
+        "hasError": true
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "import_config.run_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "id": "import-1",
+            "connectionId": "connection-1",
+            "provider": "atlassian",
+            "importKind": "jira",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          },
+          "resolveKey": "import_config.run_failed:import-1"
+        },
+        "limit": {
+          "key": "import_config.run_failed:import-1",
+          "events": 1,
+          "windowMs": 3600000
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "chat_plan.created: full": {
+    "event": {
+      "type": "chat_plan.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "plan-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "chatId": "chat-1",
+        "status": "failed",
+        "phase": "execute",
+        "failureCode": "timeout",
+        "createdByUserId": "user-1",
+        "startedAt": "2026-08-01T10:20:30.000Z",
+        "finishedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "chat_plan.updated: full": {
+    "event": {
+      "type": "chat_plan.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "plan-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "chatId": "chat-1",
+        "status": "failed",
+        "phase": "execute",
+        "failureCode": "timeout",
+        "createdByUserId": "user-1",
+        "startedAt": "2026-08-01T10:20:30.000Z",
+        "finishedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "chat_plan.executed: full": {
+    "event": {
+      "type": "chat_plan.executed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "plan-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "chatId": "chat-1",
+        "status": "failed",
+        "phase": "execute",
+        "failureCode": "timeout",
+        "createdByUserId": "user-1",
+        "startedAt": "2026-08-01T10:20:30.000Z",
+        "finishedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["user:user-1"],
+        "draft": {
+          "type": "chat_plan.executed",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "id": "plan-1",
+            "clientId": "workspace-1",
+            "agentId": "environment-1",
+            "chatId": "chat-1",
+            "status": "failed",
+            "phase": "execute",
+            "failureCode": "timeout",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["user-1"]
+    }
+  },
+  "chat_plan.failed: full": {
+    "event": {
+      "type": "chat_plan.failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "plan-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "chatId": "chat-1",
+        "status": "failed",
+        "phase": "execute",
+        "failureCode": "timeout",
+        "createdByUserId": "user-1",
+        "startedAt": "2026-08-01T10:20:30.000Z",
+        "finishedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["user:user-1"],
+        "draft": {
+          "type": "chat_plan.failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "id": "plan-1",
+            "clientId": "workspace-1",
+            "agentId": "environment-1",
+            "chatId": "chat-1",
+            "status": "failed",
+            "phase": "execute",
+            "failureCode": "timeout",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["user-1"]
+    }
+  },
+  "chat_plan.canceled: full": {
+    "event": {
+      "type": "chat_plan.canceled",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "plan-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "chatId": "chat-1",
+        "status": "failed",
+        "phase": "execute",
+        "failureCode": "timeout",
+        "createdByUserId": "user-1",
+        "startedAt": "2026-08-01T10:20:30.000Z",
+        "finishedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "graph.build_failed: full": {
+    "event": {
+      "type": "graph.build_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "scope": "workspace",
+        "failedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "graph.build_failed",
+          "severity": "warning",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "scope": "workspace",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "setting.updated: full": {
+    "event": {
+      "type": "setting.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "key": "EXAMPLE",
+        "category": "general",
+        "layer": "workspace",
+        "clientId": "workspace-1",
+        "isSecret": true,
+        "updatedByUserId": "user-1"
+      }
+    },
+    "notice": null
+  },
+  "setting.deleted: full": {
+    "event": {
+      "type": "setting.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "key": "EXAMPLE",
+        "category": "general",
+        "layer": "workspace",
+        "clientId": "workspace-1",
+        "isSecret": true,
+        "updatedByUserId": "user-1"
+      }
+    },
+    "notice": null
+  },
+  "user.created: full": {
+    "event": {
+      "type": "user.created",
+      "scopeKey": "instance",
+      "data": {
+        "id": "user-1",
+        "role": "user",
+        "changed": ["role"]
+      }
+    },
+    "notice": null
+  },
+  "user.updated: full": {
+    "event": {
+      "type": "user.updated",
+      "scopeKey": "instance",
+      "data": {
+        "id": "user-1",
+        "role": "user",
+        "changed": ["role"]
+      }
+    },
+    "notice": {
+      "refreshUserId": "user-1"
+    }
+  },
+  "user.deleted: full": {
+    "event": {
+      "type": "user.deleted",
+      "scopeKey": "instance",
+      "data": {
+        "id": "user-1",
+        "role": "user",
+        "changed": ["role"]
+      }
+    },
+    "notice": {
+      "refreshUserId": "user-1"
+    }
+  },
+  "mcp.settings_updated: full": {
+    "event": {
+      "type": "mcp.settings_updated",
+      "scopeKey": "instance",
+      "data": {
+        "id": "user-1",
+        "role": "user",
+        "changed": ["role"]
+      }
+    },
+    "notice": null
+  },
+  "client.created: sparse": {
+    "event": {
+      "type": "client.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "workspace-1",
+        "name": "Workspace One",
+        "description": null,
+        "endpoint": "https://agent.example.com",
+        "createdAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "client.updated: sparse": {
+    "event": {
+      "type": "client.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "workspace-1",
+        "name": "Workspace One",
+        "description": null,
+        "endpoint": "https://agent.example.com",
+        "createdAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "client.deleted: sparse": {
+    "event": {
+      "type": "client.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "workspace-1",
+        "name": "Workspace One",
+        "description": null,
+        "endpoint": "https://agent.example.com",
+        "createdAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "client.deprovision_failed: sparse": {
+    "event": {
+      "type": "client.deprovision_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "providerType": "example",
+        "serverId": "server-1",
+        "reason": "provider_unavailable"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "client.deprovision_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "providerType": "example",
+            "serverId": "server-1",
+            "reason": "provider_unavailable",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "ticket.created: sparse": {
+    "event": {
+      "type": "ticket.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "ticket-1",
+        "clientId": "workspace-1",
+        "parentId": null,
+        "title": "Ticket One",
+        "priority": "low",
+        "status": "draft",
+        "createdByUserId": null,
+        "preferredChatAgentId": null
+      }
+    },
+    "notice": null
+  },
+  "ticket.updated: sparse": {
+    "event": {
+      "type": "ticket.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "ticket-1",
+        "clientId": "workspace-1",
+        "parentId": null,
+        "title": "Ticket One",
+        "priority": "low",
+        "status": "draft",
+        "createdByUserId": null,
+        "preferredChatAgentId": null
+      }
+    },
+    "notice": null
+  },
+  "ticket.deleted: sparse": {
+    "event": {
+      "type": "ticket.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "ticket-1",
+        "clientId": "workspace-1",
+        "parentId": null,
+        "title": "Ticket One",
+        "priority": "low",
+        "status": "draft",
+        "createdByUserId": null,
+        "preferredChatAgentId": null
+      }
+    },
+    "notice": null
+  },
+  "ticket.updated (from another workspace): sparse": {
+    "event": {
+      "type": "ticket.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "ticket-1",
+        "clientId": "workspace-1",
+        "parentId": null,
+        "title": "Ticket One",
+        "priority": "low",
+        "status": "draft",
+        "createdByUserId": null,
+        "preferredChatAgentId": null,
+        "previousClientId": "workspace-0"
+      }
+    },
+    "notice": null
+  },
+  "ticket.comment.created: sparse": {
+    "event": {
+      "type": "ticket.comment.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "comment-1",
+        "ticketId": "ticket-1",
+        "authorUserId": null,
+        "body": "Comment",
+        "createdAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "deployment_workflow.created: sparse": {
+    "event": {
+      "type": "deployment_workflow.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "workflow-1",
+        "clientId": "workspace-1",
+        "name": "Deploy"
+      }
+    },
+    "notice": null
+  },
+  "deployment_workflow.updated: sparse": {
+    "event": {
+      "type": "deployment_workflow.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "workflow-1",
+        "clientId": "workspace-1",
+        "name": "Deploy"
+      }
+    },
+    "notice": null
+  },
+  "deployment_workflow.deleted: sparse": {
+    "event": {
+      "type": "deployment_workflow.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "workflow-1",
+        "clientId": "workspace-1",
+        "name": "Deploy"
+      }
+    },
+    "notice": null
+  },
+  "deployment_run.created: sparse": {
+    "event": {
+      "type": "deployment_run.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "run-1",
+        "clientId": "workspace-1",
+        "workflowId": "workflow-1",
+        "status": "queued"
+      }
+    },
+    "notice": null
+  },
+  "deployment_run.completed: sparse": {
+    "event": {
+      "type": "deployment_run.completed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "run-1",
+        "clientId": "workspace-1",
+        "workflowId": "workflow-1",
+        "status": "queued"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "deployment_run.completed",
+          "severity": "info",
+          "source": "platform",
+          "params": {
+            "id": "run-1",
+            "clientId": "workspace-1",
+            "workflowId": "workflow-1",
+            "status": "queued",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "agent_task.created: sparse": {
+    "event": {
+      "type": "agent_task.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "task-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "cronExpression": "0 8 * * *",
+        "timezone": "UTC",
+        "enabled": false,
+        "approvalStatus": "pending",
+        "approvedAt": null,
+        "approvedByUserId": null,
+        "allowedHandoffAgentIds": [],
+        "allowedContentWrites": [],
+        "allowedDeploymentOperations": [],
+        "nextRunAt": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "agent_task.updated: sparse": {
+    "event": {
+      "type": "agent_task.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "task-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "cronExpression": "0 8 * * *",
+        "timezone": "UTC",
+        "enabled": false,
+        "approvalStatus": "pending",
+        "approvedAt": null,
+        "approvedByUserId": null,
+        "allowedHandoffAgentIds": [],
+        "allowedContentWrites": [],
+        "allowedDeploymentOperations": [],
+        "nextRunAt": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "agent_task.deleted: sparse": {
+    "event": {
+      "type": "agent_task.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "task-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "cronExpression": "0 8 * * *",
+        "timezone": "UTC",
+        "enabled": false,
+        "approvalStatus": "pending",
+        "approvedAt": null,
+        "approvedByUserId": null,
+        "allowedHandoffAgentIds": [],
+        "allowedContentWrites": [],
+        "allowedDeploymentOperations": [],
+        "nextRunAt": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "agent_task_run.created: sparse": {
+    "event": {
+      "type": "agent_task_run.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "task-run-1",
+        "taskId": "task-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "trigger": "schedule",
+        "status": "succeeded",
+        "failed": false,
+        "scheduledFor": null,
+        "startedAt": null,
+        "finishedAt": null
+      }
+    },
+    "notice": null
+  },
+  "agent_task_run.completed: sparse": {
+    "event": {
+      "type": "agent_task_run.completed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "task-run-1",
+        "taskId": "task-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "trigger": "schedule",
+        "status": "succeeded",
+        "failed": false,
+        "scheduledFor": null,
+        "startedAt": null,
+        "finishedAt": null
+      }
+    },
+    "notice": {
+      "resolves": "agent_task_run.failed:task-1",
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "agent_task_run.completed",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "id": "task-run-1",
+            "taskId": "task-1",
+            "clientId": "workspace-1",
+            "agentId": "environment-1",
+            "trigger": "schedule",
+            "status": "succeeded",
+            "clientName": "Workspace One"
+          }
+        },
+        "recoveryOnly": true
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "agent_handoff.created: sparse": {
+    "event": {
+      "type": "agent_handoff.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "handoff-1",
+        "clientId": "workspace-1",
+        "sourceAgentId": "environment-1",
+        "targetAgentId": "environment-2",
+        "sourceChatId": null,
+        "targetChatId": null,
+        "sourceTaskId": null,
+        "sourceTaskRunId": null,
+        "parentHandoffId": null,
+        "deliveryAttempts": 0,
+        "delivered": false,
+        "deliveryFailed": false,
+        "startedAt": null,
+        "finishedAt": null,
+        "deliveredAt": null,
+        "createdAt": null
+      }
+    },
+    "notice": null
+  },
+  "agent_handoff.completed: sparse": {
+    "event": {
+      "type": "agent_handoff.completed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "handoff-1",
+        "clientId": "workspace-1",
+        "sourceAgentId": "environment-1",
+        "targetAgentId": "environment-2",
+        "sourceChatId": null,
+        "targetChatId": null,
+        "sourceTaskId": null,
+        "sourceTaskRunId": null,
+        "parentHandoffId": null,
+        "deliveryAttempts": 0,
+        "delivered": false,
+        "deliveryFailed": false,
+        "startedAt": null,
+        "finishedAt": null,
+        "deliveredAt": null,
+        "createdAt": null
+      }
+    },
+    "notice": null
+  },
+  "agent_handoff.delivery_failed: sparse": {
+    "event": {
+      "type": "agent_handoff.delivery_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "handoff-1",
+        "clientId": "workspace-1",
+        "sourceAgentId": "environment-1",
+        "targetAgentId": "environment-2",
+        "sourceChatId": null,
+        "targetChatId": null,
+        "sourceTaskId": null,
+        "sourceTaskRunId": null,
+        "parentHandoffId": null,
+        "deliveryAttempts": 0,
+        "delivered": false,
+        "deliveryFailed": false,
+        "startedAt": null,
+        "finishedAt": null,
+        "deliveredAt": null,
+        "createdAt": null
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "agent_handoff.delivery_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "id": "handoff-1",
+            "clientId": "workspace-1",
+            "sourceAgentId": "environment-1",
+            "targetAgentId": "environment-2",
+            "sourceChatId": null,
+            "targetChatId": null,
+            "deliveryAttempts": 0,
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "ticket_automation_run.created: sparse": {
+    "event": {
+      "type": "ticket_automation_run.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "automation-run-1",
+        "ticketId": "ticket-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "status": "succeeded",
+        "phase": "done",
+        "failureCode": null,
+        "cancellationReason": null,
+        "branchName": null,
+        "baseBranch": null,
+        "iterationCount": 0,
+        "verificationPassed": null,
+        "startedAt": null,
+        "finishedAt": null
+      }
+    },
+    "notice": null
+  },
+  "ticket_automation_run.completed: sparse": {
+    "event": {
+      "type": "ticket_automation_run.completed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "automation-run-1",
+        "ticketId": "ticket-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "status": "succeeded",
+        "phase": "done",
+        "failureCode": null,
+        "cancellationReason": null,
+        "branchName": null,
+        "baseBranch": null,
+        "iterationCount": 0,
+        "verificationPassed": null,
+        "startedAt": null,
+        "finishedAt": null
+      }
+    },
+    "notice": {
+      "resolves": "ticket_automation_run.failed:ticket-1",
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "ticket_automation_run.completed",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "id": "automation-run-1",
+            "ticketId": "ticket-1",
+            "clientId": "workspace-1",
+            "agentId": "environment-1",
+            "status": "succeeded",
+            "phase": "done",
+            "failureCode": null,
+            "iterationCount": 0,
+            "verificationPassed": null,
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "attachment.created: sparse": {
+    "event": {
+      "type": "attachment.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "attachment-1",
+        "clientId": "workspace-1",
+        "ownerType": "chat",
+        "ownerId": "chat-1",
+        "fileName": "plan.pdf",
+        "createdByUserId": null,
+        "createdAt": null
+      }
+    },
+    "notice": null
+  },
+  "attachment.deleted: sparse": {
+    "event": {
+      "type": "attachment.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "attachment-1",
+        "clientId": "workspace-1",
+        "ownerType": "chat",
+        "ownerId": "chat-1",
+        "fileName": "plan.pdf",
+        "createdByUserId": null,
+        "createdAt": null
+      }
+    },
+    "notice": null
+  },
+  "knowledge_node.created: sparse": {
+    "event": {
+      "type": "knowledge_node.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "page-1",
+        "clientId": "workspace-1",
+        "nodeType": "folder",
+        "title": "Folder One",
+        "parentId": null,
+        "sortOrder": null,
+        "longSha": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "knowledge_node.updated: sparse": {
+    "event": {
+      "type": "knowledge_node.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "page-1",
+        "clientId": "workspace-1",
+        "nodeType": "folder",
+        "title": "Folder One",
+        "parentId": null,
+        "sortOrder": null,
+        "longSha": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "knowledge_node.deleted: sparse": {
+    "event": {
+      "type": "knowledge_node.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "page-1",
+        "clientId": "workspace-1",
+        "nodeType": "folder",
+        "title": "Folder One",
+        "parentId": null,
+        "sortOrder": null,
+        "longSha": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "knowledge_relation.created: sparse": {
+    "event": {
+      "type": "knowledge_relation.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "relation-1",
+        "clientId": "workspace-1",
+        "sourceType": "page",
+        "sourceId": "page-1",
+        "targetType": "ticket",
+        "targetId": null
+      }
+    },
+    "notice": null
+  },
+  "knowledge_relation.deleted: sparse": {
+    "event": {
+      "type": "knowledge_relation.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "relation-1",
+        "clientId": "workspace-1",
+        "sourceType": "page",
+        "sourceId": "page-1",
+        "targetType": "ticket",
+        "targetId": null
+      }
+    },
+    "notice": null
+  },
+  "chat_message.created: sparse": {
+    "event": {
+      "type": "chat_message.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "direction": "outgoing",
+        "source": "agent",
+        "message": "Hello"
+      }
+    },
+    "notice": null
+  },
+  "agent.created: sparse": {
+    "event": {
+      "type": "agent.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "environment-1",
+        "clientId": "workspace-1",
+        "name": null,
+        "description": null,
+        "agentType": null,
+        "isolationLevel": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "agent.updated: sparse": {
+    "event": {
+      "type": "agent.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "environment-1",
+        "clientId": "workspace-1",
+        "name": null,
+        "description": null,
+        "agentType": null,
+        "isolationLevel": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "agent.deleted: sparse": {
+    "event": {
+      "type": "agent.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "environment-1",
+        "clientId": "workspace-1",
+        "name": null,
+        "description": null,
+        "agentType": null,
+        "isolationLevel": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "agent.started: sparse": {
+    "event": {
+      "type": "agent.started",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "environment-1",
+        "clientId": "workspace-1",
+        "name": null,
+        "description": null,
+        "agentType": null,
+        "isolationLevel": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "agent.stopped: sparse": {
+    "event": {
+      "type": "agent.stopped",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "environment-1",
+        "clientId": "workspace-1",
+        "name": null,
+        "description": null,
+        "agentType": null,
+        "isolationLevel": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "agent.restarted: sparse": {
+    "event": {
+      "type": "agent.restarted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "environment-1",
+        "clientId": "workspace-1",
+        "name": null,
+        "description": null,
+        "agentType": null,
+        "isolationLevel": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "agent.autonomy_updated: sparse": {
+    "event": {
+      "type": "agent.autonomy_updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "enabled": false,
+        "changed": [],
+        "updatedByUserId": null
+      }
+    },
+    "notice": null
+  },
+  "agent.session_failed: sparse": {
+    "event": {
+      "type": "agent.session_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "agent.session_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "agentId": "environment-1",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          }
+        },
+        "limit": {
+          "key": "agent.session_failed:workspace-1:environment-1",
+          "events": 3,
+          "windowMs": 600000
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "agent.permission_denied: sparse": {
+    "event": {
+      "type": "agent.permission_denied",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1"
+      }
+    },
+    "notice": null
+  },
+  "agent.chat_failed: sparse": {
+    "event": {
+      "type": "agent.chat_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1"
+      }
+    },
+    "notice": null
+  },
+  "message_filter.triggered: sparse": {
+    "event": {
+      "type": "message_filter.triggered",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "direction": "incoming",
+        "status": "dropped",
+        "filterType": "example",
+        "wordCount": 1
+      }
+    },
+    "notice": null
+  },
+  "agent_config.updated: sparse": {
+    "event": {
+      "type": "agent_config.updated",
+      "scopeKey": "instance",
+      "data": {
+        "layer": "global",
+        "changedRoots": ["model"],
+        "securityRootsChanged": [],
+        "locksChanged": false,
+        "secretKeysChanged": [],
+        "changedFiles": []
+      }
+    },
+    "notice": null
+  },
+  "agent_config.sync_failed: sparse": {
+    "event": {
+      "type": "agent_config.sync_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "revision": null,
+        "target": "files",
+        "code": "rejected"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "agent_config.sync_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "agentId": "environment-1",
+            "target": "files",
+            "code": "rejected",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "egress.blocked: sparse": {
+    "event": {
+      "type": "egress.blocked",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "kind": "dns",
+        "decision": "observe",
+        "count": 1,
+        "firstSeenAt": "2026-08-01T11:20:30.000Z",
+        "lastSeenAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "egress.blocked",
+          "severity": "warning",
+          "source": "platform",
+          "params": {
+            "agentId": "environment-1",
+            "kind": "dns",
+            "decision": "observe",
+            "count": 1,
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          }
+        },
+        "limit": {
+          "key": "egress.blocked:workspace-1:environment-1",
+          "events": 3,
+          "windowMs": 600000
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "egress.observed: sparse": {
+    "event": {
+      "type": "egress.observed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "kind": "dns",
+        "decision": "observe",
+        "count": 1,
+        "firstSeenAt": "2026-08-01T11:20:30.000Z",
+        "lastSeenAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": null
+  },
+  "egress.guard_failed: sparse": {
+    "event": {
+      "type": "egress.guard_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "message": "Guard stopped",
+        "occurredAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "egress.guard_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "agentId": "environment-1",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "egress.policy_applied: sparse": {
+    "event": {
+      "type": "egress.policy_applied",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "mode": "off"
+      }
+    },
+    "notice": {
+      "resolves": "egress.policy_failed:environment-1",
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "egress.policy_applied",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "agentId": "environment-1",
+            "mode": "off",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          }
+        },
+        "recoveryOnly": true
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "egress.policy_failed: sparse": {
+    "event": {
+      "type": "egress.policy_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "mode": "off"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "egress.policy_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "agentId": "environment-1",
+            "mode": "off",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          },
+          "resolveKey": "egress.policy_failed:environment-1"
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "isolation.sandbox_available: sparse": {
+    "event": {
+      "type": "isolation.sandbox_available",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "level": "standard",
+        "runtime": "runc",
+        "state": "available",
+        "revision": "revision-1"
+      }
+    },
+    "notice": {
+      "resolves": "isolation.sandbox:workspace-1",
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.sandbox_available",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "level": "standard",
+            "runtime": "runc",
+            "state": "available",
+            "clientName": "Workspace One"
+          }
+        },
+        "recoveryOnly": true
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "isolation.sandbox_unavailable: sparse": {
+    "event": {
+      "type": "isolation.sandbox_unavailable",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "level": "standard",
+        "runtime": "runc",
+        "state": "available",
+        "revision": "revision-1"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.sandbox_unavailable",
+          "severity": "warning",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "level": "standard",
+            "runtime": "runc",
+            "state": "available",
+            "clientName": "Workspace One"
+          },
+          "resolveKey": "isolation.sandbox:workspace-1"
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "isolation.sandbox_kvm_available: sparse": {
+    "event": {
+      "type": "isolation.sandbox_kvm_available",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "level": "standard",
+        "runtime": "runc",
+        "state": "available",
+        "revision": "revision-1"
+      }
+    },
+    "notice": {
+      "resolves": "isolation.sandbox_kvm:workspace-1",
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.sandbox_kvm_available",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "level": "standard",
+            "runtime": "runc",
+            "state": "available",
+            "clientName": "Workspace One"
+          }
+        },
+        "recoveryOnly": true
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "isolation.sandbox_kvm_unavailable: sparse": {
+    "event": {
+      "type": "isolation.sandbox_kvm_unavailable",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "level": "standard",
+        "runtime": "runc",
+        "state": "available",
+        "revision": "revision-1"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.sandbox_kvm_unavailable",
+          "severity": "warning",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "level": "standard",
+            "runtime": "runc",
+            "state": "available",
+            "clientName": "Workspace One"
+          },
+          "resolveKey": "isolation.sandbox_kvm:workspace-1"
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "isolation.microvm_available: sparse": {
+    "event": {
+      "type": "isolation.microvm_available",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "level": "standard",
+        "runtime": "runc",
+        "state": "available",
+        "revision": "revision-1"
+      }
+    },
+    "notice": {
+      "resolves": "isolation.microvm:workspace-1",
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.microvm_available",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "level": "standard",
+            "runtime": "runc",
+            "state": "available",
+            "clientName": "Workspace One"
+          }
+        },
+        "recoveryOnly": true
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "isolation.microvm_unavailable: sparse": {
+    "event": {
+      "type": "isolation.microvm_unavailable",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "level": "standard",
+        "runtime": "runc",
+        "state": "available",
+        "revision": "revision-1"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.microvm_unavailable",
+          "severity": "warning",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "level": "standard",
+            "runtime": "runc",
+            "state": "available",
+            "clientName": "Workspace One"
+          },
+          "resolveKey": "isolation.microvm:workspace-1"
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "isolation.baseline_failed: sparse": {
+    "event": {
+      "type": "isolation.baseline_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "level": "standard",
+        "runtime": "runc",
+        "state": "available",
+        "revision": "revision-1"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "isolation.baseline_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "level": "standard",
+            "runtime": "runc",
+            "state": "available",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "agent.isolation_overridden: sparse": {
+    "event": {
+      "type": "agent.isolation_overridden",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentId": "environment-1",
+        "automaticSelection": "sandboxed",
+        "effectiveSelection": "standard"
+      }
+    },
+    "notice": null
+  },
+  "agent.sandbox_creation_failed: sparse": {
+    "event": {
+      "type": "agent.sandbox_creation_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "agentName": "Environment One",
+        "isolationLevel": "sandboxed",
+        "runtime": "runsc",
+        "occurredAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "agent.sandbox_creation_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "agentName": "Environment One",
+            "isolationLevel": "sandboxed",
+            "runtime": "runsc",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "environment_variable.created: sparse": {
+    "event": {
+      "type": "environment_variable.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "variable-1",
+        "agentId": "environment-1",
+        "variable": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "environment_variable.updated: sparse": {
+    "event": {
+      "type": "environment_variable.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "variable-1",
+        "agentId": "environment-1",
+        "variable": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "environment_variable.deleted: sparse": {
+    "event": {
+      "type": "environment_variable.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "variable-1",
+        "agentId": "environment-1",
+        "variable": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "chat_session.created: sparse": {
+    "event": {
+      "type": "chat_session.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "chat-1",
+        "agentId": "environment-1",
+        "title": null,
+        "kind": null,
+        "lastMessageAt": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "chat_session.updated: sparse": {
+    "event": {
+      "type": "chat_session.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "chat-1",
+        "agentId": "environment-1",
+        "title": null,
+        "kind": null,
+        "lastMessageAt": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "chat_session.deleted: sparse": {
+    "event": {
+      "type": "chat_session.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "chat-1",
+        "agentId": "environment-1",
+        "title": null,
+        "kind": null,
+        "lastMessageAt": null,
+        "createdAt": null,
+        "updatedAt": null
+      }
+    },
+    "notice": null
+  },
+  "client_user.created: sparse": {
+    "event": {
+      "type": "client_user.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "userId": "user-2"
+      }
+    },
+    "notice": {
+      "refreshUserId": "user-2"
+    }
+  },
+  "client_user.deleted: sparse": {
+    "event": {
+      "type": "client_user.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "userId": "user-2"
+      }
+    },
+    "notice": {
+      "refreshUserId": "user-2"
+    }
+  },
+  "connection.created: sparse": {
+    "event": {
+      "type": "connection.created",
+      "scopeKey": "instance",
+      "data": {
+        "id": "connection-1",
+        "kind": "deployment",
+        "provider": "github",
+        "lastTestStatus": null,
+        "lastTestedAt": null
+      }
+    },
+    "notice": null
+  },
+  "connection.updated: sparse": {
+    "event": {
+      "type": "connection.updated",
+      "scopeKey": "instance",
+      "data": {
+        "id": "connection-1",
+        "kind": "deployment",
+        "provider": "github",
+        "lastTestStatus": null,
+        "lastTestedAt": null
+      }
+    },
+    "notice": null
+  },
+  "connection.deleted: sparse": {
+    "event": {
+      "type": "connection.deleted",
+      "scopeKey": "instance",
+      "data": {
+        "id": "connection-1",
+        "kind": "deployment",
+        "provider": "github",
+        "lastTestStatus": null,
+        "lastTestedAt": null
+      }
+    },
+    "notice": null
+  },
+  "connection.test_failed: sparse": {
+    "event": {
+      "type": "connection.test_failed",
+      "scopeKey": "instance",
+      "data": {
+        "id": "connection-1",
+        "kind": "deployment",
+        "provider": "github",
+        "lastTestStatus": null,
+        "lastTestedAt": null
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "connection.test_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "id": "connection-1",
+            "kind": "deployment",
+            "provider": "github"
+          }
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "import_config.created: sparse": {
+    "event": {
+      "type": "import_config.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "import-1",
+        "provider": "atlassian",
+        "importKind": "confluence",
+        "clientId": "workspace-1",
+        "enabled": false,
+        "lastRunAt": null,
+        "hasError": false
+      }
+    },
+    "notice": null
+  },
+  "import_config.updated: sparse": {
+    "event": {
+      "type": "import_config.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "import-1",
+        "provider": "atlassian",
+        "importKind": "confluence",
+        "clientId": "workspace-1",
+        "enabled": false,
+        "lastRunAt": null,
+        "hasError": false
+      }
+    },
+    "notice": null
+  },
+  "import_config.deleted: sparse": {
+    "event": {
+      "type": "import_config.deleted",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "import-1",
+        "provider": "atlassian",
+        "importKind": "confluence",
+        "clientId": "workspace-1",
+        "enabled": false,
+        "lastRunAt": null,
+        "hasError": false
+      }
+    },
+    "notice": null
+  },
+  "import_config.run_completed: sparse": {
+    "event": {
+      "type": "import_config.run_completed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "import-1",
+        "provider": "atlassian",
+        "importKind": "confluence",
+        "clientId": "workspace-1",
+        "enabled": false,
+        "lastRunAt": null,
+        "hasError": false
+      }
+    },
+    "notice": {
+      "resolves": "import_config.run_failed:import-1",
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "import_config.run_completed",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "id": "import-1",
+            "provider": "atlassian",
+            "importKind": "confluence",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          }
+        },
+        "recoveryOnly": true
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "import_config.run_failed: sparse": {
+    "event": {
+      "type": "import_config.run_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "import-1",
+        "provider": "atlassian",
+        "importKind": "confluence",
+        "clientId": "workspace-1",
+        "enabled": false,
+        "lastRunAt": null,
+        "hasError": false
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["staff:admins"],
+        "draft": {
+          "type": "import_config.run_failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "id": "import-1",
+            "provider": "atlassian",
+            "importKind": "confluence",
+            "clientId": "workspace-1",
+            "clientName": "Workspace One"
+          },
+          "resolveKey": "import_config.run_failed:import-1"
+        },
+        "limit": {
+          "key": "import_config.run_failed:import-1",
+          "events": 1,
+          "windowMs": 3600000
+        }
+      },
+      "recipients": ["administrator", "manager"]
+    }
+  },
+  "chat_plan.created: sparse": {
+    "event": {
+      "type": "chat_plan.created",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "plan-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "chatId": "chat-1",
+        "status": "draft",
+        "phase": "plan",
+        "failureCode": null,
+        "createdByUserId": null,
+        "startedAt": null,
+        "finishedAt": null
+      }
+    },
+    "notice": null
+  },
+  "chat_plan.updated: sparse": {
+    "event": {
+      "type": "chat_plan.updated",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "plan-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "chatId": "chat-1",
+        "status": "draft",
+        "phase": "plan",
+        "failureCode": null,
+        "createdByUserId": null,
+        "startedAt": null,
+        "finishedAt": null
+      }
+    },
+    "notice": null
+  },
+  "chat_plan.executed: sparse": {
+    "event": {
+      "type": "chat_plan.executed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "plan-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "chatId": "chat-1",
+        "status": "draft",
+        "phase": "plan",
+        "failureCode": null,
+        "createdByUserId": null,
+        "startedAt": null,
+        "finishedAt": null
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "chat_plan.executed",
+          "severity": "success",
+          "source": "platform",
+          "params": {
+            "id": "plan-1",
+            "clientId": "workspace-1",
+            "agentId": "environment-1",
+            "chatId": "chat-1",
+            "status": "draft",
+            "phase": "plan",
+            "failureCode": null,
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "chat_plan.failed: sparse": {
+    "event": {
+      "type": "chat_plan.failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "plan-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "chatId": "chat-1",
+        "status": "draft",
+        "phase": "plan",
+        "failureCode": null,
+        "createdByUserId": null,
+        "startedAt": null,
+        "finishedAt": null
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "chat_plan.failed",
+          "severity": "danger",
+          "source": "platform",
+          "params": {
+            "id": "plan-1",
+            "clientId": "workspace-1",
+            "agentId": "environment-1",
+            "chatId": "chat-1",
+            "status": "draft",
+            "phase": "plan",
+            "failureCode": null,
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "chat_plan.canceled: sparse": {
+    "event": {
+      "type": "chat_plan.canceled",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "id": "plan-1",
+        "clientId": "workspace-1",
+        "agentId": "environment-1",
+        "chatId": "chat-1",
+        "status": "draft",
+        "phase": "plan",
+        "failureCode": null,
+        "createdByUserId": null,
+        "startedAt": null,
+        "finishedAt": null
+      }
+    },
+    "notice": null
+  },
+  "graph.build_failed: sparse": {
+    "event": {
+      "type": "graph.build_failed",
+      "scopeKey": "instance",
+      "clientId": "workspace-1",
+      "data": {
+        "clientId": "workspace-1",
+        "scope": "workspace",
+        "failedAt": "2026-08-01T11:20:30.000Z"
+      }
+    },
+    "notice": {
+      "message": {
+        "rooms": ["client:workspace-1", "staff:admins"],
+        "draft": {
+          "type": "graph.build_failed",
+          "severity": "warning",
+          "source": "platform",
+          "params": {
+            "clientId": "workspace-1",
+            "scope": "workspace",
+            "clientName": "Workspace One"
+          }
+        }
+      },
+      "recipients": ["creator", "member", "administrator", "manager"]
+    }
+  },
+  "setting.updated: sparse": {
+    "event": {
+      "type": "setting.updated",
+      "scopeKey": "instance",
+      "data": {
+        "key": "EXAMPLE",
+        "category": null,
+        "layer": "instance",
+        "clientId": null,
+        "isSecret": false,
+        "updatedByUserId": null
+      }
+    },
+    "notice": null
+  },
+  "setting.deleted: sparse": {
+    "event": {
+      "type": "setting.deleted",
+      "scopeKey": "instance",
+      "data": {
+        "key": "EXAMPLE",
+        "category": null,
+        "layer": "instance",
+        "clientId": null,
+        "isSecret": false,
+        "updatedByUserId": null
+      }
+    },
+    "notice": null
+  },
+  "user.created: sparse": {
+    "event": {
+      "type": "user.created",
+      "scopeKey": "instance",
+      "data": {
+        "id": "user-1"
+      }
+    },
+    "notice": null
+  },
+  "user.updated: sparse": {
+    "event": {
+      "type": "user.updated",
+      "scopeKey": "instance",
+      "data": {
+        "id": "user-1"
+      }
+    },
+    "notice": {
+      "refreshUserId": "user-1"
+    }
+  },
+  "user.deleted: sparse": {
+    "event": {
+      "type": "user.deleted",
+      "scopeKey": "instance",
+      "data": {
+        "id": "user-1"
+      }
+    },
+    "notice": {
+      "refreshUserId": "user-1"
+    }
+  },
+  "mcp.settings_updated: sparse": {
+    "event": {
+      "type": "mcp.settings_updated",
+      "scopeKey": "instance",
+      "data": {
+        "id": "user-1"
+      }
+    },
+    "notice": null
+  },
+  "system setting changed": {
+    "events": [
+      {
+        "type": "setting.updated",
+        "scopeKey": "instance",
+        "data": {
+          "key": "EXAMPLE",
+          "category": "general",
+          "layer": "instance",
+          "clientId": null,
+          "isSecret": true,
+          "updatedByUserId": "user-1"
+        }
+      }
+    ],
+    "notices": [null],
+    "resolved": []
+  },
+  "system setting reset": {
+    "events": [
+      {
+        "type": "setting.deleted",
+        "scopeKey": "instance",
+        "data": {
+          "key": "EXAMPLE",
+          "category": "general",
+          "layer": "instance",
+          "clientId": null,
+          "isSecret": true,
+          "updatedByUserId": null
+        }
+      }
+    ],
+    "notices": [null],
+    "resolved": []
+  },
+  "provider notice of the installation": {
+    "events": [
+      {
+        "type": "provider.notice",
+        "scopeKey": "instance",
+        "data": {
+          "providerKey": "example_cloud",
+          "code": "example_cloud.quota_low",
+          "severity": "warning",
+          "clientId": null,
+          "params": {}
+        }
+      }
+    ],
+    "notices": [
+      {
+        "message": {
+          "rooms": ["staff:admins"],
+          "draft": {
+            "type": "provider.notice",
+            "severity": "warning",
+            "source": "example_cloud",
+            "params": {
+              "providerKey": "example_cloud",
+              "code": "example_cloud.quota_low",
+              "clientId": null
+            },
+            "resolveKey": "provider:example_cloud.quota_low:instance"
+          },
+          "limit": {
+            "key": "example_cloud:",
+            "events": 20,
+            "windowMs": 60000
+          }
+        },
+        "recipients": ["administrator", "manager"]
+      }
+    ],
+    "resolved": []
+  },
+  "provider notice of a workspace": {
+    "events": [
+      {
+        "type": "provider.notice",
+        "scopeKey": "instance",
+        "clientId": "workspace-1",
+        "data": {
+          "providerKey": "example",
+          "code": "example.quota_low",
+          "severity": "danger",
+          "clientId": "workspace-1",
+          "params": {
+            "used": 9,
+            "full": true,
+            "name": "zone",
+            "nothing": null
+          },
+          "defaultMessage": {
+            "en": "Quota is low",
+            "de": "Kontingent ist knapp"
+          }
+        }
+      }
+    ],
+    "notices": [
+      {
+        "message": {
+          "rooms": ["client:workspace-1", "staff:admins"],
+          "draft": {
+            "type": "provider.notice",
+            "severity": "danger",
+            "source": "example",
+            "params": {
+              "used": 9,
+              "full": true,
+              "name": "zone",
+              "nothing": null,
+              "providerKey": "example",
+              "code": "example.quota_low",
+              "clientId": "workspace-1",
+              "clientName": "Workspace One"
+            },
+            "defaultMessage": {
+              "en": "Quota is low",
+              "de": "Kontingent ist knapp"
+            },
+            "resolveKey": "provider:example.quota_low:workspace-1"
+          },
+          "limit": {
+            "key": "example:workspace-1",
+            "events": 20,
+            "windowMs": 60000
+          }
+        },
+        "recipients": ["creator", "member", "administrator", "manager"]
+      }
+    ],
+    "resolved": []
+  },
+  "provider notice with a wrong severity and an empty message": {
+    "events": [
+      {
+        "type": "provider.notice",
+        "scopeKey": "instance",
+        "clientId": "workspace-1",
+        "data": {
+          "providerKey": "example",
+          "code": "example.quota_ok",
+          "severity": "info",
+          "clientId": "workspace-1",
+          "params": {}
+        }
+      }
+    ],
+    "notices": [
+      {
+        "message": {
+          "rooms": ["client:workspace-1", "staff:admins"],
+          "draft": {
+            "type": "provider.notice",
+            "severity": "info",
+            "source": "example",
+            "params": {
+              "providerKey": "example",
+              "code": "example.quota_ok",
+              "clientId": "workspace-1",
+              "clientName": "Workspace One"
+            }
+          },
+          "limit": {
+            "key": "example:workspace-1",
+            "events": 20,
+            "windowMs": 60000
+          }
+        },
+        "recipients": ["creator", "member", "administrator", "manager"]
+      }
+    ],
+    "resolved": []
+  },
+  "provider notice with a wrong code": {
+    "events": [],
+    "notices": [],
+    "resolved": []
+  },
+  "provider notice of a wrong provider": {
+    "events": [],
+    "notices": [],
+    "resolved": []
+  },
+  "provider notice that is missing": {
+    "events": [],
+    "notices": [],
+    "resolved": []
+  },
+  "provider notice resolved": {
+    "events": [
+      {
+        "type": "provider.notice_resolved",
+        "scopeKey": "instance",
+        "clientId": "workspace-1",
+        "data": {
+          "providerKey": "example",
+          "code": "example.quota_low",
+          "clientId": "workspace-1",
+          "resolveKey": "provider:example.quota_low:workspace-1",
+          "resolvedCount": 2
+        }
+      }
+    ],
+    "notices": [null],
+    "resolved": [
+      [
+        "instance",
+        "provider:example.quota_low:workspace-1",
+        {
+          "audience": {
+            "scopeKey": "instance",
+            "rooms": ["client:workspace-1", "staff:admins"]
+          },
+          "draft": {
+            "type": "provider.notice",
+            "severity": "success",
+            "source": "example",
+            "params": {
+              "providerKey": "example",
+              "code": "example.quota_low",
+              "clientId": "workspace-1",
+              "resolved": true
+            },
+            "defaultMessage": {
+              "en": "Quota is low",
+              "de": "Kontingent ist knapp"
+            }
+          }
+        }
+      ]
+    ]
+  },
+  "provider notice of the installation resolved without a message": {
+    "events": [
+      {
+        "type": "provider.notice_resolved",
+        "scopeKey": "instance",
+        "data": {
+          "providerKey": "example",
+          "code": "example.quota_low",
+          "clientId": null,
+          "resolveKey": "provider:example.quota_low:instance",
+          "resolvedCount": 2
+        }
+      }
+    ],
+    "notices": [null],
+    "resolved": [["instance", "provider:example.quota_low:instance", null]]
+  },
+  "provider notice resolved with a wrong code": {
+    "events": [],
+    "notices": [],
+    "resolved": []
+  },
+  "provider notice resolved (nothing open)": {
+    "events": [],
+    "notices": [],
+    "resolved": [
+      [
+        "instance",
+        "provider:example.quota_low:workspace-1",
+        {
+          "audience": {
+            "scopeKey": "instance",
+            "rooms": ["client:workspace-1", "staff:admins"]
+          },
+          "draft": {
+            "type": "provider.notice",
+            "severity": "success",
+            "source": "example",
+            "params": {
+              "providerKey": "example",
+              "code": "example.quota_low",
+              "clientId": "workspace-1",
+              "resolved": true
+            },
+            "defaultMessage": {
+              "en": "Quota is low",
+              "de": "Kontingent ist knapp"
+            }
+          }
+        }
+      ]
+    ]
+  },
+  "provider notice of the installation resolved without a message (nothing open)": {
+    "events": [],
+    "notices": [],
+    "resolved": [["instance", "provider:example.quota_low:instance", null]]
+  },
+  "notices user.created": ["nothing"],
+  "notices user.updated": ["refreshes id-1", "nothing"],
+  "notices user.deleted": ["refreshes id-1", "nothing"],
+  "notices mcp.settings_updated": ["nothing"],
+  "notices client.created": ["nothing"],
+  "notices client.updated": ["nothing"],
+  "notices client.deleted": ["nothing"],
+  "notices client.deprovision_failed": [
+    "danger to staff:admins with clientId providerType serverId reason clientName",
+    "danger to staff:admins with clientId clientName",
+    "danger to staff:admins with clientId",
+    "danger to staff:admins with "
+  ],
+  "notices ticket.created": ["nothing"],
+  "notices ticket.updated": ["nothing"],
+  "notices ticket.deleted": ["nothing"],
+  "notices ticket.comment.created": ["nothing"],
+  "notices deployment_workflow.created": ["nothing"],
+  "notices deployment_workflow.updated": ["nothing"],
+  "notices deployment_workflow.deleted": ["nothing"],
+  "notices deployment_run.created": ["nothing"],
+  "notices deployment_run.completed": [
+    "success to user:user-1 with id clientId workflowId workflowName agentId status conclusion triggeredBy clientName, ends deployment_run.failed:workflow-1",
+    "danger to user:user-1 with id clientId workflowId workflowName agentId status conclusion triggeredBy clientName, opens deployment_run.failed:workflow-1",
+    "warning to user:user-1 with id clientId workflowId workflowName agentId status conclusion triggeredBy clientName",
+    "info to user:user-1 with id clientId workflowId workflowName agentId status conclusion triggeredBy clientName",
+    "info to client:workspace-1 and staff:admins with clientId clientName",
+    "info to client:workspace-2 and staff:admins with clientId",
+    "info to staff:admins with "
+  ],
+  "notices agent_task.created": ["nothing"],
+  "notices agent_task.updated": ["nothing"],
+  "notices agent_task.deleted": ["nothing"],
+  "notices agent_task_run.created": ["nothing"],
+  "notices agent_task_run.completed": [
+    "danger to client:workspace-1 and staff:admins with id taskId clientId agentId trigger status clientName, opens agent_task_run.failed:task-1",
+    "success to client:workspace-1 and staff:admins with id taskId clientId agentId trigger status clientName, ends agent_task_run.failed:task-1",
+    "nothing",
+    "success to client:workspace-1 and staff:admins with id taskId clientId agentId trigger status clientName, ends agent_task_run.failed:task-1, only as recovery"
+  ],
+  "notices agent_handoff.created": ["nothing"],
+  "notices agent_handoff.completed": ["nothing"],
+  "notices agent_handoff.delivery_failed": [
+    "danger to client:workspace-1 and staff:admins with id clientId sourceAgentId targetAgentId sourceChatId targetChatId deliveryAttempts clientName",
+    "danger to client:workspace-1 and staff:admins with clientId clientName",
+    "danger to client:workspace-2 and staff:admins with clientId",
+    "danger to staff:admins with "
+  ],
+  "notices ticket_automation_run.created": ["nothing"],
+  "notices ticket_automation_run.completed": [
+    "danger to client:workspace-1 and staff:admins with id ticketId clientId agentId status phase failureCode iterationCount verificationPassed clientName, opens ticket_automation_run.failed:ticket-1",
+    "success to client:workspace-1 and staff:admins with id ticketId clientId agentId status phase failureCode iterationCount verificationPassed clientName, ends ticket_automation_run.failed:ticket-1",
+    "warning to client:workspace-1 and staff:admins with id ticketId clientId agentId status phase failureCode iterationCount verificationPassed clientName",
+    "info to client:workspace-1 and staff:admins with id ticketId clientId agentId status phase failureCode iterationCount verificationPassed clientName",
+    "info to client:workspace-1 and staff:admins with clientId clientName",
+    "info to client:workspace-2 and staff:admins with clientId",
+    "info to staff:admins with "
+  ],
+  "notices attachment.created": ["nothing"],
+  "notices attachment.deleted": ["nothing"],
+  "notices knowledge_node.created": ["nothing"],
+  "notices knowledge_node.updated": ["nothing"],
+  "notices knowledge_node.deleted": ["nothing"],
+  "notices knowledge_relation.created": ["nothing"],
+  "notices knowledge_relation.deleted": ["nothing"],
+  "notices chat_message.created": ["nothing"],
+  "notices agent.created": ["nothing"],
+  "notices agent.updated": ["nothing"],
+  "notices agent.deleted": ["nothing"],
+  "notices agent.started": ["nothing"],
+  "notices agent.stopped": ["nothing"],
+  "notices agent.restarted": ["nothing"],
+  "notices agent.autonomy_updated": ["nothing"],
+  "notices agent.session_failed": [
+    "danger to client:workspace-1 and staff:admins with agentId code clientId clientName, at most 3 in 600000 ms for agent.session_failed:workspace-1:environment-1",
+    "danger to client:workspace-1 and staff:admins with clientId clientName, at most 3 in 600000 ms for agent.session_failed:workspace-1:",
+    "danger to client:workspace-2 and staff:admins with clientId, at most 3 in 600000 ms for agent.session_failed:workspace-2:",
+    "danger to staff:admins with , at most 3 in 600000 ms for agent.session_failed::"
+  ],
+  "notices agent.permission_denied": ["nothing"],
+  "notices agent.chat_failed": ["nothing"],
+  "notices message_filter.triggered": ["nothing"],
+  "notices agent_config.updated": ["nothing"],
+  "notices agent_config.sync_failed": [
+    "danger to client:workspace-1 and staff:admins with clientId agentId target code clientName",
+    "danger to client:workspace-1 and staff:admins with clientId clientName",
+    "danger to client:workspace-2 and staff:admins with clientId",
+    "danger to staff:admins with "
+  ],
+  "notices egress.blocked": [
+    "warning to client:workspace-1 and staff:admins with agentId kind decision host count omittedDecisions clientId clientName, at most 3 in 600000 ms for egress.blocked:workspace-1:environment-1",
+    "warning to client:workspace-1 and staff:admins with clientId clientName, at most 3 in 600000 ms for egress.blocked:workspace-1:",
+    "warning to client:workspace-2 and staff:admins with clientId, at most 3 in 600000 ms for egress.blocked:workspace-2:",
+    "warning to staff:admins with , at most 3 in 600000 ms for egress.blocked::"
+  ],
+  "notices egress.observed": ["nothing"],
+  "notices egress.guard_failed": [
+    "danger to client:workspace-1 and staff:admins with agentId clientId clientName",
+    "danger to client:workspace-1 and staff:admins with clientId clientName",
+    "danger to client:workspace-2 and staff:admins with clientId",
+    "danger to staff:admins with "
+  ],
+  "notices egress.policy_applied": [
+    "success to client:workspace-1 and staff:admins with agentId mode revision clientId clientName, ends egress.policy_failed:environment-1, only as recovery",
+    "nothing"
+  ],
+  "notices egress.policy_failed": [
+    "danger to client:workspace-1 and staff:admins with agentId mode revision clientId clientName, opens egress.policy_failed:environment-1",
+    "danger to client:workspace-1 and staff:admins with clientId clientName",
+    "danger to client:workspace-2 and staff:admins with clientId",
+    "danger to staff:admins with "
+  ],
+  "notices isolation.sandbox_available": [
+    "success to staff:admins with clientId clientName level runtime state previousState reasonCode recommendedLevel, ends isolation.sandbox:workspace-1, only as recovery",
+    "success to staff:admins with clientId clientName, ends isolation.sandbox:workspace-1, only as recovery",
+    "success to staff:admins with clientId, ends isolation.sandbox:workspace-2, only as recovery",
+    "nothing"
+  ],
+  "notices isolation.sandbox_unavailable": [
+    "warning to staff:admins with clientId clientName level runtime state previousState reasonCode recommendedLevel, opens isolation.sandbox:workspace-1",
+    "warning to staff:admins with clientId clientName, opens isolation.sandbox:workspace-1",
+    "warning to staff:admins with clientId, opens isolation.sandbox:workspace-2",
+    "warning to staff:admins with "
+  ],
+  "notices isolation.sandbox_kvm_available": [
+    "success to staff:admins with clientId clientName level runtime state previousState reasonCode recommendedLevel, ends isolation.sandbox_kvm:workspace-1, only as recovery",
+    "success to staff:admins with clientId clientName, ends isolation.sandbox_kvm:workspace-1, only as recovery",
+    "success to staff:admins with clientId, ends isolation.sandbox_kvm:workspace-2, only as recovery",
+    "nothing"
+  ],
+  "notices isolation.sandbox_kvm_unavailable": [
+    "warning to staff:admins with clientId clientName level runtime state previousState reasonCode recommendedLevel, opens isolation.sandbox_kvm:workspace-1",
+    "warning to staff:admins with clientId clientName, opens isolation.sandbox_kvm:workspace-1",
+    "warning to staff:admins with clientId, opens isolation.sandbox_kvm:workspace-2",
+    "warning to staff:admins with "
+  ],
+  "notices isolation.microvm_available": [
+    "success to staff:admins with clientId clientName level runtime state previousState reasonCode recommendedLevel, ends isolation.microvm:workspace-1, only as recovery",
+    "success to staff:admins with clientId clientName, ends isolation.microvm:workspace-1, only as recovery",
+    "success to staff:admins with clientId, ends isolation.microvm:workspace-2, only as recovery",
+    "nothing"
+  ],
+  "notices isolation.microvm_unavailable": [
+    "warning to staff:admins with clientId clientName level runtime state previousState reasonCode recommendedLevel, opens isolation.microvm:workspace-1",
+    "warning to staff:admins with clientId clientName, opens isolation.microvm:workspace-1",
+    "warning to staff:admins with clientId, opens isolation.microvm:workspace-2",
+    "warning to staff:admins with "
+  ],
+  "notices isolation.baseline_failed": [
+    "danger to staff:admins with clientId clientName level runtime state previousState reasonCode recommendedLevel",
+    "danger to staff:admins with clientId clientName",
+    "danger to staff:admins with clientId",
+    "danger to staff:admins with "
+  ],
+  "notices agent.isolation_overridden": ["nothing"],
+  "notices agent.sandbox_creation_failed": [
+    "danger to client:workspace-1 and staff:admins with agentName isolationLevel runtime clientId clientName",
+    "danger to client:workspace-1 and staff:admins with clientId clientName",
+    "danger to client:workspace-2 and staff:admins with clientId",
+    "danger to staff:admins with "
+  ],
+  "notices environment_variable.created": ["nothing"],
+  "notices environment_variable.updated": ["nothing"],
+  "notices environment_variable.deleted": ["nothing"],
+  "notices chat_session.created": ["nothing"],
+  "notices chat_session.updated": ["nothing"],
+  "notices chat_session.deleted": ["nothing"],
+  "notices client_user.created": ["nothing"],
+  "notices client_user.deleted": ["nothing"],
+  "notices connection.created": ["nothing"],
+  "notices connection.updated": ["nothing"],
+  "notices connection.deleted": ["nothing"],
+  "notices connection.test_failed": [
+    "danger to staff:admins with id kind provider clientId clientName",
+    "danger to staff:admins with clientId clientName",
+    "danger to staff:admins with clientId",
+    "danger to staff:admins with "
+  ],
+  "notices import_config.created": ["nothing"],
+  "notices import_config.updated": ["nothing"],
+  "notices import_config.deleted": ["nothing"],
+  "notices import_config.run_completed": [
+    "success to staff:admins with id connectionId provider importKind clientId clientName, ends import_config.run_failed:id-1, only as recovery",
+    "nothing"
+  ],
+  "notices import_config.run_failed": [
+    "danger to staff:admins with id connectionId provider importKind clientId clientName, opens import_config.run_failed:id-1, at most 1 in 3600000 ms for import_config.run_failed:id-1",
+    "danger to staff:admins with clientId clientName, at most 1 in 3600000 ms for import_config.run_failed:",
+    "danger to staff:admins with clientId, at most 1 in 3600000 ms for import_config.run_failed:",
+    "danger to staff:admins with , at most 1 in 3600000 ms for import_config.run_failed:"
+  ],
+  "notices chat_plan.created": ["nothing"],
+  "notices chat_plan.updated": ["nothing"],
+  "notices chat_plan.executed": [
+    "success to user:user-1 with id clientId agentId chatId status phase failureCode clientName",
+    "success to client:workspace-1 and staff:admins with clientId clientName",
+    "success to client:workspace-2 and staff:admins with clientId",
+    "success to staff:admins with "
+  ],
+  "notices chat_plan.failed": [
+    "danger to user:user-1 with id clientId agentId chatId status phase failureCode clientName",
+    "danger to client:workspace-1 and staff:admins with clientId clientName",
+    "danger to client:workspace-2 and staff:admins with clientId",
+    "danger to staff:admins with "
+  ],
+  "notices chat_plan.canceled": ["nothing"],
+  "notices graph.build_failed": [
+    "warning to client:workspace-1 and staff:admins with clientId scope clientName",
+    "warning to client:workspace-1 and staff:admins with clientId clientName",
+    "warning to client:workspace-2 and staff:admins with clientId",
+    "warning to staff:admins with "
+  ],
+  "notices setting.updated": ["nothing"],
+  "notices setting.deleted": ["nothing"],
+  "notices provider.notice": ["nothing"],
+  "notices provider.notice_resolved": ["nothing"],
+  "notices application.update_available": ["nothing"],
+  "notices application.update_check_failed": ["nothing"],
+  "notices application.instance_outdated": ["nothing"],
+  "notices application.dependency_health_changed": ["nothing"],
+  "notices action_center.silence.created": ["nothing"],
+  "notices action_center.silence.removed": ["nothing"],
+  "notices search.reindex.started": ["nothing"],
+  "notices search.reindex.completed": ["nothing"],
+  "notices search.reindex.failed": ["nothing"],
+  "notices search.document.sync_failed": ["nothing"],
+  "catalog": [
+    "user.created",
+    "user.updated",
+    "user.deleted",
+    "mcp.settings_updated",
+    "client.created",
+    "client.updated",
+    "client.deleted",
+    "client.deprovision_failed",
+    "ticket.created",
+    "ticket.updated",
+    "ticket.deleted",
+    "ticket.comment.created",
+    "deployment_workflow.created",
+    "deployment_workflow.updated",
+    "deployment_workflow.deleted",
+    "deployment_run.created",
+    "deployment_run.completed",
+    "agent_task.created",
+    "agent_task.updated",
+    "agent_task.deleted",
+    "agent_task_run.created",
+    "agent_task_run.completed",
+    "agent_handoff.created",
+    "agent_handoff.completed",
+    "agent_handoff.delivery_failed",
+    "ticket_automation_run.created",
+    "ticket_automation_run.completed",
+    "attachment.created",
+    "attachment.deleted",
+    "knowledge_node.created",
+    "knowledge_node.updated",
+    "knowledge_node.deleted",
+    "knowledge_relation.created",
+    "knowledge_relation.deleted",
+    "chat_message.created",
+    "agent.created",
+    "agent.updated",
+    "agent.deleted",
+    "agent.started",
+    "agent.stopped",
+    "agent.restarted",
+    "agent.autonomy_updated",
+    "agent.session_failed",
+    "agent.permission_denied",
+    "agent.chat_failed",
+    "message_filter.triggered",
+    "agent_config.updated",
+    "agent_config.sync_failed",
+    "egress.blocked",
+    "egress.observed",
+    "egress.guard_failed",
+    "egress.policy_applied",
+    "egress.policy_failed",
+    "isolation.sandbox_available",
+    "isolation.sandbox_unavailable",
+    "isolation.sandbox_kvm_available",
+    "isolation.sandbox_kvm_unavailable",
+    "isolation.microvm_available",
+    "isolation.microvm_unavailable",
+    "isolation.baseline_failed",
+    "agent.isolation_overridden",
+    "agent.sandbox_creation_failed",
+    "environment_variable.created",
+    "environment_variable.updated",
+    "environment_variable.deleted",
+    "chat_session.created",
+    "chat_session.updated",
+    "chat_session.deleted",
+    "client_user.created",
+    "client_user.deleted",
+    "connection.created",
+    "connection.updated",
+    "connection.deleted",
+    "connection.test_failed",
+    "import_config.created",
+    "import_config.updated",
+    "import_config.deleted",
+    "import_config.run_completed",
+    "import_config.run_failed",
+    "chat_plan.created",
+    "chat_plan.updated",
+    "chat_plan.executed",
+    "chat_plan.failed",
+    "chat_plan.canceled",
+    "graph.build_failed",
+    "setting.updated",
+    "setting.deleted",
+    "provider.notice",
+    "provider.notice_resolved",
+    "application.update_available",
+    "application.update_check_failed",
+    "application.instance_outdated",
+    "application.dependency_health_changed",
+    "action_center.silence.created",
+    "action_center.silence.removed",
+    "search.reindex.started",
+    "search.reindex.completed",
+    "search.reindex.failed",
+    "search.document.sync_failed"
+  ]
+}

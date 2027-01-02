@@ -1,0 +1,27 @@
+---
+id: add-contributor
+name: Add a Contributor
+description: Create a provider, add-on or other optional part
+---
+# Add a Contributor
+
+For something that can be left out. For server providers use `add-cloud-provider`.
+
+The library with the host API (`util-contributor-host`) is built at the start of the migration. Until it exists, new business code goes next to the existing code of its topic, in the folders and patterns of the rules.
+
+1. **Decide the family:** `provider` for connections to services, `addon` for add-ons that customers book, `integrated` for add-ons that are always there, `script` for installations.
+2. **Create it:** `npx nx g @forepath/code:contributor <key> --domain=decabill --family=addon`. The key is stored at customers, so it can never be changed.
+3. **Declare** what it brings in the root file: routes, tables, jobs, events, settings, pages.
+4. **License:** connections are AGPL. Add-ons that are sold have the license that the owners decide.
+5. **Write the code** with `npx nx g @forepath/code:file`. Use only the host API and shared helpers.
+6. **Outside of its folder nothing mentions it,** apart from the list of contributors. If you need a condition somewhere else, a declaration is missing.
+7. **Test without it:** the application starts and works when the contributor is missing.
+8. **Documentation** in both languages: what it does, which settings it has, which data it sends to others.
+
+## Checks
+
+```bash
+npx nx run structure:check
+npx nx lint <project>
+npx nx test <project> --maxWorkers=1
+```

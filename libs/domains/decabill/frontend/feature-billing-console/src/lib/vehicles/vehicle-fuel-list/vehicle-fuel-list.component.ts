@@ -7,6 +7,8 @@ import {
   type VehiclePage,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDateTime, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { DB_DL_OPEN, DB_DL_VOID, dbCopyIdItem } from '@forepath/decabill/frontend/ui-texts';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcBadgeComponent,
@@ -21,8 +23,6 @@ import {
   type FpcTableState,
 } from '@forepath/shared/frontend/ui-components';
 
-import { formatBillingDateTime, formatBillingMoney } from '../../billing-format';
-import { DB_DL_OPEN, DB_DL_VOID, dbCopyIdItem } from '../../shared/data-list';
 import { dbServerPaging } from '../../shared/server-paging';
 import { VehicleFuelFormComponent } from '../vehicle-fuel-form/vehicle-fuel-form.component';
 import { VehicleSelectComponent } from '../vehicle-select/vehicle-select.component';

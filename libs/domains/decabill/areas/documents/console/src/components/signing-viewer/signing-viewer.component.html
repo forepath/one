@@ -1,0 +1,72 @@
+<div #viewerHost class="signing-viewer">
+  @if (contentError()) {
+    <fpc-alert
+      flush
+      variant="warning"
+      i18n-message="@@documents-signing-contentError"
+      message="The document could not be loaded. Reload the page to try again."
+    />
+  } @else if (!content()) {
+    <div class="d-flex align-items-center gap-2 text-body-secondary p-3">
+      <fpc-spinner size="sm" />
+      <span i18n="@@documents-signing-contentLoading">Loading the PDF...</span>
+    </div>
+  } @else {
+    <framework-pdf-page-viewer [data]="content()" [pageWidth]="viewerWidth()">
+      <ng-template let-page>
+        @for (entry of fieldsOnPage(page.page); track entry.field.key + '-' + $index) {
+          @let field = entry.field;
+          @let area = entry.area;
+          @if (field.own && canSign()) {
+            <button
+              type="button"
+              class="signing-field signing-field--own"
+              [class.signing-field--missing]="isMissing(field)"
+              [class.signing-field--auto]="field.type === 'date'"
+              [style.left.%]="area.x * 100"
+              [style.top.%]="area.y * 100"
+              [style.width.%]="area.w * 100"
+              [style.height.%]="area.h * 100"
+              [attr.aria-label]="ownFieldAriaLabel(field)"
+              [attr.aria-pressed]="field.type === 'checkbox' ? values().checked[field.key] === true : null"
+              (click)="fieldActivated.emit(field)"
+              [attr.data-testid]="'signing-field-' + field.key"
+            >
+              @if (ownFieldImage(field); as image) {
+                <img class="signing-field__image" [src]="image" alt="" />
+              } @else if (field.type === 'checkbox') {
+                <i
+                  class="bi"
+                  [class.bi-check-square-fill]="values().checked[field.key]"
+                  [class.bi-square]="!values().checked[field.key]"
+                  aria-hidden="true"
+                ></i>
+              } @else if (ownFieldText(field); as text) {
+                <span class="signing-field__text">{{ text }}</span>
+              } @else {
+                <span class="signing-field__placeholder">
+                  <i class="bi bi-{{ fieldTypeIcon(field.type) }}" aria-hidden="true"></i>
+                  <span>{{ fieldTypeLabel(field.type) }}</span>
+                </span>
+              }
+            </button>
+          } @else {
+            <div
+              class="signing-field signing-field--other"
+              [class.signing-field--filled]="!!field.value"
+              [style.left.%]="area.x * 100"
+              [style.top.%]="area.y * 100"
+              [style.width.%]="area.w * 100"
+              [style.height.%]="area.h * 100"
+              role="note"
+              [attr.aria-label]="otherFieldLabel(field)"
+              [title]="otherFieldLabel(field)"
+            >
+              <span class="signing-field__text">{{ otherFieldText(field) }}</span>
+            </div>
+          }
+        }
+      </ng-template>
+    </framework-pdf-page-viewer>
+  }
+</div>

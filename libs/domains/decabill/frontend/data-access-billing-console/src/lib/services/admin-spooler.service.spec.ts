@@ -1,9 +1,8 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import type { SpoolJob } from '@decabill/output-api';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { of } from 'rxjs';
-
-import type { SpoolJob } from '../types/spooler.types';
 
 import { AdminSpoolerService, SpoolJobFailedError } from './admin-spooler.service';
 
@@ -24,25 +23,6 @@ describe('AdminSpoolerService', () => {
   });
 
   afterEach(() => httpMock.verify());
-
-  it('lists jobs with the given filters only', () => {
-    service.list({ status: 'failed', limit: 10, offset: 0 }).subscribe();
-
-    const req = httpMock.expectOne((r) => r.url === base);
-
-    expect(req.request.params.get('status')).toBe('failed');
-    expect(req.request.params.get('limit')).toBe('10');
-    expect(req.request.params.has('kind')).toBe(false);
-    req.flush({ items: [], total: 0, limit: 10, offset: 0, counts: {} });
-  });
-
-  it('retries and cancels jobs', () => {
-    service.retry('job-1').subscribe();
-    service.cancel('job-1').subscribe();
-
-    expect(httpMock.expectOne(`${base}/job-1/retry`).request.method).toBe('POST');
-    expect(httpMock.expectOne(`${base}/job-1/cancel`).request.method).toBe('POST');
-  });
 
   it('polls until the spooled job completed, then downloads its file', fakeAsync(() => {
     const blob = new Blob(['%PDF']);

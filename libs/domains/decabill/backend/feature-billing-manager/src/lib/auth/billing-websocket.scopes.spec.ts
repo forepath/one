@@ -1,4 +1,4 @@
-import { parsePatScope, type SocketEventScopes } from '@forepath/identity/backend';
+import { parsePatScope, type SocketEventScopes, websocketScope } from '@forepath/identity/backend';
 
 import { INVENTORY_EVENTS } from '../inventory/services/inventory-realtime.constants';
 import { PROJECTS_BOARD_EVENTS } from '../projects/services/project-board-realtime.constants';
@@ -45,7 +45,8 @@ describe('Decabill websocket scopes', () => {
   });
 
   it('catalogs exactly the websocket scopes the sockets use', () => {
-    const used = new Set<string>();
+    // The live updates of all products share one gateway in `identity`
+    const used = new Set<string>([websocketScope('live', 'read')]);
 
     Object.values(ALL_MAPS).forEach((map) =>
       Object.values(map).forEach((scopes) =>

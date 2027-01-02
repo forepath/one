@@ -1,0 +1,742 @@
+paths:
+  /clients:
+    get:
+      summary: List clients
+      description: |
+        Returns all clients the user has access to. In api-key and mtls mode, returns all clients.
+        For regular users, only returns clients where:
+        - The user is the creator (user_id matches)
+        - The user is in the client_users relationship table
+        Global admins see all clients.
+      operationId: listClients
+      security:
+        - bearerAuth: [clients:read]
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            maximum: 500
+            minimum: 0
+          description: Maximum number of clients to return (default 10)
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+          description: Number of clients to skip (default 0)
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Case-insensitive search across name, description, id
+      responses:
+        '200':
+          description: Array of clients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClientResponseDto'
+    post:
+      summary: Create client
+      description: |
+        Creates a new client. The user_id is automatically set to the logged-in user.
+        In api-key mode, user_id is set to null.
+      operationId: createClient
+      security:
+        - bearerAuth: [clients:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClientDto'
+      responses:
+        '201':
+          description: Created client with generated API key (if applicable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateClientResponseDto'
+  /clients/{id}/ping:
+    get:
+      summary: Check workspace reachability
+      description: |
+        Lightweight reachability check of the workspace's agent-manager (public health endpoint, short timeout,
+        env `CLIENT_PING_TIMEOUT_MS`, default 5000). Used by the console to flag unreachable workspaces in the list
+        without loading their environments. Never fails for an unreachable workspace; `reachable` is false instead.
+      operationId: pingClient
+      security:
+        - bearerAuth: [clients:read]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Reachability result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reachable, checkedAt]
+                properties:
+                  reachable:
+                    type: boolean
+                  error:
+                    type: string
+                    description: Why the workspace cannot be reached (only when reachable is false)
+                  checkedAt:
+                    type: string
+                    format: date-time
+        '403':
+          description: User does not have access to this client
+  /clients/{id}:
+    get:
+      summary: Get client by id
+      description: |
+        Returns a client by ID. Only accessible if the user has access to the client.
+        Access is granted if:
+        - The user is a global admin
+        - The user is the creator (user_id matches)
+        - The user is in the client_users relationship table
+        In api-key and mtls mode, access is always granted.
+      operationId: getClient
+      security:
+        - bearerAuth: [clients:read]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Client
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientResponseDto'
+        '403':
+          description: User does not have access to this client
+    post:
+      summary: Update client
+      description: |
+        Updates a client. Requires workspace management rights: global admin, workspace creator,
+        client_users role `admin`, API key authentication, or api-key server mode (not plain client_users `user`).
+        See `canManageWorkspaceConfiguration` on ClientResponseDto.
+        When `endpoint` (compared normalized), `authenticationType` or (OIDC) `oidcIssuer` changes, the credentials
+        of the effective authentication type must be sent again in the same request; otherwise 400.
+      operationId: updateClient
+      security:
+        - bearerAuth: [clients:write]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Entry-Version
+          in: header
+          required: false
+          description: The `version` that was loaded. If the workspace has changed since, nothing is saved (409).
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateClientDto'
+      responses:
+        '400':
+          description: Invalid input, or the endpoint, authentication type or OIDC issuer changed without re-supplying the credentials of the (new) authentication type (`apiKey`; `oidcClientId` + `oidcClientSecret`; `mtlsCertificate` + `mtlsPrivateKey`). Stored credentials are never sent to a changed target.
+        '200':
+          description: Updated client
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientResponseDto'
+        '403':
+          description: |
+            Forbidden — no access to this client, or caller lacks workspace management rights
+            (same rule as POST for updates).
+        '409':
+          description: Somebody else has changed the workspace in the meantime (`code` is `ENTRY_CHANGED`, `current` the saved workspace)
+    delete:
+      summary: Delete client
+      description: |
+        Deletes a client. Same workspace management requirement as POST /clients/{id} (not available to plain client_users `user`).
+      operationId: deleteClient
+      security:
+        - bearerAuth: [clients:write]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Entry-Version
+          in: header
+          required: false
+          description: The `version` that was loaded. If the workspace has changed since, nothing is deleted (409).
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Deleted
+        '403':
+          description: |
+            Forbidden — no access to this client, or caller lacks workspace management rights.
+        '409':
+          description: Somebody else has changed the workspace in the meantime (`code` is `ENTRY_CHANGED`, `current` the saved workspace)
+  /clients/{id}/users:
+    get:
+      summary: List users associated with a client
+      description: |
+        Returns all users associated with a client through the client_users relationship table.
+        Only accessible if the user has access to the client.
+        Note: In api-key mode, users do not play a role; this endpoint is intended for users, oidc and saml authentication.
+      operationId: getClientUsers
+      security:
+        - bearerAuth: [clients:read]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The UUID of the client
+      responses:
+        '200':
+          description: Array of client-user relationships
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClientUserResponseDto'
+        '403':
+          description: User does not have access to this client
+    post:
+      summary: Add a user to a client
+      description: |
+        Adds a user to a client by email address. The user is identified by their email.
+        Permissions:
+        - Global admins can add any role
+        - Client creators can add any role
+        - Client admins can only add 'user' role
+        - Client users cannot add anyone
+        Note: In api-key mode, users do not play a role; this endpoint is not applicable. Use users, oidc or saml authentication.
+      operationId: addClientUser
+      security:
+        - bearerAuth: [clients:write]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The UUID of the client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddClientUserDto'
+      responses:
+        '201':
+          description: User added to client
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientUserResponseDto'
+        '400':
+          description: User not found or relationship already exists
+        '403':
+          description: |
+            User does not have access to this client, or may not add users (client admins can only add the
+            `user` role)
+  /clients/{id}/users/{relationshipId}:
+    delete:
+      summary: Remove a user from a client
+      description: |
+        Removes a user from a client by deleting the client_users relationship.
+        Permissions:
+        - Global admins can remove anyone
+        - Client creators can remove anyone
+        - Client admins can remove users (but not other admins)
+        - Client users cannot remove anyone
+        Note: In api-key mode, users do not play a role; this endpoint is not applicable. Use users, oidc or saml authentication.
+      operationId: removeClientUser
+      security:
+        - bearerAuth: [clients:write]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The UUID of the client
+        - in: path
+          name: relationshipId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The UUID of the client_users relationship to remove
+      responses:
+        '204':
+          description: User removed from client
+        '400':
+          description: Relationship does not belong to this client
+        '403':
+          description: |
+            User does not have access to this client, or may not remove this member (client admins cannot
+            remove other admins)
+  /clients/{id}/isolation:
+    get:
+      summary: Get container isolation summary of a workspace host
+      description: |
+        Returns the container isolation levels of the workspace's agent manager host: state of the
+        `standard` (runc), `sandboxed` (gVisor), `sandboxed-kvm` (gVisor on KVM) and `microvm` (KVM microVM)
+        levels, recommended level
+        and the capability revision to
+        submit with environment creation. When the agent manager is unreachable, the last stored snapshot is
+        returned with `stale: true`. Agent managers without isolation support are reported as
+        `supported: false` (standard only).
+        Requires the `clients:read` scope and access to the client.
+      operationId: getClientIsolation
+      security:
+        - bearerAuth: [clients:read]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The UUID of the client
+      responses:
+        '200':
+          description: Isolation summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientIsolationSummaryDto'
+        '403':
+          description: User does not have access to this client
+        '404':
+          description: Client not found
+  /clients/{id}/isolation/probe:
+    post:
+      summary: Re-probe container isolation levels of a workspace host
+      description: |
+        Asks the workspace's agent manager to probe every isolation level now (`POST /api/isolation/probe` on
+        the manager; joins a running probe, results younger than 30 seconds are reused) and returns the new
+        summary. Capability transitions are recorded and published as `isolation.*` notifications.
+        Requires the `clients:write` scope and workspace management rights (see ClientResponseDto.canManageWorkspaceConfiguration).
+      operationId: probeClientIsolation
+      security:
+        - bearerAuth: [clients:write]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The UUID of the client
+      responses:
+        '200':
+          description: Isolation summary after the probe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientIsolationSummaryDto'
+        '403':
+          description: No client access, or workspace management rights required
+        '404':
+          description: Client not found
+
+components:
+  schemas:
+    CreateClientDto:
+      type: object
+      required: [name, endpoint, authenticationType]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        endpoint:
+          type: string
+          format: uri
+        authenticationType:
+          $ref: '#/components/schemas/AuthenticationType'
+        apiKey:
+          type: string
+          description: API key (optional, will be auto-generated if not provided for API_KEY type)
+        oidcClientId:
+          type: string
+          description: OIDC client ID (required for oidc authentication type)
+        oidcClientSecret:
+          type: string
+          writeOnly: true
+          description: OIDC client secret (required for oidc authentication type; never returned)
+        oidcIssuer:
+          type: string
+          format: uri
+          description: OIDC issuer (optional, defaults to the controller's OIDC_ISSUER; other issuers must pass the client endpoint SSRF policy)
+        oidcScope:
+          type: string
+          description: Optional space separated scopes for the client credentials grant
+        mtlsCertificate:
+          type: string
+          maxLength: 32768
+          description: Client certificate chain (PEM, leaf first) for the mtls authentication type; its CA must be trusted by the agent-manager (MTLS_CA_CERT)
+        mtlsPrivateKey:
+          type: string
+          writeOnly: true
+          maxLength: 32768
+          description: Unencrypted PEM private key of the client certificate (mtls; stored encrypted, never returned). Certificate and key are replaced together
+    UpdateClientDto:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        endpoint:
+          type: string
+          format: uri
+        authenticationType:
+          $ref: '#/components/schemas/AuthenticationType'
+        apiKey:
+          type: string
+          description: API key (can be updated but will never be included in responses)
+        oidcClientId:
+          type: string
+          description: OIDC client ID (required for oidc authentication type)
+        oidcClientSecret:
+          type: string
+          writeOnly: true
+          description: OIDC client secret (required for oidc authentication type; never returned)
+        oidcIssuer:
+          type: string
+          format: uri
+          description: OIDC issuer (optional, defaults to the controller's OIDC_ISSUER; other issuers must pass the client endpoint SSRF policy)
+        oidcScope:
+          type: string
+          description: Optional space separated scopes for the client credentials grant
+        mtlsCertificate:
+          type: string
+          maxLength: 32768
+          description: Client certificate chain (PEM, leaf first) for the mtls authentication type; its CA must be trusted by the agent-manager (MTLS_CA_CERT)
+        mtlsPrivateKey:
+          type: string
+          writeOnly: true
+          maxLength: 32768
+          description: Unencrypted PEM private key of the client certificate (mtls; stored encrypted, never returned). Certificate and key are replaced together
+    AuthenticationType:
+      type: string
+      description: Controller → agent-manager authentication (`mtls` is not available for provisioned servers)
+      enum:
+        - api_key
+        - oidc
+        - mtls
+    AgentTypeInfo:
+      type: object
+      required: [type, displayName, capabilities]
+      properties:
+        type:
+          type: string
+          description: The unique type identifier (e.g., 'opencode')
+        displayName:
+          type: string
+          description: Human-readable display name (e.g., 'OpenCode')
+        capabilities:
+          $ref: '#/components/schemas/AgentTypeCapabilities'
+    ConfigResponseDto:
+      type: object
+      required: [agentTypes]
+      properties:
+        gitRepositoryUrl:
+          type: [string, 'null']
+          description: Git repository URL used for cloning repositories when creating agents
+        gitRepositorySetupMode:
+          type: string
+          enum: [clone, empty]
+          description: Default setup mode for new agents on this instance
+        agentTypes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentTypeInfo'
+          description: Array of available agent provider types with display names
+        isolation:
+          $ref: '#/components/schemas/HostIsolationCapabilitiesDto'
+          description: Container isolation levels the agent-manager host can run (absent for agent managers without isolation support)
+    IsolationRuntimeState:
+      type: string
+      enum:
+        [
+          ready,
+          unsupported,
+          installation-failed,
+          probe-failed,
+          disabled-by-admin,
+        ]
+      description: Runtime state of an isolation level on a host (derived from real probes, never from configuration alone)
+    IsolationLevelCapabilityDto:
+      type: object
+      required: [rank, runtime, state]
+      properties:
+        rank:
+          type: integer
+          description: Strength rank (`1` = standard, `2` = sandboxed, `3` = sandboxed-kvm, `4` = microvm); higher is stronger
+        runtime:
+          type: string
+          description: Docker runtime name used for this level (`runc`, `runsc-systrap`, `runsc-kvm`; `runc` for the microVM launcher)
+        state:
+          $ref: '#/components/schemas/IsolationRuntimeState'
+        reasonCode:
+          type: string
+          description: |
+            Stable machine-readable reason when the level is not `ready`, e.g. `E_RUNTIME_NOT_REGISTERED`,
+            `E_DOCKER_BASELINE_UNAVAILABLE`, `E_RUNC_PROBE_FAILED`, `E_PROBE_PENDING`, `E_PROBE_IMAGE_UNAVAILABLE`,
+            `E_PROBE_START_FAILED`, `E_PROBE_EXEC_FAILED`, `E_PROBE_FILESYSTEM_FAILED`, `E_PROBE_LOGS_FAILED`,
+            `E_PROBE_RUNTIME_MISMATCH`, `E_PROBE_TIMEOUT`, `E_SHARED_NETNS_FAILED`, `E_REPEATED_RUNTIME_FAILURES`,
+            `E_DISABLED_BY_ADMIN`, `E_SHARED_NETNS_RUNTIME_NOT_REGISTERED`, `E_KVM_UNAVAILABLE` (the KVM platform
+            or the microVM launcher cannot open `/dev/kvm`), `E_RUNTIME_MISCONFIGURED` (runtime registered with
+            another gVisor platform / network mode), `E_MICROVM_IMAGE_UNSUPPORTED` (microVM image without this
+            manager's bridge protocol), `E_MICROVM_BOOT_FAILED` (probe microVM did not boot or failed the worker
+            contract); `E_MANAGER_UNSUPPORTED` (controller only) for agent managers without isolation support or
+            without the level (older releases)
+        reason:
+          type: string
+          description: Short operator-facing explanation (never contains secrets or workspace content)
+    HostIsolationCapabilitiesDto:
+      type: object
+      required:
+        [revision, probedAt, probing, levels, recommendedLevel, availableLevels]
+      description: Isolation capability record reported by an agent manager (`GET /api/isolation` on the manager)
+      properties:
+        revision:
+          type: string
+          description: Content hash (`sha256:...`) of the probed host state; changes whenever capabilities change
+        probedAt:
+          type: [string, 'null']
+          format: date-time
+          description: Time of the last completed probe (`null` before the first probe finished)
+        probing:
+          type: boolean
+          description: True while a probe is running (states reflect the previous probe)
+        levels:
+          type: object
+          required: [standard, sandboxed, sandboxed-kvm, microvm]
+          properties:
+            standard:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+            sandboxed:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+            sandboxed-kvm:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+            microvm:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+        recommendedLevel:
+          oneOf:
+            - $ref: '#/components/schemas/IsolationLevel'
+            - type: 'null'
+          description: Strongest ready level, or `null` when the host cannot run environments (standard baseline not ready)
+        availableLevels:
+          type: array
+          items:
+            $ref: '#/components/schemas/IsolationLevel'
+          description: Ready levels, strongest first (empty when the standard baseline is not ready)
+    ClientIsolationSummaryDto:
+      type: object
+      required:
+        [
+          supported,
+          recommendedLevel,
+          availableLevels,
+          levels,
+          revision,
+          probedAt,
+          probing,
+          stale,
+        ]
+      description: Container isolation summary of a workspace host
+      properties:
+        supported:
+          type: boolean
+          description: |
+            False when the agent manager predates isolation levels (it runs every environment with the standard
+            Docker runtime and accepts no isolation selection)
+        recommendedLevel:
+          oneOf:
+            - $ref: '#/components/schemas/IsolationLevel'
+            - type: 'null'
+          description: Strongest ready level (preselected for new environments); `null` when the host cannot run environments
+        availableLevels:
+          type: array
+          items:
+            $ref: '#/components/schemas/IsolationLevel'
+          description: Ready levels, strongest first
+        levels:
+          type: object
+          required: [standard, sandboxed, sandboxed-kvm, microvm]
+          properties:
+            standard:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+            sandboxed:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+            sandboxed-kvm:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+            microvm:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+        revision:
+          type: [string, 'null']
+          description: Capability revision to submit as `capabilityRevision` with environment creation (`null` for legacy agent managers)
+        probedAt:
+          type: [string, 'null']
+          format: date-time
+        probing:
+          type: boolean
+        stale:
+          type: boolean
+          description: True when served from the last stored snapshot because the agent manager was unreachable
+    ClientResponseDto:
+      type: object
+      required:
+        [
+          id,
+          name,
+          endpoint,
+          authenticationType,
+          isAutoProvisioned,
+          canManageWorkspaceConfiguration,
+          createdAt,
+          updatedAt,
+          version,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        endpoint:
+          type: string
+          format: uri
+        authenticationType:
+          $ref: '#/components/schemas/AuthenticationType'
+        mtlsCertificate:
+          type: object
+          description: Stored client certificate (mtls authentication type only; the private key is never returned)
+          properties:
+            fingerprint256:
+              type: string
+              description: SHA-256 fingerprint of the leaf certificate (lowercase hex)
+            commonName:
+              type: string
+            validTo:
+              type: string
+              format: date-time
+        config:
+          $ref: '#/components/schemas/ConfigResponseDto'
+          description: Configuration from the agent-manager instance (optional, may be undefined if agent-manager is unreachable)
+        isolation:
+          $ref: '#/components/schemas/ClientIsolationSummaryDto'
+          description: |
+            Container isolation levels of the workspace host (recommendation, ready levels, capability revision).
+            Optional; served from the last stored snapshot (`stale: true`) when the agent-manager is unreachable.
+        isAutoProvisioned:
+          type: boolean
+          description: Indicates whether the client was auto-provisioned via server provisioning. Used to determine if server info endpoints should be called.
+        canManageWorkspaceConfiguration:
+          type: boolean
+          description: |
+            True if the current caller may change prototype autonomy, agent environment variables, agent CRUD,
+            and workspace (client) update/delete. Requires global admin, workspace creator, client_users admin,
+            API key authentication, or api-key server mode.
+        sharedManagerWorkspaceCount:
+          type: integer
+          minimum: 0
+          description: |
+            Administrators (global admin / manager sessions and API key authentication) only: number of other
+            workspaces whose endpoint (normalized) is the same agent-manager. Environments on one agent-manager can
+            read the files of every environment it hosts (shared read-only `/opt/workspace` mount), so a value above 0
+            means this workspace is not a separate trust domain. Omitted for other callers.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: string
+          description: Send it back in the header `X-Entry-Version` when saving or deleting the workspace.
+    CreateClientResponseDto:
+      allOf:
+        - $ref: '#/components/schemas/ClientResponseDto'
+        - type: object
+          properties:
+            apiKey:
+              type: string
+              description: The API key for the client (only for API_KEY authentication type, only returned once during creation)
+    AddClientUserDto:
+      type: object
+      required: [email, role]
+      properties:
+        email:
+          type: string
+          format: email
+          description: Email address of the user to add
+        role:
+          type: string
+          enum: [admin, user]
+          description: Role for the user in this client (admin or user)
+    ClientUserResponseDto:
+      type: object
+      required: [id, userId, clientId, role, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: The UUID of the client_users relationship
+        userId:
+          type: string
+          format: uuid
+          description: The UUID of the user
+        clientId:
+          type: string
+          format: uuid
+          description: The UUID of the client
+        role:
+          type: string
+          enum: [admin, user]
+          description: Role for the user in this client
+        userEmail:
+          type: string
+          format: email
+          description: Email address of the user
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time

@@ -1,6 +1,7 @@
 {
   "name": "@forepath/sbom",
   "version": "0.0.2",
+  "license": "AGPL-3.0-or-later",
   "private": true,
   "type": "commonjs",
   "executors": "./executors.json",

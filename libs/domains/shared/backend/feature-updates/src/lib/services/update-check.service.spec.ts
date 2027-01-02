@@ -1,5 +1,6 @@
-import type { Queue } from 'bullmq';
+import type { JobEnqueuer } from '@forepath/shared/backend/util-queue';
 
+import { updateCheckTarget } from '../constants/updates.constants';
 import type { UpdatesModuleOptions } from '../interfaces/updates-module.options';
 import type { ReleaseSnapshot, ServiceInstanceRecord } from '../interfaces/updates.interfaces';
 
@@ -13,7 +14,6 @@ describe('UpdateCheckService', () => {
     productScope: 'decabill',
     serviceName: 'billing-manager',
     controllerPath: 'admin/updates',
-    queueName: 'billing',
     resolveScopeKey: () => 'tenant-a',
     assertAdmin: () => undefined,
     publishNotification: jest.fn(),
@@ -31,9 +31,7 @@ describe('UpdateCheckService', () => {
     fetchLatestRelease: jest.fn(),
     fetchReleasesNewerThan: jest.fn(),
   };
-  const queue = {
-    add: jest.fn().mockResolvedValue(undefined),
-  } as unknown as Queue;
+  const jobs = { enqueue: jest.fn().mockResolvedValue(undefined) };
   let service: UpdateCheckService;
 
   beforeEach(() => {
@@ -46,7 +44,7 @@ describe('UpdateCheckService', () => {
       store as unknown as UpdatesRedisStore,
       githubReleasesClient as unknown as GitHubReleasesClient,
       options,
-      queue,
+      jobs as unknown as JobEnqueuer,
     );
   });
 
@@ -184,6 +182,8 @@ describe('UpdateCheckService', () => {
       hostname: 'host-a',
       installedVersion: '2.20.0',
       updateState: 'unknown',
+      state: 'online',
+      unreachableSince: null,
       lastHeartbeatAt: '2026-07-31T11:00:00.000Z',
       dependencies: {
         redis: 'healthy',
@@ -217,11 +217,7 @@ describe('UpdateCheckService', () => {
   it('triggerCheck enqueues update-check job and stores pending metadata', async () => {
     const result = await service.triggerCheck();
 
-    expect(queue.add).toHaveBeenCalledWith(
-      'update-check',
-      expect.objectContaining({ scopeKey: 'tenant-a' }),
-      expect.any(Object),
-    );
+    expect(jobs.enqueue).toHaveBeenCalledWith(updateCheckTarget, expect.objectContaining({ scopeKey: 'tenant-a' }));
     expect(result.enqueuedAt).toEqual(expect.any(String));
     expect(store.setCheckJobMeta).toHaveBeenCalledWith(expect.objectContaining({ lastStatus: 'pending' }));
   });

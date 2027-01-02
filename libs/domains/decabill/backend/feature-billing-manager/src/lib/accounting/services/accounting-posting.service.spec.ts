@@ -1,13 +1,14 @@
+import { TaxMode } from '@decabill/tax-currency-api';
+import { AccountingAccountRole as R, TaxCodeKind } from '@forepath/decabill/backend/util-contributor-host';
+
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../../constants/settlement.constants';
-import { TaxMode } from '../../constants/tax-mode.constants';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
 import { InvoiceCreditDocumentEntity } from '../../entities/invoice-credit-document.entity';
 import { InvoiceLineItemEntity } from '../../entities/invoice-line-item.entity';
 import { InvoiceEntity } from '../../entities/invoice.entity';
 import { SupplierInvoiceLineItemEntity } from '../../entities/supplier-invoice-line-item.entity';
 import { SupplierInvoiceEntity } from '../../entities/supplier-invoice.entity';
-import { SupplierProfileEntity } from '../../entities/supplier-profile.entity';
-import { AccountingAccountRole as R, JournalSourceType, TaxCodeKind } from '../constants/accounting.constants';
+import { JournalSourceType } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
 
 import type { PostEntryInput } from './accounting-journal.service';
@@ -153,6 +154,7 @@ describe('AccountingPostingService', () => {
     })),
   };
   const assets = { findBySupplierLines: jest.fn(async () => []), create: jest.fn() };
+  const suppliers = { findInAnyTenant: jest.fn() };
   const service = new AccountingPostingService(
     {} as never,
     config as never,
@@ -161,6 +163,7 @@ describe('AccountingPostingService', () => {
     journal as never,
     fx as never,
     assets as never,
+    suppliers as never,
   );
 
   beforeEach(() => {
@@ -229,6 +232,7 @@ describe('AccountingPostingService', () => {
       journal as never,
       fx as never,
       assets as never,
+      suppliers as never,
       undefined,
       undefined,
       { defaultLanguage: () => 'de' } as never,
@@ -263,6 +267,7 @@ describe('AccountingPostingService', () => {
       journal as never,
       fx as never,
       assets as never,
+      suppliers as never,
       resolver as never,
     );
 
@@ -557,7 +562,7 @@ describe('AccountingPostingService', () => {
         issueDate: '2026-03-05',
       },
     ]);
-    rows.set(SupplierProfileEntity, [{ id: 'sup-1', tenantId: 'acme', defaultExpenseAccountNumber: null }]);
+    suppliers.findInAnyTenant.mockResolvedValue({ id: 'sup-1', tenantId: 'acme', defaultExpenseAccountNumber: null });
     rows.set(SupplierInvoiceLineItemEntity, [
       { id: 'l1', invoiceId: 'si-2', lineNet: 100, lineTax: 19, taxRate: 19 },
       { id: 'l2', invoiceId: 'si-2', lineNet: 100, lineTax: 7, taxRate: 7 },
@@ -601,7 +606,7 @@ describe('AccountingPostingService', () => {
         supplierVatId: 'IE999',
       },
     ]);
-    rows.set(SupplierProfileEntity, [{ id: 'sup-1', tenantId: 'acme', defaultExpenseAccountNumber: null }]);
+    suppliers.findInAnyTenant.mockResolvedValue({ id: 'sup-1', tenantId: 'acme', defaultExpenseAccountNumber: null });
     rows.set(SupplierInvoiceLineItemEntity, [
       {
         id: 'l1',

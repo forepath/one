@@ -1,3 +1,8 @@
+import {
+  normalizeDeclaredChildAddons,
+  resolveEffectiveProvider,
+  resolveServiceTypeAllowedProviders,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 import { CreateAddonDto } from '../dto/create-addon.dto';
@@ -9,7 +14,6 @@ import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
-import { normalizeDeclaredChildAddons } from '../utils/addon-children.utils';
 import {
   isAddonCompatibleWithProvider,
   partitionAddonsByProviderCompatibility,
@@ -24,7 +28,6 @@ import {
 import { assertNonNegativeAddonPrice } from '../utils/addon-pricing.util';
 import { normalizeRequiredModuleKeys } from '../utils/addon-runtime-guard.utils';
 import { parsePlanMandatoryAddonIds, planReferencesAddonId } from '../utils/plan-addons.utils';
-import { resolveEffectiveProvider, resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { ProviderRegistryService } from './provider-registry.service';

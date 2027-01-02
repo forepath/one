@@ -1,4 +1,7 @@
-import type { DeploymentConnectionSummary } from '@forepath/agenstra/shared/util-opencode-config';
+import type {
+  DeploymentConnectionSummary,
+  DeploymentProviderSummary,
+} from '@forepath/agenstra/shared/util-opencode-config';
 
 import {
   clearDeploymentConnectionsError,
@@ -7,6 +10,7 @@ import {
   deleteDeploymentConnectionSuccess,
   loadDeploymentConnections,
   loadDeploymentConnectionsSuccess,
+  loadDeploymentProvidersSuccess,
   saveDeploymentConnectionFailure,
   testDeploymentConnection,
   testDeploymentConnectionFailure,
@@ -49,6 +53,24 @@ describe('deploymentConnectionsReducer', () => {
       loadDeploymentConnectionsSuccess({ connections: [connection()], hasNext: true }),
     );
     expect(state).toMatchObject({ loading: false, hasNext: true, connections: [connection()] });
+  });
+
+  it('keeps the installed pipelines', () => {
+    const providers: DeploymentProviderSummary[] = [
+      {
+        key: 'github',
+        displayName: 'GitHub',
+        icon: 'github',
+        authTypes: ['app'],
+        requiresBaseUrl: false,
+        requiresUsername: false,
+      },
+    ];
+
+    expect(
+      deploymentConnectionsReducer(initialDeploymentConnectionsState, loadDeploymentProvidersSuccess({ providers }))
+        .providers,
+    ).toBe(providers);
   });
 
   it('upserts saved connections and removes deleted ones', () => {

@@ -128,7 +128,7 @@ Recurring charges accumulate as open positions until the user's billing day sche
 ```mermaid
 sequenceDiagram
     participant SCH as Scheduler role
-    participant Q as BullMQ billing queue
+    participant Q as BullMQ queues
     participant W as Worker role
     participant DB as PostgreSQL
 

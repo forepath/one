@@ -1,0 +1,49 @@
+<fpc-item-card class="d-block" [title]="title()">
+  @if (canAdd()) {
+    <div class="fpc-comments__composer" [class.mb-3]="comments().length > 0 || emptyText()">
+      <div class="form-control form-control-sm fpc-comments__shell">
+        <textarea
+          #field
+          class="fpc-comments__field"
+          rows="3"
+          [value]="draft()"
+          (input)="draft.set(field.value)"
+          [placeholder]="placeholder()"
+          [attr.aria-label]="placeholder()"
+        ></textarea>
+      </div>
+      <div class="fpc-comments__send">
+        <fpc-button
+          variant="primary"
+          iconOnly
+          [disabled]="saving() || !draft().trim()"
+          [title]="addLabel()"
+          [ariaLabel]="addLabel()"
+          (clicked)="submit()"
+          data-testid="fpc-comments-add"
+        >
+          <i class="bi bi-send" aria-hidden="true"></i>
+        </fpc-button>
+      </div>
+    </div>
+  }
+  @if (comments().length > 0) {
+    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+      @for (comment of comments(); track comment.id) {
+        <li class="py-2 px-3 bg-body-tertiary rounded">
+          <div class="d-flex flex-wrap align-items-center column-gap-2 row-gap-1 mb-1 small text-body-secondary">
+            <span>{{ comment.createdAt | fpcDate: 'datetime' }}</span>
+            @if (comment.author; as author) {
+              <span class="text-truncate fpc-comments__author" [title]="author">{{ author }}</span>
+            } @else {
+              <span [attr.title]="unknownAuthorTitle()">-</span>
+            }
+          </div>
+          <div class="text-break">{{ comment.body }}</div>
+        </li>
+      }
+    </ul>
+  } @else if (emptyText(); as message) {
+    <fpc-empty-state size="sm" icon="chat-left-text" [message]="message" />
+  }
+</fpc-item-card>

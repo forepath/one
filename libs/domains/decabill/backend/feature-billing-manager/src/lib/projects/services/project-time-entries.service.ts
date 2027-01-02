@@ -1,10 +1,13 @@
+import {
+  getUserFromRequest,
+  type RequestWithUser,
+  type UserInfoFromRequest,
+} from '@forepath/decabill/backend/util-billing-access';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { isAdministrativeRole, UsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, ForbiddenException, Injectable, Logger, Optional } from '@nestjs/common';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import type { UserInfoFromRequest } from '../../utils/billing-access.utils';
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
+import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
 import type {
   CreateProjectTimeEntryDto,
   PaginatedProjectTimeEntriesResponseDto,
@@ -33,7 +36,7 @@ export class ProjectTimeEntriesService {
     private readonly ticketsRepository: ProjectTicketsRepository,
     private readonly projectBoardRealtime: ProjectBoardRealtimeService,
     private readonly projectBoardSummary: ProjectBoardSummaryService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingNotificationPublisher: ProjectsEventsService,
     @Optional() private readonly usersRepository?: UsersRepository,
     @Optional() private readonly costValuation?: ProjectCostValuationService,
   ) {}

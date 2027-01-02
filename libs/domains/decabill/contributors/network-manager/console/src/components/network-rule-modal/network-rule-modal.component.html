@@ -1,0 +1,153 @@
+<fpc-modal size="lg" [(open)]="open" [title]="title" data-testid="network-manager-rule-modal">
+  <fpc-item-card class="d-block" title="Rule" i18n-title="@@network-manager-ruleCardTitle">
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmRuleAction" i18n-label="@@network-manager-colAction" label="Action" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="nmRuleAction"
+            name="nmRuleAction"
+            [(ngModel)]="form().action"
+            data-testid="network-manager-rule-action"
+          >
+            @for (option of actionOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmRuleProtocol" i18n-label="@@network-manager-colProtocol" label="Protocol" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="nmRuleProtocol"
+            name="nmRuleProtocol"
+            [(ngModel)]="form().protocol"
+            data-testid="network-manager-rule-protocol"
+          >
+            @for (option of protocolOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      @if (hasPort(form())) {
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="nmRulePort"
+            i18n-label="@@network-manager-colPort"
+            label="Port"
+            i18n-hint="@@network-manager-portHint"
+            hint="A port (443) or a range (8000-8100); empty for every port."
+          >
+            <fpc-form-control
+              controlId="nmRulePort"
+              name="nmRulePort"
+              [(ngModel)]="form().port"
+              placeholder="443"
+              data-testid="network-manager-rule-port"
+            />
+          </fpc-form-field>
+        </div>
+      }
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmRuleSource"
+          i18n-label="@@network-manager-colSource"
+          label="Source"
+          i18n-hint="@@network-manager-sourceHint"
+          hint="An address or network (203.0.113.0/24); empty for any source."
+        >
+          <fpc-form-control
+            controlId="nmRuleSource"
+            name="nmRuleSource"
+            [(ngModel)]="form().source"
+            placeholder="203.0.113.0/24"
+            data-testid="network-manager-rule-source"
+          />
+        </fpc-form-field>
+      </div>
+      @if (choosesFamily(form())) {
+        <div class="col-sm-6">
+          <fpc-form-field forId="nmRuleFamily" i18n-label="@@network-manager-colFamily" label="Family">
+            <fpc-form-control
+              controlType="select"
+              controlId="nmRuleFamily"
+              name="nmRuleFamily"
+              [(ngModel)]="form().family"
+            >
+              @for (option of familyOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmRuleDestination"
+          i18n-label="@@network-manager-colDestinationNetwork"
+          label="Destination network"
+          i18n-hint="@@network-manager-destinationHint"
+          hint="One of the server's addresses or networks; empty for any destination."
+        >
+          <fpc-form-control
+            controlId="nmRuleDestination"
+            name="nmRuleDestination"
+            [(ngModel)]="form().destination"
+            placeholder="10.0.0.2"
+            data-testid="network-manager-rule-destination"
+          />
+        </fpc-form-field>
+      </div>
+      @if (isInterfaceSupported()) {
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="nmRuleInterface"
+            i18n-label="@@network-manager-colInterface"
+            label="Interface"
+            i18n-hint="@@network-manager-interfaceHint"
+            hint="Only traffic arriving on this interface (e.g. a private network)."
+          >
+            <fpc-form-control
+              controlType="select"
+              controlId="nmRuleInterface"
+              name="nmRuleInterface"
+              [(ngModel)]="form().inInterface"
+              data-testid="network-manager-rule-interface"
+            >
+              <option value="">{{ anyInterfaceLabel }}</option>
+              @for (name of interfaces(); track name) {
+                <option [value]="name">{{ name }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+      <div class="col-12">
+        <fpc-form-field forId="nmRuleComment" i18n-label="@@network-manager-colComment" label="Comment">
+          <fpc-form-control
+            controlId="nmRuleComment"
+            name="nmRuleComment"
+            [(ngModel)]="form().comment"
+            maxLength="64"
+            data-testid="network-manager-rule-comment"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <p class="small text-body-secondary mt-3 mb-0" i18n="@@network-manager-protectedHint">
+    SSH and the node agent port stay reachable: rules that would block them are refused.
+  </p>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!isValid()"
+      (clicked)="submit()"
+      data-testid="network-manager-rule-submit"
+    >
+      <span i18n="@@network-manager-addRule">Add rule</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

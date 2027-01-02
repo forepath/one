@@ -1,3 +1,5 @@
+import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
@@ -7,8 +9,6 @@ import {
   configChangeCarrySourceRef,
   configChangePrimarySourceRef,
 } from '../utils/config-change-billing-source-ref.util';
-import { isUniqueConstraintViolation } from '../utils/postgres-unique-violation.util';
-import { applyUserTenantFilter, getRequiredTenantId } from '../utils/tenant-query.utils';
 
 /** Corrections that charged the used part of a period themselves (written by earlier versions only). */
 const PERIOD_CHARGE_ADJUSTMENT_KINDS = ['config_change_arrear', 'price_recalc_arrear', 'plan_price_migrate_arrear'];

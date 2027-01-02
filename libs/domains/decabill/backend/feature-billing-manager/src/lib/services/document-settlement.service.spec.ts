@@ -45,7 +45,14 @@ describe('DocumentSettlementService webhooks', () => {
     publishSupplierInvoicePaid: jest.fn(),
     publishSupplierInvoiceUnpaid: jest.fn(),
   };
-  const service = new DocumentSettlementService({} as never, undefined, undefined, publisher as never);
+  const service = new DocumentSettlementService(
+    {} as never,
+    undefined,
+    undefined,
+    publisher as never,
+    publisher as never,
+    publisher as never,
+  );
   const invoice = (patch: Record<string, unknown> = {}) => ({
     id: 'inv-1',
     userId: 'user-1',

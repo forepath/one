@@ -1,12 +1,13 @@
+import { isoToday } from '@forepath/decabill/backend/util-booking-date';
+import { publishAfterCommit } from '@forepath/shared/backend/util-database';
+import { addDays, addMonths } from '@forepath/shared/shared/util-iso-dates';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
 
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { publishAfterCommit } from '../../notifications/publish-after-commit';
+import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
 import { AccountingPeriodStatus, FiscalYearStatus } from '../constants/accounting.constants';
 import { AccountingFiscalYearEntity } from '../entities/accounting-fiscal-year.entity';
 import { AccountingPeriodEntity } from '../entities/accounting-period.entity';
-import { addDays, addMonths, isoToday } from '../utils/accounting-date.util';
 
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';
@@ -29,7 +30,7 @@ export class AccountingFiscalYearService {
     private readonly dataSource: DataSource,
     private readonly config: AccountingConfigService,
     private readonly charts: AccountingChartService,
-    @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly notifications?: AccountingEventsService,
   ) {}
 
   async listYears(manager?: EntityManager): Promise<AccountingFiscalYearEntity[]> {

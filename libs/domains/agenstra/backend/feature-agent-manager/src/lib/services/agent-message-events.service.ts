@@ -1,6 +1,6 @@
+import { AgentEventEnvelope } from '@forepath/agenstra/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { AgentEventEnvelope } from '../providers/agent-events.types';
 import { AgentMessageEventsRepository } from '../repositories/agent-message-events.repository';
 
 import { AgentChatSessionsService } from './agent-chat-sessions.service';

@@ -1,4 +1,5 @@
-import { CustomerType } from '../../constants/customer-type.constants';
+import { CustomerType } from '@decabill/profiles-api';
+
 import { SettlementType } from '../../constants/settlement.constants';
 import { DunningInterestRule } from '../constants/dunning.constants';
 import type { DunningCaseEntity } from '../entities/dunning-case.entity';

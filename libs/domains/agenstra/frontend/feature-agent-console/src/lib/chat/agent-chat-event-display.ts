@@ -6,10 +6,12 @@ import type {
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import type { FpcBadgeColor } from '@forepath/shared/frontend/ui-components';
 
+import { isHiddenTool } from '../contributors/tool-calls.registry';
+
 import { extractInteractionQueryPreviewText, extractThinkingPreviewText } from './agent-chat-response-markdown';
 import { resolveAgentChatToolDisplay } from './agent-chat-tool-display';
 
-/** Interactive OpenCode question / permission request embedded in a chat event row. */
+/** Interactive question / permission request embedded in a chat event row. */
 export interface AgentChatQuestionInteraction {
   questionId: string;
   prompt: string;
@@ -44,7 +46,7 @@ export interface AgentChatEventDisplayRow {
   displayTimestampMs: number;
   /** Correlates `toolCall` / `toolResult` envelopes for pairing. */
   toolCallId?: string;
-  /** OpenCode tool id (e.g. `read`, `bash`) when this row is a tool call/result. */
+  /** Tool id (e.g. `read`, `bash`) when this row is a tool call/result. */
   toolName?: string;
   /**
    * When set, the row shows paired tool call/result popovers (instead of a single details icon).
@@ -79,7 +81,7 @@ export const AGENT_CHAT_EVENT_KIND_LABELS: Record<AgentEventKind, string> = {
   error: $localize`:@@featureChat-agentEventKindError:Error`,
 };
 
-/** Badge label when a `question` row is actually an OpenCode permission prompt. */
+/** Badge label when a `question` row is actually a permission prompt. */
 export const AGENT_CHAT_PERMISSION_KIND_LABEL = $localize`:@@featureChat-agentEventKindPermission:Permission`;
 
 export function agentChatEventKindLabel(kind: AgentEventKind): string {
@@ -158,9 +160,9 @@ function previewString(value: string, maxChars: number): string {
   return `${t.slice(0, maxChars - 1)}...`;
 }
 
-/** OpenCode `question` tool parts duplicate the dedicated interactive `question` event, so omit them from tool rows. */
+/** Calls that the chat already shows in another way, such as questions with their answers, are no tool rows. */
 export function isInteractiveQuestionToolName(name: string | undefined): boolean {
-  return (name ?? '').trim().toLowerCase() === 'question';
+  return isHiddenTool(name ?? '');
 }
 
 /**
@@ -911,7 +913,7 @@ export function mapForwardedChatEventToDisplayRow(forwarded: {
     return null;
   }
 
-  // Suppress OpenCode step markers (legacy envelopes still in flight / history).
+  // Suppress step markers (legacy envelopes still in flight / history).
   if (envelope.kind === 'status') {
     const p = envelope.payload as { title?: unknown; message?: unknown };
     const title = typeof p.title === 'string' ? p.title.trim() : '';

@@ -16,8 +16,7 @@ export * from './lib/rate-limit.config';
 
 // Phase 2a: New exports
 export * from './lib/client-access.utils';
-export * from './lib/decorators/public.decorator';
-export * from './lib/decorators/users-roles.decorator';
+export * from './lib/access';
 export * from './lib/entities/authentication-type.enum';
 export * from './lib/entities/client-user.entity';
 export * from './lib/entities/client.entity.types';
@@ -35,14 +34,19 @@ export * from './lib/entities/user-webauthn-credential.entity';
 export * from './lib/entities/user-backup-code.entity';
 export * from './lib/entities/mcp-settings.entity';
 export * from './lib/entities/mcp-activity.entity';
-export * from './lib/user-role.utils';
 export * from './lib/password.service';
 export * from './lib/statistics.interface';
 export * from './lib/notification.interface';
 export * from './lib/user-deletion-guard.interface';
 export * from './lib/identity-notification.events';
 export * from './lib/identity-pat.scopes';
-export * from './lib/internal-mcp-request';
+export {
+  getExchangedPatUserId,
+  getInternalMcpBlockedAreas,
+  getInternalMcpUserId,
+  markExchangedPat,
+  markInternalMcpConnection,
+} from '@forepath/shared/backend/util-access';
 export * from './lib/socket-scope.utils';
 export * from './lib/email-dispatcher.interface';
 

@@ -4,6 +4,11 @@
   "sourceRoot": "libs/domains/decabill/frontend/data-access-portal/src",
   "prefix": "decabill",
   "projectType": "library",
-  "tags": ["domain:decabill", "scope:frontend", "type:data-access"],
+  "tags": [
+    "domain:decabill",
+    "scope:frontend",
+    "type:data-access",
+    "license:source-available"
+  ],
   "targets": {}
 }

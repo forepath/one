@@ -1,0 +1,47 @@
+@if (loading() && !cpuChart()) {
+  <div class="d-flex align-items-center gap-2 text-body-secondary p-3">
+    <fpc-spinner size="sm" />
+    <span i18n="@@container-manager-loadingStats">Loading resource history...</span>
+  </div>
+} @else if (cpuChart(); as chart) {
+  <fpc-panel-grid [columns]="2">
+    <fpc-panel [title]="cpuChartTitle" [span]="memoryChart() ? 1 : 2">
+      <ng-container *ngTemplateOutlet="history; context: { $implicit: chart }" />
+    </fpc-panel>
+    @if (memoryChart(); as memory) {
+      <fpc-panel [title]="memoryChartTitle">
+        <ng-container *ngTemplateOutlet="history; context: { $implicit: memory }" />
+      </fpc-panel>
+    }
+  </fpc-panel-grid>
+} @else {
+  <fpc-panel-grid [columns]="2"
+    ><fpc-panel [title]="cpuChartTitle"
+      ><fpc-empty-chart
+        [height]="chartHeight"
+        i18n-message="@@container-manager-noStatsHistory"
+        message="No resource history yet." /></fpc-panel
+    ><fpc-panel [title]="memoryChartTitle"
+      ><fpc-empty-chart
+        [height]="chartHeight"
+        i18n-message="@@container-manager-noStatsHistory"
+        message="No resource history yet." /></fpc-panel
+  ></fpc-panel-grid>
+}
+
+<ng-template #history let-chart>
+  <apx-chart
+    [series]="chart.series"
+    [chart]="chart.chart"
+    [colors]="chart.colors"
+    [stroke]="chart.stroke"
+    [fill]="chart.fill"
+    [dataLabels]="chart.dataLabels"
+    [xaxis]="chart.xaxis"
+    [yaxis]="chart.yaxis"
+    [grid]="chart.grid"
+    [legend]="chart.legend"
+    [tooltip]="chart.tooltip"
+    [responsive]="chart.responsive"
+  ></apx-chart>
+</ng-template>

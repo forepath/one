@@ -1,0 +1,22 @@
+{
+  "name": "@forepath/decabill/backend/list-included-addons",
+  "version": "0.0.1",
+  "license": "BUSL-1.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@decabill/alert-manager": "*",
+    "@decabill/antivirus": "*",
+    "@decabill/application-store": "*",
+    "@decabill/backup-manager": "*",
+    "@decabill/container-manager": "*",
+    "@decabill/dns-manager": "*",
+    "@decabill/domain-manager": "*",
+    "@decabill/interconnect": "*",
+    "@decabill/network-manager": "*",
+    "@decabill/update-manager": "*",
+    "@forepath/shared/backend/util-contributors": "*"
+  }
+}

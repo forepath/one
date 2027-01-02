@@ -1,23 +1,31 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import {
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
+import {
+  type CustomerRecord,
+  customerReferenceDisplayRows,
+  CUSTOMERS,
+  type CustomersApi,
+  CustomerType,
+} from '@decabill/profiles-api';
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
+import type { CollectionCaseData } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, Optional, Logger, NotFoundException } from '@nestjs/common';
+import { HtmlPdfRendererService } from '@forepath/shared/backend/util-html-pdf';
+import { Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { PDFDocument } from 'pdf-lib';
 
-import { CustomerType } from '../../constants/customer-type.constants';
-import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import type { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
-import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
-import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from '../../services/invoice-pdf-template.service';
 import { InvoicePdfService } from '../../services/invoice-pdf.service';
 import { InvoiceService } from '../../services/invoice.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
-import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
-import { customerReferenceDisplayRows } from '../../utils/customer-reference.utils';
 import { buildEpcQrDataUri } from '../../utils/epc-qr.util';
 import { formatPaymentReference } from '../../utils/payment-reference.util';
 import { DUNNING_FLAT_FEE_AMOUNT, DunningInterestRule } from '../constants/dunning.constants';
@@ -42,46 +50,6 @@ function interestBasis(language: OutputLanguage, rule: DunningInterestRule): str
     : BILLING_MESSAGES.translate(language, `dunning.interestBasis.${rule}`);
 }
 
-/** Data handed to collection providers (also stored as the case's JSON export). */
-export interface CollectionCaseData {
-  caseNumber: string;
-  handedOverAt: string;
-  currency: string;
-  creditor: { name: string; vatId: string; email: string | null; address: string[] };
-  debtor: {
-    customerType: string | null;
-    company: string | null;
-    firstName: string | null;
-    lastName: string | null;
-    email: string | null;
-    vatId: string | null;
-    address: string[];
-    country: string | null;
-  };
-  invoice: {
-    number: string | null;
-    issueDate: string | null;
-    dueDate: string | null;
-    totalGross: number;
-    outstanding: number;
-    paymentReference: string | null;
-  };
-  defaultSince: string | null;
-  charges: { open: number; flatFeeApplied: boolean; flatFeeAmount: number };
-  claimTotal: number;
-  notices: Array<{
-    number: string;
-    level: number;
-    levelName: string;
-    noticeDate: string;
-    deadline: string;
-    sentAt: string | null;
-    sentVia: string | null;
-    totalDue: number;
-  }>;
-  settlements: Array<{ date: string; type: string; amount: number }>;
-}
-
 /**
  * Documents of dunning and collection: notice PDFs (`customer/dunning`) and collection case files (`customer/collections`:
  * summary PDF with the invoice and all notices appended, plus a JSON export). Every file goes through the signed
@@ -99,16 +67,16 @@ export class DunningDocumentsService {
 
   constructor(
     private readonly invoiceTemplate: InvoicePdfTemplateService,
-    private readonly htmlRenderer: InvoicePdfHtmlRendererService,
+    private readonly htmlRenderer: HtmlPdfRendererService,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
-    private readonly issuerConfig: BillingIssuerConfigService,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
+    @Inject(ISSUER_PROFILES) private readonly issuerConfig: IssuerProfilesApi,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly noticesRepository: DunningNoticesRepository,
     private readonly invoiceService: InvoiceService,
     private readonly invoicePdfService: InvoicePdfService,
-    private readonly outputLanguage: BillingOutputLanguageService,
-    @Optional() private readonly platformSeal?: PlatformPdfSealService,
+    @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
+    @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
   /** Embedded platform seal (best effort) before archiving. */
@@ -298,7 +266,7 @@ export class DunningDocumentsService {
     dunningCase: DunningCaseEntity | null;
     notices: DunningNoticeEntity[];
     settlements: DocumentSettlementEntity[];
-    profile: CustomerProfileEntity | null;
+    profile: CustomerRecord | null;
     issuerView: { name: string; lines: string[]; vatId?: string; email?: string };
   }): CollectionCaseData {
     const { collectionCase, invoice, dunningCase, notices, settlements, profile, issuerView } = params;

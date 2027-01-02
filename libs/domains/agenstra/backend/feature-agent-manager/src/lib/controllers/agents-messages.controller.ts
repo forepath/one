@@ -1,3 +1,4 @@
+import { ServiceAccess } from '@forepath/identity/backend';
 import { Controller, Get, NotFoundException, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 
 import { LatestAgentMessageDto } from '../dto/latest-agent-message.dto';
@@ -6,6 +7,7 @@ import { AgentMessagesService } from '../services/agent-messages.service';
 /**
  * HTTP endpoints for agent message metadata (not full chat history).
  */
+@ServiceAccess()
 @Controller('agents')
 export class AgentsMessagesController {
   constructor(private readonly agentMessagesService: AgentMessagesService) {}

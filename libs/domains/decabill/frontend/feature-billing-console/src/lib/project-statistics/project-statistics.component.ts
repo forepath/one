@@ -9,6 +9,13 @@ import {
   type ProjectStatisticsResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
+  billingLocale,
+  formatBillingDate,
+  formatBillingDateRange,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
+import {
   FpcAlertComponent,
   FpcBadgeComponent,
   FpcDataTableComponent,
@@ -26,7 +33,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { finalize, type Subscription } from 'rxjs';
 
-import { billingLocale, formatBillingDate, formatBillingDateRange, formatBillingMoney } from '../billing-format';
 import {
   formatProjectMinutes,
   getInvoiceStatusBadgeTone,
@@ -35,7 +41,6 @@ import {
   getProjectStatusLabel,
 } from '../billing-status-labels';
 import { CostCenterChartComponent } from '../cost-centers/cost-center-chart/cost-center-chart.component';
-import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 
 import {
   formatProjectStatisticsPercent,

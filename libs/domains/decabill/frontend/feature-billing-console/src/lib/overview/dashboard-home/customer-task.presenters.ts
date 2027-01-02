@@ -1,9 +1,9 @@
 import type { CustomerTask } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingDate, formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
 
-import { formatBillingDate, formatBillingMoney } from '../../billing-format';
 import type { ContributorUiModule } from '../../contributors/contributor-ui.types';
 
-import type { CustomerTaskPresenter, CustomerTaskPresenters } from './customer-task.types';
+import type { CustomerTaskPresenter, CustomerTaskPresenters, CustomerTaskRecord } from './customer-task.types';
 
 export interface CustomerTaskRow {
   task: CustomerTask;
@@ -15,23 +15,23 @@ export interface CustomerTaskRow {
   severityLabel: string;
 }
 
-const text = (task: CustomerTask, key: string): string => String(task.params[key] ?? '').trim();
+const text = (task: CustomerTaskRecord, key: string): string => String(task.params[key] ?? '').trim();
 
 /** Page of the task's service, on the tab that solves it. */
-export function customerTaskServiceLink(task: CustomerTask, tab = 'details'): string {
+export function customerTaskServiceLink(task: CustomerTaskRecord, tab = 'details'): string {
   const [subscriptionId, itemId] = [text(task, 'subscriptionId'), text(task, 'serviceItemId')].map(encodeURIComponent);
 
   return subscriptionId && itemId ? `/subscriptions/${subscriptionId}/services/${itemId}/${tab}` : '/orders';
 }
 
 const joined = (...parts: string[]): string => parts.filter(Boolean).join(', ');
-const date = (task: CustomerTask, key: string): string => formatBillingDate(text(task, key), '');
-const expiry = (task: CustomerTask): string => {
+const date = (task: CustomerTaskRecord, key: string): string => formatBillingDate(text(task, key), '');
+const expiry = (task: CustomerTaskRecord): string => {
   const expiresAt = date(task, 'expiresAt');
 
   return expiresAt ? $localize`:@@featureOverview-taskExpires:Expires ${expiresAt}:date:` : '';
 };
-const invoiceMeta = (task: CustomerTask): string =>
+const invoiceMeta = (task: CustomerTaskRecord): string =>
   joined(formatBillingMoney(Number(text(task, 'amount')), text(task, 'currency')), date(task, 'dueDate'));
 const PRESENTERS: CustomerTaskPresenters = {
   'invoice.overdue': {

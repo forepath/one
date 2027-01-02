@@ -1,5 +1,6 @@
 import { inflateSync } from 'zlib';
 
+import { normalizeCustomerReference } from '@decabill/profiles-api';
 import { normalizeCurrency, isKnownCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PDFArray, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
@@ -8,7 +9,6 @@ import type {
   SupplierInvoiceParsePreviewLineDto,
   SupplierInvoiceParsePreviewResponseDto,
 } from '../dto/supplier-invoice.dto';
-import { normalizeCustomerReference } from '../utils/customer-reference.utils';
 
 /** Largest document the parser accepts (same as the supplier invoice upload limit). */
 export const E_INVOICE_PARSE_MAX_INPUT_BYTES = 15 * 1024 * 1024;

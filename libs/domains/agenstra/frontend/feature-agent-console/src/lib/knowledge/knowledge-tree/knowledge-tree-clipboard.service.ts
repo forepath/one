@@ -9,6 +9,7 @@ import {
   updateKnowledgeNodeFailure,
   updateKnowledgeNodeSuccess,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { suggestNumberedTitle } from '@forepath/agenstra/frontend/util-file-tree';
 import { Actions, ofType } from '@ngrx/effects';
 import {
   Observable,
@@ -23,8 +24,6 @@ import {
   of,
   take,
 } from 'rxjs';
-
-import { suggestNumberedTitle } from '../../file-editor/file-tree/file-tree-selection.util';
 
 import {
   type KnowledgeTreeClipboardEntry,

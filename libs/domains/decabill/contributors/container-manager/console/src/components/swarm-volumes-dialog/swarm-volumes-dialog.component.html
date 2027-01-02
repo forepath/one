@@ -1,0 +1,10 @@
+<decabill-swarm-stack-volumes-modal
+  [open]="context() !== null"
+  (openChange)="closeUnlessOpen($event)"
+  [volumes]="volumes()"
+  [servers]="context()?.servers ?? []"
+  [saveLabel]="saveLabel()"
+  [saving]="context()?.isSaving ?? false"
+  [error]="context()?.error ?? null"
+  (confirmed)="context()?.confirm($event)"
+/>

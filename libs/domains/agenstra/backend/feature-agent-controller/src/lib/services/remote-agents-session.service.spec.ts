@@ -1,9 +1,6 @@
 import { EventEmitter } from 'events';
 
-import { AuthenticationType } from '@forepath/identity/backend';
 import { createCorrelationAwareSocketIoClient } from '@forepath/shared/backend/util-http-context';
-
-import { createPinnedSocketAgent } from '../utils/client-endpoint-security';
 
 import { RemoteAgentsSessionService } from './remote-agents-session.service';
 
@@ -41,29 +38,26 @@ jest.mock('@forepath/shared/backend/util-http-context', () => ({
   }),
 }));
 
-jest.mock('../utils/client-endpoint-security', () => ({
-  validateClientEndpointWithDnsOrThrow: jest.fn().mockResolvedValue(undefined),
-  getClientEndpointTlsPolicy: jest.fn().mockReturnValue({ rejectUnauthorized: true }),
-  createPinnedSocketAgent: jest.fn().mockReturnValue({ pinned: true }),
-}));
-
 describe('RemoteAgentsSessionService.sendChatStreaming', () => {
   const clientId = '00000000-0000-4000-8000-000000000010';
   const agentId = '00000000-0000-4000-8000-000000000020';
+  const agentManagers = {
+    getAuthorization: jest.fn(async () => 'Bearer key'),
+    assertAddress: jest.fn(async () => undefined),
+    secure: jest.fn(() => ({ rejectUnauthorized: true, agent: { pinned: true } })),
+  };
   let service: RemoteAgentsSessionService;
 
   beforeEach(() => {
     fakeSocket = new FakeRemoteSocket();
     service = new RemoteAgentsSessionService(
       {
-        findByIdOrThrow: jest.fn().mockResolvedValue({
+        getById: jest.fn().mockResolvedValue({
           id: clientId,
           endpoint: 'http://manager:3000/api',
-          authenticationType: AuthenticationType.API_KEY,
-          apiKey: 'key',
         }),
       } as any,
-      {} as any,
+      agentManagers as any,
       { findByClientAndAgent: jest.fn().mockResolvedValue({ password: 'pw' }) } as any,
       { recordChatInput: jest.fn(), recordChatOutput: jest.fn() } as any,
     );
@@ -155,6 +149,7 @@ describe('RemoteAgentsSessionService.sendChatStreaming', () => {
     expect(
       calls.every(([, options]: [string, { agent?: unknown }]) => (options.agent as { pinned?: boolean })?.pinned),
     ).toBe(true);
-    expect(createPinnedSocketAgent).toHaveBeenCalledWith(expect.stringContaining('/socket/agents'), true);
+    expect(agentManagers.assertAddress).toHaveBeenCalledWith('http://manager:3000/api');
+    expect(agentManagers.secure).toHaveBeenCalledWith(expect.stringContaining('/socket/agents'), expect.anything());
   });
 });

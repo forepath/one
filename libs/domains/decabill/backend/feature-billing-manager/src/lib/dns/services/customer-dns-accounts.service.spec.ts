@@ -1,13 +1,13 @@
+import { DnsProviderError } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { IsNull, Not } from 'typeorm';
 
 import { CustomerDnsAccountEntity } from '../entities/customer-dns-account.entity';
 import { DnsZoneEntity } from '../entities/dns-zone.entity';
-import { DnsProviderError } from '../providers/dns-provider.interface';
 
 import { CustomerDnsAccountsService } from './customer-dns-accounts.service';
 
-jest.mock('../../utils/tenant-query.utils', () => ({ getRequiredTenantId: () => 'default' }));
+jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({ getRequiredTenantId: () => 'default' }));
 
 const ID = '7f3a1c52-6f0f-4f0c-9d5e-0a2f5b1f9c11';
 const flush = () => new Promise((resolve) => setImmediate(resolve));
@@ -68,6 +68,7 @@ describe('CustomerDnsAccountsService', () => {
     updatedAt: new Date(),
     ...overrides,
   });
+  const plans = { assertExists: jest.fn(), listNames: jest.fn(), listAccountModes: jest.fn() };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -83,6 +84,7 @@ describe('CustomerDnsAccountsService', () => {
     audit.log.mockResolvedValue(undefined);
     service = new CustomerDnsAccountsService(
       dataSource as never,
+      plans,
       factory as never,
       {} as never,
       publisher as never,

@@ -3,6 +3,7 @@ import { FileStorageScope } from '@forepath/shared/backend/util-file-storage';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Brackets, FindOperator, In, IsNull } from 'typeorm';
 
+import { createTestTenants } from '../../testing/tenants.testing';
 import { JournalEntryKind, JournalLinkRole, JournalSourceType } from '../constants/accounting.constants';
 import { AccountingBankImportEntity } from '../entities/accounting-bank-import.entity';
 import { AccountingBankTransactionEntity } from '../entities/accounting-bank-transaction.entity';
@@ -189,7 +190,7 @@ describe('AccountingAdminService', () => {
     writeAccountingReceiptFile: jest.fn(),
     readAccountingReceiptFile: jest.fn(async () => Buffer.from('%PDF')),
   };
-  const storedFileRegistry = { registerFromBuffer: jest.fn(async () => ({ id: 'sf-1' })) };
+  const storedFileRegistry = { registerFromBuffer: jest.fn(async () => ({ id: 'sf-1' })), findById: jest.fn() };
   const references = {
     labels: jest.fn(async (): Promise<Map<string, string>> => new Map()),
     resolve: jest.fn(async (_type: string, input: string) => input),
@@ -250,7 +251,7 @@ describe('AccountingAdminService', () => {
   });
 
   describe('scope utilities', () => {
-    const globalViews = { isGlobalViewsAllowedForTenant: jest.fn((tenant: string) => tenant === 'default') };
+    const globalViews = createTestTenants({ isGlobalViewsAllowed: jest.fn((tenant: string) => tenant === 'default') });
 
     it('assertGlobalAccounting refuses tenants without global views', () => {
       runWithTenantId('acme', () => {
@@ -453,19 +454,16 @@ describe('AccountingAdminService', () => {
     });
 
     it('serves receipts only to their tenant or global operators', async () => {
-      dataSource.query.mockResolvedValue([
-        {
-          storage_key: 'other/2026-03/123e4567-e89b-12d3-a456-426614174000-abcdef012345-Beleg.pdf',
-          tenant_id: 'other',
-        },
-      ]);
+      storedFileRegistry.findById.mockResolvedValue({
+        storageKey: 'other/2026-03/123e4567-e89b-12d3-a456-426614174000-abcdef012345-Beleg.pdf',
+        tenantId: 'other',
+      });
 
       await expect(service.downloadReceipt('sf-9', tenantScope)).rejects.toBeInstanceOf(NotFoundException);
       expect(fileStorage.readAccountingReceiptFile).not.toHaveBeenCalled();
-      expect(dataSource.query).toHaveBeenCalledWith(expect.stringContaining('scope = $2'), [
-        'sf-9',
-        FileStorageScope.accountingReceipts,
-      ]);
+      expect(storedFileRegistry.findById).toHaveBeenCalledWith('sf-9', {
+        scopes: [FileStorageScope.accountingReceipts],
+      });
 
       await expect(service.downloadReceipt('sf-9', globalAll)).resolves.toEqual(
         expect.objectContaining({ fileName: 'Beleg.pdf' }),

@@ -1,0 +1,25 @@
+{
+  "name": "@decabill/search-console",
+  "version": "0.0.1",
+  "license": "BUSL-1.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "dependencies": {
+    "@angular/common": "22.2.7",
+    "@angular/core": "22.2.7",
+    "@angular/router": "22.2.7",
+    "@decabill/search-api": "*",
+    "@forepath/decabill/frontend/util-contributor-host": "*",
+    "@forepath/shared/frontend/ui-components": "*",
+    "@forepath/shared/frontend/util-contributor-ui": "*",
+    "rxjs": "7.8.2"
+  }
+}

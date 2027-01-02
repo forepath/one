@@ -3,27 +3,14 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
 import { AgentMessageEntity } from '../entities/agent-message.entity';
-import { AgentEntity } from '../entities/agent.entity';
 
 import { AgentMessagesRepository } from './agent-messages.repository';
 
 describe('AgentMessagesRepository', () => {
   let repository: AgentMessagesRepository;
-  const mockAgent: AgentEntity = {
-    id: 'agent-uuid-123',
-    name: 'Test Agent',
-    description: 'Test Description',
-    hashedPassword: 'hashed-password',
-    containerId: 'container-id-123',
-    volumePath: '/opt/agents/test-volume-uuid',
-    agentType: 'opencode',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
   const mockMessage: AgentMessageEntity = {
     id: 'message-uuid-123',
     agentId: 'agent-uuid-123',
-    agent: mockAgent,
     chatSessionId: 'primary-chat-id',
     chatSession: {
       id: 'primary-chat-id',
@@ -120,7 +107,6 @@ describe('AgentMessagesRepository', () => {
         take: 50,
         skip: 0,
         order: { createdAt: 'ASC' },
-        relations: { agent: true },
       });
     });
 
@@ -136,7 +122,6 @@ describe('AgentMessagesRepository', () => {
         take: 50,
         skip: 0,
         order: { createdAt: 'ASC' },
-        relations: { agent: true },
       });
     });
   });
@@ -236,7 +221,6 @@ describe('AgentMessagesRepository', () => {
         take: 50,
         skip: 0,
         order: { createdAt: 'DESC' },
-        relations: { agent: true },
       });
     });
 
@@ -251,7 +235,6 @@ describe('AgentMessagesRepository', () => {
         take: 50,
         skip: 0,
         order: { createdAt: 'DESC' },
-        relations: { agent: true },
       });
     });
   });

@@ -8,6 +8,8 @@ import {
   type CatalogPricePreview,
   type CatalogPriceTargetType,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { formatBillingMoney } from '@forepath/decabill/frontend/ui-billing-format';
+import { CurrencySelectComponent } from '@forepath/decabill/frontend/ui-currency';
 import {
   FpcBadgeComponent,
   FpcFormControlComponent,
@@ -17,9 +19,6 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
-
-import { formatBillingMoney } from '../../billing-format';
-import { CurrencySelectComponent } from '../currency-select/currency-select.component';
 
 /** One editor row: currency code and amount as typed (`fpc-form-control` emits strings). */
 export interface CatalogPriceRow {

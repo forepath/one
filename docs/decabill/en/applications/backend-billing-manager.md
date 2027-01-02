@@ -62,9 +62,9 @@ The same container image runs different responsibilities based on `QUEUE_ROLE`:
 
 ### `worker`
 
-- Consumes BullMQ jobs from the **`billing`** queue
+- Consumes BullMQ jobs from all queues (see [Background Jobs](../deployment/background-jobs.md#queues))
 - Processes unit jobs enqueued by coordinators (billing, expiration, invoices, reminders, backorder retry, subscription item update, admin bill-now)
-- Respects `QUEUE_WORKER_CONCURRENCY` (default **5**)
+- Runs a number of parallel jobs per queue (`QUEUE_WORKER_CONCURRENCY_<QUEUE>`)
 
 ### `scheduler`
 
@@ -74,7 +74,7 @@ The same container image runs different responsibilities based on `QUEUE_ROLE`:
 ### `all`
 
 - Combines API, scheduler, and worker for local development
-- Enables Bull Board by default when not explicitly disabled
+- May expose Bull Board when enabled
 
 Docker Compose runs three containers (`backend-billing-manager`, `backend-billing-manager-worker`, `backend-billing-manager-scheduler`) sharing **`decabill-billing-api`**.
 
@@ -196,7 +196,7 @@ Published client package: `@forepath/decabill-billing-manager-client` (generated
 When enabled on an API or `all` process:
 
 - URL: `http://localhost:3200/admin/queues`
-- Default credentials: `admin` / `bullmq` (override with `QUEUE_BULL_BOARD_USERNAME` and `QUEUE_BULL_BOARD_PASSWORD`)
+- Credentials: `QUEUE_BULL_BOARD_USERNAME` (default `admin`) and your `QUEUE_BULL_BOARD_PASSWORD`
 
 Disable in production unless tightly access-controlled.
 
@@ -219,7 +219,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [GNU Affero General Public License](https://www.gnu.org/licenses/agpl-3.0.html) for more details.
 
-**Note**: This component is sublicensed under AGPL-3.0, while other Decabill components (such as the billing console) may use different licenses. Modifications and derivative works of this backend must remain under AGPL-3.0 and must be made available to users, including when accessed over a network.
+**Note**: This component is licensed under AGPL-3.0, while other Decabill components (such as the billing console) may use different licenses. Modifications and derivative works of this backend must remain under AGPL-3.0 and must be made available to users, including when accessed over a network.
 
 ---
 

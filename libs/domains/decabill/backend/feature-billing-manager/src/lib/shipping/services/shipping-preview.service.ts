@@ -1,9 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { CUSTOMER_CURRENCIES, type CustomerCurrenciesApi } from '@decabill/profiles-api';
+import { Inject, BadRequestException, Injectable } from '@nestjs/common';
 
 import { CartItemKind } from '../../cart/constants/cart.constants';
 import { CartsRepository } from '../../cart/repositories/carts.repository';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
-import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { CustomerDeliveryAddressesRepository } from '../../shop/repositories/customer-delivery-addresses.repository';
 import { ShopCatalogService } from '../../shop/services/shop-catalog.service';
 import type { ShippingPreviewDto, ShippingPreviewQueryDto } from '../dto/shipping.dto';
@@ -28,7 +28,7 @@ export class ShippingPreviewService {
     private readonly carts: CartsRepository,
     private readonly deliveryAddresses: CustomerDeliveryAddressesRepository,
     private readonly servicePlans: ServicePlansRepository,
-    private readonly customerCurrency: CustomerCurrencyService,
+    @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency: CustomerCurrenciesApi,
   ) {}
 
   async preview(userId: string, query: ShippingPreviewQueryDto): Promise<ShippingPreviewDto> {

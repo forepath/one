@@ -1,3 +1,4 @@
+import { RequireInteractiveSession } from '@forepath/shared/backend/util-access';
 import {
   Body,
   Controller,
@@ -15,7 +16,6 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { Request } from 'express';
 
-import { RequireInteractiveSession } from '../decorators/require-scopes.decorator';
 import { AppAuthorizationDecisionDto, AppAuthorizationRequestQueryDto } from '../dto/auth/identity-app.dto';
 import { UsersAuthGuard, type AuthenticatedUsersRequestUser } from '../guards/users-auth.guard';
 import { toSecondFactorProof } from '../services/auth.service';

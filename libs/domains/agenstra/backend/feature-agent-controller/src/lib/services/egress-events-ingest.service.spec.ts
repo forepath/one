@@ -33,7 +33,7 @@ describe('EgressEventsIngestService', () => {
   let proxy: Record<string, jest.Mock>;
   let statistics: Record<string, jest.Mock>;
   let publisher: Record<string, jest.Mock>;
-  let syncTargets: Record<string, jest.Mock>;
+  let assistantConfigurations: Record<string, jest.Mock>;
   let service: EgressEventsIngestService;
 
   beforeEach(() => {
@@ -43,22 +43,22 @@ describe('EgressEventsIngestService', () => {
       save: jest.fn(async (value: unknown) => value),
       find: jest.fn().mockResolvedValue([]),
     };
-    clients = { findAllIds: jest.fn().mockResolvedValue(['c1', 'c2', 'c3']) };
+    clients = { listIds: jest.fn().mockResolvedValue(['c1', 'c2', 'c3']) };
     proxy = { listClientEgressEvents: jest.fn() };
     statistics = {
       recordEgressEvents: jest.fn(async (_clientId: string, events: Array<{ seq: string }>) =>
         events.map((entry) => ({ sourceSeq: entry.seq })),
       ),
     };
-    publisher = { publishEgressDecision: jest.fn(), publishEgressGuardFailed: jest.fn() };
-    syncTargets = { markAgentPending: jest.fn().mockResolvedValue(undefined) };
+    publisher = { publish: jest.fn() };
+    assistantConfigurations = { markPending: jest.fn().mockResolvedValue(undefined) };
     service = new EgressEventsIngestService(
       cursors as never,
       clients as never,
       proxy as never,
       statistics as never,
       publisher as never,
-      syncTargets as never,
+      assistantConfigurations as never,
     );
   });
 
@@ -77,11 +77,13 @@ describe('EgressEventsIngestService', () => {
     expect(proxy.listClientEgressEvents).toHaveBeenNthCalledWith(1, 'c1', '10', 500);
     expect(proxy.listClientEgressEvents).toHaveBeenNthCalledWith(2, 'c1', '12', 500);
     expect(cursors.save).toHaveBeenCalledWith(expect.objectContaining({ lastSeq: '12', lastError: null }));
-    expect(publisher.publishEgressDecision).toHaveBeenCalledTimes(1);
-    expect(publisher.publishEgressDecision).toHaveBeenCalledWith(
+    expect(publisher.publish).toHaveBeenCalledTimes(1);
+    expect(publisher.publish).toHaveBeenCalledWith(
       'egress.blocked',
-      'c1',
-      expect.objectContaining({ host: 'example.org', count: 2, rule: 'deny_host' }),
+      expect.objectContaining({
+        clientId: 'c1',
+        data: expect.objectContaining({ host: 'example.org', count: 2, rule: 'deny_host' }),
+      }),
     );
   });
 
@@ -96,12 +98,15 @@ describe('EgressEventsIngestService', () => {
 
     await service.ingestClient('c1');
 
-    const blocked = publisher.publishEgressDecision.mock.calls.filter((call) => call[0] === 'egress.blocked');
+    const blocked = publisher.publish.mock.calls.filter((call) => call[0] === 'egress.blocked');
 
     expect(blocked).toHaveLength(25);
-    expect(blocked[0][2]).toEqual(expect.objectContaining({ host: 'h0.example', count: 7 }));
-    expect(blocked[24][2]).toEqual(expect.objectContaining({ omittedDecisions: 5 }));
-    expect(publisher.publishEgressDecision).toHaveBeenCalledWith('egress.observed', 'c1', expect.any(Object));
+    expect(blocked[0][1].data).toEqual(expect.objectContaining({ host: 'h0.example', count: 7 }));
+    expect(blocked[24][1].data).toEqual(expect.objectContaining({ omittedDecisions: 5 }));
+    expect(publisher.publish).toHaveBeenCalledWith(
+      'egress.observed',
+      expect.objectContaining({ clientId: 'c1', data: expect.any(Object) }),
+    );
   });
 
   it('skips notifications for rows that were already ingested', async () => {
@@ -110,7 +115,7 @@ describe('EgressEventsIngestService', () => {
 
     await service.ingestClient('c1');
 
-    expect(publisher.publishEgressDecision).not.toHaveBeenCalled();
+    expect(publisher.publish).not.toHaveBeenCalled();
   });
 
   it('notifies guard failures and re-syncs recovered guards', async () => {
@@ -137,9 +142,9 @@ describe('EgressEventsIngestService', () => {
 
     await service.ingestClient('c1');
 
-    expect(publisher.publishEgressGuardFailed).toHaveBeenCalledTimes(2);
-    expect(syncTargets.markAgentPending).toHaveBeenCalledTimes(1);
-    expect(syncTargets.markAgentPending).toHaveBeenCalledWith('c1', 'agent-1');
+    expect(publisher.publish.mock.calls.map(([type]) => type)).toEqual(['egress.guard_failed', 'egress.guard_failed']);
+    expect(assistantConfigurations.markPending).toHaveBeenCalledTimes(1);
+    expect(assistantConfigurations.markPending).toHaveBeenCalledWith('c1', 'agent-1');
   });
 
   it('records errors on the cursor (older managers without the feed)', async () => {

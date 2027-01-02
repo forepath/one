@@ -1,4 +1,30 @@
 import {
+  AGENT_DETAILS,
+  type AgentDetailsApi,
+  AGENTS,
+  type AgentsApi,
+  DEFAULT_ASSISTANT_TYPE,
+  ENVIRONMENT_PROGRESS,
+  ENVIRONMENT_PROGRESS_EVENT,
+  type EnvironmentProgressApi,
+  type EnvironmentProgressDto,
+} from '@agenstra/agents-api';
+import {
+  AgentEventEnvelope,
+  AgentInteractionQueryPayload,
+  AgentResponseMode,
+  AgentResponseObject,
+  AppliedFilterInfo,
+  ASSISTANTS,
+  type AssistantsApi,
+  FilterApplicationResult,
+  FilterContext,
+  FilterDirection,
+  isChatPlanResumeSessionSuffix,
+  isReservedChatResumeSessionSuffix,
+  isUnattendedAutomationResumeSessionSuffix,
+} from '@forepath/agenstra/backend/util-contributor-host';
+import {
   AGENSTRA_WORKSPACE_MOUNT_ROOT,
   AGENT_DEPLOYMENT_REQUEST_EVENT,
   AGENT_HANDOFF_REQUEST_EVENT,
@@ -21,8 +47,9 @@ import {
   type AgentTaskControllerResponse,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import { authenticateServiceSocket, OidcTokenVerifier } from '@forepath/identity/backend';
+import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
-import { BadRequestException, Logger, NotFoundException, OnModuleInit, Optional } from '@nestjs/common';
+import { BadRequestException, Logger, NotFoundException, OnModuleInit, Optional, Inject } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -45,27 +72,9 @@ import {
   AGENT_DEPLOYMENT_REQUEST_TIMEOUT_MS,
 } from '../constants/agent-context.constants';
 import { GIT_STATE_CHANGED_EVENT, toolMayMutateGitWorkspace } from '../constants/agent-git-state.constants';
-import {
-  isChatPlanResumeSessionSuffix,
-  isReservedChatResumeSessionSuffix,
-  isUnattendedAutomationResumeSessionSuffix,
-} from '../constants/chat-session.constants';
-import { ENVIRONMENT_PROGRESS_EVENT } from '../constants/environment-progress.constants';
-import type { EnvironmentProgressDto } from '../dto/environment-progress.dto';
+import { ASSISTANT_CONFIG_SYNCED_MESSAGE } from '../constants/assistant-names.constants';
 import type { AgentMessageAttachmentJson } from '../entities/agent-message.entity';
-import { AgentEventEnvelope, AgentInteractionQueryPayload, AgentResponseMode } from '../providers/agent-events.types';
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { AgentResponseObject } from '../providers/agent-provider.interface';
 import { ChatFilterFactory } from '../providers/chat-filter.factory';
-import {
-  AppliedFilterInfo,
-  FilterApplicationResult,
-  FilterContext,
-  FilterDirection,
-} from '../providers/chat-filter.interface';
-import { OpenCodeConfigSyncService } from '../providers/opencode/opencode-config-sync.service';
-import { OpenCodePtyService } from '../providers/opencode/opencode-pty.service';
-import { AgentsRepository } from '../repositories/agents.repository';
 import { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
 import { AgentClientToolsApiService } from '../services/agent-client-tools-api.service';
 import { AgentContextApiService } from '../services/agent-context-api.service';
@@ -80,10 +89,10 @@ import { AgentMessageEventsService } from '../services/agent-message-events.serv
 import { AgentMessagesService } from '../services/agent-messages.service';
 import { AgentSessionHydrationService } from '../services/agent-session-hydration.service';
 import { AgentTasksApiService } from '../services/agent-tasks-api.service';
-import { AgentsService } from '../services/agents.service';
+import { AgentTerminalsService } from '../services/agent-terminals.service';
 import { DockerService } from '../services/docker.service';
-import { EnvironmentProgressService } from '../services/environment-progress.service';
 import { PromptContextComposerService } from '../services/prompt-context-composer.service';
+import { WaitingLinesService } from '../services/waiting-lines.service';
 import { WorkspaceChangeNotifierService } from '../services/workspace-change-notifier.service';
 import type {
   AgentContextAccessMode,
@@ -365,6 +374,7 @@ function toAgentEventEnvelopeBase(
  * Handles WebSocket connections, authentication, and chat message broadcasting.
  * Authenticates sessions exclusively against the database-backed agent management system.
  */
+@LiveConnection({ access: 'service' })
 @WebSocketGateway({
   namespace: process.env.WEBSOCKET_NAMESPACE || 'socket/agents',
   cors: {
@@ -402,21 +412,20 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
   private readonly intervalMs = parseInt(process.env.CONTAINER_STATS_SCHEDULER_INTERVAL ?? '15000', 10);
 
   constructor(
-    private readonly agentsService: AgentsService,
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENT_DETAILS) private readonly agentDetails: AgentDetailsApi,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly dockerService: DockerService,
-    private readonly openCodePtyService: OpenCodePtyService,
+    private readonly terminals: AgentTerminalsService,
     private readonly agentMessagesService: AgentMessagesService,
     private readonly agentMessageEventsService: AgentMessageEventsService,
     private readonly agentChatSessionsService: AgentChatSessionsService,
-    private readonly agentProviderFactory: AgentProviderFactory,
+    @Inject(ASSISTANTS) private readonly agentProviderFactory: AssistantsApi,
     private readonly chatFilterFactory: ChatFilterFactory,
     private readonly promptContextComposer: PromptContextComposerService,
     private readonly agentSessionHydrationService: AgentSessionHydrationService,
     private readonly gitStateBroadcast: AgentGitStateBroadcastService,
     private readonly workspaceChangeNotifier: WorkspaceChangeNotifierService,
-    @Optional() private readonly environmentProgress?: EnvironmentProgressService,
-    @Optional() private readonly openCodeConfigSync?: OpenCodeConfigSyncService,
+    @Optional() @Inject(ENVIRONMENT_PROGRESS) private readonly environmentProgress?: EnvironmentProgressApi,
     @Optional() private readonly agentEgress?: AgentEgressService,
     @Optional() private readonly contextTickets?: AgentContextTicketsService,
     @Optional() private readonly contextMcp?: AgentContextMcpService,
@@ -427,7 +436,10 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     @Optional() private readonly graphReferences?: AgentGraphReferencesService,
     @Optional() private readonly agentDeploymentsApi?: AgentDeploymentsApiService,
     @Optional() private readonly agentClientToolsApi?: AgentClientToolsApiService,
-  ) {}
+    @Optional() waitingLines?: WaitingLinesService,
+  ) {
+    waitingLines?.register('chats', this.chatTurnQueue);
+  }
 
   /**
    * Service authentication on the handshake (same credentials as the HTTP API: static API key or OIDC access token
@@ -456,9 +468,6 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
   }
 
   onModuleInit(): void {
-    this.openCodeConfigSync?.registerConfigSyncedBroadcaster((agentId) => {
-      this.broadcastToAllSockets('opencodeConfigSynced', createSuccessResponse({ agentId }));
-    });
     this.agentEgress?.registerStatusChangedBroadcaster((agentId) => {
       void this.broadcastEgressStatusChanged(agentId);
     });
@@ -529,7 +538,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     if (sessionIds) {
       const ptySessionKeys = [...sessionIds].map((sessionId) => this.terminalPtySessionKey(socket.id, sessionId));
 
-      void this.openCodePtyService.closeAll(ptySessionKeys).catch((error) => {
+      void this.terminals.closeAll(ptySessionKeys).catch((error) => {
         const err = error as { message?: string };
 
         this.logger.warn(`Failed to close terminal sessions on disconnect: ${err.message}`);
@@ -610,6 +619,11 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     if (successCount > 0) {
       this.logger.debug(`Broadcasted ${event} to ${successCount} client(s) for agent ${agentUuid}`);
     }
+  }
+
+  /** Every console shows at once what the assistant of the environment has now. */
+  broadcastConfigurationApplied(agentId: string): void {
+    this.broadcastToAllSockets(ASSISTANT_CONFIG_SYNCED_MESSAGE, createSuccessResponse({ agentId }));
   }
 
   /**
@@ -967,7 +981,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
   /**
    * Persist + broadcast status frames that mark question/permission prompts as answered.
    * Required so reload does not re-offer prompts that were already replied via HTTP
-   * (OpenCode does not always emit a durable `*.replied` event for those).
+   * (assistants do not always emit a durable `*.replied` event for those).
    */
   publishInteractionAnswered(agentId: string, questionIds: string[], message?: string): void {
     const uniqueIds = [...new Set(questionIds.map((id) => id.trim()).filter(Boolean))];
@@ -1183,7 +1197,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     }
 
     if (isReservedChatResumeSessionSuffix(data.resumeSessionSuffix)) {
-      // Ignore chatId: reserved suffixes are isolated OpenCode sessions, not user chat rows.
+      // Ignore chatId: reserved suffixes are isolated sessions of the assistant, not user chat rows.
       return {
         resumeSessionSuffix: data.resumeSessionSuffix,
         chatSessionId: undefined,
@@ -1805,7 +1819,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       }
 
       // Verify credentials
-      const isValid = await this.agentsService.verifyCredentials(agentUuid, password);
+      const isValid = await this.agentsRepository.verifyCredentials(agentUuid, password);
 
       if (!isValid) {
         socket.emit('loginError', createErrorResponse('Invalid credentials', 'INVALID_CREDENTIALS'));
@@ -1822,7 +1836,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       this.authenticatedClients.set(socket.id, agentUuid);
 
       // Get agent details for welcome message
-      const agent = await this.agentsService.findOne(agentUuid);
+      const agent = await this.agentDetails.getDetails(agentUuid);
 
       socket.emit(
         'loginSuccess',
@@ -2309,7 +2323,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
 
         if (containerId) {
           try {
-            const provider = this.agentProviderFactory.getProvider(entity.agentType || 'opencode');
+            const provider = this.agentProviderFactory.getProvider(entity.agentType || DEFAULT_ASSISTANT_TYPE);
 
             await provider.sendInitialization(agentUuid, containerId, { model: data.model });
             this.logger.debug(`Sent initialization message to agent ${agentUuid}`);
@@ -2437,7 +2451,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       }
 
       // Get agent details for display
-      const agent = await this.agentsService.findOne(agentUuid);
+      const agent = await this.agentDetails.getDetails(agentUuid);
 
       this.logger.log(`Agent ${agent.name} (${agentUuid}) says: ${message}`);
 
@@ -2449,7 +2463,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       if (containerId) {
         // Get the appropriate provider based on agent type
         try {
-          const provider = this.agentProviderFactory.getProvider(entity.agentType || 'opencode');
+          const provider = this.agentProviderFactory.getProvider(entity.agentType || DEFAULT_ASSISTANT_TYPE);
           const supportsStreaming =
             wantsStream &&
             responseMode !== 'sync' &&
@@ -2791,7 +2805,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     } finally {
       releaseChatTurn?.();
 
-      // A context ticket only serves the turn it was minted for: copies (e.g. from the OpenCode session store)
+      // A context ticket only serves the turn it was minted for: copies (e.g. from the session store of the assistant)
       // are useless afterwards. "Allow for this chat" grants stay with the chat session.
       if (contextTicket) {
         this.contextTickets?.revoke(contextTicket.ticket);
@@ -2819,9 +2833,9 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     let workingDirectory = DEFAULT_AGENT_WORKSPACE_ROOT;
 
     try {
-      // OpenCode is the only harness; its working directory does not depend on the agent row.
+      // The working directory of the default assistant does not depend on the agent row.
       workingDirectory = normalizeWorkspaceRoot(
-        this.agentProviderFactory.getProvider('opencode').getBasePath?.() || workingDirectory,
+        this.agentProviderFactory.getProvider(DEFAULT_ASSISTANT_TYPE).getBasePath?.() || workingDirectory,
       );
     } catch {
       // Provider not registered (tests): default working directory.
@@ -2909,7 +2923,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       });
 
     try {
-      const agent = await this.agentsService.findOne(agentUuid);
+      const agent = await this.agentDetails.getDetails(agentUuid);
       const entity = await this.agentsRepository.findById(agentUuid);
       const containerId = entity?.containerId;
 
@@ -2926,7 +2940,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
         return;
       }
 
-      const provider = this.agentProviderFactory.getProvider(entity.agentType || 'opencode');
+      const provider = this.agentProviderFactory.getProvider(entity.agentType || DEFAULT_ASSISTANT_TYPE);
       const rawResponse = await runWithTimeout(
         provider.sendMessage(agent.id, containerId, composed, {
           model: data.model,
@@ -3135,7 +3149,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       });
 
     try {
-      const agent = await this.agentsService.findOne(agentUuid);
+      const agent = await this.agentDetails.getDetails(agentUuid);
       const entity = await this.agentsRepository.findById(agentUuid);
       const containerId = entity?.containerId;
 
@@ -3152,7 +3166,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
         return;
       }
 
-      const provider = this.agentProviderFactory.getProvider(entity.agentType || 'opencode');
+      const provider = this.agentProviderFactory.getProvider(entity.agentType || DEFAULT_ASSISTANT_TYPE);
       const rawResponse = await runWithTimeout(
         provider.sendMessage(agent.id, containerId, composed, {
           model: data.model,
@@ -3310,7 +3324,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
 
     try {
       // Get agent details for logging
-      const agent = await this.agentsService.findOne(agentUuid);
+      const agent = await this.agentDetails.getDetails(agentUuid);
 
       this.logger.log(`Agent ${agent.name} (${agentUuid}) updated file ${filePath} on socket ${socket.id}`);
 
@@ -3355,7 +3369,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
 
       try {
         // Get agent details for logging
-        const agent = await this.agentsService.findOne(agentUuid);
+        const agent = await this.agentDetails.getDetails(agentUuid);
 
         this.logger.log(`Agent ${agent.name} (${agentUuid}) logged out from socket ${socket.id}`);
 
@@ -3454,7 +3468,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       };
 
       try {
-        await this.openCodePtyService.open(
+        await this.terminals.open(
           agentUuid,
           containerId,
           ptySessionKey,
@@ -3533,7 +3547,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     }
 
     try {
-      await this.openCodePtyService.write(this.terminalPtySessionKey(socket.id, sessionId), inputData);
+      await this.terminals.write(this.terminalPtySessionKey(socket.id, sessionId), inputData);
     } catch (error) {
       const err = error as { message?: string };
 
@@ -3547,7 +3561,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
   }
 
   /**
-   * Handle terminal resize (cols/rows forwarded to OpenCode PTY).
+   * Handle terminal resize (cols/rows forwarded to the terminal).
    */
   @SubscribeMessage('terminalResize')
   async handleTerminalResize(@MessageBody() data: TerminalResizePayload, @ConnectedSocket() socket: Socket) {
@@ -3576,7 +3590,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     }
 
     try {
-      await this.openCodePtyService.resize(this.terminalPtySessionKey(socket.id, sessionId), cols, rows);
+      await this.terminals.resize(this.terminalPtySessionKey(socket.id, sessionId), cols, rows);
     } catch (error) {
       const err = error as { message?: string };
 
@@ -3620,7 +3634,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     }
 
     try {
-      await this.openCodePtyService.close(this.terminalPtySessionKey(socket.id, sessionId));
+      await this.terminals.close(this.terminalPtySessionKey(socket.id, sessionId));
       this.notifyTerminalClosed(socket, sessionId);
       this.logger.log(`Closed terminal session ${sessionId} for agent ${agentUuid} on socket ${socket.id}`);
     } catch (error) {

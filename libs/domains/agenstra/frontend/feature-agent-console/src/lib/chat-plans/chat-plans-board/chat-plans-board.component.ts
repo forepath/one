@@ -27,7 +27,8 @@ import {
   type ChatPlanResponse,
   type ClientResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
-import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { agCopyIdItem, agOpenItem, resolveNamedDisplayLabel } from '@forepath/agenstra/frontend/ui-texts';
+import { NotifyService, watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -53,10 +54,7 @@ import { EMPTY, combineLatest, debounceTime, distinctUntilChanged, filter, map, 
 import { AgentChatHandoffNavigationService } from '../../chat/agent-chat-handoff-navigation.service';
 import { sanitizeAndTrustMarkdownHtml } from '../../chat/chat-markdown-html';
 import { chatPlanStateBadgeColor, chatPlanStateLabel } from '../../chat/chat-plan-labels';
-import { resolveNamedDisplayLabel } from '../../display-name.util';
 import { KnowledgeEditorComponent } from '../../knowledge/knowledge-editor/knowledge-editor.component';
-import { agCopyIdItem, agOpenItem } from '../../shared/data-list';
-import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { WorkspaceChipComponent } from '../../shared/workspace-chip/workspace-chip.component';
 import { WorkspaceSwitchTableComponent } from '../../shared/workspace-switch-table/workspace-switch-table.component';
 import {

@@ -1,48 +1,57 @@
-import { resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
+import {
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  type DocumentTermsLayer,
+  documentTermsLayerFromFields,
+  toDocumentTermsColumns,
+} from '@decabill/documents-api';
+import { DeliverableDocumentType, DocumentDeliveryChannel, OUTPUT_API, type OutputApi } from '@decabill/output-api';
+import {
+  AUDIT_LOGS,
+  type AuditLogsApi,
+  BILLING_DEFAULT_LANGUAGE_KEY,
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi, TRUST_SCORES, type TrustScoresApi } from '@decabill/profiles-api';
+import {
+  isEuMemberState,
+  localizeTaxNote,
+  OSS_THRESHOLD,
+  type OssThresholdApi,
+  TAX_CONTEXT,
+  type TaxContextApi,
+  TaxMode,
+} from '@decabill/tax-currency-api';
+import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { type OutputLanguage, resolveOutputLanguage } from '@forepath/shared/backend';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
-import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
-import { isEuMemberState } from '../constants/eu-member-states.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
-import { TaxMode } from '../constants/tax-mode.constants';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { InventoryWithdrawalRequestsService } from '../inventory/services/inventory-withdrawal-requests.service';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
+import { InvoicesEmailsService } from '../notifications/invoices/invoices-emails.service';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoiceNumberSequencesRepository } from '../repositories/invoice-number-sequences.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { mapInvoiceToSearchDocument } from '../search/billing-search-document.mapper';
-import { BillingSearchIndexService } from '../search/billing-search-index.service';
-import { PreferredLetterService } from '../spooler/preferred-letter.service';
-import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
+import { mapInvoiceToSearchDocument } from '../search/invoices/invoices-search-document.utils';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
-import {
-  documentTermsLayerFromFields,
-  type DocumentTermsLayer,
-  toDocumentTermsColumns,
-} from '../utils/document-terms.utils';
 import { buildInvoicePaymentReference } from '../utils/payment-reference.util';
-import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { AutoBillingService } from './auto-billing.service';
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { BillingDocumentTermsConfigService } from './billing-document-terms-config.service';
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
-import { BILLING_DEFAULT_LANGUAGE_KEY, BillingOutputLanguageService } from './billing-output-language.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { EInvoiceFormatConfigService } from './e-invoice-format-config.service';
 import { InvoicePdfService } from './invoice-pdf.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { resolveInvoicingPeriod } from './invoicing-period.util';
-import { OssThresholdService } from './oss-threshold.service';
 import { resolvePurchaseOrderReference } from './purchase-order-reference.util';
-import { localizeTaxNote } from './tax-treatment.service';
 
 export interface IssueDraftOptions {
   /** Issue without emailing the customer (`sentAt` stays null; the invoice can be sent later). */
@@ -66,27 +75,27 @@ export class InvoiceIssuanceService {
     private readonly invoicesRepository: InvoicesRepository,
     private readonly invoiceLineItemsRepository: InvoiceLineItemsRepository,
     private readonly invoiceNumberSequencesRepository: InvoiceNumberSequencesRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly invoicePdfService: InvoicePdfService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly auditLog: BillingAuditLogService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
+    private readonly billingEmailPublisher: InvoicesEmailsService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    private readonly billingNotificationPublisher: InvoicesEventsService,
     private readonly autoBillingService: AutoBillingService,
-    private readonly customerTrustScoreService: CustomerTrustScoreService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
-    private readonly ossThresholdService: OssThresholdService,
-    private readonly billingSearchIndexService: BillingSearchIndexService,
-    private readonly documentTermsConfig: BillingDocumentTermsConfigService,
+    @Inject(TRUST_SCORES) private readonly customerTrustScoreService: TrustScoresApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
+    @Inject(OSS_THRESHOLD) private readonly ossThresholdService: OssThresholdApi,
+    @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly einvoiceFormats?: EInvoiceFormatConfigService,
-    @Optional() private readonly preferredLetter?: PreferredLetterService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   /** Output language frozen on issue: the customer's language (profile → tenant default → en). */
@@ -120,7 +129,7 @@ export class InvoiceIssuanceService {
     // The document language is frozen on issue (kept when already set): regenerated PDFs, credit notes and copies
     // reuse it. Texts snapshotted onto the invoice (tax note, default delivery terms text) are written in it.
     const language = invoice.language ? resolveOutputLanguage(invoice.language) : this.customerLanguage(profile);
-    const terms = this.documentTermsConfig.resolveFor(
+    const terms = this.documentTerms.resolveFor(
       language,
       options?.terms,
       documentTermsLayerFromFields(invoice),
@@ -219,7 +228,7 @@ export class InvoiceIssuanceService {
       }
 
       // Customers who prefer letters also get it posted (in addition to the email).
-      await this.preferredLetter?.sendIfPreferred({
+      await this.output?.sendPreferredLetter({
         documentType: DeliverableDocumentType.INVOICE,
         documentId: invoiceId,
         documentNumber: invoiceNumber,
@@ -235,7 +244,7 @@ export class InvoiceIssuanceService {
       this.billingNotificationPublisher.publishInvoice('invoice.paid', issued);
     }
 
-    this.billingSearchIndexService.scheduleUpsert(
+    this.searchIndex.scheduleUpsert(
       'invoices',
       mapInvoiceToSearchDocument(issued, getRequiredTenantId(), {
         subscriptionNumber: subscription?.number,

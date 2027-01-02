@@ -1,4 +1,5 @@
-import { RequireScopes } from '@forepath/identity/backend';
+import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Body,
@@ -14,7 +15,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import {
   DeliveryAddressDto,
   type DeliveryAddressesResponseDto,
@@ -23,6 +23,7 @@ import {
 import { DeliveryAddressesService } from '../services/delivery-addresses.service';
 
 /** The calling customer's saved delivery addresses (goods of article orders and plans with articles). */
+@SignedIn()
 @Controller('customer-profile/delivery-addresses')
 @RequireScopes('customer_profile:write')
 export class CustomerDeliveryAddressesController {

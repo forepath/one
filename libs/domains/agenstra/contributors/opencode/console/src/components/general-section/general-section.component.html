@@ -1,0 +1,149 @@
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-generalIdentityHeading">Identity</h3>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldModel"
+  title="Default model"
+  i18n-description="@@opencode-fieldModelHelp"
+  description="Pick provider and model, or type provider/model"
+  path="model"
+>
+  <opencode-default-model
+/></opencode-settings-row>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldShell"
+  title="Shell"
+  forId="agentConfigShell"
+  i18n-description="@@opencode-fieldShellHelp"
+  description="Default shell for terminal tools"
+  path="shell"
+>
+  <fpc-form-control
+    controlId="agentConfigShell"
+    [ngModel]="draft.stringValue('shell')"
+    (ngModelChange)="values.setString('shell', $event)"
+    [disabled]="draft.isLocked('/shell')"
+  />
+</opencode-settings-row>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldUsername"
+  title="Username"
+  forId="agentConfigUsername"
+  i18n-description="@@opencode-fieldUsernameHelp"
+  description="Display username override"
+  path="username"
+>
+  <fpc-form-control
+    controlId="agentConfigUsername"
+    [ngModel]="draft.stringValue('username')"
+    (ngModelChange)="values.setString('username', $event)"
+    [disabled]="draft.isLocked('/username')"
+  />
+</opencode-settings-row>
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-generalBehaviorHeading">Behavior</h3>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldShare"
+  title="Sharing"
+  forId="agentConfigShare"
+  i18n-description="@@opencode-fieldShareHelp"
+  description="Share sessions manually, automatically, or never"
+  path="share"
+>
+  <fpc-form-control
+    controlId="agentConfigShare"
+    controlType="select"
+    [ngModel]="draft.stringValue('share')"
+    (ngModelChange)="values.setString('share', $event)"
+    [disabled]="draft.isLocked('/share')"
+  >
+    <option value="">{{ defaultOptionLabel }}</option>
+    @for (option of shareOptions; track option) {
+      <option [value]="option">{{ shareLabel(option) }}</option>
+    }
+  </fpc-form-control>
+</opencode-settings-row>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldUpdate"
+  title="Updates"
+  forId="agentConfigUpdate"
+  i18n-description="@@opencode-fieldUpdateHelp"
+  description="Install updates automatically, only notify, or turn them off"
+  path="update"
+>
+  <fpc-form-control
+    controlId="agentConfigUpdate"
+    controlType="select"
+    [ngModel]="draft.stringValue('update')"
+    (ngModelChange)="values.setString('update', $event)"
+    [disabled]="draft.isLocked('/update')"
+  >
+    <option value="">{{ defaultOptionLabel }}</option>
+    @for (option of updateOptions; track option) {
+      <option [value]="option">{{ updateLabel(option) }}</option>
+    }
+  </fpc-form-control>
+</opencode-settings-row>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldSnapshots"
+  title="Snapshots"
+  i18n-description="@@opencode-fieldSnapshotsHelp"
+  description="Enable filesystem snapshots"
+  path="snapshots"
+>
+  <input
+    id="agentConfigSnapshots"
+    type="checkbox"
+    class="form-check-input"
+    [ngModel]="draft.booleanValue('snapshots')"
+    (ngModelChange)="values.setBoolean('snapshots', $event)"
+    [disabled]="draft.isLocked('/snapshots')"
+  />
+</opencode-settings-row>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldSubagentDepth"
+  title="Subagent depth"
+  forId="agentConfigSubagentDepth"
+  i18n-description="@@opencode-fieldSubagentDepthHelp"
+  description="Maximum nested subagent depth"
+  path="subagent_depth"
+>
+  <fpc-form-control
+    controlId="agentConfigSubagentDepth"
+    controlType="input"
+    inputType="number"
+    [ngModel]="draft.numberValue('subagent_depth') ?? ''"
+    (ngModelChange)="values.setNumber('subagent_depth', $event)"
+    [disabled]="draft.isLocked('/subagent_depth')"
+  />
+</opencode-settings-row>
+<h3 class="agent-config-editor__section-heading" i18n="@@opencode-generalWorkspaceHeading">Workspace</h3>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldWorktree"
+  title="Worktree directory"
+  forId="agentConfigWorktree"
+  i18n-description="@@opencode-fieldWorktreeHelp"
+  description="Parent directory for new worktrees"
+  path="worktree.directory"
+>
+  <fpc-form-control
+    controlId="agentConfigWorktree"
+    [ngModel]="draft.stringValue('worktree.directory')"
+    (ngModelChange)="values.setString('worktree.directory', $event)"
+    [disabled]="draft.isLocked('/worktree')"
+  />
+</opencode-settings-row>
+<opencode-settings-row
+  i18n-title="@@opencode-fieldWatcherIgnore"
+  title="Watcher ignore"
+  forId="agentConfigWatcherIgnore"
+  i18n-description="@@opencode-fieldWatcherIgnoreHelp"
+  description="One glob per line"
+  path="watcher.ignore"
+>
+  <fpc-form-control
+    controlId="agentConfigWatcherIgnore"
+    controlType="textarea"
+    [rows]="4"
+    [ngModel]="draft.stringListValue('watcher.ignore')"
+    (ngModelChange)="values.setStringList('watcher.ignore', $event)"
+    [disabled]="draft.isLocked('/watcher')"
+  />
+</opencode-settings-row>

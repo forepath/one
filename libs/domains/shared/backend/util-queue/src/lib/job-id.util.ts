@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 /** Allowed in BullMQ custom job IDs: `.` `-` `_` `~` (and alphanumeric). */
 const JOB_ID_SEPARATOR = '.';
 const ALLOWED_JOB_ID_PATTERN = /^[a-zA-Z0-9._~-]+$/;
@@ -51,6 +53,14 @@ export function buildJobId(namespace: string, ...parts: Array<string | number | 
   assertValidBullMqJobId(jobId);
 
   return jobId;
+}
+
+/**
+ * For values that belong into the id but must not be read there, such as an email address. Ids show up in logs and on
+ * the Queues page.
+ */
+export function hashForJobId(value: string): string {
+  return createHash('sha256').update(value).digest('hex').slice(0, 24);
 }
 
 /** Stable jobId for repeatable coordinator jobs. */

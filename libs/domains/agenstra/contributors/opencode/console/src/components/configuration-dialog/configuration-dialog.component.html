@@ -1,0 +1,20 @@
+<fpc-modal [(open)]="configurationOpen" [title]="title()" size="xl" (closed)="closeConfiguration()">
+  <opencode-configuration-editor
+    [layer]="layer()"
+    [clientId]="clientId()"
+    [agentId]="agentId()"
+    presentation="modal"
+    (editPathFile)="openFile($event)"
+  />
+</fpc-modal>
+@if (fileOpen() && filePath(); as path) {
+  <fpc-modal
+    [(open)]="fileOpen"
+    i18n-title="@@opencode-layerFileEditorTitle"
+    title="Edit layer file"
+    size="xl"
+    (closed)="closeFile()"
+  >
+    <opencode-layer-file-editor scope="workspace" [clientId]="clientId()" [path]="path" />
+  </fpc-modal>
+}

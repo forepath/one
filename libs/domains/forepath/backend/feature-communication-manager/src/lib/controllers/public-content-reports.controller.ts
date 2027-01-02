@@ -1,3 +1,4 @@
+import { Public } from '@forepath/shared/backend/util-access';
 import {
   BadRequestException,
   Body,
@@ -20,6 +21,10 @@ import { CreateContentReportDto } from '../dto/create-content-report.dto';
 import { ContentReportService } from '../services/content-report.service';
 import type { UploadedPdfFile } from '../utils/pdf-file.utils';
 
+@Public({
+  reason: 'Everybody can report unlawful content, as the law requires',
+  protectedBy: 'captcha and request limit',
+})
 @Controller('public/content-reports')
 export class PublicContentReportsController {
   constructor(private readonly contentReportService: ContentReportService) {}

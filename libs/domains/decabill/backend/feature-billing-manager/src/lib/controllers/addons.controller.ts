@@ -1,6 +1,21 @@
+import {
+  CATALOG_PRICE_VIEWS,
+  CATALOG_PRICES,
+  type CatalogPricesApi,
+  CatalogPriceTargetType,
+  type CatalogPriceViews,
+  type CatalogPriceViewsApi,
+} from '@decabill/tax-currency-api';
+import {
+  normalizeCustomerCloudPricingMode,
+  normalizeOsImagePatterns,
+  sameOsImagePatterns,
+  validateOsImagePatterns,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import {
+  Inject,
   BadRequestException,
   Body,
   Controller,
@@ -16,9 +31,7 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { normalizeCustomerCloudPricingMode } from '../cloud-accounts/constants/customer-cloud.constants';
-import { CustomerCloudCatalogSettingsService } from '../cloud-accounts/services/customer-cloud-catalog-settings.service';
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
+import { CustomerCloudCatalogSettingsService } from '../catalog/services/customer-cloud-catalog-settings.service';
 import { AddonResponseDto } from '../dto/addon-response.dto';
 import { CreateAddonDto } from '../dto/create-addon.dto';
 import { AttachedMeterResponseDto } from '../dto/meter-response.dto';
@@ -26,18 +39,15 @@ import { AttachMeterDto, UpdateAttachedMeterDto } from '../dto/meter.dto';
 import { UpdateAddonDto } from '../dto/update-addon.dto';
 import { AddonEntity } from '../entities/addon.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { CatalogEventsService } from '../notifications/catalog/catalog-events.service';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonService } from '../services/addon.service';
-import { CatalogPriceViewsService, type CatalogPriceViews } from '../services/catalog-price-views.service';
-import { CatalogPricesService } from '../services/catalog-prices.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
 import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { StartRatesAdminService } from '../services/start-rates-admin.service';
 import { interpolateAddonScriptTemplate, parseAddonConfigFields } from '../utils/addon-config.utils';
-import { normalizeOsImagePatterns, sameOsImagePatterns, validateOsImagePatterns } from '../utils/os-image.utils';
 
 @Controller('addons')
 @RequireScopes('catalog:admin')
@@ -46,11 +56,11 @@ export class AddonsController {
     private readonly addonsRepository: AddonsRepository,
     private readonly addonService: AddonService,
     private readonly meterService: MeterService,
-    private readonly catalogPriceViews: CatalogPriceViewsService,
+    @Inject(CATALOG_PRICE_VIEWS) private readonly catalogPriceViews: CatalogPriceViewsApi,
     private readonly baseCurrency: PlanBaseCurrencyService,
-    private readonly catalogPrices: CatalogPricesService,
+    @Inject(CATALOG_PRICES) private readonly catalogPrices: CatalogPricesApi,
     private readonly addonChildren: AddonChildrenService,
-    @Optional() private readonly notificationPublisher?: BillingNotificationPublisher,
+    @Optional() private readonly notificationPublisher?: CatalogEventsService,
     @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
     @Optional() private readonly customerCloudSettings?: CustomerCloudCatalogSettingsService,
     @Optional() private readonly startRates?: StartRatesAdminService,

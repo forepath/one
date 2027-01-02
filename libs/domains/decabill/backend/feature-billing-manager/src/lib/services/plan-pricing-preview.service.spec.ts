@@ -1,11 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 
 import { BillingIntervalType } from '../entities/service-plan.entity';
+import { germanTaxCalculation } from '../testing/tax-calculation.testing';
 
 import { PlanPricingPreviewService, previewPriceVariant } from './plan-pricing-preview.service';
 import { PricingService } from './pricing.service';
-import { TaxCalculationService } from './tax-calculation.service';
-import { TaxRateConfigService } from './tax-rate-config.service';
 
 describe('previewPriceVariant', () => {
   it('previews customer cloud prices with a chosen account, a flagged offer line or a required plan', () => {
@@ -39,7 +38,7 @@ describe('PlanPricingPreviewService first period', () => {
     };
     const service = new PlanPricingPreviewService(
       new PricingService(),
-      new TaxCalculationService(new TaxRateConfigService()),
+      germanTaxCalculation,
       { resolveForUser: jest.fn().mockResolvedValue({}) } as never,
       { findByIdOrThrow: jest.fn().mockResolvedValue(plan) } as never,
       {} as never,
@@ -82,7 +81,7 @@ describe('PlanPricingPreviewService without a customer', () => {
     };
     const service = new PlanPricingPreviewService(
       new PricingService(),
-      new TaxCalculationService(new TaxRateConfigService()),
+      germanTaxCalculation,
       { resolveForUser, resolveIssuerDefault: jest.fn().mockResolvedValue({}) } as never,
       { findByIdOrThrow: jest.fn().mockResolvedValue(plan) } as never,
       {} as never,
@@ -141,7 +140,7 @@ describe('PlanPricingPreviewService base price', () => {
     const providerDefaultsOfOwnAccount = jest.fn().mockResolvedValue({ AWS: 'customer' });
     const service = new PlanPricingPreviewService(
       new PricingService(),
-      new TaxCalculationService(new TaxRateConfigService()),
+      germanTaxCalculation,
       { resolveForUser: jest.fn().mockResolvedValue({}) } as never,
       {
         findByIdOrThrow: jest.fn().mockResolvedValue({

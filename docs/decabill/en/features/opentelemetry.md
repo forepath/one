@@ -57,7 +57,7 @@ On module init, the process logs one line:
 
 ### Billing-specific
 
-The billing manager registers the main BullMQ billing queue and exposes job-count gauges (`bullmq_queue_jobs_*`) per queue state, polled every 15 seconds.
+The billing manager exposes job-count gauges (`bullmq_queue_jobs_*`) per queue and state, polled every 15 seconds.
 
 Domain gauges (meter `forepath.decabill`, polled every 60 seconds when OTEL is enabled and the process serves the HTTP API, `QUEUE_ROLE` `api` or `all`). Every tenant gauge carries `tenant_id` (one series set per configured tenant). Amount gauges are in the tenant's functional currency at today's rate (label `currency`; amounts without a rate are left out); when the functional currency changes, the series of the old currency is dropped. Status gauges have one series per known status (zero-filled); unknown values are summed into `other`.
 

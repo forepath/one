@@ -1,18 +1,17 @@
+import { AGENT_DETAILS, type AgentDetailsApi, AGENTS, type AgentsApi } from '@agenstra/agents-api';
 import { isSafeGitRef } from '@forepath/shared/shared/util-security';
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, Inject } from '@nestjs/common';
 
 import { CreateBranchDto } from '../dto/create-branch.dto';
 import { GitBranchDto } from '../dto/git-branch.dto';
 import { GitDiffDto } from '../dto/git-diff.dto';
 import { GitFileStatusDto, GitStatusDto } from '../dto/git-status.dto';
 import { ResolveConflictDto } from '../dto/resolve-conflict.dto';
-import { AgentsRepository } from '../repositories/agents.repository';
 import { resolveWorkspaceFilePath } from '../utils/agent-file-path.utils';
 import { sanitizeGitErrorForLog, toGitClientErrorMessage } from '../utils/git-client-error.utils';
 
 import { AgentFileSystemService } from './agent-file-system.service';
 import { AgentGitStateBroadcastService } from './agent-git-state-broadcast.service';
-import { AgentsService } from './agents.service';
 import { DockerService } from './docker.service';
 import { WorkspaceChangeNotifierService } from './workspace-change-notifier.service';
 
@@ -33,8 +32,8 @@ export class AgentsVcsService {
   private readonly commitAuthorEmail: string;
 
   constructor(
-    private readonly agentsService: AgentsService,
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENT_DETAILS) private readonly agentDetails: AgentDetailsApi,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly dockerService: DockerService,
     private readonly agentFileSystemService: AgentFileSystemService,
     private readonly gitStateBroadcast: AgentGitStateBroadcastService,
@@ -226,8 +225,8 @@ export class AgentsVcsService {
    * @returns Git status information
    */
   async getStatus(agentId: string): Promise<GitStatusDto> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -589,8 +588,8 @@ export class AgentsVcsService {
    * @returns Array of branch information
    */
   async getBranches(agentId: string): Promise<GitBranchDto[]> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -766,8 +765,8 @@ export class AgentsVcsService {
    * @returns File diff information
    */
   async getFileDiff(agentId: string, filePath: string): Promise<GitDiffDto> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -885,8 +884,8 @@ export class AgentsVcsService {
    * @param files - Array of file paths to stage (empty array stages all)
    */
   async stageFiles(agentId: string, files: string[]): Promise<void> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -918,8 +917,8 @@ export class AgentsVcsService {
    * @param files - Array of file paths to unstage (empty array unstages all)
    */
   async unstageFiles(agentId: string, files: string[]): Promise<void> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -952,8 +951,8 @@ export class AgentsVcsService {
    * @param message - Commit message
    */
   async commit(agentId: string, message: string): Promise<void> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -985,8 +984,8 @@ export class AgentsVcsService {
    * @param agentId - The UUID of the agent
    */
   async push(agentId: string, force = false): Promise<void> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -1060,8 +1059,8 @@ export class AgentsVcsService {
    * @param agentId - The UUID of the agent
    */
   async pull(agentId: string): Promise<void> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -1113,8 +1112,8 @@ export class AgentsVcsService {
    * @param agentId - The UUID of the agent
    */
   async fetch(agentId: string): Promise<void> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -1163,8 +1162,8 @@ export class AgentsVcsService {
    * @param branch - Branch to rebase onto
    */
   async rebase(agentId: string, branch: string): Promise<void> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -1189,8 +1188,8 @@ export class AgentsVcsService {
    * @param branch - Branch name to switch to
    */
   async switchBranch(agentId: string, branch: string): Promise<void> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -1216,8 +1215,8 @@ export class AgentsVcsService {
    * @param dto - Branch creation DTO
    */
   async createBranch(agentId: string, dto: CreateBranchDto): Promise<void> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -1268,8 +1267,8 @@ export class AgentsVcsService {
    * @param branch - Branch name to delete
    */
   async deleteBranch(agentId: string, branch: string): Promise<void> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -1309,8 +1308,8 @@ export class AgentsVcsService {
    * @param dto - Conflict resolution DTO
    */
   async resolveConflict(agentId: string, dto: ResolveConflictDto): Promise<void> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);
@@ -1358,8 +1357,8 @@ export class AgentsVcsService {
    * Without `origin` (empty / local-only workspace): ensure a local branch + commit, reset to HEAD.
    */
   async prepareCleanWorkspace(agentId: string, baseBranch: string): Promise<void> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);

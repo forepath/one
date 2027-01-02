@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import type { CustomerReferenceScope } from '@decabill/profiles-api';
 import {
   AdminBillingFacade,
   AdminBillingService,
@@ -24,7 +25,6 @@ import {
   resolveServiceDisplayLabel,
   resolveSubscriptionItemProvisioningDisplayStatus,
   type AdminSubscriptionListItem,
-  type CustomerReferenceScope,
   type CreateUsageMeterEntryDto,
   type MeterResponse,
   type SubscriptionItemResponse,
@@ -32,7 +32,29 @@ import {
   type UsageAttachmentType,
   type UsageMeterEntryResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  formatBillingDate,
+  formatBillingDateRange,
+  formatBillingDateTime,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import {
+  type CustomerLabelSource,
+  DB_DL_CANCEL_NOW,
+  DB_DL_CANCEL_SUBSCRIPTION,
+  DB_DL_DELETE,
+  DB_DL_METERS,
+  DB_DL_RESUME,
+  DB_DL_WITHDRAW,
+  type DbBulkResult,
+  dbBulkSummary,
+  dbCopyIdItem,
+  getCustomerLabel,
+  getCustomerSecondaryLabel,
+} from '@forepath/decabill/frontend/ui-texts';
+import { LinkedDocumentsDirective } from '@forepath/decabill/frontend/util-contributor-host';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { watchMutationFeedback } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -57,15 +79,9 @@ import {
   type FpcBadgeTone,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { showModal, watchMutationModalClose } from '@forepath/shared/frontend/util-modal-flow';
 import { filter, finalize, firstValueFrom, Observable, pairwise } from 'rxjs';
 
-import {
-  formatBillingDate,
-  formatBillingDateRange,
-  formatBillingDateTime,
-  formatBillingMoney,
-} from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import {
   getProvisioningStatusBadgeTone,
   getProvisioningStatusLabel,
@@ -76,20 +92,6 @@ import {
   resolveNamedLabel,
 } from '../billing-status-labels';
 import { SubscriptionReferencesModalComponent } from '../customer-references/subscription-references-modal/subscription-references-modal.component';
-import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
-import { getCustomerLabel, getCustomerSecondaryLabel, type CustomerLabelSource } from '../named-label.util';
-import {
-  dbBulkSummary,
-  dbCopyIdItem,
-  type DbBulkResult,
-  DB_DL_DELETE,
-  DB_DL_METERS,
-  DB_DL_WITHDRAW,
-  DB_DL_CANCEL_NOW,
-  DB_DL_CANCEL_SUBSCRIPTION,
-  DB_DL_RESUME,
-} from '../shared/data-list';
-import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { ServiceNameComponent } from '../shared/service-name/service-name.component';
 import {
@@ -141,7 +143,7 @@ function hasLeftoverServer(sub: AdminSubscriptionListItem, item: SubscriptionIte
   imports: [
     ServiceNameComponent,
     ServiceRenameComponent,
-    LinkedDocumentsComponent,
+    LinkedDocumentsDirective,
     SubscriptionReferencesModalComponent,
     FpcItemCardComponent,
     CommonModule,
@@ -521,7 +523,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
       );
     } else if (action === 'mark-deleted') {
       this.leftoverServer = { subscriptionId: sub.id, itemId: item.id };
-      showBillingModal(this.markDeletedModalOpen);
+      showModal(this.markDeletedModalOpen);
     }
   }
 
@@ -585,7 +587,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     this.bulkCancel.set(true);
     this.cancelDialogCount.set(this.selectedWithStatus('active').length);
     this.subscriptionToCancel = null;
-    showBillingModal(this.cancelSubscriptionModalOpen);
+    showModal(this.cancelSubscriptionModalOpen);
   }
 
   /** Bulk Cancel: one `POST …/subscriptions/:id/cancel` per active contract. */
@@ -694,7 +696,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     this.entriesPage.set(1);
     this.metersSubscriptionId.set(sub.id);
     this.metersOpenCount.update((count) => count + 1);
-    showBillingModal(this.metersModalOpen);
+    showModal(this.metersModalOpen);
   }
 
   submitMeterEntry(): void {
@@ -716,7 +718,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
 
   openDeleteEntryConfirm(entry: UsageMeterEntryResponse): void {
     this.entryToDelete = entry;
-    showBillingModal(this.deleteEntryModalOpen);
+    showModal(this.deleteEntryModalOpen);
   }
 
   onEntryAction(entry: UsageMeterEntryResponse, action: string): void {
@@ -869,7 +871,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     this.bulkCancel.set(false);
     this.cancelDialogCount.set(1);
     this.subscriptionToCancel = sub;
-    showBillingModal(this.cancelSubscriptionModalOpen);
+    showModal(this.cancelSubscriptionModalOpen);
   }
 
   confirmCancelSubscription(): void {
@@ -880,7 +882,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
 
   openWithdrawConfirm(sub: AdminSubscriptionListItem): void {
     this.subscriptionToWithdraw = sub;
-    showBillingModal(this.withdrawSubscriptionModalOpen);
+    showModal(this.withdrawSubscriptionModalOpen);
   }
 
   confirmWithdrawSubscription(): void {
@@ -895,7 +897,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
 
   openInstantCancelConfirm(sub: AdminSubscriptionListItem): void {
     this.subscriptionToInstantCancel = sub;
-    showBillingModal(this.instantCancelSubscriptionModalOpen);
+    showModal(this.instantCancelSubscriptionModalOpen);
   }
 
   confirmInstantCancelSubscription(): void {
@@ -906,7 +908,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
 
   openResumeConfirm(sub: AdminSubscriptionListItem): void {
     this.subscriptionToResume = sub;
-    showBillingModal(this.resumeConfirmModalOpen);
+    showModal(this.resumeConfirmModalOpen);
   }
 
   confirmResume(): void {
@@ -934,7 +936,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
 
   openConfirmOrder(sub: AdminSubscriptionListItem): void {
     this.subscriptionToDecide = sub;
-    showBillingModal(this.confirmOrderModalOpen);
+    showModal(this.confirmOrderModalOpen);
   }
 
   confirmOrder(): void {
@@ -947,7 +949,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   openDeclineOrder(sub: AdminSubscriptionListItem): void {
     this.subscriptionToDecide = sub;
     this.declineNote = '';
-    showBillingModal(this.declineOrderModalOpen);
+    showModal(this.declineOrderModalOpen);
   }
 
   declineOrder(): void {
@@ -1065,7 +1067,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   }
 
   private registerModalCloseWatchers(): void {
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.canceling$,
       error$: this.mutationError$,
       open: this.cancelSubscriptionModalOpen,
@@ -1074,7 +1076,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
         this.subscriptionToCancel = null;
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.withdrawing$,
       error$: this.mutationError$,
       open: this.withdrawSubscriptionModalOpen,
@@ -1083,7 +1085,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
         this.subscriptionToWithdraw = null;
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.instantCanceling$,
       error$: this.mutationError$,
       open: this.instantCancelSubscriptionModalOpen,
@@ -1092,7 +1094,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
         this.subscriptionToInstantCancel = null;
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.resuming$,
       error$: this.mutationError$,
       open: this.resumeConfirmModalOpen,
@@ -1101,7 +1103,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
         this.subscriptionToResume = null;
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deciding$,
       error$: this.mutationError$,
       open: this.confirmOrderModalOpen,
@@ -1110,7 +1112,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
         this.subscriptionToDecide = null;
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deciding$,
       error$: this.mutationError$,
       open: this.declineOrderModalOpen,
@@ -1120,7 +1122,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
         this.declineNote = '';
       },
     });
-    watchBillingMutationModalClose({
+    watchMutationModalClose({
       loading$: this.deletingEntry$,
       error$: this.metersError$,
       open: this.deleteEntryModalOpen,

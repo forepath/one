@@ -1,17 +1,17 @@
+import { NOTICES, type NoticesApi } from '@forepath/decabill/backend/util-contributor-host';
+import type {
+  ContributorJobDefinition,
+  RegisteredContributorJob,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
+import { parseExpression } from 'cron-parser';
 
-import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { ContributorJobRunsRepository } from '../repositories/contributor-job-runs.repository';
-import type { RegisteredContributorJob } from '../utils/contributor-job.types';
 
 import { ContributorJobRegistryService } from './contributor-job-registry.service';
 
 const GENERIC_JOB_ERROR = 'Job failed';
-
-/** Own queue: contributor jobs wait for customers' servers, which may not answer, and must not hold up billing jobs. */
-export const CONTRIBUTOR_COLLECT_QUEUE_NAME = 'billing-contributors';
-export const CONTRIBUTOR_COLLECT_CONCURRENCY = 10;
 
 /** An add-on, provider, stack or script with jobs. Its jobs run one after the other, different ones in parallel. */
 export interface ContributorJobOwner {
@@ -30,7 +30,7 @@ export class ContributorCollectJobHandler {
   constructor(
     private readonly jobRegistry: ContributorJobRegistryService,
     private readonly jobRunsRepository: ContributorJobRunsRepository,
-    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+    @Optional() @Inject(NOTICES) private readonly notificationSink?: NoticesApi,
   ) {}
 
   /** Everybody with at least one enabled job. */
@@ -67,12 +67,21 @@ export class ContributorCollectJobHandler {
             registered.definition.key,
           );
 
-          if (last?.lastFinishedAt) {
-            const elapsed = now.getTime() - new Date(last.lastFinishedAt).getTime();
+          if (!last && registered.definition.cron) {
+            // Nobody knows which times were missed, so it waits for the next one.
+            await this.jobRunsRepository.upsertRun({
+              source: registered.source,
+              sourceKey: registered.sourceKey,
+              jobKey: registered.definition.key,
+              lastStartedAt: now,
+              lastFinishedAt: now,
+              lastError: null,
+            });
+            continue;
+          }
 
-            if (elapsed < registered.definition.intervalMs) {
-              continue;
-            }
+          if (last?.lastFinishedAt && !isContributorJobDue(registered.definition, new Date(last.lastFinishedAt), now)) {
+            continue;
           }
 
           const startedAt = now;
@@ -125,6 +134,17 @@ export class ContributorCollectJobHandler {
       }
     });
   }
+}
+
+/** With a cron expression: one of its times has passed since the last run. Otherwise the period has passed. */
+export function isContributorJobDue(
+  { cron, intervalMs }: Pick<ContributorJobDefinition, 'cron' | 'intervalMs'>,
+  lastFinishedAt: Date,
+  now: Date,
+): boolean {
+  if (!cron) return now.getTime() - lastFinishedAt.getTime() >= intervalMs;
+
+  return parseExpression(cron, { currentDate: lastFinishedAt, utc: true }).next().getTime() <= now.getTime();
 }
 
 export function isContributorCollectEnabled(): boolean {

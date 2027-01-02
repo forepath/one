@@ -1,9 +1,17 @@
 import { randomUUID } from 'crypto';
 
+import { DocumentDeliveryChannel, OUTPUT_API, type OutputApi, type SpooledDeliveryChannel } from '@decabill/output-api';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import {
+  CUSTOMERS,
+  type CustomersApi,
+  TRUST_SCORES,
+  type TrustScoresApi,
+  resolveCustomerNamesByUserId,
+} from '@decabill/profiles-api';
 import { UsersRepository } from '@forepath/identity/backend';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Optional } from '@nestjs/common';
 
-import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import type {
@@ -16,16 +24,11 @@ import type {
 } from '../dto/admin-billing.dto';
 import { MarkDocumentSentDto, parseMarkSentAt, shouldNotify } from '../dto/document-delivery.dto';
 import type { InvoiceEntity } from '../entities/invoice.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { InvoicesRepository } from '../repositories/invoices.repository';
-import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../spooler/document-delivery.service';
-import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
-import { resolveCustomerNamesByUserId } from '../utils/customer-display-name.util';
 import { invoiceDeliveryFields, invoiceOfferHoldFields } from '../utils/invoice-delivery.util';
 import { resolvePaymentReceivedAt } from '../utils/resolve-payment-received-at.util';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { InvoiceService } from './invoice.service';
 
@@ -36,13 +39,13 @@ export class InvoiceAdminService {
   constructor(
     private readonly invoicesRepository: InvoicesRepository,
     private readonly invoiceService: InvoiceService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly usersRepository: UsersRepository,
-    private readonly customerTrustScoreService: CustomerTrustScoreService,
+    @Inject(TRUST_SCORES) private readonly customerTrustScoreService: TrustScoresApi,
     private readonly documentSettlementService: DocumentSettlementService,
-    @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
-    @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
-    @Optional() private readonly documentDelivery?: DocumentDeliveryService,
+    @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
+    @Optional() private readonly billingNotificationPublisher?: InvoicesEventsService,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
   ) {}
 
   async listInvoices(params: {
@@ -123,18 +126,16 @@ export class InvoiceAdminService {
 
   private async spoolSend(
     invoiceRefId: string,
-    document: 'invoice' | 'credit_note',
+    documentType: 'invoice' | 'credit_note',
     channel: SpooledDeliveryChannel,
     adminUserId: string,
   ): Promise<AdminInvoiceListItemDto> {
-    if (!this.documentDelivery) {
+    if (!this.output) {
       throw new BadRequestException('Document delivery is not available');
     }
 
-    const { invoice, job } =
-      document === 'invoice'
-        ? await this.documentDelivery.spoolInvoice(invoiceRefId, channel, adminUserId)
-        : await this.documentDelivery.spoolCreditNote(invoiceRefId, channel, adminUserId);
+    const job = await this.output.sendDocument({ documentType, documentId: invoiceRefId, channel, adminUserId });
+    const invoice = await this.invoicesRepository.findByIdOrThrow(invoiceRefId);
 
     return { ...(await this.mapAdminItem(invoice)), spoolJobId: job.id };
   }

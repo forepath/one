@@ -15,7 +15,6 @@ import { CreateExternalImportConfigDto } from '../dto/context-import/create-exte
 import { UpdateAtlassianSiteConnectionDto } from '../dto/context-import/update-atlassian-site-connection.dto';
 import { UpdateExternalImportConfigDto } from '../dto/context-import/update-external-import-config.dto';
 import { ExternalImportKind, ExternalImportProviderId } from '../entities/external-import.enums';
-import { AtlassianImportProvider } from '../providers/import/atlassian-external-import.provider';
 import { AtlassianSiteConnectionService } from '../services/atlassian-site-connection.service';
 import { ContextImportOrchestratorService } from '../services/context-import-orchestrator.service';
 import { ExternalImportConfigService } from '../services/external-import-config.service';
@@ -32,6 +31,7 @@ describe('ContextImportController', () => {
     create: jest.fn(),
     update: jest.fn(),
     delete: jest.fn(),
+    test: jest.fn(),
     recordTestResult: jest.fn(),
   } as unknown as AtlassianSiteConnectionService;
   const configs = {
@@ -47,9 +47,6 @@ describe('ContextImportController', () => {
   const markers = {
     deleteAllForConfig: jest.fn(),
   } as unknown as ExternalImportSyncMarkerService;
-  const atlassianProvider = {
-    testConnection: jest.fn(),
-  } as unknown as AtlassianImportProvider;
   const adminReq = {} as Parameters<ContextImportController['listConnections']>[0];
   const connectionId = '123e4567-e89b-42d3-a456-426614174000';
   const configId = '223e4567-e89b-42d3-a456-426614174001';
@@ -63,7 +60,7 @@ describe('ContextImportController', () => {
       userRole: identity.UserRole.ADMIN,
       isApiKeyAuth: false,
     } as identity.UserInfoFromRequest);
-    controller = new ContextImportController(connections, configs, orchestrator, markers, atlassianProvider);
+    controller = new ContextImportController(connections, configs, orchestrator, markers);
   });
 
   describe('authorization', () => {
@@ -193,11 +190,11 @@ describe('ContextImportController', () => {
       const recorded = { ...result, testedAt: '2026-01-01T00:00:00.000Z' };
 
       (connections.findOne as jest.Mock).mockResolvedValue({ id: connectionId });
-      (atlassianProvider.testConnection as jest.Mock).mockResolvedValue(result);
+      (connections.test as jest.Mock).mockResolvedValue(result);
       (connections.recordTestResult as jest.Mock).mockResolvedValue(recorded);
 
       await expect(controller.testConnection(connectionId, adminReq)).resolves.toEqual(recorded);
-      expect(atlassianProvider.testConnection).toHaveBeenCalledWith(connectionId);
+      expect(connections.test).toHaveBeenCalledWith(connectionId);
       expect(connections.recordTestResult).toHaveBeenCalledWith(connectionId, result);
     });
 
@@ -205,7 +202,7 @@ describe('ContextImportController', () => {
       (connections.findOne as jest.Mock).mockRejectedValue(new NotFoundException('Connection not found'));
 
       await expect(controller.testConnection(connectionId, adminReq)).rejects.toBeInstanceOf(NotFoundException);
-      expect(atlassianProvider.testConnection).not.toHaveBeenCalled();
+      expect(connections.test).not.toHaveBeenCalled();
     });
 
     it('is mounted at connections/atlassian', () => {

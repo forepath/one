@@ -1,0 +1,21 @@
+@if (!isEmpty()) {
+  @let chart = options();
+  <apx-chart
+    [series]="chart.series"
+    [chart]="chart.chart"
+    [colors]="chart.colors"
+    [stroke]="chart.stroke"
+    [fill]="chart.fill"
+    [dataLabels]="chart.dataLabels"
+    [xaxis]="chart.xaxis"
+    [yaxis]="chart.yaxis"
+    [grid]="chart.grid"
+    [legend]="chart.legend"
+    [tooltip]="chart.tooltip"
+    [responsive]="chart.responsive"
+  />
+} @else if (loading()) {
+  <fpc-empty-state size="sm" loading />
+} @else {
+  <fpc-empty-chart [message]="emptyText()" [height]="height()" />
+}

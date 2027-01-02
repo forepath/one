@@ -1,37 +1,61 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
-import { FpcTabComponent, FpcTabGroupComponent } from '@forepath/shared/frontend/ui-components';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { type FpcSectionTab, FpcSectionTabsComponent } from '@forepath/shared/frontend/ui-components';
 
 export type VehiclesSection = 'overview' | 'logbook' | 'fuel' | 'maintenance' | 'drivers' | 'accidents' | 'statistics';
-
-export const VEHICLES_SECTION_LINKS: Record<VehiclesSection, string> = {
-  overview: '/administration/vehicles',
-  logbook: '/administration/vehicles/logbook',
-  fuel: '/administration/vehicles/fuel',
-  maintenance: '/administration/vehicles/maintenance',
-  drivers: '/administration/vehicles/drivers',
-  accidents: '/administration/vehicles/accidents',
-  statistics: '/administration/vehicles/statistics',
-};
 
 /** Section tabs of the fleet pages. */
 @Component({
   selector: 'framework-vehicles-nav',
   standalone: true,
-  imports: [FpcTabGroupComponent, FpcTabComponent],
+  imports: [FpcSectionTabsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './vehicles-nav.component.html',
 })
 export class VehiclesNavComponent {
   readonly active = input.required<VehiclesSection>();
 
-  private readonly router = inject(Router);
-
-  navigate(id: string | null): void {
-    const section = id as VehiclesSection | null;
-
-    if (section && section !== this.active() && VEHICLES_SECTION_LINKS[section]) {
-      void this.router.navigateByUrl(VEHICLES_SECTION_LINKS[section]);
-    }
-  }
+  protected readonly tabs: readonly FpcSectionTab[] = [
+    {
+      id: 'overview',
+      label: $localize`:@@featureVehiclesNav-overview:Vehicles`,
+      link: '/administration/vehicles',
+      icon: 'truck',
+    },
+    {
+      id: 'logbook',
+      label: $localize`:@@featureVehiclesNav-logbook:Logbook`,
+      link: '/administration/vehicles/logbook',
+      icon: 'journal-text',
+    },
+    {
+      id: 'fuel',
+      label: $localize`:@@featureVehiclesNav-fuel:Fuel and charging`,
+      link: '/administration/vehicles/fuel',
+      icon: 'fuel-pump',
+    },
+    {
+      id: 'maintenance',
+      label: $localize`:@@featureVehiclesNav-maintenance:Maintenance`,
+      link: '/administration/vehicles/maintenance',
+      icon: 'wrench',
+    },
+    {
+      id: 'drivers',
+      label: $localize`:@@featureVehiclesNav-drivers:Drivers`,
+      link: '/administration/vehicles/drivers',
+      icon: 'person-vcard',
+    },
+    {
+      id: 'accidents',
+      label: $localize`:@@featureVehiclesNav-accidents:Accidents`,
+      link: '/administration/vehicles/accidents',
+      icon: 'cone-striped',
+    },
+    {
+      id: 'statistics',
+      label: $localize`:@@featureVehiclesNav-statistics:Statistics`,
+      link: '/administration/vehicles/statistics',
+      icon: 'bar-chart-line',
+    },
+  ];
 }

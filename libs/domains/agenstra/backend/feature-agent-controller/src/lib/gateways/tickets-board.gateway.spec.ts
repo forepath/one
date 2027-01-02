@@ -4,12 +4,12 @@ jest.mock('@forepath/identity/backend', () => {
   return { ...actual, ensureClientAccess: jest.fn().mockResolvedValue(undefined) };
 });
 
+import { WORKSPACES } from '@agenstra/workspaces-api';
 import * as identityBackend from '@forepath/identity/backend';
 import { ClientUsersRepository, SocketAuthService } from '@forepath/identity/backend';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { TicketBoardRealtimeService } from '../services/ticket-board-realtime.service';
 
 import { TicketsBoardGateway } from './tickets-board.gateway';
@@ -48,7 +48,7 @@ describe('TicketsBoardGateway', () => {
       providers: [
         TicketsBoardGateway,
         TicketBoardRealtimeService,
-        { provide: ClientsRepository, useValue: mockClientsRepository },
+        { provide: WORKSPACES, useValue: mockClientsRepository },
         { provide: ClientUsersRepository, useValue: mockClientUsersRepository },
         { provide: SocketAuthService, useValue: mockSocketAuthService },
       ],

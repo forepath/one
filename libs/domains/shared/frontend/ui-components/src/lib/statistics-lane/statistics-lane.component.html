@@ -1,0 +1,43 @@
+<fpc-board-lane class="h-100">
+  <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
+    <span fpcLaneHeaderTitle>{{ title() }}</span>
+  </fpc-lane-header>
+  <fpc-list-toolbar
+    fpcBoardLaneSearch
+    [(open)]="filtersOpen"
+    [title]="filtersTitle()"
+    [activeCount]="activeCount()"
+    (applied)="applied.emit()"
+    (cleared)="cleared.emit()"
+  >
+    <span fpcListToolbarLead class="small text-body-secondary text-truncate">{{ scope() }}</span>
+    @if (period(); as current) {
+      <fpc-form-field [forId]="id + '-from'" [label]="fromLabel()">
+        <fpc-form-control
+          inputType="date"
+          [controlId]="id + '-from'"
+          [name]="id + '-from'"
+          [ngModel]="current.from"
+          (ngModelChange)="periodChange.emit({ from: $event })"
+        />
+      </fpc-form-field>
+      <fpc-form-field [forId]="id + '-to'" [label]="toLabel()">
+        <fpc-form-control
+          inputType="date"
+          [controlId]="id + '-to'"
+          [name]="id + '-to'"
+          [ngModel]="current.to"
+          (ngModelChange)="periodChange.emit({ to: $event })"
+        />
+      </fpc-form-field>
+    }
+    <ng-content select="[fpcStatisticsFilters]" />
+  </fpc-list-toolbar>
+
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" />
+  }
+  <ng-content select="[fpcStatisticsNotice]" />
+
+  <fpc-panel-grid [columns]="1" [bordered]="false"><ng-content /></fpc-panel-grid>
+</fpc-board-lane>

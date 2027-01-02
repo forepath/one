@@ -1,0 +1,49 @@
+<fpc-modal [(open)]="open" [title]="title" [guardClose]="busy()" data-testid="domain-nameservers-modal">
+  @if (error(); as message) {
+    <fpc-alert flush variant="danger" [message]="message" />
+  }
+  <fpc-item-card class="d-block" title="Nameservers" i18n-title="@@domain-manager-nameservers">
+    <fpc-form-field
+      forId="domainNameservers"
+      i18n-label="@@domain-manager-nameserversOwn"
+      label="Own nameservers (one per line)"
+      required
+      i18n-hint="@@domain-manager-orderNameserversHint"
+      hint="2 to 8 names, for example ns1.example.com"
+    >
+      <fpc-form-control
+        controlType="textarea"
+        controlId="domainNameservers"
+        name="domainNameservers"
+        [rows]="4"
+        [ngModel]="text()"
+        (ngModelChange)="text.set($event)"
+        data-testid="domain-nameservers-input"
+      />
+    </fpc-form-field>
+    <p class="form-text fpc-form-text--wrap mb-0" i18n="@@domain-manager-nameserversDnssecNote">
+      DNSSEC keys of the current zone are removed.
+    </p>
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    @if (canUseZone()) {
+      <fpc-button
+        variant="secondary"
+        [disabled]="busy()"
+        (clicked)="zoneRequested.emit()"
+        data-testid="domain-nameservers-zone"
+      >
+        <span i18n="@@domain-manager-useZone">Use the DNS zone here</span>
+      </fpc-button>
+    }
+    <fpc-button
+      variant="primary"
+      [disabled]="busy() || !valid()"
+      [loading]="busy()"
+      (clicked)="submit()"
+      data-testid="domain-nameservers-submit"
+    >
+      <span i18n="@@domain-manager-save">Save</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

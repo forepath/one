@@ -38,7 +38,7 @@
       [value]="kpis ? money(kpis.balance, statisticsCurrency()) : '-'"
     />
   </fpc-summary-bar>
-  <framework-fx-notice [unconverted]="statistics().data?.unconverted" />
+  <decabill-fx-notice [unconverted]="statistics().data?.unconverted" />
 
   <fpc-tab-group class="d-md-none flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
     <fpc-tab id="statistics" [label]="tabLabel('statistics')" />
@@ -93,7 +93,7 @@
                 [responsive]="chart.responsive"
               ></apx-chart>
             } @else {
-              <framework-empty-chart
+              <fpc-empty-chart
                 message="No booked transactions in the selected period."
                 i18n-message="@@featureAccountingBanking-noFlows"
               />
@@ -114,7 +114,7 @@
                 [responsive]="chart.responsive"
               ></apx-chart>
             } @else {
-              <framework-empty-chart
+              <fpc-empty-chart
                 kind="donut"
                 message="No transactions imported yet."
                 i18n-message="@@featureAccountingBanking-noStatuses"
@@ -851,7 +851,7 @@
           label="Currency"
           [required]="true"
         >
-          <framework-currency-select inputId="faCurrency" [(currency)]="accountForm.currency" />
+          <decabill-currency-select inputId="faCurrency" [(currency)]="accountForm.currency" />
         </fpc-form-field>
       </div>
       <div class="col-md-5">

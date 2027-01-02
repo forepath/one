@@ -1,46 +1,57 @@
-import { Public } from '@forepath/identity/backend';
-import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Controller, Get, NotFoundException, Optional, ParseIntPipe, Query } from '@nestjs/common';
-
+import {
+  DOCUMENT_TERMS,
+  type DocumentTermsApi,
+  documentTermsLayerFromFields,
+  mapEffectiveDocumentTermsToResponse,
+} from '@decabill/documents-api';
+import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import {
   CustomerCloudAccountMode,
+  normalizeAllowedProviders,
   normalizeCustomerCloudAccountMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
+  serviceKindOf,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { Public } from '@forepath/identity/backend';
+import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  NotFoundException,
+  Optional,
+  ParseIntPipe,
+  Query,
+  Inject,
+} from '@nestjs/common';
+
 import { toApiServiceTypeId } from '../constants/service-type-id.constants';
-import { mapEffectiveDocumentTermsToResponse } from '../dto/document-terms.dto';
 import { PublicServicePlanOfferingDto } from '../dto/public-service-plan-offering.dto';
 import { ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
-import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
+import { ignoreProviderPriceUnavailable } from '../servers/utils/provider-price.utils';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
-import { InvoiceTaxContextService } from '../services/invoice-tax-context.service';
 import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PricingService } from '../services/pricing.service';
 import { NO_START_RATES, StartRatesService } from '../services/start-rates.service';
-import { TaxCalculationService } from '../services/tax-calculation.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
-import { documentTermsLayerFromFields } from '../utils/document-terms.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../utils/pricing-tax.utils';
 import { isPlanOrderable, isProviderUsable } from '../utils/provider-availability.utils';
-import { normalizeAllowedProviders } from '../utils/provider-selection.utils';
-import { ignoreProviderPriceUnavailable } from '../utils/server-type-billing.utils';
-import { serviceKindOf } from '../utils/service-kind.utils';
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 100;
 
 @Controller('public/service-plan-offerings')
-@Public()
+@Public({ reason: 'The website shows the plans', protectedBy: 'only published plans' })
 export class PublicServicePlanOfferingsController {
   constructor(
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly pricingService: PricingService,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly withdrawalPolicyService: WithdrawalPolicyService,
     private readonly planPrices: PlanInfrastructurePriceService,
-    private readonly documentTermsConfig: BillingDocumentTermsConfigService,
+    @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
     @Optional() private readonly startRates?: StartRatesService,
   ) {}
@@ -229,7 +240,7 @@ export class PublicServicePlanOfferingsController {
         row.billingIntervalType,
       ),
       effectiveDocumentTerms: mapEffectiveDocumentTermsToResponse(
-        this.documentTermsConfig.resolve(documentTermsLayerFromFields(row)),
+        this.documentTerms.resolve(documentTermsLayerFromFields(row)),
       ),
     };
   }

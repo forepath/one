@@ -1,10 +1,11 @@
+import { SSHD_HARDENING_DROP_IN_PATH } from '@forepath/decabill/backend/util-contributor-host';
+
 import { ScriptEntity } from '../../entities/script.entity';
 
 import {
   buildCustomConfigurationScriptFromRequest,
   buildCustomConfigurationProvisioningScript,
 } from './custom-configuration.utils';
-import { SSHD_HARDENING_DROP_IN_PATH } from './ssh-hardening.utils';
 
 describe('custom-configuration.utils', () => {
   const baseTemplate: ScriptEntity = {

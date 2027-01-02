@@ -1,3 +1,5 @@
+import { attributeOf, child, children, textAt, type XmlElement } from '@forepath/shared/backend/util-safe-xml';
+
 import {
   BankStatementParseError,
   DEFAULT_BANK_PARSE_LIMITS,
@@ -25,12 +27,12 @@ import {
   normalizeCurrency,
   normalizeDecimal,
   normalizeIban,
+  parseBankXml,
   sumDecimals,
   truncate,
 } from '../bank-parse.utils';
 
 import { mergeStructuredReferences, pruneUndefined } from './parser-helpers';
-import { attributeOf, child, children, parseXml, textAt, type XmlElement } from './safe-xml';
 import { parseSepaPurpose } from './sepa-purpose';
 
 /**
@@ -68,7 +70,7 @@ interface ParseContext {
 
 /** Parses a camt.052/053/054 XML document. */
 export function parseCamt(text: string, limits: BankParseLimits = DEFAULT_BANK_PARSE_LIMITS): ParsedStatementFile {
-  const root = parseXml(text);
+  const root = parseBankXml(text);
   const located = locateCamtElement(root);
 
   if (!located) {

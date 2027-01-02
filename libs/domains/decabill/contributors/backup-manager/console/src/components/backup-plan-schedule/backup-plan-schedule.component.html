@@ -1,0 +1,89 @@
+<fpc-item-card [title]="t.schedule">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <fpc-form-field forId="backupPlanFrequency" [label]="t.frequency">
+        <fpc-form-control
+          controlType="select"
+          controlId="backupPlanFrequency"
+          name="backupPlanFrequency"
+          [(ngModel)]="form().frequency"
+          data-testid="backup-plan-frequency"
+        >
+          <option value="hourly">{{ t.hourly }}</option>
+          <option value="daily">{{ t.daily }}</option>
+          <option value="weekly">{{ t.weekly }}</option>
+          <option value="monthly">{{ t.monthly }}</option>
+        </fpc-form-control>
+      </fpc-form-field>
+    </div>
+    @switch (form().frequency) {
+      @case ('hourly') {
+        <div class="col-md-6">
+          <fpc-form-field forId="backupPlanHours" [label]="t.everyHours">
+            <fpc-form-control
+              controlType="select"
+              controlId="backupPlanHours"
+              name="backupPlanHours"
+              [(ngModel)]="form().everyHours"
+            >
+              @for (step of hourSteps; track step) {
+                <option [value]="step">{{ step }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+      @case ('weekly') {
+        <div class="col-md-6">
+          <fpc-form-field forId="backupPlanWeekday" [label]="t.weekday">
+            <fpc-form-control
+              controlType="select"
+              controlId="backupPlanWeekday"
+              name="backupPlanWeekday"
+              [(ngModel)]="form().weekday"
+            >
+              @for (day of weekdays; track day; let index = $index) {
+                <option [value]="index + 1">{{ day }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+      @case ('monthly') {
+        <div class="col-md-6">
+          <fpc-form-field forId="backupPlanDay" [label]="t.dayOfMonth">
+            <fpc-form-control
+              controlId="backupPlanDay"
+              name="backupPlanDay"
+              inputType="number"
+              [min]="1"
+              [max]="28"
+              [(ngModel)]="form().dayOfMonth"
+            />
+          </fpc-form-field>
+        </div>
+      }
+    }
+    <div class="col-md-6">
+      <fpc-form-field forId="backupPlanTime" [label]="t.time" required>
+        <fpc-form-control
+          controlId="backupPlanTime"
+          name="backupPlanTime"
+          inputType="time"
+          [(ngModel)]="form().time"
+          data-testid="backup-plan-time"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-6">
+      <fpc-form-field forId="backupPlanTimezone" [label]="t.timezone" required>
+        <fpc-form-control
+          controlId="backupPlanTimezone"
+          name="backupPlanTimezone"
+          [(ngModel)]="form().timezone"
+          placeholder="Europe/Berlin"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+</fpc-item-card>

@@ -1,0 +1,49 @@
+<fpc-modal
+  size="lg"
+  [(open)]="open"
+  title="Start scan"
+  i18n-title="@@antivirus-scanDialogTitle"
+  data-testid="antivirus-scan-modal"
+>
+  <fpc-form-field forId="avScanTarget" i18n-label="@@antivirus-targetLabel" label="Scan">
+    <fpc-form-control
+      controlType="select"
+      controlId="avScanTarget"
+      name="avScanTarget"
+      [(ngModel)]="target"
+      data-testid="antivirus-scan-target"
+    >
+      <option value="full" i18n="@@antivirus-targetFull">Whole system</option>
+      <option value="paths" i18n="@@antivirus-targetPaths">Selected folders</option>
+    </fpc-form-control>
+  </fpc-form-field>
+  @if (target() === 'paths') {
+    <fpc-form-field
+      forId="avScanPaths"
+      i18n-label="@@antivirus-pathsLabel"
+      label="Folders (one per line)"
+      [error]="pathsError()"
+    >
+      <fpc-form-control
+        controlType="textarea"
+        controlId="avScanPaths"
+        name="avScanPaths"
+        [rows]="4"
+        controlClass="font-monospace"
+        placeholder="/var/www"
+        [(ngModel)]="pathsText"
+        data-testid="antivirus-scan-paths"
+      />
+    </fpc-form-field>
+  } @else {
+    <p class="small text-body-secondary mb-0" i18n="@@antivirus-fullScanHint">
+      Scans every file except /proc, /sys, /dev and /run. Large servers can take hours; the scan runs on the server and
+      continues when you leave this page.
+    </p>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button variant="primary" [disabled]="!isValid()" (clicked)="start()" data-testid="antivirus-scan-submit">
+      <span i18n="@@antivirus-newScan">Start scan</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

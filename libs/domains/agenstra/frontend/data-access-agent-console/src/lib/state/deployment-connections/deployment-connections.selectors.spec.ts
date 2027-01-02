@@ -8,6 +8,7 @@ import {
   selectDeploymentConnectionsQuery,
   selectDeploymentConnectionsSaving,
   selectDeploymentConnectionsTestingIds,
+  selectDeploymentProviders,
 } from './deployment-connections.selectors';
 
 describe('deployment connections selectors', () => {
@@ -25,6 +26,7 @@ describe('deployment connections selectors', () => {
     const state = { deploymentConnections: slice };
 
     expect(selectDeploymentConnections(state)).toEqual([]);
+    expect(selectDeploymentProviders(state)).toBe(slice.providers);
     expect(selectDeploymentConnectionsHasNext(state)).toBe(true);
     expect(selectDeploymentConnectionsLoading(state)).toBe(true);
     expect(selectDeploymentConnectionsSaving(state)).toBe(true);

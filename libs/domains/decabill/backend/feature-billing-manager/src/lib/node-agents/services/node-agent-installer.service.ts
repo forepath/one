@@ -1,7 +1,7 @@
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { Injectable } from '@nestjs/common';
 
-import { resolvePublicApiBaseUrl } from '../../utils/scripts/remote-user-data.utils';
+import { resolvePublicApiBaseUrl } from '../../servers/utils/remote-user-data.utils';
 import { nodeAgentListenPort, resolveNodeAgentSocketUrl } from '../node-agent.settings';
 import { buildNodeAgentInstallerScript } from '../utils/node-agent-installer.utils';
 

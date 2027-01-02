@@ -7,10 +7,31 @@
   "i18n": {
     "sourceLocale": "en",
     "locales": {
-      "de": "apps/decabill/frontend-billing-console/src/i18n/messages.de.xlf"
+      "de": [
+        "apps/decabill/frontend-billing-console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/areas/documents/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/areas/files/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/areas/notifications/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/areas/output/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/areas/platform/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/areas/profiles/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/areas/search/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/areas/signing/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/areas/tax-currency/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/alert-manager/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/antivirus/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/application-store/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/backup-manager/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/container-manager/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/dns-manager/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/domain-manager/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/interconnect/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/network-manager/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/update-manager/console/src/i18n/messages.de.xlf"
+      ]
     }
   },
-  "tags": ["domain:decabill", "type:app", "scope:frontend"],
+  "tags": ["domain:decabill", "type:app", "scope:frontend", "license:busl"],
   "implicitDependencies": [
     "shared-platform-authentication",
     "decabill-backend-billing-manager"
@@ -52,6 +73,11 @@
             "glob": "pdf.worker.min.mjs",
             "input": "node_modules/pdfjs-dist/build",
             "output": "/assets/pdfjs/"
+          },
+          {
+            "glob": "LICENSE",
+            "input": "apps/decabill/frontend-billing-console",
+            "output": "/"
           }
         ],
         "styles": [
@@ -92,7 +118,7 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "3.5mb",
+              "maximumWarning": "3.8mb",
               "maximumError": "5mb"
             },
             {

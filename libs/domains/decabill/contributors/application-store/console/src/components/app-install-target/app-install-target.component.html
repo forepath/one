@@ -1,0 +1,224 @@
+<div class="d-flex flex-column gap-3">
+  <fpc-item-card [title]="t.application">
+    <div class="row g-3">
+      @if (!choice.givenApp()) {
+        <div class="col-12 d-flex flex-column gap-2">
+          <div class="row g-2">
+            <div class="col-sm-8">
+              <fpc-form-control
+                controlId="appInstallSearch"
+                name="appInstallSearch"
+                inputType="search"
+                [ariaLabel]="t.searchApps"
+                [placeholder]="t.searchApps"
+                [ngModel]="choice.appSearch()"
+                (ngModelChange)="choice.appSearch.set($event)"
+                data-testid="app-install-app-search"
+              />
+            </div>
+            <div class="col-sm-4">
+              <fpc-form-control
+                controlType="select"
+                controlId="appInstallCategory"
+                name="appInstallCategory"
+                [ariaLabel]="t.category"
+                [ngModel]="choice.appCategory()"
+                (ngModelChange)="choice.appCategory.set($event)"
+                data-testid="app-install-category"
+              >
+                <option value="">{{ t.allCategories }}</option>
+                @for (option of choice.categories(); track option.id) {
+                  <option [value]="option.id">{{ option.label }}</option>
+                }
+              </fpc-form-control>
+            </div>
+          </div>
+          <div class="app-choices" role="radiogroup" [attr.aria-label]="t.choose" data-testid="app-install-app">
+            @for (candidate of choice.visibleApps(); track choice.appKey(candidate)) {
+              @let selected = choice.appKey(candidate) === choice.appKey(choice.chosenApp());
+              <button
+                type="button"
+                role="radio"
+                class="app-choice"
+                [class.app-choice--selected]="selected"
+                [attr.aria-checked]="selected"
+                (click)="choice.chooseApp(choice.appKey(candidate))"
+                [attr.data-testid]="'app-install-app-' + candidate.name"
+              >
+                <decabill-app-store-icon
+                  [repositoryId]="candidate.repositoryId"
+                  [app]="candidate.name"
+                  [hasIcon]="candidate.hasIcon"
+                  [adminMode]="choice.adminMode()"
+                  [size]="48"
+                />
+                <span class="app-choice__body">
+                  <span class="app-choice__title">
+                    {{ choice.text(candidate.title, candidate.name) }}
+                    @if (candidate.official) {
+                      <fpc-badge size="sm" tone="primary" class="ms-1">{{ t.official }}</fpc-badge>
+                    }
+                  </span>
+                  <span class="app-choice__summary">{{ choice.text(candidate.summary) }}</span>
+                  <span class="app-choice__meta">
+                    {{ choice.categoryNames(candidate) }}
+                    @if (candidate.latestVersion) {
+                      <span class="font-monospace">{{ candidate.latestVersion }}</span>
+                    }
+                  </span>
+                </span>
+                @if (selected) {
+                  @if (choice.loading()) {
+                    <fpc-spinner size="sm" class="app-choice__check" />
+                  } @else {
+                    <i class="bi bi-check-circle-fill app-choice__check" aria-hidden="true"></i>
+                  }
+                }
+              </button>
+            } @empty {
+              <span class="small text-body-secondary">{{ t.noAppsFound }}</span>
+            }
+          </div>
+        </div>
+      }
+      @if (choice.chosenApp(); as current) {
+        @if (choice.givenApp()) {
+          <div class="col-12 d-flex align-items-center gap-3">
+            <decabill-app-store-icon
+              [repositoryId]="current.repositoryId"
+              [app]="current.name"
+              [hasIcon]="current.hasIcon"
+              [adminMode]="choice.adminMode()"
+              [size]="40"
+            />
+            <div class="d-flex flex-column min-w-0">
+              <span class="fw-medium">{{ choice.text(current.title, current.name) }}</span>
+              <small class="text-body-secondary">{{ choice.text(current.summary) }}</small>
+              <small class="text-body-secondary">{{ t.license }}: {{ current.license }}</small>
+              <small class="text-body-secondary" data-testid="app-install-runs-on"
+                >{{ t.runsOn }}: {{ targetsText(current) }}</small
+              >
+            </div>
+          </div>
+        }
+        <div class="col-md-6">
+          <fpc-form-field forId="appInstallVersion" [label]="t.version" required>
+            <fpc-form-control
+              controlType="select"
+              controlId="appInstallVersion"
+              name="appInstallVersion"
+              [ngModel]="choice.version()"
+              (ngModelChange)="choice.chooseVersion($event)"
+              [disabled]="choice.loading()"
+              data-testid="app-install-version"
+            >
+              @for (candidate of current.versions; track candidate.version) {
+                <option
+                  [value]="candidate.version"
+                  [disabled]="!candidate.installable || !choice.versionFits(candidate)"
+                >
+                  {{ candidate.version }} ({{ candidate.appVersion }}){{
+                    candidate.channel === 'beta' ? ' ' + t.beta : ''
+                  }}
+                </option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+      @if (!choice.givenTarget()) {
+        <div class="col-md-6">
+          @if (choice.targets().length === 0 && choice.swarmTargets().length === 0) {
+            <fpc-alert class="mb-0" variant="info" [message]="t.noServices" />
+          } @else {
+            <fpc-form-field
+              forId="appInstallService"
+              [label]="choice.swarmTargets().length > 0 ? t.installOn : t.service"
+              required
+            >
+              <fpc-form-control
+                controlType="select"
+                controlId="appInstallService"
+                name="appInstallService"
+                [ngModel]="choice.targetKey()"
+                (ngModelChange)="choice.chooseTarget($event)"
+                [disabled]="choice.loading()"
+                data-testid="app-install-service"
+              >
+                <option value="" disabled>
+                  {{ choice.swarmTargets().length > 0 ? t.chooseTarget : t.chooseService }}
+                </option>
+                @if (choice.swarmTargets().length > 0) {
+                  @if (choice.targets().length > 0) {
+                    <optgroup [label]="t.servers">
+                      <ng-container *ngTemplateOutlet="serverOptions" />
+                    </optgroup>
+                  }
+                  <optgroup [label]="t.swarms">
+                    @for (candidate of choice.swarmTargets(); track candidate.swarmId) {
+                      @let key = 'swarm/' + candidate.swarmId;
+                      <option
+                        [value]="key"
+                        [selected]="key === choice.targetKey()"
+                        [disabled]="!candidate.compatible || !candidate.available"
+                      >
+                        {{ candidate.name }}{{ swarmHint(candidate) }}
+                      </option>
+                    }
+                  </optgroup>
+                } @else {
+                  <ng-container *ngTemplateOutlet="serverOptions" />
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          }
+        </div>
+      }
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="appInstallName"
+          [label]="t.name"
+          [hint]="choice.inSwarm() ? t.nameHintSwarm : t.nameHint"
+          required
+          [error]="choice.name && !choice.nameValid() ? t.invalidName : null"
+        >
+          <fpc-form-control
+            controlId="appInstallName"
+            name="appInstallName"
+            [(ngModel)]="choice.name"
+            (ngModelChange)="choice.nameChanged()"
+            [maxLength]="41"
+            [disabled]="choice.loading()"
+            data-testid="app-install-name"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+
+  <fpc-alert class="mb-0" [message]="t.imageNotice" data-testid="app-install-image-notice" />
+
+  @if (choice.blockedText(); as text) {
+    <fpc-alert class="mb-0" variant="warning" [message]="text" data-testid="app-install-blocked" />
+  } @else if (choice.swarmWaits()) {
+    <fpc-alert class="mb-0" variant="info" [message]="t.waits" data-testid="app-install-waits" />
+  }
+  @if (choice.template(); as current) {
+    @if (choice.unsupported() && !choice.loading()) {
+      <fpc-alert class="mb-0" variant="danger" [message]="t.unsupported" data-testid="app-install-unsupported" />
+    }
+    @if (!current.installable) {
+      <fpc-alert class="mb-0" variant="danger" [message]="t.notInstallable" />
+    }
+    <decabill-app-missing-modules />
+  }
+</div>
+
+<ng-template #serverOptions>
+  @for (candidate of choice.targets(); track candidate.itemId) {
+    @let key = candidate.subscriptionId + '/' + candidate.itemId;
+    <option [value]="key" [selected]="key === choice.targetKey()" [disabled]="!candidate.compatible">
+      {{ candidate.label }}{{ candidate.compatible ? '' : ' (' + t.incompatible + ')' }}
+    </option>
+  }
+</ng-template>

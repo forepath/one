@@ -242,7 +242,7 @@ Der frühere Dateibaum für die Provider-Konfiguration (`/clients/…/config`, `
 
 ## Implementierung
 
-- Gemeinsamer Editor: `@forepath/agenstra/frontend/feature-agent-config` (`agenstra-agent-config-editor`)
+- Editor, Dateien und Beschriftungen der Einstellungen: Contributor `opencode` (`libs/domains/agenstra/contributors/opencode/console`)
 - Strukturierte Listen und Formulare für Provider, MCP, Befehle, Plugins, Agents, Referenzen, Berechtigungen/Richtlinien, Formatter, Komprimierung, Vorwärmen, Medien und Websuche; Roh-JSON bleibt ein Modus für das vollständige Overlay
 - Gemeinsames Hilfsmodul für Zusammenführung und Vererbung: `@forepath/agenstra/shared/util-opencode-config`
 - Integrierter Katalog der LLM-Provider: Postgres-Tabelle `opencode_providers`, bereitgestellt über die authentifizierten Endpunkte

@@ -1,24 +1,24 @@
+import type { DeploymentPipelineProvider } from '@forepath/agenstra/backend/util-contributor-host';
 import { BadRequestException } from '@nestjs/common';
 
 import { DeploymentProviderRegistry } from './deployment-provider.registry';
-import { GitHubDeploymentProvider } from './github-deployment.provider';
-import { GitLabDeploymentProvider } from './gitlab-deployment.provider';
-import { JenkinsDeploymentProvider } from './jenkins-deployment.provider';
 
 describe('DeploymentProviderRegistry', () => {
-  const github = new GitHubDeploymentProvider();
-  const gitlab = new GitLabDeploymentProvider();
-  const jenkins = new JenkinsDeploymentProvider();
-  const registry = new DeploymentProviderRegistry(github, gitlab, jenkins);
+  const first = { provider: 'first' } as DeploymentPipelineProvider;
+  const second = { provider: 'second' } as DeploymentPipelineProvider;
+  const registry = new DeploymentProviderRegistry();
+
+  registry.registerProvider(first);
+  registry.registerProvider(second);
 
   it('returns the adapter per provider', () => {
-    expect(registry.get('github')).toBe(github);
-    expect(registry.get('gitlab')).toBe(gitlab);
-    expect(registry.get('jenkins')).toBe(jenkins);
-    expect(registry.list()).toHaveLength(3);
+    expect(registry.get('first')).toBe(first);
+    expect(registry.find('second')).toBe(second);
+    expect(registry.list()).toEqual([first, second]);
   });
 
   it('rejects unknown providers', () => {
-    expect(() => registry.get('bitbucket')).toThrow(BadRequestException);
+    expect(registry.find('bitbucket')).toBeNull();
+    expect(() => registry.get('bitbucket')).toThrow(new BadRequestException('Unsupported deployment provider'));
   });
 });

@@ -14,6 +14,17 @@ import {
   type AdminOverviewSeriesPoint,
   type AdminOverviewTenant,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  BillingTenantSwitchComponent,
+  type BillingTenantSwitchOption,
+} from '@forepath/decabill/frontend/feature-tenant-switch';
+import {
+  BILLING_CHART_RESPONSIVE,
+  billingChartTimeAxis,
+  formatBillingDateRange,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
+import { FxNoticeComponent } from '@forepath/decabill/frontend/ui-currency';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import {
   AdminUpdatesFacade,
@@ -21,6 +32,7 @@ import {
   type UpdatesFullState,
   type UpdateState,
 } from '@forepath/shared/frontend/data-access-updates';
+import { FpcEmptyChartComponent } from '@forepath/shared/frontend/ui-charts';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -56,6 +68,7 @@ import {
   type FpcSummaryCardTone,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import type {
   ApexAxisChartSeries,
   ApexChart,
@@ -71,16 +84,7 @@ import type {
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { filter, map, take, withLatestFrom } from 'rxjs';
 
-import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart';
-import { formatBillingDateRange, formatBillingMoney } from '../billing-format';
 import { formatProjectMinutes } from '../billing-status-labels';
-import { EmptyChartComponent } from '../shared/empty-chart/empty-chart.component';
-import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
-import {
-  BillingTenantSwitchComponent,
-  type BillingTenantSwitchOption,
-} from '../shared/tenant-switch/tenant-switch.component';
-import { ThemeService } from '../theme.service';
 
 /** One row of the per-tenant comparison table (all tenants view). */
 interface AdminOverviewTenantRow {
@@ -113,7 +117,7 @@ const DEFAULT_RANGE_DAYS = 30;
   selector: 'framework-admin-overview-page',
   standalone: true,
   imports: [
-    EmptyChartComponent,
+    FpcEmptyChartComponent,
     CommonModule,
     FormsModule,
     RouterLink,

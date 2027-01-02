@@ -1,10 +1,28 @@
+import {
+  AUDIT_LOGS,
+  type AuditLogsApi,
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
+import {
+  OSS_THRESHOLD,
+  type OssThresholdApi,
+  TAX_CALCULATION,
+  TAX_CONTEXT,
+  type TaxCalculationApi,
+  type TaxContextApi,
+  invoiceCountsTowardOssLedger,
+} from '@decabill/tax-currency-api';
+import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceCreditDocumentEntity } from '../entities/invoice-credit-document.entity';
 import { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
@@ -14,8 +32,8 @@ import type {
   SubscriptionConfigChangeEntity,
 } from '../entities/subscription-config-change.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
+import { InvoicesEmailsService } from '../notifications/invoices/invoices-emails.service';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { InvoiceCreditDocumentsRepository } from '../repositories/invoice-credit-documents.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
@@ -25,23 +43,16 @@ import {
   configChangeCarrySourceRef,
   configChangePrimarySourceRef,
 } from '../utils/config-change-billing-source-ref.util';
-import { creditedNetOf, creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
-import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '../utils/currency-amount.util';
+import { creditFromInvoiceSnapshot, creditedNetOf } from '../utils/credit-snapshot.util';
 import { restorePriceChangeRates } from '../utils/first-rate.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
-import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
-import { BillingOutputLanguageService } from './billing-output-language.service';
 import { CustomerBillingLockService } from './customer-billing-lock.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfService } from './invoice-pdf.service';
-import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { resolveInvoicingPeriod } from './invoicing-period.util';
-import { OssThresholdService } from './oss-threshold.service';
 import type {
   PeriodPriceChangeBillingOutcome,
   PeriodPriceChangeSettlementParams,
@@ -49,7 +60,6 @@ import type {
 import { PromotionApplicationService } from './promotion-application.service';
 import { resolvePurchaseOrderReference } from './purchase-order-reference.util';
 import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
-import { TaxCalculationService } from './tax-calculation.service';
 
 /** Discriminators written to `billing_open_positions.adjustment_kind` by this service. */
 export const CONFIG_CHANGE_ADJUSTMENT_KINDS = {
@@ -98,21 +108,21 @@ export class SubscriptionConfigChangeBillingService {
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly invoiceCreditDocumentsRepository: InvoiceCreditDocumentsRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
-    private readonly taxCalculationService: TaxCalculationService,
-    private readonly invoiceTaxContextService: InvoiceTaxContextService,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
+    @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
+    @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly promotionApplicationService: PromotionApplicationService,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly invoicePdfService: InvoicePdfService,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
-    private readonly auditLog: BillingAuditLogService,
+    private readonly billingEmailPublisher: InvoicesEmailsService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
     private readonly chargePeriods: SubscriptionChargePeriodService,
-    @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
+    @Optional() private readonly billingNotificationPublisher?: InvoicesEventsService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
-    @Optional() private readonly ossThresholdService?: OssThresholdService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OSS_THRESHOLD) private readonly ossThresholdService?: OssThresholdApi,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
     @Optional() private readonly billingLock?: CustomerBillingLockService,
   ) {}
 

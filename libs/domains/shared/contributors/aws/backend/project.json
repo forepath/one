@@ -1,0 +1,36 @@
+{
+  "name": "shared-contributor-aws-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/contributors/aws/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:shared",
+    "scope:backend",
+    "type:contributor",
+    "contributor:aws",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/contributors/aws/backend",
+        "main": "libs/domains/shared/contributors/aws/backend/src/index.ts",
+        "tsConfig": "libs/domains/shared/contributors/aws/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/contributors/aws/backend/*.md",
+          "libs/domains/shared/contributors/aws/backend/LICENSE"
+        ]
+      }
+    },
+    "pack-contributor": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "cache": false,
+      "options": {
+        "command": "rm -rf tmp/contributor-packages/aws && npx nx run release-integrity:contributor-package -- create --from dist/libs/domains/shared/contributors/aws/backend --description libs/domains/shared/contributors/aws/backend/contributor.json --version 0.0.0 --out tmp/contributor-packages/aws"
+      }
+    }
+  }
+}

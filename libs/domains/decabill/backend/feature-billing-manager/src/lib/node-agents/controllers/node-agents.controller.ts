@@ -1,4 +1,5 @@
-import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
   Controller,
@@ -13,7 +14,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
 import type {
   NodeActionPageDto,
   NodeAgentActionQueuedResponseDto,
@@ -29,6 +29,7 @@ import { NodeAgentAdminService } from '../services/node-agent-admin.service';
 const STATUSES: NodeAgentStatus[] = ['awaiting_enrollment', 'enrolled', 'revoked'];
 
 /** Node agent of an own service: status and action history (no script output). */
+@SignedIn()
 @Controller('subscriptions/:subscriptionId/items/:itemId/node-agent')
 export class NodeAgentController {
   constructor(private readonly nodeAgents: NodeAgentAdminService) {}

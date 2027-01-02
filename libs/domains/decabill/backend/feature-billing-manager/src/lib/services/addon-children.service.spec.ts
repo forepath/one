@@ -1,5 +1,3 @@
-import { BadRequestException } from '@nestjs/common';
-
 import type { AddonEntity } from '../entities/addon.entity';
 import type { ScriptEntity } from '../entities/script.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
@@ -98,14 +96,6 @@ describe('AddonChildrenService', () => {
         const row = stackSettings.get(key);
 
         return row ? [integratedRow(row)] : [];
-      }),
-      update: jest.fn(async (id: string, lists: { childAddonIds: string[]; mandatoryChildAddonIds: string[] }) => {
-        const stackKey = id.replace(/^script-/, '');
-        const row = { stackKey, ...lists };
-
-        stackSettings.set(stackKey, row);
-
-        return integratedRow(row);
       }),
     };
 
@@ -290,65 +280,9 @@ describe('AddonChildrenService', () => {
         mandatoryChildAddonIds: [],
       });
 
-      expect(service.isIntegratedStackEditable('external-stack')).toBe(false);
       expect(await service.childLinksForIntegratedStack('external-stack')).toEqual([
         { addonId: D, mandatory: true, declared: true },
       ]);
-      await expect(service.updateIntegratedStackChildAddons('external-stack', [C], [])).rejects.toThrow(
-        BadRequestException,
-      );
-    });
-
-    it('keeps external stacks without a declaration editable', async () => {
-      stacks.register({ key: 'tab-only', displayName: 'Tab only' }, { external: true });
-
-      expect(service.isIntegratedStackEditable('tab-only')).toBe(true);
-    });
-
-    it('lists stacks with their settings and editability', async () => {
-      stackSettings.set('agenstra-controller', {
-        stackKey: 'agenstra-controller',
-        childAddonIds: [CM],
-        mandatoryChildAddonIds: [CM],
-      });
-
-      expect(await service.listIntegratedStacks()).toEqual([
-        {
-          key: 'agenstra-controller',
-          displayName: 'Agenstra Controller',
-          external: false,
-          editable: true,
-          childAddonIds: [CM],
-          mandatoryChildAddonIds: [CM],
-          declaredChildAddons: [],
-          compatibleOsImages: [],
-        },
-      ]);
-    });
-  });
-
-  describe('updateIntegratedStackChildAddons', () => {
-    it('stores validated lists on the integrated script of a registered stack', async () => {
-      stackSettings.set('agenstra-controller', {
-        stackKey: 'agenstra-controller',
-        childAddonIds: [],
-        mandatoryChildAddonIds: [],
-      });
-
-      const view = await service.updateIntegratedStackChildAddons('agenstra-controller', [CM], [CM]);
-
-      expect(view.childAddonIds).toEqual([CM]);
-      expect(view.mandatoryChildAddonIds).toEqual([CM]);
-    });
-
-    it('rejects unknown stacks', async () => {
-      await expect(service.updateIntegratedStackChildAddons('nope', [], [])).rejects.toThrow(BadRequestException);
-    });
-
-    it('rejects stacks whose integrated script was not registered yet', async () => {
-      await expect(service.updateIntegratedStackChildAddons('agenstra-controller', [CM], [])).rejects.toThrow(
-        'has no integrated script yet',
-      );
     });
   });
 

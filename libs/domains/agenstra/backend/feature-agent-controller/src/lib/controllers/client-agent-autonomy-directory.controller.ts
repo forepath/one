@@ -1,8 +1,9 @@
-import { RequireScopes, type RequestWithUser } from '@forepath/identity/backend';
+import { type RequestWithUser, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { Controller, Get, Param, ParseUUIDPipe, Req } from '@nestjs/common';
 
 import { ClientAgentAutonomyService } from '../services/client-agent-autonomy.service';
 
+@SignedIn()
 @Controller('clients/:clientId/agent-autonomy')
 export class ClientAgentAutonomyDirectoryController {
   constructor(private readonly clientAgentAutonomyService: ClientAgentAutonomyService) {}

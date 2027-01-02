@@ -1,36 +1,36 @@
 import { createHash } from 'crypto';
 
+import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
+import { CUSTOMERS, type CustomersApi, TRUST_SCORES, type TrustScoresApi } from '@decabill/profiles-api';
+import { EUR_LIMITS, type EurLimitsApi } from '@decabill/tax-currency-api';
+import type { PaymentStatusUpdate, SetupStatusUpdate } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
 import { currencyMinorUnits } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { AutoPaymentStatus, isAutoPaymentBlocking } from '../constants/auto-payment-status.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import { stripeMinimumChargeAmount } from '../constants/stripe-minimum-charge.constants';
 import { DunningAmountDueService } from '../dunning/services/dunning-amount-due.service';
-import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { PaymentAttemptStatus } from '../entities/payment-attempt.entity';
-import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
+import { PaymentsEmailsService } from '../notifications/payments/payments-emails.service';
+import { PaymentsEventsService } from '../notifications/payments/payments-events.service';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
-import type { PaymentStatusUpdate, SetupStatusUpdate } from '../payment-processors/payment-processor.interface';
-import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { PaymentAttemptsRepository } from '../repositories/payment-attempts.repository';
 import { PaymentWebhookEventsRepository } from '../repositories/payment-webhook-events.repository';
-import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { recordPaymentEvent } from '../utils/billing-metrics.utils';
-import { buildStripeCheckoutReturnUrl } from '../utils/tenant-frontend-url.utils';
+import { buildStripeCheckoutReturnUrl } from '../utils/stripe-checkout-return-url.utils';
+import { unconvertedEurLimits } from '../utils/unconverted-eur-limits.utils';
 
 import { AutoBillingService } from './auto-billing.service';
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { DocumentSettlementService, type ApplySettlementResult } from './document-settlement.service';
-import { EurLimitService } from './eur-limit.service';
+import { type ApplySettlementResult, DocumentSettlementService } from './document-settlement.service';
 
 /** Without the injected service (unit tests) limits compare unconverted amounts. */
-const UNCONVERTED_LIMITS = new EurLimitService();
 
 @Injectable()
 export class PaymentOrchestrationService {
@@ -40,16 +40,18 @@ export class PaymentOrchestrationService {
     private readonly invoicesRepository: InvoicesRepository,
     private readonly paymentAttemptsRepository: PaymentAttemptsRepository,
     private readonly paymentWebhookEventsRepository: PaymentWebhookEventsRepository,
-    private readonly customerProfilesRepository: CustomerProfilesRepository,
+    @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly paymentProcessorFactory: PaymentProcessorFactory,
-    private readonly auditLog: BillingAuditLogService,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly billingEmailPublisher: BillingEmailPublisher,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
+    private readonly billingNotificationPublisher: PaymentsEventsService,
+    private readonly invoiceEvents: InvoicesEventsService,
+    private readonly billingEmailPublisher: PaymentsEmailsService,
     private readonly autoBillingService: AutoBillingService,
-    private readonly customerTrustScoreService: CustomerTrustScoreService,
+    @Inject(TRUST_SCORES) private readonly customerTrustScoreService: TrustScoresApi,
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() private readonly dunningAmountDue?: DunningAmountDueService,
-    @Optional() private readonly eurLimits?: EurLimitService,
+    @Optional() @Inject(EUR_LIMITS) private readonly eurLimits?: EurLimitsApi,
   ) {}
 
   async initiatePayment(invoiceId: string, subscriptionId: string, userId: string): Promise<{ checkoutUrl: string }> {
@@ -93,7 +95,7 @@ export class PaymentOrchestrationService {
     }
 
     // The minimum is in EUR: foreign-currency balances are compared at today's rate (unconverted without a rate).
-    const limits = this.eurLimits ?? UNCONVERTED_LIMITS;
+    const limits = this.eurLimits ?? unconvertedEurLimits;
 
     if (!(await limits.meetsMinCheckoutPayment(balance, invoice.currency))) {
       const minimum = await limits.minCheckoutPaymentIn(invoice.currency);
@@ -121,8 +123,9 @@ export class PaymentOrchestrationService {
     const profile = await this.customerProfilesRepository.findByUserId(userId);
     const tenantId = getTenantIdOrDefault();
     const returnParams = { invoiceRefId: invoice.id, subscriptionId };
-    const successUrl = buildStripeCheckoutReturnUrl(tenantId, 'success', returnParams);
-    const cancelUrl = buildStripeCheckoutReturnUrl(tenantId, 'cancel', returnParams);
+    const frontendUrl = this.tenants.getFrontendUrlForTenant(tenantId);
+    const successUrl = buildStripeCheckoutReturnUrl(frontendUrl, 'success', returnParams);
+    const cancelUrl = buildStripeCheckoutReturnUrl(frontendUrl, 'cancel', returnParams);
     const session = await processor.createCheckoutSession({
       invoiceId: invoice.id,
       amount: balance,
@@ -173,6 +176,13 @@ export class PaymentOrchestrationService {
     recordPaymentEvent('initiated', processorType, 'checkout');
 
     return { checkoutUrl: session.checkoutUrl };
+  }
+
+  /** Header in which the processor signs its webhooks, or `null` when there is no such processor. */
+  findWebhookSignatureHeader(type: string): string | null {
+    if (!this.paymentProcessorFactory.getRegisteredTypes().includes(type)) return null;
+
+    return this.paymentProcessorFactory.getProcessor(type).getWebhookSignatureHeader?.() ?? `${type}-signature`;
   }
 
   async handleWebhook(processorType: string, rawBody: Buffer | string, signature: string | undefined): Promise<void> {
@@ -373,7 +383,7 @@ export class PaymentOrchestrationService {
       recordPaymentEvent('succeeded', processorType, mode);
 
       if (result.becameSettled) {
-        this.billingNotificationPublisher.publishInvoice('invoice.paid', current);
+        this.invoiceEvents.publishInvoice('invoice.paid', current);
         incrementCounter('forepath.decabill', 'decabill.invoices.paid', {
           tenant_id: getTenantIdOrDefault(),
           payment_source: mode,

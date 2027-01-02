@@ -1,14 +1,17 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import type { ClientToolChoice, ClientToolDefinition } from '@forepath/agenstra/shared/util-opencode-config';
 import {
   ClientUsersRepository,
   ensureClientAccess,
   getUserFromRequest,
-  RequireScopes,
   type RequestWithUser,
+  RequireScopes,
+  SignedIn,
 } from '@forepath/identity/backend';
 import {
+  Inject,
   All,
   Body,
   CanActivate,
@@ -35,7 +38,6 @@ import type { Response } from 'express';
 import { OPENAI_COMPATIBLE_CHAT_ID_HEADER } from '../constants/openai-compatible.constants';
 import { COMPLETIONS_THROTTLE } from '../constants/route-throttles.constants';
 import { OpenAiCompatibleExceptionFilter } from '../filters/openai-compatible-exception.filter';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentChatsProxyService } from '../services/client-agent-chats-proxy.service';
 import {
   OpenAiClientToolTurnsService,
@@ -150,6 +152,7 @@ function toConversationItem(message: ChatSessionMessage) {
  * Turns run in a visible chat session (primary by default, selectable via `X-Agenstra-Chat-Id`, `chat_id`,
  * `conversation` or `previous_response_id`) with the chat's interactive permissions and message filters.
  */
+@SignedIn()
 @Controller('clients/:id/agents/:agentId/openai/v1')
 @UseGuards(OpenAiCompatibleEnabledGuard)
 @UseFilters(OpenAiCompatibleExceptionFilter)
@@ -157,7 +160,7 @@ export class OpenAiCompatibleController {
   constructor(
     private readonly openAi: OpenAiCompatibleService,
     private readonly chatsProxy: ClientAgentChatsProxyService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly clientToolTurns: OpenAiClientToolTurnsService,
   ) {}

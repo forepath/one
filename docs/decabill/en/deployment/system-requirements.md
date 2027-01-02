@@ -111,15 +111,15 @@ Reserve headroom for concurrent REST traffic and dashboard WebSocket connections
 
 ### Worker (`QUEUE_ROLE=worker`)
 
-Processes BullMQ unit jobs: billing cycles, expiration, reminders, provisioning, invoice PDFs, SSH stack updates, and DATEV export units. Default **`QUEUE_WORKER_CONCURRENCY=5`**.
+Processes BullMQ unit jobs: billing cycles, expiration, reminders, provisioning, invoice PDFs, SSH stack updates, and DATEV export units. Every queue has its own number of parallel jobs (see [Queues](./background-jobs.md#queues)).
 
-| Profile            | vCPU | Memory limit | Notes                                              |
-| ------------------ | ---- | ------------ | -------------------------------------------------- |
-| Local / staging    | 1    | 2 GiB        | `QUEUE_WORKER_CONCURRENCY=2` acceptable on laptops |
-| Production (light) | 1-2  | 2-4 GiB      | Mostly email and status polling                    |
-| Production (heavy) | 2-4  | 4-8 GiB      | Provisioning, PDF batches, or high concurrency     |
+| Profile            | vCPU | Memory limit | Notes                                          |
+| ------------------ | ---- | ------------ | ---------------------------------------------- |
+| Local / staging    | 1    | 2 GiB        |                                                |
+| Production (light) | 1-2  | 2-4 GiB      | Mostly email and status polling                |
+| Production (heavy) | 2-4  | 4-8 GiB      | Provisioning, PDF batches, or high concurrency |
 
-Scale **worker replicas** horizontally. Tune `QUEUE_WORKER_CONCURRENCY` to CPU count and external API rate limits (Stripe, cloud providers).
+Scale **worker replicas** horizontally. Tune `QUEUE_WORKER_CONCURRENCY_<QUEUE>` to CPU count and external API rate limits (Stripe, cloud providers).
 
 ### Scheduler (`QUEUE_ROLE=scheduler`)
 

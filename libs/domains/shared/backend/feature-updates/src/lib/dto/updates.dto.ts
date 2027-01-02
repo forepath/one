@@ -5,6 +5,7 @@ import type {
   ReleaseSnapshot,
   ScopedChangelog,
   ServiceInstanceRecord,
+  ServiceState,
   UpdateCheckTriggerResult,
   UpdateState,
   UpdatesFullState,
@@ -39,6 +40,10 @@ export class ServiceInstanceRecordDto implements ServiceInstanceRecord {
   updateState!: UpdateState;
   lastHeartbeatAt!: string;
   dependencies!: InstanceDependencyHealthDto;
+  state!: ServiceState;
+  unreachableSince!: string | null;
+  label?: string;
+  problem?: string;
 }
 
 export class ReleaseSnapshotDto implements ReleaseSnapshot {

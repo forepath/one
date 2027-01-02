@@ -1,12 +1,12 @@
 import { EventEmitter } from 'events';
 
+import { SSH_HOST_KEY_MISMATCH_ERROR } from '@forepath/decabill/backend/util-contributor-host';
+import { waitForTcpPort } from '@forepath/shared/backend/util-tcp-port';
 import { Client } from 'ssh2';
-
-import { waitForTcpPort } from '../utils/wait-for-tcp-port.util';
 
 import { SshExecutorService, SshHostKeyMismatchError, sshHostKeyFingerprint } from './ssh-executor.service';
 
-jest.mock('../utils/wait-for-tcp-port.util', () => ({
+jest.mock('@forepath/shared/backend/util-tcp-port', () => ({
   waitForTcpPort: jest.fn(),
 }));
 
@@ -241,6 +241,8 @@ describe('SshExecutorService', () => {
       client.emit('error', new Error('Host denied (verification failed)'));
 
       await expect(promise).rejects.toBeInstanceOf(SshHostKeyMismatchError);
+      // Add-ons know the error by its name.
+      await expect(promise).rejects.toMatchObject({ name: SSH_HOST_KEY_MISMATCH_ERROR });
       expect(store.pinFingerprint).not.toHaveBeenCalled();
     });
 

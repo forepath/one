@@ -1,4 +1,4 @@
-import type { TaxCategory } from '../../constants/tax-category.constants';
+import type { TaxCategory } from '@decabill/tax-currency-api';
 
 /** One share of the shipping charge: its tax category and net amount (minor-unit rounded). */
 export interface ShippingShare {

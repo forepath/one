@@ -1,10 +1,25 @@
-import { buildAgentManagerUpdateCommand } from '@forepath/decabill/backend/feature-billing-manager';
+import agenstraManager from '@decabill/agenstra-manager';
+import { type IntegratedStackModule, integratedStack } from '@forepath/decabill/backend/util-contributor-host';
 import { GVISOR_RUNTIMES } from '@forepath/shared/backend/util-container-runtime';
 
 import { labDockerRuntimes, requireLabKvm } from './harness/lab-host';
 import { type LabVm, startLabVm } from './harness/vm';
 
 const VM_BOOT_TIMEOUT = 45 * 60_000;
+
+/** The update command Decabill runs on hosts of its stack "agent manager". */
+function buildAgentManagerUpdateCommand(): string {
+  const stacks = (agenstraManager.contributes ?? [])
+    .filter(({ type }) => type === integratedStack.id)
+    .map(({ value }) => value as IntegratedStackModule);
+  const command = stacks[0]?.buildUpdateCommand?.();
+
+  if (!command) {
+    throw new Error('The contributor agenstra-manager has no update command');
+  }
+
+  return command;
+}
 
 /**
  * Agent manager hosts provisioned by Decabill before an isolation level existed receive it with the next

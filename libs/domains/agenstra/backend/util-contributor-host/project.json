@@ -1,0 +1,23 @@
+{
+  "name": "agenstra-backend-util-contributor-host",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/backend/util-contributor-host/src",
+  "projectType": "library",
+  "tags": ["domain:agenstra", "scope:backend", "type:util", "license:agpl"],
+  "// targets": "to see all targets run: nx show project agenstra-backend-util-contributor-host --web",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/agenstra/backend/util-contributor-host",
+        "main": "libs/domains/agenstra/backend/util-contributor-host/src/index.ts",
+        "tsConfig": "libs/domains/agenstra/backend/util-contributor-host/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/agenstra/backend/util-contributor-host/*.md",
+          "libs/domains/agenstra/backend/util-contributor-host/LICENSE"
+        ]
+      }
+    }
+  }
+}

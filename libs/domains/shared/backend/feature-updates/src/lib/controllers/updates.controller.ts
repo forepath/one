@@ -1,3 +1,4 @@
+import { REQUIRE_SCOPES_KEY, SignedIn } from '@forepath/shared/backend/util-access';
 import { Controller, Get, HttpCode, HttpStatus, Inject, Post, Req, SetMetadata } from '@nestjs/common';
 import type { Request } from 'express';
 
@@ -6,9 +7,6 @@ import type { UpdatesFullStateDto, UpdatesStatusSummaryDto, UpdateCheckTriggerRe
 import type { UpdatesModuleOptions } from '../interfaces/updates-module.options';
 import { UpdateCheckService } from '../services/update-check.service';
 import { UpdatesQueryService } from '../services/updates-query.service';
-
-/** Must match identity `REQUIRE_SCOPES_KEY` (avoid shared→identity dependency). */
-const REQUIRE_SCOPES_KEY = 'identity.require_scopes';
 
 export class UpdatesController {
   constructor(
@@ -45,6 +43,7 @@ export class UpdatesController {
 }
 
 export function createUpdatesController(controllerPath: string): typeof UpdatesController {
+  @SignedIn()
   @Controller(controllerPath)
   @SetMetadata(REQUIRE_SCOPES_KEY, ['updates:admin'])
   class ConfiguredUpdatesController extends UpdatesController {}

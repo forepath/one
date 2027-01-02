@@ -35,21 +35,22 @@ describe('container nav urls', () => {
     expect(isAdminNavUrl('/audit')).toBe(false);
   });
 
+  it('knows the packages, the queues and their jobs, but not pages with a similar name', () => {
+    for (const url of ['/packages', '/queues', '/queues/chats', '/queues?tab=services']) {
+      expect(isMainSidebarUrl(url)).toBe(true);
+      expect(isAdminNavUrl(url)).toBe(true);
+    }
+
+    expect(isAdminNavUrl('/clients/queues-1')).toBe(false);
+  });
+
   it('detects tool windows', () => {
     expect(isToolWindowUrl('/clients/c1/agents/a1/vnc?x=1')).toBe(true);
     expect(isToolWindowUrl('/pipelines/c1')).toBe(false);
   });
 
   it('classifies pages by console mode', () => {
-    for (const url of [
-      '/overview',
-      '/overview/c1?f=x',
-      '/users',
-      '/apps',
-      '/mcp',
-      '/agent-config',
-      '/connections/atlassian',
-    ]) {
+    for (const url of ['/overview', '/overview/c1?f=x', '/users', '/apps', '/mcp', '/connections/atlassian']) {
       expect(consoleModeOfUrl(url)).toBe('admin');
     }
 
@@ -60,6 +61,24 @@ describe('container nav urls', () => {
     for (const url of ['/audit', '/settings/security', '/settings/tokens', '/settings/apps']) {
       expect(consoleModeOfUrl(url)).toBe('shared');
     }
+  });
+
+  it('counts the pages of contributors to the administration', () => {
+    const paths = ['/agent-config'];
+
+    expect(isMainSidebarUrl('/agent-config?tab=mcp', paths)).toBe(true);
+    expect(isMainSidebarUrl('/agent-config')).toBe(false);
+    expect(consoleModeOfUrl('/agent-config', paths)).toBe('admin');
+    expect(consoleModeOfUrl('/clients', paths)).toBe('user');
+    expect(
+      nextConsoleMode({
+        url: '/agent-config',
+        canAccessAdmin: true,
+        hadAdminAccess: true,
+        current: 'user',
+        contributorPaths: paths,
+      }),
+    ).toBe('admin');
   });
 
   it('derives the console mode from the page, the role and the current mode', () => {

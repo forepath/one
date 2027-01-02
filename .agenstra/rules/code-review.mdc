@@ -1,77 +1,23 @@
 ---
 id: code-review
-name: Code Review Process and Standards
-description: Structured code review process for quality assurance
+name: Code Review
+description: What a review looks for, beyond the automatic checks
 globs: []
-alwaysApply: true
+alwaysApply: false
 ---
-# Code Review Process and Standards
+# Code Review
 
-## Review Guidelines
+Formatting, folders, imports, names and sizes are checked by lint. A review looks at what no tool can see:
 
-- **Mandatory Reviews:** All changes require at least one code review approval
-- **Responsibility:** Authors responsible for shepherding PR through review
-- **Respect:** Feedback should be constructive, not personal
+- **Does it do what was asked,** also with no entries, with many, and when a call to another system fails?
+- **Access:** can somebody reach an entry of another customer or tenant? Look at the service, not only at the guard.
+- **Old data:** does it work with entries that already exist, and with jobs that are still waiting?
+- **Twice:** what happens if the job, the webhook or the click comes a second time?
+- **Overwriting:** does saving bring back old values of other fields?
+- **Stored names:** does it rename something that customers depend on?
+- **Right place:** does the logic belong to this area, or does it make the area know too much about another one?
+- **Blast radius:** who uses what was changed? The command `impact` lists it.
+- **Tests:** would they fail if the change were wrong? Is refusal tested?
+- **Documentation** in both languages, settings and API description.
 
-## Review Checklist
-
-**Automated Checks (Should be automated):**
-- [ ] All tests pass
-- [ ] Code follows style guidelines (linter passes)
-- [ ] No known security vulnerabilities (dependency scan)
-- [ ] Code coverage meets threshold
-
-**Functional Review:**
-- [ ] Does the code solve the intended problem?
-- [ ] Are edge cases handled?
-- [ ] Is error handling appropriate?
-- [ ] Are there N+1 queries or performance issues?
-- [ ] For cross-project or API changes: was blast radius checked via **Knowledge Graph Skill** / `graph/graph.json` (deps, endpoints, docs)?
-
-**Code Quality:**
-- [ ] Is the code readable and maintainable?
-- [ ] Does it follow SOLID principles?
-- [ ] Is it DRY (no unnecessary duplication)?
-- [ ] Are variable/function names descriptive?
-- [ ] Is the code complexity reasonable?
-
-**Testing:**
-- [ ] Are there appropriate unit tests?
-- [ ] Do integration tests verify interactions?
-- [ ] Are edge cases tested?
-- [ ] Is test coverage adequate?
-
-**Security:**
-- [ ] Are inputs validated on server side?
-- [ ] Are there no hardcoded secrets?
-- [ ] Is sensitive data handled securely?
-- [ ] Are auth/permissions checked correctly?
-
-**Documentation:**
-- [ ] Code is self-documenting where possible?
-- [ ] Complex logic is commented?
-- [ ] Are breaking API changes documented?
-- [ ] Is documentation updated?
-- [ ] Do related `docs/` concepts still match (incoming `documents` edges in the knowledge graph)?
-
-## Review Feedback
-
-- **Specific Issues:** Point out specific lines and explain the issue
-- **Actionable:** Provide clear guidance on how to fix
-- **Questions:** Ask clarifying questions if intent is unclear
-- **Praise:** Acknowledge good solutions and learning
-- **Suggestions:** Use "suggestion" mode for non-critical improvements
-- **Blocking:** Use blocking comments only for critical issues
-
-## Response Time
-
-- **First Review:** Within 24 hours
-- **Follow-up:** Respond to feedback within 24 hours
-- **Unblocking:** Remove review block only after concerns addressed
-
-## Continuous Improvement
-
-- **Metrics:** Track review cycle time, comments per review
-- **Patterns:** Identify recurring issues and address with guidelines
-- **Learning:** Use reviews as teaching opportunities
-- **Tooling:** Continuously improve review tools and automation
+Name the line, the situation in which it goes wrong, and how to solve it. Separate what has to be fixed from what would be nicer.

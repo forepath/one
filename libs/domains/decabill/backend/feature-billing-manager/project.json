@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/domains/decabill/backend/feature-billing-manager/src",
   "projectType": "library",
-  "tags": ["domain:decabill", "scope:backend", "type:feature"],
+  "tags": ["domain:decabill", "scope:backend", "type:feature", "license:agpl"],
   "implicitDependencies": [
     "identity-backend-util-auth",
     "identity-backend-feature-auth",
@@ -17,5 +17,23 @@
     "shared-backend-util-opensearch",
     "shared-backend-feature-notifications"
   ],
-  "targets": {}
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default",
+        {
+          "externalDependencies": ["typescript"]
+        }
+      ],
+      "options": {
+        "command": "tsc --noEmit -p libs/domains/decabill/backend/feature-billing-manager/tsconfig.spec.json"
+      }
+    },
+    "test": {
+      "dependsOn": ["typecheck"]
+    }
+  }
 }

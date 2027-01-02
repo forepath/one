@@ -17,11 +17,13 @@ export const CONTROLLER_SETTINGS_CATEGORIES = [
   'knowledge',
   'context_import',
   'deployments',
-  'opencode',
   'workspaces',
   'provisioning',
   'background_jobs',
 ] as const;
+
+/** Categories of contributors, for example of an assistant, are shown before this one. */
+const CATEGORY_AFTER_CONTRIBUTORS = 'workspaces';
 
 export type ControllerSettingsCategory = (typeof CONTROLLER_SETTINGS_CATEGORIES)[number];
 
@@ -86,27 +88,16 @@ export const CONTROLLER_SETTINGS: readonly SettingDefinition[] = [
   g('knowledge', 'KNOWLEDGE_EMBEDDINGS_REINDEX_INTERVAL_MS', 'duration', { defaultValue: '3600000', ...restart }),
   g('knowledge', 'KNOWLEDGE_EMBEDDINGS_PAGE_BATCH_SIZE', 'integer', { min: 1, defaultValue: '50' }),
 
-  // Context import (Atlassian)
+  // Context import
   g('context_import', 'CONTEXT_IMPORT_SCHEDULER_INTERVAL_MS', 'duration', { defaultValue: '120000', ...restart }),
   g('context_import', 'CONTEXT_IMPORT_SCHEDULER_CONFIG_BATCH', 'integer', { min: 1, defaultValue: '3' }),
   g('context_import', 'CONTEXT_IMPORT_ITEM_BUDGET', 'integer', { min: 1, defaultValue: '25' }),
-  g('context_import', 'ATLASSIAN_IMPORT_DISABLED', 'boolean', { defaultValue: 'false' }),
 
   // Workspace deployments
   g('deployments', 'DEPLOYMENT_RUN_POLL_INTERVAL_MS', 'duration', { defaultValue: '30000', ...restart }),
   g('deployments', 'DEPLOYMENT_RUN_POLL_BATCH', 'integer', { min: 1, defaultValue: '50' }),
   g('deployments', 'DEPLOYMENT_HISTORY_SYNC_INTERVAL_MS', 'duration', { defaultValue: '300000', ...restart }),
   g('deployments', 'DEPLOYMENT_REALTIME_RELAY_INTERVAL_MS', 'integer', { min: 0, defaultValue: '5000', ...restart }),
-
-  // OpenCode catalogs and sync
-  g('opencode', 'OPENCODE_PROVIDERS_MODELS_DEV_URL', 'url', { httpsOnly: true }),
-  g('opencode', 'OPENCODE_MCP_REGISTRY_BASE_URL', 'url', { httpsOnly: true }),
-  g('opencode', 'OPENCODE_PROVIDERS_REFRESH_INTERVAL_MS', 'duration', restart),
-  g('opencode', 'OPENCODE_MCP_SERVERS_REFRESH_INTERVAL_MS', 'duration', restart),
-  g('opencode', 'OPENCODE_CONFIG_SYNC_INTERVAL_MS', 'duration', { defaultValue: '30000', ...restart }),
-  g('opencode', 'OPENCODE_CONFIG_SYNC_BATCH_SIZE', 'integer', { min: 1, defaultValue: '10' }),
-  g('opencode', 'OPENCODE_LAYER_FILES_SYNC_INTERVAL_MS', 'duration', { defaultValue: '30000', ...restart }),
-  g('opencode', 'OPENCODE_LAYER_FILES_SYNC_BATCH_SIZE', 'integer', { min: 1, defaultValue: '20' }),
 
   // Workspaces (status and proxy timeouts)
   g('workspaces', 'STATUS_POLL_INTERVAL_MS', 'integer', { min: 1000, defaultValue: '30000', ...restart }),
@@ -121,20 +112,6 @@ export const CONTROLLER_SETTINGS: readonly SettingDefinition[] = [
   g('workspaces', 'CLIENT_PING_TIMEOUT_MS', 'integer', { min: 100, defaultValue: '5000' }),
   g('workspaces', 'SOCKET_RECONNECTION_ATTEMPTS', 'integer', { min: 0, defaultValue: '5', ...restart }),
 
-  // Server provisioning
-  g('provisioning', 'HETZNER_API_TOKEN', 'secret'),
-  g('provisioning', 'DIGITALOCEAN_API_TOKEN', 'secret'),
-  g('provisioning', 'VULTR_API_KEY', 'secret'),
-  g('provisioning', 'LINODE_API_TOKEN', 'secret'),
-  g('provisioning', 'AWS_PROVISIONING_ACCESS_KEY_ID', 'secret'),
-  g('provisioning', 'AWS_PROVISIONING_SECRET_ACCESS_KEY', 'secret'),
-  g('provisioning', 'AZURE_PROVISIONING_TENANT_ID', 'string', { maxLength: 64 }),
-  g('provisioning', 'AZURE_PROVISIONING_CLIENT_ID', 'string', { maxLength: 64 }),
-  g('provisioning', 'AZURE_PROVISIONING_CLIENT_SECRET', 'secret'),
-  g('provisioning', 'AZURE_PROVISIONING_SUBSCRIPTION_ID', 'string', { maxLength: 64 }),
-  g('provisioning', 'DATAFOREST_API_TOKEN', 'secret'),
-  g('provisioning', 'DATAFOREST_PROJECT_ID', 'string', { maxLength: 64 }),
-
   // Background jobs
   g('background_jobs', 'EGRESS_EVENTS_INGEST_INTERVAL_MS', 'duration', { defaultValue: '30000', ...restart }),
   g('background_jobs', 'EGRESS_EVENTS_INGEST_BATCH_SIZE', 'integer', { min: 1, defaultValue: '10' }),
@@ -147,3 +124,12 @@ export const CONTROLLER_SETTINGS: readonly SettingDefinition[] = [
   g('background_jobs', 'AGENT_GRAPH_SNAPSHOT_STARTUP_REBUILD', 'boolean', { defaultValue: 'true', ...restart }),
   g('background_jobs', 'AGENT_GRAPH_SNAPSHOT_STARTUP_DELAY_MS', 'integer', { min: 0, ...restart }),
 ];
+
+/** All categories in the order of the page. */
+export function listControllerSettingCategories(definitions: readonly Pick<SettingDefinition, 'category'>[]): string[] {
+  const own: readonly string[] = CONTROLLER_SETTINGS_CATEGORIES;
+  const added = new Set(definitions.map(({ category }) => category).filter((category) => !own.includes(category)));
+  const position = own.indexOf(CATEGORY_AFTER_CONTRIBUTORS);
+
+  return [...own.slice(0, position), ...added, ...own.slice(position)];
+}

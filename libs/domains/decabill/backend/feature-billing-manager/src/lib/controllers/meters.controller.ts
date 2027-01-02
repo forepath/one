@@ -1,5 +1,7 @@
+import { CATALOG_PRICE_VIEWS, CatalogPriceTargetType, type CatalogPriceViewsApi } from '@decabill/tax-currency-api';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
+  Inject,
   Body,
   Controller,
   Delete,
@@ -13,12 +15,10 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { MeterResponseDto } from '../dto/meter-response.dto';
 import { CreateMeterDto, UpdateMeterDto } from '../dto/meter.dto';
 import type { MeterEntity } from '../entities/meter.entity';
 import { MetersRepository } from '../repositories/meters.repository';
-import { CatalogPriceViewsService } from '../services/catalog-price-views.service';
 import { MeterService } from '../services/meter.service';
 
 @Controller('meters')
@@ -27,7 +27,7 @@ export class MetersController {
   constructor(
     private readonly metersRepository: MetersRepository,
     private readonly meterService: MeterService,
-    private readonly catalogPriceViews: CatalogPriceViewsService,
+    @Inject(CATALOG_PRICE_VIEWS) private readonly catalogPriceViews: CatalogPriceViewsApi,
   ) {}
 
   @Get()

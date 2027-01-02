@@ -12,6 +12,11 @@ import {
   type VehicleTrip,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  formatBillingDate,
+  formatBillingDateTime,
+  formatBillingMoney,
+} from '@forepath/decabill/frontend/ui-billing-format';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
@@ -32,10 +37,10 @@ import {
   FpcTabGroupComponent,
   type FpcKeyValueItem,
 } from '@forepath/shared/frontend/ui-components';
+import { saveFile } from '@forepath/shared/frontend/util-download';
+import { numberInputValue } from '@forepath/shared/frontend/util-number-input';
 import { firstValueFrom, map } from 'rxjs';
 
-import { formatBillingDate, formatBillingDateTime, formatBillingMoney } from '../../billing-format';
-import { numberInputValue } from '../../optional-number-input.util';
 import { billingDownloadErrorMessage } from '../../shared/download-error';
 import { VehicleAccidentsListComponent } from '../vehicle-accidents-list/vehicle-accidents-list.component';
 import { VehicleAttachmentsComponent } from '../vehicle-attachments/vehicle-attachments.component';
@@ -53,7 +58,6 @@ import {
   formatKm,
   formatVehicleNumber,
   fromLocalInput,
-  saveVehicleBlob,
   toLocalInput,
   tripPeriodLabel,
   tripTypeBadge,
@@ -441,7 +445,7 @@ export class VehicleDetailPageComponent {
         this.service.downloadLogbook(vehicle.id, year, this.viewTenantId() ?? undefined),
       );
 
-      saveVehicleBlob(blob, `logbook-${vehicle.licensePlate.replace(/\s+/g, '-')}-${year}.pdf`);
+      saveFile(blob, `logbook-${vehicle.licensePlate.replace(/\s+/g, '-')}-${year}.pdf`);
       this.logbookOpen.set(false);
     } catch (error) {
       this.downloadError.set(billingDownloadErrorMessage(error));

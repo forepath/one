@@ -8,9 +8,8 @@ import {
   BillingCapabilitiesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
+import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import { BehaviorSubject, of } from 'rxjs';
-
-import { ThemeService } from '../../theme.service';
 
 import { AccountingJournalPageComponent } from './accounting-journal-page.component';
 
