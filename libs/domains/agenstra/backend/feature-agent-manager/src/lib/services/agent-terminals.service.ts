@@ -1,11 +1,11 @@
-import type {
-  AgentTerminalCallbacks,
-  AgentTerminalOptions,
-  AgentTerminals,
+import {
+  AGENT_ASSISTANTS,
+  type AgentAssistantsApi,
+  type AgentTerminalCallbacks,
+  type AgentTerminalOptions,
+  type AgentTerminals,
 } from '@forepath/agenstra/backend/util-contributor-host';
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-
-import { AgentAssistantsService } from './agent-assistants.service';
+import { BadRequestException, Injectable, Logger, NotFoundException, Inject } from '@nestjs/common';
 
 /** Terminals in the containers. Remembers which assistant has opened a session, so that input needs no database. */
 @Injectable()
@@ -13,7 +13,7 @@ export class AgentTerminalsService {
   private readonly logger = new Logger(AgentTerminalsService.name);
   private readonly owners = new Map<string, AgentTerminals>();
 
-  constructor(private readonly assistants: AgentAssistantsService) {}
+  constructor(@Inject(AGENT_ASSISTANTS) private readonly assistants: AgentAssistantsApi) {}
 
   async open(
     agentId: string,

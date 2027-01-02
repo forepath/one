@@ -1,17 +1,18 @@
+import { AGENTS, type AgentsApi } from '@agenstra/agents-api';
+import { AGENT_ASSISTANTS, type AgentAssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   AGENSTRA_CONTEXT_MCP_SERVER_KEY,
   type PlatformContextMcpWireOptions,
   AGENSTRA_CONTEXT_MCP_FEATURES,
   type AgenstraContextMcpFeature,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Inject } from '@nestjs/common';
 
 import {
   AGENT_CONTEXT_MCP_ENABLED_ENV,
   AGENT_CONTEXT_MCP_MANAGER_URL_ENV,
   AGENT_CONTEXT_MCP_STATUS_CACHE_TTL_MS,
 } from '../constants/agent-context.constants';
-import { AgentsRepository } from '../repositories/agents.repository';
 import {
   agentContextTokensEqual,
   assertAgentContextTokenSecretConfiguration,
@@ -19,7 +20,6 @@ import {
   resolveAgentContextTokenSecret,
 } from '../utils/agent-context-token.utils';
 
-import { AgentAssistantsService } from './agent-assistants.service';
 import { DockerService } from './docker.service';
 
 /** Worker image label advertising the bundled context MCP server (`Dockerfile.worker`). */
@@ -39,9 +39,9 @@ export class AgentContextMcpService {
   private readonly features = new Map<string, Set<string>>();
 
   constructor(
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly dockerService: DockerService,
-    private readonly assistants: AgentAssistantsService,
+    @Inject(AGENT_ASSISTANTS) private readonly assistants: AgentAssistantsApi,
   ) {
     // Fails startup on a weak production secret; warns when only the development fallback exists.
     const warning = assertAgentContextTokenSecretConfiguration();

@@ -9,10 +9,10 @@
     "missing test": 43
   },
   "libs/domains/agenstra/backend/feature-agent-manager": {
-    "constant outside constants/": 37,
-    "enum": 2,
-    "environment variable": 53,
-    "file too long": 12,
+    "constant outside constants/": 32,
+    "enum": 1,
+    "environment variable": 48,
+    "file too long": 11,
     "missing test": 20
   },
   "libs/domains/agenstra/backend/feature-isolation-lab": {

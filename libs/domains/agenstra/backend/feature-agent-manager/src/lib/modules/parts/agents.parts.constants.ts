@@ -1,38 +1,22 @@
-import { PasswordService } from '@forepath/identity/backend';
-
-import { AgentsController } from '../../controllers/agents.controller';
-import { ConfigController } from '../../controllers/config.controller';
-import { AgentEntity } from '../../entities/agent.entity';
-import { AgentProviderFactory } from '../../providers/agent-provider.factory';
-import { AgentsRepository } from '../../repositories/agents.repository';
-import { AgentAssistantsService } from '../../services/agent-assistants.service';
-import { AgentConfigurationChangesService } from '../../services/agent-configuration-changes.service';
-import { AgentRuntimeRefreshService } from '../../services/agent-runtime-refresh.service';
-import { AgentsService } from '../../services/agents.service';
-import { ConfigService } from '../../services/config.service';
-import { EnvironmentProgressService } from '../../services/environment-progress.service';
+import { AgentLifecycleHookSourceService } from '../../contributor-host/agents/agent-lifecycle-hook-source.service';
+import { ChatOfAgentsService } from '../../contributor-host/agents/chat-of-agents.service';
+import { EgressOfAgentsService } from '../../contributor-host/agents/egress-of-agents.service';
+import { FilesOfAgentsService } from '../../contributor-host/agents/files-of-agents.service';
+import { GraphsOfAgentsService } from '../../contributor-host/agents/graphs-of-agents.service';
+import { VersionControlOfAgentsService } from '../../contributor-host/agents/version-control-of-agents.service';
+import { VirtualDesktopOfAgentsService } from '../../contributor-host/agents/virtual-desktop-of-agents.service';
 import type { ModuleParts } from '../../types/module-parts.types';
 
-/** What the area `agents` adds to the module. */
+/** The area `agents` has a library of its own. This is what the areas in here do when something happens to an environment. */
 export const AGENTS_PARTS: ModuleParts = {
-  entities: [AgentEntity],
-  controllers: [AgentsController, ConfigController],
   providers: [
-    AgentAssistantsService,
-    AgentConfigurationChangesService,
-    AgentsService,
-    EnvironmentProgressService,
-    AgentRuntimeRefreshService,
-    ConfigService,
-    PasswordService,
-    AgentsRepository,
-    AgentProviderFactory,
+    AgentLifecycleHookSourceService,
+    ChatOfAgentsService,
+    EgressOfAgentsService,
+    FilesOfAgentsService,
+    GraphsOfAgentsService,
+    VersionControlOfAgentsService,
+    VirtualDesktopOfAgentsService,
   ],
-  exports: [
-    AgentProviderFactory,
-    AgentConfigurationChangesService,
-    AgentsService,
-    EnvironmentProgressService,
-    AgentsRepository,
-  ],
+  exports: [AgentLifecycleHookSourceService],
 };

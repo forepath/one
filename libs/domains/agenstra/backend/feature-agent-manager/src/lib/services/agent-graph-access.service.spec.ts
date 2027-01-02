@@ -1,6 +1,5 @@
+import { type StoredAgent } from '@agenstra/agents-api';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
-
-import type { AgentEntity } from '../entities/agent.entity';
 
 import { AgentGraphAccessService } from './agent-graph-access.service';
 
@@ -9,8 +8,8 @@ const PEER = '22222222-2222-4222-8222-222222222222';
 const FOREIGN = '33333333-3333-4333-8333-333333333333';
 const UNMOUNTED = '44444444-4444-4444-8444-444444444444';
 
-function agent(id: string, name: string, volumePath: string | null, containerId = `c-${id}`): AgentEntity {
-  return { id, name, volumePath, containerId, agentType: 'opencode' } as unknown as AgentEntity;
+function agent(id: string, name: string, volumePath: string | null, containerId = `c-${id}`): StoredAgent {
+  return { id, name, volumePath, containerId, agentType: 'opencode' } as unknown as StoredAgent;
 }
 
 describe('AgentGraphAccessService', () => {
@@ -18,7 +17,7 @@ describe('AgentGraphAccessService', () => {
   const peer = agent(PEER, 'Peer', '/opt/agents/m-peer');
   const foreign = agent(FOREIGN, 'Foreign secret name', '/opt/agents/m-foreign');
   const unmounted = agent(UNMOUNTED, 'Elsewhere', '/srv/other');
-  let agentsRepository: { findById: jest.Mock; findAllWithContainers: jest.Mock };
+  let agentsRepository: { findById: jest.Mock; listWithContainers: jest.Mock };
   let dockerService: { hasWorkspaceContextMount: jest.Mock };
   let handoffs: { peers: jest.Mock };
   let graphs: { statuses: jest.Mock };
@@ -29,7 +28,7 @@ describe('AgentGraphAccessService', () => {
       findById: jest.fn(
         async (id: string) => [self, peer, foreign, unmounted].find((entry) => entry.id === id) ?? null,
       ),
-      findAllWithContainers: jest.fn(async () => [self, peer, foreign, unmounted]),
+      listWithContainers: jest.fn(async () => [self, peer, foreign, unmounted]),
     };
     dockerService = { hasWorkspaceContextMount: jest.fn(async () => true) };
     handoffs = { peers: jest.fn(async () => [{ id: PEER, name: 'Peer (controller)' }]) };

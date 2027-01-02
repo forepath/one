@@ -1,14 +1,13 @@
+import { AGENTS, type AgentsApi, type StoredAgent } from '@agenstra/agents-api';
 import { normalizeEffectiveEgressPolicy } from '@forepath/agenstra/shared/util-opencode-config';
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
 
 import {
   EGRESS_GUARD_CLI,
   resolveEgressEventsPollIntervalMs,
   resolveEgressEventsRetentionHours,
 } from '../constants/egress-guard.constants';
-import { AgentEntity } from '../entities/agent.entity';
 import { AgentEgressEventsRepository, type NewAgentEgressEvent } from '../repositories/agent-egress-events.repository';
-import { AgentsRepository } from '../repositories/agents.repository';
 import {
   aggregateEgressObservations,
   compareDockerTimestamps,
@@ -42,7 +41,7 @@ export class AgentEgressEventsCollectorService implements OnModuleInit, OnModule
   private readonly counterSnapshots = new Map<string, Map<string, number>>();
 
   constructor(
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly eventsRepository: AgentEgressEventsRepository,
     private readonly dockerService: DockerService,
     private readonly agentEgress: AgentEgressService,
@@ -73,7 +72,7 @@ export class AgentEgressEventsCollectorService implements OnModuleInit, OnModule
     this.running = true;
 
     try {
-      const agents = await this.agentsRepository.findAllWithEgressGuards();
+      const agents = await this.agentsRepository.listWithEgressGuards();
 
       for (const agent of agents) {
         try {
@@ -107,7 +106,7 @@ export class AgentEgressEventsCollectorService implements OnModuleInit, OnModule
     return removed;
   }
 
-  async collectForAgent(agent: AgentEntity): Promise<number> {
+  async collectForAgent(agent: StoredAgent): Promise<number> {
     const guardId = agent.egressGuardContainerId;
 
     if (!guardId) {
@@ -185,7 +184,7 @@ export class AgentEgressEventsCollectorService implements OnModuleInit, OnModule
   }
 
   private async collectLogs(
-    agent: AgentEntity,
+    agent: StoredAgent,
     guardId: string,
     mode: ReturnType<typeof normalizeEffectiveEgressPolicy>['mode'],
     policy: ReturnType<typeof normalizeEffectiveEgressPolicy> | null,
@@ -254,7 +253,7 @@ export class AgentEgressEventsCollectorService implements OnModuleInit, OnModule
   }
 
   private async persist(
-    agent: AgentEntity,
+    agent: StoredAgent,
     observations: readonly EgressGuardObservation[],
     mode: string,
   ): Promise<number> {

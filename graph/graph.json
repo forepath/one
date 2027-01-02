@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-02T18:59:32.942Z",
+  "generatedAt": "2027-01-02T19:36:39.873Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -4337,6 +4337,30 @@
       }
     },
     {
+      "id": "project:agenstra-area-agents-manager",
+      "type": "lib",
+      "attrs": {
+        "name": "agenstra-area-agents-manager",
+        "root": "libs/domains/agenstra/areas/agents/manager",
+        "tags": [
+          "npm:private",
+          "domain:agenstra",
+          "scope:backend",
+          "type:area",
+          "area:agents",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "agenstra",
+        "context": "backend",
+        "featureGroup": "area"
+      }
+    },
+    {
       "id": "project:agenstra-area-containers-api",
       "type": "lib",
       "attrs": {
@@ -5439,6 +5463,30 @@
         "domain": "shared",
         "context": "shared",
         "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:agenstra-area-agents-api",
+      "type": "lib",
+      "attrs": {
+        "name": "agenstra-area-agents-api",
+        "root": "libs/domains/agenstra/areas/agents/api",
+        "tags": [
+          "npm:private",
+          "domain:agenstra",
+          "scope:shared",
+          "type:api",
+          "area:agents",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "agenstra",
+        "context": "shared",
+        "featureGroup": "api"
       }
     },
     {
@@ -25623,6 +25671,69 @@
       }
     },
     {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/agent-lifecycle-hook-source.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/agent-lifecycle-hook-source.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/chat-of-agents.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/chat-of-agents.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/egress-of-agents.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/egress-of-agents.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/files-of-agents.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/files-of-agents.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/graphs-of-agents.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/graphs-of-agents.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/version-control-of-agents.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/version-control-of-agents.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/virtual-desktop-of-agents.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/virtual-desktop-of-agents.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-chat-sessions.controller.ts",
       "type": "controller",
       "attrs": {
@@ -25785,24 +25896,6 @@
       }
     },
     {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "type": "controller",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/config.controller.ts",
-      "type": "controller",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/config.controller.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/instance-status.controller.ts",
       "type": "controller",
       "attrs": {
@@ -25866,24 +25959,6 @@
       }
     },
     {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/agent-models-response.dto.ts",
-      "type": "dto",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/agent-models-response.dto.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/agent-response.dto.ts",
-      "type": "dto",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/agent-response.dto.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/agent-task.dto.ts",
       "type": "dto",
       "attrs": {
@@ -25906,24 +25981,6 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/commit.dto.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/config-response.dto.ts",
-      "type": "dto",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/config-response.dto.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/create-agent-response.dto.ts",
-      "type": "dto",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/create-agent-response.dto.ts",
         "languageOrKind": "ts",
         "projectName": "agenstra-backend-feature-agent-manager"
       }
@@ -25978,15 +26035,6 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/create-vnc-session-response.dto.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/environment-progress.dto.ts",
-      "type": "dto",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/environment-progress.dto.ts",
         "languageOrKind": "ts",
         "projectName": "agenstra-backend-feature-agent-manager"
       }
@@ -26262,15 +26310,6 @@
       }
     },
     {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/entities/agent.entity.ts",
-      "type": "entity",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/entities/agent.entity.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/entities/workspace-configuration-override.entity.ts",
       "type": "entity",
       "attrs": {
@@ -26379,15 +26418,6 @@
       }
     },
     {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "repository",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/workspace-configuration-overrides.repository.ts",
       "type": "repository",
       "attrs": {
@@ -26415,15 +26445,6 @@
       }
     },
     {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-assistants.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-assistants.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-chat-sessions.service.ts",
       "type": "service",
       "attrs": {
@@ -26437,15 +26458,6 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-client-tools-api.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-configuration-changes.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-configuration-changes.service.ts",
         "languageOrKind": "ts",
         "projectName": "agenstra-backend-feature-agent-manager"
       }
@@ -26640,15 +26652,6 @@
       }
     },
     {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-runtime-refresh.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-runtime-refresh.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-session-hydration.service.ts",
       "type": "service",
       "attrs": {
@@ -26712,24 +26715,6 @@
       }
     },
     {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/config.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/config.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/docker.service.ts",
       "type": "service",
       "attrs": {
@@ -26743,15 +26728,6 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/dynamic-chat-filters.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/environment-progress.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/environment-progress.service.ts",
         "languageOrKind": "ts",
         "projectName": "agenstra-backend-feature-agent-manager"
       }
@@ -31156,6 +31132,240 @@
       }
     },
     {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/README.md",
+        "languageOrKind": "md",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/config.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/controllers/config.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/dto/create-agent.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/dto/create-agent.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/dto/is-installed-assistant.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/dto/is-installed-assistant.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/dto/update-agent.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/dto/update-agent.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/entities/agent.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/entities/agent.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-assistants.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agent-assistants.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-changes.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agent-changes.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-configuration-changes.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agent-configuration-changes.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-containers.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agent-containers.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-details.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agent-details.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-isolation.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agent-isolation.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-lifecycle.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agent-lifecycle.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-models.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agent-models.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-runtime.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agent-runtime.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-variables.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agent-variables.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agents-api.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agents-api.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/agents-startup.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/agents-startup.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/assistants.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/assistants.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/config.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/config.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/environment-progress.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/environment-progress.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/services/worker-containers.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/services/worker-containers.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "type": "openapi",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+        "languageOrKind": "openapi",
+        "projectName": "agenstra-area-agents-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/agenstra/areas/containers/api/README.md",
       "type": "readme",
       "attrs": {
@@ -33425,6 +33635,15 @@
         "path": "libs/domains/shared/shared/util-barcode/README.md",
         "languageOrKind": "md",
         "projectName": "shared-shared-util-barcode"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/agents/api/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/agents/api/README.md",
+        "languageOrKind": "md",
+        "projectName": "agenstra-area-agents-api"
       }
     },
     {
@@ -57962,72 +58181,6 @@
       }
     },
     {
-      "id": "api:HTTP:GET:/agents",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/agents",
-        "operationId": "listAgents",
-        "summary": "List agents",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:POST:/agents",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/agents",
-        "operationId": "createAgent",
-        "summary": "Create agent",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/agents/progress",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/agents/progress",
-        "operationId": "getEnvironmentProgress",
-        "summary": "List active environment provisioning operations",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/agents/{id}",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/agents/{id}",
-        "operationId": "getAgent",
-        "summary": "Get agent by id",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:POST:/agents/{id}",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/agents/{id}",
-        "operationId": "updateAgent",
-        "summary": "Update agent",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:DELETE:/agents/{id}",
-      "type": "endpoint",
-      "attrs": {
-        "method": "DELETE",
-        "pathOrChannel": "/agents/{id}",
-        "operationId": "deleteAgent",
-        "summary": "Delete agent",
-        "specKind": "openapi"
-      }
-    },
-    {
       "id": "api:HTTP:GET:/agents/{id}/messages/latest-agent",
       "type": "endpoint",
       "attrs": {
@@ -58035,50 +58188,6 @@
         "pathOrChannel": "/agents/{id}/messages/latest-agent",
         "operationId": "getLatestAgentMessage",
         "summary": "Get latest agent chat message metadata",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:POST:/agents/{id}/start",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/agents/{id}/start",
-        "operationId": "startAgent",
-        "summary": "Start agent environment",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:POST:/agents/{id}/stop",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/agents/{id}/stop",
-        "operationId": "stopAgent",
-        "summary": "Stop agent environment",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:POST:/agents/{id}/restart",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/agents/{id}/restart",
-        "operationId": "restartAgent",
-        "summary": "Restart agent environment",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/agents/{id}/models",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/agents/{id}/models",
-        "operationId": "listAgentModels",
-        "summary": "List models for an agent",
         "specKind": "openapi"
       }
     },
@@ -58574,17 +58683,6 @@
         "pathOrChannel": "/instance-status",
         "operationId": "getInstanceStatus",
         "summary": "Get agent-manager instance status",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/config",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/config",
-        "operationId": "getConfig",
-        "summary": "Get configuration parameters",
         "specKind": "openapi"
       }
     },
@@ -60932,6 +61030,127 @@
         "eventName": "search.reindex.started",
         "projectName": "shared-backend-util-opensearch",
         "catalogPath": "libs/domains/shared/backend/util-opensearch/src/lib/search-notification.events.ts"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/agents",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/agents",
+        "operationId": "listAgents",
+        "summary": "List agents",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/agents",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/agents",
+        "operationId": "createAgent",
+        "summary": "Create agent",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/agents/progress",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/agents/progress",
+        "operationId": "getEnvironmentProgress",
+        "summary": "List active environment provisioning operations",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/agents/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/agents/{id}",
+        "operationId": "getAgent",
+        "summary": "Get agent by id",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/agents/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/agents/{id}",
+        "operationId": "updateAgent",
+        "summary": "Update agent",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:DELETE:/agents/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "DELETE",
+        "pathOrChannel": "/agents/{id}",
+        "operationId": "deleteAgent",
+        "summary": "Delete agent",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/agents/{id}/start",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/agents/{id}/start",
+        "operationId": "startAgent",
+        "summary": "Start agent environment",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/agents/{id}/stop",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/agents/{id}/stop",
+        "operationId": "stopAgent",
+        "summary": "Stop agent environment",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/agents/{id}/restart",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/agents/{id}/restart",
+        "operationId": "restartAgent",
+        "summary": "Restart agent environment",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/agents/{id}/models",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/agents/{id}/models",
+        "operationId": "listAgentModels",
+        "summary": "List models for an agent",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/config",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/config",
+        "operationId": "getConfig",
+        "summary": "Get configuration parameters",
+        "specKind": "openapi"
       }
     },
     {
@@ -90008,6 +90227,11 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "project:agenstra-area-agents-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "project:agenstra-shared-util-opencode-config",
       "type": "depends_on"
     },
@@ -91842,6 +92066,41 @@
       "type": "depends_on"
     },
     {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "project:agenstra-area-agents-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "project:agenstra-area-containers-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "project:agenstra-backend-util-contributor-host",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "project:agenstra-shared-util-opencode-config",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "project:shared-backend-util-contributors",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "project:shared-backend-util-settings-overrides",
+      "type": "depends_on"
+    },
+    {
       "from": "project:agenstra-area-containers-api",
       "to": "project:shared-shared-util-contributor-contract",
       "type": "depends_on"
@@ -92579,6 +92838,21 @@
     {
       "from": "project:shared-backend-util-crypto",
       "to": "project:shared-backend-util-security",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-agents-api",
+      "to": "project:agenstra-area-containers-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-agents-api",
+      "to": "project:agenstra-shared-util-opencode-config",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-agents-api",
+      "to": "project:shared-shared-util-contributor-contract",
       "type": "depends_on"
     },
     {
@@ -93778,6 +94052,21 @@
     },
     {
       "from": "project:agenstra-backend-agent-manager",
+      "to": "project:agenstra-area-agents-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-manager",
+      "to": "project:agenstra-backend-util-contributor-host",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-manager",
+      "to": "project:shared-backend-util-contributors",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-manager",
       "to": "project:shared-backend-util-access",
       "type": "depends_on"
     },
@@ -93788,7 +94077,7 @@
     },
     {
       "from": "project:agenstra-backend-agent-manager",
-      "to": "project:shared-backend-util-contributors",
+      "to": "project:agenstra-area-agents-manager",
       "type": "depends_on"
     },
     {
@@ -93814,11 +94103,6 @@
     {
       "from": "project:agenstra-backend-agent-manager",
       "to": "project:shared-backend-util-security",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:agenstra-backend-agent-manager",
-      "to": "project:agenstra-backend-util-contributor-host",
       "type": "depends_on"
     },
     {
@@ -93869,6 +94153,11 @@
     {
       "from": "project:agenstra-backend-agent-manager",
       "to": "project:shared-backend-util-dynamic-provider-registry",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-manager",
+      "to": "project:agenstra-area-containers-api",
       "type": "depends_on"
     },
     {
@@ -106883,6 +107172,41 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/agent-lifecycle-hook-source.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/chat-of-agents.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/egress-of-agents.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/files-of-agents.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/graphs-of-agents.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/version-control-of-agents.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/virtual-desktop-of-agents.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-chat-sessions.controller.ts",
       "type": "contains"
     },
@@ -106973,16 +107297,6 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/config.controller.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/instance-status.controller.ts",
       "type": "contains"
     },
@@ -107018,16 +107332,6 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/agent-models-response.dto.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/agent-response.dto.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/agent-task.dto.ts",
       "type": "contains"
     },
@@ -107039,16 +107343,6 @@
     {
       "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/commit.dto.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/config-response.dto.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/create-agent-response.dto.ts",
       "type": "contains"
     },
     {
@@ -107079,11 +107373,6 @@
     {
       "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/create-vnc-session-response.dto.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/dto/environment-progress.dto.ts",
       "type": "contains"
     },
     {
@@ -107238,11 +107527,6 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/entities/agent.entity.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/entities/workspace-configuration-override.entity.ts",
       "type": "contains"
     },
@@ -107303,11 +107587,6 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/workspace-configuration-overrides.repository.ts",
       "type": "contains"
     },
@@ -107323,22 +107602,12 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-assistants.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-chat-sessions.service.ts",
       "type": "contains"
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-client-tools-api.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-configuration-changes.service.ts",
       "type": "contains"
     },
     {
@@ -107448,11 +107717,6 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-runtime-refresh.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-session-hydration.service.ts",
       "type": "contains"
     },
@@ -107488,27 +107752,12 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/config.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/docker.service.ts",
       "type": "contains"
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/dynamic-chat-filters.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/environment-progress.service.ts",
       "type": "contains"
     },
     {
@@ -109862,6 +110111,136 @@
       "type": "contains"
     },
     {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/config.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/dto/create-agent.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/dto/is-installed-assistant.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/dto/update-agent.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/entities/agent.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-assistants.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-changes.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-configuration-changes.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-containers.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-details.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-isolation.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-lifecycle.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-models.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-runtime.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-variables.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agents-api.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agents-startup.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/assistants.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/config.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/environment-progress.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/worker-containers.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "type": "contains"
+    },
+    {
       "from": "project:agenstra-area-containers-api",
       "to": "file:libs/domains/agenstra/areas/containers/api/README.md",
       "type": "contains"
@@ -111099,6 +111478,11 @@
     {
       "from": "project:shared-shared-util-barcode",
       "to": "file:libs/domains/shared/shared/util-barcode/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-agents-api",
+      "to": "file:libs/domains/agenstra/areas/agents/api/README.md",
       "type": "contains"
     },
     {
@@ -121573,57 +121957,7 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/agents",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/agents",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/agents/progress",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/agents/{id}",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/agents/{id}",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:DELETE:/agents/{id}",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/agents/{id}/messages/latest-agent",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/agents/{id}/start",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/agents/{id}/stop",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/agents/{id}/restart",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/agents/{id}/models",
       "type": "contains"
     },
     {
@@ -121849,11 +122183,6 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/instance-status",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/config",
       "type": "contains"
     },
     {
@@ -122929,6 +123258,61 @@
     {
       "from": "project:shared-backend-util-opensearch",
       "to": "webhook-event:shared-backend-util-opensearch:search.reindex.started",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/agents",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/agents",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/agents/progress",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/agents/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/agents/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/agents/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/agents/{id}/start",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/agents/{id}/stop",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/agents/{id}/restart",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/agents/{id}/models",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/config",
       "type": "contains"
     },
     {
@@ -188748,112 +189132,12 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
-      "to": "api:HTTP:GET:/agents",
-      "type": "implements"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:GET:/agents",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
-      "to": "api:HTTP:POST:/agents",
-      "type": "implements"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:POST:/agents",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
-      "to": "api:HTTP:GET:/agents/progress",
-      "type": "implements"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:GET:/agents/progress",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:GET:/agents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:POST:/agents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:DELETE:/agents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
       "to": "api:HTTP:GET:/agents/{id}/messages/latest-agent",
       "type": "implements"
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
       "to": "api:HTTP:GET:/agents/{id}/messages/latest-agent",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/start",
-      "type": "implements"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:POST:/agents/{id}/start",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/stop",
-      "type": "implements"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:POST:/agents/{id}/stop",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/restart",
-      "type": "implements"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:POST:/agents/{id}/restart",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/models",
-      "type": "implements"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:GET:/agents/{id}/models",
       "type": "implements"
     },
     {
@@ -189497,763 +189781,478 @@
       "type": "implements"
     },
     {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
       "to": "api:HTTP:GET:/agents",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/progress",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/messages/latest-agent",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/start",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/stop",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/restart",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/models",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/permissions/{permissionId}/reply",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/questions/{questionId}/reply",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/opencode/config",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:PUT:/agents/{id}/opencode/config",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/opencode/config/agents",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/opencode/config/commands",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/opencode/config/sync",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/opencode/mcp",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/opencode/mcp/{name}/auth",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{id}/opencode/mcp/{name}/auth",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/opencode/mcp/{name}/auth/callback",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/egress",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/files",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:HEAD:/agents/{agentId}/files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:PUT:/agents/{agentId}/files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{agentId}/files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:PATCH:/agents/{agentId}/files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/system-files",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:PUT:/agents/{agentId}/system-files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/system-files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{agentId}/system-files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/environment",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/environment",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{agentId}/environment",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/environment/count",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:PUT:/agents/{agentId}/environment/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{agentId}/environment/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/chats",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/chats",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/chats/count",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/chats/{chatId}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:PUT:/agents/{agentId}/chats/{chatId}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{agentId}/chats/{chatId}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/chats/{chatId}/messages",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/vcs/status",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/vcs/branches",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/branches",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{agentId}/vcs/branches/{branch}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/branches/{branch}/switch",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/vcs/diff",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/stage",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/unstage",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/commit",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/push",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/pull",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/fetch",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/workspace/prepare-clean",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/rebase",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/conflicts/resolve",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/automation/verify-commands",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vnc/sessions",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/status",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/overview",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/digest",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/search",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/nodes",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/neighbors",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/path",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/file",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/references",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/graph/refresh",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/progress",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/messages/latest-agent",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/start",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/stop",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/restart",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/models",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/permissions/{permissionId}/reply",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/questions/{questionId}/reply",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/opencode/config",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:PUT:/agents/{id}/opencode/config",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/opencode/config/agents",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/opencode/config/commands",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/opencode/config/sync",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/opencode/mcp",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/opencode/mcp/{name}/auth",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{id}/opencode/mcp/{name}/auth",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{id}/opencode/mcp/{name}/auth/callback",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{id}/egress",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/files",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:HEAD:/agents/{agentId}/files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:PUT:/agents/{agentId}/files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{agentId}/files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:PATCH:/agents/{agentId}/files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/system-files",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:PUT:/agents/{agentId}/system-files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/system-files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{agentId}/system-files/{path}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/environment",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/environment",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{agentId}/environment",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/environment/count",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:PUT:/agents/{agentId}/environment/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{agentId}/environment/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/chats",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/chats",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/chats/count",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/chats/{chatId}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:PUT:/agents/{agentId}/chats/{chatId}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{agentId}/chats/{chatId}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/chats/{chatId}/messages",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/vcs/status",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/vcs/branches",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/branches",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:DELETE:/agents/{agentId}/vcs/branches/{branch}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/branches/{branch}/switch",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/vcs/diff",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/stage",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/unstage",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/commit",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/push",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/pull",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/fetch",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/workspace/prepare-clean",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/rebase",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vcs/conflicts/resolve",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/automation/verify-commands",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/vnc/sessions",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/status",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/overview",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/digest",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/search",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/nodes",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/neighbors",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/path",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/file",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:GET:/agents/{agentId}/graph/references",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "api:HTTP:POST:/agents/{agentId}/graph/refresh",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/config.controller.ts",
-      "to": "api:HTTP:GET:/config",
       "type": "implements"
     },
     {
       "from": "project:agenstra-backend-feature-agent-manager",
-      "to": "api:HTTP:GET:/config",
+      "to": "api:HTTP:GET:/agents",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
+      "to": "api:HTTP:POST:/agents",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "api:HTTP:POST:/agents",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
+      "to": "api:HTTP:GET:/agents/progress",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "api:HTTP:GET:/agents/progress",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "api:HTTP:GET:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "api:HTTP:POST:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "api:HTTP:DELETE:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/start",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "api:HTTP:POST:/agents/{id}/start",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/stop",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "api:HTTP:POST:/agents/{id}/stop",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/restart",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "api:HTTP:POST:/agents/{id}/restart",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/models",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-manager",
+      "to": "api:HTTP:GET:/agents/{id}/models",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/messages/latest-agent",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/permissions/{permissionId}/reply",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/questions/{questionId}/reply",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/opencode/config",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:PUT:/agents/{id}/opencode/config",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/opencode/config/agents",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/opencode/config/commands",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/opencode/config/sync",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/opencode/mcp",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/opencode/mcp/{name}/auth",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{id}/opencode/mcp/{name}/auth",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/opencode/mcp/{name}/auth/callback",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/egress",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/files",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:HEAD:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:PUT:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:PATCH:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/system-files",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:PUT:/agents/{agentId}/system-files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/system-files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/system-files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/environment",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/environment",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/environment",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/environment/count",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:PUT:/agents/{agentId}/environment/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/environment/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/chats",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/chats",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/chats/count",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/chats/{chatId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:PUT:/agents/{agentId}/chats/{chatId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/chats/{chatId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/chats/{chatId}/messages",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/vcs/status",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/vcs/branches",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/branches",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/vcs/branches/{branch}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/branches/{branch}/switch",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/vcs/diff",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/stage",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/unstage",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/commit",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/push",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/pull",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/fetch",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/workspace/prepare-clean",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/rebase",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/conflicts/resolve",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/automation/verify-commands",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vnc/sessions",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/status",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/digest",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/search",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/nodes",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/neighbors",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/path",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/file",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/references",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/graph/refresh",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/progress",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/start",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/stop",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/restart",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/models",
       "type": "implements"
     },
     {
@@ -200349,6 +200348,766 @@
     {
       "from": "project:decabill-area-signing-backend",
       "to": "api:HTTP:GET:/public/documents/verify/document-id",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/messages/latest-agent",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{id}/messages/latest-agent",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/permissions/{permissionId}/reply",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{id}/permissions/{permissionId}/reply",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/questions/{questionId}/reply",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{id}/questions/{questionId}/reply",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/opencode/config",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{id}/opencode/config",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:PUT:/agents/{id}/opencode/config",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:PUT:/agents/{id}/opencode/config",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/opencode/config/agents",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{id}/opencode/config/agents",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/opencode/config/commands",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{id}/opencode/config/commands",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/opencode/config/sync",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{id}/opencode/config/sync",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/opencode/mcp",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{id}/opencode/mcp",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/opencode/mcp/{name}/auth",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{id}/opencode/mcp/{name}/auth",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{id}/opencode/mcp/{name}/auth",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:DELETE:/agents/{id}/opencode/mcp/{name}/auth",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/opencode/mcp/{name}/auth/callback",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{id}/opencode/mcp/{name}/auth/callback",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/egress",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{id}/egress",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/files",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/files",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:HEAD:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:HEAD:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:PUT:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:PUT:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:PATCH:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:PATCH:/agents/{agentId}/files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/system-files",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/system-files",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:PUT:/agents/{agentId}/system-files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:PUT:/agents/{agentId}/system-files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/system-files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/system-files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/system-files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/system-files/{path}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/environment",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/environment",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/environment",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/environment",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/environment",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/environment",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/environment/count",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/environment/count",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:PUT:/agents/{agentId}/environment/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:PUT:/agents/{agentId}/environment/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/environment/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/environment/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/chats",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/chats",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/chats",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/chats",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/chats/count",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/chats/count",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/chats/{chatId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/chats/{chatId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:PUT:/agents/{agentId}/chats/{chatId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:PUT:/agents/{agentId}/chats/{chatId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/chats/{chatId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/chats/{chatId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/chats/{chatId}/messages",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/chats/{chatId}/messages",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/vcs/status",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/vcs/status",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/vcs/branches",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/vcs/branches",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/branches",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/branches",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/vcs/branches/{branch}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:DELETE:/agents/{agentId}/vcs/branches/{branch}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/branches/{branch}/switch",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/branches/{branch}/switch",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/vcs/diff",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/vcs/diff",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/stage",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/stage",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/unstage",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/unstage",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/commit",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/commit",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/push",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/push",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/pull",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/pull",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/fetch",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/fetch",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/workspace/prepare-clean",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/workspace/prepare-clean",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/rebase",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/rebase",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/conflicts/resolve",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/vcs/conflicts/resolve",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/automation/verify-commands",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/automation/verify-commands",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/vnc/sessions",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/vnc/sessions",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/status",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/status",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/overview",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/digest",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/digest",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/search",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/search",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/nodes",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/nodes",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/neighbors",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/neighbors",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/path",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/path",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/file",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/file",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/references",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{agentId}/graph/references",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{agentId}/graph/refresh",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{agentId}/graph/refresh",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/progress",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/progress",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:DELETE:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:DELETE:/agents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/start",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{id}/start",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/stop",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{id}/stop",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:POST:/agents/{id}/restart",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:POST:/agents/{id}/restart",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "api:HTTP:GET:/agents/{id}/models",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/agents/{id}/models",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/config.controller.ts",
+      "to": "api:HTTP:GET:/config",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "api:HTTP:GET:/config",
       "type": "implements"
     },
     {
@@ -217047,6 +217806,71 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/agent-lifecycle-hook-source.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/version-control-of-agents.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/agent-lifecycle-hook-source.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/virtual-desktop-of-agents.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/agent-lifecycle-hook-source.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/egress-of-agents.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/agent-lifecycle-hook-source.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/chat-of-agents.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/agent-lifecycle-hook-source.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/files-of-agents.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/agent-lifecycle-hook-source.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/graphs-of-agents.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/chat-of-agents.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-chat-sessions.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/chat-of-agents.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-message-filters.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/chat-of-agents.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/gateways/agents.gateway.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/egress-of-agents.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-egress.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/files-of-agents.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/workspace-inotify-supervisor.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/graphs-of-agents.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-graph-references.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/contributor-host/agents/version-control-of-agents.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/docker.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-chat-sessions.controller.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-chat-sessions.service.ts",
       "type": "injects"
@@ -217128,11 +217952,6 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-egress.controller.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-egress.controller.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agent-egress-events.repository.ts",
       "type": "injects"
     },
@@ -217187,11 +218006,6 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-graph.controller.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-handoffs.controller.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-context-mcp.service.ts",
       "type": "injects"
@@ -217204,16 +218018,6 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-messages.controller.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-messages.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents-permissions.controller.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-assistants.service.ts",
       "type": "injects"
     },
     {
@@ -217277,21 +218081,6 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/agents.controller.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/environment-progress.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/config.controller.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/config.service.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/instance-status.controller.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/instance-status.service.ts",
       "type": "injects"
@@ -217299,16 +218088,6 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/controllers/workspace-configuration-overrides.controller.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/workspace-configuration-overrides.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/gateways/agents.gateway.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/gateways/agents.gateway.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
       "type": "injects"
     },
     {
@@ -217354,16 +218133,6 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/gateways/agents.gateway.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/workspace-change-notifier.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/gateways/agents.gateway.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/environment-progress.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/gateways/agents.gateway.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-configuration-changes.service.ts",
       "type": "injects"
     },
     {
@@ -217437,63 +218206,13 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-assistants.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-chat-sessions.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agent-chat-sessions.repository.ts",
       "type": "injects"
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-chat-sessions.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-chat-sessions.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agent-messages.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-configuration-changes.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-configuration-changes.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/docker.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-configuration-changes.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-assistants.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-configuration-changes.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/environment-progress.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-configuration-changes.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-runtime-refresh.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-configuration-changes.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-egress.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-configuration-changes.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-message-filters.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-configuration-changes.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-graph-references.service.ts",
       "type": "injects"
     },
     {
@@ -217523,17 +218242,7 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-context-mcp.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-context-mcp.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/docker.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-context-mcp.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-assistants.service.ts",
       "type": "injects"
     },
     {
@@ -217558,11 +218267,6 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-egress-events-collector.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-egress-events-collector.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agent-egress-events.repository.ts",
       "type": "injects"
     },
@@ -217578,22 +218282,12 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-egress.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-egress.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/docker.service.ts",
       "type": "injects"
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-environment-variables.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agent-environment-variables.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-environment-variables.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
       "type": "injects"
     },
     {
@@ -217609,26 +218303,6 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-environment-variables.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-session-hydration.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-environment-variables.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/environment-progress.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-environment-variables.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-runtime-refresh.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-file-system.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-file-system.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
       "type": "injects"
     },
     {
@@ -217649,11 +218323,6 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-file-system.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-directory-index.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-graph-access.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
       "type": "injects"
     },
     {
@@ -217693,11 +218362,6 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-graph.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-graph.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agent-graphs.repository.ts",
       "type": "injects"
     },
@@ -217727,11 +218391,6 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-handoffs-api.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-message-events.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agent-message-events.repository.ts",
       "type": "injects"
@@ -217739,11 +218398,6 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-message-events.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-chat-sessions.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-message-filters.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
       "type": "injects"
     },
     {
@@ -217757,38 +218411,8 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-runtime-refresh.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-assistants.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-runtime-refresh.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/workspace-inotify-supervisor.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-terminals.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-assistants.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-workspace-mounts.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-workspace-mounts.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-handoffs-api.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents-vcs.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents-vcs.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
       "type": "injects"
     },
     {
@@ -217813,57 +218437,7 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents-verification.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents-verification.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents-verification.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/docker.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/docker.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "to": "file:libs/domains/identity/backend/util-auth/src/lib/password.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-chat-sessions.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-assistants.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/workspace-inotify-supervisor.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/environment-progress.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agents.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-egress.service.ts",
       "type": "injects"
     },
     {
@@ -217879,16 +218453,6 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/vnc-bridge.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/docker.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/vnc-bridge.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/agent-assistants.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/vnc-sessions.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
       "type": "injects"
     },
     {
@@ -217914,11 +218478,6 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/workspace-inotify-supervisor.service.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/docker.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/services/workspace-inotify-supervisor.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-manager/src/lib/repositories/agents.repository.ts",
       "type": "injects"
     },
     {
@@ -219489,6 +220048,231 @@
     {
       "from": "file:libs/domains/shared/backend/feature-updates/src/lib/services/update-check.service.ts",
       "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-details.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-changes.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-containers.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-models.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/agents.controller.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/environment-progress.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/controllers/config.controller.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/config.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-assistants.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-assistants.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/assistants.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-changes.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-changes.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-details.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-configuration-changes.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-configuration-changes.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-variables.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-configuration-changes.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-assistants.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-configuration-changes.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-lifecycle.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-containers.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-containers.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-lifecycle.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-containers.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-assistants.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-containers.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-details.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+      "to": "file:libs/domains/identity/backend/util-auth/src/lib/password.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/assistants.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-assistants.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-lifecycle.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-isolation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/worker-containers.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-details.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-creation.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/environment-progress.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-details.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-details.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/assistants.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-details.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-lifecycle.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-details.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-isolation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-models.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-models.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/assistants.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-runtime.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-assistants.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-runtime.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-lifecycle.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-variables.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-variables.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/environment-progress.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agents-api.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agents-api.service.ts",
+      "to": "file:libs/domains/identity/backend/util-auth/src/lib/password.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agents-startup.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/repositories/agents.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/agents-startup.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-lifecycle.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/config.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/assistants.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/worker-containers.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-isolation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/agents/manager/src/services/worker-containers.service.ts",
+      "to": "file:libs/domains/agenstra/areas/agents/manager/src/services/agent-lifecycle.service.ts",
       "type": "injects"
     },
     {
@@ -225943,22 +226727,22 @@
     },
     {
       "from": "concept:agenstra-agent-controller-api",
-      "to": "api:HTTP:GET:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-agent-controller-api",
-      "to": "api:HTTP:POST:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-agent-controller-api",
       "to": "api:HTTP:GET:/isolation",
       "type": "documents"
     },
     {
       "from": "concept:agenstra-agent-controller-api",
       "to": "api:HTTP:POST:/isolation/probe",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-agent-controller-api",
+      "to": "api:HTTP:GET:/agents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-agent-controller-api",
+      "to": "api:HTTP:POST:/agents",
       "type": "documents"
     },
     {
@@ -225969,6 +226753,36 @@
     {
       "from": "concept:agenstra-agent-manager-api",
       "to": "api:HTTP:POST:/auth/login",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-agent-manager-api",
+      "to": "api:HTTP:GET:/agents/{id}/messages/latest-agent",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-agent-manager-api",
+      "to": "api:HTTP:GET:/egress/events",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-agent-manager-api",
+      "to": "api:HTTP:GET:/agents/{id}/egress",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-agent-manager-api",
+      "to": "api:HTTP:GET:/configuration-overrides",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-agent-manager-api",
+      "to": "api:HTTP:GET:/isolation",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-agent-manager-api",
+      "to": "api:HTTP:POST:/isolation/probe",
       "type": "documents"
     },
     {
@@ -225998,37 +226812,7 @@
     },
     {
       "from": "concept:agenstra-agent-manager-api",
-      "to": "api:HTTP:GET:/agents/{id}/messages/latest-agent",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-agent-manager-api",
-      "to": "api:HTTP:GET:/egress/events",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-agent-manager-api",
-      "to": "api:HTTP:GET:/agents/{id}/egress",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-agent-manager-api",
       "to": "api:HTTP:GET:/config",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-agent-manager-api",
-      "to": "api:HTTP:GET:/configuration-overrides",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-agent-manager-api",
-      "to": "api:HTTP:GET:/isolation",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-agent-manager-api",
-      "to": "api:HTTP:POST:/isolation/probe",
       "type": "documents"
     },
     {
@@ -226313,16 +227097,6 @@
     },
     {
       "from": "concept:agenstra-backend-anwendungen",
-      "to": "api:HTTP:GET:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-backend-anwendungen",
-      "to": "api:HTTP:POST:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-backend-anwendungen",
       "to": "api:HTTP:GET:/egress/events",
       "type": "documents"
     },
@@ -226334,6 +227108,16 @@
     {
       "from": "concept:agenstra-backend-anwendungen",
       "to": "api:HTTP:POST:/isolation/probe",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-backend-anwendungen",
+      "to": "api:HTTP:GET:/agents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-backend-anwendungen",
+      "to": "api:HTTP:POST:/agents",
       "type": "documents"
     },
     {
@@ -226354,6 +227138,16 @@
     {
       "from": "concept:agenstra-backend-bibliotheken",
       "to": "api:HTTP:POST:/clients",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-backend-bibliotheken",
+      "to": "api:HTTP:GET:/agents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-backend-bibliotheken",
+      "to": "api:HTTP:POST:/agents",
       "type": "documents"
     },
     {
@@ -226498,22 +227292,22 @@
     },
     {
       "from": "concept:agenstra-ablauf-von-dateisystemoperationen",
-      "to": "api:HTTP:GET:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-ablauf-von-dateisystemoperationen",
-      "to": "api:HTTP:POST:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-ablauf-von-dateisystemoperationen",
       "to": "api:HTTP:GET:/agents/{agentId}/files/{path}",
       "type": "documents"
     },
     {
       "from": "concept:agenstra-ablauf-von-dateisystemoperationen",
       "to": "api:HTTP:PUT:/agents/{agentId}/files/{path}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-ablauf-von-dateisystemoperationen",
+      "to": "api:HTTP:GET:/agents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-ablauf-von-dateisystemoperationen",
+      "to": "api:HTTP:POST:/agents",
       "type": "documents"
     },
     {
@@ -226958,12 +227752,12 @@
     },
     {
       "from": "concept:agenstra-pfadlisten-und-ebenendateien",
-      "to": "api:HTTP:GET:/config",
+      "to": "api:HTTP:POST:/agents/{agentId}/system-files/{path}",
       "type": "documents"
     },
     {
       "from": "concept:agenstra-pfadlisten-und-ebenendateien",
-      "to": "api:HTTP:POST:/agents/{agentId}/system-files/{path}",
+      "to": "api:HTTP:GET:/config",
       "type": "documents"
     },
     {
@@ -226993,6 +227787,11 @@
     },
     {
       "from": "concept:agenstra-lebenszyklus-eines-agenten",
+      "to": "api:HTTP:GET:/isolation",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-lebenszyklus-eines-agenten",
       "to": "api:HTTP:GET:/agents",
       "type": "documents"
     },
@@ -227004,11 +227803,6 @@
     {
       "from": "concept:agenstra-lebenszyklus-eines-agenten",
       "to": "api:HTTP:GET:/agents/progress",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-lebenszyklus-eines-agenten",
-      "to": "api:HTTP:GET:/isolation",
       "type": "documents"
     },
     {
@@ -227958,17 +228752,17 @@
     },
     {
       "from": "concept:agenstra-audit-events-und-benachrichtigungen",
+      "to": "api:HTTP:GET:/egress/events",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-audit-events-und-benachrichtigungen",
       "to": "api:HTTP:GET:/agents",
       "type": "documents"
     },
     {
       "from": "concept:agenstra-audit-events-und-benachrichtigungen",
       "to": "api:HTTP:POST:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-audit-events-und-benachrichtigungen",
-      "to": "api:HTTP:GET:/egress/events",
       "type": "documents"
     },
     {
@@ -228633,17 +229427,17 @@
     },
     {
       "from": "concept:agenstra-probleme-mit-containern",
+      "to": "api:HTTP:GET:/isolation",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-probleme-mit-containern",
       "to": "api:HTTP:GET:/agents",
       "type": "documents"
     },
     {
       "from": "concept:agenstra-probleme-mit-containern",
       "to": "api:HTTP:POST:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-probleme-mit-containern",
-      "to": "api:HTTP:GET:/isolation",
       "type": "documents"
     },
     {
@@ -228988,16 +229782,6 @@
     },
     {
       "from": "concept:agenstra-backend-applications",
-      "to": "api:HTTP:GET:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-backend-applications",
-      "to": "api:HTTP:POST:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-backend-applications",
       "to": "api:HTTP:GET:/egress/events",
       "type": "documents"
     },
@@ -229009,6 +229793,16 @@
     {
       "from": "concept:agenstra-backend-applications",
       "to": "api:HTTP:POST:/isolation/probe",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-backend-applications",
+      "to": "api:HTTP:GET:/agents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-backend-applications",
+      "to": "api:HTTP:POST:/agents",
       "type": "documents"
     },
     {
@@ -229034,6 +229828,16 @@
     {
       "from": "concept:agenstra-backend-libraries",
       "to": "api:HTTP:POST:/clients",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-backend-libraries",
+      "to": "api:HTTP:GET:/agents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-backend-libraries",
+      "to": "api:HTTP:POST:/agents",
       "type": "documents"
     },
     {
@@ -229173,22 +229977,22 @@
     },
     {
       "from": "concept:agenstra-file-system-operations-flow",
-      "to": "api:HTTP:GET:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-file-system-operations-flow",
-      "to": "api:HTTP:POST:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-file-system-operations-flow",
       "to": "api:HTTP:GET:/agents/{agentId}/files/{path}",
       "type": "documents"
     },
     {
       "from": "concept:agenstra-file-system-operations-flow",
       "to": "api:HTTP:PUT:/agents/{agentId}/files/{path}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-file-system-operations-flow",
+      "to": "api:HTTP:GET:/agents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-file-system-operations-flow",
+      "to": "api:HTTP:POST:/agents",
       "type": "documents"
     },
     {
@@ -229528,12 +230332,12 @@
     },
     {
       "from": "concept:agenstra-path-lists-and-layer-files",
-      "to": "api:HTTP:GET:/config",
+      "to": "api:HTTP:POST:/agents/{agentId}/system-files/{path}",
       "type": "documents"
     },
     {
       "from": "concept:agenstra-path-lists-and-layer-files",
-      "to": "api:HTTP:POST:/agents/{agentId}/system-files/{path}",
+      "to": "api:HTTP:GET:/config",
       "type": "documents"
     },
     {
@@ -229578,6 +230382,11 @@
     },
     {
       "from": "concept:agenstra-agent-lifecycle",
+      "to": "api:HTTP:GET:/isolation",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-agent-lifecycle",
       "to": "api:HTTP:GET:/agents",
       "type": "documents"
     },
@@ -229589,11 +230398,6 @@
     {
       "from": "concept:agenstra-agent-lifecycle",
       "to": "api:HTTP:GET:/agents/progress",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-agent-lifecycle",
-      "to": "api:HTTP:GET:/isolation",
       "type": "documents"
     },
     {
@@ -230413,17 +231217,17 @@
     },
     {
       "from": "concept:agenstra-audit-events-and-notifications",
+      "to": "api:HTTP:GET:/egress/events",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-audit-events-and-notifications",
       "to": "api:HTTP:GET:/agents",
       "type": "documents"
     },
     {
       "from": "concept:agenstra-audit-events-and-notifications",
       "to": "api:HTTP:POST:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-audit-events-and-notifications",
-      "to": "api:HTTP:GET:/egress/events",
       "type": "documents"
     },
     {
@@ -231003,17 +231807,17 @@
     },
     {
       "from": "concept:agenstra-container-issues",
+      "to": "api:HTTP:GET:/isolation",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-container-issues",
       "to": "api:HTTP:GET:/agents",
       "type": "documents"
     },
     {
       "from": "concept:agenstra-container-issues",
       "to": "api:HTTP:POST:/agents",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-container-issues",
-      "to": "api:HTTP:GET:/isolation",
       "type": "documents"
     },
     {
@@ -231353,11 +232157,6 @@
     },
     {
       "from": "concept:decabill-http-api-des-billing-managers",
-      "to": "api:HTTP:GET:/config",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-http-api-des-billing-managers",
       "to": "api:HTTP:GET:/customer-profile",
       "type": "documents"
     },
@@ -231399,6 +232198,11 @@
     {
       "from": "concept:decabill-http-api-des-billing-managers",
       "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/vat-id/mark-validated",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-http-api-des-billing-managers",
+      "to": "api:HTTP:GET:/config",
       "type": "documents"
     },
     {
@@ -232123,12 +232927,12 @@
     },
     {
       "from": "concept:decabill-api",
-      "to": "api:HTTP:GET:/config",
+      "to": "api:HTTP:GET:/employee-profile",
       "type": "documents"
     },
     {
       "from": "concept:decabill-api",
-      "to": "api:HTTP:GET:/employee-profile",
+      "to": "api:HTTP:GET:/config",
       "type": "documents"
     },
     {
@@ -239818,11 +240622,6 @@
     },
     {
       "from": "concept:decabill-billing-manager-http-api",
-      "to": "api:HTTP:GET:/config",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-billing-manager-http-api",
       "to": "api:HTTP:GET:/customer-profile",
       "type": "documents"
     },
@@ -239864,6 +240663,11 @@
     {
       "from": "concept:decabill-billing-manager-http-api",
       "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/vat-id/mark-validated",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-http-api",
+      "to": "api:HTTP:GET:/config",
       "type": "documents"
     },
     {
@@ -249852,6 +250656,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-agents-manager",
+      "to": "feature-group:area",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:agenstra-area-containers-api",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -250554,6 +251373,21 @@
     {
       "from": "project:shared-shared-util-barcode",
       "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-agents-api",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-agents-api",
+      "to": "context:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-agents-api",
+      "to": "feature-group:api",
       "type": "belongs_to"
     },
     {

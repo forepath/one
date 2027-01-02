@@ -209,6 +209,8 @@ Whoever changes these parts and offers them to others, also over a network, has 
 - [`apps/shared/mcp-devkit`](./apps/shared/mcp-devkit/) ([LICENSE](./apps/shared/mcp-devkit/LICENSE))
 - [`apps/shared/mcp-proxy`](./apps/shared/mcp-proxy/) ([LICENSE](./apps/shared/mcp-proxy/LICENSE))
 - [`apps/shared/platform-authentication`](./apps/shared/platform-authentication/) ([LICENSE](./apps/shared/platform-authentication/LICENSE))
+- [`libs/domains/agenstra/areas/agents/api`](./libs/domains/agenstra/areas/agents/api/) ([LICENSE](./libs/domains/agenstra/areas/agents/api/LICENSE))
+- [`libs/domains/agenstra/areas/agents/manager`](./libs/domains/agenstra/areas/agents/manager/) ([LICENSE](./libs/domains/agenstra/areas/agents/manager/LICENSE))
 - [`libs/domains/agenstra/areas/containers/api`](./libs/domains/agenstra/areas/containers/api/) ([LICENSE](./libs/domains/agenstra/areas/containers/api/LICENSE))
 - [`libs/domains/agenstra/areas/containers/manager`](./libs/domains/agenstra/areas/containers/manager/) ([LICENSE](./libs/domains/agenstra/areas/containers/manager/LICENSE))
 - [`libs/domains/agenstra/areas/notifications/api`](./libs/domains/agenstra/areas/notifications/api/) ([LICENSE](./libs/domains/agenstra/areas/notifications/api/LICENSE))

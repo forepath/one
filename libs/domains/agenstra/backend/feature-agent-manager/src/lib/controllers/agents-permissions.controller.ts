@@ -1,3 +1,5 @@
+import { AGENTS, type AgentsApi } from '@agenstra/agents-api';
+import { AGENT_ASSISTANTS, type AgentAssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
 import { ServiceAccess } from '@forepath/identity/backend';
 import {
   Body,
@@ -10,12 +12,11 @@ import {
   ParseUUIDPipe,
   Optional,
   Post,
+  Inject,
 } from '@nestjs/common';
 
 import { ReplyPermissionDto, ReplyQuestionDto } from '../dto/reply-permission.dto';
 import { AgentsGateway } from '../gateways/agents.gateway';
-import { AgentsRepository } from '../repositories/agents.repository';
-import { AgentAssistantsService } from '../services/agent-assistants.service';
 import { AgentContextAccessService } from '../services/agent-context-access.service';
 import { AgentContextApiService } from '../services/agent-context-api.service';
 import { AgentContextChangesService } from '../services/agent-context-changes.service';
@@ -29,8 +30,8 @@ import { AgentDeploymentActionsService } from '../services/agent-deployment-acti
 @Controller('agents')
 export class AgentsPermissionsController {
   constructor(
-    private readonly agentsRepository: AgentsRepository,
-    private readonly assistants: AgentAssistantsService,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
+    @Inject(AGENT_ASSISTANTS) private readonly assistants: AgentAssistantsApi,
     private readonly agentsGateway: AgentsGateway,
     @Optional() private readonly contextApi?: AgentContextApiService,
     @Optional() private readonly contextChanges?: AgentContextChangesService,

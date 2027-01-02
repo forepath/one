@@ -9,7 +9,6 @@ import {
 } from 'typeorm';
 
 import { AgentChatSessionEntity } from './agent-chat-session.entity';
-import { AgentEntity } from './agent.entity';
 
 export interface AgentMessageAttachmentJson {
   id: string;
@@ -31,10 +30,6 @@ export class AgentMessageEntity {
 
   @Column({ type: 'uuid', name: 'agent_id' })
   agentId!: string;
-
-  @ManyToOne(() => AgentEntity, { onDelete: 'CASCADE', onUpdate: 'CASCADE' })
-  @JoinColumn({ name: 'agent_id' })
-  agent!: AgentEntity;
 
   @Column({ type: 'uuid', name: 'chat_session_id' })
   chatSessionId!: string;

@@ -33,20 +33,17 @@ Agents are entities that can be created, authenticated, and interacted with thro
 The library follows Domain-Driven Design (DDD) principles with clear separation of concerns:
 
 - **Entities**:
-  - `AgentEntity` - Domain model representing an agent
   - `AgentEnvironmentVariableEntity` - Domain model representing an agent environment variable
 - **Repositories**:
-  - `AgentsRepository` - Data access layer abstracting database operations
   - `AgentEnvironmentVariablesRepository` - Data access layer for agent environment variables
 - **Services**:
-  - `AgentsService` - Business logic orchestration
-  - `PasswordService` - Password hashing and verification
+  - `AGENTS`, `AGENT_DETAILS` - Access to the area `agents` (`libs/domains/agenstra/areas/agents`), which has the environments themselves. The hooks of the areas in this library are in `src/lib/contributor-host/agents`
   - `DockerService` - Access to the area `containers` (`libs/domains/agenstra/areas/containers`), which creates containers and runs commands in them
   - `AgentEnvironmentVariablesService` - Business logic for environment variable management with automatic Docker container synchronization
 - **Providers**: Plugin-based provider systems
   - **Agent Providers**: AI assistants that contributors add
     - `AgentProvider` - Interface for agent implementations, in `util-contributor-host`
-    - `AgentProviderFactory` - Factory for getting the appropriate provider based on agent type
+    - `ASSISTANTS` - The assistants by type, from the area `agents`
     - `OpenCodeAssistant` - OpenCode HTTP (`opencode serve`) implementation, in the contributor `opencode`
   - **Chat Filters**: Plugin-based chat filter system
     - `ChatFilter` - Interface for message filtering implementations, in `util-contributor-host`
@@ -61,7 +58,6 @@ The library follows Domain-Driven Design (DDD) principles with clear separation 
   - `UpdateEnvironmentVariableDto` - Input validation for updating environment variables
   - `EnvironmentVariableResponseDto` - Safe API responses for environment variables
 - **Controllers**:
-  - `AgentsController` - HTTP endpoints for agent management (protected by OIDC / API key)
   - `AgentsEnvironmentVariablesController` - HTTP endpoints for environment variable management (protected by OIDC / API key)
 - **Gateways**: `AgentsGateway` - WebSocket gateway for agent chat with database-backed authentication
 - **Modules**: `AgentsModule` - NestJS module wiring all dependencies
@@ -111,19 +107,14 @@ export class AppModule {}
 ### Use the Service
 
 ```typescript
-import { AgentsService } from '@forepath/agenstra/backend';
+import { AGENTS, type AgentsApi } from '@agenstra/agents-api';
 
 @Injectable()
 export class MyService {
-  constructor(private readonly agentsService: AgentsService) {}
+  constructor(@Inject(AGENTS) private readonly agents: AgentsApi) {}
 
-  async createAgent(name: string) {
-    const result = await this.agentsService.create({
-      name,
-      description: 'My agent',
-    });
-    // result.password contains the auto-generated password
-    return result;
+  async findContainer(agentId: string): Promise<string | undefined> {
+    return (await this.agents.getById(agentId)).containerId;
   }
 }
 ```

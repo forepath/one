@@ -3,27 +3,14 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
 import { AgentEnvironmentVariableEntity } from '../entities/agent-environment-variable.entity';
-import { AgentEntity } from '../entities/agent.entity';
 
 import { AgentEnvironmentVariablesRepository } from './agent-environment-variables.repository';
 
 describe('AgentEnvironmentVariablesRepository', () => {
   let repository: AgentEnvironmentVariablesRepository;
-  const mockAgent: AgentEntity = {
-    id: 'agent-uuid-123',
-    name: 'Test Agent',
-    description: 'Test Description',
-    hashedPassword: 'hashed-password',
-    containerId: 'container-id-123',
-    volumePath: '/opt/agents/test-volume-uuid',
-    agentType: 'opencode',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
   const mockVariable: AgentEnvironmentVariableEntity = {
     id: 'variable-uuid-123',
     agentId: 'agent-uuid-123',
-    agent: mockAgent,
     variable: 'TEST_VARIABLE',
     content: 'Test variable content',
     createdAt: new Date(),
@@ -108,7 +95,6 @@ describe('AgentEnvironmentVariablesRepository', () => {
         take: 50,
         skip: 0,
         order: { createdAt: 'ASC' },
-        relations: { agent: true },
       });
     });
     it('should use default pagination values', async () => {
@@ -123,7 +109,6 @@ describe('AgentEnvironmentVariablesRepository', () => {
         take: 50,
         skip: 0,
         order: { createdAt: 'ASC' },
-        relations: { agent: true },
       });
     });
   });
@@ -172,7 +157,6 @@ describe('AgentEnvironmentVariablesRepository', () => {
         take: 50,
         skip: 0,
         order: { createdAt: 'ASC' },
-        relations: { agent: true },
       });
     });
 
@@ -187,7 +171,6 @@ describe('AgentEnvironmentVariablesRepository', () => {
         take: 50,
         skip: 0,
         order: { createdAt: 'ASC' },
-        relations: { agent: true },
       });
     });
   });

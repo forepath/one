@@ -1,11 +1,18 @@
-import { PasswordService } from '@forepath/identity/backend';
+import {
+  AGENT_DETAILS,
+  AGENT_LIFECYCLE_ORDER,
+  AGENT_RUNTIME,
+  AGENTS,
+  ENVIRONMENT_PROGRESS,
+} from '@agenstra/agents-api';
+import { AGENT_ASSISTANTS, ASSISTANTS } from '@forepath/agenstra/backend/util-contributor-host';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
+import { AgentLifecycleHookSourceService } from '../contributor-host/agents/agent-lifecycle-hook-source.service';
 import { AgentsContextClientToolsController } from '../controllers/agents-context-client-tools.controller';
 import { AgentsContextDeploymentsController } from '../controllers/agents-context-deployments.controller';
 import { AgentsMessagesController } from '../controllers/agents-messages.controller';
-import { AgentsController } from '../controllers/agents.controller';
 import { InstanceStatusController } from '../controllers/instance-status.controller';
 import { AgentChatSessionEntity } from '../entities/agent-chat-session.entity';
 import { AgentDirectoryIndexEntity } from '../entities/agent-directory-index.entity';
@@ -15,14 +22,11 @@ import { AgentGraphPromptEntity } from '../entities/agent-graph-prompt.entity';
 import { AgentGraphEntity } from '../entities/agent-graph.entity';
 import { AgentMessageEventEntity } from '../entities/agent-message-event.entity';
 import { AgentMessageEntity } from '../entities/agent-message.entity';
-import { AgentEntity } from '../entities/agent.entity';
 import { WorkspaceConfigurationOverrideEntity } from '../entities/workspace-configuration-override.entity';
 import { AgentsGateway } from '../gateways/agents.gateway';
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
 import { ChatFilterFactory } from '../providers/chat-filter.factory';
 import { AgentEnvironmentVariablesRepository } from '../repositories/agent-environment-variables.repository';
 import { AgentMessagesRepository } from '../repositories/agent-messages.repository';
-import { AgentsRepository } from '../repositories/agents.repository';
 import { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
 import { AgentClientToolsApiService } from '../services/agent-client-tools-api.service';
 import { AgentDeploymentActionsService } from '../services/agent-deployment-actions.service';
@@ -30,12 +34,19 @@ import { AgentDeploymentsApiService } from '../services/agent-deployments-api.se
 import { AgentEnvironmentVariablesService } from '../services/agent-environment-variables.service';
 import { AgentGitCredentialsService } from '../services/agent-git-credentials.service';
 import { AgentMessagesService } from '../services/agent-messages.service';
-import { AgentRuntimeRefreshService } from '../services/agent-runtime-refresh.service';
-import { AgentsService } from '../services/agents.service';
 import { DockerService } from '../services/docker.service';
 import { InstanceStatusService } from '../services/instance-status.service';
 
 import { AgentsModule } from './agents.module';
+
+const AGENT_TOKENS: unknown[] = [
+  AGENTS,
+  AGENT_DETAILS,
+  AGENT_RUNTIME,
+  ENVIRONMENT_PROGRESS,
+  ASSISTANTS,
+  AGENT_ASSISTANTS,
+];
 
 describe('AgentsModule', () => {
   let module: TestingModule;
@@ -70,8 +81,6 @@ describe('AgentsModule', () => {
     module = await Test.createTestingModule({
       imports: [AgentsModule],
     })
-      .overrideProvider(getRepositoryToken(AgentEntity))
-      .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(AgentMessageEntity))
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(AgentDirectoryIndexEntity))
@@ -95,6 +104,8 @@ describe('AgentsModule', () => {
       // What it asks for comes from the area `containers`, which the application adds.
       .overrideProvider(DockerService)
       .useValue(Object.create(DockerService.prototype))
+      // The same for the area `agents`.
+      .useMocker((token) => (AGENT_TOKENS.includes(token) ? {} : undefined))
       .compile();
   });
 
@@ -106,25 +117,13 @@ describe('AgentsModule', () => {
     expect(module).toBeDefined();
   });
 
-  it('should provide AgentsService', () => {
-    const service = module.get<AgentsService>(AgentsService);
+  it('should have a hook of every area that takes part in the life of an environment', () => {
+    const keys = module
+      .get(AgentLifecycleHookSourceService)
+      .listHooks()
+      .map(({ key }) => key);
 
-    expect(service).toBeDefined();
-    expect(service).toBeInstanceOf(AgentsService);
-  });
-
-  it('should provide AgentsRepository', () => {
-    const repository = module.get<AgentsRepository>(AgentsRepository);
-
-    expect(repository).toBeDefined();
-    expect(repository).toBeInstanceOf(AgentsRepository);
-  });
-
-  it('should provide PasswordService', () => {
-    const service = module.get<PasswordService>(PasswordService);
-
-    expect(service).toBeDefined();
-    expect(service).toBeInstanceOf(PasswordService);
+    expect(keys.sort()).toEqual([...new Set(Object.values(AGENT_LIFECYCLE_ORDER).flat())].sort());
   });
 
   it('should provide DockerService', () => {
@@ -141,13 +140,6 @@ describe('AgentsModule', () => {
     expect(service).toBeInstanceOf(AgentGitCredentialsService);
   });
 
-  it('should provide AgentRuntimeRefreshService', () => {
-    const service = module.get(AgentRuntimeRefreshService);
-
-    expect(service).toBeDefined();
-    expect(service).toBeInstanceOf(AgentRuntimeRefreshService);
-  });
-
   it('should provide InstanceStatusService', () => {
     const service = module.get(InstanceStatusService);
 
@@ -159,13 +151,6 @@ describe('AgentsModule', () => {
 
     expect(controller).toBeDefined();
     expect(controller).toBeInstanceOf(InstanceStatusController);
-  });
-
-  it('should provide AgentsController', () => {
-    const controller = module.get<AgentsController>(AgentsController);
-
-    expect(controller).toBeDefined();
-    expect(controller).toBeInstanceOf(AgentsController);
   });
 
   it('should provide AgentsMessagesController', () => {
@@ -190,27 +175,7 @@ describe('AgentsModule', () => {
     expect(gateway).toBeInstanceOf(AgentsGateway);
   });
 
-  it('should export AgentsService', () => {
-    const service = module.get<AgentsService>(AgentsService);
-
-    expect(service).toBeDefined();
-  });
-
-  it('should export AgentsRepository', () => {
-    const repository = module.get<AgentsRepository>(AgentsRepository);
-
-    expect(repository).toBeDefined();
-  });
-
-  it('should provide AgentProviderFactory', () => {
-    const factory = module.get<AgentProviderFactory>(AgentProviderFactory);
-
-    expect(factory).toBeDefined();
-    expect(factory).toBeInstanceOf(AgentProviderFactory);
-  });
-
-  it('should know no assistant and no filter itself: contributors add them', () => {
-    expect(module.get(AgentProviderFactory).getRegisteredTypes()).toEqual([]);
+  it('should know no filter itself: contributors add them', () => {
     expect(module.get(ChatFilterFactory).hasFilter('message-filters-incoming')).toBe(false);
   });
 

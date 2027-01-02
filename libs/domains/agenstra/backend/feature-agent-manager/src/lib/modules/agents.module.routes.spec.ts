@@ -24,17 +24,6 @@ describe('routes and live connections of AgentsModule', () => {
         "DELETE /agents/:agentId/chats/:chatId",
         "GET /agents/:agentId/chats/:chatId/messages",
         "POST /agents/:agentId/vnc/sessions",
-        "GET /agents",
-        "GET /agents/progress",
-        "GET /agents/:id/models",
-        "GET /agents/:id",
-        "POST /agents/:id/start",
-        "POST /agents/:id/stop",
-        "POST /agents/:id/restart",
-        "POST /agents",
-        "POST /agents/:id",
-        "DELETE /agents/:id",
-        "GET /config",
         "GET /agents/:agentId/graph",
         "GET /agents/:agentId/graph/status",
         "GET /agents/:agentId/graph/overview",
@@ -146,7 +135,6 @@ describe('routes and live connections of AgentsModule', () => {
       [
         "GET /agent-context/handoffs/agents before GET /agent-context/handoffs/:handoffId",
         "GET /agents/:agentId/chats/count before GET /agents/:agentId/chats/:chatId",
-        "GET /agents/progress before GET /agents/:id",
         "HEAD /agents/:agentId/files/*path before GET /agents/:agentId/files/*path",
       ]
     `);

@@ -1,29 +1,27 @@
+import { AGENT_DETAILS, type AgentDetailsApi, AGENTS, type AgentsApi, type StoredAgent } from '@agenstra/agents-api';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { CreateBranchDto } from '../dto/create-branch.dto';
 import { ResolveConflictDto } from '../dto/resolve-conflict.dto';
-import { AgentEntity } from '../entities/agent.entity';
-import { AgentsRepository } from '../repositories/agents.repository';
 
 import { AgentFileSystemService } from './agent-file-system.service';
 import { AgentGitStateBroadcastService } from './agent-git-state-broadcast.service';
 import { AgentsVcsService } from './agents-vcs.service';
-import { AgentsService } from './agents.service';
 import { DockerService } from './docker.service';
 import { WorkspaceChangeNotifierService } from './workspace-change-notifier.service';
 
 describe('AgentsVcsService', () => {
   let service: AgentsVcsService;
-  let agentsService: jest.Mocked<AgentsService>;
-  let agentsRepository: jest.Mocked<AgentsRepository>;
+  let agentDetails: jest.Mocked<AgentDetailsApi>;
+  let agentsRepository: jest.Mocked<AgentsApi>;
   let dockerService: jest.Mocked<DockerService>;
   let agentFileSystemService: jest.Mocked<AgentFileSystemService>;
   const mockAgentId = 'test-agent-uuid';
   const mockContainerId = 'test-container-id';
   /** Match executeGitCommand argv: ['sh', '-c', scriptContaining…] */
   const shGitScriptContaining = (substring: string) => ['sh', '-c', expect.stringContaining(substring)];
-  const mockAgentEntity: AgentEntity = {
+  const mockAgentEntity: StoredAgent = {
     id: mockAgentId,
     name: 'Test Agent',
     description: 'Test Description',
@@ -34,11 +32,11 @@ describe('AgentsVcsService', () => {
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
   };
-  const mockAgentsService = {
-    findOne: jest.fn(),
+  const mockAgentDetails = {
+    getDetails: jest.fn(),
   };
   const mockAgentsRepository = {
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockDockerService = {
     sendCommandToContainer: jest.fn(),
@@ -55,11 +53,11 @@ describe('AgentsVcsService', () => {
       providers: [
         AgentsVcsService,
         {
-          provide: AgentsService,
-          useValue: mockAgentsService,
+          provide: AGENT_DETAILS,
+          useValue: mockAgentDetails,
         },
         {
-          provide: AgentsRepository,
+          provide: AGENTS,
           useValue: mockAgentsRepository,
         },
         {
@@ -86,8 +84,8 @@ describe('AgentsVcsService', () => {
     }).compile();
 
     service = module.get<AgentsVcsService>(AgentsVcsService);
-    agentsService = module.get(AgentsService);
-    agentsRepository = module.get(AgentsRepository);
+    agentDetails = module.get(AGENT_DETAILS);
+    agentsRepository = module.get(AGENTS);
     dockerService = module.get(DockerService);
     agentFileSystemService = module.get(AgentFileSystemService);
 
@@ -109,8 +107,8 @@ describe('AgentsVcsService', () => {
       const mockRemoteBranchExists = 'abc123\trefs/heads/main'; // Remote branch exists
       const mockTrackingOutput = '2 1';
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce(mockBranchOutput) // current branch: branch --show-current
         .mockResolvedValueOnce(mockRemoteBranchExists) // remote branch exists: ls-remote
@@ -143,8 +141,8 @@ describe('AgentsVcsService', () => {
       const mockRemoteBranchExists = 'abc123\trefs/heads/main';
       const mockTrackingOutput = '0 0';
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce(mockBranchOutput)
         .mockResolvedValueOnce(mockRemoteBranchExists)
@@ -163,8 +161,8 @@ describe('AgentsVcsService', () => {
       const mockTrackingOutput = '0 0';
       const mockStatusOutput = '';
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce(mockBranchOutput) // current branch
         .mockResolvedValueOnce(mockRemoteBranchExists) // remote branch exists
@@ -178,8 +176,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should resolve branch via branch --show-current for unborn local repos', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce('main') // branch --show-current (works unborn)
         .mockResolvedValueOnce('') // ls-remote (no origin)
@@ -197,8 +195,8 @@ describe('AgentsVcsService', () => {
     it('should throw NotFoundException if agent has no container', async () => {
       const agentWithoutContainer = { ...mockAgentEntity, containerId: null };
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(agentWithoutContainer as any);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(agentWithoutContainer as any);
 
       await expect(service.getStatus(mockAgentId)).rejects.toThrow(NotFoundException);
     });
@@ -213,8 +211,8 @@ describe('AgentsVcsService', () => {
   remotes/origin/feature/test`;
       const mockCommitOutput = 'abc123|Test commit';
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce(mockCurrentBranch) // rev-parse --abbrev-ref HEAD
         .mockResolvedValueOnce(mockLocalBranches) // branch
@@ -243,8 +241,8 @@ describe('AgentsVcsService', () => {
   remotes/origin/feature/test`;
       const mockCommitOutput = 'abc123|Test commit';
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce(mockCurrentBranch) // rev-parse --abbrev-ref HEAD
         .mockResolvedValueOnce(mockLocalBranches) // branch
@@ -282,8 +280,8 @@ describe('AgentsVcsService', () => {
       const filePath = 'test-file.txt';
       const mockOriginalContent = 'Old content\nline 2\nline 3';
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       // Mock isBinaryFile check (check-attr returns empty, so not binary)
       dockerService.sendCommandToContainer.mockResolvedValueOnce(''); // check-attr returns empty (not binary)
       // Mock HEAD blob size (cat-file -s)
@@ -311,8 +309,8 @@ describe('AgentsVcsService', () => {
     it('should handle binary files', async () => {
       const filePath = 'image.png';
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       // Mock isBinaryFile check (check-attr returns "binary: set")
       dockerService.sendCommandToContainer.mockResolvedValueOnce('binary: set'); // check-attr returns binary
       // Mock getFileSize for HEAD (cat-file -s)
@@ -336,8 +334,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should not stat paths outside the workspace', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValueOnce('binary: set').mockResolvedValueOnce('0');
 
       const result = await service.getFileDiff(mockAgentId, '../../etc/shadow');
@@ -353,8 +351,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should refuse to load HEAD blobs above the diff limit', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce('') // check-attr (not binary)
         .mockResolvedValueOnce(String(50 * 1024 * 1024)); // cat-file -s
@@ -375,8 +373,8 @@ describe('AgentsVcsService', () => {
     it('should stage specific files', async () => {
       const files = ['file1.txt', 'file2.txt'];
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValue('');
 
       await service.stageFiles(mockAgentId, files);
@@ -392,8 +390,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should strip leftover porcelain quotes when staging', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValue('');
 
       await service.stageFiles(mockAgentId, ['"src/my file.ts"']);
@@ -408,8 +406,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should stage all files when empty array provided', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValue('');
 
       await service.stageFiles(mockAgentId, []);
@@ -428,8 +426,8 @@ describe('AgentsVcsService', () => {
     it('should unstage specific files', async () => {
       const files = ['file1.txt'];
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValue('');
 
       await service.unstageFiles(mockAgentId, files);
@@ -444,8 +442,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should unstage all with reset (no HEAD) so unborn repos work', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValue('');
 
       await service.unstageFiles(mockAgentId, []);
@@ -462,8 +460,8 @@ describe('AgentsVcsService', () => {
     it('should commit with message and author config', async () => {
       const message = 'Test commit message';
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValue('');
 
       await service.commit(mockAgentId, message);
@@ -490,8 +488,8 @@ describe('AgentsVcsService', () => {
 
   describe('push', () => {
     it('should push changes to remote', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce('file:///origin.git') // hasOriginRemote
         .mockResolvedValueOnce('main') // rev-parse --abbrev-ref HEAD
@@ -510,8 +508,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should force push using --force-with-lease when requested', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce('file:///origin.git') // hasOriginRemote
         .mockResolvedValueOnce('main') // rev-parse --abbrev-ref HEAD
@@ -530,8 +528,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should no-op when origin remote is missing', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValueOnce(''); // hasOriginRemote empty
 
       await service.push(mockAgentId);
@@ -547,8 +545,8 @@ describe('AgentsVcsService', () => {
 
   describe('pull', () => {
     it('should pull changes from remote', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce('main') // rev-parse --abbrev-ref HEAD
         .mockResolvedValueOnce(''); // pull command
@@ -567,8 +565,8 @@ describe('AgentsVcsService', () => {
 
   describe('fetch', () => {
     it('should fetch changes from remote', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce('file:///origin.git') // hasOriginRemote
         .mockResolvedValueOnce(''); // fetch
@@ -585,8 +583,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should no-op when origin remote is missing', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValueOnce('');
 
       await service.fetch(mockAgentId);
@@ -603,8 +601,8 @@ describe('AgentsVcsService', () => {
         conventionalType: 'feat',
       };
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValue('');
 
       await service.createBranch(mockAgentId, dto);
@@ -624,8 +622,8 @@ describe('AgentsVcsService', () => {
         useConventionalPrefix: false,
       };
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValue('');
 
       await service.createBranch(mockAgentId, dto);
@@ -640,8 +638,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should quote a valid base branch', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValue('');
 
       await service.createBranch(mockAgentId, { name: 'topic', baseBranch: 'origin/main' });
@@ -658,8 +656,8 @@ describe('AgentsVcsService', () => {
     it.each(['main; touch /tmp/pwned', '$(id)', '--orphan', 'a b', 'main`id`'])(
       'should reject unsafe base branch %p without running git',
       async (baseBranch) => {
-        agentsService.findOne.mockResolvedValue({} as any);
-        agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+        agentDetails.getDetails.mockResolvedValue({} as any);
+        agentsRepository.getById.mockResolvedValue(mockAgentEntity);
 
         await expect(service.createBranch(mockAgentId, { name: 'topic', baseBranch })).rejects.toThrow(
           BadRequestException,
@@ -669,16 +667,16 @@ describe('AgentsVcsService', () => {
     );
 
     it('should reject a branch name starting with a dash', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
 
       await expect(service.createBranch(mockAgentId, { name: '-D' })).rejects.toThrow(BadRequestException);
       expect(dockerService.sendCommandToContainer).not.toHaveBeenCalled();
     });
 
     it('should not echo raw git stderr to the client', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockRejectedValueOnce(
         new Error('fatal: unable to write /home/agenstra/.secret-path: hook output'),
       );
@@ -689,8 +687,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should keep user-actionable git errors readable', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockRejectedValueOnce(
         new Error("fatal: a branch named 'topic' already exists"),
       );
@@ -705,8 +703,8 @@ describe('AgentsVcsService', () => {
     it('should switch to branch', async () => {
       const branchName = 'feature/test';
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValue('');
 
       await service.switchBranch(mockAgentId, branchName);
@@ -725,8 +723,8 @@ describe('AgentsVcsService', () => {
     it('should delete branch', async () => {
       const branchName = 'feature/old';
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce('main') // rev-parse --abbrev-ref HEAD (to check if it's current branch)
         .mockResolvedValueOnce(''); // branch -D command
@@ -747,8 +745,8 @@ describe('AgentsVcsService', () => {
     it('should rebase onto branch', async () => {
       const branchName = 'main';
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockResolvedValue('');
 
       await service.rebase(mockAgentId, branchName);
@@ -763,16 +761,16 @@ describe('AgentsVcsService', () => {
     });
 
     it.each(['--exec=id', "main' ; id ; '", '-i'])('should reject unsafe ref %p', async (branchName) => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
 
       await expect(service.rebase(mockAgentId, branchName)).rejects.toThrow(BadRequestException);
       expect(dockerService.sendCommandToContainer).not.toHaveBeenCalled();
     });
 
     it('should explain merge conflicts without raw stderr', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer.mockRejectedValueOnce(
         new Error('CONFLICT (content): Merge conflict in src/a.ts\nerror: could not apply abc123'),
       );
@@ -790,8 +788,8 @@ describe('AgentsVcsService', () => {
         strategy: 'yours',
       };
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce('') // checkout --theirs
         .mockResolvedValueOnce(''); // add
@@ -815,8 +813,8 @@ describe('AgentsVcsService', () => {
         strategy: 'mine',
       };
 
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce('') // checkout --ours
         .mockResolvedValueOnce(''); // add
@@ -837,8 +835,8 @@ describe('AgentsVcsService', () => {
 
   describe('prepareCleanWorkspace', () => {
     it('should fetch, checkout, reset, and clean when origin exists', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce('true') // ensureGitRepository
         .mockResolvedValueOnce('file:///origin.git') // hasOriginRemote
@@ -861,8 +859,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should initialize a local branch without calling fetch when origin is missing', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       dockerService.sendCommandToContainer
         .mockResolvedValueOnce('true') // ensureGitRepository
         .mockResolvedValueOnce('') // hasOriginRemote — no origin
@@ -885,8 +883,8 @@ describe('AgentsVcsService', () => {
     });
 
     it('should reject invalid branch names', async () => {
-      agentsService.findOne.mockResolvedValue({} as any);
-      agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+      agentDetails.getDetails.mockResolvedValue({} as any);
+      agentsRepository.getById.mockResolvedValue(mockAgentEntity);
       await expect(service.prepareCleanWorkspace(mockAgentId, 'bad;branch')).rejects.toThrow();
     });
   });

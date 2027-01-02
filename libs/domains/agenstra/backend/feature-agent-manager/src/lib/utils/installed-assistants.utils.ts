@@ -1,4 +1,4 @@
-import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
+import { DEFAULT_ASSISTANT_TYPE } from '@agenstra/agents-api';
 
 /** Filled while the application starts. The checks of requests cannot ask a service. */
 const installed = new Set<string>();

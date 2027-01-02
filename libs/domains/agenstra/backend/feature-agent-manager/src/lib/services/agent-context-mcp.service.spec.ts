@@ -1,7 +1,8 @@
-import { AgentsRepository } from '../repositories/agents.repository';
+import { type AgentsApi } from '@agenstra/agents-api';
+import { type AgentAssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
+
 import { deriveAgentContextToken } from '../utils/agent-context-token.utils';
 
-import type { AgentAssistantsService } from './agent-assistants.service';
 import { AGENT_CONTEXT_MCP_IMAGE_LABEL, AgentContextMcpService } from './agent-context-mcp.service';
 import { DockerService } from './docker.service';
 
@@ -26,9 +27,9 @@ describe('AgentContextMcpService', () => {
     };
     isToolServerConnected = jest.fn();
     service = new AgentContextMcpService(
-      agentsRepository as unknown as AgentsRepository,
+      agentsRepository as unknown as AgentsApi,
       dockerService as unknown as DockerService,
-      { isToolServerConnected } as unknown as AgentAssistantsService,
+      { isToolServerConnected } as unknown as AgentAssistantsApi,
     );
   });
 

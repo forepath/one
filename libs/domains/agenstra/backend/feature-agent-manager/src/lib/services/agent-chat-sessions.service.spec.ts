@@ -1,3 +1,4 @@
+import { AGENTS } from '@agenstra/agents-api';
 import {
   PRIMARY_CHAT_RESUME_SESSION_SUFFIX,
   buildUserChatResumeSessionSuffix,
@@ -9,7 +10,6 @@ import { QueryFailedError } from 'typeorm';
 import { AgentChatSessionEntity } from '../entities/agent-chat-session.entity';
 import { AgentChatSessionsRepository } from '../repositories/agent-chat-sessions.repository';
 import { AgentMessagesRepository } from '../repositories/agent-messages.repository';
-import { AgentsRepository } from '../repositories/agents.repository';
 
 import { AgentChatSessionsService } from './agent-chat-sessions.service';
 
@@ -48,7 +48,7 @@ describe('AgentChatSessionsService', () => {
     touchLastMessageAt: jest.fn(),
   };
   const mockAgentsRepository = {
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
     clearAssistantSession: jest.fn(),
   };
   const mockAgentMessagesRepository = {
@@ -65,7 +65,7 @@ describe('AgentChatSessionsService', () => {
           useValue: mockChatSessionsRepository,
         },
         {
-          provide: AgentsRepository,
+          provide: AGENTS,
           useValue: mockAgentsRepository,
         },
         {
@@ -85,13 +85,13 @@ describe('AgentChatSessionsService', () => {
   describe('ensurePrimarySession', () => {
     it('creates primary session when missing', async () => {
       mockChatSessionsRepository.findPrimaryByAgentId.mockResolvedValue(null);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue({ id: agentId });
+      mockAgentsRepository.getById.mockResolvedValue({ id: agentId });
       mockChatSessionsRepository.create.mockResolvedValue(mockPrimarySession);
 
       const result = await service.ensurePrimarySession(agentId);
 
       expect(result).toEqual(mockPrimarySession);
-      expect(mockAgentsRepository.findByIdOrThrow).toHaveBeenCalledWith(agentId);
+      expect(mockAgentsRepository.getById).toHaveBeenCalledWith(agentId);
       expect(mockChatSessionsRepository.create).toHaveBeenCalledWith({
         agentId,
         title: 'Chat',
@@ -106,7 +106,7 @@ describe('AgentChatSessionsService', () => {
       const result = await service.ensurePrimarySession(agentId);
 
       expect(result).toEqual(mockPrimarySession);
-      expect(mockAgentsRepository.findByIdOrThrow).not.toHaveBeenCalled();
+      expect(mockAgentsRepository.getById).not.toHaveBeenCalled();
       expect(mockChatSessionsRepository.create).not.toHaveBeenCalled();
     });
 
@@ -116,7 +116,7 @@ describe('AgentChatSessionsService', () => {
       mockChatSessionsRepository.findPrimaryByAgentId
         .mockResolvedValueOnce(null)
         .mockResolvedValueOnce(mockPrimarySession);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue({ id: agentId });
+      mockAgentsRepository.getById.mockResolvedValue({ id: agentId });
       mockChatSessionsRepository.create.mockRejectedValue(uniqueError);
 
       const result = await service.ensurePrimarySession(agentId);
@@ -128,7 +128,7 @@ describe('AgentChatSessionsService', () => {
 
   describe('createUserSession', () => {
     it('creates session with kind user and -chat-{id} suffix', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue({ id: agentId });
+      mockAgentsRepository.getById.mockResolvedValue({ id: agentId });
       mockChatSessionsRepository.findPrimaryByAgentId.mockResolvedValue(mockPrimarySession);
       mockChatSessionsRepository.create.mockImplementation(async (dto: Partial<AgentChatSessionEntity>) => ({
         ...mockUserSession,
@@ -155,7 +155,7 @@ describe('AgentChatSessionsService', () => {
     });
 
     it('creates handoff chats with the handoff kind and a regular chat suffix', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue({ id: agentId });
+      mockAgentsRepository.getById.mockResolvedValue({ id: agentId });
       mockChatSessionsRepository.findPrimaryByAgentId.mockResolvedValue(mockPrimarySession);
       mockChatSessionsRepository.create.mockImplementation(async (dto: Partial<AgentChatSessionEntity>) => ({
         ...mockUserSession,
@@ -236,7 +236,7 @@ describe('AgentChatSessionsService', () => {
 
   describe('listSessions', () => {
     it('ensures primary then lists sessions', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue({ id: agentId });
+      mockAgentsRepository.getById.mockResolvedValue({ id: agentId });
       mockChatSessionsRepository.findPrimaryByAgentId.mockResolvedValue(mockPrimarySession);
       mockChatSessionsRepository.findByAgentId.mockResolvedValue([mockPrimarySession, mockUserSession]);
 
@@ -249,7 +249,7 @@ describe('AgentChatSessionsService', () => {
 
   describe('countSessions', () => {
     it('ensures primary then counts sessions', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue({ id: agentId });
+      mockAgentsRepository.getById.mockResolvedValue({ id: agentId });
       mockChatSessionsRepository.findPrimaryByAgentId.mockResolvedValue(mockPrimarySession);
       mockChatSessionsRepository.countByAgentId.mockResolvedValue(2);
 

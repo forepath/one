@@ -15,7 +15,7 @@ export class AgentGraphPromptsRepository {
   ) {}
 
   /** Insert or replace the record of one turn (unique per agent and correlation id). */
-  async upsert(record: Omit<AgentGraphPromptEntity, 'id' | 'agent' | 'createdAt'>): Promise<void> {
+  async upsert(record: Omit<AgentGraphPromptEntity, 'id' | 'createdAt'>): Promise<void> {
     await this.repository.upsert(record, ['agentId', 'correlationId']);
   }
 

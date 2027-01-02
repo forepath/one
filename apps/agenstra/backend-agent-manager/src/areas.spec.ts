@@ -8,7 +8,7 @@ import { typeormConfig } from './typeorm.config';
 describe('AREAS', () => {
   it('fit together with the contributors', () => {
     expect(checkManagerRegistrations([...AREAS, ...CONTRIBUTORS]).leftOut).toEqual([]);
-    expect(AREAS.map(({ key, kind }) => `${kind} ${key}`)).toEqual(['area containers']);
+    expect(AREAS.map(({ key, kind }) => `${kind} ${key}`)).toEqual(['area agents', 'area containers']);
   });
 
   it('run in the application and bring their tables along', () => {

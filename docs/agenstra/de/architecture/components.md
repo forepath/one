@@ -46,12 +46,10 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 
 **Wichtige Komponenten** (über `AgentsModule` aus `@forepath/agenstra/backend`):
 
-- `AgentsController` - HTTP-REST-API für die Agentenverwaltung
+- `AgentsController` - HTTP-REST-API für die Agentenverwaltung (Bereich `agents`, siehe [Agenten](#agenten))
 - `AgentsContextDeploymentsController` - Kontextbrücke des Agenten für die MCP-Tools `agenstra_deployments_*` (`/api/agent-context/deployments`, als `agentDeploymentRequest` an den Controller weitergeleitet)
-- `AgentsService` - Geschäftslogik für Agenten
 - `AgentsGateway` - WebSocket-Gateway für die Agentenkommunikation
 - `DockerService` - Container-Verwaltung und Log-Streaming
-- `AgentProviderFactory` - Plugin-basiertes System für Agent-Provider
 - `AgentEgressService`, `AgentEgressEventsCollectorService` und `AgentsEgressController` für den Egress-Guard-Sidecar pro Agent (`/api/agents/:id/egress`, `/api/egress/events`)
 - `IsolationCapabilitiesService` und `IsolationController` - Prüfungen der Container-Isolation (`runc` / gVisor `runsc-systrap` / gVisor auf KVM `runsc-kvm`, jede gVisor-Stufe wird separat geprüft) und Capability-Datensatz (`/api/isolation`, `/api/isolation/probe`)
 
@@ -137,19 +135,36 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 
 **Wichtige Komponenten**:
 
-- `AgentEntity` - Domänenmodell des Agenten
 - `AgentEnvironmentVariableEntity` - Umgebungsvariablen pro Agent
-- `AgentEgressEventEntity` - Aggregierte Entscheidungen des Egress-Guards (die Agent-Entity speichert außerdem die wirksame `egressPolicy`, die `messageFilters` und den Guard-Status)
-- Isolationsstufe des Containers und Auswahldatensatz auf `AgentEntity` (`isolation_level`, `isolation_selection`)
+- `AgentEgressEventEntity` - Aggregierte Entscheidungen des Egress-Guards (die Tabelle `agents` speichert außerdem die wirksame `egressPolicy`, die `messageFilters` und den Guard-Status)
 - `AgentMessageEventEntity` - Strukturierte Events des Agenten-Nachrichtenstroms
-- `AgentsRepository` - Datenzugriffsschicht
-- `AgentsService` - Geschäftslogik
+- `EgressOfAgentsService`, `ChatOfAgentsService` und weitere (`contributor-host/agents`) - Was diese Bereiche tun, wenn mit einer Umgebung etwas geschieht
 - `AgentsGateway` - WebSocket-Gateway
 - `DockerService` - Zugriff auf den Bereich `containers` für die übrigen Services dieser Bibliothek
 - `AgentProvider` - Plugin-Schnittstelle für Agent-Provider
 - `OpenCodeAgentProvider` - Agent-Implementierung für OpenCode
 
 **Implementierung**: Bibliothek des Backend Agent Managers
+
+### Agenten
+
+**Speicherort**: `libs/domains/agenstra/areas/agents`
+
+**Zweck**: Umgebungen des Agent Managers: erstellen, ändern, starten, stoppen und entfernen sowie eine Konfiguration in ihren Container bringen. Ein eigener Bereich mit zwei Bibliotheken:
+
+- `@agenstra/agents-api` - Gespeicherte Spalten, Antworten der API, Fortschritt und die Hooks für andere Bereiche
+- `@agenstra/agents-manager` - Im Agent Manager registriert (`apps/agenstra/backend-agent-manager/src/areas.ts`)
+
+**Wichtige Komponenten**:
+
+- `AgentCreationService`, `AgentContainersService`, `AgentChangesService` - Umgebungen erstellen, starten, stoppen, neu starten und entfernen, Name und Beschreibung ändern
+- `AgentsStartupService` - Startet die Container aller Umgebungen neu, wenn der Agent Manager startet
+- `AgentLifecycleService` - Ruft die Hooks anderer Bereiche in der Reihenfolge von `AGENT_LIFECYCLE_ORDER` auf. Der Egress-Guard kommt vor dem Container. Fehlt ein Hook, startet der Agent Manager nicht
+- `AgentConfigurationChangesService` - Richtlinie, Proxy, Zertifikate und Variablen einer Konfiguration
+- `AssistantsService` - Die Assistenten, die Contributors hinzufügen
+- `AgentEntity` - Tabelle `agents`, auch mit der Isolationsstufe und ihrer Auswahl (`isolation_level`, `isolation_selection`)
+
+Andere Bereiche injizieren Schnittstellen wie `AGENTS`, `AGENT_DETAILS` und `ASSISTANTS`, nie diese Klassen. Am Leben einer Umgebung nehmen sie mit `AGENT_LIFECYCLE_HOOKS` teil.
 
 ### Container
 

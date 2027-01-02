@@ -1,9 +1,9 @@
+import { type AgentDetailsApi, type AgentsApi } from '@agenstra/agents-api';
+import { type AssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
 import { AGENT_TASK_REQUEST_EVENT } from '@forepath/agenstra/shared/util-opencode-config';
 import type { Socket } from 'socket.io';
 
-import type { AgentProviderFactory } from '../providers/agent-provider.factory';
 import type { ChatFilterFactory } from '../providers/chat-filter.factory';
-import type { AgentsRepository } from '../repositories/agents.repository';
 import type { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
 import type { AgentGitStateBroadcastService } from '../services/agent-git-state-broadcast.service';
 import type { AgentMessageEventsService } from '../services/agent-message-events.service';
@@ -11,7 +11,6 @@ import type { AgentMessagesService } from '../services/agent-messages.service';
 import type { AgentSessionHydrationService } from '../services/agent-session-hydration.service';
 import { AgentTasksApiService } from '../services/agent-tasks-api.service';
 import type { AgentTerminalsService } from '../services/agent-terminals.service';
-import type { AgentsService } from '../services/agents.service';
 import type { DockerService } from '../services/docker.service';
 import { PromptContextComposerService } from '../services/prompt-context-composer.service';
 import type { WorkspaceChangeNotifierService } from '../services/workspace-change-notifier.service';
@@ -50,8 +49,8 @@ describe('AgentsGateway agent tasks bridge', () => {
       toParseableStrings: jest.fn().mockReturnValue([]),
     };
     gateway = new AgentsGateway(
-      { findOne: jest.fn().mockResolvedValue(agent) } as unknown as AgentsService,
-      { findById: jest.fn().mockResolvedValue(agent) } as unknown as AgentsRepository,
+      { getDetails: jest.fn().mockResolvedValue(agent) } as unknown as AgentDetailsApi,
+      { findById: jest.fn().mockResolvedValue(agent) } as unknown as AgentsApi,
       {} as DockerService,
       { closeAll: jest.fn() } as unknown as AgentTerminalsService,
       {
@@ -63,7 +62,7 @@ describe('AgentsGateway agent tasks bridge', () => {
       {
         resolveSessionForChat: jest.fn().mockResolvedValue({ id: 'chat-1', resumeSessionSuffix: '' }),
       } as unknown as AgentChatSessionsService,
-      { getProvider: jest.fn().mockReturnValue(provider) } as unknown as AgentProviderFactory,
+      { getProvider: jest.fn().mockReturnValue(provider) } as unknown as AssistantsApi,
       { getFiltersByDirection: jest.fn().mockReturnValue([]) } as unknown as ChatFilterFactory,
       new PromptContextComposerService(),
       { consumePendingSummary: jest.fn() } as unknown as AgentSessionHydrationService,
@@ -76,7 +75,6 @@ describe('AgentsGateway agent tasks bridge', () => {
         registerFileUpdateBroadcaster: jest.fn(),
         notifyRebuildRequired: jest.fn(),
       } as unknown as WorkspaceChangeNotifierService,
-      undefined,
       undefined,
       undefined,
       undefined,

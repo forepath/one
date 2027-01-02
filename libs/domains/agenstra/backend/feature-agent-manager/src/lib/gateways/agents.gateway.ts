@@ -1,9 +1,22 @@
 import {
+  AGENT_DETAILS,
+  type AgentDetailsApi,
+  AGENTS,
+  type AgentsApi,
+  DEFAULT_ASSISTANT_TYPE,
+  ENVIRONMENT_PROGRESS,
+  ENVIRONMENT_PROGRESS_EVENT,
+  type EnvironmentProgressApi,
+  type EnvironmentProgressDto,
+} from '@agenstra/agents-api';
+import {
   AgentEventEnvelope,
   AgentInteractionQueryPayload,
   AgentResponseMode,
   AgentResponseObject,
   AppliedFilterInfo,
+  ASSISTANTS,
+  type AssistantsApi,
   FilterApplicationResult,
   FilterContext,
   FilterDirection,
@@ -36,7 +49,7 @@ import {
 import { authenticateServiceSocket, OidcTokenVerifier } from '@forepath/identity/backend';
 import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
-import { BadRequestException, Logger, NotFoundException, OnModuleInit, Optional } from '@nestjs/common';
+import { BadRequestException, Logger, NotFoundException, OnModuleInit, Optional, Inject } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -59,16 +72,11 @@ import {
   AGENT_DEPLOYMENT_REQUEST_TIMEOUT_MS,
 } from '../constants/agent-context.constants';
 import { GIT_STATE_CHANGED_EVENT, toolMayMutateGitWorkspace } from '../constants/agent-git-state.constants';
-import { ASSISTANT_CONFIG_SYNCED_MESSAGE, DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
-import { ENVIRONMENT_PROGRESS_EVENT } from '../constants/environment-progress.constants';
-import type { EnvironmentProgressDto } from '../dto/environment-progress.dto';
+import { ASSISTANT_CONFIG_SYNCED_MESSAGE } from '../constants/assistant-names.constants';
 import type { AgentMessageAttachmentJson } from '../entities/agent-message.entity';
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
 import { ChatFilterFactory } from '../providers/chat-filter.factory';
-import { AgentsRepository } from '../repositories/agents.repository';
 import { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
 import { AgentClientToolsApiService } from '../services/agent-client-tools-api.service';
-import { AgentConfigurationChangesService } from '../services/agent-configuration-changes.service';
 import { AgentContextApiService } from '../services/agent-context-api.service';
 import { AgentContextMcpService } from '../services/agent-context-mcp.service';
 import { AgentContextTicketsService } from '../services/agent-context-tickets.service';
@@ -82,9 +90,7 @@ import { AgentMessagesService } from '../services/agent-messages.service';
 import { AgentSessionHydrationService } from '../services/agent-session-hydration.service';
 import { AgentTasksApiService } from '../services/agent-tasks-api.service';
 import { AgentTerminalsService } from '../services/agent-terminals.service';
-import { AgentsService } from '../services/agents.service';
 import { DockerService } from '../services/docker.service';
-import { EnvironmentProgressService } from '../services/environment-progress.service';
 import { PromptContextComposerService } from '../services/prompt-context-composer.service';
 import { WaitingLinesService } from '../services/waiting-lines.service';
 import { WorkspaceChangeNotifierService } from '../services/workspace-change-notifier.service';
@@ -406,21 +412,20 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
   private readonly intervalMs = parseInt(process.env.CONTAINER_STATS_SCHEDULER_INTERVAL ?? '15000', 10);
 
   constructor(
-    private readonly agentsService: AgentsService,
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENT_DETAILS) private readonly agentDetails: AgentDetailsApi,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly dockerService: DockerService,
     private readonly terminals: AgentTerminalsService,
     private readonly agentMessagesService: AgentMessagesService,
     private readonly agentMessageEventsService: AgentMessageEventsService,
     private readonly agentChatSessionsService: AgentChatSessionsService,
-    private readonly agentProviderFactory: AgentProviderFactory,
+    @Inject(ASSISTANTS) private readonly agentProviderFactory: AssistantsApi,
     private readonly chatFilterFactory: ChatFilterFactory,
     private readonly promptContextComposer: PromptContextComposerService,
     private readonly agentSessionHydrationService: AgentSessionHydrationService,
     private readonly gitStateBroadcast: AgentGitStateBroadcastService,
     private readonly workspaceChangeNotifier: WorkspaceChangeNotifierService,
-    @Optional() private readonly environmentProgress?: EnvironmentProgressService,
-    @Optional() private readonly configurationChanges?: AgentConfigurationChangesService,
+    @Optional() @Inject(ENVIRONMENT_PROGRESS) private readonly environmentProgress?: EnvironmentProgressApi,
     @Optional() private readonly agentEgress?: AgentEgressService,
     @Optional() private readonly contextTickets?: AgentContextTicketsService,
     @Optional() private readonly contextMcp?: AgentContextMcpService,
@@ -463,9 +468,6 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
   }
 
   onModuleInit(): void {
-    this.configurationChanges?.registerConfigSyncedBroadcaster((agentId) => {
-      this.broadcastToAllSockets(ASSISTANT_CONFIG_SYNCED_MESSAGE, createSuccessResponse({ agentId }));
-    });
     this.agentEgress?.registerStatusChangedBroadcaster((agentId) => {
       void this.broadcastEgressStatusChanged(agentId);
     });
@@ -617,6 +619,11 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
     if (successCount > 0) {
       this.logger.debug(`Broadcasted ${event} to ${successCount} client(s) for agent ${agentUuid}`);
     }
+  }
+
+  /** Every console shows at once what the assistant of the environment has now. */
+  broadcastConfigurationApplied(agentId: string): void {
+    this.broadcastToAllSockets(ASSISTANT_CONFIG_SYNCED_MESSAGE, createSuccessResponse({ agentId }));
   }
 
   /**
@@ -1812,7 +1819,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       }
 
       // Verify credentials
-      const isValid = await this.agentsService.verifyCredentials(agentUuid, password);
+      const isValid = await this.agentsRepository.verifyCredentials(agentUuid, password);
 
       if (!isValid) {
         socket.emit('loginError', createErrorResponse('Invalid credentials', 'INVALID_CREDENTIALS'));
@@ -1829,7 +1836,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       this.authenticatedClients.set(socket.id, agentUuid);
 
       // Get agent details for welcome message
-      const agent = await this.agentsService.findOne(agentUuid);
+      const agent = await this.agentDetails.getDetails(agentUuid);
 
       socket.emit(
         'loginSuccess',
@@ -2444,7 +2451,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       }
 
       // Get agent details for display
-      const agent = await this.agentsService.findOne(agentUuid);
+      const agent = await this.agentDetails.getDetails(agentUuid);
 
       this.logger.log(`Agent ${agent.name} (${agentUuid}) says: ${message}`);
 
@@ -2916,7 +2923,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       });
 
     try {
-      const agent = await this.agentsService.findOne(agentUuid);
+      const agent = await this.agentDetails.getDetails(agentUuid);
       const entity = await this.agentsRepository.findById(agentUuid);
       const containerId = entity?.containerId;
 
@@ -3142,7 +3149,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
       });
 
     try {
-      const agent = await this.agentsService.findOne(agentUuid);
+      const agent = await this.agentDetails.getDetails(agentUuid);
       const entity = await this.agentsRepository.findById(agentUuid);
       const containerId = entity?.containerId;
 
@@ -3317,7 +3324,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
 
     try {
       // Get agent details for logging
-      const agent = await this.agentsService.findOne(agentUuid);
+      const agent = await this.agentDetails.getDetails(agentUuid);
 
       this.logger.log(`Agent ${agent.name} (${agentUuid}) updated file ${filePath} on socket ${socket.id}`);
 
@@ -3362,7 +3369,7 @@ export class AgentsGateway implements OnGatewayInit, OnGatewayConnection, OnGate
 
       try {
         // Get agent details for logging
-        const agent = await this.agentsService.findOne(agentUuid);
+        const agent = await this.agentDetails.getDetails(agentUuid);
 
         this.logger.log(`Agent ${agent.name} (${agentUuid}) logged out from socket ${socket.id}`);
 

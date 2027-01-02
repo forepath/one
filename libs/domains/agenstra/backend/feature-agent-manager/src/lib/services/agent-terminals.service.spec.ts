@@ -1,6 +1,6 @@
+import { type AgentAssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
 import { NotFoundException } from '@nestjs/common';
 
-import type { AgentAssistantsService } from './agent-assistants.service';
 import { AgentTerminalsService } from './agent-terminals.service';
 
 describe('AgentTerminalsService', () => {
@@ -20,7 +20,7 @@ describe('AgentTerminalsService', () => {
     jest.clearAllMocks();
     terminals = createTerminals();
     getAssistant = jest.fn().mockResolvedValue({ terminals });
-    service = new AgentTerminalsService({ getAssistant } as unknown as AgentAssistantsService);
+    service = new AgentTerminalsService({ getAssistant } as unknown as AgentAssistantsApi);
   });
 
   it('sends input to the assistant that has opened the session', async () => {

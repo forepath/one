@@ -1,8 +1,7 @@
+import { type AgentsApi, type StoredAgent } from '@agenstra/agents-api';
+import { type AssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
 import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 
-import type { AgentEntity } from '../entities/agent.entity';
-import type { AgentProviderFactory } from '../providers/agent-provider.factory';
-import type { AgentsRepository } from '../repositories/agents.repository';
 import type { AgentContextTicketRecord } from '../types/agent-context.types';
 
 import type { AgentHandoffsApiService } from './agent-handoffs-api.service';
@@ -15,13 +14,13 @@ const SELF_MOUNT = 'aaaaaaaa-0000-4000-8000-000000000001';
 const PEER_MOUNT = 'bbbbbbbb-0000-4000-8000-000000000002';
 const FOREIGN_MOUNT = 'cccccccc-0000-4000-8000-000000000003';
 
-function entity(id: string, overrides: Partial<AgentEntity> = {}): AgentEntity {
-  return { id, name: `agent ${id.slice(0, 4)}`, agentType: 'opencode', ...overrides } as AgentEntity;
+function entity(id: string, overrides: Partial<StoredAgent> = {}): StoredAgent {
+  return { id, name: `agent ${id.slice(0, 4)}`, agentType: 'opencode', ...overrides } as StoredAgent;
 }
 
 describe('AgentWorkspaceMountsService', () => {
-  let entities: Map<string, AgentEntity>;
-  let repository: { findById: jest.Mock; findByIds: jest.Mock };
+  let entities: Map<string, StoredAgent>;
+  let repository: { findById: jest.Mock; listByIds: jest.Mock };
   let handoffs: { peers: jest.Mock };
   let providerFactory: { getProvider: jest.Mock };
   let service: AgentWorkspaceMountsService;
@@ -48,7 +47,7 @@ describe('AgentWorkspaceMountsService', () => {
     ]);
     repository = {
       findById: jest.fn(async (id: string) => entities.get(id) ?? null),
-      findByIds: jest.fn(async (ids: string[]) => ids.map((id) => entities.get(id)).filter(Boolean)),
+      listByIds: jest.fn(async (ids: string[]) => ids.map((id) => entities.get(id)).filter(Boolean)),
     };
     // The controller's workspace list: the foreign agent on the same host is not part of it.
     handoffs = {
@@ -60,9 +59,9 @@ describe('AgentWorkspaceMountsService', () => {
     };
     providerFactory = { getProvider: jest.fn().mockReturnValue({ getBasePath: () => '/app' }) };
     service = new AgentWorkspaceMountsService(
-      repository as unknown as AgentsRepository,
+      repository as unknown as AgentsApi,
       handoffs as unknown as AgentHandoffsApiService,
-      providerFactory as unknown as AgentProviderFactory,
+      providerFactory as unknown as AssistantsApi,
     );
   });
 
@@ -106,7 +105,7 @@ describe('AgentWorkspaceMountsService', () => {
     });
     expect(JSON.stringify(result)).not.toContain(FOREIGN_MOUNT);
     expect(JSON.stringify(result)).not.toContain('Other workspace');
-    expect(repository.findByIds).toHaveBeenCalledWith([PEER_ID]);
+    expect(repository.listByIds).toHaveBeenCalledWith([PEER_ID]);
   });
 
   it('lists only the own environment without a controller connection', async () => {

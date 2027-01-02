@@ -1,7 +1,6 @@
 import {
   AgentChatSessionEntity,
   AgentEgressEventEntity,
-  AgentEntity,
   AgentDirectoryIndexEntity,
   AgentEnvironmentVariableEntity,
   AgentGraphEntity,
@@ -44,7 +43,6 @@ export const typeormConfig: DataSourceOptions = {
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_DATABASE || 'agent_manager',
   entities: [
-    AgentEntity,
     AgentDirectoryIndexEntity,
     AgentGraphEntity,
     AgentGraphPromptEntity,

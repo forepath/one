@@ -3,19 +3,6 @@
  * deployments and repositories of users know them. So they stay, whatever assistants there are.
  */
 
-/** Type of environments that name none. Rows in the database have it. */
-export const DEFAULT_ASSISTANT_TYPE = 'opencode';
-
-/** Columns of the table `agents` for what belongs to the assistant of an environment. */
-export const ASSISTANT_COLUMNS = {
-  serverPassword: 'opencode_server_password',
-  userConfig: 'opencode_user_config',
-  userOverrides: 'opencode_user_overrides',
-  userSecrets: 'opencode_user_secrets',
-  sessions: 'acp_sessions',
-  sessionContainerId: 'acp_session_container_id',
-} as const;
-
 /** Socket message after the configuration of an environment was applied. */
 export const ASSISTANT_CONFIG_SYNCED_MESSAGE = 'opencodeConfigSynced';
 

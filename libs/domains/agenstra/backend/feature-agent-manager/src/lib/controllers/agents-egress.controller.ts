@@ -1,12 +1,21 @@
+import { AGENTS, type AgentsApi } from '@agenstra/agents-api';
 import { normalizeEffectiveMessageFilters } from '@forepath/agenstra/shared/util-opencode-config';
 import { ServiceAccess } from '@forepath/identity/backend';
-import { BadRequestException, Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  ParseUUIDPipe,
+  Query,
+  Inject,
+} from '@nestjs/common';
 
 import { EGRESS_EVENTS_MAX_PAGE_SIZE } from '../constants/egress-guard.constants';
 import { AgentEgressDetailsDto, AgentEgressEventDto, AgentEgressEventsPageDto } from '../dto/agent-egress.dto';
 import { AgentEgressEventEntity } from '../entities/agent-egress-event.entity';
 import { AgentEgressEventsRepository } from '../repositories/agent-egress-events.repository';
-import { AgentsRepository } from '../repositories/agents.repository';
 import { AgentEgressService } from '../services/agent-egress.service';
 
 const RECENT_EVENTS_LIMIT = 50;
@@ -43,7 +52,7 @@ function toEventDto(event: AgentEgressEventEntity): AgentEgressEventDto {
 @Controller()
 export class AgentsEgressController {
   constructor(
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly eventsRepository: AgentEgressEventsRepository,
     private readonly agentEgress: AgentEgressService,
   ) {}
@@ -79,7 +88,7 @@ export class AgentsEgressController {
   async getAgentEgress(
     @Param('id', new ParseUUIDPipe({ version: '4' })) agentId: string,
   ): Promise<AgentEgressDetailsDto> {
-    const agent = await this.agentsRepository.findByIdOrThrow(agentId);
+    const agent = await this.agentsRepository.getById(agentId);
     const [status, recent] = await Promise.all([
       this.agentEgress.describe(agent, true),
       this.eventsRepository.findRecentForAgent(agentId, RECENT_EVENTS_LIMIT),

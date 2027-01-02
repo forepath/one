@@ -1,26 +1,75 @@
+import {
+  AGENT_RUNTIME,
+  AGENTS,
+  ENVIRONMENT_PROGRESS,
+  type EnvironmentProgressApi,
+  type EnvironmentProgressBroadcaster,
+  type EnvironmentProgressRun,
+  type StartEnvironmentProgressOptions,
+  type EnvironmentProgressDto,
+  type StoredAgent,
+} from '@agenstra/agents-api';
+import { ASSISTANTS } from '@forepath/agenstra/backend/util-contributor-host';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import type { EnvironmentProgressDto } from '../dto/environment-progress.dto';
 import { AgentEnvironmentVariableEntity } from '../entities/agent-environment-variable.entity';
-import { AgentEntity } from '../entities/agent.entity';
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
 import { AgentEnvironmentVariablesRepository } from '../repositories/agent-environment-variables.repository';
 import { AgentMessagesRepository } from '../repositories/agent-messages.repository';
-import { AgentsRepository } from '../repositories/agents.repository';
 
 import { AgentEnvironmentVariablesService } from './agent-environment-variables.service';
 import { AgentMessagesService } from './agent-messages.service';
-import { AgentRuntimeRefreshService } from './agent-runtime-refresh.service';
 import { AgentSessionHydrationService } from './agent-session-hydration.service';
 import { DockerService } from './docker.service';
-import { EnvironmentProgressService } from './environment-progress.service';
+
+/** Writes down what is reported. The percentages are up to the area `agents`. */
+class RecordedProgress implements EnvironmentProgressApi {
+  readonly open: string[] = [];
+  private broadcaster?: EnvironmentProgressBroadcaster;
+
+  registerBroadcaster(broadcaster: EnvironmentProgressBroadcaster): void {
+    this.broadcaster = broadcaster;
+  }
+
+  start({ agentId, agentName, operation, steps }: StartEnvironmentProgressOptions): EnvironmentProgressRun {
+    const id = `${agentId} ${this.open.length}`;
+    const report = (change: Partial<EnvironmentProgressDto>): void => {
+      if (this.open.includes(id)) Object.assign(state, change);
+
+      if (this.open.includes(id)) this.broadcaster?.({ ...state });
+    };
+    const end = (change: Partial<EnvironmentProgressDto>): void => {
+      report(change);
+
+      if (this.open.includes(id)) this.open.splice(this.open.indexOf(id), 1);
+    };
+    const state = {
+      agentId,
+      agentName,
+      operation,
+      step: steps[0].step,
+      status: 'running',
+      progress: 0,
+    } as EnvironmentProgressDto;
+
+    this.open.push(id);
+    report({});
+
+    return {
+      setAgentId: (agentId) => report({ agentId }),
+      advance: (step) => report({ step }),
+      reportStepProgress: () => undefined,
+      complete: () => end({ status: 'completed', progress: 100 }),
+      fail: (error) => end({ status: 'failed', error: error instanceof Error ? error.message : String(error) }),
+    };
+  }
+}
 
 describe('AgentEnvironmentVariablesService', () => {
   let service: AgentEnvironmentVariablesService;
-  let progressService: EnvironmentProgressService;
+  let progressService: RecordedProgress;
   let emittedProgress: EnvironmentProgressDto[];
-  const mockAgent: AgentEntity = {
+  const mockAgent: StoredAgent = {
     id: 'agent-uuid-123',
     name: 'Test Agent',
     description: 'Test Description',
@@ -29,11 +78,10 @@ describe('AgentEnvironmentVariablesService', () => {
     volumePath: '/opt/agents/test-volume-uuid',
     createdAt: new Date(),
     updatedAt: new Date(),
-  } as AgentEntity;
+  } as StoredAgent;
   const mockEnvironmentVariable: AgentEnvironmentVariableEntity = {
     id: 'env-var-uuid-123',
     agentId: 'agent-uuid-123',
-    agent: mockAgent as unknown as AgentEnvironmentVariableEntity['agent'],
     variable: 'API_KEY',
     content: 'secret-api-key-value',
     createdAt: new Date(),
@@ -51,8 +99,8 @@ describe('AgentEnvironmentVariablesService', () => {
     findById: jest.fn(),
   };
   const mockAgentsRepository = {
-    findByIdOrThrow: jest.fn(),
-    findAllWithContainers: jest.fn(),
+    getById: jest.fn(),
+    listWithContainers: jest.fn(),
     update: jest.fn(),
   };
   const mockAgentMessagesRepository = {
@@ -78,11 +126,11 @@ describe('AgentEnvironmentVariablesService', () => {
     getContainerEnvironmentMap: jest.fn(),
     getEnvironmentApplyStrategy: jest.fn(),
   };
-  const mockAgentRuntimeRefresh = {
+  const mockAgentRuntime = {
     invalidateConnections: jest.fn(),
     waitForHealthy: jest.fn(),
-    reattachWatchers: jest.fn(),
-    restoreGitCredentials: jest.fn(),
+    reattach: jest.fn(),
+    restoreCredentials: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -94,7 +142,7 @@ describe('AgentEnvironmentVariablesService', () => {
           useValue: mockRepository,
         },
         {
-          provide: AgentsRepository,
+          provide: AGENTS,
           useValue: mockAgentsRepository,
         },
         {
@@ -106,7 +154,7 @@ describe('AgentEnvironmentVariablesService', () => {
           useValue: mockAgentMessagesService,
         },
         {
-          provide: AgentProviderFactory,
+          provide: ASSISTANTS,
           useValue: mockAgentProviderFactory,
         },
         {
@@ -118,15 +166,15 @@ describe('AgentEnvironmentVariablesService', () => {
           useValue: mockDockerService,
         },
         {
-          provide: AgentRuntimeRefreshService,
-          useValue: mockAgentRuntimeRefresh,
+          provide: AGENT_RUNTIME,
+          useValue: mockAgentRuntime,
         },
-        EnvironmentProgressService,
+        { provide: ENVIRONMENT_PROGRESS, useClass: RecordedProgress },
       ],
     }).compile();
 
     service = module.get<AgentEnvironmentVariablesService>(AgentEnvironmentVariablesService);
-    progressService = module.get(EnvironmentProgressService);
+    progressService = module.get(ENVIRONMENT_PROGRESS);
     emittedProgress = [];
     progressService.registerBroadcaster((progress) => emittedProgress.push(progress));
     mockAgentMessagesService.countMessages.mockResolvedValue(0);
@@ -134,9 +182,9 @@ describe('AgentEnvironmentVariablesService', () => {
     mockDockerService.getEnvironmentApplyStrategy.mockResolvedValue('recreate');
     mockDockerService.getContainerEnvironmentMap.mockResolvedValue({});
     mockRepository.findByIdOrThrow.mockResolvedValue(mockEnvironmentVariable);
-    mockAgentRuntimeRefresh.waitForHealthy.mockResolvedValue(true);
-    mockAgentRuntimeRefresh.reattachWatchers.mockResolvedValue(undefined);
-    mockAgentRuntimeRefresh.restoreGitCredentials.mockResolvedValue(true);
+    mockAgentRuntime.waitForHealthy.mockResolvedValue(true);
+    mockAgentRuntime.reattach.mockResolvedValue(undefined);
+    mockAgentRuntime.restoreCredentials.mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -157,7 +205,7 @@ describe('AgentEnvironmentVariablesService', () => {
       const newContainerId = 'new-container-id-456';
 
       mockRepository.create.mockResolvedValue(expectedVariable);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([expectedVariable]);
       mockDockerService.updateContainer.mockResolvedValue(newContainerId);
       mockAgentsRepository.update.mockResolvedValue({ ...mockAgent, containerId: newContainerId });
@@ -171,7 +219,7 @@ describe('AgentEnvironmentVariablesService', () => {
         variable,
         content,
       });
-      expect(mockAgentsRepository.findByIdOrThrow).toHaveBeenCalledWith(agentId);
+      expect(mockAgentsRepository.getById).toHaveBeenCalledWith(agentId);
       expect(mockRepository.findAllByAgentId).toHaveBeenCalledWith(agentId);
       expect(mockDockerService.updateContainer).toHaveBeenCalledWith('container-id-123', {
         env: { API_KEY: 'secret-api-key-value' },
@@ -193,7 +241,7 @@ describe('AgentEnvironmentVariablesService', () => {
       const newContainerId = 'new-container-id-456';
 
       mockRepository.create.mockResolvedValue(expectedVariable);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([expectedVariable]);
       mockDockerService.updateContainer.mockResolvedValue(newContainerId);
       mockAgentsRepository.update.mockResolvedValue({ ...mockAgent, containerId: newContainerId });
@@ -230,7 +278,7 @@ describe('AgentEnvironmentVariablesService', () => {
       const newContainerId = 'new-container-id-456';
 
       mockRepository.update.mockResolvedValue(expectedVariable);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([expectedVariable]);
       mockDockerService.updateContainer.mockResolvedValue(newContainerId);
       mockAgentsRepository.update.mockResolvedValue({ ...mockAgent, containerId: newContainerId });
@@ -240,7 +288,7 @@ describe('AgentEnvironmentVariablesService', () => {
 
       expect(result).toEqual(expectedVariable);
       expect(mockRepository.update).toHaveBeenCalledWith(id, { variable, content });
-      expect(mockAgentsRepository.findByIdOrThrow).toHaveBeenCalledWith('agent-uuid-123');
+      expect(mockAgentsRepository.getById).toHaveBeenCalledWith('agent-uuid-123');
       expect(mockRepository.findAllByAgentId).toHaveBeenCalledWith('agent-uuid-123');
       expect(mockDockerService.updateContainer).toHaveBeenCalledWith('container-id-123', {
         env: { UPDATED_API_KEY: 'updated-secret-value' },
@@ -266,7 +314,7 @@ describe('AgentEnvironmentVariablesService', () => {
       const newContainerId = 'new-container-id-456';
 
       mockRepository.update.mockResolvedValue(expectedVariable);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([expectedVariable]);
       mockDockerService.updateContainer.mockResolvedValue(newContainerId);
       mockAgentsRepository.update.mockResolvedValue({ ...mockAgent, containerId: newContainerId });
@@ -300,7 +348,7 @@ describe('AgentEnvironmentVariablesService', () => {
       const newContainerId = 'new-container-id-456';
 
       mockRepository.update.mockResolvedValue(expectedVariable);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([expectedVariable]);
       mockDockerService.updateContainer.mockResolvedValue(newContainerId);
       mockAgentsRepository.update.mockResolvedValue({ ...mockAgent, containerId: newContainerId });
@@ -333,7 +381,7 @@ describe('AgentEnvironmentVariablesService', () => {
 
       mockRepository.findByIdOrThrow.mockResolvedValue(variableToDelete);
       mockRepository.delete.mockResolvedValue(undefined);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([]);
       mockDockerService.updateContainer.mockResolvedValue(newContainerId);
       mockAgentsRepository.update.mockResolvedValue({ ...mockAgent, containerId: newContainerId });
@@ -343,7 +391,7 @@ describe('AgentEnvironmentVariablesService', () => {
 
       expect(mockRepository.findByIdOrThrow).toHaveBeenCalledWith(id);
       expect(mockRepository.delete).toHaveBeenCalledWith(id);
-      expect(mockAgentsRepository.findByIdOrThrow).toHaveBeenCalledWith('agent-uuid-123');
+      expect(mockAgentsRepository.getById).toHaveBeenCalledWith('agent-uuid-123');
       expect(mockRepository.findAllByAgentId).toHaveBeenCalledWith('agent-uuid-123');
       expect(mockDockerService.updateContainer).toHaveBeenCalledWith('container-id-123', { env: {} });
       expect(mockAgentsRepository.update).toHaveBeenCalledWith('agent-uuid-123', { containerId: newContainerId });
@@ -430,7 +478,7 @@ describe('AgentEnvironmentVariablesService', () => {
       const newContainerId = 'new-container-id-456';
 
       mockRepository.deleteByAgentId.mockResolvedValue(3);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([]);
       mockDockerService.updateContainer.mockResolvedValue(newContainerId);
       mockAgentsRepository.update.mockResolvedValue({ ...mockAgent, containerId: newContainerId });
@@ -440,7 +488,7 @@ describe('AgentEnvironmentVariablesService', () => {
 
       expect(result).toBe(3);
       expect(mockRepository.deleteByAgentId).toHaveBeenCalledWith(agentId);
-      expect(mockAgentsRepository.findByIdOrThrow).toHaveBeenCalledWith(agentId);
+      expect(mockAgentsRepository.getById).toHaveBeenCalledWith(agentId);
       expect(mockRepository.findAllByAgentId).toHaveBeenCalledWith(agentId);
       expect(mockDockerService.updateContainer).toHaveBeenCalledWith('container-id-123', { env: {} });
       expect(mockAgentsRepository.update).toHaveBeenCalledWith(agentId, { containerId: newContainerId });
@@ -452,7 +500,7 @@ describe('AgentEnvironmentVariablesService', () => {
       const newContainerId = 'new-container-id-456';
 
       mockRepository.deleteByAgentId.mockResolvedValue(0);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([]);
       mockDockerService.updateContainer.mockResolvedValue(newContainerId);
       mockAgentsRepository.update.mockResolvedValue({ ...mockAgent, containerId: newContainerId });
@@ -477,7 +525,7 @@ describe('AgentEnvironmentVariablesService', () => {
       ];
       const newContainerId = 'new-container-id-456';
 
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue(envVars);
       mockDockerService.updateContainer.mockResolvedValue(newContainerId);
       mockAgentsRepository.update.mockResolvedValue({ ...mockAgent, containerId: newContainerId });
@@ -485,7 +533,7 @@ describe('AgentEnvironmentVariablesService', () => {
 
       await service.reconcileEnvironmentVariables(agentId);
 
-      expect(mockAgentsRepository.findByIdOrThrow).toHaveBeenCalledWith(agentId);
+      expect(mockAgentsRepository.getById).toHaveBeenCalledWith(agentId);
       expect(mockRepository.findAllByAgentId).toHaveBeenCalledWith(agentId);
       expect(mockDockerService.updateContainer).toHaveBeenCalledWith('container-id-123', {
         env: {
@@ -504,11 +552,11 @@ describe('AgentEnvironmentVariablesService', () => {
         containerId: undefined,
       };
 
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(agentWithoutContainer);
+      mockAgentsRepository.getById.mockResolvedValue(agentWithoutContainer);
 
       await service.reconcileEnvironmentVariables(agentId);
 
-      expect(mockAgentsRepository.findByIdOrThrow).toHaveBeenCalledWith(agentId);
+      expect(mockAgentsRepository.getById).toHaveBeenCalledWith(agentId);
       expect(mockRepository.findAllByAgentId).not.toHaveBeenCalled();
       expect(mockDockerService.updateContainer).not.toHaveBeenCalled();
       expect(mockAgentSessionHydrationService.storePendingSummary).not.toHaveBeenCalled();
@@ -518,7 +566,7 @@ describe('AgentEnvironmentVariablesService', () => {
       const agentId = 'agent-uuid-123';
       const newContainerId = 'new-container-id-456';
 
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([]);
       mockDockerService.updateContainer.mockResolvedValue(newContainerId);
       mockAgentsRepository.update.mockResolvedValue({ ...mockAgent, containerId: newContainerId });
@@ -534,7 +582,7 @@ describe('AgentEnvironmentVariablesService', () => {
     it('should throw NotFoundException when agent not found', async () => {
       const agentId = 'agent-uuid-123';
 
-      mockAgentsRepository.findByIdOrThrow.mockRejectedValue(new NotFoundException('Agent not found'));
+      mockAgentsRepository.getById.mockRejectedValue(new NotFoundException('Agent not found'));
 
       await expect(service.reconcileEnvironmentVariables(agentId)).rejects.toThrow(NotFoundException);
       expect(mockRepository.findAllByAgentId).not.toHaveBeenCalled();
@@ -547,7 +595,7 @@ describe('AgentEnvironmentVariablesService', () => {
       const envVars = [{ ...mockEnvironmentVariable, variable: 'API_KEY', content: undefined }];
       const newContainerId = 'new-container-id-456';
 
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue(envVars);
       mockDockerService.updateContainer.mockResolvedValue(newContainerId);
       mockAgentsRepository.update.mockResolvedValue({ ...mockAgent, containerId: newContainerId });
@@ -565,13 +613,13 @@ describe('AgentEnvironmentVariablesService', () => {
 
   describe('reconcileWorkspaceConfigurationOverrides', () => {
     it('recreates containers only for agents where changed keys are present', async () => {
-      const secondAgent: AgentEntity = {
+      const secondAgent: StoredAgent = {
         ...mockAgent,
         id: 'agent-uuid-456',
         containerId: 'container-id-456',
-      } as AgentEntity;
+      } as StoredAgent;
 
-      mockAgentsRepository.findAllWithContainers.mockResolvedValue([mockAgent, secondAgent]);
+      mockAgentsRepository.listWithContainers.mockResolvedValue([mockAgent, secondAgent]);
       mockDockerService.getContainerEnvironmentMap
         .mockResolvedValueOnce({ GIT_TOKEN: 'old-token', OTHER: 'x' })
         .mockResolvedValueOnce({ OTHER: 'x' });
@@ -590,14 +638,14 @@ describe('AgentEnvironmentVariablesService', () => {
     });
 
     it('queues update progress for every affected agent up front and completes each', async () => {
-      const secondAgent: AgentEntity = {
+      const secondAgent: StoredAgent = {
         ...mockAgent,
         id: 'agent-uuid-456',
         name: 'Second Agent',
         containerId: 'container-id-456',
-      } as AgentEntity;
+      } as StoredAgent;
 
-      mockAgentsRepository.findAllWithContainers.mockResolvedValue([mockAgent, secondAgent]);
+      mockAgentsRepository.listWithContainers.mockResolvedValue([mockAgent, secondAgent]);
       mockDockerService.getContainerEnvironmentMap.mockResolvedValue({ GIT_TOKEN: 'old-token' });
       mockDockerService.updateContainer.mockResolvedValue('new-container');
       mockAgentsRepository.update.mockResolvedValue(mockAgent);
@@ -612,17 +660,17 @@ describe('AgentEnvironmentVariablesService', () => {
       const completed = emittedProgress.filter((e) => e.status === 'completed').map((e) => e.agentId);
 
       expect(completed).toEqual(['agent-uuid-123', 'agent-uuid-456']);
-      expect(progressService.list()).toEqual([]);
+      expect(progressService.open).toEqual([]);
     });
 
     it('fails the current and remaining queued operations when one agent fails', async () => {
-      const secondAgent: AgentEntity = {
+      const secondAgent: StoredAgent = {
         ...mockAgent,
         id: 'agent-uuid-456',
         containerId: 'container-id-456',
-      } as AgentEntity;
+      } as StoredAgent;
 
-      mockAgentsRepository.findAllWithContainers.mockResolvedValue([mockAgent, secondAgent]);
+      mockAgentsRepository.listWithContainers.mockResolvedValue([mockAgent, secondAgent]);
       mockDockerService.getContainerEnvironmentMap.mockResolvedValue({ GIT_TOKEN: 'old-token' });
       mockDockerService.updateContainer.mockRejectedValueOnce(new Error('docker down'));
 
@@ -637,11 +685,11 @@ describe('AgentEnvironmentVariablesService', () => {
         expect.objectContaining({ agentId: 'agent-uuid-456' }),
       ]);
       expect(mockDockerService.updateContainer).toHaveBeenCalledTimes(1);
-      expect(progressService.list()).toEqual([]);
+      expect(progressService.open).toEqual([]);
     });
 
     it('does not report progress when no agent is affected', async () => {
-      mockAgentsRepository.findAllWithContainers.mockResolvedValue([mockAgent]);
+      mockAgentsRepository.listWithContainers.mockResolvedValue([mockAgent]);
       mockDockerService.getContainerEnvironmentMap.mockResolvedValue({ OTHER: 'x' });
 
       await service.reconcileWorkspaceConfigurationOverrides({ GIT_TOKEN: 'new-token' });
@@ -652,7 +700,7 @@ describe('AgentEnvironmentVariablesService', () => {
 
   describe('reconcileEnvironmentVariables progress', () => {
     it('reports update steps and completes', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([mockEnvironmentVariable]);
       mockDockerService.updateContainer.mockResolvedValue('new-container');
       mockAgentsRepository.update.mockResolvedValue(mockAgent);
@@ -667,14 +715,14 @@ describe('AgentEnvironmentVariablesService', () => {
         'finalizing',
       ]);
       // The recreated container lost the credential files of its writable layer.
-      expect(mockAgentRuntimeRefresh.restoreGitCredentials).toHaveBeenCalledWith(mockAgent.id, 'new-container');
+      expect(mockAgentRuntime.restoreCredentials).toHaveBeenCalledWith(mockAgent.id, 'new-container');
       expect(emittedProgress.at(-1)).toEqual(
         expect.objectContaining({ agentId: mockAgent.id, agentName: mockAgent.name, status: 'completed' }),
       );
     });
 
     it('reports failure when container recreation fails', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([]);
       mockDockerService.updateContainer.mockRejectedValueOnce(new Error('recreate failed'));
 
@@ -690,7 +738,7 @@ describe('AgentEnvironmentVariablesService', () => {
     });
 
     it('restarts in place without summarizing context or touching the stored container ID', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([mockEnvironmentVariable]);
       mockDockerService.updateContainer.mockResolvedValue('container-id-123');
 
@@ -709,19 +757,19 @@ describe('AgentEnvironmentVariablesService', () => {
     });
 
     it('refreshes runtime connections, waits for health and re-attaches watchers', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([]);
       mockDockerService.updateContainer.mockResolvedValue('container-id-123');
 
       await service.reconcileEnvironmentVariables(mockAgent.id);
 
-      expect(mockAgentRuntimeRefresh.invalidateConnections).toHaveBeenCalledWith(mockAgent.id);
-      expect(mockAgentRuntimeRefresh.waitForHealthy).toHaveBeenCalledWith(mockAgent.id, 'container-id-123');
-      expect(mockAgentRuntimeRefresh.reattachWatchers).toHaveBeenCalledWith(mockAgent.id);
+      expect(mockAgentRuntime.invalidateConnections).toHaveBeenCalledWith(mockAgent.id);
+      expect(mockAgentRuntime.waitForHealthy).toHaveBeenCalledWith(mockAgent.id, 'container-id-123');
+      expect(mockAgentRuntime.reattach).toHaveBeenCalledWith(mockAgent.id);
     });
 
     it('reports restart progress steps and completes', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([mockEnvironmentVariable]);
       mockDockerService.updateContainer.mockResolvedValue('container-id-123');
 
@@ -737,17 +785,17 @@ describe('AgentEnvironmentVariablesService', () => {
     });
 
     it('does not touch the Git credential files when no Git credential changed', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([mockEnvironmentVariable]);
       mockDockerService.updateContainer.mockResolvedValue('container-id-123');
 
       await service.reconcileEnvironmentVariables(mockAgent.id);
 
-      expect(mockAgentRuntimeRefresh.restoreGitCredentials).not.toHaveBeenCalled();
+      expect(mockAgentRuntime.restoreCredentials).not.toHaveBeenCalled();
     });
 
     it('re-provisions the Git credential files after the restart when a Git credential changed', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([
         { ...mockEnvironmentVariable, variable: 'GIT_TOKEN', content: 'rotated' },
       ]);
@@ -755,9 +803,9 @@ describe('AgentEnvironmentVariablesService', () => {
 
       await service.reconcileEnvironmentVariables(mockAgent.id);
 
-      expect(mockAgentRuntimeRefresh.restoreGitCredentials).toHaveBeenCalledWith(mockAgent.id, 'container-id-123');
-      expect(mockAgentRuntimeRefresh.waitForHealthy.mock.invocationCallOrder[0]).toBeLessThan(
-        mockAgentRuntimeRefresh.restoreGitCredentials.mock.invocationCallOrder[0],
+      expect(mockAgentRuntime.restoreCredentials).toHaveBeenCalledWith(mockAgent.id, 'container-id-123');
+      expect(mockAgentRuntime.waitForHealthy.mock.invocationCallOrder[0]).toBeLessThan(
+        mockAgentRuntime.restoreCredentials.mock.invocationCallOrder[0],
       );
       expect([...new Set(emittedProgress.map((e) => e.step))]).toEqual([
         'queued',
@@ -770,7 +818,7 @@ describe('AgentEnvironmentVariablesService', () => {
     });
 
     it('re-provisions the Git credential files when a rotated SSH key override is applied', async () => {
-      mockAgentsRepository.findAllWithContainers.mockResolvedValue([mockAgent]);
+      mockAgentsRepository.listWithContainers.mockResolvedValue([mockAgent]);
       mockDockerService.getContainerEnvironmentMap.mockResolvedValue({ GIT_PRIVATE_KEY: 'old-key' });
       mockDockerService.updateContainer.mockResolvedValue('container-id-123');
 
@@ -779,14 +827,14 @@ describe('AgentEnvironmentVariablesService', () => {
       expect(mockDockerService.updateContainer).toHaveBeenCalledWith('container-id-123', {
         env: { GIT_PRIVATE_KEY: 'new-key' },
       });
-      expect(mockAgentRuntimeRefresh.restoreGitCredentials).toHaveBeenCalledWith(mockAgent.id, 'container-id-123');
+      expect(mockAgentRuntime.restoreCredentials).toHaveBeenCalledWith(mockAgent.id, 'container-id-123');
     });
 
     it('still completes when the agent does not become healthy in time', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([]);
       mockDockerService.updateContainer.mockResolvedValue('container-id-123');
-      mockAgentRuntimeRefresh.waitForHealthy.mockResolvedValueOnce(false);
+      mockAgentRuntime.waitForHealthy.mockResolvedValueOnce(false);
 
       await expect(service.reconcileEnvironmentVariables(mockAgent.id)).resolves.toBeUndefined();
 
@@ -794,7 +842,7 @@ describe('AgentEnvironmentVariablesService', () => {
     });
 
     it('reports failure when the in-place restart fails', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([]);
       mockDockerService.updateContainer.mockRejectedValueOnce(new Error('restart failed'));
 
@@ -803,11 +851,11 @@ describe('AgentEnvironmentVariablesService', () => {
       expect(emittedProgress.at(-1)).toEqual(
         expect.objectContaining({ step: 'restartingContainer', status: 'failed', error: 'restart failed' }),
       );
-      expect(mockAgentRuntimeRefresh.reattachWatchers).not.toHaveBeenCalled();
+      expect(mockAgentRuntime.reattach).not.toHaveBeenCalled();
     });
 
     it('restarts workspace configuration overrides in place', async () => {
-      mockAgentsRepository.findAllWithContainers.mockResolvedValue([mockAgent]);
+      mockAgentsRepository.listWithContainers.mockResolvedValue([mockAgent]);
       mockDockerService.getContainerEnvironmentMap.mockResolvedValue({ GIT_TOKEN: 'old' });
       mockRepository.findAllByAgentId.mockResolvedValue([]);
       mockDockerService.updateContainer.mockResolvedValue('container-id-123');
@@ -823,8 +871,8 @@ describe('AgentEnvironmentVariablesService', () => {
   });
 
   describe('environment variable baseline', () => {
-    const trackedAgent = (baseline: Record<string, string | null>): AgentEntity =>
-      ({ ...mockAgent, environmentVariableBaseline: JSON.stringify(baseline) }) as AgentEntity;
+    const trackedAgent = (baseline: Record<string, string | null>): StoredAgent =>
+      ({ ...mockAgent, environmentVariableBaseline: JSON.stringify(baseline) }) as StoredAgent;
 
     beforeEach(() => {
       mockDockerService.getEnvironmentApplyStrategy.mockResolvedValue('restart');
@@ -833,7 +881,7 @@ describe('AgentEnvironmentVariablesService', () => {
 
     it('records the replaced value when an agent variable overrides an existing key', async () => {
       mockRepository.create.mockResolvedValue({ ...mockEnvironmentVariable, variable: 'HTTP_PROXY', content: 'b' });
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(trackedAgent({}));
+      mockAgentsRepository.getById.mockResolvedValue(trackedAgent({}));
       mockRepository.findAllByAgentId.mockResolvedValue([
         { ...mockEnvironmentVariable, variable: 'HTTP_PROXY', content: 'b' },
       ]);
@@ -853,7 +901,7 @@ describe('AgentEnvironmentVariablesService', () => {
       mockRepository.findById.mockResolvedValue({ ...mockEnvironmentVariable, variable: 'HTTP_PROXY' });
       mockRepository.findByIdOrThrow.mockResolvedValue({ ...mockEnvironmentVariable, variable: 'HTTP_PROXY' });
       mockRepository.delete.mockResolvedValue(undefined);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(trackedAgent({ HTTP_PROXY: 'a' }));
+      mockAgentsRepository.getById.mockResolvedValue(trackedAgent({ HTTP_PROXY: 'a' }));
       mockRepository.findAllByAgentId.mockResolvedValue([]);
       mockDockerService.getContainerEnvironmentMap.mockResolvedValue({ HTTP_PROXY: 'b' });
 
@@ -871,7 +919,7 @@ describe('AgentEnvironmentVariablesService', () => {
       mockRepository.findById.mockResolvedValue(mockEnvironmentVariable);
       mockRepository.findByIdOrThrow.mockResolvedValue(mockEnvironmentVariable);
       mockRepository.delete.mockResolvedValue(undefined);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(trackedAgent({ API_KEY: null }));
+      mockAgentsRepository.getById.mockResolvedValue(trackedAgent({ API_KEY: null }));
       mockRepository.findAllByAgentId.mockResolvedValue([]);
       mockDockerService.getContainerEnvironmentMap.mockResolvedValue({ API_KEY: 'secret-api-key-value' });
 
@@ -886,7 +934,7 @@ describe('AgentEnvironmentVariablesService', () => {
       mockRepository.findById.mockResolvedValue(mockEnvironmentVariable);
       mockRepository.findByIdOrThrow.mockResolvedValue(mockEnvironmentVariable);
       mockRepository.delete.mockResolvedValue(undefined);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([]);
       mockDockerService.getContainerEnvironmentMap.mockResolvedValue({ API_KEY: 'secret-api-key-value' });
 
@@ -902,7 +950,7 @@ describe('AgentEnvironmentVariablesService', () => {
 
       mockRepository.findByIdOrThrow.mockResolvedValue(mockEnvironmentVariable);
       mockRepository.update.mockResolvedValue(renamed);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockRepository.findAllByAgentId.mockResolvedValue([renamed]);
       mockDockerService.getContainerEnvironmentMap.mockResolvedValue({ API_KEY: 'secret-api-key-value' });
 
@@ -920,7 +968,7 @@ describe('AgentEnvironmentVariablesService', () => {
     it('removes every deleted key when all agent variables are deleted', async () => {
       mockRepository.findAllByAgentId.mockResolvedValueOnce([mockEnvironmentVariable]).mockResolvedValueOnce([]);
       mockRepository.deleteByAgentId.mockResolvedValue(1);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
+      mockAgentsRepository.getById.mockResolvedValue(mockAgent);
       mockDockerService.getContainerEnvironmentMap.mockResolvedValue({ API_KEY: 'secret-api-key-value' });
 
       await service.deleteAllEnvironmentVariables('agent-uuid-123');
@@ -931,7 +979,7 @@ describe('AgentEnvironmentVariablesService', () => {
     });
 
     it('does not persist the baseline when applying the environment fails', async () => {
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(trackedAgent({}));
+      mockAgentsRepository.getById.mockResolvedValue(trackedAgent({}));
       mockRepository.findAllByAgentId.mockResolvedValue([mockEnvironmentVariable]);
       mockDockerService.updateContainer.mockRejectedValue(new Error('restart failed'));
 
@@ -946,8 +994,8 @@ describe('AgentEnvironmentVariablesService', () => {
     it('only records workspace overrides of keys controlled by agent variables', async () => {
       const agent = trackedAgent({ HTTP_PROXY: 'a' });
 
-      mockAgentsRepository.findAllWithContainers.mockResolvedValue([agent]);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(agent);
+      mockAgentsRepository.listWithContainers.mockResolvedValue([agent]);
+      mockAgentsRepository.getById.mockResolvedValue(agent);
       mockDockerService.getContainerEnvironmentMap.mockResolvedValue({ HTTP_PROXY: 'b' });
 
       await service.reconcileWorkspaceConfigurationOverrides({ HTTP_PROXY: 'c' });
@@ -962,8 +1010,8 @@ describe('AgentEnvironmentVariablesService', () => {
     it('applies only the workspace overrides that are not controlled by agent variables', async () => {
       const agent = trackedAgent({ HTTP_PROXY: 'a' });
 
-      mockAgentsRepository.findAllWithContainers.mockResolvedValue([agent]);
-      mockAgentsRepository.findByIdOrThrow.mockResolvedValue(agent);
+      mockAgentsRepository.listWithContainers.mockResolvedValue([agent]);
+      mockAgentsRepository.getById.mockResolvedValue(agent);
       mockDockerService.getContainerEnvironmentMap.mockResolvedValue({ HTTP_PROXY: 'b', GIT_TOKEN: 'old' });
 
       await service.reconcileWorkspaceConfigurationOverrides({ HTTP_PROXY: 'c', GIT_TOKEN: 'new' });

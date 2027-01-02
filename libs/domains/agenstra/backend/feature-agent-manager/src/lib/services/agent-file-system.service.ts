@@ -1,10 +1,16 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  AGENT_DETAILS,
+  type AgentDetailsApi,
+  AGENTS,
+  type AgentsApi,
+  expandProviderPathTildeInContainer,
+  type StoredAgent,
+} from '@agenstra/agents-api';
+import { ASSISTANTS, type AssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
+import { BadRequestException, Injectable, Logger, NotFoundException, Inject } from '@nestjs/common';
 
 import { AgentFileProbeResult, AgentFileReadResult } from '../dto/agent-file-read-result';
 import { FileNodeDto } from '../dto/file-node.dto';
-import { AgentEntity } from '../entities/agent.entity';
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { AgentsRepository } from '../repositories/agents.repository';
 import type { AgentFileManagerContext } from '../utils/agent-file-manager-context';
 import {
   DEFAULT_AGENT_WORKSPACE_ROOT,
@@ -15,7 +21,6 @@ import {
   type ResolvedWorkspaceFilePath,
 } from '../utils/agent-file-path.utils';
 import { classifyAgentFile } from '../utils/agent-file-type';
-import { expandProviderPathTildeInContainer } from '../utils/provider-container-path.utils';
 
 import { AgentDirectoryIndexService } from './agent-directory-index.service';
 import {
@@ -25,7 +30,6 @@ import {
   AGENT_SYSTEM_FS_SCRIPT,
 } from './agent-file-system.scripts';
 import { AgentGitStateBroadcastService } from './agent-git-state-broadcast.service';
-import { AgentsService } from './agents.service';
 import { DockerService } from './docker.service';
 import { WorkspaceChangeNotifierService } from './workspace-change-notifier.service';
 
@@ -53,7 +57,7 @@ type PathContainmentMode = 'follow' | 'nofollow' | 'exact';
 
 /** Agent container plus the provider workspace root used for path resolution. */
 interface AgentFileTarget {
-  agentEntity: AgentEntity;
+  agentEntity: StoredAgent;
   containerId: string;
   workspaceRoot: string;
 }
@@ -109,10 +113,10 @@ export class AgentFileSystemService {
   private readonly uploadStaging = new Map<string, UploadStagingEntry>();
 
   constructor(
-    private readonly agentsService: AgentsService,
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENT_DETAILS) private readonly agentDetails: AgentDetailsApi,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly dockerService: DockerService,
-    private readonly agentProviderFactory: AgentProviderFactory,
+    @Inject(ASSISTANTS) private readonly agentProviderFactory: AssistantsApi,
     private readonly gitStateBroadcast: AgentGitStateBroadcastService,
     private readonly workspaceChangeNotifier: WorkspaceChangeNotifierService,
     private readonly directoryIndex: AgentDirectoryIndexService,
@@ -174,8 +178,8 @@ export class AgentFileSystemService {
    * @throws NotFoundException if the agent or its container is missing
    */
   private async getAgentFileTarget(agentId: string): Promise<AgentFileTarget> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);

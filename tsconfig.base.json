@@ -811,6 +811,12 @@
       ],
       "@decabill/output-api": [
         "libs/domains/decabill/areas/output/api/src/index.ts"
+      ],
+      "@agenstra/agents-manager": [
+        "libs/domains/agenstra/areas/agents/manager/src/index.ts"
+      ],
+      "@agenstra/agents-api": [
+        "libs/domains/agenstra/areas/agents/api/src/index.ts"
       ]
     },
     "strict": false,

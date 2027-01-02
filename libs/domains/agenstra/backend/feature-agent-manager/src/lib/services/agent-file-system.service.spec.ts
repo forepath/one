@@ -4,20 +4,24 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
+import {
+  AGENT_DETAILS,
+  type AgentDetailsApi,
+  type AgentResponseDto,
+  AGENTS,
+  type AgentsApi,
+  type StoredAgent,
+} from '@agenstra/agents-api';
+import { ASSISTANTS, type AssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { AgentResponseDto } from '../dto/agent-response.dto';
 import { FileNodeDto } from '../dto/file-node.dto';
-import { AgentEntity } from '../entities/agent.entity';
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { AgentsRepository } from '../repositories/agents.repository';
 
 import { AgentDirectoryIndexService } from './agent-directory-index.service';
 import { AGENT_SYSTEM_FS_SCRIPT } from './agent-file-system.scripts';
 import { AgentFileSystemService } from './agent-file-system.service';
 import { AgentGitStateBroadcastService } from './agent-git-state-broadcast.service';
-import { AgentsService } from './agents.service';
 import { DockerService } from './docker.service';
 import { WorkspaceChangeNotifierService } from './workspace-change-notifier.service';
 
@@ -35,10 +39,10 @@ const OUTSIDE = 'AGENSTRA_PATH_OUTSIDE';
 
 describe('AgentFileSystemService', () => {
   let service: AgentFileSystemService;
-  let agentsService: jest.Mocked<AgentsService>;
-  let agentsRepository: jest.Mocked<AgentsRepository>;
+  let agentDetails: jest.Mocked<AgentDetailsApi>;
+  let agentsRepository: jest.Mocked<AgentsApi>;
   let dockerService: jest.Mocked<DockerService>;
-  let agentProviderFactory: jest.Mocked<AgentProviderFactory>;
+  let agentProviderFactory: jest.Mocked<AssistantsApi>;
   let workspaceChangeNotifier: { notifyPathChanges: jest.Mock; notifyDirectoryTreeChanged: jest.Mock };
   const mockAgentId = 'test-agent-uuid';
   const mockContainerId = 'test-container-id';
@@ -59,17 +63,17 @@ describe('AgentFileSystemService', () => {
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
   };
-  const mockAgentEntity: AgentEntity = {
+  const mockAgentEntity: StoredAgent = {
     ...mockAgentResponse,
     containerId: mockContainerId,
     hashedPassword: 'hashed-password',
     volumePath: '/opt/agents/test-uuid',
   };
-  const mockAgentsService = {
-    findOne: jest.fn(),
+  const mockAgentDetails = {
+    getDetails: jest.fn(),
   };
   const mockAgentsRepository = {
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockDockerService = {
     sendCommandToContainer: jest.fn(),
@@ -203,8 +207,8 @@ describe('AgentFileSystemService', () => {
   beforeEach(async () => {
     mockDockerService.sendCommandToContainer.mockReset();
     mockDockerService.readFileBytesFromContainer.mockReset();
-    mockAgentsService.findOne.mockReset();
-    mockAgentsRepository.findByIdOrThrow.mockReset();
+    mockAgentDetails.getDetails.mockReset();
+    mockAgentsRepository.getById.mockReset();
 
     workspaceChangeNotifier = { notifyPathChanges: jest.fn(), notifyDirectoryTreeChanged: jest.fn() };
 
@@ -218,11 +222,11 @@ describe('AgentFileSystemService', () => {
           },
         },
         {
-          provide: AgentsService,
-          useValue: mockAgentsService,
+          provide: AGENT_DETAILS,
+          useValue: mockAgentDetails,
         },
         {
-          provide: AgentsRepository,
+          provide: AGENTS,
           useValue: mockAgentsRepository,
         },
         {
@@ -230,7 +234,7 @@ describe('AgentFileSystemService', () => {
           useValue: mockDockerService,
         },
         {
-          provide: AgentProviderFactory,
+          provide: ASSISTANTS,
           useValue: mockAgentProviderFactory,
         },
         {
@@ -250,13 +254,13 @@ describe('AgentFileSystemService', () => {
     }).compile();
 
     service = module.get<AgentFileSystemService>(AgentFileSystemService);
-    agentsService = module.get(AgentsService);
-    agentsRepository = module.get(AgentsRepository);
+    agentDetails = module.get(AGENT_DETAILS);
+    agentsRepository = module.get(AGENTS);
     dockerService = module.get(DockerService);
-    agentProviderFactory = module.get(AgentProviderFactory);
+    agentProviderFactory = module.get(ASSISTANTS);
 
-    agentsService.findOne.mockResolvedValue(mockAgentResponse);
-    agentsRepository.findByIdOrThrow.mockResolvedValue(mockAgentEntity);
+    agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
+    agentsRepository.getById.mockResolvedValue(mockAgentEntity);
     mockDocker();
   });
 
@@ -283,7 +287,7 @@ describe('AgentFileSystemService', () => {
       expect(result.fileType).toBe('text');
       expect(result.contentType).toBe('text/plain; charset=utf-8');
       expect(result.size).toBe(fileContent.length);
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgentId);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgentId);
       expect(dockerService.readFileBytesFromContainer).toHaveBeenCalledWith(mockContainerId, '/app/test-file.txt', {
         user: 'agenstra',
         maxBytes: 100 * 1024 * 1024,
@@ -363,11 +367,11 @@ describe('AgentFileSystemService', () => {
       expect(result.fileType).toBe('image');
       expect(result.contentType).toBe('image/png');
       expect(result.size).toBe(binaryContent.length);
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgentId);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgentId);
     });
 
     it('should throw NotFoundException when agent not found', async () => {
-      agentsService.findOne.mockRejectedValue(new NotFoundException('Agent not found'));
+      agentDetails.getDetails.mockRejectedValue(new NotFoundException('Agent not found'));
 
       await expect(service.readFile(mockAgentId, 'test.txt')).rejects.toThrow(NotFoundException);
     });
@@ -519,7 +523,7 @@ describe('AgentFileSystemService', () => {
 
       await service.writeFile(mockAgentId, 'test-file.txt', textContent);
 
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgentId);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgentId);
       expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
         mockContainerId,
         ['sh', '-c', 'base64 -d > "$1"', 'sh', '/app/test-file.txt'],
@@ -535,7 +539,7 @@ describe('AgentFileSystemService', () => {
 
       await service.writeFile(mockAgentId, 'image.png', binaryContent);
 
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgentId);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgentId);
       expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
         mockContainerId,
         ['sh', '-c', 'base64 -d > "$1"', 'sh', '/app/image.png'],
@@ -811,7 +815,7 @@ file|file2.txt|2048|1704067200`;
         path: 'file1.txt',
         size: 1024,
       });
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgentId);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgentId);
       expect(containmentCalls()).toEqual([containmentCall('/app', 'follow')]);
     });
 
@@ -944,7 +948,7 @@ file|Copy (1).md|20|1704067200`;
     it('should create directory successfully', async () => {
       await service.createFileOrDirectory(mockAgentId, 'new-directory', 'directory');
 
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgentId);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgentId);
       expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
         mockContainerId,
         ['mkdir', '-p', '--', '/app/new-directory'],
@@ -957,7 +961,7 @@ file|Copy (1).md|20|1704067200`;
     it('should create empty file with touch', async () => {
       await service.createFileOrDirectory(mockAgentId, 'new-file.txt', 'file');
 
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgentId);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgentId);
       expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
         mockContainerId,
         ['touch', '--', '/app/new-file.txt'],
@@ -999,7 +1003,7 @@ file|Copy (1).md|20|1704067200`;
     it('should delete file successfully', async () => {
       await service.deleteFileOrDirectory(mockAgentId, 'file-to-delete.txt');
 
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgentId);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgentId);
       expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
         mockContainerId,
         ['rm', '-rf', '--', '/app/file-to-delete.txt'],
@@ -1051,7 +1055,7 @@ file|Copy (1).md|20|1704067200`;
     it('should move file successfully', async () => {
       await service.moveFileOrDirectory(mockAgentId, 'source-file.txt', 'destination-file.txt');
 
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgentId);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgentId);
       expect(dockerService.sendCommandToContainer).toHaveBeenCalledWith(
         mockContainerId,
         ['mv', '--', '/app/source-file.txt', '/app/destination-file.txt'],
@@ -1073,12 +1077,12 @@ file|Copy (1).md|20|1704067200`;
     it('should move directory successfully', async () => {
       await service.moveFileOrDirectory(mockAgentId, 'source-directory', 'destination-directory');
 
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgentId);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgentId);
       expect(fsCalls()).toHaveLength(1);
     });
 
     it('should throw NotFoundException when agent not found', async () => {
-      agentsService.findOne.mockRejectedValue(new NotFoundException('Agent not found'));
+      agentDetails.getDetails.mockRejectedValue(new NotFoundException('Agent not found'));
 
       await expect(service.moveFileOrDirectory(mockAgentId, 'source.txt', 'dest.txt')).rejects.toThrow(
         NotFoundException,

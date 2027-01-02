@@ -1,13 +1,12 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { AGENT_DETAILS, type AgentDetailsApi, AGENTS, type AgentsApi } from '@agenstra/agents-api';
+import { BadRequestException, Injectable, Logger, NotFoundException, Inject } from '@nestjs/common';
 
 import {
   RunVerifierCommandsDto,
   RunVerifierCommandsResponseDto,
   VerifierCommandResultDto,
 } from '../dto/run-verifier-commands.dto';
-import { AgentsRepository } from '../repositories/agents.repository';
 
-import { AgentsService } from './agents.service';
 import { DockerService } from './docker.service';
 
 const MAX_CMD_LEN = 2048;
@@ -18,8 +17,8 @@ export class AgentsVerificationService {
   private readonly logger = new Logger(AgentsVerificationService.name);
 
   constructor(
-    private readonly agentsService: AgentsService,
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENT_DETAILS) private readonly agentDetails: AgentDetailsApi,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly dockerService: DockerService,
   ) {}
 
@@ -63,8 +62,8 @@ export class AgentsVerificationService {
    * Run bounded shell commands inside the agent container (sequential, fail-fast).
    */
   async runVerifierCommands(agentId: string, dto: RunVerifierCommandsDto): Promise<RunVerifierCommandsResponseDto> {
-    await this.agentsService.findOne(agentId);
-    const agentEntity = await this.agentsRepository.findByIdOrThrow(agentId);
+    await this.agentDetails.getDetails(agentId);
+    const agentEntity = await this.agentsRepository.getById(agentId);
 
     if (!agentEntity.containerId) {
       throw new NotFoundException(`Agent ${agentId} has no associated container`);

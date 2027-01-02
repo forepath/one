@@ -1,0 +1,1109 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`life of an environment a changed configuration fails when the container does not change, or the assistant does not get ready 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "getContainerEnvironmentMap "worker"",
+  "getEnvironmentApplyStrategy "worker" -",
+  "socket "environmentProgress" "restartingContainer" 0 -",
+  "socket "environmentProgress" "restartingContainer" 0 -",
+  "updateContainer "worker" {"env":{"HTTP_PROXY":"<undefined>","HTTPS_PROXY":"http://proxy.example:3128","NO_PROXY":"<undefined>","NODE_EXTRA_CA_CERTS":"<undefined>","KEY":"value"}}",
+  "socket "environmentProgress" "restartingContainer" 0 "not applied"",
+  "answer {"ok":false,"error":"Failed to apply env secrets: busy"}",
+]
+`;
+
+exports[`life of an environment a changed configuration fails when the container does not change, or the assistant does not get ready 2`] = `"Error "no answer""`;
+
+exports[`life of an environment a changed configuration fails when the container does not change, or the assistant does not get ready 3`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "getContainerEnvironmentMap "worker"",
+  "getEnvironmentApplyStrategy "worker" -",
+  "socket "environmentProgress" "restartingContainer" 0 -",
+  "socket "environmentProgress" "restartingContainer" 0 -",
+  "updateContainer "worker" {"env":{"HTTP_PROXY":"<undefined>","HTTPS_PROXY":"http://proxy.example:3128","NO_PROXY":"<undefined>","NODE_EXTRA_CA_CERTS":"<undefined>","KEY":"value"}}",
+  "assistant.invalidateConnections "<id 1>"",
+  "socket "environmentProgress" "waitingForHealthy" 60 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "worker" []",
+  "socket "environmentProgress" "waitingForHealthy" 60 "not applied"",
+]
+`;
+
+exports[`life of an environment a changed configuration moves the container into the network of a new guard, after the rules for messages 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"messageFilters":[]}",
+  "agents.findOne {"id":"<id 1>"}",
+  "createEgressGuardContainer {"name":"agenstra-egress-<id 1>","image":"ghcr.io/forepath/agenstra-manager-egress-guard:latest","labels":{"io.agenstra.egress-guard":"1","io.agenstra.agent-id":"<id 1>"},"network":"<undefined>","publishPorts":[4096,6080],"memoryBytes":268435456}",
+  "inspectContainerSummary "container-1"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"egressGuardContainerId":"container-1","egressLogCursor":null}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","prepare"] {"user":"0"}",
+  "putFilesIntoContainer "container-1" "/var/lib/agenstra-egress/staged" ["squid.conf","allow-domains.txt","allow-ips.txt","deny-domains.txt","deny-ips.txt","deny-url-patterns.txt","private-ips.txt","dnsmasq.conf","rules.v4","rules.v6","policy.json"]",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","apply"] {"user":"0"}",
+  "inspectContainerSummary "worker"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"egressPolicy":{"mode":"enforce","allowHosts":[],"denyHosts":[],"denyUrlPatterns":[],"networkAllow":[],"blockPrivateNetworks":true,"blockIpLiterals":false,"logAllowed":true,"scalarSources":{"mode":null,"blockPrivateNetworks":null,"blockIpLiterals":null,"logAllowed":null}},"egressPolicyRevision":"8101f55953542636bd90ff3de07657e1","egressStatus":"active","egressLastError":null,"egressAppliedAt":"<date>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "getContainerEnvironmentMap "worker"",
+  "socket "environmentProgress" "recreatingContainer" 0 -",
+  "socket "environmentProgress" "recreatingContainer" 0 -",
+  "updateContainer "worker" {"env":{"HTTP_PROXY":"http://127.0.0.1:3128","HTTPS_PROXY":"http://127.0.0.1:3128","NO_PROXY":"localhost,127.0.0.1,::1","NODE_EXTRA_CA_CERTS":"<undefined>","KEY":"value","http_proxy":"http://127.0.0.1:3128","https_proxy":"http://127.0.0.1:3128","no_proxy":"localhost,127.0.0.1,::1"},"sharedNetworkContainerId":"container-1","capDrop":["NET_ADMIN","NET_RAW"]}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"containerId":"container-2"}",
+  "assistant.invalidateConnections "<id 1>"",
+  "socket "environmentProgress" "waitingForHealthy" 55 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "container-2" []",
+  "socket "environmentProgress" "restoringGitCredentials" 85 -",
+  "getContainerEnvironmentMap "container-2"",
+  "getContainerHomeDirectory "container-2"",
+  "sendCommandToContainer "container-2" "sh -c \\"base64 -d > '/home/agenstra/.netrc'\\"" {"user":"agenstra"}",
+  "sendCommandToContainer "container-2" "chmod 600 '/home/agenstra/.netrc'" {"user":"agenstra"}",
+  "socket "environmentProgress" "finalizing" 90 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "socket "environmentProgress" "finalizing" 100 -",
+  "socket "opencodeConfigSynced" "<id 1>" - -",
+  "agent_graphs.upsert {"agentId":"<id 1>","implicitContext":{"instructions":["a"],"skills":[],"mcpServers":[],"commands":[],"agents":[],"plugins":[],"capturedAt":"<date>"}}",
+  "answer {"ok":true,"containerId":"container-2"}",
+]
+`;
+
+exports[`life of an environment a changed configuration replaces the container and brings access data and watcher back 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "getContainerEnvironmentMap "worker"",
+  "getEnvironmentApplyStrategy "worker" -",
+  "socket "environmentProgress" "recreatingContainer" 0 -",
+  "socket "environmentProgress" "recreatingContainer" 0 -",
+  "updateContainer "worker" {"env":{"HTTP_PROXY":"<undefined>","HTTPS_PROXY":"http://proxy.example:3128","NO_PROXY":"<undefined>","NODE_EXTRA_CA_CERTS":"<undefined>","KEY":"value"}}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"containerId":"container-1"}",
+  "assistant.invalidateConnections "<id 1>"",
+  "socket "environmentProgress" "waitingForHealthy" 55 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "container-1" []",
+  "socket "environmentProgress" "restoringGitCredentials" 85 -",
+  "getContainerEnvironmentMap "container-1"",
+  "getContainerHomeDirectory "container-1"",
+  "sendCommandToContainer "container-1" "sh -c \\"base64 -d > '/home/agenstra/.netrc'\\"" {"user":"agenstra"}",
+  "sendCommandToContainer "container-1" "chmod 600 '/home/agenstra/.netrc'" {"user":"agenstra"}",
+  "socket "environmentProgress" "finalizing" 90 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "socket "environmentProgress" "finalizing" 100 -",
+  "socket "opencodeConfigSynced" "<id 1>" - -",
+  "agent_graphs.upsert {"agentId":"<id 1>","implicitContext":{"instructions":["a"],"skills":[],"mcpServers":[],"commands":[],"agents":[],"plugins":[],"capturedAt":"<date>"}}",
+  "answer {"ok":true,"containerId":"container-1"}",
+]
+`;
+
+exports[`life of an environment a changed configuration reports a guard that cannot be created, and stops the container 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "createEgressGuardContainer {"name":"agenstra-egress-<id 1>","image":"ghcr.io/forepath/agenstra-manager-egress-guard:latest","labels":{"io.agenstra.egress-guard":"1","io.agenstra.agent-id":"<id 1>"},"network":"<undefined>","publishPorts":[4096,6080],"memoryBytes":268435456}",
+  "inspectContainerSummary "worker"",
+  "stopContainer "worker"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"egressPolicy":{"mode":"enforce","allowHosts":[],"denyHosts":[],"denyUrlPatterns":[],"networkAllow":[],"blockPrivateNetworks":true,"blockIpLiterals":false,"logAllowed":true,"scalarSources":{"mode":null,"blockPrivateNetworks":null,"blockIpLiterals":null,"logAllowed":null}},"egressStatus":"failed","egressLastError":"image is missing (agent stopped until its egress guard is available)"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "getContainerEnvironmentMap "worker"",
+  "getEnvironmentApplyStrategy "worker" -",
+  "socket "environmentProgress" "restartingContainer" 0 -",
+  "socket "environmentProgress" "restartingContainer" 0 -",
+  "updateContainer "worker" {"env":{"HTTP_PROXY":"<undefined>","HTTPS_PROXY":"http://proxy.example:3128","NO_PROXY":"<undefined>","NODE_EXTRA_CA_CERTS":"<undefined>","KEY":"value","http_proxy":"<undefined>","https_proxy":"<undefined>","no_proxy":"<undefined>"}}",
+  "assistant.invalidateConnections "<id 1>"",
+  "socket "environmentProgress" "waitingForHealthy" 60 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "worker" []",
+  "socket "environmentProgress" "finalizing" 90 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "socket "environmentProgress" "finalizing" 100 -",
+  "socket "opencodeConfigSynced" "<id 1>" - -",
+  "agent_graphs.upsert {"agentId":"<id 1>","implicitContext":{"instructions":["a"],"skills":[],"mcpServers":[],"commands":[],"agents":[],"plugins":[],"capturedAt":"<date>"}}",
+  "answer {"ok":true,"containerId":"worker","egressProblem":"Egress policy not applied: image is missing"}",
+]
+`;
+
+exports[`life of an environment a changed configuration restarts the container for new variables 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "getContainerEnvironmentMap "worker"",
+  "getEnvironmentApplyStrategy "worker" -",
+  "socket "environmentProgress" "restartingContainer" 0 -",
+  "socket "environmentProgress" "restartingContainer" 0 -",
+  "updateContainer "worker" {"env":{"HTTP_PROXY":"<undefined>","HTTPS_PROXY":"http://proxy.example:3128","NO_PROXY":"<undefined>","NODE_EXTRA_CA_CERTS":"<undefined>","KEY":"value"}}",
+  "assistant.invalidateConnections "<id 1>"",
+  "socket "environmentProgress" "waitingForHealthy" 60 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "worker" []",
+  "socket "environmentProgress" "finalizing" 90 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "socket "environmentProgress" "finalizing" 100 -",
+  "socket "opencodeConfigSynced" "<id 1>" - -",
+  "agent_graphs.upsert {"agentId":"<id 1>","implicitContext":{"instructions":["a"],"skills":[],"mcpServers":[],"commands":[],"agents":[],"plugins":[],"capturedAt":"<date>"}}",
+  "answer {"ok":true,"containerId":"worker"}",
+]
+`;
+
+exports[`life of an environment a changed configuration uses the existing guard 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "inspectContainerSummary "guard"",
+  "sendCommandToContainer "guard" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "guard" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "guard" ["/usr/local/bin/agenstra-egress","prepare"] {"user":"0"}",
+  "putFilesIntoContainer "guard" "/var/lib/agenstra-egress/staged" ["squid.conf","allow-domains.txt","allow-ips.txt","deny-domains.txt","deny-ips.txt","deny-url-patterns.txt","private-ips.txt","dnsmasq.conf","rules.v4","rules.v6","policy.json"]",
+  "sendCommandToContainer "guard" ["/usr/local/bin/agenstra-egress","apply"] {"user":"0"}",
+  "inspectContainerSummary "worker"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"egressPolicyRevision":"8101f55953542636bd90ff3de07657e1","egressLastError":null,"egressAppliedAt":"<date>"}",
+  "inspectContainerSummary "guard"",
+  "inspectContainerSummary "worker"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "getContainerEnvironmentMap "worker"",
+  "getEnvironmentApplyStrategy "worker" -",
+  "socket "environmentProgress" "restartingContainer" 0 -",
+  "socket "environmentProgress" "restartingContainer" 0 -",
+  "updateContainer "worker" {"env":{"HTTP_PROXY":"http://127.0.0.1:3128","HTTPS_PROXY":"http://127.0.0.1:3128","NO_PROXY":"localhost,127.0.0.1,::1","NODE_EXTRA_CA_CERTS":"<undefined>","KEY":"value","http_proxy":"http://127.0.0.1:3128","https_proxy":"http://127.0.0.1:3128","no_proxy":"localhost,127.0.0.1,::1"}}",
+  "assistant.invalidateConnections "<id 1>"",
+  "socket "environmentProgress" "waitingForHealthy" 60 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "worker" []",
+  "socket "environmentProgress" "finalizing" 90 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "socket "environmentProgress" "finalizing" 100 -",
+  "socket "opencodeConfigSynced" "<id 1>" - -",
+  "agent_graphs.upsert {"agentId":"<id 1>","implicitContext":{"instructions":["a"],"skills":[],"mcpServers":[],"commands":[],"agents":[],"plugins":[],"capturedAt":"<date>"}}",
+  "answer {"ok":true,"containerId":"worker"}",
+]
+`;
+
+exports[`life of an environment a changed configuration waits while there is no container 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "answer {"ok":false,"defer":true,"error":"no running container"}",
+]
+`;
+
+exports[`life of an environment brings everything back after a recreate for other variables 1`] = `
+[
+  "agent_environment_variables.save "new" {"agentId":"<id 1>","variable":"GIT_TOKEN","content":"other-token"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "getEnvironmentApplyStrategy "worker" -",
+  "socket "environmentProgress" "queued" 0 -",
+  "agent_environment_variables.find {"agentId":"<id 1>"}",
+  "getContainerEnvironmentMap "worker"",
+  "socket "environmentProgress" "summarizingContext" 0 -",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agent_messages.find {"agentId":"<id 1>","chatSessionId":"<id 2>"}",
+  "socket "environmentProgress" "recreatingContainer" 35 -",
+  "updateContainer "worker" {"env":{"GIT_TOKEN":"other-token"}}",
+  "assistant.invalidateConnections "<id 1>"",
+  "socket "environmentProgress" "restoringGitCredentials" 85 -",
+  "getContainerEnvironmentMap "container-1"",
+  "getContainerHomeDirectory "container-1"",
+  "sendCommandToContainer "container-1" "sh -c \\"base64 -d > '/home/agenstra/.netrc'\\"" {"user":"agenstra"}",
+  "sendCommandToContainer "container-1" "chmod 600 '/home/agenstra/.netrc'" {"user":"agenstra"}",
+  "socket "environmentProgress" "finalizing" 90 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"containerId":"container-1"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"environmentVariableBaseline":"{\\"GIT_TOKEN\\":\\"workspace-token\\"}"}",
+  "socket "environmentProgress" "finalizing" 100 -",
+  "answer {"id":"<id 3>","agentId":"<id 1>","variable":"GIT_TOKEN","content":"other-token","createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment brings everything back after a restart for other variables 1`] = `
+[
+  "agent_environment_variables.save "new" {"agentId":"<id 1>","variable":"GIT_TOKEN","content":"other-token"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "getEnvironmentApplyStrategy "worker" -",
+  "socket "environmentProgress" "queued" 0 -",
+  "agent_environment_variables.find {"agentId":"<id 1>"}",
+  "getContainerEnvironmentMap "worker"",
+  "socket "environmentProgress" "restartingContainer" 0 -",
+  "updateContainer "worker" {"env":{"GIT_TOKEN":"other-token"}}",
+  "assistant.invalidateConnections "<id 1>"",
+  "socket "environmentProgress" "waitingForHealthy" 50 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "worker" []",
+  "socket "environmentProgress" "restoringGitCredentials" 85 -",
+  "getContainerEnvironmentMap "worker"",
+  "getContainerHomeDirectory "worker"",
+  "sendCommandToContainer "worker" "sh -c \\"base64 -d > '/home/agenstra/.netrc'\\"" {"user":"agenstra"}",
+  "sendCommandToContainer "worker" "chmod 600 '/home/agenstra/.netrc'" {"user":"agenstra"}",
+  "socket "environmentProgress" "finalizing" 90 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"environmentVariableBaseline":"{\\"GIT_TOKEN\\":\\"workspace-token\\"}"}",
+  "socket "environmentProgress" "finalizing" 100 -",
+  "answer {"id":"<id 2>","agentId":"<id 1>","variable":"GIT_TOKEN","content":"other-token","createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment changes name, description, type and profile 1`] = `
+[
+  "agents.findOne {"name":"Renamed"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"name":"Renamed","handoffProfile":null}",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"Renamed","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment creating cleans up when the assistant in a sandboxed container gets not ready 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "pullingImage" 5 -",
+  "ensureImageExists "worker:test"",
+  "socket "environmentProgress" "pullingImage" 20 -",
+  "socket "environmentProgress" "creatingContainer" 35 -",
+  "createEgressGuardContainer {"name":"agenstra-egress-<id 1>","image":"ghcr.io/forepath/agenstra-manager-egress-guard:latest","labels":{"io.agenstra.egress-guard":"1","io.agenstra.agent-id":"<id 1>"},"network":"<undefined>","publishPorts":[4096,6080],"memoryBytes":268435456}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","prepare"] {"user":"0"}",
+  "putFilesIntoContainer "container-1" "/var/lib/agenstra-egress/staged" ["squid.conf","allow-domains.txt","allow-ips.txt","deny-domains.txt","deny-ips.txt","deny-url-patterns.txt","private-ips.txt","dnsmasq.conf","rules.v4","rules.v6","policy.json"]",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","apply"] {"user":"0"}",
+  "createContainer {"name":"agenstra-worker-<id 1>","labels":{"io.agenstra.agent-id":"<id 1>","io.agenstra.worker":"1"},"image":"worker:test","env":{"AGENT_NAME":"New","ASSISTANT_KEY":"<random>","GIT_REPOSITORY_URL":"https://git.example.com/team/project.git","GIT_USERNAME":"robot","GIT_TOKEN":"workspace-token","GIT_PASSWORD":"<undefined>","GIT_PRIVATE_KEY":"<undefined>","ASSISTANT":"yes","HTTP_PROXY":"http://127.0.0.1:3128","HTTPS_PROXY":"http://127.0.0.1:3128","http_proxy":"http://127.0.0.1:3128","https_proxy":"http://127.0.0.1:3128","NO_PROXY":"localhost,127.0.0.1,::1","no_proxy":"localhost,127.0.0.1,::1"},"volumes":[{"hostPath":"/opt/agents/<id 2>","containerPath":"/app","readOnly":false},{"hostPath":"/opt/agents","containerPath":"/opt/workspace","readOnly":true}],"runtime":"runsc-systrap","sharedNetworkContainerId":"container-1","capDrop":["NET_ADMIN","NET_RAW"]}",
+  "socket "environmentProgress" "preparingRepository" 45 -",
+  "getContainerHomeDirectory "container-2"",
+  "sendCommandToContainer "container-2" "sh -c \\"base64 -d > '/home/agenstra/.netrc'\\"" {"user":"agenstra"}",
+  "sendCommandToContainer "container-2" "chmod 600 '/home/agenstra/.netrc'" {"user":"agenstra"}",
+  "getContainerHomeDirectory "container-2"",
+  "sendCommandToContainer "container-2" "sh -c \\"mkdir -p -- '/home/agenstra/.config/assistant'\\"" -",
+  "sendCommandToContainer "container-2" "sh -c \\"chown -R agenstra:agenstra -- '/home/agenstra/.config/assistant'\\"" {"user":"0"}",
+  "sendCommandToContainer "container-2" ["git","clone","--","https://git.example.com/team/project.git","/app"] {"user":"agenstra","timeoutMs":3600000}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "agents.save "new" {"id":"<id 1>","name":"New","hashedPassword":"<random>","containerId":"container-2","volumePath":"/opt/agents/<id 2>","agentType":"opencode","assistantServerPassword":"<random>","environmentVariableBaseline":"{}","isolationLevel":"sandboxed","isolationSelection":{"automaticSelection":"sandboxed","effectiveSelection":"sandboxed","selectionSource":"user-confirmed","selectedBy":null,"selectedAt":"<date>","capabilityRevision":"sha256:host"},"egressPolicy":{"mode":"enforce","allowHosts":[],"denyHosts":[],"denyUrlPatterns":[],"networkAllow":[],"blockPrivateNetworks":true,"blockIpLiterals":false,"logAllowed":true,"scalarSources":{"mode":null,"blockPrivateNetworks":null,"blockIpLiterals":null,"logAllowed":null}},"egressStatus":"active","egressGuardContainerId":"container-1","egressPolicyRevision":"0304565d9fedd16c825e907dfd0c3dde","egressAppliedAt":"<date>"}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "socket "environmentProgress" "waitingForHealthy" 75 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "container-2" ["password"]",
+  "deleteContainer "container-2"",
+  "deleteContainer "container-1"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.remove "<id 1>"",
+  "isolation.recordRuntimeFailure "sandboxed"",
+  "socket "environmentProgress" "waitingForHealthy" 75 "The sandboxed (gVisor) container could not be started: no answer. The environment was not created; retry or explicitly choose the standard isolation level."",
+  "BadRequestException {"statusCode":400,"error":"Bad Request","code":"E_ISOLATION_RUNTIME_FAILED","isolationLevel":"sandboxed","message":"The sandboxed (gVisor) container could not be started: no answer. The environment was not created; retry or explicitly choose the standard isolation level."}",
+]
+`;
+
+exports[`life of an environment creating cleans up when the assistant in a standard container gets not ready 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "pullingImage" 5 -",
+  "ensureImageExists "worker:test"",
+  "socket "environmentProgress" "pullingImage" 20 -",
+  "socket "environmentProgress" "creatingContainer" 35 -",
+  "createEgressGuardContainer {"name":"agenstra-egress-<id 1>","image":"ghcr.io/forepath/agenstra-manager-egress-guard:latest","labels":{"io.agenstra.egress-guard":"1","io.agenstra.agent-id":"<id 1>"},"network":"<undefined>","publishPorts":[4096,6080],"memoryBytes":268435456}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","prepare"] {"user":"0"}",
+  "putFilesIntoContainer "container-1" "/var/lib/agenstra-egress/staged" ["squid.conf","allow-domains.txt","allow-ips.txt","deny-domains.txt","deny-ips.txt","deny-url-patterns.txt","private-ips.txt","dnsmasq.conf","rules.v4","rules.v6","policy.json"]",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","apply"] {"user":"0"}",
+  "createContainer {"name":"agenstra-worker-<id 1>","labels":{"io.agenstra.agent-id":"<id 1>","io.agenstra.worker":"1"},"image":"worker:test","env":{"AGENT_NAME":"New","ASSISTANT_KEY":"<random>","GIT_REPOSITORY_URL":"https://git.example.com/team/project.git","GIT_USERNAME":"robot","GIT_TOKEN":"workspace-token","GIT_PASSWORD":"<undefined>","GIT_PRIVATE_KEY":"<undefined>","ASSISTANT":"yes","HTTP_PROXY":"http://127.0.0.1:3128","HTTPS_PROXY":"http://127.0.0.1:3128","http_proxy":"http://127.0.0.1:3128","https_proxy":"http://127.0.0.1:3128","NO_PROXY":"localhost,127.0.0.1,::1","no_proxy":"localhost,127.0.0.1,::1"},"volumes":[{"hostPath":"/opt/agents/<id 2>","containerPath":"/app","readOnly":false},{"hostPath":"/opt/agents","containerPath":"/opt/workspace","readOnly":true}],"sharedNetworkContainerId":"container-1","capDrop":["NET_ADMIN","NET_RAW"]}",
+  "socket "environmentProgress" "preparingRepository" 45 -",
+  "getContainerHomeDirectory "container-2"",
+  "sendCommandToContainer "container-2" "sh -c \\"base64 -d > '/home/agenstra/.netrc'\\"" {"user":"agenstra"}",
+  "sendCommandToContainer "container-2" "chmod 600 '/home/agenstra/.netrc'" {"user":"agenstra"}",
+  "getContainerHomeDirectory "container-2"",
+  "sendCommandToContainer "container-2" "sh -c \\"mkdir -p -- '/home/agenstra/.config/assistant'\\"" -",
+  "sendCommandToContainer "container-2" "sh -c \\"chown -R agenstra:agenstra -- '/home/agenstra/.config/assistant'\\"" {"user":"0"}",
+  "sendCommandToContainer "container-2" ["git","clone","--","https://git.example.com/team/project.git","/app"] {"user":"agenstra","timeoutMs":3600000}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "agents.save "new" {"id":"<id 1>","name":"New","hashedPassword":"<random>","containerId":"container-2","volumePath":"/opt/agents/<id 2>","agentType":"opencode","assistantServerPassword":"<random>","environmentVariableBaseline":"{}","isolationLevel":"standard","isolationSelection":{"automaticSelection":"sandboxed","effectiveSelection":"standard","selectionSource":"user-override","selectedBy":null,"selectedAt":"<date>","capabilityRevision":"sha256:host"},"egressPolicy":{"mode":"enforce","allowHosts":[],"denyHosts":[],"denyUrlPatterns":[],"networkAllow":[],"blockPrivateNetworks":true,"blockIpLiterals":false,"logAllowed":true,"scalarSources":{"mode":null,"blockPrivateNetworks":null,"blockIpLiterals":null,"logAllowed":null}},"egressStatus":"active","egressGuardContainerId":"container-1","egressPolicyRevision":"0304565d9fedd16c825e907dfd0c3dde","egressAppliedAt":"<date>"}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "socket "environmentProgress" "waitingForHealthy" 75 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "container-2" ["password"]",
+  "deleteContainer "container-2"",
+  "deleteContainer "container-1"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.remove "<id 1>"",
+  "socket "environmentProgress" "waitingForHealthy" 75 "no answer"",
+  "BadRequestException {"message":"no answer","error":"Bad Request","statusCode":400}",
+]
+`;
+
+exports[`life of an environment creating cleans up when the repository cannot be cloned 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "pullingImage" 5 -",
+  "ensureImageExists "worker:test"",
+  "socket "environmentProgress" "pullingImage" 20 -",
+  "socket "environmentProgress" "creatingContainer" 35 -",
+  "createEgressGuardContainer {"name":"agenstra-egress-<id 1>","image":"ghcr.io/forepath/agenstra-manager-egress-guard:latest","labels":{"io.agenstra.egress-guard":"1","io.agenstra.agent-id":"<id 1>"},"network":"<undefined>","publishPorts":[4096,6080],"memoryBytes":268435456}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","prepare"] {"user":"0"}",
+  "putFilesIntoContainer "container-1" "/var/lib/agenstra-egress/staged" ["squid.conf","allow-domains.txt","allow-ips.txt","deny-domains.txt","deny-ips.txt","deny-url-patterns.txt","private-ips.txt","dnsmasq.conf","rules.v4","rules.v6","policy.json"]",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","apply"] {"user":"0"}",
+  "createContainer {"name":"agenstra-worker-<id 1>","labels":{"io.agenstra.agent-id":"<id 1>","io.agenstra.worker":"1"},"image":"worker:test","env":{"AGENT_NAME":"New","ASSISTANT_KEY":"<random>","GIT_REPOSITORY_URL":"https://git.example.com/team/project.git","GIT_USERNAME":"robot","GIT_TOKEN":"workspace-token","GIT_PASSWORD":"<undefined>","GIT_PRIVATE_KEY":"<undefined>","ASSISTANT":"yes","HTTP_PROXY":"http://127.0.0.1:3128","HTTPS_PROXY":"http://127.0.0.1:3128","http_proxy":"http://127.0.0.1:3128","https_proxy":"http://127.0.0.1:3128","NO_PROXY":"localhost,127.0.0.1,::1","no_proxy":"localhost,127.0.0.1,::1"},"volumes":[{"hostPath":"/opt/agents/<id 2>","containerPath":"/app","readOnly":false},{"hostPath":"/opt/agents","containerPath":"/opt/workspace","readOnly":true}],"sharedNetworkContainerId":"container-1","capDrop":["NET_ADMIN","NET_RAW"]}",
+  "socket "environmentProgress" "preparingRepository" 45 -",
+  "getContainerHomeDirectory "container-2"",
+  "sendCommandToContainer "container-2" "sh -c \\"base64 -d > '/home/agenstra/.netrc'\\"" {"user":"agenstra"}",
+  "sendCommandToContainer "container-2" "chmod 600 '/home/agenstra/.netrc'" {"user":"agenstra"}",
+  "getContainerHomeDirectory "container-2"",
+  "sendCommandToContainer "container-2" "sh -c \\"mkdir -p -- '/home/agenstra/.config/assistant'\\"" -",
+  "sendCommandToContainer "container-2" "sh -c \\"chown -R agenstra:agenstra -- '/home/agenstra/.config/assistant'\\"" {"user":"0"}",
+  "sendCommandToContainer "container-2" ["git","clone","--","https://git.example.com/team/project.git","/app"] {"user":"agenstra","timeoutMs":3600000}",
+  "deleteContainer "container-2"",
+  "deleteContainer "container-1"",
+  "socket "environmentProgress" "preparingRepository" 45 "not found"",
+  "BadRequestException {"message":"not found","error":"Bad Request","statusCode":400}",
+]
+`;
+
+exports[`life of an environment creating creates no container when the guard does not start 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "pullingImage" 5 -",
+  "ensureImageExists "worker:test"",
+  "socket "environmentProgress" "pullingImage" 20 -",
+  "socket "environmentProgress" "creatingContainer" 35 -",
+  "createEgressGuardContainer {"name":"agenstra-egress-<id 1>","image":"ghcr.io/forepath/agenstra-manager-egress-guard:latest","labels":{"io.agenstra.egress-guard":"1","io.agenstra.agent-id":"<id 1>"},"network":"<undefined>","publishPorts":[4096,6080],"memoryBytes":268435456}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","prepare"] {"user":"0"}",
+  "putFilesIntoContainer "container-1" "/var/lib/agenstra-egress/staged" ["squid.conf","allow-domains.txt","allow-ips.txt","deny-domains.txt","deny-ips.txt","deny-url-patterns.txt","private-ips.txt","dnsmasq.conf","rules.v4","rules.v6","policy.json"]",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","apply"] {"user":"0"}",
+  "deleteContainer "container-1"",
+  "socket "environmentProgress" "creatingContainer" 35 "policy is broken"",
+  "Error "policy is broken"",
+]
+`;
+
+exports[`life of an environment creating has a running guard before the container exists 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "pullingImage" 5 -",
+  "ensureImageExists "worker:test"",
+  "socket "environmentProgress" "pullingImage" 20 -",
+  "socket "environmentProgress" "creatingContainer" 35 -",
+  "ensureNetworkExists "agents"",
+  "ensureNetworkExists "agents"",
+  "createEgressGuardContainer {"name":"agenstra-egress-<id 1>","image":"ghcr.io/forepath/agenstra-manager-egress-guard:latest","labels":{"io.agenstra.egress-guard":"1","io.agenstra.agent-id":"<id 1>"},"network":"agents","publishPorts":[4096,6080],"memoryBytes":268435456}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","prepare"] {"user":"0"}",
+  "putFilesIntoContainer "container-1" "/var/lib/agenstra-egress/staged" ["squid.conf","allow-domains.txt","allow-ips.txt","deny-domains.txt","deny-ips.txt","deny-url-patterns.txt","private-ips.txt","dnsmasq.conf","rules.v4","rules.v6","policy.json"]",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","apply"] {"user":"0"}",
+  "createContainer {"name":"agenstra-worker-<id 1>","labels":{"io.agenstra.agent-id":"<id 1>","io.agenstra.worker":"1"},"image":"worker:test","env":{"AGENT_NAME":"New","ASSISTANT_KEY":"<random>","GIT_REPOSITORY_URL":"https://git.example.com/team/project.git","GIT_USERNAME":"robot","GIT_TOKEN":"workspace-token","GIT_PASSWORD":"<undefined>","GIT_PRIVATE_KEY":"<undefined>","ASSISTANT":"yes","HTTP_PROXY":"http://127.0.0.1:3128","HTTPS_PROXY":"http://127.0.0.1:3128","http_proxy":"http://127.0.0.1:3128","https_proxy":"http://127.0.0.1:3128","NO_PROXY":"localhost,127.0.0.1,::1","no_proxy":"localhost,127.0.0.1,::1"},"volumes":[{"hostPath":"/opt/agents/<id 2>","containerPath":"/app","readOnly":false},{"hostPath":"/opt/agents","containerPath":"/opt/workspace","readOnly":true}],"sharedNetworkContainerId":"container-1","capDrop":["NET_ADMIN","NET_RAW"]}",
+  "socket "environmentProgress" "preparingRepository" 45 -",
+  "getContainerHomeDirectory "container-2"",
+  "sendCommandToContainer "container-2" "sh -c \\"base64 -d > '/home/agenstra/.netrc'\\"" {"user":"agenstra"}",
+  "sendCommandToContainer "container-2" "chmod 600 '/home/agenstra/.netrc'" {"user":"agenstra"}",
+  "getContainerHomeDirectory "container-2"",
+  "sendCommandToContainer "container-2" "sh -c \\"mkdir -p -- '/home/agenstra/.config/assistant'\\"" -",
+  "sendCommandToContainer "container-2" "sh -c \\"chown -R agenstra:agenstra -- '/home/agenstra/.config/assistant'\\"" {"user":"0"}",
+  "sendCommandToContainer "container-2" ["git","clone","--","https://git.example.com/team/project.git","/app"] {"user":"agenstra","timeoutMs":3600000}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "agents.save "new" {"id":"<id 1>","name":"New","hashedPassword":"<random>","containerId":"container-2","volumePath":"/opt/agents/<id 2>","agentType":"opencode","assistantServerPassword":"<random>","environmentVariableBaseline":"{}","isolationLevel":"standard","isolationSelection":{"automaticSelection":"standard","effectiveSelection":"standard","selectionSource":"automatic","selectedBy":null,"selectedAt":"<date>","capabilityRevision":"sha256:host"},"egressPolicy":{"mode":"enforce","allowHosts":[],"denyHosts":[],"denyUrlPatterns":[],"networkAllow":[],"blockPrivateNetworks":true,"blockIpLiterals":false,"logAllowed":true,"scalarSources":{"mode":null,"blockPrivateNetworks":null,"blockIpLiterals":null,"logAllowed":null}},"egressStatus":"active","egressGuardContainerId":"container-1","egressPolicyRevision":"0304565d9fedd16c825e907dfd0c3dde","egressAppliedAt":"<date>"}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "socket "environmentProgress" "waitingForHealthy" 75 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "container-2" ["password"]",
+  "socket "environmentProgress" "finalizing" 95 -",
+  "isolation.recordRuntimeSuccess "standard"",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "startStreamingExec "container-2" "/app"",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "agent_graphs.findOne {"agentId":"<id 1>"}",
+  "socket "environmentProgress" "finalizing" 100 -",
+  "answer {"id":"<id 1>","name":"New","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 3>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 3>","egress":{"status":"active","mode":"enforce","guardContainerId":"container-1","policyRevision":"0304565d9fedd16c825e907dfd0c3dde","appliedAt":"<date>","lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":{"automaticSelection":"standard","effectiveSelection":"standard","selectionSource":"automatic","selectedBy":null,"selectedAt":"<date>","capabilityRevision":"sha256:host"}},"createdAt":"<date>","updatedAt":"<date>","password":"<random>"}",
+]
+`;
+
+exports[`life of an environment creating is refused when an empty repository has an address 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "preparing" 0 "Git repository URL must not be set when git repository setup mode is empty"",
+  "BadRequestException {"message":"Git repository URL must not be set when git repository setup mode is empty","error":"Bad Request","statusCode":400}",
+]
+`;
+
+exports[`life of an environment creating is refused when it needs a guard and guards are switched off 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "pullingImage" 5 -",
+  "ensureImageExists "worker:test"",
+  "socket "environmentProgress" "pullingImage" 20 -",
+  "socket "environmentProgress" "creatingContainer" 35 -",
+  "socket "environmentProgress" "creatingContainer" 35 "The agent configuration requires egress filtering, but egress guard sidecars are disabled on this agent manager"",
+  "BadRequestException {"message":"The agent configuration requires egress filtering, but egress guard sidecars are disabled on this agent manager","error":"Bad Request","statusCode":400}",
+]
+`;
+
+exports[`life of an environment creating is refused when the address contains access data 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "preparing" 0 "Invalid git repository URL. Use https://host/path, ssh://host/path or user@host:path without embedded credentials."",
+  "BadRequestException {"message":"Invalid git repository URL. Use https://host/path, ssh://host/path or user@host:path without embedded credentials.","error":"Bad Request","statusCode":400}",
+]
+`;
+
+exports[`life of an environment creating is refused when the isolation level is not available 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "preparing" 0 "Isolation level 'sandboxed' is not available on this agent manager host"",
+  "ConflictException {"message":"Isolation level 'sandboxed' is not available on this agent manager host","error":"Conflict","statusCode":409}",
+]
+`;
+
+exports[`life of an environment creating is refused when the name is taken 1`] = `
+[
+  "agents.findOne {"name":"One"}",
+  "BadRequestException {"message":"Agent with name 'One' already exists","error":"Bad Request","statusCode":400}",
+]
+`;
+
+exports[`life of an environment creating is refused without an address of a repository 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "preparing" 0 "Git repository URL not configured. Please set GIT_REPOSITORY_URL or provide a gitRepositoryUrl in the createAgentDto."",
+  "BadRequestException {"message":"Git repository URL not configured. Please set GIT_REPOSITORY_URL or provide a gitRepositoryUrl in the createAgentDto.","error":"Bad Request","statusCode":400}",
+]
+`;
+
+exports[`life of an environment creating joins the network of the agent manager 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "pullingImage" 5 -",
+  "ensureImageExists "worker:test"",
+  "socket "environmentProgress" "pullingImage" 20 -",
+  "socket "environmentProgress" "creatingContainer" 35 -",
+  "ensureNetworkExists "agents"",
+  "createContainer {"name":"agenstra-worker-<id 1>","labels":{"io.agenstra.agent-id":"<id 1>","io.agenstra.worker":"1"},"image":"worker:test","env":{"AGENT_NAME":"New","ASSISTANT_KEY":"<random>","GIT_REPOSITORY_URL":"https://git.example.com/team/project.git","GIT_USERNAME":"robot","GIT_TOKEN":"workspace-token","GIT_PASSWORD":"<undefined>","GIT_PRIVATE_KEY":"<undefined>","ASSISTANT":"yes"},"volumes":[{"hostPath":"/opt/agents/<id 2>","containerPath":"/app","readOnly":false},{"hostPath":"/opt/agents","containerPath":"/opt/workspace","readOnly":true}],"network":"agents"}",
+  "socket "environmentProgress" "preparingRepository" 45 -",
+  "getContainerHomeDirectory "container-1"",
+  "sendCommandToContainer "container-1" "sh -c \\"base64 -d > '/home/agenstra/.netrc'\\"" {"user":"agenstra"}",
+  "sendCommandToContainer "container-1" "chmod 600 '/home/agenstra/.netrc'" {"user":"agenstra"}",
+  "getContainerHomeDirectory "container-1"",
+  "sendCommandToContainer "container-1" "sh -c \\"mkdir -p -- '/home/agenstra/.config/assistant'\\"" -",
+  "sendCommandToContainer "container-1" "sh -c \\"chown -R agenstra:agenstra -- '/home/agenstra/.config/assistant'\\"" {"user":"0"}",
+  "sendCommandToContainer "container-1" ["git","clone","--","https://git.example.com/team/project.git","/app"] {"user":"agenstra","timeoutMs":3600000}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "agents.save "new" {"id":"<id 1>","name":"New","hashedPassword":"<random>","containerId":"container-1","volumePath":"/opt/agents/<id 2>","agentType":"opencode","assistantServerPassword":"<random>","environmentVariableBaseline":"{}","isolationLevel":"standard","isolationSelection":{"automaticSelection":"standard","effectiveSelection":"standard","selectionSource":"automatic","selectedBy":null,"selectedAt":"<date>","capabilityRevision":"sha256:host"},"egressPolicy":{"mode":"off","allowHosts":[],"denyHosts":[],"denyUrlPatterns":[],"networkAllow":[],"blockPrivateNetworks":true,"blockIpLiterals":false,"logAllowed":true,"scalarSources":{"mode":null,"blockPrivateNetworks":null,"blockIpLiterals":null,"logAllowed":null}},"egressStatus":"inactive"}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "socket "environmentProgress" "waitingForHealthy" 75 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "container-1" ["password"]",
+  "socket "environmentProgress" "finalizing" 95 -",
+  "isolation.recordRuntimeSuccess "standard"",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "startStreamingExec "container-1" "/app"",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "agent_graphs.findOne {"agentId":"<id 1>"}",
+  "socket "environmentProgress" "finalizing" 100 -",
+  "answer {"id":"<id 1>","name":"New","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 3>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 3>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":{"automaticSelection":"standard","effectiveSelection":"standard","selectionSource":"automatic","selectedBy":null,"selectedAt":"<date>","capabilityRevision":"sha256:host"}},"createdAt":"<date>","updatedAt":"<date>","password":"<random>"}",
+]
+`;
+
+exports[`life of an environment creating keeps the access data of the workspace away from other hosts 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "pullingImage" 5 -",
+  "ensureImageExists "worker:test"",
+  "socket "environmentProgress" "pullingImage" 20 -",
+  "socket "environmentProgress" "creatingContainer" 35 -",
+  "createContainer {"name":"agenstra-worker-<id 1>","labels":{"io.agenstra.agent-id":"<id 1>","io.agenstra.worker":"1"},"image":"worker:test","env":{"AGENT_NAME":"New","ASSISTANT_KEY":"<random>","GIT_REPOSITORY_URL":"https://elsewhere.example.org/a/b.git","GIT_USERNAME":"robot","ASSISTANT":"yes"},"volumes":[{"hostPath":"/opt/agents/<id 2>","containerPath":"/app","readOnly":false},{"hostPath":"/opt/agents","containerPath":"/opt/workspace","readOnly":true}],"ports":[{"containerPort":4096,"hostIp":"127.0.0.1"},{"containerPort":6080,"hostIp":"127.0.0.1"}]}",
+  "socket "environmentProgress" "preparingRepository" 45 -",
+  "getContainerHomeDirectory "container-1"",
+  "sendCommandToContainer "container-1" "sh -c \\"mkdir -p -- '/home/agenstra/.config/assistant'\\"" -",
+  "sendCommandToContainer "container-1" "sh -c \\"chown -R agenstra:agenstra -- '/home/agenstra/.config/assistant'\\"" {"user":"0"}",
+  "sendCommandToContainer "container-1" ["git","clone","--","https://elsewhere.example.org/a/b.git","/app"] {"user":"agenstra","env":["GIT_TERMINAL_PROMPT=0"],"timeoutMs":3600000}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "agents.save "new" {"id":"<id 1>","name":"New","hashedPassword":"<random>","containerId":"container-1","volumePath":"/opt/agents/<id 2>","agentType":"opencode","assistantServerPassword":"<random>","gitRepositoryUrl":"https://elsewhere.example.org/a/b.git","environmentVariableBaseline":"{}","isolationLevel":"standard","isolationSelection":{"automaticSelection":"standard","effectiveSelection":"standard","selectionSource":"automatic","selectedBy":null,"selectedAt":"<date>","capabilityRevision":"sha256:host"}}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "socket "environmentProgress" "waitingForHealthy" 75 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "container-1" ["password"]",
+  "socket "environmentProgress" "finalizing" 95 -",
+  "isolation.recordRuntimeSuccess "standard"",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "startStreamingExec "container-1" "/app"",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "agent_graphs.findOne {"agentId":"<id 1>"}",
+  "socket "environmentProgress" "finalizing" 100 -",
+  "answer {"id":"<id 1>","name":"New","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":{"repositoryUrl":"https://elsewhere.example.org/a/b.git","setupMode":"clone"},"chats":[{"id":"<id 3>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 3>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":{"automaticSelection":"standard","effectiveSelection":"standard","selectionSource":"automatic","selectedBy":null,"selectedAt":"<date>","capabilityRevision":"sha256:host"}},"createdAt":"<date>","updatedAt":"<date>","password":"<random>"}",
+]
+`;
+
+exports[`life of an environment creating removes the guard when a sandboxed container does not start 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "pullingImage" 5 -",
+  "ensureImageExists "worker:test"",
+  "socket "environmentProgress" "pullingImage" 20 -",
+  "socket "environmentProgress" "creatingContainer" 35 -",
+  "createEgressGuardContainer {"name":"agenstra-egress-<id 1>","image":"ghcr.io/forepath/agenstra-manager-egress-guard:latest","labels":{"io.agenstra.egress-guard":"1","io.agenstra.agent-id":"<id 1>"},"network":"<undefined>","publishPorts":[4096,6080],"memoryBytes":268435456}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","prepare"] {"user":"0"}",
+  "putFilesIntoContainer "container-1" "/var/lib/agenstra-egress/staged" ["squid.conf","allow-domains.txt","allow-ips.txt","deny-domains.txt","deny-ips.txt","deny-url-patterns.txt","private-ips.txt","dnsmasq.conf","rules.v4","rules.v6","policy.json"]",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","apply"] {"user":"0"}",
+  "createContainer {"name":"agenstra-worker-<id 1>","labels":{"io.agenstra.agent-id":"<id 1>","io.agenstra.worker":"1"},"image":"worker:test","env":{"AGENT_NAME":"New","ASSISTANT_KEY":"<random>","GIT_REPOSITORY_URL":"https://git.example.com/team/project.git","GIT_USERNAME":"robot","GIT_TOKEN":"workspace-token","GIT_PASSWORD":"<undefined>","GIT_PRIVATE_KEY":"<undefined>","ASSISTANT":"yes","HTTP_PROXY":"http://127.0.0.1:3128","HTTPS_PROXY":"http://127.0.0.1:3128","http_proxy":"http://127.0.0.1:3128","https_proxy":"http://127.0.0.1:3128","NO_PROXY":"localhost,127.0.0.1,::1","no_proxy":"localhost,127.0.0.1,::1"},"volumes":[{"hostPath":"/opt/agents/<id 2>","containerPath":"/app","readOnly":false},{"hostPath":"/opt/agents","containerPath":"/opt/workspace","readOnly":true}],"runtime":"runsc-systrap","sharedNetworkContainerId":"container-1","capDrop":["NET_ADMIN","NET_RAW"]}",
+  "deleteContainer "container-1"",
+  "isolation.recordRuntimeFailure "sandboxed"",
+  "socket "environmentProgress" "creatingContainer" 35 "The sandboxed (gVisor) container could not be started: no space. The environment was not created; retry or explicitly choose the standard isolation level."",
+  "BadRequestException {"statusCode":400,"error":"Bad Request","code":"E_ISOLATION_RUNTIME_FAILED","isolationLevel":"sandboxed","message":"The sandboxed (gVisor) container could not be started: no space. The environment was not created; retry or explicitly choose the standard isolation level."}",
+]
+`;
+
+exports[`life of an environment creating removes the guard when a standard container does not start 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "pullingImage" 5 -",
+  "ensureImageExists "worker:test"",
+  "socket "environmentProgress" "pullingImage" 20 -",
+  "socket "environmentProgress" "creatingContainer" 35 -",
+  "createEgressGuardContainer {"name":"agenstra-egress-<id 1>","image":"ghcr.io/forepath/agenstra-manager-egress-guard:latest","labels":{"io.agenstra.egress-guard":"1","io.agenstra.agent-id":"<id 1>"},"network":"<undefined>","publishPorts":[4096,6080],"memoryBytes":268435456}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","prepare"] {"user":"0"}",
+  "putFilesIntoContainer "container-1" "/var/lib/agenstra-egress/staged" ["squid.conf","allow-domains.txt","allow-ips.txt","deny-domains.txt","deny-ips.txt","deny-url-patterns.txt","private-ips.txt","dnsmasq.conf","rules.v4","rules.v6","policy.json"]",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","apply"] {"user":"0"}",
+  "createContainer {"name":"agenstra-worker-<id 1>","labels":{"io.agenstra.agent-id":"<id 1>","io.agenstra.worker":"1"},"image":"worker:test","env":{"AGENT_NAME":"New","ASSISTANT_KEY":"<random>","GIT_REPOSITORY_URL":"https://git.example.com/team/project.git","GIT_USERNAME":"robot","GIT_TOKEN":"workspace-token","GIT_PASSWORD":"<undefined>","GIT_PRIVATE_KEY":"<undefined>","ASSISTANT":"yes","HTTP_PROXY":"http://127.0.0.1:3128","HTTPS_PROXY":"http://127.0.0.1:3128","http_proxy":"http://127.0.0.1:3128","https_proxy":"http://127.0.0.1:3128","NO_PROXY":"localhost,127.0.0.1,::1","no_proxy":"localhost,127.0.0.1,::1"},"volumes":[{"hostPath":"/opt/agents/<id 2>","containerPath":"/app","readOnly":false},{"hostPath":"/opt/agents","containerPath":"/opt/workspace","readOnly":true}],"sharedNetworkContainerId":"container-1","capDrop":["NET_ADMIN","NET_RAW"]}",
+  "deleteContainer "container-1"",
+  "isolation.recordRuntimeFailure "standard"",
+  "socket "environmentProgress" "creatingContainer" 35 "no space"",
+  "Error "no space"",
+]
+`;
+
+exports[`life of an environment creating starts an empty repository 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "pullingImage" 5 -",
+  "ensureImageExists "worker:test"",
+  "socket "environmentProgress" "pullingImage" 20 -",
+  "socket "environmentProgress" "creatingContainer" 35 -",
+  "createContainer {"name":"agenstra-worker-<id 1>","labels":{"io.agenstra.agent-id":"<id 1>","io.agenstra.worker":"1"},"image":"worker:test","env":{"AGENT_NAME":"New","ASSISTANT_KEY":"<random>","GIT_REPOSITORY_SETUP_MODE":"empty","ASSISTANT":"yes"},"volumes":[{"hostPath":"/opt/agents/<id 2>","containerPath":"/app","readOnly":false},{"hostPath":"/opt/agents","containerPath":"/opt/workspace","readOnly":true}],"ports":[{"containerPort":4096,"hostIp":"127.0.0.1"},{"containerPort":6080,"hostIp":"127.0.0.1"}]}",
+  "socket "environmentProgress" "preparingRepository" 45 -",
+  "getContainerHomeDirectory "container-1"",
+  "sendCommandToContainer "container-1" "sh -c \\"mkdir -p -- '/home/agenstra/.config/assistant'\\"" -",
+  "sendCommandToContainer "container-1" "sh -c \\"chown -R agenstra:agenstra -- '/home/agenstra/.config/assistant'\\"" {"user":"0"}",
+  "sendCommandToContainer "container-1" ["git","init","--","/app"] {"user":"agenstra"}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "agents.save "new" {"id":"<id 1>","name":"New","hashedPassword":"<random>","containerId":"container-1","volumePath":"/opt/agents/<id 2>","agentType":"opencode","assistantServerPassword":"<random>","gitRepositorySetupMode":"empty","environmentVariableBaseline":"{}","isolationLevel":"standard","isolationSelection":{"automaticSelection":"standard","effectiveSelection":"standard","selectionSource":"automatic","selectedBy":null,"selectedAt":"<date>","capabilityRevision":"sha256:host"}}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "socket "environmentProgress" "waitingForHealthy" 75 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "container-1" ["password"]",
+  "socket "environmentProgress" "finalizing" 95 -",
+  "isolation.recordRuntimeSuccess "standard"",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "startStreamingExec "container-1" "/app"",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "agent_graphs.findOne {"agentId":"<id 1>"}",
+  "socket "environmentProgress" "finalizing" 100 -",
+  "answer {"id":"<id 1>","name":"New","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":{"setupMode":"empty"},"chats":[{"id":"<id 3>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 3>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":{"automaticSelection":"standard","effectiveSelection":"standard","selectionSource":"automatic","selectedBy":null,"selectedAt":"<date>","capabilityRevision":"sha256:host"}},"createdAt":"<date>","updatedAt":"<date>","password":"<random>"}",
+]
+`;
+
+exports[`life of an environment creating works without a guard 1`] = `
+[
+  "agents.findOne {"name":"New"}",
+  "socket "environmentProgress" "preparing" 0 -",
+  "isolation.getCapabilitiesForCreation",
+  "socket "environmentProgress" "pullingImage" 5 -",
+  "ensureImageExists "worker:test"",
+  "socket "environmentProgress" "pullingImage" 20 -",
+  "socket "environmentProgress" "creatingContainer" 35 -",
+  "createContainer {"name":"agenstra-worker-<id 1>","labels":{"io.agenstra.agent-id":"<id 1>","io.agenstra.worker":"1"},"image":"worker:test","env":{"AGENT_NAME":"New","ASSISTANT_KEY":"<random>","GIT_REPOSITORY_URL":"https://git.example.com/team/project.git","GIT_USERNAME":"robot","GIT_TOKEN":"workspace-token","GIT_PASSWORD":"<undefined>","GIT_PRIVATE_KEY":"<undefined>","ASSISTANT":"yes"},"volumes":[{"hostPath":"/opt/agents/<id 2>","containerPath":"/app","readOnly":false},{"hostPath":"/opt/agents","containerPath":"/opt/workspace","readOnly":true}],"ports":[{"containerPort":4096,"hostIp":"127.0.0.1"},{"containerPort":6080,"hostIp":"127.0.0.1"}]}",
+  "socket "environmentProgress" "preparingRepository" 45 -",
+  "getContainerHomeDirectory "container-1"",
+  "sendCommandToContainer "container-1" "sh -c \\"base64 -d > '/home/agenstra/.netrc'\\"" {"user":"agenstra"}",
+  "sendCommandToContainer "container-1" "chmod 600 '/home/agenstra/.netrc'" {"user":"agenstra"}",
+  "getContainerHomeDirectory "container-1"",
+  "sendCommandToContainer "container-1" "sh -c \\"mkdir -p -- '/home/agenstra/.config/assistant'\\"" -",
+  "sendCommandToContainer "container-1" "sh -c \\"chown -R agenstra:agenstra -- '/home/agenstra/.config/assistant'\\"" {"user":"0"}",
+  "sendCommandToContainer "container-1" ["git","clone","--","https://git.example.com/team/project.git","/app"] {"user":"agenstra","timeoutMs":3600000}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "agents.save "new" {"id":"<id 1>","name":"New","description":"First","handoffProfile":"Tests","hashedPassword":"<random>","containerId":"container-1","volumePath":"/opt/agents/<id 2>","agentType":"opencode","assistantServerPassword":"<random>","environmentVariableBaseline":"{}","isolationLevel":"standard","isolationSelection":{"automaticSelection":"standard","effectiveSelection":"standard","selectionSource":"automatic","selectedBy":null,"selectedAt":"<date>","capabilityRevision":"sha256:host"}}",
+  "socket "environmentProgress" "persisting" 70 -",
+  "socket "environmentProgress" "waitingForHealthy" 75 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "container-1" ["password"]",
+  "socket "environmentProgress" "finalizing" 95 -",
+  "isolation.recordRuntimeSuccess "standard"",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "startStreamingExec "container-1" "/app"",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "agent_graphs.findOne {"agentId":"<id 1>"}",
+  "socket "environmentProgress" "finalizing" 100 -",
+  "answer {"id":"<id 1>","name":"New","description":"First","handoffProfile":"Tests","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 3>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 3>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":{"automaticSelection":"standard","effectiveSelection":"standard","selectionSource":"automatic","selectedBy":null,"selectedAt":"<date>","capabilityRevision":"sha256:host"}},"createdAt":"<date>","updatedAt":"<date>","password":"<random>"}",
+]
+`;
+
+exports[`life of an environment leads one environment through its whole life 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "inspectContainerSummary "container-1"",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","prepare"] {"user":"0"}",
+  "putFilesIntoContainer "container-1" "/var/lib/agenstra-egress/staged" ["squid.conf","allow-domains.txt","allow-ips.txt","deny-domains.txt","deny-ips.txt","deny-url-patterns.txt","private-ips.txt","dnsmasq.conf","rules.v4","rules.v6","policy.json"]",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","apply"] {"user":"0"}",
+  "inspectContainerSummary "container-2"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"egressAppliedAt":"<date>","egressLastError":null}",
+  "inspectContainerSummary "container-1"",
+  "inspectContainerSummary "container-2"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "getContainerEnvironmentMap "container-2"",
+  "getEnvironmentApplyStrategy "container-2" -",
+  "socket "environmentProgress" "recreatingContainer" 0 -",
+  "socket "environmentProgress" "recreatingContainer" 0 -",
+  "updateContainer "container-2" {"env":{"HTTP_PROXY":"http://127.0.0.1:3128","HTTPS_PROXY":"http://127.0.0.1:3128","NO_PROXY":"localhost,127.0.0.1,::1","NODE_EXTRA_CA_CERTS":"<undefined>","KEY":"value","http_proxy":"http://127.0.0.1:3128","https_proxy":"http://127.0.0.1:3128","no_proxy":"localhost,127.0.0.1,::1"}}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.save "<id 1>" {"containerId":"container-3"}",
+  "assistant.invalidateConnections "<id 1>"",
+  "socket "environmentProgress" "waitingForHealthy" 55 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "container-3" []",
+  "socket "environmentProgress" "restoringGitCredentials" 85 -",
+  "getContainerEnvironmentMap "container-3"",
+  "getContainerHomeDirectory "container-3"",
+  "sendCommandToContainer "container-3" "sh -c \\"base64 -d > '/home/agenstra/.netrc'\\"" {"user":"agenstra"}",
+  "sendCommandToContainer "container-3" "chmod 600 '/home/agenstra/.netrc'" {"user":"agenstra"}",
+  "socket "environmentProgress" "finalizing" 90 -",
+  "agents.findOne {"id":"<id 1>"}",
+  "stopStreamingExec "container-2"",
+  "agents.findOne {"id":"<id 1>"}",
+  "startStreamingExec "container-3" "/app"",
+  "agent_graphs.findOne {"agentId":"<id 1>"}",
+  "--- stopAgent",
+  "agents.findOne {"id":"<id 1>"}",
+  "stopContainer "container-3"",
+  "stopContainer "container-1"",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "--- startAgent",
+  "agents.findOne {"id":"<id 1>"}",
+  "inspectContainerSummary "container-1"",
+  "startContainer "container-1"",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "startContainer "container-3"",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "container-3" []",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "--- restartAgent",
+  "agents.findOne {"id":"<id 1>"}",
+  "inspectContainerSummary "container-1"",
+  "restartContainer "container-1"",
+  "sendCommandToContainer "container-1" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "restartContainer "container-3"",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "container-3" []",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "--- deleteAgent",
+  "agents.findOne {"id":"<id 1>"}",
+  "stopStreamingExec "container-3"",
+  "deleteContainer "container-3"",
+  "deleteContainer "container-1"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.remove "<id 1>"",
+]
+`;
+
+exports[`life of an environment reading asks for all chats of a list at once 1`] = `
+[
+  "agents.find null",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>,<id 2>)"}",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer [{"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 3>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 3>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"},{"id":"<id 2>","name":"Two","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"chat","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<undefined>"}],"primaryChatId":"chat","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"sandboxed","runtime":"runsc-systrap","selection":null},"createdAt":"<undefined>","updatedAt":"<undefined>"}]",
+]
+`;
+
+exports[`life of an environment reading creates the first chat when it is missing 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":{"repositoryUrl":"https://git.example.com/a.git","setupMode":"clone"},"chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"failed","mode":"enforce","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment reading creates the first chat when it is missing 2`] = `"answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":{"repositoryUrl":"https://git.example.com/a.git","setupMode":"clone"},"chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"failed","mode":"enforce","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}"`;
+
+exports[`life of an environment reading lists no models without a container, and says what environments can have 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "answer {}",
+]
+`;
+
+exports[`life of an environment reading lists no models without a container, and says what environments can have 2`] = `"answer {"gitRepositoryUrl":"https://git.example.com/team/project.git","gitRepositorySetupMode":"clone","agentTypes":[{"type":"opencode","displayName":"Assistant","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true}}],"isolation":{"revision":"sha256:host","probedAt":null,"probing":false,"levels":{"standard":{"rank":1,"runtime":"runc","state":"ready"},"sandboxed":{"rank":2,"runtime":"runsc-systrap","state":"unsupported"},"sandboxed-kvm":{"rank":3,"runtime":"runsc-kvm","state":"unsupported"},"microvm":{"rank":4,"runtime":"runc","state":"unsupported"}},"recommendedLevel":"standard","availableLevels":["standard"]}}"`;
+
+exports[`life of an environment removing copes with errors 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "deleteContainer "worker"",
+  "deleteContainer "guard"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.remove "<id 1>"",
+  "answer -",
+]
+`;
+
+exports[`life of an environment removing never starts the container when the guard is missing 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "deleteContainer "worker"",
+  "deleteContainer "guard"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.remove "<id 1>"",
+  "answer -",
+]
+`;
+
+exports[`life of an environment removing never starts the container when the policy asks for a guard that was never created 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "deleteContainer "worker"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.remove "<id 1>"",
+  "answer -",
+]
+`;
+
+exports[`life of an environment removing takes the guard into account 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "deleteContainer "worker"",
+  "deleteContainer "guard"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.remove "<id 1>"",
+  "answer -",
+]
+`;
+
+exports[`life of an environment removing works without a container 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.remove "<id 1>"",
+  "answer -",
+]
+`;
+
+exports[`life of an environment removing works without a guard 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "deleteContainer "worker"",
+  "agents.findOne {"id":"<id 1>"}",
+  "agents.remove "<id 1>"",
+  "answer -",
+]
+`;
+
+exports[`life of an environment restarting copes with errors 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "inspectContainerSummary "guard"",
+  "restartContainer "guard"",
+  "sendCommandToContainer "guard" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "restartContainer "worker"",
+  "Error "restartContainer failed"",
+]
+`;
+
+exports[`life of an environment restarting never starts the container when the guard is missing 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "inspectContainerSummary "guard"",
+  "Error "Egress guard for agent <id 1> is missing; it will be recreated on the next config sync"",
+]
+`;
+
+exports[`life of an environment restarting never starts the container when the policy asks for a guard that was never created 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "Error "Agent <id 1> requires an egress guard (mode 'enforce') that is not provisioned yet; it will be provisioned on the next config sync"",
+]
+`;
+
+exports[`life of an environment restarting takes the guard into account 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "inspectContainerSummary "guard"",
+  "restartContainer "guard"",
+  "sendCommandToContainer "guard" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "restartContainer "worker"",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "worker" []",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"active","mode":"enforce","guardContainerId":"guard","policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment restarting works without a container 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment restarting works without a guard 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "restartContainer "worker"",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "worker" []",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment restarts all containers at the start, also when one fails 1`] = `
+[
+  "workspace_configuration_overrides.find null",
+  "removeContainersByImageNameSubstring ["agenstra-manager-vnc","agenstra-manager-ssh"]",
+  "agents.find [{"containerId":"not(isNull)"}]",
+  "renameContainerIfNeeded "worker" "agenstra-worker-<id 1>"",
+  "renameContainerIfNeeded "guard" "agenstra-egress-<id 1>"",
+  "renameContainerIfNeeded "worker-2" "agenstra-worker-<id 2>"",
+  "renameContainerIfNeeded "worker-3" "agenstra-worker-undefined"",
+  "agents.find [{"containerId":"not(isNull)"}]",
+  "inspectContainerSummary "guard"",
+  "restartContainer "guard"",
+  "sendCommandToContainer "guard" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "restartContainer "worker"",
+  "restartContainer "worker-2"",
+]
+`;
+
+exports[`life of an environment starting copes with errors 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "inspectContainerSummary "guard"",
+  "startContainer "worker"",
+  "Error "startContainer failed"",
+]
+`;
+
+exports[`life of an environment starting never starts the container when the guard is missing 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "inspectContainerSummary "guard"",
+  "Error "Egress guard for agent <id 1> is missing; it will be recreated on the next config sync"",
+]
+`;
+
+exports[`life of an environment starting never starts the container when the policy asks for a guard that was never created 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "Error "Agent <id 1> requires an egress guard (mode 'enforce') that is not provisioned yet; it will be provisioned on the next config sync"",
+]
+`;
+
+exports[`life of an environment starting takes the guard into account 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "inspectContainerSummary "guard"",
+  "startContainer "guard"",
+  "sendCommandToContainer "guard" ["/usr/local/bin/agenstra-egress","status"] {"user":"0"}",
+  "startContainer "worker"",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "worker" []",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"active","mode":"enforce","guardContainerId":"guard","policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment starting works without a container 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment starting works without a guard 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "startContainer "worker"",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "worker" []",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment stopping copes with errors 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "stopContainer "worker"",
+  "Error "stopContainer failed"",
+]
+`;
+
+exports[`life of an environment stopping never starts the container when the guard is missing 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "stopContainer "worker"",
+  "stopContainer "guard"",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"active","mode":"enforce","guardContainerId":"guard","policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment stopping never starts the container when the policy asks for a guard that was never created 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "stopContainer "worker"",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"inactive","mode":"enforce","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment stopping takes the guard into account 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "stopContainer "worker"",
+  "stopContainer "guard"",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"active","mode":"enforce","guardContainerId":"guard","policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment stopping works without a container 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment stopping works without a guard 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "stopContainer "worker"",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment warns when the assistant is not ready after a start, and after a restart 1`] = `
+[
+  "agents.findOne {"id":"<id 1>"}",
+  "startContainer "worker"",
+  "agents.findOne {"id":"<id 1>"}",
+  "assistant.waitForHealthy "<id 1>" "worker" []",
+  "agent_chat_sessions.findOne {"agentId":"<id 1>","kind":"primary"}",
+  "agents.findOne {"id":"<id 1>"}",
+  "agent_chat_sessions.save "new" {"agentId":"<id 1>","title":"Chat","kind":"primary","resumeSessionSuffix":""}",
+  "agent_chat_sessions.find {"agentId":"in(<id 1>)"}",
+  "answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}",
+]
+`;
+
+exports[`life of an environment warns when the assistant is not ready after a start, and after a restart 2`] = `"answer {"id":"<id 1>","name":"One","description":"<undefined>","agentType":"opencode","capabilities":{"transport":"<undefined>","supportsChat":true,"supportsStreaming":true,"supportsToolEvents":true,"supportsQuestions":true},"git":"<undefined>","chats":[{"id":"<id 2>","title":"Chat","kind":"primary","lastMessageAt":"<undefined>","createdAt":"<date>"}],"primaryChatId":"<id 2>","egress":{"status":"inactive","mode":"off","guardContainerId":null,"policyRevision":null,"appliedAt":null,"lastError":null},"isolation":{"level":"standard","runtime":"runc","selection":null},"createdAt":"<date>","updatedAt":"<date>"}"`;

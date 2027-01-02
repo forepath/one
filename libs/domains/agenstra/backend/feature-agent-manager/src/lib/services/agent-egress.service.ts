@@ -1,9 +1,10 @@
+import { AGENTS, type AgentsApi, type StoredAgent } from '@agenstra/agents-api';
 import {
   egressPolicyRequiresGuard,
   resolveEffectiveEgressPolicy,
   type EffectiveEgressPolicy,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Inject } from '@nestjs/common';
 
 import {
   EGRESS_GUARD_AGENT_LABEL,
@@ -21,8 +22,6 @@ import {
   resolveEgressGuardMemoryBytes,
 } from '../constants/egress-guard.constants';
 import type { AgentEgressStatusDto } from '../dto/agent-egress.dto';
-import { AgentEntity } from '../entities/agent.entity';
-import { AgentsRepository } from '../repositories/agents.repository';
 import { resolveAgentContextEgressAllows } from '../utils/agent-context-egress.utils';
 import {
   computeEgressPolicyRevision,
@@ -99,7 +98,7 @@ export class AgentEgressService {
   private statusChangedBroadcaster?: (agentId: string) => void;
 
   constructor(
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly dockerService: DockerService,
   ) {}
 
@@ -441,7 +440,7 @@ export class AgentEgressService {
    * namespace. Agents already inside a guard namespace keep the guard's last known good bundle.
    * The next successful sync recreates (and starts) the agent inside the guard namespace.
    */
-  private async stopUnguardedAgent(agent: AgentEntity, guardId: string | null): Promise<boolean> {
+  private async stopUnguardedAgent(agent: StoredAgent, guardId: string | null): Promise<boolean> {
     if (!agent.containerId) {
       return false;
     }
@@ -465,7 +464,7 @@ export class AgentEgressService {
   }
 
   /** Refuse to (re)start an agent outside a guard namespace while its policy requires one. */
-  private assertGuardNotRequired(agent: AgentEntity): void {
+  private assertGuardNotRequired(agent: StoredAgent): void {
     if (egressPolicyRequiresGuard(agent.egressPolicy)) {
       throw new Error(
         `Agent ${agent.id} requires an egress guard (mode '${agent.egressPolicy?.mode}') that is not provisioned yet; it will be provisioned on the next config sync`,
@@ -477,7 +476,7 @@ export class AgentEgressService {
    * After the guard was (re)started its network namespace is new: a running agent still holds the old
    * namespace (no interfaces → no traffic, fail closed) and must be restarted to join the new one.
    */
-  async refreshAgentNamespaceIfStale(agent: AgentEntity, guardId: string): Promise<boolean> {
+  async refreshAgentNamespaceIfStale(agent: StoredAgent, guardId: string): Promise<boolean> {
     if (!agent.containerId) {
       return false;
     }
@@ -502,7 +501,7 @@ export class AgentEgressService {
   }
 
   /** Start the guard (if any) before the agent container starts; refreshes stale namespaces. */
-  async beforeAgentStart(agent: AgentEntity): Promise<void> {
+  async beforeAgentStart(agent: StoredAgent): Promise<void> {
     const guardId = agent.egressGuardContainerId;
 
     if (!guardId) {
@@ -526,7 +525,7 @@ export class AgentEgressService {
   }
 
   /** Restart the guard before an agent restart (fresh namespace, re-activates the stored bundle). */
-  async beforeAgentRestart(agent: AgentEntity): Promise<void> {
+  async beforeAgentRestart(agent: StoredAgent): Promise<void> {
     const guardId = agent.egressGuardContainerId;
 
     if (!guardId) {
@@ -548,7 +547,7 @@ export class AgentEgressService {
   }
 
   /** Stop the guard after the agent stopped. */
-  async afterAgentStop(agent: AgentEntity): Promise<void> {
+  async afterAgentStop(agent: StoredAgent): Promise<void> {
     if (!agent.egressGuardContainerId) {
       return;
     }
@@ -561,7 +560,7 @@ export class AgentEgressService {
   }
 
   /** Remove the guard after the agent container was deleted. */
-  async afterAgentRemove(agent: AgentEntity): Promise<void> {
+  async afterAgentRemove(agent: StoredAgent): Promise<void> {
     if (agent.egressGuardContainerId) {
       await this.removeGuardContainer(agent.egressGuardContainerId);
     }
@@ -571,7 +570,7 @@ export class AgentEgressService {
    * Recreate a missing guard for an agent living in a dead namespace (manual `docker rm`, host cleanup)
    * and move the agent into the new namespace. Uses the stored policy; returns the new guard id.
    */
-  async recoverMissingGuard(agent: AgentEntity, secrets: Record<string, string> = {}): Promise<string | null> {
+  async recoverMissingGuard(agent: StoredAgent, secrets: Record<string, string> = {}): Promise<string | null> {
     if (!agent.containerId || !this.isEnabled()) {
       return null;
     }
@@ -628,7 +627,7 @@ export class AgentEgressService {
       return 0;
     }
 
-    const agents = await this.agentsRepository.findAllWithEgressGuards();
+    const agents = await this.agentsRepository.listWithEgressGuards();
     const referenced = new Set(agents.map((agent) => agent.egressGuardContainerId).filter(Boolean) as string[]);
     const cutoff = Date.now() - 10 * 60 * 1000;
     let removed = 0;
@@ -650,7 +649,7 @@ export class AgentEgressService {
   }
 
   /** Runtime status for API responses (cheap: DB only unless `live` is requested). */
-  async describe(agent: AgentEntity, live = false): Promise<AgentEgressStatusDto> {
+  async describe(agent: StoredAgent, live = false): Promise<AgentEgressStatusDto> {
     const policy = agent.egressPolicy ?? null;
     const base: AgentEgressStatusDto = {
       status: agent.egressStatus ?? 'inactive',
@@ -684,6 +683,6 @@ export class AgentEgressService {
 
   /** The same for callers that only know the environment. */
   async describeAgent(agentId: string): Promise<AgentEgressStatusDto> {
-    return await this.describe(await this.agentsRepository.findByIdOrThrow(agentId));
+    return await this.describe(await this.agentsRepository.getById(agentId));
   }
 }

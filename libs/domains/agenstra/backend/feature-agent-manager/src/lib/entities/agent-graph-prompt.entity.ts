@@ -3,9 +3,7 @@ import type {
   AgentGraphPromptSummary,
   AgentGraphReferenceKind,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-
-import { AgentEntity } from './agent.entity';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 /** Context references of one prompt (turn) of an environment: attached, available, used and modified elements. */
 @Entity('agent_graph_prompts')
@@ -17,10 +15,6 @@ export class AgentGraphPromptEntity {
 
   @Column({ name: 'agent_id', type: 'uuid' })
   agentId!: string;
-
-  @ManyToOne(() => AgentEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'agent_id' })
-  agent?: AgentEntity;
 
   @Column({ name: 'correlation_id', type: 'varchar', length: 128 })
   correlationId!: string;

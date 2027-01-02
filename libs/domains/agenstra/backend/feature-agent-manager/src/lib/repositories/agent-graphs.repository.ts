@@ -39,7 +39,7 @@ export class AgentGraphsRepository {
   /** Insert or update the given columns of an environment's row. */
   async upsert(
     agentId: string,
-    values: Partial<Omit<AgentGraphEntity, 'agentId' | 'agent' | 'createdAt' | 'updatedAt'>>,
+    values: Partial<Omit<AgentGraphEntity, 'agentId' | 'createdAt' | 'updatedAt'>>,
   ): Promise<void> {
     await this.repository.upsert({ agentId, ...values }, ['agentId']);
   }

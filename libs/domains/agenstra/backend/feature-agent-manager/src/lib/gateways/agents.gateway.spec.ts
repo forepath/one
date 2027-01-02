@@ -1,7 +1,17 @@
 import {
+  AGENT_DETAILS,
+  type AgentDetailsApi,
+  AGENTS,
+  ENVIRONMENT_PROGRESS,
+  type AgentsApi,
+  type StoredAgent,
+} from '@agenstra/agents-api';
+import {
   type AgentEventEnvelope,
   AgentProvider,
   AgentResponseObject,
+  ASSISTANTS,
+  type AssistantsApi,
   ChatFilter,
   FilterDirection,
 } from '@forepath/agenstra/backend/util-contributor-host';
@@ -9,20 +19,14 @@ import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 
-import { AgentEntity } from '../entities/agent.entity';
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
 import { ChatFilterFactory } from '../providers/chat-filter.factory';
-import { AgentsRepository } from '../repositories/agents.repository';
 import { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
-import { AgentConfigurationChangesService } from '../services/agent-configuration-changes.service';
 import { AgentGitStateBroadcastService } from '../services/agent-git-state-broadcast.service';
 import { AgentMessageEventsService } from '../services/agent-message-events.service';
 import { AgentMessagesService } from '../services/agent-messages.service';
 import { AgentSessionHydrationService } from '../services/agent-session-hydration.service';
 import { AgentTerminalsService } from '../services/agent-terminals.service';
-import { AgentsService } from '../services/agents.service';
 import { DockerService } from '../services/docker.service';
-import { EnvironmentProgressService } from '../services/environment-progress.service';
 import { PromptContextComposerService } from '../services/prompt-context-composer.service';
 import { WorkspaceChangeNotifierService } from '../services/workspace-change-notifier.service';
 
@@ -41,15 +45,14 @@ interface ChatPayload {
 
 describe('AgentsGateway', () => {
   let gateway: AgentsGateway;
-  let agentsService: jest.Mocked<AgentsService>;
-  let agentsRepository: jest.Mocked<AgentsRepository>;
+  let agentDetails: jest.Mocked<AgentDetailsApi>;
+  let agentsRepository: jest.Mocked<AgentsApi>;
   let dockerService: jest.Mocked<DockerService>;
   let agentMessagesService: jest.Mocked<AgentMessagesService>;
-  let agentProviderFactory: jest.Mocked<AgentProviderFactory>;
+  let agentProviderFactory: jest.Mocked<AssistantsApi>;
   let chatFilterFactory: jest.Mocked<ChatFilterFactory>;
   let mockServer: Partial<Server>;
   let mockSocket: Partial<Socket>;
-  let configSyncedBroadcaster: (agentId: string) => void;
   const mockPrimaryChatSession = {
     id: 'primary-chat-id',
     agentId: 'test-uuid-123',
@@ -60,7 +63,7 @@ describe('AgentsGateway', () => {
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
   };
-  const mockAgent: AgentEntity = {
+  const mockAgent: StoredAgent = {
     id: 'test-uuid-123',
     name: 'Test Agent',
     description: 'Test Description',
@@ -80,11 +83,12 @@ describe('AgentsGateway', () => {
     chats: [],
     primaryChatId: 'primary-chat-id',
   };
-  const mockAgentsService = {
-    verifyCredentials: jest.fn(),
-    findOne: jest.fn(),
+  const registerBroadcaster = jest.fn();
+  const mockAgentDetails = {
+    getDetails: jest.fn(),
   };
   const mockAgentsRepository = {
+    verifyCredentials: jest.fn(),
     findById: jest.fn(),
     findByName: jest.fn(),
   };
@@ -135,7 +139,7 @@ describe('AgentsGateway', () => {
     registerProvider: jest.fn(),
     hasProvider: jest.fn(),
     getRegisteredTypes: jest.fn(),
-  } as unknown as jest.Mocked<AgentProviderFactory>;
+  } as unknown as jest.Mocked<AssistantsApi>;
   const mockChatFilterFactory = {
     getFiltersByDirection: jest.fn().mockReturnValue([]),
     getAllFilters: jest.fn().mockReturnValue([]),
@@ -168,11 +172,11 @@ describe('AgentsGateway', () => {
       providers: [
         AgentsGateway,
         {
-          provide: AgentsService,
-          useValue: mockAgentsService,
+          provide: AGENT_DETAILS,
+          useValue: mockAgentDetails,
         },
         {
-          provide: AgentsRepository,
+          provide: AGENTS,
           useValue: mockAgentsRepository,
         },
         {
@@ -196,7 +200,7 @@ describe('AgentsGateway', () => {
           useValue: mockAgentChatSessionsService,
         },
         {
-          provide: AgentProviderFactory,
+          provide: ASSISTANTS,
           useValue: mockAgentProviderFactory,
         },
         {
@@ -215,15 +219,7 @@ describe('AgentsGateway', () => {
           provide: AgentGitStateBroadcastService,
           useValue: mockGitStateBroadcast,
         },
-        EnvironmentProgressService,
-        {
-          provide: AgentConfigurationChangesService,
-          useValue: {
-            registerConfigSyncedBroadcaster: (broadcaster: (agentId: string) => void) => {
-              configSyncedBroadcaster = broadcaster;
-            },
-          },
-        },
+        { provide: ENVIRONMENT_PROGRESS, useValue: { registerBroadcaster } },
         {
           provide: WorkspaceChangeNotifierService,
           useValue: {
@@ -239,11 +235,11 @@ describe('AgentsGateway', () => {
 
     gateway = module.get<AgentsGateway>(AgentsGateway);
     gateway.onModuleInit();
-    agentsService = module.get(AgentsService);
-    agentsRepository = module.get(AgentsRepository);
+    agentDetails = module.get(AGENT_DETAILS);
+    agentsRepository = module.get(AGENTS);
     dockerService = module.get(DockerService);
     agentMessagesService = module.get(AgentMessagesService);
-    agentProviderFactory = module.get(AgentProviderFactory);
+    agentProviderFactory = module.get(ASSISTANTS);
     chatFilterFactory = module.get(ChatFilterFactory);
 
     // Setup mock server
@@ -336,7 +332,7 @@ describe('AgentsGateway', () => {
     it('broadcasts applied config changes without requiring an agent login', () => {
       gateway.handleConnection(mockSocket as Socket);
 
-      configSyncedBroadcaster(mockAgent.id);
+      gateway.broadcastConfigurationApplied(mockAgent.id);
 
       expect(mockSocket.emit).toHaveBeenCalledWith(
         'opencodeConfigSynced',
@@ -344,7 +340,7 @@ describe('AgentsGateway', () => {
       );
     });
     it('emits environmentProgress to every connected socket and drops disconnected ones', () => {
-      const progressService = (gateway as any).environmentProgress as EnvironmentProgressService;
+      const [[broadcast]] = registerBroadcaster.mock.calls;
       const otherSocket = { id: 'other-socket', emit: jest.fn(), connected: true };
       const staleSocket = { id: 'stale-socket', emit: jest.fn(), connected: false };
 
@@ -352,7 +348,7 @@ describe('AgentsGateway', () => {
       (gateway as any).socketById.set(otherSocket.id, otherSocket);
       (gateway as any).socketById.set(staleSocket.id, staleSocket);
 
-      progressService.start({ operation: 'create', agentName: 'New Env', steps: [{ step: 'preparing', weight: 1 }] });
+      broadcast({ agentName: 'New Env', operation: 'create', status: 'running' });
 
       expect(mockSocket.emit).toHaveBeenCalledWith(
         'environmentProgress',
@@ -446,15 +442,15 @@ describe('AgentsGateway', () => {
   describe('handleLogin', () => {
     it('should authenticate successfully with UUID', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       const socketId = mockSocket.id || 'test-socket-id';
 
       await gateway.handleLogin({ agentId: mockAgent.id, password: 'password123' }, mockSocket as Socket);
 
       expect(agentsRepository.findById).toHaveBeenCalledWith(mockAgent.id);
-      expect(agentsService.verifyCredentials).toHaveBeenCalledWith(mockAgent.id, 'password123');
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgent.id);
+      expect(agentsRepository.verifyCredentials).toHaveBeenCalledWith(mockAgent.id, 'password123');
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgent.id);
       expect(mockSocket.emit).toHaveBeenCalledWith(
         'loginSuccess',
         expect.objectContaining({
@@ -472,8 +468,8 @@ describe('AgentsGateway', () => {
 
     it('should restore chat history as chatMessageBatch after successful login', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
 
       const mockMessages = [
         {
@@ -566,8 +562,8 @@ describe('AgentsGateway', () => {
 
     it('should handle agent messages with non-JSON strings (applies cleaning logic)', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
 
       const mockMessages = [
         {
@@ -609,8 +605,8 @@ describe('AgentsGateway', () => {
 
     it('should apply cleaning logic to agent messages during restoration (same as live)', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
 
       const mockMessages = [
         {
@@ -652,8 +648,8 @@ describe('AgentsGateway', () => {
 
     it('should handle empty chat history gracefully', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentMessagesService.getChatHistoryPageBefore.mockResolvedValue({ messages: [], hasMoreOlder: false } as any);
 
       await gateway.handleLogin({ agentId: mockAgent.id, password: 'password123' }, mockSocket as Socket);
@@ -686,8 +682,8 @@ describe('AgentsGateway', () => {
 
     it('should continue login even if chat history restoration fails', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentMessagesService.getChatHistoryPageBefore.mockRejectedValue(new Error('Database error'));
 
       const loggerWarnSpy = jest.spyOn(gateway['logger'], 'warn').mockImplementation();
@@ -716,8 +712,8 @@ describe('AgentsGateway', () => {
 
     it('should include filterResults in chatMessageBatch for filtered messages during restoration', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
 
       const mockMessages = [
         {
@@ -805,14 +801,14 @@ describe('AgentsGateway', () => {
     it('should authenticate successfully with agent name', async () => {
       agentsRepository.findById.mockResolvedValue(null);
       agentsRepository.findByName.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
 
       await gateway.handleLogin({ agentId: mockAgent.name, password: 'password123' }, mockSocket as Socket);
 
       expect(agentsRepository.findById).toHaveBeenCalledWith(mockAgent.name);
       expect(agentsRepository.findByName).toHaveBeenCalledWith(mockAgent.name);
-      expect(agentsService.verifyCredentials).toHaveBeenCalledWith(mockAgent.id, 'password123');
+      expect(agentsRepository.verifyCredentials).toHaveBeenCalledWith(mockAgent.id, 'password123');
       expect(mockSocket.emit).toHaveBeenCalledWith(
         'loginSuccess',
         expect.objectContaining({
@@ -853,13 +849,13 @@ describe('AgentsGateway', () => {
 
     it('should reject login with wrong password', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(false);
+      agentsRepository.verifyCredentials.mockResolvedValue(false);
       const loggerWarnSpy = jest.spyOn(gateway['logger'], 'warn').mockImplementation();
       const socketId = mockSocket.id || 'test-socket-id';
 
       await gateway.handleLogin({ agentId: mockAgent.id, password: 'wrong-password' }, mockSocket as Socket);
 
-      expect(agentsService.verifyCredentials).toHaveBeenCalledWith(mockAgent.id, 'wrong-password');
+      expect(agentsRepository.verifyCredentials).toHaveBeenCalledWith(mockAgent.id, 'wrong-password');
       expect(mockSocket.emit).toHaveBeenCalledWith(
         'loginError',
         expect.objectContaining({
@@ -904,7 +900,7 @@ describe('AgentsGateway', () => {
 
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       agentMessagesService.getChatHistory.mockResolvedValue([
         {
@@ -950,7 +946,7 @@ describe('AgentsGateway', () => {
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       // Store socket reference for broadcasting
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       // Mock chat history to return existing messages (so initialization is skipped)
       agentMessagesService.getChatHistory.mockResolvedValue([
@@ -986,7 +982,7 @@ describe('AgentsGateway', () => {
 
       await gateway.handleChat({ message: 'Hello, world!' }, mockSocket as Socket);
 
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgent.id);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgent.id);
       expect(loggerLogSpy).toHaveBeenCalledWith(`Agent ${mockAgent.name} (${mockAgent.id}) says: Hello, world!`);
       // Check user message emission - now uses socket.emit via broadcastToAgent
       expect(mockSocket.emit).toHaveBeenCalledWith(
@@ -1032,7 +1028,7 @@ describe('AgentsGateway', () => {
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       // Store socket reference for broadcasting
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       // Mock chat history to return existing messages (so initialization is skipped)
       agentMessagesService.getChatHistory.mockResolvedValue([
@@ -1097,7 +1093,7 @@ describe('AgentsGateway', () => {
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       // Store socket reference for broadcasting
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       // Mock chat history to return existing messages (so initialization is skipped)
       agentMessagesService.getChatHistory.mockResolvedValue([
@@ -1155,7 +1151,7 @@ describe('AgentsGateway', () => {
 
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       // Mock chat history to return existing messages (so initialization is skipped)
       agentMessagesService.getChatHistory.mockResolvedValue([
@@ -1207,7 +1203,7 @@ describe('AgentsGateway', () => {
 
       await gateway.handleChat({ message: '   ' }, mockSocket as Socket);
 
-      expect(agentsService.findOne).not.toHaveBeenCalled();
+      expect(agentDetails.getDetails).not.toHaveBeenCalled();
       expect(mockServer.emit).not.toHaveBeenCalled();
     });
 
@@ -1218,7 +1214,7 @@ describe('AgentsGateway', () => {
 
       await gateway.handleChat({ message: '\n\t  \n' }, mockSocket as Socket);
 
-      expect(agentsService.findOne).not.toHaveBeenCalled();
+      expect(agentDetails.getDetails).not.toHaveBeenCalled();
       expect(mockServer.emit).not.toHaveBeenCalled();
     });
 
@@ -1229,7 +1225,7 @@ describe('AgentsGateway', () => {
 
       await gateway.handleChat({} as ChatPayload, mockSocket as Socket);
 
-      expect(agentsService.findOne).not.toHaveBeenCalled();
+      expect(agentDetails.getDetails).not.toHaveBeenCalled();
       expect(mockServer.emit).not.toHaveBeenCalled();
     });
 
@@ -1237,7 +1233,7 @@ describe('AgentsGateway', () => {
       const socketId = mockSocket.id || 'test-socket-id';
 
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
-      agentsService.findOne.mockRejectedValue(new Error('Database error'));
+      agentDetails.getDetails.mockRejectedValue(new Error('Database error'));
       const loggerErrorSpy = jest.spyOn(gateway['logger'], 'error').mockImplementation();
 
       await gateway.handleChat({ message: 'Hello!' }, mockSocket as Socket);
@@ -1263,7 +1259,7 @@ describe('AgentsGateway', () => {
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       // Store socket reference for broadcasting
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       // Mock chat history to return existing messages (so initialization is skipped)
       agentMessagesService.getChatHistory.mockResolvedValue([
@@ -1390,7 +1386,7 @@ describe('AgentsGateway', () => {
 
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       agentMessagesService.getChatHistory.mockResolvedValue([
         {
@@ -1474,7 +1470,7 @@ describe('AgentsGateway', () => {
 
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       agentMessagesService.getChatHistory.mockResolvedValue([
         {
@@ -1569,7 +1565,7 @@ describe('AgentsGateway', () => {
 
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       agentMessagesService.getChatHistory.mockResolvedValue([
         {
@@ -1729,7 +1725,7 @@ describe('AgentsGateway', () => {
 
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       agentMessagesService.getChatHistory.mockResolvedValue([
         {
@@ -1833,7 +1829,7 @@ describe('AgentsGateway', () => {
 
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       agentMessagesService.getChatHistory.mockResolvedValue([
         {
@@ -1962,7 +1958,7 @@ describe('AgentsGateway', () => {
 
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       agentMessagesService.getChatHistory.mockResolvedValue([
         {
@@ -2103,7 +2099,7 @@ describe('AgentsGateway', () => {
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       // Store socket reference for broadcasting
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       // Mock chat history to return existing messages (so initialization is skipped)
       agentMessagesService.getChatHistory.mockResolvedValue([
@@ -2171,7 +2167,7 @@ describe('AgentsGateway', () => {
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       // Store socket reference for broadcasting
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       // Mock chat history to return existing messages (so initialization is skipped)
       agentMessagesService.getChatHistory.mockResolvedValue([
@@ -2222,7 +2218,7 @@ describe('AgentsGateway', () => {
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       // Store socket reference for broadcasting
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       agentsRepository.findById.mockResolvedValue(mockAgent);
       // Mock chat history to return existing messages (so initialization is skipped)
       agentMessagesService.getChatHistory.mockResolvedValue([
@@ -2274,7 +2270,7 @@ describe('AgentsGateway', () => {
         (gateway as any).authenticatedClients.set(otherSocketId, mockAgent.id);
         (gateway as any).socketById.set(otherSocketId, otherViewerSocket);
 
-        agentsService.findOne.mockResolvedValue(mockAgentResponse);
+        agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
         agentsRepository.findById.mockResolvedValue(mockAgent);
 
         agentMessagesService.getChatHistory.mockResolvedValue([
@@ -2358,7 +2354,7 @@ describe('AgentsGateway', () => {
         (gateway as any).authenticatedClients.set(otherSocketId, mockAgent.id);
         (gateway as any).socketById.set(otherSocketId, otherViewerSocket);
 
-        agentsService.findOne.mockResolvedValue(mockAgentResponse);
+        agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
         agentsRepository.findById.mockResolvedValue(mockAgent);
         agentMessagesService.getChatHistory.mockResolvedValue([
           {
@@ -2501,7 +2497,7 @@ describe('AgentsGateway', () => {
         (gateway as any).authenticatedClients.set(otherSocketId, mockAgent.id);
         (gateway as any).socketById.set(otherSocketId, otherViewerSocket);
 
-        agentsService.findOne.mockResolvedValue(mockAgentResponse);
+        agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
         agentsRepository.findById.mockResolvedValue(mockAgent);
 
         agentMessagesService.getChatHistory.mockResolvedValue([
@@ -2552,7 +2548,7 @@ describe('AgentsGateway', () => {
         (gateway as any).authenticatedClients.set(requesterSocketId, mockAgent.id);
         (gateway as any).socketById.set(requesterSocketId, mockSocket);
 
-        agentsService.findOne.mockResolvedValue(mockAgentResponse);
+        agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
         agentsRepository.findById.mockResolvedValue(mockAgent);
         agentMessagesService.getChatHistory.mockResolvedValue([
           {
@@ -2722,7 +2718,7 @@ describe('AgentsGateway', () => {
 
         (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
         (gateway as any).socketById.set(socketId, mockSocket);
-        agentsService.findOne.mockResolvedValue(mockAgentResponse);
+        agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
         agentsRepository.findById.mockResolvedValue(mockAgent);
         agentMessagesService.getChatHistory.mockResolvedValue([
           {
@@ -2793,7 +2789,7 @@ describe('AgentsGateway', () => {
 
         (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
         (gateway as any).socketById.set(socketId, mockSocket);
-        agentsService.findOne.mockResolvedValue(mockAgentResponse);
+        agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
         agentsRepository.findById.mockResolvedValue(mockAgent);
         agentMessagesService.getChatHistory.mockResolvedValue([
           {
@@ -2865,7 +2861,7 @@ describe('AgentsGateway', () => {
 
         (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
         (gateway as any).socketById.set(socketId, mockSocket);
-        agentsService.findOne.mockResolvedValue(mockAgentResponse);
+        agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
         agentsRepository.findById.mockResolvedValue(mockAgent);
         // Mock empty chat history (first message)
         agentMessagesService.getChatHistory.mockResolvedValue([] as any);
@@ -2903,7 +2899,7 @@ describe('AgentsGateway', () => {
 
         (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
         (gateway as any).socketById.set(socketId, mockSocket);
-        agentsService.findOne.mockResolvedValue(mockAgentResponse);
+        agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
         agentsRepository.findById.mockResolvedValue(mockAgent);
         // Mock existing chat history
         agentMessagesService.getChatHistory.mockResolvedValue([
@@ -2946,7 +2942,7 @@ describe('AgentsGateway', () => {
         (gateway as any).socketById.set(socketId, mockSocket);
         // Mark agent as already initialized
         (gateway as any).agentsWithFirstMessageSent.add(mockAgent.id);
-        agentsService.findOne.mockResolvedValue(mockAgentResponse);
+        agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
         agentsRepository.findById.mockResolvedValue(mockAgent);
         // Mock empty chat history (but agent already initialized)
         agentMessagesService.getChatHistory.mockResolvedValue([] as any);
@@ -2973,7 +2969,7 @@ describe('AgentsGateway', () => {
 
         (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
         (gateway as any).socketById.set(socketId, mockSocket);
-        agentsService.findOne.mockResolvedValue(mockAgentResponse);
+        agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
         agentsRepository.findById.mockResolvedValue(mockAgent);
         // Mock empty chat history (first message)
         agentMessagesService.getChatHistory.mockResolvedValue([] as any);
@@ -3014,7 +3010,7 @@ describe('AgentsGateway', () => {
 
         (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
         (gateway as any).socketById.set(socketId, mockSocket);
-        agentsService.findOne.mockResolvedValue(mockAgentResponse);
+        agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
         agentsRepository.findById.mockResolvedValue(mockAgent);
         // Mock empty chat history (first message)
         agentMessagesService.getChatHistory.mockResolvedValue([] as any);
@@ -3080,13 +3076,13 @@ describe('AgentsGateway', () => {
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       // Store socket reference for broadcasting
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       const loggerLogSpy = jest.spyOn(gateway['logger'], 'log').mockImplementation();
       const filePath = '/path/to/file.ts';
 
       await gateway.handleFileUpdate({ filePath }, mockSocket as Socket);
 
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgent.id);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgent.id);
       expect(loggerLogSpy).toHaveBeenCalledWith(
         `Agent ${mockAgent.name} (${mockAgent.id}) updated file ${filePath} on socket ${socketId}`,
       );
@@ -3130,7 +3126,7 @@ describe('AgentsGateway', () => {
           timestamp: expect.any(String),
         }),
       );
-      expect(agentsService.findOne).not.toHaveBeenCalled();
+      expect(agentDetails.getDetails).not.toHaveBeenCalled();
       expect(mockSocket.emit).not.toHaveBeenCalledWith('fileUpdateNotification', expect.any(Object));
     });
 
@@ -3152,7 +3148,7 @@ describe('AgentsGateway', () => {
           timestamp: expect.any(String),
         }),
       );
-      expect(agentsService.findOne).not.toHaveBeenCalled();
+      expect(agentDetails.getDetails).not.toHaveBeenCalled();
       expect(mockSocket.emit).not.toHaveBeenCalledWith('fileUpdateNotification', expect.any(Object));
     });
 
@@ -3162,7 +3158,7 @@ describe('AgentsGateway', () => {
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       // Store socket reference for broadcasting
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       const loggerLogSpy = jest.spyOn(gateway['logger'], 'log').mockImplementation();
       const filePath = '  /path/to/file.ts  ';
       const trimmedPath = '/path/to/file.ts';
@@ -3193,7 +3189,7 @@ describe('AgentsGateway', () => {
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
       // Store socket reference for broadcasting
       (gateway as any).socketById.set(socketId, mockSocket);
-      agentsService.findOne.mockRejectedValue(new Error('Database error'));
+      agentDetails.getDetails.mockRejectedValue(new Error('Database error'));
       const loggerErrorSpy = jest.spyOn(gateway['logger'], 'error').mockImplementation();
 
       await gateway.handleFileUpdate({ filePath: '/path/to/file.ts' }, mockSocket as Socket);
@@ -3226,7 +3222,7 @@ describe('AgentsGateway', () => {
       (gateway as any).socketById.set(socketId1, mockSocket1);
       (gateway as any).socketById.set(socketId2, mockSocket2);
 
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       const loggerLogSpy = jest.spyOn(gateway['logger'], 'log').mockImplementation();
       const filePath = '/path/to/file.ts';
 
@@ -3372,12 +3368,12 @@ describe('AgentsGateway', () => {
       const socketId = mockSocket.id || 'test-socket-id';
 
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       const loggerLogSpy = jest.spyOn(gateway['logger'], 'log').mockImplementation();
 
       await gateway.handleLogout(mockSocket as Socket);
 
-      expect(agentsService.findOne).toHaveBeenCalledWith(mockAgent.id);
+      expect(agentDetails.getDetails).toHaveBeenCalledWith(mockAgent.id);
       expect(loggerLogSpy).toHaveBeenCalledWith(
         `Agent ${mockAgent.name} (${mockAgent.id}) logged out from socket ${socketId}`,
       );
@@ -3401,7 +3397,7 @@ describe('AgentsGateway', () => {
       const socketId = mockSocket.id || 'test-socket-id';
 
       (gateway as any).authenticatedClients.set(socketId, mockAgent.id);
-      agentsService.findOne.mockRejectedValue(new Error('Database error'));
+      agentDetails.getDetails.mockRejectedValue(new Error('Database error'));
       const loggerWarnSpy = jest.spyOn(gateway['logger'], 'warn').mockImplementation();
 
       await gateway.handleLogout(mockSocket as Socket);
@@ -3433,7 +3429,7 @@ describe('AgentsGateway', () => {
 
       await gateway.handleLogout(mockSocket as Socket);
 
-      expect(agentsService.findOne).not.toHaveBeenCalled();
+      expect(agentDetails.getDetails).not.toHaveBeenCalled();
       expect(mockSocket.emit).toHaveBeenCalledWith(
         'logoutSuccess',
         expect.objectContaining({
@@ -3578,8 +3574,8 @@ describe('AgentsGateway', () => {
 
     it('should start stats broadcasting after successful login and send first stats immediately', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       (dockerService.getContainerStatus as jest.Mock).mockResolvedValue({ running: true });
       (dockerService.getContainerStats as jest.Mock).mockResolvedValue(mockStats);
 
@@ -3622,8 +3618,8 @@ describe('AgentsGateway', () => {
 
     it('should send stats periodically after login', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       (dockerService.getContainerStatus as jest.Mock).mockResolvedValue({ running: true });
       (dockerService.getContainerStats as jest.Mock).mockResolvedValue(mockStats);
 
@@ -3666,8 +3662,8 @@ describe('AgentsGateway', () => {
 
     it('should follow container replacements without requiring another login', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       (dockerService.getContainerStatus as jest.Mock).mockResolvedValue({ running: true });
       (dockerService.getContainerStats as jest.Mock).mockResolvedValue(mockStats);
 
@@ -3695,8 +3691,8 @@ describe('AgentsGateway', () => {
 
     it('should resume stats after a temporarily missing container', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       (dockerService.getContainerStatus as jest.Mock).mockResolvedValue({ running: true });
       (dockerService.getContainerStats as jest.Mock).mockResolvedValue(mockStats);
 
@@ -3721,8 +3717,8 @@ describe('AgentsGateway', () => {
       const agentWithoutContainer = { ...mockAgent, containerId: null };
 
       agentsRepository.findById.mockResolvedValue(agentWithoutContainer);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
 
       const socketId = mockSocket.id || 'test-socket-id';
 
@@ -3736,8 +3732,8 @@ describe('AgentsGateway', () => {
 
     it('should clean up stats interval on disconnect when no more authenticated clients', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       (dockerService.getContainerStatus as jest.Mock).mockResolvedValue({ running: true });
       (dockerService.getContainerStats as jest.Mock).mockResolvedValue(mockStats);
 
@@ -3761,8 +3757,8 @@ describe('AgentsGateway', () => {
 
     it('should clean up stats interval on logout when no more authenticated clients', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       (dockerService.getContainerStatus as jest.Mock).mockResolvedValue({ running: true });
       (dockerService.getContainerStats as jest.Mock).mockResolvedValue(mockStats);
 
@@ -3787,8 +3783,8 @@ describe('AgentsGateway', () => {
 
     it('should continue broadcasting even if stats fetch fails', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       (dockerService.getContainerStatus as jest.Mock).mockResolvedValue({ running: true });
       (dockerService.getContainerStats as jest.Mock).mockRejectedValue(new Error('Stats error'));
 
@@ -3809,8 +3805,8 @@ describe('AgentsGateway', () => {
 
     it('should broadcast container status and null stats when container is stopped', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       (dockerService.getContainerStatus as jest.Mock).mockResolvedValue({ running: false });
       (dockerService.getContainerStats as jest.Mock).mockResolvedValue(mockStats);
 
@@ -3839,8 +3835,8 @@ describe('AgentsGateway', () => {
 
     it('should not create duplicate intervals for the same agent', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
       (dockerService.getContainerStatus as jest.Mock).mockResolvedValue({ running: true });
       (dockerService.getContainerStats as jest.Mock).mockResolvedValue(mockStats);
 
@@ -3870,8 +3866,8 @@ describe('AgentsGateway', () => {
   describe('Connection State Recovery', () => {
     it('should restore chat history when socket is recovered (client clears store on reconnect)', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
 
       const mockMessages = [
         {
@@ -3926,8 +3922,8 @@ describe('AgentsGateway', () => {
 
     it('should skip chat history restoration when agent is already authenticated', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
 
       const socketId = mockSocket.id || 'test-socket-id';
 
@@ -3980,8 +3976,8 @@ describe('AgentsGateway', () => {
 
     it('should restore chat history for new login (not recovered, not already authenticated)', async () => {
       agentsRepository.findById.mockResolvedValue(mockAgent);
-      agentsService.verifyCredentials.mockResolvedValue(true);
-      agentsService.findOne.mockResolvedValue(mockAgentResponse);
+      agentsRepository.verifyCredentials.mockResolvedValue(true);
+      agentDetails.getDetails.mockResolvedValue(mockAgentResponse);
 
       const mockMessages = [
         {
@@ -4130,7 +4126,7 @@ describe('AgentsGateway', () => {
 
   describe('terminal', () => {
     beforeEach(() => {
-      mockAgentsService.verifyCredentials.mockResolvedValue(true);
+      mockAgentsRepository.verifyCredentials.mockResolvedValue(true);
       mockAgentsRepository.findById.mockResolvedValue(mockAgent);
       (gateway as any).authenticatedClients.set(mockSocket.id, mockAgent.id);
     });

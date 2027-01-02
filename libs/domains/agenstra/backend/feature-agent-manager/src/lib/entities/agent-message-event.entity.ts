@@ -10,7 +10,6 @@ import {
 } from 'typeorm';
 
 import { AgentChatSessionEntity } from './agent-chat-session.entity';
-import { AgentEntity } from './agent.entity';
 
 @Entity('agent_message_events')
 @Index(['agentId', 'correlationId', 'sequence'], { unique: true })
@@ -20,10 +19,6 @@ export class AgentMessageEventEntity {
 
   @Column({ type: 'uuid', name: 'agent_id' })
   agentId!: string;
-
-  @ManyToOne(() => AgentEntity, { onDelete: 'CASCADE', onUpdate: 'CASCADE' })
-  @JoinColumn({ name: 'agent_id' })
-  agent!: AgentEntity;
 
   @Column({ type: 'uuid', name: 'chat_session_id' })
   chatSessionId!: string;

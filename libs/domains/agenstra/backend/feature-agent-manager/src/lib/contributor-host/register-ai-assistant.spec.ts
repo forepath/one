@@ -1,11 +1,9 @@
 import {
   type AgentProvider,
   aiAssistant,
+  ASSISTANTS,
   defineAgenstraContributor,
 } from '@forepath/agenstra/backend/util-contributor-host';
-
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { listInstalledAssistants } from '../utils/installed-assistants.utils';
 
 import { checkManagerRegistrations } from './agenstra-manager-application';
 import { acceptAiAssistants } from './register-ai-assistant';
@@ -25,13 +23,14 @@ const registration = defineAgenstraContributor({
 });
 
 describe('assistants of contributors', () => {
-  it('can be used', () => {
-    const factory = new AgentProviderFactory();
+  it('are handed to the area `agents`', () => {
+    const registerProvider = jest.fn();
+    const get = jest.fn().mockReturnValue({ registerProvider });
 
-    acceptAiAssistants.register({ registration, get: () => factory as never }, assistant);
+    acceptAiAssistants.register({ registration, get }, assistant);
 
-    expect(factory.getProvider('acme')).toBe(assistant);
-    expect(listInstalledAssistants()).toEqual(['acme']);
+    expect(get).toHaveBeenCalledWith(ASSISTANTS);
+    expect(registerProvider).toHaveBeenCalledWith(assistant);
   });
 
   it('are accepted by the agent manager', () => {

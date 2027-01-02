@@ -1,9 +1,9 @@
-import { Injectable, Logger, NotFoundException, OnModuleDestroy } from '@nestjs/common';
+import { AGENT_ASSISTANTS, type AgentAssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
+import { Injectable, Logger, NotFoundException, OnModuleDestroy, Inject } from '@nestjs/common';
 import WebSocket = require('ws');
 
 import { VNC_WEBSOCKIFY_PORT } from '../constants/vnc.constants';
 
-import { AgentAssistantsService } from './agent-assistants.service';
 import { DockerService } from './docker.service';
 
 export interface VncBridgeCallbacks {
@@ -28,7 +28,7 @@ export class VncBridgeService implements OnModuleDestroy {
 
   constructor(
     private readonly dockerService: DockerService,
-    private readonly assistants: AgentAssistantsService,
+    @Inject(AGENT_ASSISTANTS) private readonly assistants: AgentAssistantsApi,
   ) {}
 
   onModuleDestroy(): void {

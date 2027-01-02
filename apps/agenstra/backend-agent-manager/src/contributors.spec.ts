@@ -1,6 +1,5 @@
 import {
   AGENSTRA_MANAGER_APPLICATION,
-  AgentProviderFactory,
   ChatFilterFactory,
   checkManagerRegistrations,
   DEFAULT_ASSISTANT_TYPE,
@@ -24,15 +23,19 @@ const TOKENS = [
   host.WAITING_LINES,
   host.MESSAGE_FILTER_RULES,
 ];
+const assistants: host.AgentProvider[] = [];
 
 @Global()
 @Module({
   providers: [
-    AgentProviderFactory,
+    {
+      provide: host.ASSISTANTS,
+      useValue: { registerProvider: (assistant: host.AgentProvider) => assistants.push(assistant) },
+    },
     ChatFilterFactory,
     ...TOKENS.map((provide) => ({ provide, useValue: { register: jest.fn() } })),
   ],
-  exports: [AgentProviderFactory, ChatFilterFactory, ...TOKENS],
+  exports: [host.ASSISTANTS, ChatFilterFactory, ...TOKENS],
 })
 class HostModule {}
 
@@ -55,14 +58,10 @@ describe('CONTRIBUTORS', () => {
 
     await module.init();
 
-    const assistants = module.get(AgentProviderFactory);
     const filters = module.get(ChatFilterFactory);
 
-    expect(assistants.getRegisteredTypes()).toEqual(['opencode']);
-    expect(assistants.getProvider(DEFAULT_ASSISTANT_TYPE).getDisplayName()).toBe('OpenCode');
-    // Agents from before keep working: unknown types get the default assistant.
-    expect(assistants.hasProvider('cursor')).toBe(true);
-    expect(assistants.getProvider('cursor').getType()).toBe('opencode');
+    expect(assistants.map((assistant) => assistant.getType())).toEqual([DEFAULT_ASSISTANT_TYPE]);
+    expect(assistants[0].getDisplayName()).toBe('OpenCode');
     expect(filters.hasFilter('message-filters-incoming')).toBe(true);
     expect(filters.hasFilter('message-filters-outgoing')).toBe(true);
     expect(filters.hasFilter('database-regex-incoming')).toBe(false);

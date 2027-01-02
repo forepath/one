@@ -1,3 +1,4 @@
+import { AGENTS, type AgentsApi } from '@agenstra/agents-api';
 import type { FilterResult } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   describeMessageFilterRule,
@@ -5,9 +6,7 @@ import {
   normalizeEffectiveMessageFilters,
   type EffectiveMessageFilterRule,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Injectable, Logger } from '@nestjs/common';
-
-import { AgentsRepository } from '../repositories/agents.repository';
+import { Injectable, Logger, Inject } from '@nestjs/common';
 
 /**
  * Per-agent chat message filter rules (layered agent configuration: global → workspace → environment).
@@ -18,7 +17,7 @@ export class AgentMessageFiltersService {
   private readonly logger = new Logger(AgentMessageFiltersService.name);
   private readonly cache = new Map<string, EffectiveMessageFilterRule[]>();
 
-  constructor(private readonly agentsRepository: AgentsRepository) {}
+  constructor(@Inject(AGENTS) private readonly agentsRepository: AgentsApi) {}
 
   /** Persist the effective rules for an agent (normalized; invalid rules are dropped). */
   async store(agentId: string, rules: unknown): Promise<EffectiveMessageFilterRule[]> {

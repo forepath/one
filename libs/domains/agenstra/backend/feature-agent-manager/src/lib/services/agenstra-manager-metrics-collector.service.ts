@@ -1,15 +1,14 @@
+import { DEFAULT_ASSISTANT_TYPE, type StoredAgent } from '@agenstra/agents-api';
 import { ISOLATION_LEVELS } from '@agenstra/containers-api';
 import { setGauge, shouldCollectOtelDbMetrics } from '@forepath/shared/backend/util-otel';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
 import { AGENT_CHAT_SESSION_KINDS } from '../constants/chat-session.constants';
 import { AgentChatSessionEntity } from '../entities/agent-chat-session.entity';
 import { AgentEgressEventEntity } from '../entities/agent-egress-event.entity';
 import { AgentMessageEntity } from '../entities/agent-message.entity';
-import { AgentEntity } from '../entities/agent.entity';
 
 const METER_NAME = 'forepath.agenstra';
 const POLL_INTERVAL_MS = 60_000;
@@ -24,8 +23,6 @@ export class AgenstraManagerMetricsCollectorService implements OnModuleInit, OnM
   private intervalHandle: NodeJS.Timeout | undefined;
 
   constructor(
-    @InjectRepository(AgentEntity)
-    private readonly agentRepository: Repository<AgentEntity>,
     @InjectRepository(AgentMessageEntity)
     private readonly messageRepository: Repository<AgentMessageEntity>,
     @InjectRepository(AgentEgressEventEntity)
@@ -50,6 +47,11 @@ export class AgenstraManagerMetricsCollectorService implements OnModuleInit, OnM
       clearInterval(this.intervalHandle);
       this.intervalHandle = undefined;
     }
+  }
+
+  /** By the name of the table, because the entity belongs to the area `agents`. */
+  private get agentRepository(): Repository<StoredAgent> {
+    return this.messageRepository.manager.getRepository<StoredAgent>('agents');
   }
 
   private async collectMetrics(): Promise<void> {

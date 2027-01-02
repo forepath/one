@@ -1,5 +1,7 @@
 import { posix } from 'node:path';
 
+import { AGENTS, type AgentsApi, DEFAULT_ASSISTANT_TYPE, type StoredAgent } from '@agenstra/agents-api';
+import { ASSISTANTS, type AssistantsApi } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   AGENSTRA_WORKSPACE_MOUNT_ROOT,
   type AgentContextEnvironmentSummary,
@@ -8,13 +10,9 @@ import {
   type AgentContextMountsResponse,
   type AgentHandoffAgentSummary,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, Inject } from '@nestjs/common';
 
 import { AGENT_VOLUME_HOST_ROOT } from '../constants/agent-context.constants';
-import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
-import type { AgentEntity } from '../entities/agent.entity';
-import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { AgentsRepository } from '../repositories/agents.repository';
 import type { AgentContextTicketRecord } from '../types/agent-context.types';
 
 import { AgentHandoffsApiService } from './agent-handoffs-api.service';
@@ -70,9 +68,9 @@ export class AgentWorkspaceMountsService {
   private readonly logger = new Logger(AgentWorkspaceMountsService.name);
 
   constructor(
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
     private readonly handoffs: AgentHandoffsApiService,
-    private readonly providerFactory: AgentProviderFactory,
+    @Inject(ASSISTANTS) private readonly providerFactory: AssistantsApi,
   ) {}
 
   /** Environments of the workspace with their mounts; optionally narrowed to the one `resolve` names. */
@@ -180,7 +178,7 @@ export class AgentWorkspaceMountsService {
     }
 
     const entities = new Map(
-      (await this.agentsRepository.findByIds(peers.map((peer) => peer.id))).map((entity) => [entity.id, entity]),
+      (await this.agentsRepository.listByIds(peers.map((peer) => peer.id))).map((entity) => [entity.id, entity]),
     );
 
     return {
@@ -189,7 +187,7 @@ export class AgentWorkspaceMountsService {
     };
   }
 
-  private selfMount(self: AgentEntity): AgentContextMountSummary {
+  private selfMount(self: StoredAgent): AgentContextMountSummary {
     return {
       ...this.mountFields(self.id, self.name, self.volumePath),
       ...(self.description ? { description: self.description } : {}),
@@ -200,7 +198,7 @@ export class AgentWorkspaceMountsService {
   }
 
   /** Metadata comes from the controller (workspace view); only the mount location is read locally. */
-  private peerMount(peer: AgentHandoffAgentSummary, entity: AgentEntity | undefined): AgentContextMountSummary {
+  private peerMount(peer: AgentHandoffAgentSummary, entity: StoredAgent | undefined): AgentContextMountSummary {
     return {
       ...this.mountFields(peer.id, peer.name, entity?.volumePath),
       ...(peer.description ? { description: peer.description } : {}),
@@ -222,7 +220,7 @@ export class AgentWorkspaceMountsService {
     };
   }
 
-  private workingDirectoryOf(agent: AgentEntity): string {
+  private workingDirectoryOf(agent: StoredAgent): string {
     try {
       return (
         this.providerFactory.getProvider(agent.agentType || DEFAULT_ASSISTANT_TYPE).getBasePath?.() ||

@@ -1,3 +1,4 @@
+import { AGENT_LIFECYCLE_HOOK_SOURCE, AGENTS } from '@agenstra/agents-api';
 import * as host from '@forepath/agenstra/backend/util-contributor-host';
 import { MODULE_METADATA } from '@nestjs/common/constants';
 
@@ -8,7 +9,7 @@ jest.mock('../modules/agents.module', () => ({ AgentsModule: class {} }));
 describe('AgentPlatformModule', () => {
   const read = (key: string): unknown[] => Reflect.getMetadata(key, AgentPlatformModule);
 
-  it('offers every token of the host API, each with an existing service behind it', () => {
+  it('offers every token of the host API, each with an existing service or area behind it', () => {
     const offers = read(MODULE_METADATA.PROVIDERS) as { provide: unknown; useExisting: unknown }[];
 
     expect(read(MODULE_METADATA.EXPORTS)).toEqual([
@@ -22,8 +23,12 @@ describe('AgentPlatformModule', () => {
       host.AGENT_EVENTS,
       host.WAITING_LINES,
       host.MESSAGE_FILTER_RULES,
+      AGENT_LIFECYCLE_HOOK_SOURCE,
     ]);
     expect(offers.map(({ provide }) => provide)).toEqual(read(MODULE_METADATA.EXPORTS));
-    expect(offers.every(({ useExisting }) => typeof useExisting === 'function')).toBe(true);
+    expect(offers.map(({ useExisting }) => useExisting).filter((service) => typeof service !== 'function')).toEqual([
+      AGENTS,
+      host.AGENT_CONFIGURATIONS,
+    ]);
   });
 });

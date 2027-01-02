@@ -1,3 +1,4 @@
+import { AGENTS, type AgentsApi } from '@agenstra/agents-api';
 import {
   AGENT_GRAPH_LIMITS,
   type AgentGraphDocument,
@@ -23,6 +24,7 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  Inject,
 } from '@nestjs/common';
 
 import {
@@ -37,7 +39,6 @@ import {
   parseAgentGraphQuery,
   parseAgentGraphRelativePath,
 } from '../dto/agent-graph.dto';
-import { AgentsRepository } from '../repositories/agents.repository';
 import { AgentGraphCollectorService } from '../services/agent-graph-collector.service';
 import { AgentGraphReferencesService } from '../services/agent-graph-references.service';
 import { AgentGraphService } from '../services/agent-graph.service';
@@ -53,7 +54,7 @@ export class AgentsGraphController {
     private readonly graphs: AgentGraphService,
     private readonly promptReferences: AgentGraphReferencesService,
     private readonly collector: AgentGraphCollectorService,
-    private readonly agentsRepository: AgentsRepository,
+    @Inject(AGENTS) private readonly agentsRepository: AgentsApi,
   ) {}
 
   /** One page of the environment graph (`offset` / `limit`; `nextOffset` names the next page). */

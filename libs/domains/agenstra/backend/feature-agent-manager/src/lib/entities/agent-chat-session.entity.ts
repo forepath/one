@@ -1,17 +1,6 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 import type { AgentChatSessionKind } from '../constants/chat-session.constants';
-
-import { AgentEntity } from './agent.entity';
 
 /**
  * User-visible chat session bound to an agent (environment).
@@ -25,10 +14,6 @@ export class AgentChatSessionEntity {
 
   @Column({ type: 'uuid', name: 'agent_id' })
   agentId!: string;
-
-  @ManyToOne(() => AgentEntity, { onDelete: 'CASCADE', onUpdate: 'CASCADE' })
-  @JoinColumn({ name: 'agent_id' })
-  agent!: AgentEntity;
 
   @Column({ type: 'varchar', length: 255, nullable: true, name: 'title' })
   title?: string | null;

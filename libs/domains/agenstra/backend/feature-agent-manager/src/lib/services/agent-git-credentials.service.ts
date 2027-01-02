@@ -1,7 +1,7 @@
+import { GitRepositorySetupMode } from '@agenstra/agents-api';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import * as sshpk from 'sshpk';
 
-import { GitRepositorySetupMode } from '../constants/git-repository-setup-mode';
 import { isSameGitRepositoryOrigin } from '../utils/git-repository-url.utils';
 
 import { DockerService } from './docker.service';

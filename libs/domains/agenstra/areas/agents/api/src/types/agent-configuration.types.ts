@@ -1,0 +1,52 @@
+import type { HostIsolationCapabilitiesDto } from '@agenstra/containers-api';
+
+import type { GitRepositorySetupMode } from '../constants/agents.constants';
+
+/**
+ * Capabilities advertised for an agent provider type.
+ */
+export interface AgentTypeCapabilities {
+  /**
+   * Wire transport used for agent messaging (see `AGENT_TRANSPORTS` of the host API).
+   */
+  transport?: 'opencode-http' | 'http';
+
+  supportsChat: boolean;
+  supportsStreaming: boolean;
+  supportsToolEvents: boolean;
+  supportsQuestions: boolean;
+}
+
+/**
+ * Agent type information with identifier, display name, and capabilities.
+ */
+export interface AgentTypeInfo {
+  /**
+   * The unique type identifier (e.g., 'acme')
+   */
+  type: string;
+
+  /**
+   * Human-readable display name (e.g., 'Acme')
+   */
+  displayName: string;
+
+  /**
+   * Feature flags for the provider (chat, streaming, transport, etc.).
+   */
+  capabilities: AgentTypeCapabilities;
+}
+
+/**
+ * DTO for configuration API responses.
+ * Contains configuration parameters exposed to clients.
+ */
+export interface ConfigResponseDto {
+  gitRepositoryUrl?: string;
+  gitRepositorySetupMode?: GitRepositorySetupMode;
+  agentTypes: AgentTypeInfo[];
+  /**
+   * Container isolation levels this agent manager host can run (from real runtime probes).
+   */
+  isolation?: HostIsolationCapabilitiesDto;
+}

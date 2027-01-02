@@ -46,12 +46,10 @@ This document provides a detailed breakdown of all system components, their resp
 
 **Key Components** (via `AgentsModule` from `@forepath/agenstra/backend`):
 
-- `AgentsController` - HTTP REST API for agent management
+- `AgentsController` - HTTP REST API for agent management (area `agents`, see [Agents](#agents))
 - `AgentsContextDeploymentsController` - Agent context bridge for the `agenstra_deployments_*` MCP tools (`/api/agent-context/deployments`, forwarded to the controller as `agentDeploymentRequest`)
-- `AgentsService` - Business logic for agents
 - `AgentsGateway` - WebSocket gateway for agent communication
 - `DockerService` - Container management and log streaming
-- `AgentProviderFactory` - Plugin-based agent provider system
 - `AgentEgressService`, `AgentEgressEventsCollectorService` and `AgentsEgressController` for the per-agent egress guard sidecar (`/api/agents/:id/egress`, `/api/egress/events`)
 - `IsolationCapabilitiesService` and `IsolationController` - Container isolation probes (`runc` / gVisor `runsc-systrap` / gVisor on KVM `runsc-kvm`, each gVisor level probed independently) and capability record (`/api/isolation`, `/api/isolation/probe`)
 
@@ -137,19 +135,36 @@ This document provides a detailed breakdown of all system components, their resp
 
 **Key Components**:
 
-- `AgentEntity` - Agent domain model
 - `AgentEnvironmentVariableEntity` - Per-agent environment variables
-- `AgentEgressEventEntity` - Aggregated egress guard decisions (agent entity also stores the effective `egressPolicy`, `messageFilters` and guard status)
-- Container isolation level and selection record on `AgentEntity` (`isolation_level`, `isolation_selection`)
+- `AgentEgressEventEntity` - Aggregated egress guard decisions (the table `agents` also stores the effective `egressPolicy`, `messageFilters` and guard status)
 - `AgentMessageEventEntity` - Structured agent message stream events
-- `AgentsRepository` - Data access layer
-- `AgentsService` - Business logic
+- `EgressOfAgentsService`, `ChatOfAgentsService` and others (`contributor-host/agents`) - What these areas do when something happens to an environment
 - `AgentsGateway` - WebSocket gateway
 - `DockerService` - Access to the area `containers` for the other services of this library
 - `AgentProvider` - Plugin interface for agent providers
 - `OpenCodeAgentProvider` - OpenCode agent implementation
 
 **Implementation**: Backend Agent Manager library
+
+### Agents
+
+**Location**: `libs/domains/agenstra/areas/agents`
+
+**Purpose**: Environments of the agent manager: create, change, start, stop and remove them, and bring a configuration into their container. An area of its own with two libraries:
+
+- `@agenstra/agents-api` - Stored columns, answers of the API, progress, and the hooks for other areas
+- `@agenstra/agents-manager` - Registered in the agent manager (`apps/agenstra/backend-agent-manager/src/areas.ts`)
+
+**Key Components**:
+
+- `AgentCreationService`, `AgentContainersService`, `AgentChangesService` - Create environments, start, stop, restart and remove them, change their name and description
+- `AgentsStartupService` - Restarts the containers of all environments when the agent manager starts
+- `AgentLifecycleService` - Calls the hooks of other areas in the order of `AGENT_LIFECYCLE_ORDER`. The egress guard comes before the container. When a hook is missing, the agent manager does not start
+- `AgentConfigurationChangesService` - Policy, proxy, certificates and variables of a configuration
+- `AssistantsService` - The assistants that contributors add
+- `AgentEntity` - Table `agents`, also with the isolation level and its selection (`isolation_level`, `isolation_selection`)
+
+Other areas inject interfaces such as `AGENTS`, `AGENT_DETAILS` and `ASSISTANTS`, never these classes. They take part in the life of an environment with `AGENT_LIFECYCLE_HOOKS`.
 
 ### Containers
 
