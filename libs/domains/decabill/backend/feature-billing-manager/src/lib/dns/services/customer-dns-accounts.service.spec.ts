@@ -68,6 +68,7 @@ describe('CustomerDnsAccountsService', () => {
     updatedAt: new Date(),
     ...overrides,
   });
+  const plans = { assertExists: jest.fn(), listNames: jest.fn(), listAccountModes: jest.fn() };
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -83,6 +84,7 @@ describe('CustomerDnsAccountsService', () => {
     audit.log.mockResolvedValue(undefined);
     service = new CustomerDnsAccountsService(
       dataSource as never,
+      plans,
       factory as never,
       {} as never,
       publisher as never,

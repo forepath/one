@@ -25,7 +25,6 @@ export class ServicePlanDnsZonesRepository {
   async findByZoneId(zoneId: string): Promise<ServicePlanDnsZoneEntity[]> {
     return await this.repository.find({
       where: { zoneId, tenantId: getRequiredTenantId() },
-      relations: { plan: true },
       order: { createdAt: 'ASC' },
     });
   }

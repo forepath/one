@@ -2,14 +2,13 @@ import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
   CUSTOMER_CLOUD_ACCOUNTS_MAX_PER_CUSTOMER,
   CUSTOMER_CLOUD_CREDENTIAL_MAX_LENGTH,
-  CustomerCloudAccountMode,
   CustomerCloudAccountStatus,
+  customerAccountLocked,
   CustomerCloudVerificationError,
   getProviderEnvDefaultFields,
   getProvisioningCredentials,
   type ProviderEnvDefaultField,
   providerKindOf,
-  resolveServiceTypeAllowedProviders,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
@@ -25,14 +24,8 @@ import {
 } from '@nestjs/common';
 import { DataSource, In, IsNull, Not, type EntityManager } from 'typeorm';
 
-import { ServicePlanEntity } from '../../entities/service-plan.entity';
-import { ServiceTypeEntity } from '../../entities/service-type.entity';
-import { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
-import { SubscriptionStatus } from '../../entities/subscription.entity';
 import { CloudAccountsEventsService } from '../../notifications/cloud-accounts/cloud-accounts-events.service';
-import { ProviderModuleRegistryService } from '../../services/provider-module-registry.service';
-import { ProviderRegistryService } from '../../services/provider-registry.service';
-import { ProvisioningDispatchService } from '../../services/provisioning-dispatch.service';
+import { ACCOUNT_PROVIDERS, ACCOUNT_SERVICE_TYPES, ACCOUNT_SERVICES } from '../constants/cloud-accounts.tokens';
 import type {
   CreateCustomerCloudAccountDto,
   CustomerCloudAccountChoiceDto,
@@ -48,7 +41,9 @@ import {
   CustomerCloudAccountEntity,
   CustomerCloudAccountServiceTypeEntity,
 } from '../entities/customer-cloud-account.entity';
-import { customerAccountLocked } from '../utils/customer-account-lock.utils';
+import type { AccountProvidersApi } from '../types/account-providers.types';
+import type { AccountServiceTypesApi } from '../types/account-service-types.types';
+import type { AccountServicesApi } from '../types/account-services.types';
 import { outboundAddresses } from '../utils/outbound-addresses.utils';
 
 import { CustomerCloudAccountNoticesService } from './customer-cloud-account-notices.service';
@@ -63,8 +58,6 @@ export interface CustomerCloudAccountActor {
 const MAX_LIST_LIMIT = 200;
 /** Re-verification after an operational failure at most once per account and window. */
 const REVERIFY_AFTER_FAILURE_WINDOW_MS = 10 * 60 * 1000;
-/** Subscription states whose services still run (block deletion, count as active). */
-const ENDED_SUBSCRIPTION_STATUSES = [SubscriptionStatus.CANCELED];
 
 /**
  * Customer cloud accounts: CRUD (customer self-service, admin read + lock), credential verification (on create,
@@ -80,9 +73,9 @@ export class CustomerCloudAccountsService {
     private readonly dataSource: DataSource,
     private readonly usersRepository: UsersRepository,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
-    private readonly providerRegistry: ProviderRegistryService,
-    private readonly providerModules: ProviderModuleRegistryService,
-    private readonly provisioningDispatch: ProvisioningDispatchService,
+    @Inject(ACCOUNT_PROVIDERS) private readonly providers: AccountProvidersApi,
+    @Inject(ACCOUNT_SERVICE_TYPES) private readonly serviceTypes: AccountServiceTypesApi,
+    @Inject(ACCOUNT_SERVICES) private readonly services: AccountServicesApi,
     private readonly credentials: CustomerCloudCredentialsService,
     @Optional() private readonly publisher?: CloudAccountsEventsService,
     @Optional() private readonly notices?: CustomerCloudAccountNoticesService,
@@ -92,8 +85,8 @@ export class CustomerCloudAccountsService {
 
   /** Providers customers can add accounts for (metadata flag + verification hook + provisioning). */
   supportedProviders(): CustomerCloudProviderOptionDto[] {
-    return this.providerRegistry
-      .getProviders()
+    return this.providers
+      .list()
       .filter((provider) => this.providerSupported(provider.id))
       .map((provider) => ({
         id: provider.id,
@@ -104,8 +97,8 @@ export class CustomerCloudAccountsService {
   }
 
   providerSupported(providerId: string): boolean {
-    const detail = this.providerRegistry.getProvider(providerId);
-    const module = this.providerModules.get(providerId);
+    const detail = this.providers.find(providerId);
+    const module = this.providers.findModule(providerId);
 
     return (
       detail?.supportsCustomerCloudAccounts === true &&
@@ -117,7 +110,7 @@ export class CustomerCloudAccountsService {
 
   /** Credential fields of a provider (its env default fields: what service types override on the platform). */
   credentialFields(providerId: string): ProviderEnvDefaultField[] {
-    const declared = this.providerRegistry.getProvider(providerId)?.envDefaultFields;
+    const declared = this.providers.find(providerId)?.envDefaultFields;
 
     return [...(declared?.length ? declared : getProviderEnvDefaultFields(providerId))];
   }
@@ -132,26 +125,12 @@ export class CustomerCloudAccountsService {
   }
 
   async eligibleServiceTypes(): Promise<CustomerCloudServiceTypeOptionDto[]> {
-    const tenantId = getRequiredTenantId();
-    const rows = await this.dataSource
-      .getRepository(ServiceTypeEntity)
-      .createQueryBuilder('st')
-      .where('st.tenant_id = :tenantId', { tenantId })
-      .andWhere('st.is_active = true')
-      .andWhere(
-        `EXISTS (SELECT 1 FROM billing_service_plans plan WHERE plan.service_type_id = st.id AND plan.tenant_id = :tenantId
-           AND plan.is_active = true AND plan.customer_cloud_account_mode <> :prohibited)`,
-        { prohibited: CustomerCloudAccountMode.PROHIBITED },
-      )
-      .orderBy('st.name', 'ASC')
-      .getMany();
+    const rows = await this.serviceTypes.listConnectable();
 
     return rows
       .map((row) => ({
-        id: row.id,
-        name: row.name,
-        description: row.description ?? null,
-        providerIds: resolveServiceTypeAllowedProviders(row).filter((id) => this.providerSupported(id)),
+        ...row,
+        providerIds: row.providerIds.filter((id) => this.providerSupported(id)),
       }))
       .filter((row) => row.providerIds.length > 0);
   }
@@ -190,8 +169,8 @@ export class CustomerCloudAccountsService {
     }
 
     if (options.kind === 'domain' || options.kind === 'server') {
-      const registrars = this.providerRegistry
-        .getProviders()
+      const registrars = this.providers
+        .list()
         .filter((provider) => provider.serviceKind === 'domain')
         .map((provider) => provider.id);
 
@@ -224,31 +203,8 @@ export class CustomerCloudAccountsService {
   /** Services that run in the account (newest first). */
   async listServices(userId: string, id: string): Promise<CustomerCloudAccountServiceDto[]> {
     const account = await this.findOwned(userId, id);
-    const rows: Array<Record<string, unknown>> = await this.dataSource.query(
-      `SELECT item.id AS item_id, item.display_name, item.hostname, item.provisioning_status,
-              item.left_in_customer_cloud_at, sub.id AS subscription_id, sub.number, sub.status, plan.name AS plan_name
-         FROM billing_subscription_items item
-         JOIN billing_subscriptions sub ON sub.id = item.subscription_id
-         JOIN billing_service_plans plan ON plan.id = sub.plan_id
-        WHERE item.customer_cloud_account_id = $1 AND sub.user_id = $2
-        ORDER BY item.created_at DESC
-        LIMIT 500`,
-      [account.id, account.userId],
-    );
 
-    return rows.map((row) => ({
-      subscriptionId: String(row['subscription_id']),
-      subscriptionNumber: (row['number'] as string | null) ?? null,
-      itemId: String(row['item_id']),
-      planName: String(row['plan_name'] ?? ''),
-      displayName: (row['display_name'] as string | null) ?? null,
-      hostname: (row['hostname'] as string | null) ?? null,
-      subscriptionStatus: String(row['status']),
-      provisioningStatus: String(row['provisioning_status']),
-      leftInCustomerCloudAt: row['left_in_customer_cloud_at']
-        ? new Date(row['left_in_customer_cloud_at'] as string).toISOString()
-        : null,
-    }));
+    return await this.services.list(account.id, account.userId);
   }
 
   // --- writes -------------------------------------------------------------------------------------------------------
@@ -415,7 +371,7 @@ export class CustomerCloudAccountsService {
     // Deleting and adding it again would undo the lock.
     if (entity.lockedAt) throw customerAccountLocked();
 
-    const live = await this.countLiveServices(entity.id);
+    const live = (await this.services.countLive([entity.id])).get(entity.id) ?? 0;
 
     if (live > 0) {
       throw new ConflictException({
@@ -425,10 +381,7 @@ export class CustomerCloudAccountsService {
     }
 
     await this.dataSource.transaction(async (manager) => {
-      await manager.query(
-        `UPDATE billing_subscription_items SET customer_cloud_account_id = NULL WHERE customer_cloud_account_id = $1`,
-        [entity.id],
-      );
+      await this.services.release(entity.id, manager);
       const result = await manager
         .getRepository(CustomerCloudAccountEntity)
         .delete({ id: entity.id, lockedAt: IsNull() });
@@ -646,7 +599,7 @@ export class CustomerCloudAccountsService {
     providerId: string,
     credentials: Record<string, string>,
   ): Promise<{ status: CustomerCloudAccountStatus; error?: string }> {
-    const module = this.providerModules.get(providerId);
+    const module = this.providers.findModule(providerId);
 
     if (!module?.verifyCredentials) {
       return { status: CustomerCloudAccountStatus.INVALID, error: CustomerCloudVerificationError.UNSUPPORTED };
@@ -707,17 +660,9 @@ export class CustomerCloudAccountsService {
     entity: CustomerCloudAccountEntity,
     credentials: Record<string, string>,
   ): Promise<void> {
-    const items = await this.dataSource
-      .getRepository(SubscriptionItemEntity)
-      .createQueryBuilder('item')
-      .innerJoin('item.subscription', 'sub')
-      .where('item.customer_cloud_account_id = :accountId', { accountId: entity.id })
-      .andWhere('item.provider_reference IS NOT NULL')
-      .andWhere('sub.status NOT IN (:...ended)', { ended: ENDED_SUBSCRIPTION_STATUSES })
-      .take(50)
-      .getMany();
+    const references = await this.services.listLiveServerReferences(entity.id);
 
-    if (!items.length) {
+    if (!references.length) {
       return;
     }
 
@@ -726,14 +671,14 @@ export class CustomerCloudAccountsService {
       this.credentials.providerDefaultsOfAccount({ credentials }),
     );
 
-    for (const item of items) {
+    for (const reference of references) {
       try {
-        const domains = this.providerModules.get(entity.providerId)?.domains;
-        const info = domains
-          ? await domains.getDomain(item.providerReference!, strict)
-          : await this.provisioningDispatch.getServerInfo(entity.providerId, item.providerReference!, strict);
+        const domains = this.providers.findModule(entity.providerId)?.domains;
+        const visible = domains
+          ? Boolean(await domains.getDomain(reference, strict))
+          : await this.providers.hasServer(entity.providerId, reference, strict);
 
-        if (!info) {
+        if (!visible) {
           throw new Error('not found');
         }
       } catch {
@@ -750,28 +695,12 @@ export class CustomerCloudAccountsService {
     entity: CustomerCloudAccountEntity,
     nextServiceTypeIds: string[],
   ): Promise<void> {
-    const rows: Array<{ service_type_id: string }> = await this.dataSource.query(
-      `SELECT DISTINCT item.service_type_id FROM billing_subscription_items item
-         JOIN billing_subscriptions sub ON sub.id = item.subscription_id
-        WHERE item.customer_cloud_account_id = $1 AND sub.status::text <> ALL($2::text[])`,
-      [entity.id, ENDED_SUBSCRIPTION_STATUSES],
-    );
+    const used = await this.services.listLiveServiceTypeIds(entity.id);
     const next = new Set(nextServiceTypeIds);
 
-    if (rows.some((row) => row.service_type_id && !next.has(row.service_type_id))) {
+    if (used.some((id) => !next.has(id))) {
       throw new ConflictException('Services of a removed service type still run in this cloud account');
     }
-  }
-
-  private async countLiveServices(accountId: string): Promise<number> {
-    const [row]: Array<{ count: string }> = await this.dataSource.query(
-      `SELECT COUNT(*)::text AS count FROM billing_subscription_items item
-         JOIN billing_subscriptions sub ON sub.id = item.subscription_id
-        WHERE item.customer_cloud_account_id = $1 AND sub.status::text <> ALL($2::text[])`,
-      [accountId, ENDED_SUBSCRIPTION_STATUSES],
-    );
-
-    return Number(row?.count ?? 0);
   }
 
   private async assertServiceTypes(providerId: string, serviceTypeIds: string[] | undefined): Promise<string[]> {
@@ -882,16 +811,9 @@ export class CustomerCloudAccountsService {
     const ids = rows.map((row) => row.id);
     const links = await this.dataSource
       .getRepository(CustomerCloudAccountServiceTypeEntity)
-      .find({ where: { accountId: In(ids) }, relations: { serviceType: true } });
-    const counts: Array<{ account_id: string; count: string }> = await this.dataSource.query(
-      `SELECT item.customer_cloud_account_id AS account_id, COUNT(*)::text AS count
-         FROM billing_subscription_items item
-         JOIN billing_subscriptions sub ON sub.id = item.subscription_id
-        WHERE item.customer_cloud_account_id = ANY($1::uuid[]) AND sub.status::text <> ALL($2::text[])
-        GROUP BY item.customer_cloud_account_id`,
-      [ids, ENDED_SUBSCRIPTION_STATUSES],
-    );
-    const countById = new Map(counts.map((row) => [row.account_id, Number(row.count)]));
+      .find({ where: { accountId: In(ids) } });
+    const names = await this.serviceTypes.listNames([...new Set(links.map((link) => link.serviceTypeId))]);
+    const countById = await this.services.countLive(ids);
 
     return rows.map((row) => {
       const own = links.filter((link) => link.accountId === row.id);
@@ -902,7 +824,7 @@ export class CustomerCloudAccountsService {
         userId: row.userId,
         name: row.name,
         providerId: row.providerId,
-        providerName: this.providerRegistry.getProvider(row.providerId)?.displayName ?? row.providerId,
+        providerName: this.providers.find(row.providerId)?.displayName ?? row.providerId,
         serviceKind: providerKindOf(row.providerId),
         status: row.status,
         lastVerifiedAt: row.lastVerifiedAt ? new Date(row.lastVerifiedAt).toISOString() : null,
@@ -912,7 +834,7 @@ export class CustomerCloudAccountsService {
         serviceTypeIds: own.map((link) => link.serviceTypeId),
         serviceTypes: own.map((link) => ({
           id: link.serviceTypeId,
-          name: link.serviceType?.name ?? link.serviceTypeId,
+          name: names.get(link.serviceTypeId) ?? link.serviceTypeId,
         })),
         credentialsConfigured: Object.fromEntries(
           fields.map((field) => [field.envKey, Boolean(row.credentials?.[field.envKey]?.trim())]),
@@ -979,12 +901,4 @@ export class CustomerCloudAccountsService {
       })
       .catch(() => undefined);
   }
-}
-
-/** Plans of the tenant that allow customer cloud accounts (internal checks). */
-export function planAllowsCustomerCloud(plan: Pick<ServicePlanEntity, 'customerCloudAccountMode'>): boolean {
-  return (
-    plan.customerCloudAccountMode === CustomerCloudAccountMode.OPTIONAL ||
-    plan.customerCloudAccountMode === CustomerCloudAccountMode.REQUIRED
-  );
 }

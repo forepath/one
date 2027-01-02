@@ -1,6 +1,5 @@
+import { CatalogPriceTargetType } from '@decabill/tax-currency-api';
 import { BadRequestException } from '@nestjs/common';
-
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 
 import { PlanBaseCurrencyService } from './plan-base-currency.service';
 import { PricingService } from './pricing.service';

@@ -56,4 +56,17 @@ describe('IntegratedStackRegistryService', () => {
     expect(() => registry.register({ key: 'custom', displayName: 'Custom' })).toThrow('Invalid integrated stack key');
     expect(() => registry.register({ key: 'Bad Key', displayName: 'Bad' })).toThrow('Invalid integrated stack key');
   });
+
+  it('makes child add-ons read-only when an external stack declares them', () => {
+    const registry = new IntegratedStackRegistryService();
+    const childAddons = [{ addonKey: 'dns', mandatory: true }];
+
+    registry.register({ key: 'built-in', displayName: 'Built in', childAddons });
+    registry.register({ key: 'external-stack', displayName: 'External', childAddons }, { external: true });
+    registry.register({ key: 'tab-only', displayName: 'Tab only' }, { external: true });
+
+    expect(registry.hasEditableChildAddons('built-in')).toBe(true);
+    expect(registry.hasEditableChildAddons('external-stack')).toBe(false);
+    expect(registry.hasEditableChildAddons('tab-only')).toBe(true);
+  });
 });

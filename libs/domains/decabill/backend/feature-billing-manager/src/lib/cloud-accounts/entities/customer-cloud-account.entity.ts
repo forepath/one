@@ -12,8 +12,6 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { ServiceTypeEntity } from '../../entities/service-type.entity';
-
 /**
  * A customer's own cloud provider account (e.g. one Hetzner Cloud project). Services of plans that allow customer
  * cloud accounts are provisioned and operated with these credentials instead of the platform account; the account is
@@ -92,8 +90,4 @@ export class CustomerCloudAccountServiceTypeEntity {
   @ManyToOne(() => CustomerCloudAccountEntity, (account) => account.serviceTypeLinks, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'account_id' })
   account?: CustomerCloudAccountEntity;
-
-  @ManyToOne(() => ServiceTypeEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'service_type_id' })
-  serviceType?: ServiceTypeEntity;
 }

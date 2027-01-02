@@ -81,15 +81,15 @@ import { referencesErrorMessage } from '../customer-references/references-error.
 import { DocumentNoteSummaryDirective } from '../documents/directives/document-note-summary.directive';
 import { DocumentTermsSummaryDirective } from '../documents/directives/document-terms-summary.directive';
 import { formatOfferInvoicing } from '../offer-invoicing/offer-invoicing.util';
-import {
-  buildCloudAccountSelections,
-  cloudAccountSelectionsComplete,
-} from '../plan-order-configurator/customer-cloud-order.util';
-import { OfferCloudAccountChoicesComponent } from '../plan-order-configurator/offer-cloud-account-choices/offer-cloud-account-choices.component';
 import { OfferLineStartPricesComponent } from '../shared/offer-line-start-prices/offer-line-start-prices.component';
 import { dbServerPaging } from '../shared/server-paging';
 import { openTabFromLink } from '../shared/tab-from-link';
 import { offerState } from '../shared/table-states';
+import {
+  buildCloudAccountSelections,
+  cloudAccountSelectionsComplete,
+} from '../subscriptions/plan-order-configurator/customer-cloud-order.util';
+import { OfferCloudAccountChoicesComponent } from '../subscriptions/plan-order-configurator/offer-cloud-account-choices/offer-cloud-account-choices.component';
 
 type CustomerOffersTab = 'pending' | 'history';
 

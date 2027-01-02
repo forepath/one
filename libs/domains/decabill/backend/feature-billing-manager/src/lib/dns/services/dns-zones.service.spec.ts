@@ -48,7 +48,7 @@ describe('DnsZonesService', () => {
       deleteByZoneId: jest.fn(),
     };
     notifications = { publishDnsZone: jest.fn() };
-    plans = { findByIdOrThrow: jest.fn().mockResolvedValue({ id: 'plan-1' }) };
+    plans = { assertExists: jest.fn(), listNames: jest.fn().mockResolvedValue(new Map([['plan-1', 'Small']])) };
     items = { countByDnsZoneId: jest.fn().mockResolvedValue(0) };
     users = { findByIdForTenant: jest.fn().mockResolvedValue({ id: 'user-1' }) };
     provider = {
@@ -305,7 +305,7 @@ describe('DnsZonesService', () => {
       allowCustomerSubdomains: true,
     });
     await service.setPlanOffers('zone-1', [{ planId: 'plan-1', labelMode: 'custom' }]);
-    expect(plans['findByIdOrThrow']).toHaveBeenCalledWith('plan-1');
+    expect(plans['assertExists']).toHaveBeenCalledWith('plan-1');
     expect(planZones['replaceForZone']).toHaveBeenCalledWith('zone-1', [{ planId: 'plan-1', labelMode: 'custom' }]);
 
     await expect(
@@ -369,7 +369,7 @@ describe('DnsZonesService', () => {
     });
 
     it('checks the plan before reading or writing offers', async () => {
-      mockOf(plans, 'findByIdOrThrow').mockRejectedValue(new NotFoundException());
+      mockOf(plans, 'assertExists').mockRejectedValue(new NotFoundException());
 
       await expect(service.getPlanZoneOffers('plan-x')).rejects.toBeInstanceOf(NotFoundException);
       await expect(service.setPlanZoneOffers('plan-x', [])).rejects.toBeInstanceOf(NotFoundException);

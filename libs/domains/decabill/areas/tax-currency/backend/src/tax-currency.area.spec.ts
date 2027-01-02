@@ -1,4 +1,14 @@
-import { EXCHANGE_RATES, OSS_THRESHOLD, TAX_CALCULATION, TAX_CONTEXT, VAT_IDS } from '@decabill/tax-currency-api';
+import {
+  CATALOG_PRICES,
+  CATALOG_PRICE_VIEWS,
+  CURRENCY_PRICING,
+  EUR_LIMITS,
+  EXCHANGE_RATES,
+  OSS_THRESHOLD,
+  TAX_CALCULATION,
+  TAX_CONTEXT,
+  VAT_IDS,
+} from '@decabill/tax-currency-api';
 
 import taxCurrency from './tax-currency.area';
 
@@ -11,6 +21,10 @@ describe('the area for taxes and currencies', () => {
       TAX_CONTEXT,
       OSS_THRESHOLD,
       VAT_IDS,
+      CATALOG_PRICES,
+      CURRENCY_PRICING,
+      CATALOG_PRICE_VIEWS,
+      EUR_LIMITS,
     ]);
   });
 

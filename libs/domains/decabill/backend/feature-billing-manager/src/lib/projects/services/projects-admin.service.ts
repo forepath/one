@@ -8,17 +8,16 @@ import {
   customerReferencesFromPayload,
   resolveCustomerNamesByUserId,
 } from '@decabill/profiles-api';
+import { CATALOG_PRICES, type CatalogPricesApi, CatalogPriceTargetType } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
+import { type CatalogPriceInputDto } from '@forepath/shared/backend/util-currency-input';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
-import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
-import type { CatalogPriceInputDto } from '../../dto/catalog-price.dto';
 import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
 import { mapProjectToSearchDocument } from '../../search/projects/projects-search-document.utils';
-import { CatalogPricesService } from '../../services/catalog-prices.service';
 import type {
   BillProjectTimeDto,
   BillProjectTimeResponseDto,
@@ -51,7 +50,7 @@ export class ProjectsAdminService {
     private readonly billingNotificationPublisher: ProjectsEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
     @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
-    @Optional() private readonly catalogPrices?: CatalogPricesService,
+    @Optional() @Inject(CATALOG_PRICES) private readonly catalogPrices?: CatalogPricesApi,
     @Optional() private readonly billingTerms?: ProjectBillingTermsService,
     @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency?: CustomerCurrenciesApi,
     @Optional() @Inject(CUSTOMER_REFERENCES) private readonly customerReferences?: CustomerReferencesApi,

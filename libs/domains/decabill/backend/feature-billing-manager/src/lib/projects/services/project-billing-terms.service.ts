@@ -1,13 +1,18 @@
 import { CUSTOMER_CURRENCIES, type CustomerCurrenciesApi } from '@decabill/profiles-api';
+import {
+  CATALOG_PRICES,
+  catalogPriceDecimals,
+  type CatalogPricesApi,
+  CatalogPriceTargetType,
+  roundToDecimals,
+} from '@decabill/tax-currency-api';
 import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
 import { currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Inject } from '@nestjs/common';
 import { type EntityManager } from 'typeorm';
 
-import { CatalogPriceTargetType, catalogPriceDecimals, roundToDecimals } from '../../constants/catalog-price.constants';
-import { CatalogPricesRepository } from '../../repositories/catalog-prices.repository';
-import { CurrencyPriceUnavailableException } from '../../services/currency-pricing.service';
 import type { ProjectEntity } from '../entities/project.entity';
 import { ProjectPricingModel } from '../entities/project.enums';
 
@@ -57,7 +62,7 @@ export interface ProjectBillingTermsResult {
 @Injectable()
 export class ProjectBillingTermsService {
   constructor(
-    private readonly catalogPrices: CatalogPricesRepository,
+    @Inject(CATALOG_PRICES) private readonly catalogPrices: CatalogPricesApi,
     @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency: CustomerCurrenciesApi,
   ) {}
@@ -72,11 +77,11 @@ export class ProjectBillingTermsService {
     const out = new Map<string, ProjectRatePrices>();
 
     for (const type of PROJECT_RATE_TARGET_TYPES) {
-      for (const row of await this.catalogPrices.findForTargets(type, projectIds)) {
-        const prices = out.get(row.targetId) ?? emptyRatePrices();
+      for (const [projectId, explicit] of await this.catalogPrices.listForTargets(type, projectIds)) {
+        const prices = out.get(projectId) ?? emptyRatePrices();
 
-        prices[type].push({ currency: row.currency, amount: Number(row.amount) });
-        out.set(row.targetId, prices);
+        prices[type].push(...explicit);
+        out.set(projectId, prices);
       }
     }
 

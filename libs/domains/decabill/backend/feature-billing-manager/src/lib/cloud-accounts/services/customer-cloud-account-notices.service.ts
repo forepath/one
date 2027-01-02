@@ -1,12 +1,11 @@
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
-import { ServicePlanEntity } from '../../entities/service-plan.entity';
-import type { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
-import { SubscriptionEntity } from '../../entities/subscription.entity';
 import { CloudAccountsEmailsService } from '../../notifications/cloud-accounts/cloud-accounts-emails.service';
-import { ProviderRegistryService } from '../../services/provider-registry.service';
+import { ACCOUNT_PROVIDERS, ACCOUNT_SERVICES } from '../constants/cloud-accounts.tokens';
 import { CustomerCloudAccountEntity } from '../entities/customer-cloud-account.entity';
+import type { AccountProvidersApi } from '../types/account-providers.types';
+import type { AccountServicesApi } from '../types/account-services.types';
 
 /**
  * Customer emails about cloud accounts (SERVICE routing group): rejected credentials, locks by staff and servers left
@@ -19,7 +18,8 @@ export class CustomerCloudAccountNoticesService {
 
   constructor(
     private readonly dataSource: DataSource,
-    private readonly providerRegistry: ProviderRegistryService,
+    @Inject(ACCOUNT_PROVIDERS) private readonly providers: AccountProvidersApi,
+    @Inject(ACCOUNT_SERVICES) private readonly services: AccountServicesApi,
     @Optional() private readonly email?: CloudAccountsEmailsService,
   ) {}
 
@@ -29,7 +29,7 @@ export class CustomerCloudAccountNoticesService {
     try {
       await this.email?.publishCustomerCloudAccountInvalid(account.userId, {
         accountName: account.name,
-        providerName: this.providerRegistry.getProvider(account.providerId)?.displayName ?? account.providerId,
+        providerName: this.providers.find(account.providerId)?.displayName ?? account.providerId,
       });
     } catch (error) {
       this.logger.warn(`Failed to send the cloud account notice: ${(error as Error).message}`);
@@ -43,7 +43,7 @@ export class CustomerCloudAccountNoticesService {
     try {
       await this.email?.publishCustomerAccountLock(`customer_cloud_account.${change}`, account.userId, {
         accountName: account.name,
-        providerName: this.providerRegistry.getProvider(account.providerId)?.displayName ?? account.providerId,
+        providerName: this.providers.find(account.providerId)?.displayName ?? account.providerId,
       });
     } catch (error) {
       this.logger.warn(`Failed to send the cloud account lock notice: ${(error as Error).message}`);
@@ -52,27 +52,22 @@ export class CustomerCloudAccountNoticesService {
 
   async serverLeftInCustomerCloud(
     subscription: { id: string },
-    item: Pick<SubscriptionItemEntity, 'customerCloudAccountId' | 'providerReference'>,
+    item: { customerCloudAccountId?: string | null; providerReference?: string | null },
   ): Promise<void> {
     try {
-      const fullSubscription = await this.dataSource
-        .getRepository(SubscriptionEntity)
-        .findOne({ where: { id: subscription.id } });
+      const details = await this.services.findSubscription(subscription.id);
 
-      if (!fullSubscription) {
+      if (!details) {
         return;
       }
 
-      const [account, plan] = await Promise.all([
-        item.customerCloudAccountId
-          ? this.dataSource
-              .getRepository(CustomerCloudAccountEntity)
-              .findOne({ where: { id: item.customerCloudAccountId } })
-          : null,
-        this.dataSource.getRepository(ServicePlanEntity).findOne({ where: { id: fullSubscription.planId } }),
-      ]);
+      const account = item.customerCloudAccountId
+        ? await this.dataSource
+            .getRepository(CustomerCloudAccountEntity)
+            .findOne({ where: { id: item.customerCloudAccountId } })
+        : null;
 
-      await this.email?.publishCustomerCloudServerLeft(fullSubscription, plan?.name ?? '', {
+      await this.email?.publishCustomerCloudServerLeft(details, details.planName, {
         accountName: account?.name ?? '',
         serverId: item.providerReference ?? '',
       });

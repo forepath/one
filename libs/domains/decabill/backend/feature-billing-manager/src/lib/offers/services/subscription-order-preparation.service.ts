@@ -20,15 +20,25 @@ import {
 import { DEFAULT_CURRENCY, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Optional, Inject } from '@nestjs/common';
 
-import type { CustomerCloudAccountEntity } from '../../cloud-accounts/entities/customer-cloud-account.entity';
-import { CustomerCloudAccountsService } from '../../cloud-accounts/services/customer-cloud-accounts.service';
-import { CustomerCloudCredentialsService } from '../../cloud-accounts/services/customer-cloud-credentials.service';
+import {
+  BILLING_BASE_PRICE_CONFIG_KEY,
+  BILLING_FIRST_BASE_PRICE_CONFIG_KEY,
+} from '../../catalog/constants/period-price.constants';
 import {
   addonPricingViewFor,
   ignoresInfrastructureBase,
   planPricingViewFor,
   priceVariantOf,
-} from '../../cloud-accounts/utils/customer-cloud-pricing.utils';
+} from '../../catalog/utils/customer-cloud-pricing.utils';
+import {
+  extractBillingBasePriceOverride,
+  extractFirstBillingBasePrice,
+  resolvePeriodTotalPrice,
+  resolveSubscriptionBillingBaseOverride,
+} from '../../catalog/utils/period-price.utils';
+import type { CustomerCloudAccountEntity } from '../../cloud-accounts/entities/customer-cloud-account.entity';
+import { CustomerCloudAccountsService } from '../../cloud-accounts/services/customer-cloud-accounts.service';
+import { CustomerCloudCredentialsService } from '../../cloud-accounts/services/customer-cloud-credentials.service';
 import type { CreateSubscriptionDto } from '../../dto/create-subscription.dto';
 import type { AddonEntity } from '../../entities/addon.entity';
 import { BillingIntervalType, type ServicePlanEntity } from '../../entities/service-plan.entity';
@@ -49,6 +59,7 @@ import { ProviderServerTypesService } from '../../services/provider-server-types
 import { ScriptService } from '../../services/script.service';
 import { NO_START_RATES, type OrderStartRates, StartRatesService } from '../../services/start-rates.service';
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
+import { stripPlatformControlledConfig } from '../../subscriptions/utils/requested-config.utils';
 import { assertAddonConfigsMatchSelection, assertAddonConfigsValid } from '../../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../../utils/addon-pricing.util';
 import { validateConfigSchema } from '../../utils/config-validation.utils';
@@ -75,20 +86,11 @@ import {
   stripServerTypeByProviderFromConfig,
   stripServerTypeFromRequestedConfig,
 } from '../../utils/provider-server-type.utils';
-import { stripPlatformControlledConfig } from '../../utils/requested-config.utils';
 import {
   applyResolvedProvisioningSelectionToConfig,
   resolveOrderProvisioningSelection,
 } from '../../utils/scripts/plan-provisioning-options.utils';
 import { normalizeProvisioningService } from '../../utils/scripts/script-dispatch.utils';
-import {
-  BILLING_BASE_PRICE_CONFIG_KEY,
-  BILLING_FIRST_BASE_PRICE_CONFIG_KEY,
-  extractBillingBasePriceOverride,
-  extractFirstBillingBasePrice,
-  resolvePeriodTotalPrice,
-  resolveSubscriptionBillingBaseOverride,
-} from '../../utils/server-type-billing.utils';
 
 export interface PreparedPlanOrderResult {
   effectiveConfig: Record<string, unknown>;

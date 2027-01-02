@@ -12,6 +12,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Optional,
   Param,
   ParseIntPipe,
@@ -26,11 +27,11 @@ import { UpdateScriptDto } from '../dto/update-script.dto';
 import { ScriptEntity } from '../entities/script.entity';
 import { ScriptsEventsService } from '../notifications/scripts/scripts-events.service';
 import { ScriptsRepository } from '../repositories/scripts.repository';
-import { AddonChildrenService } from '../services/addon-children.service';
+import { SCRIPT_CHILD_ADDONS, SCRIPT_USAGE } from '../scripts/constants/scripts.tokens';
+import type { ScriptChildAddonsApi } from '../scripts/types/script-child-addons.types';
+import type { ScriptUsageApi } from '../scripts/types/script-usage.types';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
-import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { ScriptService } from '../services/script.service';
-import { collectCustomScriptIdsFromPlanDefaults } from '../utils/scripts/plan-provisioning-options.utils';
 
 /** Fields of an integrated script that come from its integrated stack (code) and cannot be changed. */
 const INTEGRATED_LOCKED_FIELDS = [
@@ -58,9 +59,9 @@ export class ScriptsController {
   constructor(
     private readonly scriptsRepository: ScriptsRepository,
     private readonly scriptService: ScriptService,
-    private readonly addonChildren: AddonChildrenService,
-    @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
-    @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
+    private readonly integratedStackRegistry: IntegratedStackRegistryService,
+    @Inject(SCRIPT_CHILD_ADDONS) private readonly childAddons: ScriptChildAddonsApi,
+    @Inject(SCRIPT_USAGE) private readonly usage: ScriptUsageApi,
     @Optional() private readonly notifications?: ScriptsEventsService,
   ) {}
 
@@ -113,11 +114,7 @@ export class ScriptsController {
       environmentVariables,
     });
 
-    const childLists = await this.addonChildren.validateChildAddonLists(
-      null,
-      dto.childAddonIds ?? [],
-      dto.mandatoryChildAddonIds ?? [],
-    );
+    const childLists = await this.childAddons.validate(dto.childAddonIds ?? [], dto.mandatoryChildAddonIds ?? []);
     const row = await this.scriptsRepository.create({
       key: dto.key.trim(),
       name: dto.name.trim(),
@@ -196,7 +193,7 @@ export class ScriptsController {
 
     if (dto.isActive !== undefined) {
       if (dto.isActive === false && existing.isActive) {
-        await this.scriptService.assertNotReferencedByActivePlans(id);
+        await this.usage.assertNotOffered(id);
       }
 
       updatePayload.isActive = dto.isActive;
@@ -231,10 +228,7 @@ export class ScriptsController {
 
       if (!sameOsImagePatterns(compatibleOsImages, existing.compatibleOsImages ?? [])) {
         // Narrowing a script's compatibility must not leave an active plan offering it without a usable OS image.
-        await this.planOsImageValidation?.assertActivePlansStillValid(
-          (plan) => collectCustomScriptIdsFromPlanDefaults(plan.providerConfigDefaults).includes(existing.id),
-          { scripts: new Map([[existing.id, compatibleOsImages]]) },
-        );
+        await this.usage.assertPlansStayOrderable(existing.id, compatibleOsImages);
       }
 
       updatePayload.compatibleOsImages = compatibleOsImages;
@@ -263,7 +257,7 @@ export class ScriptsController {
       const mandatoryChildAddonIds =
         dto.mandatoryChildAddonIds ??
         (existing.mandatoryChildAddonIds ?? []).filter((childId) => childAddonIds.includes(childId));
-      const childLists = await this.addonChildren.validateChildAddonLists(null, childAddonIds, mandatoryChildAddonIds);
+      const childLists = await this.childAddons.validate(childAddonIds, mandatoryChildAddonIds);
 
       updatePayload.childAddonIds = childLists.childAddonIds;
       updatePayload.mandatoryChildAddonIds = childLists.mandatoryChildAddonIds;
@@ -286,7 +280,7 @@ export class ScriptsController {
       throw new BadRequestException('Integrated scripts cannot be deleted');
     }
 
-    await this.scriptService.assertNotReferencedByActivePlans(id);
+    await this.usage.assertNotOffered(id);
     await this.scriptsRepository.delete(id);
     this.notifications?.publishScript('script.deleted', existing);
   }
@@ -319,7 +313,7 @@ export class ScriptsController {
     if (dto.childAddonIds !== undefined || dto.mandatoryChildAddonIds !== undefined) {
       const stackKey = existing.moduleKey ?? '';
 
-      if (!this.addonChildren.isIntegratedStackEditable(stackKey)) {
+      if (!this.integratedStackRegistry.hasEditableChildAddons(stackKey)) {
         throw new BadRequestException(
           `Child addons of integrated stack "${stackKey}" are declared by its module and cannot be edited`,
         );
@@ -329,7 +323,7 @@ export class ScriptsController {
       const mandatoryChildAddonIds =
         dto.mandatoryChildAddonIds ??
         (existing.mandatoryChildAddonIds ?? []).filter((childId) => childAddonIds.includes(childId));
-      const childLists = await this.addonChildren.validateChildAddonLists(null, childAddonIds, mandatoryChildAddonIds);
+      const childLists = await this.childAddons.validate(childAddonIds, mandatoryChildAddonIds);
 
       updatePayload.childAddonIds = childLists.childAddonIds;
       updatePayload.mandatoryChildAddonIds = childLists.mandatoryChildAddonIds;
@@ -368,7 +362,7 @@ export class ScriptsController {
       childAddonIds: row.childAddonIds ?? [],
       mandatoryChildAddonIds: row.mandatoryChildAddonIds ?? [],
       compatibleOsImages: row.compatibleOsImages ?? [],
-      declaredChildAddons: await this.addonChildren.declaredChildLinksForScript(row),
+      declaredChildAddons: await this.childAddons.listDeclaredForScript(row.key),
       ...(includeDefaults && row.envDefaultValues ? { defaultValues: { ...row.envDefaultValues } } : {}),
       isActive: row.isActive,
       integrated: false,
@@ -385,7 +379,7 @@ export class ScriptsController {
    */
   private async mapIntegratedToResponse(row: ScriptEntity): Promise<ScriptResponseDto> {
     const stackKey = row.moduleKey ?? '';
-    const stack = stackKey ? this.integratedStackRegistry?.get(stackKey) : undefined;
+    const stack = stackKey ? this.integratedStackRegistry.get(stackKey) : undefined;
 
     return {
       id: row.id,
@@ -404,14 +398,14 @@ export class ScriptsController {
       childAddonIds: row.childAddonIds ?? [],
       mandatoryChildAddonIds: row.mandatoryChildAddonIds ?? [],
       compatibleOsImages: normalizeOsImagePatterns(stack?.compatibleOsImages),
-      declaredChildAddons: stack ? await this.addonChildren.declaredChildLinksForIntegratedStack(stackKey) : [],
+      declaredChildAddons: stack ? await this.childAddons.listDeclaredForStack(stackKey) : [],
       isActive: row.isActive,
       integrated: true,
       moduleKey: stackKey || null,
       moduleDisplayName: stack?.displayName ?? null,
-      external: this.integratedStackRegistry?.isExternal(stackKey) ?? false,
+      external: this.integratedStackRegistry.isExternal(stackKey),
       moduleAvailable: !!stack?.buildUserData,
-      childAddonsEditable: this.addonChildren.isIntegratedStackEditable(stackKey),
+      childAddonsEditable: this.integratedStackRegistry.hasEditableChildAddons(stackKey),
       productConfigFields: [...(stack?.productConfigFields ?? [])],
       authenticationMethods: [...(stack?.authenticationMethods ?? [])],
       capabilities: { consoleLink: stack?.capabilities?.consoleLink === true },

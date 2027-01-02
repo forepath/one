@@ -4,6 +4,8 @@ jest.mock('archiver', () => ({ ZipArchive: jest.fn() }));
 import { type FoundPayload, type JobEnqueuer, runWithTenantId } from '@forepath/shared/backend';
 
 import { DatevExportScope } from '../constants/datev-export.constants';
+import { ScriptPayloadCleanupRunner } from '../servers/jobs/script-payload-cleanup.job';
+import { ServerTeardownRetryFinder, ServerTeardownRetryRunner } from '../subscriptions/jobs/server-teardown-retry.job';
 
 import { AccountingCatchUpRunner } from './accounting-catch-up.job';
 import {
@@ -32,8 +34,6 @@ import { OpenPositionInvoiceFinder, OpenPositionInvoiceRunner } from './open-pos
 import { PlanPriceMigrateRunner } from './plan-price-migrate.job';
 import { PriceRecalcFinder, PriceRecalcRunner, resolvePriceRecalcRunDate } from './price-recalc.job';
 import { RenewalReminderFinder, RenewalReminderRunner } from './renewal-reminder.job';
-import { ScriptPayloadCleanupRunner } from './script-payload-cleanup.job';
-import { ServerTeardownRetryFinder, ServerTeardownRetryRunner } from './server-teardown-retry.job';
 import { SubscriptionBillingFinder, SubscriptionBillingRunner } from './subscription-billing.job';
 import { SubscriptionConfigChangeFinder, SubscriptionConfigChangeRunner } from './subscription-config-change.job';
 import { SubscriptionExpirationFinder, SubscriptionExpirationRunner } from './subscription-expiration.job';

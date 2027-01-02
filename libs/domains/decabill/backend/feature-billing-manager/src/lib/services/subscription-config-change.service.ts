@@ -9,11 +9,12 @@ import {
 import { DEFAULT_CURRENCY, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
+import { addonPricingViewFor, planPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
+import { resolveSubscriptionBillingBaseOverride } from '../catalog/utils/period-price.utils';
 import {
   CustomerCloudCredentialsService,
   resolveItemProviderDefaults,
 } from '../cloud-accounts/services/customer-cloud-credentials.service';
-import { addonPricingViewFor, planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { CONFIG_CHANGE_ERROR_CODES, throwConfigChangeBadRequest } from '../constants/config-change-error.constants';
 import type { ConfigChangeErrorCode } from '../constants/config-change-error.constants';
 import type {
@@ -60,7 +61,6 @@ import {
   assertServerTypeAllowed,
   normalizeAllowedServerTypes,
 } from '../utils/provider-server-type.utils';
-import { resolveSubscriptionBillingBaseOverride } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { AddonChildrenService } from './addon-children.service';

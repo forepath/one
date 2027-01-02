@@ -1,8 +1,8 @@
 import { TaxCategory } from '@decabill/tax-currency-api';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
 
 import { PromotionAdvantageType, PromotionRedemptionStatus } from '../constants/promotion.constants';
 
-import { CurrencyPriceUnavailableException } from './currency-pricing.service';
 import { PromotionApplicationService } from './promotion-application.service';
 
 describe('PromotionApplicationService', () => {

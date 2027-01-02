@@ -25,6 +25,9 @@ import {
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional, Inject } from '@nestjs/common';
 
+import { BILLING_BASE_PRICE_CONFIG_KEY } from '../catalog/constants/period-price.constants';
+import { resolvePeriodTotalPrice } from '../catalog/utils/period-price.utils';
+import { HostnameReservationService } from '../dns/services/hostname-reservation.service';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import type { BackorderResponseDto } from '../dto/backorder-response.dto';
 import { BackorderEntity, BackorderStatus } from '../entities/backorder.entity';
@@ -35,9 +38,12 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { ScriptDeliveryService } from '../servers/services/script-delivery.service';
+import { ignoreProviderPriceUnavailable } from '../servers/utils/provider-price.utils';
 import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
 import { describeShortages } from '../shop/services/inventory-reservation.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
+import { stripPlatformControlledConfig } from '../subscriptions/utils/requested-config.utils';
 import { validateConfigSchema } from '../utils/config-validation.utils';
 import {
   applyIntegratedStackOrderHooks,
@@ -61,23 +67,16 @@ import {
   stripServerTypeByProviderFromConfig,
   stripServerTypeFromRequestedConfig,
 } from '../utils/provider-server-type.utils';
-import { stripPlatformControlledConfig } from '../utils/requested-config.utils';
 import {
   applyResolvedProvisioningSelectionToConfig,
   resolveOrderProvisioningSelection,
 } from '../utils/scripts/plan-provisioning-options.utils';
 import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
-import {
-  BILLING_BASE_PRICE_CONFIG_KEY,
-  ignoreProviderPriceUnavailable,
-  resolvePeriodTotalPrice,
-} from '../utils/server-type-billing.utils';
 import { generateSshKeyPair } from '../utils/ssh-key.utils';
 import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-price-display.util';
 
 import { AvailabilityService } from './availability.service';
 import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
-import { HostnameReservationService } from './hostname-reservation.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { OsImageSelectionService } from './os-image-selection.service';
 import { PlanInfrastructurePriceService } from './plan-infrastructure-price.service';
@@ -86,7 +85,6 @@ import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.serv
 import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
-import { ScriptDeliveryService } from './script-delivery.service';
 import { ScriptDispatchService } from './script-dispatch.service';
 import { ScriptService } from './script.service';
 import { StartRatesService, subscriptionStartRateColumns } from './start-rates.service';

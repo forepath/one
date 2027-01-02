@@ -1,8 +1,6 @@
 import type { DnsLabelMode } from '@forepath/decabill/backend/util-contributor-host';
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { ServicePlanEntity } from '../../entities/service-plan.entity';
-
 import { DnsZoneEntity } from './dns-zone.entity';
 
 /** A platform zone a plan offers to the DNS Manager add-on for subdomains, with its label mode. */
@@ -17,10 +15,6 @@ export class ServicePlanDnsZoneEntity {
 
   @Column({ type: 'uuid', name: 'plan_id' })
   planId!: string;
-
-  @ManyToOne(() => ServicePlanEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'plan_id' })
-  plan?: ServicePlanEntity;
 
   @Column({ type: 'uuid', name: 'zone_id' })
   zoneId!: string;

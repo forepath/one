@@ -33,8 +33,8 @@ import {
 } from '../auth/billing-websocket.scopes';
 import { CartRealtimeService } from '../cart/services/cart-realtime.service';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { SubscriptionItemServerService } from '../services/subscription-item-server.service';
 import { SubscriptionService } from '../services/subscription.service';
+import { SubscriptionItemServerService } from '../subscriptions/services/subscription-item-server.service';
 import { getBillingUserIdFromSocketUser } from '../utils/billing-socket-user.utils';
 import {
   canonicalizeProvisioningService,

@@ -2,11 +2,11 @@ import { EMPTY_CUSTOMER_REFERENCES } from '@decabill/profiles-api';
 
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
+import { eurLimitsOf } from '../testing/prices.testing';
+import { currencyPricingOf } from '../testing/prices.testing';
 import { BILLING_CURRENCY_PRICING_CONFIG_KEY } from '../utils/subscription-currency-pricing.util';
 
 import { BillingScheduleService } from './billing-schedule.service';
-import { CurrencyPricingService } from './currency-pricing.service';
-import { EurLimitService } from './eur-limit.service';
 import { InvoiceCreationService } from './invoice-creation.service';
 import { PricingService } from './pricing.service';
 import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
@@ -40,7 +40,7 @@ describe('subscription billing per currency (order → open position → accumul
     const catalogPrices = { findForTargets: jest.fn().mockResolvedValue([]) };
     const pricingService = new PricingService();
     const currencyPricing = new SubscriptionCurrencyPricingService(
-      new CurrencyPricingService(catalogPrices as never, fx as never),
+      currencyPricingOf(catalogPrices, fx),
       pricingService,
       fx as never,
       { getServerTypes: jest.fn().mockResolvedValue([]) } as never,
@@ -117,7 +117,7 @@ describe('subscription billing per currency (order → open position → accumul
       meterBillingService as never,
       { raiseForSubscriptionPeriod: jest.fn() } as never,
       currencyPricing,
-      new EurLimitService(fx as never),
+      eurLimitsOf(fx),
     );
 
     return {

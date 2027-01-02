@@ -1,3 +1,10 @@
+import {
+  CatalogPriceTargetType,
+  CURRENCY_PRICING,
+  type CurrencyPricingApi,
+  CUSTOMER_CLOUD_CATALOG_TARGET,
+} from '@decabill/tax-currency-api';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
 import { isCustomerCloudVariant, type MeterAggregator } from '@forepath/decabill/backend/util-contributor-host';
 import type { OutputLanguage } from '@forepath/shared/backend';
 import {
@@ -6,9 +13,8 @@ import {
   normalizeCurrency,
   roundCurrencyAmount,
 } from '@forepath/shared/shared/util-currency';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
-import { CatalogPriceTargetType, CUSTOMER_CLOUD_CATALOG_TARGET } from '../constants/catalog-price.constants';
 import type { MeterHistorySeriesDto, SubscriptionMeterHistoryDto } from '../dto/meter-history.dto';
 import type { SubscriptionMeterSummaryDto } from '../dto/meter-response.dto';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
@@ -32,8 +38,6 @@ import {
   usageOfChargedPeriod,
 } from '../utils/meter-aggregation.util';
 import { formatMeterHistoryPeriodBucket, fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
-
-import { CurrencyPriceUnavailableException, CurrencyPricingService } from './currency-pricing.service';
 
 export type MeterChargeLine = {
   description: string;
@@ -88,7 +92,7 @@ export class MeterBillingService {
     private readonly addonMetersRepository: AddonMetersRepository,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
     private readonly usageRecordsRepository: UsageRecordsRepository,
-    @Optional() private readonly currencyPricing?: CurrencyPricingService,
+    @Optional() @Inject(CURRENCY_PRICING) private readonly currencyPricing?: CurrencyPricingApi,
   ) {}
 
   /**

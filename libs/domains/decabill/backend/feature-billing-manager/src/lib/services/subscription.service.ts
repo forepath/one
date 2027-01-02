@@ -24,13 +24,15 @@ import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, ConflictException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
+import { planPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
+import { buildBackorderRequestedConfigSnapshot, resolvePeriodTotalPrice } from '../catalog/utils/period-price.utils';
 import { CustomerCloudAccountsService } from '../cloud-accounts/services/customer-cloud-accounts.service';
 import {
   CustomerCloudCredentialsService,
   resolveItemCredentials,
 } from '../cloud-accounts/services/customer-cloud-credentials.service';
-import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { PromotionRedemptionContext } from '../constants/promotion.constants';
+import { HostnameReservationService } from '../dns/services/hostname-reservation.service';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import type { SubscriptionResponseDto } from '../dto/subscription-response.dto';
 import type { WithdrawalEligibilityDto, WithdrawalResultDto } from '../dto/withdrawal-policy.dto';
@@ -50,6 +52,8 @@ import { SubscriptionItemsRepository } from '../repositories/subscription-items.
 import { SubscriptionNumberSequencesRepository } from '../repositories/subscription-number-sequences.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { mapSubscriptionToSearchDocument } from '../search/subscriptions/subscriptions-search-document.utils';
+import { ScriptDeliveryService } from '../servers/services/script-delivery.service';
+import { ignoreProviderPriceUnavailable } from '../servers/utils/provider-price.utils';
 import { type DeliveryAddressSnapshot, OrderHandling } from '../shop/constants/shop.constants';
 import { describeShortages } from '../shop/services/inventory-reservation.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
@@ -61,11 +65,6 @@ import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { resolveProviderInfrastructureConfig } from '../utils/provider-infrastructure-config.utils';
 import { mirrorGeographyInConfig, resolveProvisioningRegion } from '../utils/provider-location.utils';
 import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
-import {
-  buildBackorderRequestedConfigSnapshot,
-  ignoreProviderPriceUnavailable,
-  resolvePeriodTotalPrice,
-} from '../utils/server-type-billing.utils';
 import { generateSshKeyPair } from '../utils/ssh-key.utils';
 import { mapSubscriptionItemToResponse } from '../utils/subscription-item-response.utils';
 import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-price-display.util';
@@ -77,7 +76,6 @@ import { AvailabilityService } from './availability.service';
 import { BackorderService } from './backorder.service';
 import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
 import { CancellationPolicyService } from './cancellation-policy.service';
-import { HostnameReservationService } from './hostname-reservation.service';
 import { IntegratedScriptCatalogService } from './integrated-script-catalog.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { MeterBillingService } from './meter-billing.service';
@@ -87,7 +85,6 @@ import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.serv
 import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
-import { ScriptDeliveryService } from './script-delivery.service';
 import { ScriptDispatchService } from './script-dispatch.service';
 import { ScriptService } from './script.service';
 import { SshExecutorService } from './ssh-executor.service';

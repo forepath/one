@@ -4,9 +4,9 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import type { InvoiceEntity } from '../entities/invoice.entity';
+import { eurLimitsOf } from '../testing/prices.testing';
 import { germanTaxCalculation } from '../testing/tax-calculation.testing';
 
-import { EurLimitService } from './eur-limit.service';
 import { InvoiceService } from './invoice.service';
 
 describe('InvoiceService', () => {
@@ -552,7 +552,7 @@ describe('InvoiceService', () => {
       // Positional dependencies are unused by mapToResponse; the last one is the EUR limit service.
       const withLimits = new (InvoiceService as unknown as new (...args: unknown[]) => InvoiceService)(
         ...Array.from({ length: 25 }, () => ({})),
-        new EurLimitService(fx as never),
+        eurLimitsOf(fx),
       );
       const invoice = {
         id: 'inv-usd',

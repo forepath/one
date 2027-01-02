@@ -1,5 +1,6 @@
 import { DOCUMENT_TERMS } from '@decabill/documents-api';
 import { CUSTOMER_CURRENCIES } from '@decabill/profiles-api';
+import { CURRENCY_PRICING } from '@decabill/tax-currency-api';
 import { TAX_CALCULATION, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import { registerProviderKind } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
@@ -9,7 +10,6 @@ import { DataSource } from 'typeorm';
 import { BillingIntervalType, ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlanPriceVariantsRepository } from '../repositories/service-plan-price-variants.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
-import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PricingService } from '../services/pricing.service';
@@ -61,7 +61,7 @@ describe('PublicServicePlanOfferingsController', () => {
   const currencyProviders = [
     CustomerCatalogPricingService,
     { provide: DataSource, useValue: { query: jest.fn() } },
-    { provide: CurrencyPricingService, useValue: currencyPricing },
+    { provide: CURRENCY_PRICING, useValue: currencyPricing },
     { provide: CUSTOMER_CURRENCIES, useValue: customerCurrency },
   ];
 

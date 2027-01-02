@@ -1,4 +1,5 @@
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { CUSTOMER_CLOUD_ACCOUNT_WRITE_THROTTLE } from '@forepath/decabill/backend/util-contributor-host';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -28,9 +29,6 @@ import {
   type CustomerCloudAccountServiceDto,
 } from '../dto/customer-cloud-account.dto';
 import { CustomerCloudAccountsService } from '../services/customer-cloud-accounts.service';
-
-/** Writes and verifications call the provider API: bounded per caller. */
-export const CUSTOMER_CLOUD_ACCOUNT_WRITE_THROTTLE = { default: { limit: 20, ttl: 60_000 } };
 
 function customerId(req: RequestWithUser): string {
   const user = getUserFromRequest(req);

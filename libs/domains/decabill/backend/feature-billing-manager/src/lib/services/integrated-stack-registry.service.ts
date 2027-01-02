@@ -38,6 +38,14 @@ export class IntegratedStackRegistryService {
     return this.externalKeys.has(key);
   }
 
+  /**
+   * External stacks that declare child add-ons in their code are read-only. All others use the child add-ons of their
+   * integrated script.
+   */
+  hasEditableChildAddons(key: string): boolean {
+    return !(this.isExternal(key) && (this.get(key)?.childAddons?.length ?? 0) > 0);
+  }
+
   get(key: string): IntegratedStackModule | undefined {
     return this.modules.get(key);
   }

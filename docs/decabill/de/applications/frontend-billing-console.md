@@ -157,7 +157,7 @@ Die Routen-Provider registrieren Facades und Reducer für:
 - `billingDashboardSocket` (Lebenszyklus der WebSocket-Verbindung und Status-Payloads)
 - `projectBoardSocket` (Lebenszyklus des Namespace `projects` und Board-Ereignisse)
 
-Die Effects rufen den HTTP-Client und den Socket-Dienst des Billing Managers auf; die vollständige Liste der Effects finden Sie in `billing-console.routes.ts`.
+Die Effects rufen den HTTP-Client und den Socket-Dienst des Billing Managers auf; die vollständige Liste der Effects finden Sie in `billing-console.routes.ts` und im Ordner `parts`.
 
 ## Befehle für die Entwicklung
 

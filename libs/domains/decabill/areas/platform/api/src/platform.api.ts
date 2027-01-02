@@ -2,6 +2,7 @@ import type { AuditLogEntry, AuditLogPage } from './types/audit-logs.types';
 import type { DocumentBranding } from './types/document-branding.types';
 import type { IssuerProfile } from './types/issuer.types';
 import type { DocumentLanguage, LanguageCarrier } from './types/output-language.types';
+import type { ProviderSettingsSource } from './types/provider-settings.types';
 
 /** Log of what administrators and jobs did. */
 export interface AuditLogsApi {
@@ -50,4 +51,13 @@ export interface OutputLanguageApi {
 
 export interface DocumentBrandingApi {
   getBranding(): DocumentBranding;
+}
+
+/** Settings that are only known when the providers and add-ons are loaded. */
+export interface ProviderSettingsApi {
+  /**
+   * Adds the settings to the settings page. Keys that concern the installation itself are refused, `knownKeys` are
+   * left as they are.
+   */
+  register(sources: readonly ProviderSettingsSource[], knownKeys: readonly string[]): Promise<void>;
 }

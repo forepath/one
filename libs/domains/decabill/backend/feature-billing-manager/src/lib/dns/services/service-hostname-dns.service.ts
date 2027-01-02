@@ -9,11 +9,11 @@ import { runWithTenantId } from '@forepath/shared/backend';
 import { isValidSubdomainHostname } from '@forepath/shared/backend/util-hostnames';
 import { Inject, Injectable, Logger, type OnApplicationBootstrap, Optional } from '@nestjs/common';
 
-import type { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
-import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
+import { DNS_SERVICES } from '../constants/dns.tokens';
 import type { DnsZoneEntity } from '../entities/dns-zone.entity';
 import { DnsProviderFactory } from '../providers/dns-provider.factory';
 import { DnsZonesRepository } from '../repositories/dns-zones.repository';
+import type { DnsServicesApi, ServiceHostname } from '../types/dns-services.types';
 
 /** Fallback base domain when neither a hostname zone nor `DNS_BASE_DOMAIN` is configured (historic default). */
 export const LEGACY_DEFAULT_BASE_DOMAIN = 'spirde.com';
@@ -48,7 +48,7 @@ export class ServiceHostnameDnsService implements OnApplicationBootstrap {
 
   constructor(
     private readonly zonesRepository: DnsZonesRepository,
-    private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
+    @Inject(DNS_SERVICES) private readonly services: DnsServicesApi,
     private readonly providerFactory: DnsProviderFactory,
     @Optional() @Inject(TENANTS) private readonly tenants?: TenantsApi,
   ) {}
@@ -123,7 +123,7 @@ export class ServiceHostnameDnsService implements OnApplicationBootstrap {
 
   /** Records the zone of a reserved hostname on the item (before provisioning, so teardown finds it). */
   async assignTarget(itemId: string, target: ServiceHostnameTarget): Promise<void> {
-    await this.subscriptionItemsRepository.updateDnsTarget(itemId, target.zone?.id ?? null, null);
+    await this.services.updateDnsTarget(itemId, target.zone?.id ?? null, null);
   }
 
   /**
@@ -159,14 +159,12 @@ export class ServiceHostnameDnsService implements OnApplicationBootstrap {
       proxied: false,
     });
 
-    await this.subscriptionItemsRepository.updateDnsTarget(itemId, target.zone?.id ?? null, record.id);
+    await this.services.updateDnsTarget(itemId, target.zone?.id ?? null, record.id);
     this.logger.log(`Created DNS A record ${name} -> ${ip}`);
   }
 
   /** Removes the hostname A record of an item (by stored record id, else by name). Throws on provider failures. */
-  async deleteHostnameRecord(
-    item: Pick<SubscriptionItemEntity, 'id' | 'hostname' | 'dnsZoneId' | 'dnsRecordRef'>,
-  ): Promise<void> {
+  async deleteHostnameRecord(item: ServiceHostname): Promise<void> {
     const hostname = item.hostname;
 
     if (!hostname || !isValidSubdomainHostname(hostname)) {
@@ -213,11 +211,11 @@ export class ServiceHostnameDnsService implements OnApplicationBootstrap {
     }
 
     // The record is gone: the item no longer pins the zone (zone deletion guard).
-    await this.subscriptionItemsRepository.updateDnsTarget(item.id, null, null);
+    await this.services.updateDnsTarget(item.id, null, null);
   }
 
   /** FQDN of an item's hostname (zone of the item, else the current hostname zone / legacy base domain). */
-  async getFqdn(item: Pick<SubscriptionItemEntity, 'hostname' | 'dnsZoneId'>): Promise<string | undefined> {
+  async getFqdn(item: Pick<ServiceHostname, 'hostname' | 'dnsZoneId'>): Promise<string | undefined> {
     if (!item.hostname) {
       return undefined;
     }

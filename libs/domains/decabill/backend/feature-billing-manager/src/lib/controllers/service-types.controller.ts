@@ -1,3 +1,4 @@
+import { CatalogPriceTargetType } from '@decabill/tax-currency-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import {
   allowedProvidersEqual,
@@ -39,9 +40,8 @@ import {
   Req,
 } from '@nestjs/common';
 
+import { ignoresInfrastructureBase, planPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
 import { CustomerCloudCredentialsService } from '../cloud-accounts/services/customer-cloud-credentials.service';
-import { ignoresInfrastructureBase, planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { CreateServiceTypeDto } from '../dto/create-service-type.dto';
 import { AttachedMeterResponseDto } from '../dto/meter-response.dto';
 import { AttachMeterDto, UpdateAttachedMeterDto } from '../dto/meter.dto';
@@ -51,6 +51,7 @@ import { ServiceTypeEntity } from '../entities/service-type.entity';
 import { CatalogEventsService } from '../notifications/catalog/catalog-events.service';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
+import { isUsablePrice } from '../servers/utils/provider-price.utils';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { MeterService } from '../services/meter.service';
@@ -64,7 +65,6 @@ import { ProviderServerTypesService } from '../services/provider-server-types.se
 import { withProvisioningServiceEnum } from '../utils/integrated-stack-order.utils';
 import { canViewInternalPricing } from '../utils/internal-pricing-visibility.util';
 import { allowsAnyServerType } from '../utils/provider-server-type.utils';
-import { isUsablePrice } from '../utils/server-type-billing.utils';
 
 @SignedIn()
 @Controller('service-types')

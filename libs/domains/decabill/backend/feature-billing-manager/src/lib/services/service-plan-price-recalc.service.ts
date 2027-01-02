@@ -9,7 +9,12 @@ import {
 } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
 
-import { ignoresInfrastructureBase, planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
+import { BILLING_BASE_PRICE_CONFIG_KEY } from '../catalog/constants/period-price.constants';
+import { ignoresInfrastructureBase, planPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
+import {
+  extractBillingBasePriceOverride,
+  resolveSubscriptionBillingBaseOverride,
+} from '../catalog/utils/period-price.utils';
 import { getStatutoryWithdrawalPeriodDays } from '../constants/withdrawal-policy.config';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
@@ -38,11 +43,6 @@ import {
   priceRecalcCarrySourceRef,
   priceRecalcPrimarySourceRef,
 } from '../utils/price-recalc-billing-source-ref.util';
-import {
-  BILLING_BASE_PRICE_CONFIG_KEY,
-  extractBillingBasePriceOverride,
-  resolveSubscriptionBillingBaseOverride,
-} from '../utils/server-type-billing.utils';
 import {
   BILLING_CURRENCY_PRICING_CONFIG_KEY,
   type SubscriptionCurrencyPricingSnapshot,

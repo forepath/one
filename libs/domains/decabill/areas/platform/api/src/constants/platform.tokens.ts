@@ -5,6 +5,7 @@ import type {
   DocumentBrandingApi,
   IssuerProfilesApi,
   OutputLanguageApi,
+  ProviderSettingsApi,
   TenantsApi,
 } from '../platform.api';
 import type { CapabilitiesSource } from '../types/capabilities.types';
@@ -15,6 +16,7 @@ export const TENANTS = areaApi<TenantsApi>('platform', 1, 'tenants');
 export const ISSUER_PROFILES = areaApi<IssuerProfilesApi>('platform', 1, 'issuer-profiles');
 export const OUTPUT_LANGUAGE = areaApi<OutputLanguageApi>('platform', 1, 'output-language');
 export const DOCUMENT_BRANDING = areaApi<DocumentBrandingApi>('platform', 1, 'document-branding');
+export const PROVIDER_SETTINGS = areaApi<ProviderSettingsApi>('platform', 1, 'provider-settings');
 
 /** What the application answers for the area. */
 export const PROFILE_LANGUAGES = areaToken<ProfileLanguagesApi>('platform', 'profile-languages');

@@ -8,6 +8,7 @@ import {
   TRUST_SCORES,
   type TrustScoresApi,
 } from '@decabill/profiles-api';
+import { EUR_LIMITS, type EurLimitsApi } from '@decabill/tax-currency-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
@@ -29,12 +30,11 @@ import { PaymentsEventsService } from '../notifications/payments/payments-events
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { PaymentAttemptsRepository } from '../repositories/payment-attempts.repository';
+import { unconvertedEurLimits } from '../utils/unconverted-eur-limits.utils';
 
 import { DocumentSettlementService } from './document-settlement.service';
-import { EurLimitService } from './eur-limit.service';
 
 /** Without the injected service (unit tests) limits compare unconverted amounts. */
-const UNCONVERTED_LIMITS = new EurLimitService();
 
 export interface AutoBillingSetupResult {
   setupUrl: string;
@@ -57,7 +57,7 @@ export class AutoBillingService {
     private readonly billingEmailPublisher: PaymentsEmailsService,
     @Inject(TRUST_SCORES) private readonly customerTrustScoreService: TrustScoresApi,
     private readonly documentSettlementService: DocumentSettlementService,
-    @Optional() private readonly eurLimits?: EurLimitService,
+    @Optional() @Inject(EUR_LIMITS) private readonly eurLimits?: EurLimitsApi,
     @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrencyService?: CustomerCurrenciesApi,
   ) {}
 
@@ -74,7 +74,7 @@ export class AutoBillingService {
       }
     }
 
-    return await (this.eurLimits ?? UNCONVERTED_LIMITS).meetsMinCheckoutPayment(balance, invoice.currency);
+    return await (this.eurLimits ?? unconvertedEurLimits).meetsMinCheckoutPayment(balance, invoice.currency);
   }
 
   get batchSizeLimit(): number {

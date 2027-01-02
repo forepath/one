@@ -2,8 +2,6 @@ import { CUSTOMER_EMAILS, type CustomerEmailsApi } from '@decabill/notifications
 import type { OutputLanguage } from '@forepath/shared/backend/util-i18n';
 import { Inject, Injectable } from '@nestjs/common';
 
-import type { SubscriptionEntity } from '../../entities/subscription.entity';
-
 import { CLOUD_ACCOUNTS_EMAIL_ROUTING } from './cloud-accounts-emails.constants';
 
 @Injectable()
@@ -37,7 +35,7 @@ export class CloudAccountsEmailsService {
 
   /** The subscription ended, but its server is still in the account of the customer. */
   async publishCustomerCloudServerLeft(
-    subscription: SubscriptionEntity,
+    subscription: { userId: string; number: string },
     planName: string,
     details: { accountName: string; serverId: string },
   ): Promise<void> {

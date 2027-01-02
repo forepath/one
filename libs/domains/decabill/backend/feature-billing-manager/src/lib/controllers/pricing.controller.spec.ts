@@ -1,4 +1,5 @@
 import { CUSTOMER_CURRENCIES } from '@decabill/profiles-api';
+import { CURRENCY_PRICING } from '@decabill/tax-currency-api';
 import { TAX_CALCULATION, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
@@ -11,7 +12,6 @@ import { ServiceTypesRepository } from '../repositories/service-types.repository
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonService } from '../services/addon.service';
-import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
@@ -119,7 +119,7 @@ describe('PricingController', () => {
         PlanInfrastructurePriceService,
         PlanPricingPreviewService,
         { provide: DataSource, useValue: { query: jest.fn() } },
-        { provide: CurrencyPricingService, useValue: currencyPricing },
+        { provide: CURRENCY_PRICING, useValue: currencyPricing },
         { provide: CUSTOMER_CURRENCIES, useValue: customerCurrency },
       ],
     }).compile();

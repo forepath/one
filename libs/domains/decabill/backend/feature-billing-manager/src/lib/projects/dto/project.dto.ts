@@ -1,3 +1,5 @@
+import { type CatalogPriceDto } from '@decabill/tax-currency-api';
+import { CatalogPriceInputDto } from '@forepath/shared/backend/util-currency-input';
 import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
@@ -18,7 +20,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { CatalogPriceInputDto, type CatalogPriceDto } from '../../dto/catalog-price.dto';
 import {
   CustomerReferencesField,
   CustomerReferencesInputDto,

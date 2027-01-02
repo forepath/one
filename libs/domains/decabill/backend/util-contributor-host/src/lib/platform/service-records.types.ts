@@ -96,3 +96,9 @@ export interface CustomerProviderAccountRecord {
   readonly providerId: string;
   readonly isActive: boolean;
 }
+
+/** What contributors see of an order in the shop. */
+export interface ArticleOrderRecord {
+  readonly id: string;
+  readonly orderNumber: string;
+}

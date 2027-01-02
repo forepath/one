@@ -10,6 +10,7 @@ import {
   TRUST_SCORES,
   type TrustScoresApi,
 } from '@decabill/profiles-api';
+import { EUR_LIMITS, type EurLimitsApi } from '@decabill/tax-currency-api';
 import {
   invoiceCountsTowardOssLedger,
   type LineItemInput,
@@ -52,10 +53,10 @@ import { recordDocumentIssued } from '../utils/billing-metrics.utils';
 import { type LocalizedText, renderLocalizedText } from '../utils/line-text.util';
 import { resolveManualSentAt } from '../utils/manual-delivery.util';
 import { roundMoney } from '../utils/settlement-state.util';
+import { unconvertedEurLimits } from '../utils/unconverted-eur-limits.utils';
 
 import { DocumentSettlementService } from './document-settlement.service';
 import { buildCreditNoteNumber } from './e-invoice-document-options';
-import { EurLimitService } from './eur-limit.service';
 import { InvoiceIssuanceService } from './invoice-issuance.service';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfService } from './invoice-pdf.service';
@@ -85,7 +86,6 @@ export interface CreateInvoiceDraftParams {
 }
 
 /** Without the injected service (unit tests) limits compare unconverted amounts. */
-const UNCONVERTED_LIMITS = new EurLimitService();
 
 @Injectable()
 export class InvoiceService {
@@ -115,7 +115,7 @@ export class InvoiceService {
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
-    @Optional() private readonly eurLimits?: EurLimitService,
+    @Optional() @Inject(EUR_LIMITS) private readonly eurLimits?: EurLimitsApi,
   ) {}
 
   async createAndIssue(params: CreateInvoiceDraftParams): Promise<{ invoiceRefId: string; invoiceNumber?: string }> {
@@ -906,7 +906,7 @@ export class InvoiceService {
     const belowMinimum =
       open &&
       balance > 0 &&
-      !(this.eurLimits ?? UNCONVERTED_LIMITS).meetsMinCheckoutPaymentSync(balance, invoice.currency);
+      !(this.eurLimits ?? unconvertedEurLimits).meetsMinCheckoutPaymentSync(balance, invoice.currency);
     const payable = open && balance > 0 && !belowMinimum && !isAutoPaymentBlocking(invoice.autoPaymentStatus);
     const previewable = invoice.status !== InvoiceStatus.DRAFT;
     const voided = invoice.status === InvoiceStatus.VOID;

@@ -162,17 +162,17 @@ import {
   offerInvoicingFormToDto,
   type OfferInvoicingFormModel,
 } from '../offer-invoicing/offer-invoicing.util';
-import {
-  buildCloudAccountSelections,
-  cloudAccountSelectionsComplete,
-} from '../plan-order-configurator/customer-cloud-order.util';
-import { OfferCloudAccountChoicesComponent } from '../plan-order-configurator/offer-cloud-account-choices/offer-cloud-account-choices.component';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import { billingDownloadErrorMessage } from '../shared/download-error';
 import { invoiceTaxItems } from '../shared/invoice-totals';
 import { OfferLineStartPricesComponent } from '../shared/offer-line-start-prices/offer-line-start-prices.component';
 import { dbServerPaging } from '../shared/server-paging';
 import { offerState } from '../shared/table-states';
+import {
+  buildCloudAccountSelections,
+  cloudAccountSelectionsComplete,
+} from '../subscriptions/plan-order-configurator/customer-cloud-order.util';
+import { OfferCloudAccountChoicesComponent } from '../subscriptions/plan-order-configurator/offer-cloud-account-choices/offer-cloud-account-choices.component';
 
 import {
   createEmptyOfferFormLine,

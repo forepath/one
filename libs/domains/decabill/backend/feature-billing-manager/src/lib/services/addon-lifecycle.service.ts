@@ -7,11 +7,11 @@ import {
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional, Inject } from '@nestjs/common';
 
+import { addonPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
 import {
   CustomerCloudCredentialsService,
   resolveItemCredentials,
 } from '../cloud-accounts/services/customer-cloud-credentials.service';
-import { addonPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { AddonEntity } from '../entities/addon.entity';
 import { ServicePlanEntity } from '../entities/service-plan.entity';
 import { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';

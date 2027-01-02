@@ -12,7 +12,7 @@ import {
   mergeChildAddonLinks,
   normalizeChildAddonLists,
   normalizeDeclaredChildAddons,
-  normalizeOsImagePatterns,
+  NO_PROVISIONING_OPTION_KEY,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
@@ -28,7 +28,6 @@ import {
   withPlanAllowedAddonIds,
 } from '../utils/plan-addons.utils';
 import {
-  NO_PROVISIONING_OPTION_KEY,
   resolveOrderProvisioningSelection,
   resolvePlanProvisioningOptions,
   type PlanProvisioningOption,
@@ -46,20 +45,6 @@ export const REQUIRED_BY_PROVISIONING = 'provisioning';
 
 /** Synchronous child lookup over a preloaded part of the addon graph. */
 export type ChildAddonResolver = (addonId: string) => ChildAddonLink[];
-
-export interface IntegratedStackChildAddonsView {
-  key: string;
-  displayName: string;
-  /** Loaded from DYNAMIC_INTEGRATED_STACK_MODULES. */
-  external: boolean;
-  /** False when an external stack declares its children in code (read-only). */
-  editable: boolean;
-  childAddonIds: string[];
-  mandatoryChildAddonIds: string[];
-  declaredChildAddons: ChildAddonLink[];
-  /** OS images the stack declares compatibility with (code-declared, read-only). Empty = every image. */
-  compatibleOsImages: string[];
-}
 
 /**
  * Child addons of catalog addons, scripts and integrated stacks: stored lists plus children declared by
@@ -166,16 +151,6 @@ export class AddonChildrenService {
     );
   }
 
-  /**
-   * External stacks that declare children in code are read-only; all other stacks use the child addons of their
-   * integrated script (billing_scripts row with provisioning mode `module`).
-   */
-  isIntegratedStackEditable(stackKey: string): boolean {
-    const module = this.integratedStackRegistry.get(stackKey);
-
-    return !(this.integratedStackRegistry.isExternal(stackKey) && (module?.childAddons?.length ?? 0) > 0);
-  }
-
   /** Children an integrated stack declares in code (resolved to active tenant addons). */
   async declaredChildLinksForIntegratedStack(stackKey: string): Promise<ChildAddonLink[]> {
     const module = this.integratedStackRegistry.get(stackKey);
@@ -191,7 +166,7 @@ export class AddonChildrenService {
       ? await this.resolveDeclaredChildAddons(module.childAddons, `Integrated stack "${stackKey}"`)
       : [];
 
-    if (!this.isIntegratedStackEditable(stackKey)) {
+    if (!this.integratedStackRegistry.hasEditableChildAddons(stackKey)) {
       return declared;
     }
 
@@ -204,74 +179,10 @@ export class AddonChildrenService {
   }
 
   /** The integrated script of a stack in the current tenant (null until the catalog registered it). */
-  async integratedScriptOf(stackKey: string): Promise<ScriptEntity | null> {
+  private async integratedScriptOf(stackKey: string): Promise<ScriptEntity | null> {
     const rows = await this.scriptsRepository.findByModuleKey(stackKey);
 
     return rows.find((row) => row.isIntegrated) ?? null;
-  }
-
-  async listIntegratedStacks(): Promise<IntegratedStackChildAddonsView[]> {
-    const settingsByKey = new Map(
-      (await this.scriptsRepository.findIntegrated())
-        .filter((row) => !!row.moduleKey)
-        .map((row) => [row.moduleKey as string, row]),
-    );
-    const views: IntegratedStackChildAddonsView[] = [];
-
-    for (const module of this.integratedStackRegistry.list()) {
-      const editable = this.isIntegratedStackEditable(module.key);
-      const declared = module.childAddons?.length
-        ? await this.resolveDeclaredChildAddons(module.childAddons, `Integrated stack "${module.key}"`)
-        : [];
-      const settings = editable ? settingsByKey.get(module.key) : undefined;
-      const lists = normalizeChildAddonLists(settings?.childAddonIds, settings?.mandatoryChildAddonIds);
-
-      views.push({
-        key: module.key,
-        displayName: module.displayName,
-        external: this.integratedStackRegistry.isExternal(module.key),
-        editable,
-        childAddonIds: lists.childAddonIds,
-        mandatoryChildAddonIds: lists.mandatoryChildAddonIds,
-        declaredChildAddons: declared,
-        compatibleOsImages: normalizeOsImagePatterns(module.compatibleOsImages),
-      });
-    }
-
-    return views.sort((a, b) => a.key.localeCompare(b.key));
-  }
-
-  async updateIntegratedStackChildAddons(
-    stackKey: string,
-    childAddonIds: unknown,
-    mandatoryChildAddonIds: unknown,
-  ): Promise<IntegratedStackChildAddonsView> {
-    if (!this.integratedStackRegistry.has(stackKey)) {
-      throw new BadRequestException(`Integrated stack "${stackKey}" is not registered`);
-    }
-
-    if (!this.isIntegratedStackEditable(stackKey)) {
-      throw new BadRequestException(
-        `Child addons of integrated stack "${stackKey}" are declared by its module and cannot be edited`,
-      );
-    }
-
-    const lists = await this.validateChildAddonLists(null, childAddonIds, mandatoryChildAddonIds);
-    const script = await this.integratedScriptOf(stackKey);
-
-    if (!script) {
-      throw new BadRequestException(`Integrated stack "${stackKey}" has no integrated script yet`);
-    }
-
-    await this.scriptsRepository.update(script.id, lists);
-
-    const view = (await this.listIntegratedStacks()).find((entry) => entry.key === stackKey);
-
-    if (!view) {
-      throw new BadRequestException(`Integrated stack "${stackKey}" is not registered`);
-    }
-
-    return view;
   }
 
   async childLinksForProvisioningOption(option: PlanProvisioningOption): Promise<ChildAddonLink[]> {

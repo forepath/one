@@ -1,10 +1,12 @@
 import { DeliveryTermsCode, DOCUMENT_TERMS } from '@decabill/documents-api';
 import { CUSTOMER_CURRENCIES } from '@decabill/profiles-api';
+import { CATALOG_PRICE_VIEWS, CATALOG_PRICES, CURRENCY_PRICING } from '@decabill/tax-currency-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 
+import { PlanProvisioningService } from '../catalog/services/plan-provisioning.service';
 import { CreateServicePlanDto } from '../dto/create-service-plan.dto';
 import { UpdateServicePlanDto } from '../dto/update-service-plan.dto';
 import { BillingIntervalType, ServicePlanEntity } from '../entities/service-plan.entity';
@@ -18,9 +20,6 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonService } from '../services/addon.service';
-import { CatalogPriceViewsService } from '../services/catalog-price-views.service';
-import { CatalogPricesService } from '../services/catalog-prices.service';
-import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { MeterService } from '../services/meter.service';
@@ -29,7 +28,6 @@ import { PlanOsImageValidationService } from '../services/plan-os-image-validati
 import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { ScriptModuleRegistryService } from '../services/script-module-registry.service';
-import { ScriptService } from '../services/script.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { OrderHandling } from '../shop/constants/shop.constants';
 import { ServicePlanImagesService } from '../shop/services/service-plan-images.service';
@@ -96,7 +94,7 @@ describe('ServicePlansController', () => {
   const providerRegistryStub = {
     getProviders: jest.fn().mockReturnValue([]),
   };
-  const scriptServiceStub = {
+  const planProvisioning = {
     assertActiveConfigForPlanDefaults: jest.fn().mockResolvedValue(undefined),
     buildOrderProvisioningOptions: jest.fn().mockResolvedValue([]),
     getOrderFieldsForPlan: jest.fn().mockResolvedValue([]),
@@ -136,8 +134,8 @@ describe('ServicePlansController', () => {
     });
     providerRegistryStub.getProviders.mockReset();
     providerRegistryStub.getProviders.mockReturnValue([]);
-    scriptServiceStub.assertActiveConfigForPlanDefaults.mockReset();
-    scriptServiceStub.assertActiveConfigForPlanDefaults.mockResolvedValue(undefined);
+    planProvisioning.assertActiveConfigForPlanDefaults.mockReset();
+    planProvisioning.assertActiveConfigForPlanDefaults.mockResolvedValue(undefined);
     addonServiceStub.assertAllowedAddonIdsForPlan.mockReset();
     addonServiceStub.assertAllowedAddonIdsForPlan.mockResolvedValue(undefined);
     addonServiceStub.providerSupportsAddons.mockReset();
@@ -172,7 +170,7 @@ describe('ServicePlansController', () => {
         { provide: ServicePlansRepository, useValue: mock },
         { provide: ServiceTypesRepository, useValue: serviceTypesRepoStub },
         { provide: ProviderRegistryService, useValue: providerRegistryStub },
-        { provide: ScriptService, useValue: scriptServiceStub },
+        { provide: PlanProvisioningService, useValue: planProvisioning },
         { provide: AddonService, useValue: addonServiceStub },
         {
           provide: MeterService,
@@ -210,10 +208,10 @@ describe('ServicePlansController', () => {
         PricingService,
         CustomerCatalogPricingService,
         { provide: DataSource, useValue: { query: jest.fn().mockResolvedValue([]) } },
-        { provide: CurrencyPricingService, useValue: currencyPricingStub },
+        { provide: CURRENCY_PRICING, useValue: currencyPricingStub },
         { provide: CUSTOMER_CURRENCIES, useValue: customerCurrencyStub },
-        { provide: CatalogPriceViewsService, useValue: catalogPriceViewsStub },
-        { provide: CatalogPricesService, useValue: catalogPricesStub },
+        { provide: CATALOG_PRICE_VIEWS, useValue: catalogPriceViewsStub },
+        { provide: CATALOG_PRICES, useValue: catalogPricesStub },
         { provide: ServicePlanImagesService, useValue: planImagesStub },
         { provide: PlanOsImageValidationService, useValue: planOsImageValidationStub },
         {
@@ -622,7 +620,7 @@ describe('ServicePlansController', () => {
       expect.not.objectContaining({ orderingHighlights: expect.anything() }),
     );
     expect(update.mock.calls[0][1]).toEqual(expect.objectContaining({ name: 'Renamed' }));
-    expect(scriptServiceStub.assertActiveConfigForPlanDefaults).not.toHaveBeenCalled();
+    expect(planProvisioning.assertActiveConfigForPlanDefaults).not.toHaveBeenCalled();
   });
 
   it('update validates provisioning options only when providerConfigDefaults are sent', async () => {
@@ -641,7 +639,7 @@ describe('ServicePlansController', () => {
 
     await controller.update('11111111-1111-4111-8111-111111111111', { name: 'Renamed' } as UpdateServicePlanDto);
 
-    expect(scriptServiceStub.assertActiveConfigForPlanDefaults).not.toHaveBeenCalled();
+    expect(planProvisioning.assertActiveConfigForPlanDefaults).not.toHaveBeenCalled();
   });
 
   it('update passes orderingHighlights when dto includes it', async () => {
@@ -781,7 +779,7 @@ describe('ServicePlansController', () => {
       providerConfigDefaults,
     } as CreateServicePlanDto);
 
-    expect(scriptServiceStub.assertActiveConfigForPlanDefaults).toHaveBeenCalledWith(
+    expect(planProvisioning.assertActiveConfigForPlanDefaults).toHaveBeenCalledWith(
       basePlanRow.serviceTypeId,
       expect.objectContaining({
         provisioningOptions: [{ type: 'custom', scriptId: '33333333-3333-4333-8333-333333333333' }],
@@ -816,7 +814,7 @@ describe('ServicePlansController', () => {
       },
     } as CreateServicePlanDto);
 
-    expect(scriptServiceStub.assertActiveConfigForPlanDefaults).toHaveBeenCalledWith(
+    expect(planProvisioning.assertActiveConfigForPlanDefaults).toHaveBeenCalledWith(
       basePlanRow.serviceTypeId,
       expect.objectContaining({
         provisioningOptions: [{ type: 'integrated', service: 'agenstra-manager' }],
@@ -873,7 +871,7 @@ describe('ServicePlansController', () => {
       },
     ];
 
-    scriptServiceStub.buildOrderProvisioningOptions.mockResolvedValue(options);
+    planProvisioning.buildOrderProvisioningOptions.mockResolvedValue(options);
     const moduleRef = await setupRepositoryMock({
       findAll: jest.fn(),
       findByIdOrThrow: jest.fn().mockResolvedValue(basePlanRow),
@@ -884,13 +882,13 @@ describe('ServicePlansController', () => {
     const controller = moduleRef.get(ServicePlansController);
 
     await expect(controller.listOrderProvisioningOptions(basePlanRow.id)).resolves.toEqual(options);
-    expect(scriptServiceStub.buildOrderProvisioningOptions).toHaveBeenCalledWith({});
+    expect(planProvisioning.buildOrderProvisioningOptions).toHaveBeenCalledWith({});
   });
 
   it('returns plan-scoped cloud init order fields', async () => {
     const orderFields = [{ key: 'API_KEY', label: 'API Key', required: true, hasDefault: false }];
 
-    scriptServiceStub.getOrderFieldsForPlan.mockResolvedValue(orderFields);
+    planProvisioning.getOrderFieldsForPlan.mockResolvedValue(orderFields);
     const moduleRef = await setupRepositoryMock({
       findAll: jest.fn(),
       findByIdOrThrow: jest.fn().mockResolvedValue(basePlanRow),
@@ -903,7 +901,7 @@ describe('ServicePlansController', () => {
     await expect(
       controller.getScriptOrderFields(basePlanRow.id, '33333333-3333-4333-8333-333333333333'),
     ).resolves.toEqual(orderFields);
-    expect(scriptServiceStub.getOrderFieldsForPlan).toHaveBeenCalledWith(
+    expect(planProvisioning.getOrderFieldsForPlan).toHaveBeenCalledWith(
       basePlanRow.id,
       '33333333-3333-4333-8333-333333333333',
     );
@@ -1043,7 +1041,7 @@ describe('ServicePlansController', () => {
         autoRecalculatePriceDaily: false,
       }),
     );
-    expect(scriptServiceStub.assertActiveConfigForPlanDefaults).not.toHaveBeenCalled();
+    expect(planProvisioning.assertActiveConfigForPlanDefaults).not.toHaveBeenCalled();
     expect(addonServiceStub.assertAllowedAddonIdsForPlan).not.toHaveBeenCalled();
     expect(serviceTypesRepoStub.findByIdOrThrow).not.toHaveBeenCalled();
     expect(result.serviceTypeId).toBeNull();
@@ -1086,7 +1084,7 @@ describe('ServicePlansController', () => {
   });
 
   it('listOrderProvisioningOptions returns empty for none plans', async () => {
-    scriptServiceStub.buildOrderProvisioningOptions.mockClear();
+    planProvisioning.buildOrderProvisioningOptions.mockClear();
     const moduleRef = await setupRepositoryMock({
       findAll: jest.fn(),
       findByIdOrThrow: jest.fn().mockResolvedValue({ ...basePlanRow, serviceTypeId: null }),
@@ -1097,7 +1095,7 @@ describe('ServicePlansController', () => {
     const controller = moduleRef.get(ServicePlansController);
 
     await expect(controller.listOrderProvisioningOptions(basePlanRow.id)).resolves.toEqual([]);
-    expect(scriptServiceStub.buildOrderProvisioningOptions).not.toHaveBeenCalled();
+    expect(planProvisioning.buildOrderProvisioningOptions).not.toHaveBeenCalled();
   });
 
   it('remove blocks delete when subscriptions reference the plan', async () => {

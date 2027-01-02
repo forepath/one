@@ -28,6 +28,7 @@ import { toApiServiceTypeId } from '../constants/service-type-id.constants';
 import { PublicServicePlanOfferingDto } from '../dto/public-service-plan-offering.dto';
 import { ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
+import { ignoreProviderPriceUnavailable } from '../servers/utils/provider-price.utils';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { PlanInfrastructurePriceService } from '../services/plan-infrastructure-price.service';
 import { PricingService } from '../services/pricing.service';
@@ -36,7 +37,6 @@ import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../utils/pricing-tax.utils';
 import { isPlanOrderable, isProviderUsable } from '../utils/provider-availability.utils';
-import { ignoreProviderPriceUnavailable } from '../utils/server-type-billing.utils';
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 100;

@@ -1,4 +1,12 @@
 import {
+  CATALOG_PRICE_VIEWS,
+  CATALOG_PRICES,
+  type CatalogPricesApi,
+  CatalogPriceTargetType,
+  type CatalogPriceViews,
+  type CatalogPriceViewsApi,
+} from '@decabill/tax-currency-api';
+import {
   normalizeCustomerCloudPricingMode,
   normalizeOsImagePatterns,
   sameOsImagePatterns,
@@ -7,6 +15,7 @@ import {
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import {
+  Inject,
   BadRequestException,
   Body,
   Controller,
@@ -22,8 +31,7 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { CustomerCloudCatalogSettingsService } from '../cloud-accounts/services/customer-cloud-catalog-settings.service';
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
+import { CustomerCloudCatalogSettingsService } from '../catalog/services/customer-cloud-catalog-settings.service';
 import { AddonResponseDto } from '../dto/addon-response.dto';
 import { CreateAddonDto } from '../dto/create-addon.dto';
 import { AttachedMeterResponseDto } from '../dto/meter-response.dto';
@@ -35,8 +43,6 @@ import { CatalogEventsService } from '../notifications/catalog/catalog-events.se
 import { AddonsRepository } from '../repositories/addons.repository';
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonService } from '../services/addon.service';
-import { CatalogPriceViewsService, type CatalogPriceViews } from '../services/catalog-price-views.service';
-import { CatalogPricesService } from '../services/catalog-prices.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
 import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
@@ -50,9 +56,9 @@ export class AddonsController {
     private readonly addonsRepository: AddonsRepository,
     private readonly addonService: AddonService,
     private readonly meterService: MeterService,
-    private readonly catalogPriceViews: CatalogPriceViewsService,
+    @Inject(CATALOG_PRICE_VIEWS) private readonly catalogPriceViews: CatalogPriceViewsApi,
     private readonly baseCurrency: PlanBaseCurrencyService,
-    private readonly catalogPrices: CatalogPricesService,
+    @Inject(CATALOG_PRICES) private readonly catalogPrices: CatalogPricesApi,
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly notificationPublisher?: CatalogEventsService,
     @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,

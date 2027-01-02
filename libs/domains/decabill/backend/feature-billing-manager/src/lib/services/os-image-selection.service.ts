@@ -6,6 +6,7 @@ import {
   isOsImageCompatible,
   normalizeAllowedOsImages,
   normalizeOsImageByProvider,
+  NO_PROVISIONING_OPTION_KEY,
   normalizeOsImagePatterns,
   OS_IMAGE_BY_PROVIDER_KEY,
   OS_IMAGE_CONFIG_KEY,
@@ -14,17 +15,12 @@ import {
   resolveDefaultOsImageForProvider,
   resolveSelectableOsImages,
 } from '@forepath/decabill/backend/util-contributor-host';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
 
-import type { AddonEntity } from '../entities/addon.entity';
-import type { ServicePlanEntity } from '../entities/service-plan.entity';
-import { ScriptsRepository } from '../repositories/scripts.repository';
-import {
-  NO_PROVISIONING_OPTION_KEY,
-  type PlanProvisioningOption,
-} from '../utils/scripts/plan-provisioning-options.utils';
+import { SCRIPT_OS_IMAGES } from '../servers/constants/servers.tokens';
+import type { ScriptOsImagesApi } from '../servers/types/script-os-images.types';
+import type { ServerSetupOption } from '../servers/types/server-setup.types';
 
-import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
 
 /** Provisioning choice of an order or plan option (`service` = integrated key, `custom` or `none`). */
@@ -39,18 +35,25 @@ export interface OsImageCompatibilitySource {
   compatibleOsImages?: string[] | null;
 }
 
+/** What a plan says about operating systems. */
+export interface OsImagePlan {
+  allowCustomerOsImageSelection: boolean;
+  allowedOsImages: string[];
+  providerConfigDefaults: Record<string, unknown>;
+}
+
 export interface ResolvedOrderOsImage {
   osImage: string;
   osImageProviderRef: string;
 }
 
 export interface ResolveOrderOsImageParams {
-  plan: Pick<ServicePlanEntity, 'allowCustomerOsImageSelection' | 'allowedOsImages' | 'providerConfigDefaults'>;
+  plan: OsImagePlan;
   provider: string;
   providerDefaults?: Record<string, string>;
   selection: OsImageProvisioningSelection;
   /** Every addon of the order (requested, plan-mandatory and implied children). */
-  addons: ReadonlyArray<Pick<AddonEntity, 'name' | 'compatibleOsImages'>>;
+  addons: ReadonlyArray<OsImageCompatibilitySource>;
   /** Customer's requested image; ignored unless the plan allows OS selection. */
   requestedOsImage: string | null;
   region?: string | null;
@@ -67,8 +70,7 @@ export class OsImageSelectionService {
 
   constructor(
     private readonly catalogDispatch: ProviderCatalogDispatchService,
-    private readonly scriptsRepository: ScriptsRepository,
-    @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
+    @Inject(SCRIPT_OS_IMAGES) private readonly scriptImages: ScriptOsImagesApi,
   ) {}
 
   supportsOsImageSelection(provider: string | null | undefined): boolean {
@@ -100,7 +102,7 @@ export class OsImageSelectionService {
 
   /** Compatibility list of an integrated stack (code-declared). Unknown stacks are not restricted. */
   compatibilityForIntegratedService(service: string): string[] {
-    return normalizeOsImagePatterns(this.integratedStackRegistry?.resolve(service)?.compatibleOsImages);
+    return this.scriptImages.listForStack(service);
   }
 
   /** Compatibility list of a provisioning choice: bare server (built-in), integrated stack or custom script. */
@@ -116,9 +118,7 @@ export class OsImageSelectionService {
         return [];
       }
 
-      const script = await this.scriptsRepository.findById(scriptId);
-
-      return normalizeOsImagePatterns(script?.compatibleOsImages);
+      return await this.scriptImages.listForScript(scriptId);
     }
 
     return this.compatibilityForIntegratedService(selection.service);
@@ -129,7 +129,7 @@ export class OsImageSelectionService {
    * edit before it is saved).
    */
   async compatibilityForOption(
-    option: PlanProvisioningOption,
+    option: ServerSetupOption,
     scriptOverrides?: ReadonlyMap<string, readonly string[]>,
   ): Promise<string[]> {
     if (option.type === 'none') {
@@ -249,13 +249,13 @@ export class OsImageSelectionService {
    * selectable. Catalog read failures skip the catalog-based checks (logged) instead of blocking plan edits.
    */
   async assertPlanOsImageConfiguration(params: {
-    plan: Pick<ServicePlanEntity, 'allowCustomerOsImageSelection' | 'allowedOsImages' | 'providerConfigDefaults'>;
+    plan: OsImagePlan;
     providers: readonly string[];
     providerDefaults?: Record<string, string>;
     options: ReadonlyArray<{
-      option: PlanProvisioningOption;
+      option: ServerSetupOption;
       label: string;
-      mandatoryAddons: ReadonlyArray<Pick<AddonEntity, 'name' | 'compatibleOsImages'>>;
+      mandatoryAddons: ReadonlyArray<OsImageCompatibilitySource>;
     }>;
     scriptOverrides?: ReadonlyMap<string, readonly string[]>;
   }): Promise<void> {

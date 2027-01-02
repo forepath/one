@@ -1,3 +1,4 @@
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException } from '@nestjs/common';
 
 import {
@@ -7,7 +8,6 @@ import {
   PromotionRedemptionStatus,
 } from '../constants/promotion.constants';
 
-import { CurrencyPriceUnavailableException } from './currency-pricing.service';
 import { PromotionRedemptionService } from './promotion-redemption.service';
 
 describe('PromotionRedemptionService', () => {
@@ -34,16 +34,11 @@ describe('PromotionRedemptionService', () => {
   const subscriptionsRepository = {
     findByIdOrThrow: jest.fn(),
     findById: jest.fn(),
+    findOpenChargePeriod: jest.fn(),
   };
   const servicePlansRepository = {
     findByIdOrThrow: jest.fn(),
     findById: jest.fn(),
-  };
-  const pricingService = {
-    calculate: jest.fn(),
-  };
-  const subscriptionChargePeriodService = {
-    resolveChargePeriod: jest.fn(),
   };
   const auditLog = {
     log: jest.fn(),
@@ -68,8 +63,6 @@ describe('PromotionRedemptionService', () => {
       promotionRedemptionsRepository as never,
       subscriptionsRepository as never,
       servicePlansRepository as never,
-      pricingService as never,
-      subscriptionChargePeriodService as never,
       auditLog as never,
     );
     promotionValidationService.resolvePromotion.mockResolvedValue(basePromotion);
@@ -124,11 +117,9 @@ describe('PromotionRedemptionService', () => {
       planId: 'plan-1',
     });
     servicePlansRepository.findByIdOrThrow.mockResolvedValue({ id: 'plan-1' });
-    pricingService.calculate.mockReturnValue({ totalPrice: 49.99 });
-    subscriptionChargePeriodService.resolveChargePeriod.mockResolvedValue({
-      periodStart: new Date('2026-01-01T00:00:00Z'),
-      periodEnd: new Date('2026-02-01T00:00:00Z'),
-      baseAmount: 49.99,
+    subscriptionsRepository.findOpenChargePeriod.mockResolvedValue({
+      start: new Date('2026-01-01T00:00:00Z'),
+      end: new Date('2026-02-01T00:00:00Z'),
     });
 
     const result = await service.validate('user-1', 'SAVE10', PromotionRedemptionContext.EXISTING, {
@@ -136,8 +127,9 @@ describe('PromotionRedemptionService', () => {
     });
 
     expect(result.valid).toBe(true);
-    expect(result.chargePeriodStart).toBeDefined();
-    expect(result.chargePeriodEnd).toBeDefined();
+    expect(result.chargePeriodStart).toBe('2026-01-01T00:00:00.000Z');
+    expect(result.chargePeriodEnd).toBe('2026-02-01T00:00:00.000Z');
+    expect(subscriptionsRepository.findOpenChargePeriod).toHaveBeenCalledWith('sub-1', 'plan-1');
   });
 
   it('redeems promotion inside transaction and uses validated benefit start', async () => {
@@ -210,8 +202,6 @@ describe('PromotionRedemptionService', () => {
         promotionRedemptionsRepository as never,
         subscriptionsRepository as never,
         servicePlansRepository as never,
-        pricingService as never,
-        subscriptionChargePeriodService as never,
         auditLog as never,
         currencyPricing as never,
         customerCurrency as never,
@@ -264,8 +254,7 @@ describe('PromotionRedemptionService', () => {
       subscriptionsRepository.findById.mockResolvedValue({ id: 'sub-1', planId: 'plan-1', currency: 'GBP' });
       subscriptionsRepository.findByIdOrThrow.mockResolvedValue({ id: 'sub-1', planId: 'plan-1', currency: 'GBP' });
       servicePlansRepository.findByIdOrThrow.mockResolvedValue({ id: 'plan-1' });
-      pricingService.calculate.mockReturnValue({ totalPrice: 10 });
-      subscriptionChargePeriodService.resolveChargePeriod.mockResolvedValue(null);
+      subscriptionsRepository.findOpenChargePeriod.mockResolvedValue(null);
 
       const result = await multi.validate('user-1', 'SAVE10', PromotionRedemptionContext.EXISTING, {
         subscriptionId: 'sub-1',
@@ -417,8 +406,6 @@ describe('PromotionRedemptionService', () => {
         promotionRedemptionsRepository as never,
         subscriptionsRepository as never,
         servicePlansRepository as never,
-        pricingService as never,
-        subscriptionChargePeriodService as never,
         auditLog as never,
         undefined,
         undefined,

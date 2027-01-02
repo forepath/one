@@ -4,12 +4,12 @@ import {
   CUSTOMER_CLOUD_CREDENTIAL_MAX_LENGTH,
   CustomerCloudAccountMode,
   CustomerCloudAccountStatus,
+  customerAccountLocked,
   CustomerCloudVerificationError,
   type DnsAccountCheck,
   type DnsAccountProvider,
   type DnsProviderAccounts,
   DnsProviderError,
-  normalizeCustomerCloudAccountMode,
   type ProviderEnvDefaultField,
   toDnsHttpException,
 } from '@forepath/decabill/backend/util-contributor-host';
@@ -28,10 +28,9 @@ import {
 import { isUUID } from 'class-validator';
 import { DataSource, In, IsNull, Not } from 'typeorm';
 
-import { customerAccountLocked } from '../../cloud-accounts/utils/customer-account-lock.utils';
-import { ServicePlanEntity } from '../../entities/service-plan.entity';
 import { DnsEmailsService } from '../../notifications/dns/dns-emails.service';
 import { DnsEventsService } from '../../notifications/dns/dns-events.service';
+import { DNS_PLANS } from '../constants/dns.tokens';
 import type {
   CreateCustomerDnsAccountDto,
   CustomerDnsAccountDomainDto,
@@ -44,6 +43,7 @@ import type {
 import { CustomerDnsAccountEntity } from '../entities/customer-dns-account.entity';
 import { DnsZoneEntity } from '../entities/dns-zone.entity';
 import { DnsProviderFactory } from '../providers/dns-provider.factory';
+import type { DnsPlansApi } from '../types/dns-plans.types';
 
 /** Who changes an account: the customer or an admin / manager acting for them. */
 export interface CustomerDnsAccountActor {
@@ -80,6 +80,7 @@ export class CustomerDnsAccountsService {
 
   constructor(
     private readonly dataSource: DataSource,
+    @Inject(DNS_PLANS) private readonly plans: DnsPlansApi,
     private readonly providerFactory: DnsProviderFactory,
     private readonly usersRepository: UsersRepository,
     private readonly publisher: DnsEventsService,
@@ -107,14 +108,7 @@ export class CustomerDnsAccountsService {
   }
 
   async modesOfPlans(planIds: readonly string[]): Promise<Map<string, CustomerCloudAccountMode>> {
-    if (planIds.length === 0) return new Map();
-
-    const plans = await this.dataSource.getRepository(ServicePlanEntity).find({
-      select: { id: true, customerDnsAccountMode: true },
-      where: { id: In([...new Set(planIds)]), tenantId: getRequiredTenantId() },
-    });
-
-    return new Map(plans.map((plan) => [plan.id, normalizeCustomerCloudAccountMode(plan.customerDnsAccountMode)]));
+    return await this.plans.listAccountModes(planIds);
   }
 
   supportedProviders(): CustomerDnsAccountOptionsResponseDto['providers'] {

@@ -1,11 +1,17 @@
+import {
+  CATALOG_PRICES,
+  catalogPriceDecimals,
+  type CatalogPricesApi,
+  CatalogPriceTargetType,
+  CURRENCY_PRICING,
+  type CurrencyPricingApi,
+  roundToDecimals,
+} from '@decabill/tax-currency-api';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable } from '@nestjs/common';
 
-import { CatalogPriceTargetType, catalogPriceDecimals, roundToDecimals } from '../constants/catalog-price.constants';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 
-import { CatalogPricesService } from './catalog-prices.service';
-import { CurrencyPricingService } from './currency-pricing.service';
 import { PricingService } from './pricing.service';
 
 export interface PlanPriceInput {
@@ -34,8 +40,8 @@ export interface PlanPriceColumns {
 @Injectable()
 export class PlanBaseCurrencyService {
   constructor(
-    private readonly currencyPricing: CurrencyPricingService,
-    private readonly catalogPrices: CatalogPricesService,
+    @Inject(CURRENCY_PRICING) private readonly currencyPricing: CurrencyPricingApi,
+    @Inject(CATALOG_PRICES) private readonly catalogPrices: CatalogPricesApi,
     private readonly pricing: PricingService,
   ) {}
 

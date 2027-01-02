@@ -1,3 +1,4 @@
+import { CATALOG_PRICE_VIEWS, CATALOG_PRICES } from '@decabill/tax-currency-api';
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
@@ -5,8 +6,6 @@ import { BillingIntervalType } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonService } from '../services/addon.service';
-import { CatalogPriceViewsService } from '../services/catalog-price-views.service';
-import { CatalogPricesService } from '../services/catalog-prices.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
 import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
@@ -77,7 +76,7 @@ describe('AddonsController', () => {
             syncAddonModuleMeters: jest.fn().mockResolvedValue([]),
           }),
         },
-        { provide: CatalogPriceViewsService, useValue: catalogPriceViews },
+        { provide: CATALOG_PRICE_VIEWS, useValue: catalogPriceViews },
         {
           provide: PlanBaseCurrencyService,
           useValue: {
@@ -89,7 +88,7 @@ describe('AddonsController', () => {
             syncAddonManagedPrice: jest.fn(),
           },
         },
-        { provide: CatalogPricesService, useValue: { delete: jest.fn(), set: jest.fn() } },
+        { provide: CATALOG_PRICES, useValue: { delete: jest.fn(), set: jest.fn() } },
         { provide: AddonChildrenService, useValue: addonChildren },
         ...(planOsImageValidation ? [{ provide: PlanOsImageValidationService, useValue: planOsImageValidation }] : []),
       ],

@@ -198,47 +198,6 @@ import { SubscriptionReferencesModalComponent } from '../customer-references/sub
 import { isDomainPlan } from '../domain-plan.util';
 import { formatInventoryQuantity, INVENTORY_REQUEST_STATUS_LABELS } from '../inventory/inventory-labels';
 import { resolvePlanCustomerPrice } from '../plan-customer-price.util';
-import {
-  customerCloudPriceDiffers,
-  filterCloudAccountChoices,
-  planAllowsCustomerCloud,
-  planRequiresCustomerCloud,
-  resolveCloudAccountSelection,
-} from '../plan-order-configurator/customer-cloud-order.util';
-import {
-  orderAddonLockHint,
-  resolveOrderAddonState,
-  switchProvisioningOptionPicks,
-  syncOrderAddonConfigs,
-  visibleOrderAddonOptions,
-} from '../plan-order-configurator/order-addon-state.util';
-import {
-  addonFitsAnyOrderOsImage,
-  attachOrderOsImage,
-  effectiveOrderOsImage,
-  hasOrderOsImageFor,
-  isOrderOsImageSelectionEnabled,
-  resolveOrderOsImages,
-  type OrderOsImageContext,
-  type OrderOsImageResolution,
-} from '../plan-order-configurator/order-os-image.util';
-import {
-  offeredRegions,
-  selectableOrderProviders,
-  serverTypesDependOnRegion,
-} from '../plan-order-configurator/order-provider.util';
-import {
-  buildOrderAuthProviderConfig,
-  createDefaultOidcOrderConfig,
-  createDefaultSamlOrderConfig,
-  attachCustomerCloudAccount,
-  isOrderAuthMethodSupported,
-  orderStackReadsField,
-  supportedOrderAuthMethod,
-  type IntegratedOrderAuthMethod,
-  type IntegratedOrderOidcConfig,
-  type IntegratedOrderSamlConfig,
-} from '../plan-order-configurator/plan-order-requested-config.util';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import {
   buildPricingTotalsSummary,
@@ -294,6 +253,47 @@ import {
   type OrderSelectionFromUrl,
 } from './order-selection-query.util';
 import { OrderTypeModalComponent, type OrderTypeChoice } from './order-type-modal/order-type-modal.component';
+import {
+  customerCloudPriceDiffers,
+  filterCloudAccountChoices,
+  planAllowsCustomerCloud,
+  planRequiresCustomerCloud,
+  resolveCloudAccountSelection,
+} from './plan-order-configurator/customer-cloud-order.util';
+import {
+  orderAddonLockHint,
+  resolveOrderAddonState,
+  switchProvisioningOptionPicks,
+  syncOrderAddonConfigs,
+  visibleOrderAddonOptions,
+} from './plan-order-configurator/order-addon-state.util';
+import {
+  addonFitsAnyOrderOsImage,
+  attachOrderOsImage,
+  effectiveOrderOsImage,
+  hasOrderOsImageFor,
+  isOrderOsImageSelectionEnabled,
+  resolveOrderOsImages,
+  type OrderOsImageContext,
+  type OrderOsImageResolution,
+} from './plan-order-configurator/order-os-image.util';
+import {
+  offeredRegions,
+  selectableOrderProviders,
+  serverTypesDependOnRegion,
+} from './plan-order-configurator/order-provider.util';
+import {
+  buildOrderAuthProviderConfig,
+  createDefaultOidcOrderConfig,
+  createDefaultSamlOrderConfig,
+  attachCustomerCloudAccount,
+  isOrderAuthMethodSupported,
+  orderStackReadsField,
+  supportedOrderAuthMethod,
+  type IntegratedOrderAuthMethod,
+  type IntegratedOrderOidcConfig,
+  type IntegratedOrderSamlConfig,
+} from './plan-order-configurator/plan-order-requested-config.util';
 
 /** Routed tabs of the Orders page (route data `ordersTab`). */
 type CustomerPlansMobilePanel = 'subscriptions' | 'articles' | 'backorders' | 'shipments';

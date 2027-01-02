@@ -1,4 +1,4 @@
-import { CatalogPricesService } from '../../services/catalog-prices.service';
+import { CATALOG_PRICES } from '@decabill/tax-currency-api';
 
 import { EmployeeHourlyRatesService } from './employee-hourly-rates.service';
 
@@ -13,7 +13,7 @@ describe('EmployeeHourlyRatesService', () => {
   };
   const valuation = { valuePending: jest.fn(), revalue: jest.fn() };
   const service = new EmployeeHourlyRatesService({
-    get: (type: unknown) => (type === CatalogPricesService ? prices : valuation),
+    get: (type: unknown) => (type === CATALOG_PRICES ? prices : valuation),
   } as never);
 
   it('stores rates as prices of the catalog', async () => {

@@ -1,11 +1,11 @@
 import * as tenant from '@forepath/decabill/backend/util-tenant-query';
 
-import { ProvisioningStatus } from '../../entities/subscription-item.entity';
-import { SubscriptionStatus } from '../../entities/subscription.entity';
 import {
   BILLING_BASE_PRICE_CONFIG_KEY,
   BILLING_FIRST_BASE_PRICE_CONFIG_KEY,
-} from '../../utils/server-type-billing.utils';
+} from '../../catalog/constants/period-price.constants';
+import { ProvisioningStatus } from '../../entities/subscription-item.entity';
+import { SubscriptionStatus } from '../../entities/subscription.entity';
 import type { ServiceLifecycleEventEntity } from '../entities/service-lifecycle-event.entity';
 
 import { ServiceLifecycleEventsService } from './service-lifecycle-events.service';

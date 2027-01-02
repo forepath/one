@@ -1,4 +1,11 @@
-import { AUDIT_LOGS, DOCUMENT_BRANDING, ISSUER_PROFILES, OUTPUT_LANGUAGE, TENANTS } from '@decabill/platform-api';
+import {
+  AUDIT_LOGS,
+  DOCUMENT_BRANDING,
+  ISSUER_PROFILES,
+  OUTPUT_LANGUAGE,
+  PROVIDER_SETTINGS,
+  TENANTS,
+} from '@decabill/platform-api';
 import { defineDecabillArea } from '@forepath/decabill/backend/util-contributor-host';
 import { provideApi } from '@forepath/shared/backend/util-contributors';
 
@@ -12,6 +19,7 @@ import { CapabilitiesService } from './services/capabilities.service';
 import { DocumentBrandingService } from './services/document-branding.service';
 import { IssuerService } from './services/issuer.service';
 import { OutputLanguageService } from './services/output-language.service';
+import { ProviderSettingsService } from './services/provider-settings.service';
 import { TenantsService } from './services/tenants.service';
 
 /** What every other area stands on: tenants, the issuer, languages and the log of administrators. */
@@ -23,6 +31,7 @@ export default defineDecabillArea({
     provideApi(ISSUER_PROFILES, IssuerService),
     provideApi(OUTPUT_LANGUAGE, OutputLanguageService),
     provideApi(DOCUMENT_BRANDING, DocumentBrandingService),
+    provideApi(PROVIDER_SETTINGS, ProviderSettingsService),
   ],
   settings: PLATFORM_SETTINGS,
   events: PLATFORM_EVENTS,

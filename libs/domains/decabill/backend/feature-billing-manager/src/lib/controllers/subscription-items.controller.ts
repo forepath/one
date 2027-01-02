@@ -9,7 +9,7 @@ import {
   SubscriptionSshAccessKeyResponseDto,
 } from '../dto/subscription-item-response.dto';
 import { UpdateSubscriptionItemDisplayNameDto } from '../dto/update-subscription-item-display-name.dto';
-import { SubscriptionItemServerService } from '../services/subscription-item-server.service';
+import { SubscriptionItemServerService } from '../subscriptions/services/subscription-item-server.service';
 import { toServerInfoResponse } from '../utils/subscription-item-response.utils';
 
 @SignedIn()

@@ -1,7 +1,8 @@
+import { CURRENCY_PRICING, type CurrencyPricingApi } from '@decabill/tax-currency-api';
 import { TaxCategory, type LineItemInput } from '@decabill/tax-currency-api';
 import type { OutputLanguage } from '@forepath/shared/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import {
   PromotionAdvantageType,
@@ -10,9 +11,9 @@ import {
 } from '../constants/promotion.constants';
 import type { InvoicePromotionApplicationDraft } from '../dto/promotion.dto';
 import type { PromotionRedemptionEntity } from '../entities/promotion-redemption.entity';
+import type { PromotionChargePeriod } from '../promotions/types/promotion-charge-period.types';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
-import type { ChargedPeriod } from '../utils/billing-proration.util';
 import { DEFAULT_LINE_LANGUAGE, formatLinePercent, lineText } from '../utils/line-text.util';
 import {
   calculatePromotionOverlapDiscount,
@@ -20,8 +21,6 @@ import {
   isPlanEligible,
   percentageConfig,
 } from '../utils/promotion-advantage.util';
-
-import { CurrencyPricingService } from './currency-pricing.service';
 
 /** Billing dates of one boundary may differ by a few minutes (see `chargedPeriods`). */
 const PERIOD_TOLERANCE_MS = 10 * 60 * 1000;
@@ -63,7 +62,7 @@ export class PromotionApplicationService {
   constructor(
     private readonly promotionRedemptionsRepository: PromotionRedemptionsRepository,
     private readonly invoicePromotionApplicationsRepository: InvoicePromotionApplicationsRepository,
-    @Optional() private readonly currencyPricing?: CurrencyPricingService,
+    @Optional() @Inject(CURRENCY_PRICING) private readonly currencyPricing?: CurrencyPricingApi,
   ) {}
 
   async calculatePromotions(params: {
@@ -74,7 +73,7 @@ export class PromotionApplicationService {
     chargePeriod?: { start: Date; end: Date };
     subscriptionChargeNet?: number;
     /** Billing periods (or parts of them) of the charge: promotions for N periods count each period once. */
-    periods?: ChargedPeriod[];
+    periods?: PromotionChargePeriod[];
     /**
      * Currency of the charge lines (the invoice currency). Default: the subscription's currency. Fixed-amount credit
      * is only used in the currency it was redeemed in (never converted).
@@ -208,7 +207,7 @@ export class PromotionApplicationService {
     from: Date;
     until: Date;
     /** The periods in that time: a promotion for N periods may cover only the first of them. */
-    periods?: ChargedPeriod[];
+    periods?: PromotionChargePeriod[];
     /** Period price; decides whether a percentage reached its maximum discount (then the price no longer matters). */
     periodNet: number;
     currency?: string;
@@ -239,7 +238,7 @@ export class PromotionApplicationService {
     params: {
       from: Date;
       until: Date;
-      periods?: ChargedPeriod[];
+      periods?: PromotionChargePeriod[];
       periodNet: number;
       currency?: string;
       invoiceId?: string;
@@ -445,7 +444,7 @@ export class PromotionApplicationService {
     subscriptionChargeNet?: number,
     maxDiscountNet: number | null = null,
     language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
-    chargedPeriods?: ChargedPeriod[],
+    chargedPeriods?: PromotionChargePeriod[],
     currency?: string,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const promotion = redemption.promotion!;
@@ -496,7 +495,7 @@ export class PromotionApplicationService {
     taxCategory: TaxCategory,
     subscriptionChargeNet?: number,
     language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
-    chargedPeriods?: ChargedPeriod[],
+    chargedPeriods?: PromotionChargePeriod[],
     currency?: string,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const periods = redemption.remainingBillingPeriods ?? 0;
@@ -532,7 +531,7 @@ export class PromotionApplicationService {
     chargePeriod?: { start: Date; end: Date },
     subscriptionChargeNet?: number,
     language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
-    chargedPeriods: ChargedPeriod[] = [],
+    chargedPeriods: PromotionChargePeriod[] = [],
     currency?: string,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const benefitStart = redemption.benefitStartsAt ?? chargePeriod?.start ?? new Date();
@@ -609,7 +608,7 @@ export class PromotionApplicationService {
     subscriptionChargeNet?: number,
     maxDiscountNet: number | null = null,
     language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
-    chargedPeriods?: ChargedPeriod[],
+    chargedPeriods?: PromotionChargePeriod[],
     currency?: string,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const periods = redemption.remainingBillingPeriods;
@@ -910,7 +909,7 @@ const averageShare = (applied: number, chargedNet: number) => (chargedNet > 0 ? 
 /** {@link freeDaysShare} of several periods, each weighted with what it costs. */
 function freeDaysShareOf(
   redemption: PromotionRedemptionEntity,
-  { from, until, periods = [] }: { from: Date; until: Date; periods?: ChargedPeriod[] },
+  { from, until, periods = [] }: { from: Date; until: Date; periods?: PromotionChargePeriod[] },
 ): number {
   const units = periods.reduce((sum, period) => sum + period.units, 0);
 
@@ -947,7 +946,7 @@ interface PeriodCoverage {
 }
 
 /** The periods of a charge a promotion for N periods covers. A period charged in parts counts once. */
-function coveredPeriods(redemption: PromotionRedemptionEntity, periods: ChargedPeriod[] = []): PeriodCoverage {
+function coveredPeriods(redemption: PromotionRedemptionEntity, periods: PromotionChargePeriod[] = []): PeriodCoverage {
   const remaining = redemption.remainingBillingPeriods ?? (isLifetimeDiscount(redemption) ? Infinity : 0);
   const total = periods.reduce((sum, { units }) => sum + units, 0);
   let coveredUntil = redemption.coveredUntil ?? null;

@@ -83,8 +83,8 @@ import {
 import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../billing-status-labels';
 import { collectContributorTabLabels } from '../contributors/contributor-ui.registry';
 import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
-import { canSuspendManually } from '../plan-order-configurator/customer-cloud-order.util';
 import { suspendedServiceMessage } from '../shared/service-suspension';
+import { canSuspendManually } from '../subscriptions/plan-order-configurator/customer-cloud-order.util';
 
 import { ContributorTabComponent } from './contributor-tab/contributor-tab.component';
 import { NodeAgentSectionComponent } from './node-agent-section/node-agent-section.component';

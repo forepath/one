@@ -21,4 +21,9 @@ Decides which VAT applies to a customer, checks VAT ids, and converts amounts wi
 - On the server, inject `EXCHANGE_RATES` as `ExchangeRatesApi<EntityManager>`. Methods that take a manager read in the
   transaction of the caller.
 - A rate is the amount of a currency for 1 EUR. The latest rate of at most 14 days before the date counts.
-- The area needs `BUYER_PROFILES`, `BOOKS`, `CURRENCY_USAGE` and `VAT_ID_JOBS`, which the application offers.
+- The price that somebody set by hand wins over the one that comes from EUR. Who charges money uses `CURRENCY_PRICING`,
+  which fails without a rate, and never falls back to the amount in EUR.
+- `CatalogPriceTargetType` names every kind of price. The values are stored, so they must not change.
+- `EUR_LIMITS` never blocks a payment because of a missing rate: it then compares the amount as it is.
+- The area needs `BUYER_PROFILES`, `BOOKS`, `CURRENCY_USAGE`, `CURRENCIES_IN_USE`, `PAYMENT_LIMITS` and `VAT_ID_JOBS`,
+  which the application offers.

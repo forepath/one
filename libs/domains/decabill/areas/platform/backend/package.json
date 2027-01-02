@@ -16,6 +16,7 @@
     "@decabill/platform-api": "*",
     "@forepath/decabill/backend/util-contributor-host": "*",
     "@forepath/decabill/backend/util-tenant-query": "*",
+    "@forepath/settings-api": "*",
     "@forepath/shared/backend/util-access": "*",
     "@forepath/shared/backend/util-contributors": "*",
     "@forepath/shared/backend/util-http-context": "*",

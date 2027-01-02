@@ -5,7 +5,7 @@ import { tenantSetting } from '../../utils/setting-definitions.utils';
 
 export const DNS_SETTINGS: readonly SettingDefinition[] = [
   // Providers (credentials and provider-specific options; grouped per provider). Plugin providers add their own
-  // settings to these categories at startup (ProviderSettingsService).
+  // settings to these categories at startup (ProviderSettingsSourcesService).
   tenantSetting('providers_dns', 'BILLING_DEFAULT_DNS_PROVIDER', 'string', {
     maxLength: 64,
     pattern: '^[a-z0-9][a-z0-9-]{0,62}$',

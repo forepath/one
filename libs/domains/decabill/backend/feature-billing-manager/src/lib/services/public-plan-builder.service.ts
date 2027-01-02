@@ -31,7 +31,7 @@ import {
   ignoresInfrastructureBase,
   planPricingViewFor,
   priceVariantOf,
-} from '../cloud-accounts/utils/customer-cloud-pricing.utils';
+} from '../catalog/utils/customer-cloud-pricing.utils';
 import type {
   PublicPlanBuilderAddonDto,
   PublicPlanBuilderOptionsDto,
@@ -43,6 +43,7 @@ import type {
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
+import { isUsablePrice } from '../servers/utils/provider-price.utils';
 import { partitionAddonsByProviderCompatibility } from '../utils/addon-compatibility.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { isPlanOrderable, isProviderUsable } from '../utils/provider-availability.utils';
@@ -55,7 +56,6 @@ import {
   SERVER_TYPE_BY_PROVIDER_KEY,
 } from '../utils/provider-server-type.utils';
 import { resolvePlanProvisioningOptions } from '../utils/scripts/plan-provisioning-options.utils';
-import { isUsablePrice } from '../utils/server-type-billing.utils';
 
 import { AddonChildrenService } from './addon-children.service';
 import { AddonService } from './addon.service';

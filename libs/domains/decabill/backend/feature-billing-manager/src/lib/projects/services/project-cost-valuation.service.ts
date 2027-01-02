@@ -1,12 +1,15 @@
+import {
+  CATALOG_PRICES,
+  type CatalogPricesApi,
+  CatalogPriceTargetType,
+  roundToDecimals,
+} from '@decabill/tax-currency-api';
 import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional, Inject } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
-
-import { CatalogPriceTargetType, roundToDecimals } from '../../constants/catalog-price.constants';
-import { CatalogPricesRepository } from '../../repositories/catalog-prices.repository';
 
 /** Upper bound of rows valued per kind and tenant in one run (the next run continues). */
 const BATCH = 2_000;
@@ -41,7 +44,7 @@ export class ProjectCostValuationService {
 
   constructor(
     private readonly dataSource: DataSource,
-    private readonly catalogPrices: CatalogPricesRepository,
+    @Inject(CATALOG_PRICES) private readonly catalogPrices: CatalogPricesApi,
     @Optional() @Inject(EXCHANGE_RATES) private readonly fx?: ExchangeRatesApi<EntityManager>,
   ) {}
 
@@ -177,14 +180,10 @@ export class ProjectCostValuationService {
       return 0;
     }
 
-    const explicit = new Map(
-      (
-        await this.catalogPrices.findForTargets(
-          CatalogPriceTargetType.EMPLOYEE_HOURLY_RATE,
-          [...new Set(rows.map((row) => row.profile_id))],
-          functional,
-        )
-      ).map((price) => [price.targetId, Number(price.amount)]),
+    const explicit = await this.catalogPrices.listForTargets(
+      CatalogPriceTargetType.EMPLOYEE_HOURLY_RATE,
+      [...new Set(rows.map((row) => row.profile_id))],
+      functional,
     );
     const rates = new Map<string, Promise<number | null>>();
     let valued = 0;
@@ -193,7 +192,7 @@ export class ProjectCostValuationService {
       const base = normalizeCurrency(row.rate_currency ?? functional);
       const date = toBookingDate(row.started_at instanceof Date ? row.started_at : new Date(row.started_at));
       let rate: number | null;
-      const explicitRate = explicit.get(row.profile_id);
+      const explicitRate = explicit.get(row.profile_id)?.[0]?.amount;
 
       if (base === functional) {
         rate = Number(row.rate);

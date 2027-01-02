@@ -1,6 +1,11 @@
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import {
+  CATALOG_PRICE_VIEWS,
+  CatalogPriceTargetType,
+  type CatalogPriceViews,
+  type CatalogPriceViewsApi,
+} from '@decabill/tax-currency-api';
+import { BadRequestException, Inject, Injectable, Optional } from '@nestjs/common';
 
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import {
   ARTICLE_PROMOTION_ADVANTAGE_TYPES,
   PromotionAdvantageType,
@@ -16,14 +21,13 @@ import type {
   UpdateAdminPromotionDto,
 } from '../dto/promotion.dto';
 import type { PromotionEntity } from '../entities/promotion.entity';
-import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
 import { PromotionsEventsService } from '../notifications/promotions/promotions-events.service';
+import { PROMOTION_ARTICLES, PROMOTION_PLANS } from '../promotions/constants/promotions.tokens';
+import type { PromotionArticlesApi, PromotionPlansApi } from '../promotions/types/promotion-targets.types';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
 import { PromotionsRepository } from '../repositories/promotions.repository';
-import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { resolvePlanScope, validateAdvantageConfig } from '../utils/promotion-advantage.util';
 
-import { CatalogPriceViewsService, type CatalogPriceViews } from './catalog-price-views.service';
 import { PromotionRedemptionService } from './promotion-redemption.service';
 
 @Injectable()
@@ -31,10 +35,10 @@ export class PromotionAdminService {
   constructor(
     private readonly promotionsRepository: PromotionsRepository,
     private readonly promotionRedemptionsRepository: PromotionRedemptionsRepository,
-    private readonly servicePlansRepository: ServicePlansRepository,
+    @Inject(PROMOTION_PLANS) private readonly plans: PromotionPlansApi,
     private readonly promotionRedemptionService: PromotionRedemptionService,
-    private readonly catalogPriceViews: CatalogPriceViewsService,
-    private readonly inventoryArticlesRepository: InventoryArticlesRepository,
+    @Inject(CATALOG_PRICE_VIEWS) private readonly catalogPriceViews: CatalogPriceViewsApi,
+    @Inject(PROMOTION_ARTICLES) private readonly articles: PromotionArticlesApi,
     @Optional() private readonly notifications?: PromotionsEventsService,
   ) {}
 
@@ -226,12 +230,12 @@ export class PromotionAdminService {
 
     if (planScope === PromotionProductScope.SELECTED) {
       for (const planId of planIds) {
-        await this.servicePlansRepository.findByIdOrThrow(planId);
+        await this.plans.findByIdOrThrow(planId);
       }
     }
 
     if (articleScope === PromotionProductScope.SELECTED) {
-      const found = await this.inventoryArticlesRepository.findByIds(articleIds);
+      const found = await this.articles.findByIds(articleIds);
 
       if (found.length !== articleIds.length) {
         throw new BadRequestException('An applicable article does not exist');
@@ -287,7 +291,7 @@ export class PromotionAdminService {
       return [];
     }
 
-    const plans = await Promise.all(planIds.map((id) => this.servicePlansRepository.findById(id)));
+    const plans = await Promise.all(planIds.map((id) => this.plans.findById(id)));
     const resolved = plans.filter((plan): plan is NonNullable<typeof plan> => plan != null);
 
     return resolved.map((plan) => ({
@@ -302,7 +306,7 @@ export class PromotionAdminService {
       return [];
     }
 
-    const articles = await this.inventoryArticlesRepository.findByIds(articleIds);
+    const articles = await this.articles.findByIds(articleIds);
 
     return articles.map((article) => ({ id: article.id, articleNumber: article.articleNumber, name: article.name }));
   }

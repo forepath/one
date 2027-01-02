@@ -1,8 +1,8 @@
+import { BILLING_BASE_PRICE_CONFIG_KEY } from '../catalog/constants/period-price.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { PaymentRefundStatus } from '../entities/payment-refund.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
-import { BILLING_BASE_PRICE_CONFIG_KEY } from '../utils/server-type-billing.utils';
 
 import { PricingService } from './pricing.service';
 import { ProviderCatalogUnavailableException } from './provider-server-types.service';

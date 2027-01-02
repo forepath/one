@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 
 import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { CUSTOMERS, type CustomersApi, TRUST_SCORES, type TrustScoresApi } from '@decabill/profiles-api';
+import { EUR_LIMITS, type EurLimitsApi } from '@decabill/tax-currency-api';
 import type { PaymentStatusUpdate, SetupStatusUpdate } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
@@ -24,13 +25,12 @@ import { PaymentAttemptsRepository } from '../repositories/payment-attempts.repo
 import { PaymentWebhookEventsRepository } from '../repositories/payment-webhook-events.repository';
 import { recordPaymentEvent } from '../utils/billing-metrics.utils';
 import { buildStripeCheckoutReturnUrl } from '../utils/stripe-checkout-return-url.utils';
+import { unconvertedEurLimits } from '../utils/unconverted-eur-limits.utils';
 
 import { AutoBillingService } from './auto-billing.service';
 import { type ApplySettlementResult, DocumentSettlementService } from './document-settlement.service';
-import { EurLimitService } from './eur-limit.service';
 
 /** Without the injected service (unit tests) limits compare unconverted amounts. */
-const UNCONVERTED_LIMITS = new EurLimitService();
 
 @Injectable()
 export class PaymentOrchestrationService {
@@ -51,7 +51,7 @@ export class PaymentOrchestrationService {
     @Inject(TRUST_SCORES) private readonly customerTrustScoreService: TrustScoresApi,
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() private readonly dunningAmountDue?: DunningAmountDueService,
-    @Optional() private readonly eurLimits?: EurLimitService,
+    @Optional() @Inject(EUR_LIMITS) private readonly eurLimits?: EurLimitsApi,
   ) {}
 
   async initiatePayment(invoiceId: string, subscriptionId: string, userId: string): Promise<{ checkoutUrl: string }> {
@@ -95,7 +95,7 @@ export class PaymentOrchestrationService {
     }
 
     // The minimum is in EUR: foreign-currency balances are compared at today's rate (unconverted without a rate).
-    const limits = this.eurLimits ?? UNCONVERTED_LIMITS;
+    const limits = this.eurLimits ?? unconvertedEurLimits;
 
     if (!(await limits.meetsMinCheckoutPayment(balance, invoice.currency))) {
       const minimum = await limits.minCheckoutPaymentIn(invoice.currency);

@@ -8,6 +8,7 @@ import {
 } from '@decabill/output-api';
 import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { CUSTOMERS, CustomerType, type CustomersApi, TRUST_SCORES, type TrustScoresApi } from '@decabill/profiles-api';
+import { EUR_LIMITS, type EurLimitsApi } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { getTenantIdOrDefault } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
@@ -28,7 +29,6 @@ import { InvoiceEntity } from '../../entities/invoice.entity';
 import { DunningEventsService } from '../../notifications/dunning/dunning-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
-import { EurLimitService } from '../../services/eur-limit.service';
 import { ServiceSuspensionService } from '../../services/service-suspension.service';
 import { roundMoney } from '../../utils/settlement-state.util';
 import {
@@ -120,7 +120,7 @@ export class DunningService {
     private readonly store: DunningCaseStore,
     @Optional() @Inject(DUNNING_ENQUEUE) private readonly enqueuer?: DunningEnqueuePort,
     @Optional() @Inject(TRUST_SCORES) private readonly trustScore?: TrustScoresApi,
-    @Optional() private readonly eurLimits?: EurLimitService,
+    @Optional() @Inject(EUR_LIMITS) private readonly eurLimits?: EurLimitsApi<EntityManager>,
     @Optional() @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage?: OutputLanguageApi,
   ) {}
 

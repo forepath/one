@@ -1,4 +1,5 @@
-import { CurrencyPriceUnavailableException } from './currency-pricing.service';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
+
 import { MeterBillingService } from './meter-billing.service';
 
 describe('MeterBillingService buildSubscriptionMeterHistory', () => {

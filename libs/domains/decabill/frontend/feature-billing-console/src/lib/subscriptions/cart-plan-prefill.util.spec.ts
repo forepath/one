@@ -1,13 +1,12 @@
 import { CART_SECRET_PLACEHOLDER } from '@forepath/decabill/frontend/data-access-billing-console';
 
-import { createDefaultIntegratedOrderConfig } from '../plan-order-configurator/plan-order-requested-config.util';
-
 import {
   collectSecretPlaceholderPaths,
   integratedOrderFormFromRequestedConfig,
   restoreSecretPlaceholders,
   stripSecretPlaceholders,
 } from './cart-plan-prefill.util';
+import { createDefaultIntegratedOrderConfig } from './plan-order-configurator/plan-order-requested-config.util';
 
 describe('cart plan prefill', () => {
   const stored = {

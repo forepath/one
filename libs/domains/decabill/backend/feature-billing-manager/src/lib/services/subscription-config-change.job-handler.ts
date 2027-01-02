@@ -2,6 +2,7 @@ import { resolveItemProvider } from '@forepath/decabill/backend/util-contributor
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import { BILLING_BASE_PRICE_CONFIG_KEY } from '../catalog/constants/period-price.constants';
 import {
   CustomerCloudCredentialsService,
   resolveItemCredentials,
@@ -20,7 +21,6 @@ import { SubscriptionItemsRepository } from '../repositories/subscription-items.
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolveProvisioningRegion } from '../utils/provider-location.utils';
-import { BILLING_BASE_PRICE_CONFIG_KEY } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';

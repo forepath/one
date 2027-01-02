@@ -1,4 +1,5 @@
-import { CurrencyPriceUnavailableException } from '../services/currency-pricing.service';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
+
 import { germanTaxCalculation } from '../testing/tax-calculation.testing';
 
 import { BILLING_CURRENCY_PRICING_CONFIG_KEY } from './subscription-currency-pricing.util';

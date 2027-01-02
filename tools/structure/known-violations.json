@@ -58,12 +58,12 @@
   },
   "libs/domains/decabill/backend/feature-billing-manager": {
     "circle": 10,
-    "constant outside constants/": 171,
-    "enum": 87,
+    "constant outside constants/": 167,
+    "enum": 86,
     "environment variable": 117,
-    "file too long": 81,
+    "file too long": 79,
     "helper not named .utils.ts": 65,
-    "missing test": 173
+    "missing test": 154
   },
   "libs/domains/decabill/backend/feature-node-agent": {
     "constant outside constants/": 5,

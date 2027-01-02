@@ -95,3 +95,6 @@ export function normalizeCustomerCloudPricingMode(value: unknown): CustomerCloud
 export function isCustomerCloudVariant(value: unknown): boolean {
   return value === SubscriptionPriceVariant.CUSTOMER_CLOUD;
 }
+
+/** Limit for writes and checks of accounts of customers, because they call the provider. Per person. */
+export const CUSTOMER_CLOUD_ACCOUNT_WRITE_THROTTLE = { default: { limit: 20, ttl: 60_000 } };

@@ -1,4 +1,5 @@
 import { TaxCategory } from '@decabill/tax-currency-api';
+import { CatalogPriceInputDto } from '@forepath/shared/backend/util-currency-input';
 import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import {
   isValidGtin,
@@ -30,7 +31,6 @@ import {
   type ValidationOptions,
 } from 'class-validator';
 
-import { CatalogPriceInputDto } from '../../dto/catalog-price.dto';
 import type { ShipmentStatus } from '../../shipments/constants/shipment.constants';
 import {
   ORDER_HANDLINGS,

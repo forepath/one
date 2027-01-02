@@ -12,6 +12,7 @@ import {
   CustomerCloudCredentialsService,
   resolveItemCredentials,
 } from '../cloud-accounts/services/customer-cloud-credentials.service';
+import { HostnameReservationService } from '../dns/services/hostname-reservation.service';
 import { LeasedHostnameDnsService } from '../dns/services/leased-hostname-dns.service';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import { BillingIntervalType } from '../entities/service-plan.entity';
@@ -24,16 +25,15 @@ import { OpenPositionsRepository } from '../repositories/open-positions.reposito
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { ScriptDeliveryService } from '../servers/services/script-delivery.service';
 import { SubscriptionShippingService } from '../shipping/services/subscription-shipping.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
+import { ServerTeardownService } from '../subscriptions/services/server-teardown.service';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
 import { CustomerBillingLockService } from './customer-billing-lock.service';
-import { HostnameReservationService } from './hostname-reservation.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
-import { ScriptDeliveryService } from './script-delivery.service';
-import { ServerTeardownService } from './server-teardown.service';
 import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
 import { WithdrawalRefundService } from './withdrawal-refund.service';
 

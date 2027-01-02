@@ -1,4 +1,4 @@
-import { CatalogPriceTargetType as T } from '../constants/catalog-price.constants';
+import { CatalogPriceTargetType as T } from '@decabill/tax-currency-api';
 
 import { StartRatesAdminService } from './start-rates-admin.service';
 

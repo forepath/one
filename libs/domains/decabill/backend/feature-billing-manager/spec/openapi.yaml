@@ -9717,64 +9717,6 @@ paths:
           description: Unauthorized
         '403':
           description: Admin access required, or cross-tenant view not allowed for this tenant
-  /admin/billing/catalog-prices/preview:
-    get:
-      tags: [Admin Billing]
-      summary: Price of an EUR catalog amount in other currencies (admin editors)
-      description: >-
-        Effective price of `eurAmount` in the currencies in use by the request tenant (its default customer currency
-        and its customers' billing currencies) plus `currencies`: the explicit price of `targetId` when set, otherwise
-        derived from EUR at today's ECB rate (null without a rate). Never EUR. EUR-only tenants get an empty list.
-      operationId: previewCatalogPrices
-      security:
-        - bearerAuth: [catalog:admin]
-      parameters:
-        - name: targetType
-          in: query
-          required: true
-          schema:
-            type: string
-            enum:
-              [
-                service_plan,
-                addon,
-                meter,
-                service_plan_meter,
-                service_type_meter,
-                addon_meter,
-                promotion,
-              ]
-          description: >-
-            Kind of price (decides the rounding; meter unit prices keep two more decimals). Catalog items only: the
-            rate target types of projects and employees (`project_hourly_rate`, `project_travel_km`,
-            `project_travel_hour`, `employee_hourly_rate`) are rejected with 400.
-        - name: eurAmount
-          in: query
-          required: true
-          schema: { type: number, minimum: 0 }
-        - name: targetId
-          in: query
-          required: false
-          schema: { type: string, format: uuid }
-          description: Item whose explicit prices win (omit for items not saved yet)
-        - name: currencies
-          in: query
-          required: false
-          schema: { type: string, example: 'USD,GBP' }
-          description: Comma-separated known ISO 4217 codes in addition to the currencies in use
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CatalogPricePreviewResponse'
-        '400':
-          description: Invalid target type, amount or currency code
-        '401':
-          description: Unauthorized
-        '403':
-          description: Admin or manager access required
   /admin/billing/dunning/overview:
     get:
       tags: [Admin Billing]
@@ -34509,16 +34451,6 @@ components:
             format: date,
             description: 'Derived only: date of the rate',
           }
-    CatalogPricePreviewResponse:
-      type: object
-      required: [eurAmount, items]
-      properties:
-        eurAmount: { type: number }
-        items:
-          type: array
-          description: Requested currencies plus the currencies in use by the tenant (never EUR), sorted by code
-          items:
-            $ref: '#/components/schemas/CatalogCurrencyPrice'
     AccountingPostingIssue:
       type: object
       properties:

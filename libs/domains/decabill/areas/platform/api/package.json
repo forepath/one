@@ -13,6 +13,7 @@
     }
   },
   "dependencies": {
+    "@forepath/settings-api": "*",
     "@forepath/shared/shared/util-contributor-contract": "*"
   }
 }

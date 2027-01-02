@@ -28,7 +28,8 @@ import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
-import { planPricingViewFor } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
+import { planPricingViewFor } from '../catalog/utils/customer-cloud-pricing.utils';
+import { resolveSubscriptionBillingBaseOverride } from '../catalog/utils/period-price.utils';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
@@ -50,6 +51,7 @@ import { PaymentRefundsRepository } from '../repositories/payment-refunds.reposi
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
+import { ignoreProviderPriceUnavailable } from '../servers/utils/provider-price.utils';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
 import { chargedUnits, unusedPeriodAmount } from '../utils/billing-proration.util';
 import { creditFromInvoiceSnapshot, creditedNetOf } from '../utils/credit-snapshot.util';
@@ -58,10 +60,6 @@ import { addonRatedPrice, firstRateAdjustment, subscriptionFirstRate } from '../
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
-import {
-  ignoreProviderPriceUnavailable,
-  resolveSubscriptionBillingBaseOverride,
-} from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { DocumentSettlementService } from './document-settlement.service';

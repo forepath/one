@@ -1,4 +1,5 @@
 import { CUSTOMER_CURRENCIES, type CustomerCurrenciesApi } from '@decabill/profiles-api';
+import { CatalogPriceTargetType, CURRENCY_PRICING, type CurrencyPricingApi } from '@decabill/tax-currency-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { DEFAULT_CURRENCY, currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable } from '@nestjs/common';
@@ -8,8 +9,7 @@ import {
   addonCatalogTarget,
   ignoresInfrastructureBase,
   planCatalogTarget,
-} from '../cloud-accounts/utils/customer-cloud-pricing.utils';
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
+} from '../catalog/utils/customer-cloud-pricing.utils';
 import type { CustomerPricedAttachedMeterDto } from '../dto/customer-pricing.dto';
 import type { AttachedMeterResponseDto } from '../dto/meter-response.dto';
 import type { AddonEntity } from '../entities/addon.entity';
@@ -17,7 +17,6 @@ import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import { canViewInternalPricing } from '../utils/internal-pricing-visibility.util';
 
-import { CurrencyPricingService } from './currency-pricing.service';
 import { PricingService } from './pricing.service';
 
 /** Meter attachment priced in a customer currency (see `CustomerPricedAttachedMeterDto`). */
@@ -29,9 +28,9 @@ export type MeterOwner =
   | { kind: 'addon'; addonId: string };
 
 type MeterLinkType =
-  | CatalogPriceTargetType.SERVICE_PLAN_METER
-  | CatalogPriceTargetType.SERVICE_TYPE_METER
-  | CatalogPriceTargetType.ADDON_METER;
+  | typeof CatalogPriceTargetType.SERVICE_PLAN_METER
+  | typeof CatalogPriceTargetType.SERVICE_TYPE_METER
+  | typeof CatalogPriceTargetType.ADDON_METER;
 
 const METER_LINK_SQL: Record<MeterLinkType, string> = {
   [CatalogPriceTargetType.SERVICE_PLAN_METER]: `SELECT id, meter_id FROM billing_service_plan_meters
@@ -44,7 +43,7 @@ const METER_LINK_SQL: Record<MeterLinkType, string> = {
 
 /**
  * Customer-facing catalog prices (portal ordering, plan lists, previews, public offerings) in a customer currency:
- * explicit per-currency prices win, otherwise the EUR price at the ECB rate (`CurrencyPricingService`, lists use
+ * explicit per-currency prices win, otherwise the EUR price at the ECB rate (`CURRENCY_PRICING`, lists use
  * `allowMissing`: `null` = not available in that currency). EUR returns the EUR amounts unchanged without any
  * database or rate access, so EUR customers see exactly the prices they saw before.
  */
@@ -52,7 +51,7 @@ const METER_LINK_SQL: Record<MeterLinkType, string> = {
 export class CustomerCatalogPricingService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly currencyPricing: CurrencyPricingService,
+    @Inject(CURRENCY_PRICING) private readonly currencyPricing: CurrencyPricingApi,
     @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrency: CustomerCurrenciesApi,
     private readonly pricingService: PricingService,
   ) {}

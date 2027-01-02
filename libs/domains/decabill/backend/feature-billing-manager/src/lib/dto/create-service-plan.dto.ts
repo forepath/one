@@ -5,6 +5,7 @@ import {
   CustomerCloudAccountMode,
   CustomerCloudPricingMode,
 } from '@forepath/decabill/backend/util-contributor-host';
+import { CatalogPriceInputDto } from '@forepath/shared/backend/util-currency-input';
 import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
@@ -30,7 +31,6 @@ import {
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { ORDER_HANDLINGS, OrderHandling } from '../shop/constants/shop.constants';
 
-import { CatalogPriceInputDto } from './catalog-price.dto';
 import { DocumentTermsInputDto } from './document-terms.dto';
 import { ServicePlanInventoryArticleDto } from './service-plan-inventory-article.dto';
 import { ServicePlanOrderingHighlightDto } from './service-plan-ordering-highlight.dto';

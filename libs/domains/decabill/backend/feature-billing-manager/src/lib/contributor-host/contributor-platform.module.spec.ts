@@ -8,6 +8,7 @@ import { DnsZoneGrantEntity } from '../dns/entities/dns-zone-grant.entity';
 import { DnsZoneEntity } from '../dns/entities/dns-zone.entity';
 import { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionEntity } from '../entities/subscription.entity';
+import { ArticleOrderEntity } from '../shop/entities/article-order.entity';
 
 import { ContributorPlatformModule } from './contributor-platform.module';
 
@@ -21,6 +22,7 @@ describe('HOST_TABLES', () => {
       customerProfiles: 'billing_customer_profiles',
       subscriptions: tableOf(SubscriptionEntity),
       services: tableOf(SubscriptionItemEntity),
+      articleOrders: tableOf(ArticleOrderEntity),
       dnsZones: tableOf(DnsZoneEntity),
       dnsZoneGrants: tableOf(DnsZoneGrantEntity),
     }).toEqual(host.HOST_TABLES);

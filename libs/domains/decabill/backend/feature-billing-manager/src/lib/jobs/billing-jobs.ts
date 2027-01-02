@@ -1,5 +1,8 @@
 import { type AnyJobDefinition, queueHistoryCleanupJob, updateCheckJob } from '@forepath/shared/backend';
 
+import { scriptPayloadCleanupJob } from '../servers/jobs/script-payload-cleanup.job';
+import { serverTeardownRetryJob } from '../subscriptions/jobs/server-teardown-retry.job';
+
 import { accountingCatchUpJob } from './accounting-catch-up.job';
 import { accountingProcessorSyncJob } from './accounting-processor-sync.job';
 import { addonMetricsCollectJob } from './addon-metrics-collect.job';
@@ -23,8 +26,6 @@ import { openPositionInvoiceJob } from './open-position-invoice.job';
 import { planPriceMigrateJob } from './plan-price-migrate.job';
 import { priceRecalcJob } from './price-recalc.job';
 import { renewalReminderJob } from './renewal-reminder.job';
-import { scriptPayloadCleanupJob } from './script-payload-cleanup.job';
-import { serverTeardownRetryJob } from './server-teardown-retry.job';
 import { subscriptionBillingJob } from './subscription-billing.job';
 import { subscriptionConfigChangeJob } from './subscription-config-change.job';
 import { subscriptionExpirationJob } from './subscription-expiration.job';

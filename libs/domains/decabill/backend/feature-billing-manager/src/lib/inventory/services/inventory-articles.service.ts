@@ -1,14 +1,13 @@
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { SUPPLIERS, type SuppliersApi } from '@decabill/profiles-api';
+import { CATALOG_PRICES, type CatalogPricesApi, CatalogPriceTargetType } from '@decabill/tax-currency-api';
 import { parseSerialNumberInput } from '@forepath/shared/shared/util-barcode';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
-import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
 import { toArticleWebhookPayload } from '../../notifications/inventory/inventory-event-payloads';
 import { InventoryEventsService } from '../../notifications/inventory/inventory-events.service';
-import { CatalogPricesService } from '../../services/catalog-prices.service';
 import { InventoryReservationService } from '../../shop/services/inventory-reservation.service';
 import { INVENTORY_SERIALS_PER_MOVEMENT_MAX, InventoryMovementReason } from '../constants/inventory.constants';
 import type {
@@ -51,7 +50,7 @@ export class InventoryArticlesService {
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly notifications: InventoryEventsService,
     private readonly reservations: InventoryReservationService,
-    private readonly catalogPrices: CatalogPricesService,
+    @Inject(CATALOG_PRICES) private readonly catalogPrices: CatalogPricesApi,
   ) {}
 
   async list(

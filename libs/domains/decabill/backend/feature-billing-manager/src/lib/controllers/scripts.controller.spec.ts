@@ -3,24 +3,24 @@ import { Test } from '@nestjs/testing';
 
 import { ScriptsEventsService } from '../notifications/scripts/scripts-events.service';
 import { ScriptsRepository } from '../repositories/scripts.repository';
-import { AddonChildrenService } from '../services/addon-children.service';
+import { SCRIPT_CHILD_ADDONS, SCRIPT_USAGE } from '../scripts/constants/scripts.tokens';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
-import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { ScriptService } from '../services/script.service';
 
 import { ScriptsController } from './scripts.controller';
 
 describe('ScriptsController', () => {
-  const addonChildren = {
-    validateChildAddonLists: jest.fn(async (_parent: string | null, childAddonIds: string[], mandatory: string[]) => ({
-      childAddonIds: childAddonIds ?? [],
-      mandatoryChildAddonIds: mandatory ?? [],
+  const childAddons = {
+    validate: jest.fn(async (childAddonIds: unknown, mandatory: unknown) => ({
+      childAddonIds: (childAddonIds as string[]) ?? [],
+      mandatoryChildAddonIds: (mandatory as string[]) ?? [],
     })),
-    assertNotReferencedAsChild: jest.fn().mockResolvedValue(undefined),
-    declaredChildLinksForAddon: jest.fn().mockResolvedValue([]),
-    declaredChildLinksForScript: jest.fn().mockResolvedValue([]),
-    declaredChildLinksForIntegratedStack: jest.fn().mockResolvedValue([]),
-    isIntegratedStackEditable: jest.fn().mockReturnValue(true),
+    listDeclaredForScript: jest.fn().mockResolvedValue([]),
+    listDeclaredForStack: jest.fn().mockResolvedValue([]),
+  };
+  const usage = {
+    assertNotOffered: jest.fn().mockResolvedValue(undefined),
+    assertPlansStayOrderable: jest.fn().mockResolvedValue(undefined),
   };
   const notifications = { publishScript: jest.fn() };
   const stacks = new IntegratedStackRegistryService();
@@ -77,22 +77,24 @@ describe('ScriptsController', () => {
   const createModule = async (
     repository: Record<string, jest.Mock>,
     configService: Record<string, jest.Mock>,
-    planOsImageValidation?: Record<string, jest.Mock>,
+    usageOfScripts: Record<string, jest.Mock> = usage,
   ) => {
     const moduleRef = await Test.createTestingModule({
       controllers: [ScriptsController],
       providers: [
         { provide: ScriptsRepository, useValue: repository },
         { provide: ScriptService, useValue: configService },
-        { provide: AddonChildrenService, useValue: addonChildren },
+        { provide: SCRIPT_CHILD_ADDONS, useValue: childAddons },
+        { provide: SCRIPT_USAGE, useValue: usageOfScripts },
         { provide: IntegratedStackRegistryService, useValue: stacks },
         { provide: ScriptsEventsService, useValue: notifications },
-        ...(planOsImageValidation ? [{ provide: PlanOsImageValidationService, useValue: planOsImageValidation }] : []),
       ],
     }).compile();
 
     return moduleRef.get(ScriptsController);
   };
+
+  beforeEach(() => jest.clearAllMocks());
 
   describe('list', () => {
     it('masks default values in list responses', async () => {
@@ -181,7 +183,6 @@ describe('ScriptsController', () => {
         }),
         validateProvisioningPayload: jest.fn(),
         getOrderFields: jest.fn(),
-        assertNotReferencedByActivePlans: jest.fn().mockResolvedValue(undefined),
       };
       const controller = await createModule(repository, configService);
       const result = await controller.update('cfg-1', { name: 'Renamed' } as any);
@@ -203,7 +204,6 @@ describe('ScriptsController', () => {
         }),
         validateProvisioningPayload: jest.fn(),
         getOrderFields: jest.fn(),
-        assertNotReferencedByActivePlans: jest.fn().mockResolvedValue(undefined),
       };
       const controller = await createModule(repository, configService);
 
@@ -227,12 +227,14 @@ describe('ScriptsController', () => {
         sanitizeEnvironmentVariables: jest.fn(),
         validateProvisioningPayload: jest.fn(),
         getOrderFields: jest.fn(),
-        assertNotReferencedByActivePlans: jest.fn().mockRejectedValue(new Error('referenced')),
       };
+
+      usage.assertNotOffered.mockRejectedValueOnce(new Error('referenced'));
+
       const controller = await createModule(repository, configService);
 
       await expect(controller.update('cfg-1', { isActive: false } as any)).rejects.toThrow('referenced');
-      expect(configService.assertNotReferencedByActivePlans).toHaveBeenCalledWith('cfg-1');
+      expect(usage.assertNotOffered).toHaveBeenCalledWith('cfg-1');
       expect(repository.update).not.toHaveBeenCalled();
     });
 
@@ -245,13 +247,12 @@ describe('ScriptsController', () => {
         sanitizeEnvironmentVariables: jest.fn(),
         validateProvisioningPayload: jest.fn(),
         getOrderFields: jest.fn(),
-        assertNotReferencedByActivePlans: jest.fn(),
       };
       const controller = await createModule(repository, configService);
 
       await controller.update('cfg-1', { isActive: false } as any);
 
-      expect(configService.assertNotReferencedByActivePlans).not.toHaveBeenCalled();
+      expect(usage.assertNotOffered).not.toHaveBeenCalled();
       expect(repository.update).toHaveBeenCalledWith('cfg-1', { isActive: false });
     });
   });
@@ -261,7 +262,6 @@ describe('ScriptsController', () => {
       sanitizeEnvironmentVariables: jest.fn(),
       validateProvisioningPayload: jest.fn(),
       getOrderFields: jest.fn(),
-      assertNotReferencedByActivePlans: jest.fn().mockResolvedValue(undefined),
     });
 
     it('create normalizes the list and maps it in the response', async () => {
@@ -326,13 +326,13 @@ describe('ScriptsController', () => {
 
     it('update rejects an invalid pattern with 400 before storing', async () => {
       const repository = { findByIdOrThrow: jest.fn().mockResolvedValue(sampleRow), update: jest.fn() };
-      const validation = { assertActivePlansStillValid: jest.fn() };
+      const validation = { assertPlansStayOrderable: jest.fn() };
       const controller = await createModule(repository, updateConfigService(), validation);
 
       await expect(controller.update('cfg-1', { compatibleOsImages: ['ubuntu>>24'] } as never)).rejects.toBeInstanceOf(
         BadRequestException,
       );
-      expect(validation.assertActivePlansStillValid).not.toHaveBeenCalled();
+      expect(validation.assertPlansStayOrderable).not.toHaveBeenCalled();
       expect(repository.update).not.toHaveBeenCalled();
     });
 
@@ -341,18 +341,13 @@ describe('ScriptsController', () => {
         findByIdOrThrow: jest.fn().mockResolvedValue({ ...sampleRow, compatibleOsImages: [] }),
         update: jest.fn().mockResolvedValue(sampleRow),
       };
-      const validation = { assertActivePlansStillValid: jest.fn().mockResolvedValue(undefined) };
+      const validation = { assertPlansStayOrderable: jest.fn().mockResolvedValue(undefined) };
       const controller = await createModule(repository, updateConfigService(), validation);
 
       await controller.update('cfg-1', { compatibleOsImages: ['Ubuntu>=26.04'] } as never);
 
-      expect(validation.assertActivePlansStillValid).toHaveBeenCalledTimes(1);
-      const [filter, overrides] = validation.assertActivePlansStillValid.mock.calls[0];
-
-      expect(overrides).toEqual({ scripts: new Map([['cfg-1', ['ubuntu>=26.04']]]) });
-      expect(filter({ providerConfigDefaults: { service: 'custom', scriptId: 'cfg-1' } })).toBe(true);
-      expect(filter({ providerConfigDefaults: { service: 'custom', scriptId: 'other' } })).toBe(false);
-      expect(filter({ providerConfigDefaults: {} })).toBe(false);
+      expect(validation.assertPlansStayOrderable).toHaveBeenCalledTimes(1);
+      expect(validation.assertPlansStayOrderable).toHaveBeenCalledWith('cfg-1', ['ubuntu>=26.04']);
       expect(repository.update).toHaveBeenCalledWith(
         'cfg-1',
         expect.objectContaining({ compatibleOsImages: ['ubuntu>=26.04'] }),
@@ -366,12 +361,12 @@ describe('ScriptsController', () => {
           .mockResolvedValue({ ...sampleRow, compatibleOsImages: ['ubuntu>=24.04', 'debian-12'] }),
         update: jest.fn().mockResolvedValue(sampleRow),
       };
-      const validation = { assertActivePlansStillValid: jest.fn() };
+      const validation = { assertPlansStayOrderable: jest.fn() };
       const controller = await createModule(repository, updateConfigService(), validation);
 
       await controller.update('cfg-1', { compatibleOsImages: ['DEBIAN-12', 'ubuntu>=24.04'] } as never);
 
-      expect(validation.assertActivePlansStillValid).not.toHaveBeenCalled();
+      expect(validation.assertPlansStayOrderable).not.toHaveBeenCalled();
       expect(repository.update).toHaveBeenCalledWith(
         'cfg-1',
         expect.objectContaining({ compatibleOsImages: ['debian-12', 'ubuntu>=24.04'] }),
@@ -383,12 +378,12 @@ describe('ScriptsController', () => {
         findByIdOrThrow: jest.fn().mockResolvedValue({ ...sampleRow, compatibleOsImages: ['ubuntu-*'] }),
         update: jest.fn().mockResolvedValue(sampleRow),
       };
-      const validation = { assertActivePlansStillValid: jest.fn() };
+      const validation = { assertPlansStayOrderable: jest.fn() };
       const controller = await createModule(repository, updateConfigService(), validation);
 
       await controller.update('cfg-1', { name: 'Renamed' } as never);
 
-      expect(validation.assertActivePlansStillValid).not.toHaveBeenCalled();
+      expect(validation.assertPlansStayOrderable).not.toHaveBeenCalled();
       expect(repository.update).toHaveBeenCalledWith('cfg-1', { name: 'Renamed' });
     });
 
@@ -398,7 +393,7 @@ describe('ScriptsController', () => {
         update: jest.fn(),
       };
       const validation = {
-        assertActivePlansStillValid: jest.fn().mockRejectedValue(new BadRequestException('Plan "Pro": no image')),
+        assertPlansStayOrderable: jest.fn().mockRejectedValue(new BadRequestException('Plan "Pro": no image')),
       };
       const controller = await createModule(repository, updateConfigService(), validation);
 
@@ -412,7 +407,6 @@ describe('ScriptsController', () => {
   describe('integrated scripts', () => {
     beforeEach(() => {
       jest.clearAllMocks();
-      addonChildren.isIntegratedStackEditable.mockReturnValue(true);
     });
 
     it('maps the stack: module mode, code compatibility, product fields, availability', async () => {
@@ -516,9 +510,15 @@ describe('ScriptsController', () => {
     });
 
     it('rejects child addon changes of stacks that declare them in code', async () => {
-      addonChildren.isIntegratedStackEditable.mockReturnValue(false);
+      stacks.register(
+        { key: 'external-stack', displayName: 'External', childAddons: [{ addonKey: 'dns', mandatory: true }] },
+        { external: true },
+      );
 
-      const repository = { findByIdOrThrow: jest.fn().mockResolvedValue(integratedRow), update: jest.fn() };
+      const repository = {
+        findByIdOrThrow: jest.fn().mockResolvedValue({ ...integratedRow, moduleKey: 'external-stack' }),
+        update: jest.fn(),
+      };
       const controller = await createModule(repository, {});
 
       await expect(controller.update('int-1', { childAddonIds: ['a1'] } as never)).rejects.toThrow(
@@ -528,7 +528,7 @@ describe('ScriptsController', () => {
 
     it('rejects deleting an integrated script', async () => {
       const repository = { findByIdOrThrow: jest.fn().mockResolvedValue(integratedRow), delete: jest.fn() };
-      const configService = { assertNotReferencedByActivePlans: jest.fn() };
+      const configService = {};
       const controller = await createModule(repository, configService);
 
       await expect(controller.remove('int-1')).rejects.toThrow('Integrated scripts cannot be deleted');
@@ -543,14 +543,13 @@ describe('ScriptsController', () => {
         delete: jest.fn().mockResolvedValue(undefined),
       };
       const configService = {
-        assertNotReferencedByActivePlans: jest.fn().mockResolvedValue(undefined),
         getOrderFields: jest.fn(),
       };
       const controller = await createModule(repository, configService);
 
       await controller.remove('cfg-1');
 
-      expect(configService.assertNotReferencedByActivePlans).toHaveBeenCalledWith('cfg-1');
+      expect(usage.assertNotOffered).toHaveBeenCalledWith('cfg-1');
       expect(repository.delete).toHaveBeenCalledWith('cfg-1');
       expect(notifications.publishScript).toHaveBeenCalledWith('script.deleted', sampleRow);
     });

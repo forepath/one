@@ -1,13 +1,13 @@
 import type { CurrencyPrice, EmployeeRatesApi } from '@decabill/profiles-api';
+import { CATALOG_PRICES, type CatalogPricesApi } from '@decabill/tax-currency-api';
+import { CatalogPriceTargetType } from '@decabill/tax-currency-api';
 import { Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 
-import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
 import {
   ProjectCostValuationService,
   tenantFunctionalCurrency,
 } from '../../projects/services/project-cost-valuation.service';
-import { CatalogPricesService } from '../../services/catalog-prices.service';
 
 const TARGET = CatalogPriceTargetType.EMPLOYEE_HOURLY_RATE;
 
@@ -55,8 +55,8 @@ export class EmployeeHourlyRatesService implements EmployeeRatesApi {
   }
 
   /** Taken when needed: both belong to the billing module, which itself needs the areas to start. */
-  private prices(): CatalogPricesService {
-    return this.moduleRef.get(CatalogPricesService, { strict: false });
+  private prices(): CatalogPricesApi {
+    return this.moduleRef.get(CATALOG_PRICES, { strict: false });
   }
 
   private valuation(): ProjectCostValuationService {

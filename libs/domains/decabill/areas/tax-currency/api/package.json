@@ -7,6 +7,7 @@
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
   "dependencies": {
-    "@forepath/shared/shared/util-contributor-contract": "0.0.1"
+    "@forepath/shared/shared/util-contributor-contract": "0.0.1",
+    "@forepath/shared/shared/util-currency": "0.0.1"
   }
 }

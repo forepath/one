@@ -99,57 +99,25 @@ import { CartPricingService } from './cart/services/cart-pricing.service';
 import { CartRealtimeService } from './cart/services/cart-realtime.service';
 import { CartService } from './cart/services/cart.service';
 import { CheckoutService } from './cart/services/checkout.service';
-import { AdminCustomerCloudAccountsController } from './cloud-accounts/controllers/admin-customer-cloud-accounts.controller';
-import { CustomerCloudAccountsController } from './cloud-accounts/controllers/customer-cloud-accounts.controller';
-import {
-  CustomerCloudAccountEntity,
-  CustomerCloudAccountServiceTypeEntity,
-} from './cloud-accounts/entities/customer-cloud-account.entity';
-import { CustomerCloudAccountNoticesService } from './cloud-accounts/services/customer-cloud-account-notices.service';
-import { CustomerCloudAccountsService } from './cloud-accounts/services/customer-cloud-accounts.service';
-import { CustomerCloudCatalogSettingsService } from './cloud-accounts/services/customer-cloud-catalog-settings.service';
-import { CustomerCloudCredentialsService } from './cloud-accounts/services/customer-cloud-credentials.service';
 import { PAYMENT_PROCESSOR_INIT } from './constants/payment-processor-init.token';
 import { POSTAL_PROVIDER_INIT } from './constants/postal-provider-init.token';
+import { AREA_HOST_MODULES } from './contributor-host/area-host-modules.constants';
 import { ContributorPlatformModule } from './contributor-host/contributor-platform.module';
 import { DECABILL_APPLICATION } from './contributor-host/decabill-application';
+import { ProviderSettingsSourcesService } from './contributor-host/platform/provider-settings-sources.service';
 import { ProfilesHostModule } from './contributor-host/profiles/profiles-host.module';
 import { BillingContributorHostModule } from './contributors/billing-contributor-host.module';
-import { AddonsController } from './controllers/addons.controller';
 import { AdminActionCenterController } from './controllers/admin-action-center.controller';
-import { AdminBackordersController } from './controllers/admin-backorders.controller';
 import { AdminBillingController } from './controllers/admin-billing.controller';
-import { AdminCatalogPricesController } from './controllers/admin-catalog-prices.controller';
 import { AdminCustomerAutoBillingController } from './controllers/admin-customer-auto-billing.controller';
 import { AdminDatevExportsController } from './controllers/admin-datev-exports.controller';
 import { AdminOverviewController } from './controllers/admin-overview.controller';
-import { AdminPromotionsController } from './controllers/admin-promotions.controller';
-import { AdminSubscriptionItemsController } from './controllers/admin-subscription-items.controller';
-import { AdminSubscriptionMetersController } from './controllers/admin-subscription-meters.controller';
-import { AdminSubscriptionReferencesController } from './controllers/admin-subscription-references.controller';
 import { AdminSupplierInvoicesController } from './controllers/admin-supplier-invoices.controller';
 import { AdminUsageController } from './controllers/admin-usage.controller';
-import { AvailabilityController } from './controllers/availability.controller';
-import { BackordersController } from './controllers/backorders.controller';
 import { ContributorNavigationController } from './controllers/contributor-navigation.controller';
 import { CustomerAutoBillingController } from './controllers/customer-auto-billing.controller';
-import { IntegratedStacksController } from './controllers/integrated-stacks.controller';
 import { InvoicesController } from './controllers/invoices.controller';
-import { MetersController } from './controllers/meters.controller';
 import { PaymentsWebhookController } from './controllers/payments-webhook.controller';
-import { PricingController } from './controllers/pricing.controller';
-import { PromotionsController } from './controllers/promotions.controller';
-import { PublicDomainEndingsController } from './controllers/public-domain-endings.controller';
-import { PublicPlanBuilderController } from './controllers/public-plan-builder.controller';
-import { PublicScriptPayloadsController } from './controllers/public-script-payloads.controller';
-import { PublicServicePlanOfferingsController } from './controllers/public-service-plan-offerings.controller';
-import { PublicWithdrawalController } from './controllers/public-withdrawal.controller';
-import { ScriptsController } from './controllers/scripts.controller';
-import { ServicePlanPricesController } from './controllers/service-plan-prices.controller';
-import { ServicePlansController } from './controllers/service-plans.controller';
-import { ServiceTypesController } from './controllers/service-types.controller';
-import { SubscriptionItemsController } from './controllers/subscription-items.controller';
-import { SubscriptionsController } from './controllers/subscriptions.controller';
 import { UsageController } from './controllers/usage.controller';
 import { AdminCostCentersController } from './cost-centers/controllers/admin-cost-centers.controller';
 import { CostCenterAllocationKeyEntity } from './cost-centers/entities/cost-center-allocation-key.entity';
@@ -170,22 +138,8 @@ import { CustomerServiceTasksSource } from './customer-tasks/customer-service-ta
 import { CustomerTaskChecksRepository } from './customer-tasks/customer-task-checks.repository';
 import { CustomerTasksController } from './customer-tasks/customer-tasks.controller';
 import { CustomerTasksService } from './customer-tasks/customer-tasks.service';
-import { AdminCustomerDnsAccountsController } from './dns/controllers/admin-customer-dns-accounts.controller';
-import { AdminDnsZonesController } from './dns/controllers/admin-dns-zones.controller';
-import { CustomerDnsAccountsController } from './dns/controllers/customer-dns-accounts.controller';
-import { CustomerDnsAccountEntity } from './dns/entities/customer-dns-account.entity';
-import { DnsZoneGrantEntity } from './dns/entities/dns-zone-grant.entity';
-import { DnsZoneEntity } from './dns/entities/dns-zone.entity';
-import { ServicePlanDnsZoneEntity } from './dns/entities/service-plan-dns-zone.entity';
 import { DNS_PROVIDER_INIT } from './dns/providers/dns-provider-init.token';
 import { DnsProviderFactory } from './dns/providers/dns-provider.factory';
-import { DnsZoneGrantsRepository } from './dns/repositories/dns-zone-grants.repository';
-import { DnsZonesRepository } from './dns/repositories/dns-zones.repository';
-import { ServicePlanDnsZonesRepository } from './dns/repositories/service-plan-dns-zones.repository';
-import { CustomerDnsAccountsService } from './dns/services/customer-dns-accounts.service';
-import { DnsZonesService } from './dns/services/dns-zones.service';
-import { LeasedHostnameDnsService } from './dns/services/leased-hostname-dns.service';
-import { ServiceHostnameDnsService } from './dns/services/service-hostname-dns.service';
 import { COLLECTION_PROVIDER_INIT } from './dunning/collection-providers/collection-provider-init.token';
 import { CollectionProviderFactory } from './dunning/collection-providers/collection-provider.factory';
 import { AdminCollectionController } from './dunning/controllers/admin-collection.controller';
@@ -218,11 +172,6 @@ import { DunningStatisticsService } from './dunning/services/dunning-statistics.
 import { DunningViewService } from './dunning/services/dunning-view.service';
 import { DunningService } from './dunning/services/dunning.service';
 import { BillingEmailAttachmentResolver } from './email/billing-email-attachment.resolver';
-import { AddonMeterEntity } from './entities/addon-meter.entity';
-import { AddonEntity } from './entities/addon.entity';
-import { AvailabilitySnapshotEntity } from './entities/availability-snapshot.entity';
-import { BackorderEntity } from './entities/backorder.entity';
-import { CatalogPriceEntity } from './entities/catalog-price.entity';
 import { ContributorJobRunEntity } from './entities/contributor-job-run.entity';
 import { DatevCreditorAccountEntity } from './entities/datev-creditor-account.entity';
 import { DatevDebtorAccountEntity } from './entities/datev-debtor-account.entity';
@@ -231,31 +180,12 @@ import { DocumentSettlementEntity } from './entities/document-settlement.entity'
 import { InvoiceCreditDocumentEntity } from './entities/invoice-credit-document.entity';
 import { InvoiceLineItemEntity } from './entities/invoice-line-item.entity';
 import { InvoiceNumberSequenceEntity } from './entities/invoice-number-sequence.entity';
-import { InvoicePromotionApplicationEntity } from './entities/invoice-promotion-application.entity';
 import { InvoiceVoidDocumentEntity } from './entities/invoice-void-document.entity';
 import { InvoiceEntity } from './entities/invoice.entity';
-import { MeterEntity } from './entities/meter.entity';
 import { OpenPositionEntity } from './entities/open-position.entity';
 import { PaymentAttemptEntity } from './entities/payment-attempt.entity';
 import { PaymentRefundEntity } from './entities/payment-refund.entity';
 import { PaymentWebhookEventEntity } from './entities/payment-webhook-event.entity';
-import { PromotionRedemptionEntity } from './entities/promotion-redemption.entity';
-import { PromotionEntity } from './entities/promotion.entity';
-import { ProviderPriceSnapshotEntity } from './entities/provider-price-snapshot.entity';
-import { PublicWithdrawalRequestEntity } from './entities/public-withdrawal-request.entity';
-import { ReservedHostnameEntity } from './entities/reserved-hostname.entity';
-import { ScriptPayloadEntity } from './entities/script-payload.entity';
-import { ScriptEntity } from './entities/script.entity';
-import { ServicePlanMeterEntity } from './entities/service-plan-meter.entity';
-import { ServicePlanPriceVariantEntity } from './entities/service-plan-price-variant.entity';
-import { ServicePlanEntity } from './entities/service-plan.entity';
-import { ServiceTypeMeterEntity } from './entities/service-type-meter.entity';
-import { ServiceTypeEntity } from './entities/service-type.entity';
-import { SubscriptionAddonEntity } from './entities/subscription-addon.entity';
-import { SubscriptionConfigChangeEntity } from './entities/subscription-config-change.entity';
-import { SubscriptionItemEntity } from './entities/subscription-item.entity';
-import { SubscriptionNumberSequenceEntity } from './entities/subscription-number-sequence.entity';
-import { SubscriptionEntity } from './entities/subscription.entity';
 import { SupplierContractEntity } from './entities/supplier-contract.entity';
 import { SupplierInvoiceLineItemEntity } from './entities/supplier-invoice-line-item.entity';
 import { SupplierInvoiceNumberSequenceEntity } from './entities/supplier-invoice-number-sequence.entity';
@@ -318,29 +248,13 @@ import { BillingIdentityNotificationBridgeModule } from './modules/billing-ident
 import { billingLiveModule } from './modules/billing-in-app-notifications.module';
 import { BillingUpdatesModule } from './modules/billing-updates.module';
 import { BillingUserDeletionModule } from './modules/billing-user-deletion.module';
-import { AdminNodeAgentsController, NodeAgentController } from './node-agents/controllers/node-agents.controller';
-import { PublicNodeAgentController } from './node-agents/controllers/public-node-agent.controller';
-import { NodeActionEntity } from './node-agents/entities/node-action.entity';
-import { NodeAgentMetricSampleEntity } from './node-agents/entities/node-agent-metric-sample.entity';
-import { NodeAgentServerKeyEntity } from './node-agents/entities/node-agent-server-key.entity';
-import { NodeAgentEntity } from './node-agents/entities/node-agent.entity';
-import { NodeAgentGateway } from './node-agents/node-agent.gateway';
-import { NodeActionsRepository } from './node-agents/repositories/node-actions.repository';
-import {
-  NodeAgentMetricSamplesRepository,
-  NodeAgentServerKeysRepository,
-} from './node-agents/repositories/node-agent-misc.repositories';
-import { NodeAgentsRepository } from './node-agents/repositories/node-agents.repository';
-import { NodeActionsService } from './node-agents/services/node-actions.service';
-import { NodeAgentAdminService } from './node-agents/services/node-agent-admin.service';
-import { NodeAgentBundleService } from './node-agents/services/node-agent-bundle.service';
-import { NodeAgentBusService } from './node-agents/services/node-agent-bus.service';
-import { NodeAgentEnrollmentService } from './node-agents/services/node-agent-enrollment.service';
-import { NodeAgentInstallerService } from './node-agents/services/node-agent-installer.service';
-import { NodeAgentMaintenanceJobHandler } from './node-agents/services/node-agent-maintenance.job-handler';
-import { NodeAgentServerKeyService } from './node-agents/services/node-agent-server-key.service';
-import { NodeAgentSessionsService } from './node-agents/services/node-agent-sessions.service';
-import { NodeAgentTransportService } from './node-agents/services/node-agent-transport.service';
+import { CATALOG_PARTS } from './modules/parts/catalog.parts.constants';
+import { CLOUD_ACCOUNTS_PARTS } from './modules/parts/cloud-accounts.parts.constants';
+import { DNS_PARTS } from './modules/parts/dns.parts.constants';
+import { PROMOTIONS_PARTS } from './modules/parts/promotions.parts.constants';
+import { SCRIPTS_PARTS } from './modules/parts/scripts.parts.constants';
+import { SERVERS_PARTS } from './modules/parts/servers.parts.constants';
+import { SUBSCRIPTIONS_PARTS } from './modules/parts/subscriptions.parts.constants';
 import { AdminOffersController } from './offers/controllers/admin-offers.controller';
 import { OffersController } from './offers/controllers/offers.controller';
 import { OfferLineItemEntity } from './offers/entities/offer-line-item.entity';
@@ -412,11 +326,6 @@ import { DunningEnqueueAdapter } from './queue/dunning-enqueue.adapter';
 import { PlanPriceMigrateEnqueueAdapter } from './queue/plan-price-migrate-enqueue.adapter';
 import { PLAN_PRICE_MIGRATE_ENQUEUE } from './queue/plan-price-migrate-enqueue.token';
 import { AccountSecurityRepository } from './repositories/account-security.repository';
-import { AddonMetersRepository } from './repositories/addon-meters.repository';
-import { AddonsRepository } from './repositories/addons.repository';
-import { AvailabilitySnapshotsRepository } from './repositories/availability-snapshots.repository';
-import { BackordersRepository } from './repositories/backorders.repository';
-import { CatalogPricesRepository } from './repositories/catalog-prices.repository';
 import { ContributorJobRunsRepository } from './repositories/contributor-job-runs.repository';
 import { DatevCreditorAccountsRepository } from './repositories/datev-creditor-accounts.repository';
 import { DatevDebtorAccountsRepository } from './repositories/datev-debtor-accounts.repository';
@@ -424,31 +333,12 @@ import { DatevExportRepository } from './repositories/datev-export.repository';
 import { InvoiceCreditDocumentsRepository } from './repositories/invoice-credit-documents.repository';
 import { InvoiceLineItemsRepository } from './repositories/invoice-line-items.repository';
 import { InvoiceNumberSequencesRepository } from './repositories/invoice-number-sequences.repository';
-import { InvoicePromotionApplicationsRepository } from './repositories/invoice-promotion-applications.repository';
 import { InvoiceVoidDocumentsRepository } from './repositories/invoice-void-documents.repository';
 import { InvoicesRepository } from './repositories/invoices.repository';
-import { MetersRepository } from './repositories/meters.repository';
 import { OpenPositionsRepository } from './repositories/open-positions.repository';
 import { PaymentAttemptsRepository } from './repositories/payment-attempts.repository';
 import { PaymentRefundsRepository } from './repositories/payment-refunds.repository';
 import { PaymentWebhookEventsRepository } from './repositories/payment-webhook-events.repository';
-import { PromotionRedemptionsRepository } from './repositories/promotion-redemptions.repository';
-import { PromotionsRepository } from './repositories/promotions.repository';
-import { ProviderPriceSnapshotsRepository } from './repositories/provider-price-snapshots.repository';
-import { PublicWithdrawalRequestsRepository } from './repositories/public-withdrawal-requests.repository';
-import { ReservedHostnamesRepository } from './repositories/reserved-hostnames.repository';
-import { ScriptPayloadsRepository } from './repositories/script-payloads.repository';
-import { ScriptsRepository } from './repositories/scripts.repository';
-import { ServicePlanMetersRepository } from './repositories/service-plan-meters.repository';
-import { ServicePlanPriceVariantsRepository } from './repositories/service-plan-price-variants.repository';
-import { ServicePlansRepository } from './repositories/service-plans.repository';
-import { ServiceTypeMetersRepository } from './repositories/service-type-meters.repository';
-import { ServiceTypesRepository } from './repositories/service-types.repository';
-import { SubscriptionAddonsRepository } from './repositories/subscription-addons.repository';
-import { SubscriptionConfigChangesRepository } from './repositories/subscription-config-changes.repository';
-import { SubscriptionItemsRepository } from './repositories/subscription-items.repository';
-import { SubscriptionNumberSequencesRepository } from './repositories/subscription-number-sequences.repository';
-import { SubscriptionsRepository } from './repositories/subscriptions.repository';
 import { SupplierContractsRepository } from './repositories/supplier-contracts.repository';
 import { SupplierInvoiceLineItemsRepository } from './repositories/supplier-invoice-line-items.repository';
 import { SupplierInvoiceNumberSequencesRepository } from './repositories/supplier-invoice-number-sequences.repository';
@@ -456,31 +346,18 @@ import { SupplierInvoicesRepository } from './repositories/supplier-invoices.rep
 import { UsageRecordsRepository } from './repositories/usage-records.repository';
 import { UsersBillingDayRepository } from './repositories/users-billing-day.repository';
 import { SubscriptionSearchService } from './search/subscriptions/subscription-search.service';
-import { AddonChildrenService } from './services/addon-children.service';
-import { AddonLifecycleService } from './services/addon-lifecycle.service';
 import { AddonModuleRegistryService } from './services/addon-module-registry.service';
-import { AddonNavigationService } from './services/addon-navigation.service';
-import { AddonService } from './services/addon.service';
-import { AdminBackordersService } from './services/admin-backorders.service';
 import { AdminBillNowService } from './services/admin-bill-now.service';
 import { AdminOverviewService } from './services/admin-overview.service';
 import { AutoBillingService } from './services/auto-billing.service';
-import { AvailabilityService } from './services/availability.service';
-import { BackorderRetryJobHandler } from './services/backorder-retry.job-handler';
-import { BackorderService } from './services/backorder.service';
 import { BillingAdminService } from './services/billing-admin.service';
 import { BillingMetricsCollectorService } from './services/billing-metrics-collector.service';
 import { BillingScheduleService } from './services/billing-schedule.service';
 import { BillingStatisticsQueryService } from './services/billing-statistics-query.service';
-import { CancellationPolicyService } from './services/cancellation-policy.service';
-import { CatalogPriceViewsService } from './services/catalog-price-views.service';
-import { CatalogPricesService } from './services/catalog-prices.service';
 import { ContributorCollectJobHandler } from './services/contributor-collect.job-handler';
 import { ContributorJobRegistryService } from './services/contributor-job-registry.service';
 import { ContributorMigrationService } from './services/contributor-migration.service';
-import { CurrencyPricingService } from './services/currency-pricing.service';
 import { CustomerBillingLockService } from './services/customer-billing-lock.service';
-import { CustomerCatalogPricingService } from './services/customer-catalog-pricing.service';
 import { CustomerServicesService } from './services/customer-services.service';
 import { DatevBookingMapperService } from './services/datev-booking-mapper.service';
 import { DatevCreditorAccountService } from './services/datev-creditor-account.service';
@@ -499,10 +376,6 @@ import { EInvoiceFormatConfigService } from './services/e-invoice-format-config.
 import { EInvoiceInboundParseService } from './services/e-invoice-inbound-parse.service';
 import { EInvoiceUblService } from './services/e-invoice-ubl.service';
 import { EInvoiceXmlService } from './services/e-invoice-xml.service';
-import { EurLimitService } from './services/eur-limit.service';
-import { HostnameReservationService } from './services/hostname-reservation.service';
-import { IntegratedAddonCatalogService } from './services/integrated-addon-catalog.service';
-import { IntegratedScriptCatalogService } from './services/integrated-script-catalog.service';
 import { IntegratedStackRegistryService } from './services/integrated-stack-registry.service';
 import { InvoiceAdminService } from './services/invoice-admin.service';
 import { InvoiceAutoPaymentJobHandler } from './services/invoice-auto-payment.job-handler';
@@ -516,65 +389,16 @@ import { InvoiceService } from './services/invoice.service';
 import { ManualInvoiceService } from './services/manual-invoice.service';
 import { MeterBillingService } from './services/meter-billing.service';
 import { MeterCollectJobHandler } from './services/meter-collect.job-handler';
-import { MeterService } from './services/meter.service';
 import { OpenPositionInvoiceJobHandler } from './services/open-position-invoice.job-handler';
-import { OsImageSelectionService } from './services/os-image-selection.service';
 import { PaymentOrchestrationService } from './services/payment-orchestration.service';
-import { PlanBaseCurrencyService } from './services/plan-base-currency.service';
-import { PlanInfrastructurePriceService } from './services/plan-infrastructure-price.service';
-import { PlanOsImageValidationService } from './services/plan-os-image-validation.service';
-import { PlanPricingPreviewService } from './services/plan-pricing-preview.service';
-import { PriceRecalcJobHandler } from './services/price-recalc.job-handler';
-import { PricingService } from './services/pricing.service';
-import { PromotionAdminService } from './services/promotion-admin.service';
-import { PromotionApplicationService } from './services/promotion-application.service';
-import { PromotionRedemptionService } from './services/promotion-redemption.service';
-import { PromotionValidationService } from './services/promotion-validation.service';
-import { ProviderCatalogDispatchService } from './services/provider-catalog-dispatch.service';
-import { ProviderLocationsService } from './services/provider-locations.service';
 import { ProviderModuleRegistryService } from './services/provider-module-registry.service';
-import { ProviderPricingService } from './services/provider-pricing.service';
 import { ProviderRegistryService } from './services/provider-registry.service';
-import { ProviderServerTypesService } from './services/provider-server-types.service';
-import { ProviderSettingsService } from './services/provider-settings.service';
-import { ProvisioningDispatchService } from './services/provisioning-dispatch.service';
-import { PublicDomainEndingsService } from './services/public-domain-endings.service';
-import { PublicPlanBuilderService } from './services/public-plan-builder.service';
-import { PublicWithdrawalService } from './services/public-withdrawal.service';
-import { ScriptDeliveryService } from './services/script-delivery.service';
-import { ScriptDispatchService } from './services/script-dispatch.service';
 import { ScriptModuleRegistryService } from './services/script-module-registry.service';
-import { ScriptService } from './services/script.service';
-import { ServerTeardownService } from './services/server-teardown.service';
-import { ServicePlanPriceRecalcService } from './services/service-plan-price-recalc.service';
 import { ServiceSuspensionService } from './services/service-suspension.service';
-import { SshHostKeyPinService } from './services/ssh-host-key-pin.service';
-import { StartRatesAdminService } from './services/start-rates-admin.service';
-import { StartRatesService } from './services/start-rates.service';
-import { SubscriptionBillingJobHandler } from './services/subscription-billing.job-handler';
-import { SubscriptionChargePeriodService } from './services/subscription-charge-period.service';
-import { SubscriptionConfigChangeBillingService } from './services/subscription-config-change-billing.service';
-import { SubscriptionConfigChangeJobHandler } from './services/subscription-config-change.job-handler';
-import { SubscriptionConfigChangeService } from './services/subscription-config-change.service';
-import { SubscriptionCurrencyPricingService } from './services/subscription-currency-pricing.service';
-import { SubscriptionExpirationJobHandler } from './services/subscription-expiration.job-handler';
-import { SubscriptionInstantCancelJobHandler } from './services/subscription-instant-cancel.job-handler';
-import { SubscriptionItemServerService } from './services/subscription-item-server.service';
-import { SubscriptionItemUpdateJobHandler } from './services/subscription-item-update.job-handler';
-import { SubscriptionPeriodChargeService } from './services/subscription-period-charge.service';
-import { SubscriptionProvisioningJobHandler } from './services/subscription-provisioning.job-handler';
-import { SubscriptionReferencesService } from './services/subscription-references.service';
-import { SubscriptionRenewalReminderJobHandler } from './services/subscription-renewal-reminder.job-handler';
-import { SubscriptionSetupFeeService } from './services/subscription-setup-fee.service';
-import { SubscriptionTeardownService } from './services/subscription-teardown.service';
-import { SubscriptionWithdrawalJobHandler } from './services/subscription-withdrawal.job-handler';
-import { SubscriptionService } from './services/subscription.service';
 import { SupplierContractsService } from './services/supplier-contracts.service';
 import { SupplierInvoicePdfService } from './services/supplier-invoice-pdf.service';
 import { SupplierInvoicesAdminService } from './services/supplier-invoices-admin.service';
 import { UsageService } from './services/usage.service';
-import { WithdrawalPolicyService } from './services/withdrawal-policy.service';
-import { WithdrawalRefundService } from './services/withdrawal-refund.service';
 import { AdminShipmentsController, ShipmentsController } from './shipments/controllers/shipments.controllers';
 import { ShipmentsRepository } from './shipments/repositories/shipments.repository';
 import { ShipmentCarriersService } from './shipments/services/shipment-carriers.service';
@@ -640,38 +464,24 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     billingLiveModule,
     TypeOrmModule.forFeature([
       AddonMetricSampleEntity,
-      NodeAgentEntity,
-      NodeAgentServerKeyEntity,
-      NodeActionEntity,
-      NodeAgentMetricSampleEntity,
-      DnsZoneEntity,
-      DnsZoneGrantEntity,
-      ServicePlanDnsZoneEntity,
-      ServiceTypeEntity,
-      ServicePlanEntity,
-      ServicePlanMeterEntity,
-      ServiceTypeMeterEntity,
-      ScriptEntity,
-      ScriptPayloadEntity,
+      ...SERVERS_PARTS.entities.nodeAgents,
+      ...DNS_PARTS.entities.zones,
+      ...CATALOG_PARTS.entities.plans,
+      ...SCRIPTS_PARTS.entities.scripts,
+      ...SERVERS_PARTS.entities.scriptPayloads,
       ContributorJobRunEntity,
-      AddonEntity,
-      AddonMeterEntity,
-      SubscriptionAddonEntity,
-      SubscriptionEntity,
-      SubscriptionConfigChangeEntity,
-      SubscriptionItemEntity,
-      ReservedHostnameEntity,
-      MeterEntity,
+      ...CATALOG_PARTS.entities.addons,
+      ...SUBSCRIPTIONS_PARTS.entities.subscriptions,
+      ...DNS_PARTS.entities.hostnames,
+      ...CATALOG_PARTS.entities.meters,
       UsageRecordEntity,
       InvoiceEntity,
-      InvoicePromotionApplicationEntity,
-      PromotionEntity,
-      PromotionRedemptionEntity,
+      ...PROMOTIONS_PARTS.entities.promotions,
       InvoiceVoidDocumentEntity,
       InvoiceCreditDocumentEntity,
       InvoiceLineItemEntity,
       InvoiceNumberSequenceEntity,
-      SubscriptionNumberSequenceEntity,
+      ...SUBSCRIPTIONS_PARTS.entities.numbers,
       PaymentAttemptEntity,
       PaymentRefundEntity,
       PaymentWebhookEventEntity,
@@ -681,9 +491,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       CollectionCaseEntity,
       CollectionCaseEventEntity,
       OpenPositionEntity,
-      ProviderPriceSnapshotEntity,
-      BackorderEntity,
-      AvailabilitySnapshotEntity,
+      ...SERVERS_PARTS.entities.prices,
+      ...SUBSCRIPTIONS_PARTS.entities.backorders,
+      ...SERVERS_PARTS.entities.availability,
       UserEntity,
       RevokedUserTokenEntity,
       UserPersonalAccessTokenEntity,
@@ -734,33 +544,31 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       ...SHOP_ENTITIES,
       ...CART_ENTITIES,
       ...SHIPPING_ENTITIES,
-      CatalogPriceEntity,
       SupplierInvoiceLineItemEntity,
       SupplierInvoiceNumberSequenceEntity,
       ProjectEntity,
       ProjectMilestoneEntity,
       ProjectTicketEntity,
       ProjectTicketAttachmentEntity,
-      CustomerCloudAccountEntity,
-      CustomerDnsAccountEntity,
-      ServicePlanPriceVariantEntity,
-      CustomerCloudAccountServiceTypeEntity,
+      ...CLOUD_ACCOUNTS_PARTS.entities.accounts,
+      ...DNS_PARTS.entities.accounts,
+      ...CATALOG_PARTS.entities.priceVariants,
+      ...CLOUD_ACCOUNTS_PARTS.entities.serviceTypes,
       ProjectTicketCommentEntity,
       ProjectTicketActivityEntity,
       ProjectTimeEntryEntity,
-      PublicWithdrawalRequestEntity,
+      ...SUBSCRIPTIONS_PARTS.entities.withdrawals,
     ]),
     RedisCacheModule,
     FileStorageModule,
     BillingIdentityEmailBridgeModule,
+    ...AREA_HOST_MODULES,
   ],
   controllers: [
     ServiceMetricsController,
-    PublicNodeAgentController,
-    NodeAgentController,
-    AdminNodeAgentsController,
+    ...SERVERS_PARTS.controllers.nodeAgents,
     AdminServiceMetricsController,
-    AdminDnsZonesController,
+    ...DNS_PARTS.controllers.zones,
     AdminAccountingSetupController,
     AdminAccountingJournalController,
     AdminAccountingVatController,
@@ -776,29 +584,20 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminVehicleTripsController,
     AdminVehicleTelematicsController,
     ProjectTripsController,
-    ServiceTypesController,
-    ScriptsController,
-    IntegratedStacksController,
+    ...CATALOG_PARTS.controllers.serviceTypes,
+    ...SCRIPTS_PARTS.controllers.scripts,
     ContributorNavigationController,
-    AddonsController,
-    MetersController,
-    PublicServicePlanOfferingsController,
-    PublicDomainEndingsController,
-    PublicPlanBuilderController,
-    PublicWithdrawalController,
-    PublicScriptPayloadsController,
-    ServicePlansController,
-    ServicePlanPricesController,
-    AvailabilityController,
-    SubscriptionItemsController,
-    SubscriptionsController,
-    BackordersController,
-    PricingController,
+    ...CATALOG_PARTS.controllers.addonsAndOffers,
+    ...SUBSCRIPTIONS_PARTS.controllers.withdrawals,
+    ...SERVERS_PARTS.controllers.scriptPayloads,
+    ...CATALOG_PARTS.controllers.plans,
+    ...SERVERS_PARTS.controllers.availability,
+    ...SUBSCRIPTIONS_PARTS.controllers.subscriptions,
+    ...CATALOG_PARTS.controllers.pricing,
     CustomerAccountStandingController,
     CustomerTasksController,
     InvoicesController,
-    PromotionsController,
-    AdminPromotionsController,
+    ...PROMOTIONS_PARTS.controllers.promotions,
     AdminOffersController,
     OffersController,
     AdminInventoryLocationsController,
@@ -814,19 +613,17 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ShipmentsController,
     AdminShipmentsController,
     AdminShippingZonesController,
-    AdminBackordersController,
+    ...SUBSCRIPTIONS_PARTS.controllers.backorders,
     CustomerDeliveryAddressesController,
     AdminInventoryLendingsController,
     AdminInventorySerialUnitsController,
     AdminInventoryLabelsController,
     AdminBillingController,
-    AdminSubscriptionItemsController,
-    AdminSubscriptionMetersController,
+    ...SUBSCRIPTIONS_PARTS.controllers.administration,
     AdminSupplierInvoicesController,
     AdminCustomerAutoBillingController,
     AdminDatevExportsController,
     AdminOverviewController,
-    AdminCatalogPricesController,
     AdminActionCenterController,
     PaymentsWebhookController,
     CollectionWebhookController,
@@ -841,15 +638,12 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProjectMilestonesController,
     ProjectTicketsController,
     ProjectTicketAttachmentsController,
-    CustomerCloudAccountsController,
-    AdminCustomerCloudAccountsController,
-    CustomerDnsAccountsController,
-    AdminCustomerDnsAccountsController,
-    AdminSubscriptionReferencesController,
+    ...CLOUD_ACCOUNTS_PARTS.controllers.accounts,
+    ...DNS_PARTS.controllers.accounts,
+    ...SUBSCRIPTIONS_PARTS.controllers.references,
     ProjectTimeEntriesController,
   ],
   providers: [
-    AvailabilityService,
     CostCenterResolverService,
     CostCenterLedgerService,
     CostCenterAllocationService,
@@ -863,38 +657,14 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     VehicleStatisticsService,
     VehicleDocumentsPdfService,
     VehicleRemindersService,
-    BackorderService,
-    BackorderRetryJobHandler,
+    ...SUBSCRIPTIONS_PARTS.providers,
     BillingScheduleService,
-    CancellationPolicyService,
-    WithdrawalPolicyService,
-    WithdrawalRefundService,
-    ServerTeardownService,
-    SubscriptionTeardownService,
-    SubscriptionPeriodChargeService,
-    StartRatesService,
-    StartRatesAdminService,
-    SubscriptionSetupFeeService,
     ServiceLifecycleHandlerService,
-    ScriptService,
-    AddonService,
-    AddonChildrenService,
-    AddonNavigationService,
-    MeterService,
     MeterBillingService,
-    AddonLifecycleService,
-    ScriptDispatchService,
-    ScriptDeliveryService,
     ContributorJobRegistryService,
     ContributorMigrationService,
     ContributorCollectJobHandler,
-    ProvisioningDispatchService,
-    ProviderCatalogDispatchService,
     MeterCollectJobHandler,
-    HostnameReservationService,
-    DnsZonesRepository,
-    DnsZoneGrantsRepository,
-    ServicePlanDnsZonesRepository,
     {
       provide: DNS_PROVIDER_INIT,
       useFactory: async (factory: DnsProviderFactory, dynamicLoader: DynamicProviderLoaderService) => {
@@ -910,43 +680,14 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       },
       inject: [DnsProviderFactory, DynamicProviderLoaderService],
     },
-    CustomerDnsAccountsService,
-    DnsZonesService,
-    ServiceHostnameDnsService,
-    LeasedHostnameDnsService,
-    NodeAgentsRepository,
-    NodeActionsRepository,
-    NodeAgentServerKeysRepository,
-    NodeAgentMetricSamplesRepository,
-    NodeAgentBusService,
-    NodeAgentServerKeyService,
-    NodeAgentBundleService,
-    NodeAgentEnrollmentService,
-    NodeAgentInstallerService,
-    NodeActionsService,
-    NodeAgentSessionsService,
-    NodeAgentTransportService,
-    NodeAgentAdminService,
-    NodeAgentMaintenanceJobHandler,
-    NodeAgentGateway,
-    ProviderSettingsService,
+    ...DNS_PARTS.providers,
+    ...SERVERS_PARTS.providers,
+    ProviderSettingsSourcesService,
     AddonMetricSamplesRepository,
     AddonMetricsCollectorService,
     ServiceMetricsService,
-    ProviderServerTypesService,
-    PlanInfrastructurePriceService,
-    ServicePlanPriceVariantsRepository,
-    CatalogPricesRepository,
-    CatalogPricesService,
-    CatalogPriceViewsService,
-    CurrencyPricingService,
-    CustomerCatalogPricingService,
-    SubscriptionCurrencyPricingService,
-    ProviderLocationsService,
-    OsImageSelectionService,
-    IntegratedAddonCatalogService,
-    IntegratedScriptCatalogService,
-    PlanOsImageValidationService,
+    ...CATALOG_PARTS.providers,
+    ...SCRIPTS_PARTS.providers,
     AdminBillNowEnqueueAdapter,
     DatevExportEnqueueAdapter,
     PlanPriceMigrateEnqueueAdapter,
@@ -978,7 +719,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AccountingChartService,
     AccountingFiscalYearService,
     AccountingJournalService,
-    EurLimitService,
     AccountingFixedAssetService,
     AccountingPostingService,
     AccountingCatchUpService,
@@ -1008,11 +748,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     InvoiceService,
     InvoiceIssuanceService,
     InvoiceCreationService,
-    PromotionValidationService,
-    PromotionRedemptionService,
-    PromotionApplicationService,
-    PromotionAdminService,
-    SubscriptionChargePeriodService,
+    ...PROMOTIONS_PARTS.providers,
     PaymentProcessorFactory,
     DynamicProviderLoaderService,
     PaymentOrchestrationService,
@@ -1062,7 +798,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       provide: BACKORDER_RETRY_ENQUEUE,
       useExisting: BackorderRetryEnqueueAdapter,
     },
-    SshHostKeyPinService,
+    ...SERVERS_PARTS.lateProviders,
     DunningConfigService,
     DunningLevelsRepository,
     DunningCasesRepository,
@@ -1102,9 +838,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       inject: [CollectionProviderFactory, DynamicProviderLoaderService],
     },
     ...OUTPUT_PROVIDERS,
-    ProvisioningDispatchService,
-    ProviderCatalogDispatchService,
-    SubscriptionItemServerService,
     CustomerServicesService,
     CustomerAccountStandingService,
     CustomerAccountTasksSource,
@@ -1112,16 +845,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CustomerTaskChecksRepository,
     CustomerTasksService,
     SubscriptionSearchService,
-    PricingService,
-    PlanPricingPreviewService,
-    PublicDomainEndingsService,
-    PublicPlanBuilderService,
-    ProviderPricingService,
-    SubscriptionService,
-    SubscriptionConfigChangeService,
-    SubscriptionConfigChangeBillingService,
-    ServicePlanPriceRecalcService,
-    PublicWithdrawalService,
     UsageService,
     SupplierContractsService,
     SupplierInvoicesAdminService,
@@ -1164,7 +887,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ShippingAdminService,
     SubscriptionShippingService,
     ShippingPreviewService,
-    AdminBackordersService,
     SubscriptionShopService,
     SubscriptionConfirmationService,
     CartsRepository,
@@ -1172,7 +894,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CartRealtimeService,
     CartService,
     CheckoutService,
-    PlanBaseCurrencyService,
     InventoryGateway,
     SubscriptionOrderPreparationService,
     OffersAdminService,
@@ -1197,11 +918,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProjectMilestonesService,
     ProjectTicketsService,
     ProjectTicketAttachmentsService,
-    CustomerCloudCredentialsService,
-    CustomerCloudAccountsService,
-    CustomerCloudAccountNoticesService,
-    CustomerCloudCatalogSettingsService,
-    SubscriptionReferencesService,
+    ...CLOUD_ACCOUNTS_PARTS.providers,
     ProjectTimeEntriesService,
     ProjectBillingService,
     ProjectBillingTermsService,
@@ -1220,51 +937,20 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProjectTicketCommentsRepository,
     ProjectTicketActivitiesRepository,
     ProjectTimeEntriesRepository,
-    SubscriptionBillingJobHandler,
-    SubscriptionExpirationJobHandler,
-    SubscriptionWithdrawalJobHandler,
-    SubscriptionInstantCancelJobHandler,
-    SubscriptionProvisioningJobHandler,
-    SubscriptionConfigChangeJobHandler,
-    PriceRecalcJobHandler,
-    SubscriptionRenewalReminderJobHandler,
     CustomerBillingLockService,
     OpenPositionInvoiceJobHandler,
-    SubscriptionItemUpdateJobHandler,
     EmailService,
-    AvailabilitySnapshotsRepository,
-    BackordersRepository,
     InvoicesRepository,
-    InvoicePromotionApplicationsRepository,
-    PromotionsRepository,
-    PromotionRedemptionsRepository,
     InvoiceLineItemsRepository,
     InvoiceVoidDocumentsRepository,
     InvoiceCreditDocumentsRepository,
     InvoiceNumberSequencesRepository,
-    SubscriptionNumberSequencesRepository,
     PaymentAttemptsRepository,
     PaymentRefundsRepository,
     PaymentWebhookEventsRepository,
     OpenPositionsRepository,
     UsersBillingDayRepository,
-    ProviderPriceSnapshotsRepository,
-    ScriptsRepository,
-    ScriptPayloadsRepository,
     ContributorJobRunsRepository,
-    AddonsRepository,
-    AddonMetersRepository,
-    SubscriptionAddonsRepository,
-    SubscriptionConfigChangesRepository,
-    ServicePlansRepository,
-    ServicePlanMetersRepository,
-    ServiceTypeMetersRepository,
-    ServiceTypesRepository,
-    ReservedHostnamesRepository,
-    SubscriptionItemsRepository,
-    SubscriptionsRepository,
-    PublicWithdrawalRequestsRepository,
-    MetersRepository,
     UsageRecordsRepository,
     SupplierContractsRepository,
     SupplierInvoicesRepository,
@@ -1313,13 +999,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
   exports: [
     // The Queues page: who may look, what is recorded, and the node agents
     UsersRepository,
-    NodeAgentsRepository,
-    ScriptDeliveryService,
-    ServerTeardownService,
-    NodeAgentMaintenanceJobHandler,
-    NodeAgentAdminService,
-    NodeAgentInstallerService,
-    NodeActionsService,
+    ...SERVERS_PARTS.exports,
+    ...SUBSCRIPTIONS_PARTS.exports,
     VehicleRemindersService,
     ProjectCostValuationService,
     ProjectStatisticsService,
@@ -1330,71 +1011,34 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CollectionService,
     ServiceSuspensionService,
     AccountingCatchUpService,
-    CatalogPricesRepository,
-    CatalogPricesService,
-    CurrencyPricingService,
-    CustomerCatalogPricingService,
-    SubscriptionCurrencyPricingService,
+    ...CATALOG_PARTS.exports,
     AccountingProcessorSyncService,
     AccountingCountriesService,
     AccountingConfigService,
     AdminBillNowService,
-    AvailabilityService,
-    BackorderService,
-    BackorderRetryJobHandler,
     BillingScheduleService,
     BillingEmailAttachmentResolver,
-    CancellationPolicyService,
-    ServiceHostnameDnsService,
+    ...DNS_PARTS.exports,
     AddonMetricsCollectorService,
-    HostnameReservationService,
     InvoiceCreationService,
     InvoiceService,
     InvoiceOverdueJobHandler,
     InvoiceAutoPaymentJobHandler,
     AutoBillingService,
     PaymentOrchestrationService,
-    ProvisioningDispatchService,
-    ProviderCatalogDispatchService,
-    SubscriptionItemServerService,
-    PricingService,
-    ProviderPricingService,
-    SubscriptionService,
-    SubscriptionConfigChangeService,
-    SubscriptionConfigChangeBillingService,
-    ServicePlanPriceRecalcService,
-    PublicWithdrawalService,
     UsageService,
-    SubscriptionBillingJobHandler,
-    SubscriptionExpirationJobHandler,
-    SubscriptionWithdrawalJobHandler,
-    SubscriptionInstantCancelJobHandler,
-    SubscriptionProvisioningJobHandler,
-    SubscriptionConfigChangeJobHandler,
-    PriceRecalcJobHandler,
     MeterCollectJobHandler,
     ContributorCollectJobHandler,
     ContributorMigrationService,
-    SubscriptionRenewalReminderJobHandler,
     OpenPositionInvoiceJobHandler,
     OfferExpirationJobHandler,
     ArticleOrdersService,
     OfferFulfillmentJobHandler,
     OfferInvoiceReleaseJobHandler,
-    SubscriptionItemUpdateJobHandler,
     EmailService,
-    AvailabilitySnapshotsRepository,
-    BackordersRepository,
     InvoicesRepository,
     OpenPositionsRepository,
     UsersBillingDayRepository,
-    ProviderPriceSnapshotsRepository,
-    ServicePlansRepository,
-    ServiceTypesRepository,
-    ReservedHostnamesRepository,
-    SubscriptionItemsRepository,
-    SubscriptionsRepository,
-    PublicWithdrawalRequestsRepository,
     UsageRecordsRepository,
     ProjectsService,
     ProjectsRepository,
@@ -1423,6 +1067,7 @@ export class BillingModule implements OnModuleInit {
         BillingContributorHostModule,
         ContributorPlatformModule,
         ProfilesHostModule,
+        ...AREA_HOST_MODULES,
         RedisCacheModule,
       ]);
     }

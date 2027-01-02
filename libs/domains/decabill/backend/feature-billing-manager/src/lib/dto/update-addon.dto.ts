@@ -5,6 +5,7 @@ import {
   MAX_OS_IMAGE_PATTERN_LENGTH,
   MAX_OS_IMAGE_PATTERNS,
 } from '@forepath/decabill/backend/util-contributor-host';
+import { CatalogPriceInputDto } from '@forepath/shared/backend/util-currency-input';
 import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
@@ -28,7 +29,6 @@ import {
 import type { AddonImplementationType } from '../entities/addon.entity';
 import { BillingIntervalType, RECURRING_BILLING_INTERVAL_TYPES } from '../entities/service-plan.entity';
 
-import { CatalogPriceInputDto } from './catalog-price.dto';
 import { StartRatesInputDto } from './start-rates.dto';
 
 const IMPLEMENTATION_TYPES: AddonImplementationType[] = ['module', 'script'];

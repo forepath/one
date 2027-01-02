@@ -1,17 +1,24 @@
+import {
+  CATALOG_PRICE_VIEWS,
+  CATALOG_PRICES,
+  catalogPriceDecimals,
+  type CatalogPriceDto,
+  type CatalogPricesApi,
+  CatalogPriceTargetType,
+  type CatalogPriceViewsApi,
+  CURRENCY_PRICING,
+  type CurrencyPricingApi,
+  roundToDecimals,
+} from '@decabill/tax-currency-api';
 import { CustomerCloudPricingMode } from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable } from '@nestjs/common';
 
-import { customerCloudPlanPricingView } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
-import { CatalogPriceTargetType, catalogPriceDecimals, roundToDecimals } from '../constants/catalog-price.constants';
-import type { CatalogPriceDto } from '../dto/catalog-price.dto';
+import { customerCloudPlanPricingView } from '../catalog/utils/customer-cloud-pricing.utils';
 import type { StartRatesInput, StartRatesResponse } from '../dto/start-rates.dto';
 import type { AddonEntity } from '../entities/addon.entity';
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 
-import { CatalogPriceViewsService } from './catalog-price-views.service';
-import { CatalogPricesService } from './catalog-prices.service';
-import { CurrencyPricingService } from './currency-pricing.service';
 import { PricingService } from './pricing.service';
 
 export type StartRatesOwner = 'plan' | 'addon';
@@ -86,9 +93,9 @@ const RATE_FIELDS: readonly RateField[] = [
 @Injectable()
 export class StartRatesAdminService {
   constructor(
-    private readonly currencyPricing: CurrencyPricingService,
-    private readonly catalogPrices: CatalogPricesService,
-    private readonly priceViews: CatalogPriceViewsService,
+    @Inject(CURRENCY_PRICING) private readonly currencyPricing: CurrencyPricingApi,
+    @Inject(CATALOG_PRICES) private readonly catalogPrices: CatalogPricesApi,
+    @Inject(CATALOG_PRICE_VIEWS) private readonly priceViews: CatalogPriceViewsApi,
     private readonly pricing: PricingService,
   ) {}
 

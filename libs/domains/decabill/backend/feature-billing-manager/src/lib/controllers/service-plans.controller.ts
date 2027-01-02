@@ -9,6 +9,15 @@ import {
   mapEffectiveDocumentTermsToResponse,
   toDeliveryTermsColumns,
 } from '@decabill/documents-api';
+import {
+  CATALOG_PRICE_VIEWS,
+  CATALOG_PRICES,
+  type CatalogPricesApi,
+  CatalogPriceTargetType,
+  type CatalogPriceViews,
+  type CatalogPriceViewsApi,
+  sameCatalogPrices,
+} from '@decabill/tax-currency-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import {
@@ -52,9 +61,9 @@ import {
   Req,
 } from '@nestjs/common';
 
-import { CustomerCloudCatalogSettingsService } from '../cloud-accounts/services/customer-cloud-catalog-settings.service';
-import { customerCloudPlanPricingView } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
-import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
+import { CustomerCloudCatalogSettingsService } from '../catalog/services/customer-cloud-catalog-settings.service';
+import { PlanProvisioningService } from '../catalog/services/plan-provisioning.service';
+import { customerCloudPlanPricingView } from '../catalog/utils/customer-cloud-pricing.utils';
 import { fromApiServiceTypeId, isNoneServiceTypeId, toApiServiceTypeId } from '../constants/service-type-id.constants';
 import { PlanAddonOptionDto } from '../dto/addon-response.dto';
 import { CreateServicePlanDto } from '../dto/create-service-plan.dto';
@@ -86,12 +95,6 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonService } from '../services/addon.service';
-import {
-  CatalogPriceViewsService,
-  sameCatalogPrices,
-  type CatalogPriceViews,
-} from '../services/catalog-price-views.service';
-import { CatalogPricesService } from '../services/catalog-prices.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
@@ -99,7 +102,6 @@ import { DISK_SIZE_CONFIG_KEY } from '../services/plan-infrastructure-price.serv
 import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
-import { ScriptService } from '../services/script.service';
 import { StartRatesAdminService } from '../services/start-rates-admin.service';
 import { NO_START_RATES, StartRatesService } from '../services/start-rates.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
@@ -150,7 +152,7 @@ export class ServicePlansController {
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly serviceTypesRepository: ServiceTypesRepository,
     private readonly providerRegistry: ProviderRegistryService,
-    private readonly scriptService: ScriptService,
+    private readonly planProvisioning: PlanProvisioningService,
     private readonly addonService: AddonService,
     private readonly meterService: MeterService,
     private readonly addonsRepository: AddonsRepository,
@@ -163,10 +165,10 @@ export class ServicePlansController {
     private readonly planPriceMigrateEnqueue: PlanPriceMigrateEnqueuePort,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     private readonly pricingService: PricingService,
-    private readonly catalogPriceViews: CatalogPriceViewsService,
+    @Inject(CATALOG_PRICE_VIEWS) private readonly catalogPriceViews: CatalogPriceViewsApi,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
     private readonly planBaseCurrency: PlanBaseCurrencyService,
-    private readonly catalogPrices: CatalogPricesService,
+    @Inject(CATALOG_PRICES) private readonly catalogPrices: CatalogPricesApi,
     private readonly planImages: ServicePlanImagesService,
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
@@ -283,7 +285,7 @@ export class ServicePlansController {
       return [];
     }
 
-    return this.scriptService.buildOrderProvisioningOptions(row.providerConfigDefaults ?? {});
+    return this.planProvisioning.buildOrderProvisioningOptions(row.providerConfigDefaults ?? {});
   }
 
   @RequireScopes('catalog:read')
@@ -467,7 +469,7 @@ export class ServicePlansController {
       return [];
     }
 
-    return this.scriptService.getOrderFieldsForPlan(planId, scriptId);
+    return this.planProvisioning.getOrderFieldsForPlan(planId, scriptId);
   }
 
   @RequireScopes('catalog:read')
@@ -540,7 +542,7 @@ export class ServicePlansController {
       })) ?? {};
 
     if (!isNone && dbServiceTypeId) {
-      await this.scriptService.assertActiveConfigForPlanDefaults(dbServiceTypeId, normalizedDefaults);
+      await this.planProvisioning.assertActiveConfigForPlanDefaults(dbServiceTypeId, normalizedDefaults);
       await this.addonService.assertAllowedAddonIdsForPlan(
         dbServiceTypeId,
         parsePlanAllowedAddonIds(normalizedDefaults),
@@ -815,7 +817,7 @@ export class ServicePlansController {
     if (!isNone && existing.serviceTypeId && preparedDefaults !== undefined) {
       const normalizedDefaults = preparedDefaults;
 
-      await this.scriptService.assertActiveConfigForPlanDefaults(existing.serviceTypeId, normalizedDefaults);
+      await this.planProvisioning.assertActiveConfigForPlanDefaults(existing.serviceTypeId, normalizedDefaults);
       await this.addonService.assertAllowedAddonIdsForPlan(
         existing.serviceTypeId,
         parsePlanAllowedAddonIds(normalizedDefaults),

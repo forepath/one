@@ -1,10 +1,14 @@
-import { isLiveAccessibleSubscriptionStatus } from '@forepath/decabill/backend/util-contributor-host';
+import {
+  isLiveAccessibleSubscriptionStatus,
+  type ServiceRecord,
+  SERVICES,
+  type ServicesApi,
+  SUBSCRIPTIONS,
+  type SubscriptionsApi,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
-import type { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
-import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
-import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
 import { snapshotPublicIp } from '../../services/node-execution.service';
 import { SshExecutorService } from '../../services/ssh-executor.service';
 import type {
@@ -51,8 +55,8 @@ export class NodeAgentAdminService {
     private readonly agents: NodeAgentsRepository,
     private readonly actionRows: NodeActionsRepository,
     private readonly actions: NodeActionsService,
-    private readonly items: SubscriptionItemsRepository,
-    private readonly subscriptions: SubscriptionsRepository,
+    @Inject(SERVICES) private readonly items: ServicesApi,
+    @Inject(SUBSCRIPTIONS) private readonly subscriptions: SubscriptionsApi,
     private readonly bundles: NodeAgentBundleService,
     private readonly installer: NodeAgentInstallerService,
     private readonly enrollment: NodeAgentEnrollmentService,
@@ -268,11 +272,7 @@ export class NodeAgentAdminService {
     await this.enrollment.notify('node_agent.revoked', agent.id, agent.subscriptionItemId, { reason });
   }
 
-  private async resolveItem(
-    subscriptionId: string,
-    itemId: string,
-    access: NodeAgentAccess,
-  ): Promise<SubscriptionItemEntity> {
+  private async resolveItem(subscriptionId: string, itemId: string, access: NodeAgentAccess): Promise<ServiceRecord> {
     const subscription = await this.subscriptions.findById(subscriptionId);
 
     if (

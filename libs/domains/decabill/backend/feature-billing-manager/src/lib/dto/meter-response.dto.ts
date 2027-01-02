@@ -1,8 +1,7 @@
+import { type CatalogCurrencyPriceDto, type CatalogPriceDto } from '@decabill/tax-currency-api';
 import type { MeterAggregator } from '@forepath/decabill/backend/util-contributor-host';
 
 import type { UsageAttachmentType } from '../entities/usage-record.entity';
-
-import type { CatalogCurrencyPriceDto, CatalogPriceDto } from './catalog-price.dto';
 
 export class MeterResponseDto {
   id!: string;

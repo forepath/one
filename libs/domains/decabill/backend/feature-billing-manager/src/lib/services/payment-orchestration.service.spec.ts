@@ -6,8 +6,8 @@ import { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { PaymentAttemptStatus } from '../entities/payment-attempt.entity';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
+import { eurLimitsOf } from '../testing/prices.testing';
 
-import { EurLimitService } from './eur-limit.service';
 import { PaymentOrchestrationService } from './payment-orchestration.service';
 
 describe('PaymentOrchestrationService', () => {
@@ -172,7 +172,7 @@ describe('PaymentOrchestrationService', () => {
         customerTrustScoreService as never,
         documentSettlementService as never,
         undefined,
-        new EurLimitService(fx as never),
+        eurLimitsOf(fx),
       );
 
       invoicesRepository.findByIdAndSubscriptionId.mockResolvedValue({

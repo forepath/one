@@ -16,6 +16,11 @@ import {
   ServicePlanPriceVariantsRepository,
   type ServicePlanPriceVariantInput,
 } from '../repositories/service-plan-price-variants.repository';
+import {
+  isUsablePrice,
+  resolveLowestServerTypePriceMonthly,
+  resolveServerTypePriceMonthly,
+} from '../servers/utils/provider-price.utils';
 import { resolveDefaultGeographyForProvider, resolveProvisioningRegion } from '../utils/provider-location.utils';
 import {
   allowsAnyServerType,
@@ -23,11 +28,6 @@ import {
   normalizeAllowedServerTypes,
   resolveDefaultServerTypeForProvider,
 } from '../utils/provider-server-type.utils';
-import {
-  isUsablePrice,
-  resolveLowestServerTypePriceMonthly,
-  resolveServerTypePriceMonthly,
-} from '../utils/server-type-billing.utils';
 
 import { ProviderLocationsService } from './provider-locations.service';
 import { ProviderServerTypesService } from './provider-server-types.service';

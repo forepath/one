@@ -51,16 +51,18 @@ import { BillingContributorHostModule } from '../contributors/billing-contributo
 import { CustomerDnsAccountEntity } from '../dns/entities/customer-dns-account.entity';
 import { DnsZoneGrantEntity } from '../dns/entities/dns-zone-grant.entity';
 import { DnsZoneEntity } from '../dns/entities/dns-zone.entity';
+import { ReservedHostnameEntity } from '../dns/entities/reserved-hostname.entity';
 import { ServicePlanDnsZoneEntity } from '../dns/entities/service-plan-dns-zone.entity';
 import { DnsZoneGrantsRepository } from '../dns/repositories/dns-zone-grants.repository';
 import { DnsZonesRepository } from '../dns/repositories/dns-zones.repository';
+import { ReservedHostnamesRepository } from '../dns/repositories/reserved-hostnames.repository';
 import { ServicePlanDnsZonesRepository } from '../dns/repositories/service-plan-dns-zones.repository';
 import { CustomerDnsAccountsService } from '../dns/services/customer-dns-accounts.service';
 import { DnsZonesService } from '../dns/services/dns-zones.service';
+import { HostnameReservationService } from '../dns/services/hostname-reservation.service';
 import { LeasedHostnameDnsService } from '../dns/services/leased-hostname-dns.service';
 import { DunningConfigService } from '../dunning/services/dunning-config.service';
 import { AddonEntity } from '../entities/addon.entity';
-import { ReservedHostnameEntity } from '../entities/reserved-hostname.entity';
 import { ScriptEntity } from '../entities/script.entity';
 import { ServicePlanEntity } from '../entities/service-plan.entity';
 import { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
@@ -76,7 +78,6 @@ import { NodeAgentMetricSamplesRepository } from '../node-agents/repositories/no
 import { NodeAgentsRepository } from '../node-agents/repositories/node-agents.repository';
 import { DunningEmailsService } from '../notifications/dunning/dunning-emails.service';
 import { AddonsRepository } from '../repositories/addons.repository';
-import { ReservedHostnamesRepository } from '../repositories/reserved-hostnames.repository';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
@@ -89,7 +90,6 @@ import { AddonModuleRegistryService } from '../services/addon-module-registry.se
 import { AddonNavigationService } from '../services/addon-navigation.service';
 import { AddonOfferingService } from '../services/addon-offering.service';
 import { AddonRuntimeGuardService } from '../services/addon-runtime-guard.service';
-import { HostnameReservationService } from '../services/hostname-reservation.service';
 import { NodeExecutionService } from '../services/node-execution.service';
 
 import { AddressEmailsService } from './address-emails.service';

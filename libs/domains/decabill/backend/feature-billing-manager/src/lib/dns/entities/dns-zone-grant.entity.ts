@@ -1,4 +1,9 @@
-import type { DnsGrantAccess, DnsGrantScope } from '@forepath/decabill/backend/util-contributor-host';
+import {
+  type DnsGrantAccess,
+  type DnsGrantScope,
+  HOST_TABLES,
+  type SubscriptionRecord,
+} from '@forepath/decabill/backend/util-contributor-host';
 import {
   Column,
   CreateDateColumn,
@@ -9,8 +14,6 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-
-import { SubscriptionEntity } from '../../entities/subscription.entity';
 
 import { DnsZoneEntity } from './dns-zone.entity';
 
@@ -36,9 +39,9 @@ export class DnsZoneGrantEntity {
   @Column({ type: 'uuid', name: 'subscription_id' })
   subscriptionId!: string;
 
-  @ManyToOne(() => SubscriptionEntity, { onDelete: 'CASCADE' })
+  @ManyToOne(HOST_TABLES.subscriptions, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'subscription_id' })
-  subscription?: SubscriptionEntity;
+  subscription?: SubscriptionRecord;
 
   @Column({ type: 'uuid', name: 'zone_id' })
   zoneId!: string;

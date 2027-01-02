@@ -1,3 +1,6 @@
+// The registrations reach the exports, and archiver ships EcmaScript modules only
+jest.mock('archiver', () => ({ ZipArchive: jest.fn() }));
+
 import { type BillingAddonModule } from '@forepath/decabill/backend/util-contributor-host';
 import { contributorMigrationName } from '@forepath/shared/backend/util-contributors';
 import type { MigrationInterface, QueryRunner } from 'typeorm';

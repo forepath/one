@@ -1,3 +1,5 @@
+import { NO_PROVISIONING_OPTION_KEY } from '@forepath/decabill/backend/util-contributor-host';
+
 import {
   canonicalizeIntegratedProvisioningService,
   legacyDefaultIntegratedStackKey,
@@ -21,9 +23,6 @@ export interface ResolvedOrderProvisioningSelection {
   service: string;
   scriptId?: string;
 }
-
-/** Option key and persisted service id for plans that provision a bare server. */
-export const NO_PROVISIONING_OPTION_KEY = 'none';
 
 export function encodeProvisioningOptionKey(option: PlanProvisioningOption): string {
   if (option.type === 'none') {

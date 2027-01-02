@@ -11,10 +11,10 @@ import {
 import { ServiceSuspensionResponseDto, SuspendServiceDto } from '../dto/suspend-service.dto';
 import { UpdateSubscriptionItemDisplayNameDto } from '../dto/update-subscription-item-display-name.dto';
 import { ServiceSuspensionSource } from '../entities/subscription-item.entity';
-import { ServerTeardownService } from '../services/server-teardown.service';
 import { ServiceSuspensionService } from '../services/service-suspension.service';
 import { SshHostKeyPinService } from '../services/ssh-host-key-pin.service';
-import { SubscriptionItemServerService } from '../services/subscription-item-server.service';
+import { ServerTeardownService } from '../subscriptions/services/server-teardown.service';
+import { SubscriptionItemServerService } from '../subscriptions/services/subscription-item-server.service';
 import { toServerInfoResponse } from '../utils/subscription-item-response.utils';
 
 @Controller('admin/billing/subscriptions/:subscriptionId/items')

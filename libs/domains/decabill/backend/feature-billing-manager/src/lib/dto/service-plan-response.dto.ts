@@ -1,3 +1,4 @@
+import { type CatalogCurrencyPriceDto, type CatalogPriceDto } from '@decabill/tax-currency-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 import type { ServiceKind } from '@forepath/decabill/backend/util-contributor-host';
 
@@ -5,7 +6,6 @@ import { BillingIntervalType, ServicePlanOrderingHighlight } from '../entities/s
 import type { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
 import type { ServicePlanImageRefDto } from '../shop/services/service-plan-images.service';
 
-import type { CatalogCurrencyPriceDto, CatalogPriceDto } from './catalog-price.dto';
 import type { CustomerPricedAttachedMeterDto } from './customer-pricing.dto';
 import { DocumentTermsResponseDto, EffectiveDocumentTermsResponseDto } from './document-terms.dto';
 import { AttachedMeterResponseDto } from './meter-response.dto';

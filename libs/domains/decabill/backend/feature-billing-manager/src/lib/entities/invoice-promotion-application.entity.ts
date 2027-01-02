@@ -1,6 +1,5 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { InvoiceEntity } from './invoice.entity';
 import { PromotionRedemptionEntity } from './promotion-redemption.entity';
 
 @Entity('billing_invoice_promotion_applications')
@@ -10,10 +9,6 @@ export class InvoicePromotionApplicationEntity {
 
   @Column({ type: 'uuid', name: 'invoice_id' })
   invoiceId!: string;
-
-  @ManyToOne(() => InvoiceEntity, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'invoice_id' })
-  invoice?: InvoiceEntity;
 
   @Column({ type: 'uuid', name: 'redemption_id' })
   redemptionId!: string;

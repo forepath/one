@@ -157,7 +157,7 @@ The route providers register facades and reducers for:
 - `billingDashboardSocket` (WebSocket lifecycle and status payloads)
 - `projectBoardSocket` (projects namespace lifecycle and board events)
 
-Effects call the billing manager HTTP client and socket service; see `billing-console.routes.ts` for the full effect list.
+Effects call the billing manager HTTP client and socket service; see `billing-console.routes.ts` and the folder `parts` for the full effect list.
 
 ## Development Commands
 

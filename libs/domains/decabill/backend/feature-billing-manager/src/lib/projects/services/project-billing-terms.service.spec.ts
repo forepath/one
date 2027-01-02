@@ -1,5 +1,6 @@
-import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
-import { CurrencyPriceUnavailableException } from '../../services/currency-pricing.service';
+import { CatalogPriceTargetType } from '@decabill/tax-currency-api';
+import { CurrencyPriceUnavailableException } from '@forepath/decabill/backend/util-contributor-host';
+
 import type { ProjectEntity } from '../entities/project.entity';
 import { ProjectPricingModel } from '../entities/project.enums';
 
@@ -24,14 +25,14 @@ function project(overrides: Partial<ProjectEntity> = {}): ProjectEntity {
 }
 
 describe('ProjectBillingTermsService', () => {
-  const catalogPrices = { findForTargets: jest.fn() };
+  const catalogPrices = { listForTargets: jest.fn() };
   const fx = { findRate: jest.fn() };
   const customerCurrency = { resolveMany: jest.fn() };
   let service: ProjectBillingTermsService;
 
   beforeEach(() => {
     jest.resetAllMocks();
-    catalogPrices.findForTargets.mockResolvedValue([]);
+    catalogPrices.listForTargets.mockResolvedValue(new Map());
     service = new ProjectBillingTermsService(catalogPrices as never, fx as never, customerCurrency as never);
   });
 
@@ -48,16 +49,16 @@ describe('ProjectBillingTermsService', () => {
       travelPricePerKmNet: 0.3,
     });
     expect(fx.findRate).not.toHaveBeenCalled();
-    expect(catalogPrices.findForTargets).not.toHaveBeenCalled();
+    expect(catalogPrices.listForTargets).not.toHaveBeenCalled();
   });
 
   it('uses an explicit rate in the customer currency and converts the rest at the rate of the day', async () => {
     customerCurrency.resolveMany.mockResolvedValue(new Map([['u1', 'USD']]));
     fx.findRate.mockResolvedValue({ rate: 1.1, rateDate: '2026-12-09', source: 'ecb' });
-    catalogPrices.findForTargets.mockImplementation(async (type: CatalogPriceTargetType) =>
+    catalogPrices.listForTargets.mockImplementation(async (type: CatalogPriceTargetType) =>
       type === CatalogPriceTargetType.PROJECT_HOURLY_RATE
-        ? [{ targetId: 'p1', currency: 'USD', amount: '120.0000' }]
-        : [],
+        ? new Map([['p1', [{ currency: 'USD', amount: 120 }]]])
+        : new Map(),
     );
 
     const terms = await service.resolve(

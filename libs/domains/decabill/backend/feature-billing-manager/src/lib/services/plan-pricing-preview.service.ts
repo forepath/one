@@ -19,13 +19,13 @@ import {
 import { DEFAULT_CURRENCY, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Optional, Inject } from '@nestjs/common';
 
-import { CustomerCloudCredentialsService } from '../cloud-accounts/services/customer-cloud-credentials.service';
 import {
   addonPricingViewFor,
   ignoresInfrastructureBase,
   planPricingViewFor,
   priceVariantOf,
-} from '../cloud-accounts/utils/customer-cloud-pricing.utils';
+} from '../catalog/utils/customer-cloud-pricing.utils';
+import { CustomerCloudCredentialsService } from '../cloud-accounts/services/customer-cloud-credentials.service';
 import type { PricingPreviewDto } from '../dto/pricing-preview.dto';
 import type { AddonEntity } from '../entities/addon.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';

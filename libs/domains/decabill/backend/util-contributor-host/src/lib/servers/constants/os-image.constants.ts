@@ -26,6 +26,9 @@ export const DEFAULT_OS_IMAGE_ID = 'ubuntu-26.04';
 /** Preferred distribution when the newest image has to be picked across distributions. */
 export const DEFAULT_OS_IMAGE_DISTRIBUTION = 'ubuntu';
 
+/** Key of the choice to set up nothing but the operating system. Stored in plans and services. */
+export const NO_PROVISIONING_OPTION_KEY = 'none';
+
 /**
  * Compatibility of the built-in provisioning (bare server, first-party integrated stacks, Container Manager Docker
  * setup): Ubuntu and Debian (apt) and the Enterprise Linux family Rocky Linux, AlmaLinux and CentOS Stream (dnf, Docker

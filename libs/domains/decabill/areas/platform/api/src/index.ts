@@ -8,4 +8,5 @@ export * from './types/capabilities.types';
 export * from './types/document-branding.types';
 export * from './types/issuer.types';
 export * from './types/output-language.types';
+export * from './types/provider-settings.types';
 export * from './utils/localized-setting.utils';

@@ -1,9 +1,16 @@
+import type { CatalogPriceDto } from '@decabill/tax-currency-api';
+import {
+  CATALOG_PRICES,
+  catalogPriceDecimals,
+  type CatalogPricesApi,
+  CatalogPriceTargetType,
+  CURRENCY_PRICING,
+  type CurrencyPricingApi,
+  roundToDecimals,
+} from '@decabill/tax-currency-api';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable } from '@nestjs/common';
 
-import { CatalogPriceTargetType, catalogPriceDecimals, roundToDecimals } from '../../constants/catalog-price.constants';
-import { CatalogPricesRepository } from '../../repositories/catalog-prices.repository';
-import { CurrencyPricingService } from '../../services/currency-pricing.service';
 import type { ShippingQuoteStatus, ShippingUnavailableReason } from '../constants/shipping.constants';
 import type { ShippingQuoteDto } from '../dto/shipping.dto';
 import type { ShippingRateEntity } from '../entities/shipping-rate.entity';
@@ -46,8 +53,8 @@ const UNAVAILABLE_MESSAGES: Record<ShippingUnavailableReason, string> = {
 export class ShippingQuoteService {
   constructor(
     private readonly zones: ShippingZonesRepository,
-    private readonly catalogPrices: CatalogPricesRepository,
-    private readonly currencyPricing: CurrencyPricingService,
+    @Inject(CATALOG_PRICES) private readonly catalogPrices: CatalogPricesApi,
+    @Inject(CURRENCY_PRICING) private readonly currencyPricing: CurrencyPricingApi,
   ) {}
 
   async quote(input: ShippingQuoteInput): Promise<ShippingQuote> {
@@ -128,9 +135,9 @@ export class ShippingQuoteService {
       return own;
     }
 
-    const explicit = await this.catalogPrices.findForTargets(CatalogPriceTargetType.SHIPPING_ZONE, [zoneId], currency);
+    const explicit = await this.explicitPrice(CatalogPriceTargetType.SHIPPING_ZONE, zoneId, currency);
 
-    return explicit[0] ? money(Number(explicit[0].amount), currency) : await this.convert(own, zoneCurrency, currency);
+    return explicit ? money(explicit.amount, currency) : await this.convert(own, zoneCurrency, currency);
   }
 
   /** The rate's price in `currency`: its own (zone currency), an explicit currency price, else converted. */
@@ -141,13 +148,21 @@ export class ShippingQuoteService {
       return money(own, currency);
     }
 
-    const explicit = await this.catalogPrices.findForTargets(CatalogPriceTargetType.SHIPPING_RATE, [rate.id], currency);
+    const explicit = await this.explicitPrice(CatalogPriceTargetType.SHIPPING_RATE, rate.id, currency);
 
-    if (explicit[0]) {
-      return money(Number(explicit[0].amount), currency);
+    if (explicit) {
+      return money(explicit.amount, currency);
     }
 
     return await this.convert(own, zoneCurrency, currency);
+  }
+
+  private async explicitPrice(
+    targetType: CatalogPriceTargetType,
+    targetId: string,
+    currency: string,
+  ): Promise<CatalogPriceDto | undefined> {
+    return (await this.catalogPrices.listForTargets(targetType, [targetId], currency)).get(targetId)?.[0];
   }
 
   private async convert(amount: number, from: string, to: string): Promise<number | null> {

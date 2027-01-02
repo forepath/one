@@ -1,6 +1,7 @@
 import { DeliverableDocumentType, DocumentDeliveryChannel, OUTPUT_API, type OutputApi } from '@decabill/output-api';
 import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { CUSTOMERS, type CustomersApi, hasCustomerReferences, pickCustomerReferences } from '@decabill/profiles-api';
+import { EUR_LIMITS, type EurLimitsApi } from '@decabill/tax-currency-api';
 import {
   type LineItemInput,
   TAX_CALCULATION,
@@ -19,11 +20,11 @@ import { InvoicesEmailsService } from '../../notifications/invoices/invoices-ema
 import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
-import { EurLimitService } from '../../services/eur-limit.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { DEFAULT_LINE_LANGUAGE, customerLineLanguage, lineText } from '../../utils/line-text.util';
 import { mapManualInvoiceLineItemsToInputs } from '../../utils/map-manual-invoice-line-items.util';
+import { unconvertedEurLimits } from '../../utils/unconverted-eur-limits.utils';
 import type { BillProjectTimeDto, BillProjectTimeResponseDto, ProjectUnbilledTimeBoundsDto } from '../dto/project.dto';
 import type { ProjectTimeEntryEntity } from '../entities/project-time-entry.entity';
 import type { ProjectEntity } from '../entities/project.entity';
@@ -45,7 +46,6 @@ import { ProjectBoardSummaryService } from './project-board-summary.service';
 import { ProjectEffortReportService } from './project-effort-report.service';
 
 /** Without the injected service (unit tests) limits compare unconverted amounts. */
-const UNCONVERTED_LIMITS = new EurLimitService();
 
 @Injectable()
 export class ProjectBillingService {
@@ -65,7 +65,7 @@ export class ProjectBillingService {
     private readonly projectBoardSummary: ProjectBoardSummaryService,
     private readonly projectEffortReportService: ProjectEffortReportService,
     @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
-    @Optional() private readonly eurLimits?: EurLimitService,
+    @Optional() @Inject(EUR_LIMITS) private readonly eurLimits?: EurLimitsApi,
     @Optional() private readonly notifications?: ProjectsEventsService,
     @Optional() private readonly billingTerms?: ProjectBillingTermsService,
     @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
@@ -194,7 +194,7 @@ export class ProjectBillingService {
     }
 
     // The minimum payable amount is in EUR: the project currency is compared at today's rate.
-    const limits = this.eurLimits ?? UNCONVERTED_LIMITS;
+    const limits = this.eurLimits ?? unconvertedEurLimits;
 
     if (totals.totalGross > 0 && !(await limits.meetsMinCheckoutPayment(totals.totalGross, lockedProject.currency))) {
       const minimum = await limits.minCheckoutPaymentIn(lockedProject.currency);
