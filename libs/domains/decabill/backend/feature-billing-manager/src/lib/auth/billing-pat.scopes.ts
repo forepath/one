@@ -12,14 +12,12 @@ import { DNS_SCOPES } from './scopes/dns.scopes';
 import { DUNNING_SCOPES } from './scopes/dunning.scopes';
 import { INVENTORY_SCOPES } from './scopes/inventory.scopes';
 import { INVOICES_SCOPES } from './scopes/invoices.scopes';
-import { LETTERS_SCOPES } from './scopes/letters.scopes';
 import { NODE_AGENTS_SCOPES } from './scopes/node-agents.scopes';
 import { NOTIFICATIONS_SCOPES } from './scopes/notifications.scopes';
 import { OFFERS_SCOPES } from './scopes/offers.scopes';
 import { ORDERS_SCOPES } from './scopes/orders.scopes';
 import { PROJECTS_SCOPES } from './scopes/projects.scopes';
 import { PROMOTIONS_SCOPES } from './scopes/promotions.scopes';
-import { SPOOLER_SCOPES } from './scopes/spooler.scopes';
 import { SUBSCRIPTIONS_SCOPES } from './scopes/subscriptions.scopes';
 import { SUPPLIER_INVOICES_SCOPES } from './scopes/supplier-invoices.scopes';
 import { USAGE_SCOPES } from './scopes/usage.scopes';
@@ -45,9 +43,7 @@ export const BILLING_PAT_SCOPES = [
   ...PROMOTIONS_SCOPES,
   ...OFFERS_SCOPES,
   ...CLOUD_ACCOUNTS_SCOPES,
-  ...LETTERS_SCOPES,
   ...DUNNING_SCOPES,
-  ...SPOOLER_SCOPES,
   ...PROJECTS_SCOPES,
   ...PLATFORM_SCOPES,
   ...ACTION_CENTER_SCOPES,

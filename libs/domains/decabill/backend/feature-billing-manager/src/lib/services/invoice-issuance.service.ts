@@ -5,6 +5,7 @@ import {
   documentTermsLayerFromFields,
   toDocumentTermsColumns,
 } from '@decabill/documents-api';
+import { DeliverableDocumentType, DocumentDeliveryChannel, OUTPUT_API, type OutputApi } from '@decabill/output-api';
 import {
   AUDIT_LOGS,
   type AuditLogsApi,
@@ -31,7 +32,6 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
-import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { InventoryWithdrawalRequestsService } from '../inventory/services/inventory-withdrawal-requests.service';
@@ -43,7 +43,6 @@ import { InvoicesRepository } from '../repositories/invoices.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { mapInvoiceToSearchDocument } from '../search/invoices/invoices-search-document.utils';
-import { PreferredLetterService } from '../spooler/preferred-letter.service';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
 import { buildInvoicePaymentReference } from '../utils/payment-reference.util';
 
@@ -95,7 +94,7 @@ export class InvoiceIssuanceService {
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly einvoiceFormats?: EInvoiceFormatConfigService,
-    @Optional() private readonly preferredLetter?: PreferredLetterService,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
     @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
@@ -229,7 +228,7 @@ export class InvoiceIssuanceService {
       }
 
       // Customers who prefer letters also get it posted (in addition to the email).
-      await this.preferredLetter?.sendIfPreferred({
+      await this.output?.sendPreferredLetter({
         documentType: DeliverableDocumentType.INVOICE,
         documentId: invoiceId,
         documentNumber: invoiceNumber,

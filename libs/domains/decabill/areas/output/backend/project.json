@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-output-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/output/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:area",
+    "area:output",
+    "license:agpl"
+  ],
+  "targets": {}
+}

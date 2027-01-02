@@ -11,14 +11,12 @@ import { DUNNING_SETTINGS } from './settings/dunning.settings';
 import { FILES_SETTINGS } from './settings/files.settings';
 import { INVENTORY_SETTINGS } from './settings/inventory.settings';
 import { INVOICES_SETTINGS } from './settings/invoices.settings';
-import { LETTERS_SETTINGS } from './settings/letters.settings';
 import { NODE_AGENTS_SETTINGS } from './settings/node-agents.settings';
 import { NOTIFICATIONS_SETTINGS } from './settings/notifications.settings';
 import { OFFERS_SETTINGS } from './settings/offers.settings';
 import { PAYMENTS_SETTINGS } from './settings/payments.settings';
 import { PROJECTS_SETTINGS } from './settings/projects.settings';
 import { PROVISIONING_SETTINGS } from './settings/provisioning.settings';
-import { SPOOLER_SETTINGS } from './settings/spooler.settings';
 import { SUBSCRIPTIONS_SETTINGS } from './settings/subscriptions.settings';
 import { UPDATES_SETTINGS } from './settings/updates.settings';
 import { VEHICLES_SETTINGS } from './settings/vehicles.settings';
@@ -51,14 +49,12 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   ...FILES_SETTINGS,
   ...INVENTORY_SETTINGS,
   ...INVOICES_SETTINGS,
-  ...LETTERS_SETTINGS,
   ...NODE_AGENTS_SETTINGS,
   ...NOTIFICATIONS_SETTINGS,
   ...OFFERS_SETTINGS,
   ...PAYMENTS_SETTINGS,
   ...PROJECTS_SETTINGS,
   ...PROVISIONING_SETTINGS,
-  ...SPOOLER_SETTINGS,
   ...SUBSCRIPTIONS_SETTINGS,
   ...UPDATES_SETTINGS,
   ...VEHICLES_SETTINGS,

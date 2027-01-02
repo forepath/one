@@ -1,3 +1,4 @@
+import { type SpoolJob } from '@decabill/output-api';
 import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import {
   canSeeInternalCosts,
@@ -26,8 +27,6 @@ import {
 
 import { CostCentersEventsService } from '../../notifications/cost-centers/cost-centers-events.service';
 import type { CostCentersEventType } from '../../notifications/cost-centers/cost-centers-events.types';
-import { SpoolDownloadService } from '../../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { CostCenterAllocationTrigger } from '../constants/cost-center.constants';
 import {
   CostCenterAllocationKeyDto,
@@ -49,6 +48,7 @@ import {
 import { CostCenterAllocationService } from '../services/cost-center-allocation.service';
 import { CostCenterLedgerService } from '../services/cost-center-ledger.service';
 import { publishCostCenterEvent } from '../services/cost-center-notifier';
+import { CostCenterPrintsService } from '../services/cost-center-prints.service';
 import { CostCentersAdminService } from '../services/cost-centers-admin.service';
 import { resolveCostCenterReadScope, resolveCostCenterWriteTenant } from '../utils/cost-center-scope.util';
 
@@ -65,7 +65,7 @@ export class AdminCostCentersController {
     private readonly admin: CostCentersAdminService,
     private readonly allocations: CostCenterAllocationService,
     private readonly ledger: CostCenterLedgerService,
-    private readonly spoolDownloads: SpoolDownloadService,
+    private readonly prints: CostCenterPrintsService,
     @Optional() private readonly notifications?: CostCentersEventsService,
   ) {}
 
@@ -117,11 +117,8 @@ export class AdminCostCentersController {
   @Post('bookings/export/spool')
   @HttpCode(202)
   @RequireScopes('cost_centers:admin', 'spooler:admin')
-  async spoolExportBookings(
-    @Body() dto: CostCenterBookingsQueryDto,
-    @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spoolDownloads.costCenterJournal(dto, getUserFromRequest(req).userId ?? undefined));
+  async spoolExportBookings(@Body() dto: CostCenterBookingsQueryDto, @Req() req: RequestWithUser): Promise<SpoolJob> {
+    return await this.prints.printJournal(dto, getUserFromRequest(req).userId ?? undefined);
   }
 
   @Get('assignment-targets/coverage')

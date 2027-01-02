@@ -24,6 +24,7 @@ describe('AREAS', () => {
       'area tax-currency',
       'area profiles',
       'area documents',
+      'area output',
     ]);
   });
 
@@ -78,6 +79,11 @@ describe('AREAS', () => {
       'DOCUMENT_SIGNING_CONSENT_TEXT_EN documents text tenant',
       'DOCUMENT_SIGNING_CONSENT_TEXT_DE documents text tenant',
       'DOCUMENT_SIGNING_CODE_TTL_MINUTES documents integer tenant 5 60 15',
+      'BILLING_DEFAULT_POSTAL_PROVIDER postal string tenant pingen',
+      'BILLING_POSTAL_COVER_PAGE postal boolean tenant true',
+      'BILLING_POSTAL_ADDRESS_POSITION postal enum tenant left',
+      'BILLING_SPOOLER_RETENTION_DAYS files integer global 1 365 7',
+      'SPOOLER_COORDINATOR_INTERVAL background_jobs duration global 60000 true',
     ]);
   });
 
@@ -90,6 +96,7 @@ describe('AREAS', () => {
     expect(names).toContain('accounting-fx-rates');
     expect(names).toContain('vat-id-validation');
     expect(names).toContain('search-reindex');
+    expect(names).toContain('spooler');
     expect(names).toEqual(expect.arrayContaining(['email-deliver', 'webhook-deliver', 'webhook-delivery-retention']));
   });
 
@@ -157,6 +164,15 @@ describe('AREAS', () => {
       'document.party.declined',
       'document_template.version_published',
       'document_building_block.version_published',
+      'letter.submitted',
+      'letter.sent',
+      'letter.delivered',
+      'letter.undeliverable',
+      'letter.action_required',
+      'letter.canceled',
+      'spool_job.completed',
+      'spool_job.failed',
+      'spool_job.canceled',
     ]);
     expect(events.filter((type) => !`${documented}\n`.includes(`- ${type}\n`))).toEqual([]);
   });

@@ -1,4 +1,5 @@
-import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
+import { DocumentDeliveryChannel } from '@decabill/output-api';
+
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 

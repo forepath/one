@@ -1,3 +1,4 @@
+import { DeliverableDocumentType, DocumentDeliveryChannel, OUTPUT_API, type OutputApi } from '@decabill/output-api';
 import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { CUSTOMERS, type CustomersApi, hasCustomerReferences, pickCustomerReferences } from '@decabill/profiles-api';
 import {
@@ -13,7 +14,6 @@ import { formatCurrencyAmount, minBillableAmount } from '@forepath/shared/shared
 import { BadRequestException, ConflictException, Inject, Injectable, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
-import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { shouldNotify } from '../../dto/document-delivery.dto';
 import { InvoicesEmailsService } from '../../notifications/invoices/invoices-emails.service';
 import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
@@ -22,7 +22,6 @@ import { SubscriptionsRepository } from '../../repositories/subscriptions.reposi
 import { EurLimitService } from '../../services/eur-limit.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { InvoiceService } from '../../services/invoice.service';
-import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { DEFAULT_LINE_LANGUAGE, customerLineLanguage, lineText } from '../../utils/line-text.util';
 import { mapManualInvoiceLineItemsToInputs } from '../../utils/map-manual-invoice-line-items.util';
 import type { BillProjectTimeDto, BillProjectTimeResponseDto, ProjectUnbilledTimeBoundsDto } from '../dto/project.dto';
@@ -65,7 +64,7 @@ export class ProjectBillingService {
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly projectBoardSummary: ProjectBoardSummaryService,
     private readonly projectEffortReportService: ProjectEffortReportService,
-    @Optional() private readonly preferredLetter?: PreferredLetterService,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
     @Optional() private readonly eurLimits?: EurLimitService,
     @Optional() private readonly notifications?: ProjectsEventsService,
     @Optional() private readonly billingTerms?: ProjectBillingTermsService,
@@ -294,7 +293,7 @@ export class ProjectBillingService {
 
     if (notifyCustomer) {
       // Customers who prefer letters also get it posted (in addition to the email).
-      await this.preferredLetter?.sendIfPreferred({
+      await this.output?.sendPreferredLetter({
         documentType: DeliverableDocumentType.INVOICE,
         documentId: issued.id,
         documentNumber: issued.invoiceNumber ?? issued.id,

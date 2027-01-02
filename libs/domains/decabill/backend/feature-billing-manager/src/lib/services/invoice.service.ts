@@ -1,4 +1,5 @@
 import { mapDocumentTermsToResponse, normalizeDocumentNote } from '@decabill/documents-api';
+import { DeliverableDocumentType, DocumentDeliveryChannel, OUTPUT_API, type OutputApi } from '@decabill/output-api';
 import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import {
   type CustomerReferenceSnapshot,
@@ -28,7 +29,6 @@ import { DataSource } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
 import { isAutoPaymentBlocking } from '../constants/auto-payment-status.constants';
-import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import type { InvoiceDetailResponseDto } from '../dto/invoice-detail-response.dto';
@@ -48,7 +48,6 @@ import { InvoicesRepository } from '../repositories/invoices.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { mapInvoiceToSearchDocument } from '../search/invoices/invoices-search-document.utils';
-import { PreferredLetterService } from '../spooler/preferred-letter.service';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
 import { type LocalizedText, renderLocalizedText } from '../utils/line-text.util';
 import { resolveManualSentAt } from '../utils/manual-delivery.util';
@@ -115,7 +114,7 @@ export class InvoiceService {
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
-    @Optional() private readonly preferredLetter?: PreferredLetterService,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
     @Optional() private readonly eurLimits?: EurLimitService,
   ) {}
 
@@ -392,7 +391,7 @@ export class InvoiceService {
       }
 
       // Customers who prefer letters also get the credit note posted (in addition to the email).
-      await this.preferredLetter?.sendIfPreferred({
+      await this.output?.sendPreferredLetter({
         documentType: DeliverableDocumentType.CREDIT_NOTE,
         documentId: invoiceId,
         documentNumber: buildCreditNoteNumber(invoice.invoiceNumber),

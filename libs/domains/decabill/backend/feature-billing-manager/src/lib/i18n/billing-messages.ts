@@ -10,7 +10,6 @@ import { INVENTORY_MESSAGES } from './messages/inventory.messages';
 import { INVOICE_MESSAGES } from './messages/invoice.messages';
 import { LINES_MESSAGES } from './messages/lines.messages';
 import { OFFER_MESSAGES } from './messages/offer.messages';
-import { POSTAL_MESSAGES } from './messages/postal.messages';
 import { TERMS_MESSAGES } from './messages/terms.messages';
 import { VEHICLE_MESSAGES } from './messages/vehicle.messages';
 
@@ -26,7 +25,6 @@ export const BILLING_MESSAGE_AREAS: Readonly<Record<string, LanguageMessageCatal
   terms: TERMS_MESSAGES,
   dunning: DUNNING_MESSAGES,
   effortReport: EFFORT_REPORT_MESSAGES,
-  postal: POSTAL_MESSAGES,
   inventory: INVENTORY_MESSAGES,
   vehicle: VEHICLE_MESSAGES,
   booking: BOOKING_MESSAGES,

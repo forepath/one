@@ -13,10 +13,12 @@ function backendTypes(): string[] {
   const types = readFileSync(join(BILLING_MANAGER_DIR, 'action-center/decabill-action-center.types.ts'), 'utf-8');
   const conditions = [
     join(BILLING_MANAGER_DIR, 'service-conditions/constants/service-conditions.constants.ts'),
-    ...readdirSync(join(DECABILL_DIR, 'contributors')).map((key) =>
-      join(DECABILL_DIR, 'contributors', key, `backend/src/constants/${key}-conditions.constants.ts`),
-    ),
-  ].filter((file) => existsSync(file));
+    ...readdirSync(join(DECABILL_DIR, 'contributors'))
+      .map((key) => join(DECABILL_DIR, 'contributors', key, 'backend/src/constants'))
+      .filter((folder) => existsSync(folder))
+      .flatMap((folder) => readdirSync(folder).map((file) => join(folder, file)))
+      .filter((file) => file.endsWith('-conditions.constants.ts')),
+  ];
 
   return [
     ...[...types.matchAll(/'(decabill\.[a-z_.]+)'/g)].map((match) => match[1]),

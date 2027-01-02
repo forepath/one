@@ -1,3 +1,4 @@
+import { type SpoolJob } from '@decabill/output-api';
 import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
@@ -16,9 +17,6 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { CollectionCaseFileSpoolDto } from '../../spooler/spool-download.dto';
-import { SpoolDownloadService } from '../../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import {
   CloseCollectionCaseDto,
   CollectionCaseFileQueryDto,
@@ -27,7 +25,9 @@ import {
   RecordCollectionPayoutDto,
   type CollectionCaseResponseDto,
 } from '../dto/dunning.dto';
+import { PrintCaseFileDto } from '../dto/print-case-file.dto';
 import { CollectionService } from '../services/collection.service';
+import { DunningPrintsService } from '../services/dunning-prints.service';
 import { DunningViewService } from '../services/dunning-view.service';
 
 function adminUserId(req: RequestWithUser | undefined): string {
@@ -53,7 +53,7 @@ export class AdminCollectionController {
   constructor(
     private readonly collection: CollectionService,
     private readonly views: DunningViewService,
-    private readonly spoolDownloads: SpoolDownloadService,
+    private readonly prints: DunningPrintsService,
   ) {}
 
   @Get('collection/cases')
@@ -149,10 +149,10 @@ export class AdminCollectionController {
   @HttpCode(202)
   async spoolFile(
     @Param('caseId', new ParseUUIDPipe({ version: '4' })) caseId: string,
-    @Body() dto: CollectionCaseFileSpoolDto,
+    @Body() dto: PrintCaseFileDto,
     @Req() req?: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spoolDownloads.collectionCaseFile(caseId, dto.kind ?? 'pdf', adminUserId(req)));
+  ): Promise<SpoolJob> {
+    return await this.prints.printCaseFile(caseId, dto.kind ?? 'pdf', adminUserId(req));
   }
 
   @Get('collection/cases/:caseId/file')

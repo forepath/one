@@ -106,6 +106,7 @@
         ".country-profile.ts",
         ".customer-tasks.ts",
         ".datasets.ts",
+        ".delivery.ts",
         ".dns.ts",
         ".filter.ts",
         ".import.ts",
@@ -118,6 +119,7 @@
         ".quick-search.ts",
         ".registrar.ts",
         ".search.ts",
+        ".spool.ts",
         ".stack.ts",
         ".summary.ts"
       ]

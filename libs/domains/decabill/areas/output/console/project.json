@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-output-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/output/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:frontend",
+    "type:area",
+    "area:output",
+    "license:busl"
+  ],
+  "targets": {}
+}

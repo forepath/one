@@ -1,4 +1,5 @@
 import documents, { DOCUMENT_TEXTS } from '@decabill/documents';
+import output, { LETTER_MESSAGES } from '@decabill/output';
 import {
   BILLING_EMAIL_EVENTS,
   BILLING_EMAIL_ROUTING,
@@ -12,14 +13,20 @@ import type { EmailSubjectRegistry, EmailTemplateSources } from '@forepath/share
 import type { LanguageMessageCatalogs, MessageCatalog } from '@forepath/shared/backend/util-i18n';
 
 /** Areas that were part of the feature library when the outputs were recorded. */
-const EVENTS = documents.events ?? [];
+const OUTPUT_EVENTS = output.events ?? [];
+const EVENTS = [...OUTPUT_EVENTS, ...(documents.events ?? [])];
 const EMAILS = EVENTS.flatMap(({ type, email }) => (email ? [[type, email] as const] : []));
 const byTemplate = <T>(read: (email: EventEmail) => T): Record<string, T> =>
   Object.fromEntries(EMAILS.map(([, email]) => [email.template, read(email)]));
+const typesOf = (events: typeof OUTPUT_EVENTS): string[] =>
+  events.filter(({ webhook }) => webhook).map(({ type }) => type);
 
+/** In the recorded order: letters and jobs came after the dunning notices. */
 export const ALL_EVENTS: readonly string[] = [
-  ...BILLING_NOTIFICATION_EVENTS,
-  ...EVENTS.filter(({ webhook }) => webhook).map(({ type }) => type),
+  ...BILLING_NOTIFICATION_EVENTS.flatMap((type) =>
+    type === 'dunning_notice.sent' ? [type, ...typesOf(OUTPUT_EVENTS)] : [type],
+  ),
+  ...typesOf(documents.events ?? []),
 ];
 export const ALL_EMAIL_EVENTS: readonly string[] = [...BILLING_EMAIL_EVENTS, ...EMAILS.map(([type]) => type)];
 export const ALL_NOTICES: Readonly<Partial<Record<string, EventNotice>>> = {
@@ -34,6 +41,7 @@ export const ALL_EMAIL_ROUTING: Readonly<Record<string, string | null>> = {
 export const ALL_TEMPLATES: EmailTemplateSources = byTemplate(({ html, text }) => ({ html, text }));
 export const ALL_MESSAGES: MessageCatalog = BILLING_MESSAGES.with(
   ...([
+    LETTER_MESSAGES,
     (DOCUMENT_TEXTS as unknown as { catalogs: LanguageMessageCatalogs }).catalogs,
     ...new Set(EMAILS.map(([, { messages }]) => messages)),
   ] as LanguageMessageCatalogs[]),

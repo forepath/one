@@ -10,7 +10,6 @@ import { BackorderRetryEnqueueAdapter } from './backorder-retry-enqueue.adapter'
 import { DatevExportEnqueueAdapter } from './datev-export-enqueue.adapter';
 import { DunningEnqueueAdapter } from './dunning-enqueue.adapter';
 import { PlanPriceMigrateEnqueueAdapter } from './plan-price-migrate-enqueue.adapter';
-import { SpoolerEnqueueAdapter } from './spooler-enqueue.adapter';
 
 describe('enqueue adapters', () => {
   const calls: Array<{ queue: string; name: string; id: string; delayMs?: number }> = [];
@@ -78,8 +77,5 @@ describe('enqueue adapters', () => {
       previousPricing: {} as never,
     });
     expect(last()).toEqual({ queue: 'billing', name: 'plan-price-migrate.unit', id: 'plan-price-migrate.c1' });
-
-    await new SpoolerEnqueueAdapter(jobs).enqueueUnit({ spoolJobId: 's1', tenantId });
-    expect(last()).toEqual({ queue: 'output', name: 'spooler.unit', id: 'spooler.s1' });
   });
 });

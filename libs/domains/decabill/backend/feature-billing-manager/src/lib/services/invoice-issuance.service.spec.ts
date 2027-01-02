@@ -110,7 +110,7 @@ describe('InvoiceIssuanceService', () => {
   const manager = { getRepository: () => invoiceRepoInTx };
   const dataSource = { transaction: async (run: (m: unknown) => unknown) => await run(manager) };
   const documentSettlementService = { applyAvailableCustomerCredit: jest.fn() };
-  const preferredLetter = { sendIfPreferred: jest.fn() };
+  const output = { sendPreferredLetter: jest.fn() };
   const service = new InvoiceIssuanceService(
     invoicesRepository as never,
     invoiceLineItemsRepository as never,
@@ -136,7 +136,7 @@ describe('InvoiceIssuanceService', () => {
     documentSettlementService as never,
     undefined,
     undefined,
-    preferredLetter as never,
+    output as never,
   );
   const draftInvoice = {
     id: 'inv-1',
@@ -417,7 +417,7 @@ describe('InvoiceIssuanceService', () => {
   it('also posts the invoice for customers who prefer letters', async () => {
     await service.issueDraft('inv-1');
 
-    expect(preferredLetter.sendIfPreferred).toHaveBeenCalledWith(
+    expect(output.sendPreferredLetter).toHaveBeenCalledWith(
       expect.objectContaining({ documentType: 'invoice', documentId: 'inv-1', userId: 'user-1' }),
     );
   });
@@ -425,7 +425,7 @@ describe('InvoiceIssuanceService', () => {
   it('posts nothing when the invoice is issued silently', async () => {
     await service.issueDraft('inv-1', { skipNotification: true });
 
-    expect(preferredLetter.sendIfPreferred).not.toHaveBeenCalled();
+    expect(output.sendPreferredLetter).not.toHaveBeenCalled();
   });
 
   it('skips invoice email when skipNotification is set (sentAt stays unset)', async () => {

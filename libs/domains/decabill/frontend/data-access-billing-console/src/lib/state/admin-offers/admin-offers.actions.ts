@@ -1,3 +1,4 @@
+import type { SpooledDeliveryChannel } from '@decabill/output-api';
 import { createAction, props } from '@ngrx/store';
 
 import type { BillingAuditLogResponse } from '../../types/billing.types';
@@ -15,7 +16,7 @@ import type {
   RevokeAdminOfferDto,
   UpdateAdminOfferDto,
 } from '../../types/offers.types';
-import type { MarkDocumentSentDto, SpooledDeliveryChannel } from '../../types/spooler.types';
+import type { MarkDocumentSentDto } from '../../types/spooler.types';
 
 export const loadAdminOffers = createAction(
   '[AdminOffers] Load Offers',

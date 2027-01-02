@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import type { SpoolJob } from '@decabill/output-api';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { Observable } from 'rxjs';
@@ -24,7 +25,6 @@ import type {
   SendDunningNoticeResponse,
   UpdateDunningLevelsDto,
 } from '../types/dunning.types';
-import type { SpoolJob } from '../types/spooler.types';
 
 import { AdminSpoolerService } from './admin-spooler.service';
 

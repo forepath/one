@@ -14,15 +14,15 @@ describe('AdminDatevExportsController', () => {
     downloadExport: jest.fn(),
     triggerExport: jest.fn(),
   };
-  const spoolDownloads = { datevExport: jest.fn() };
-  const controller = new AdminDatevExportsController(adminService as never, spoolDownloads as never);
+  const prints = { print: jest.fn() };
+  const controller = new AdminDatevExportsController(adminService as never, prints as never);
 
   beforeEach(() => {
     jest.resetAllMocks();
   });
 
   it('spools a download for the requested tenant view', async () => {
-    spoolDownloads.datevExport.mockResolvedValue({
+    prints.print.mockResolvedValue({
       id: 'job-1',
       kind: 'export.datev_download',
       status: 'queued',
@@ -33,7 +33,7 @@ describe('AdminDatevExportsController', () => {
       user: { id: 'u1' },
     } as never);
 
-    expect(spoolDownloads.datevExport).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', 'acme', 'u1');
+    expect(prints.print).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111', 'acme', 'u1');
   });
 
   it('has admin role guards on controller', () => {

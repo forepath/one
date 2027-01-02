@@ -2,6 +2,7 @@ import documents from '@decabill/documents';
 import files from '@decabill/files';
 import notifications from '@decabill/notifications';
 import { IN_APP_NOTICE_SOURCE, IN_APP_RECIPIENT_SOURCE, IN_APP_VIEWER_SOURCE } from '@decabill/notifications-api';
+import output from '@decabill/output';
 import platform from '@decabill/platform';
 import profiles from '@decabill/profiles';
 import search from '@decabill/search';
@@ -38,4 +39,5 @@ export const AREAS: readonly Registration[] = [
   taxCurrency,
   profiles,
   documents,
+  output,
 ];

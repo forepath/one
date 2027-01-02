@@ -25,16 +25,12 @@ jest.mock('../repositories/open-positions.repository', () => ({
 jest.mock('../repositories/supplier-invoices.repository', () => ({
   SupplierInvoicesRepository: class SupplierInvoicesRepository {},
 }));
-jest.mock('../repositories/postal-letters.repository', () => ({
-  PostalLettersRepository: class PostalLettersRepository {},
-}));
 jest.mock('../repositories/promotions.repository', () => ({ PromotionsRepository: class PromotionsRepository {} }));
 jest.mock('../offers/repositories/offers.repository', () => ({ OffersRepository: class OffersRepository {} }));
 jest.mock('../dunning/repositories/dunning.repositories', () => ({
   DunningCasesRepository: class DunningCasesRepository {},
   CollectionCasesRepository: class CollectionCasesRepository {},
 }));
-jest.mock('../spooler/spool-jobs.repository', () => ({ SpoolJobsRepository: class SpoolJobsRepository {} }));
 jest.mock('../inventory/services/inventory-articles.service', () => ({
   InventoryArticlesService: class InventoryArticlesService {},
 }));
@@ -115,8 +111,7 @@ describe('BillingMetricsCollectorService', () => {
   const supplierInvoicesRepository = { summaryStats: jest.fn() };
   const dunningCasesRepository = { countByStatus: jest.fn() };
   const collectionCasesRepository = { countByStatus: jest.fn() };
-  const spoolJobsRepository = { countByStatus: jest.fn() };
-  const postalLettersRepository = { countByStatus: jest.fn() };
+  const output = { countJobs: jest.fn(), countLetters: jest.fn() };
   const inventoryArticlesService = { summary: jest.fn() };
   const vehiclesService = { countByStatus: jest.fn(), summary: jest.fn() };
   const costCentersAdminService = { countByState: jest.fn() };
@@ -153,8 +148,8 @@ describe('BillingMetricsCollectorService', () => {
       [OffersMetrics, new OffersMetrics(gauges, fx as never, offersRepository as never)],
       [SupplierInvoicesMetrics, new SupplierInvoicesMetrics(gauges, fx as never, supplierInvoicesRepository as never)],
       [DunningMetrics, new DunningMetrics(gauges, dunningCasesRepository as never, collectionCasesRepository as never)],
-      [SpoolerMetrics, new SpoolerMetrics(gauges, spoolJobsRepository as never)],
-      [LettersMetrics, new LettersMetrics(gauges, postalLettersRepository as never)],
+      [SpoolerMetrics, new SpoolerMetrics(gauges, output as never)],
+      [LettersMetrics, new LettersMetrics(gauges, output as never)],
       [InventoryMetrics, new InventoryMetrics(gauges, inventoryArticlesService as never)],
       [VehiclesMetrics, new VehiclesMetrics(gauges, vehiclesService as never)],
       [CostCentersMetrics, new CostCentersMetrics(gauges, costCentersAdminService as never)],
@@ -208,8 +203,8 @@ describe('BillingMetricsCollectorService', () => {
     });
     dunningCasesRepository.countByStatus.mockResolvedValue({ due: 3, active: 5, closed: 7 });
     collectionCasesRepository.countByStatus.mockResolvedValue({ submitted: 1 });
-    spoolJobsRepository.countByStatus.mockResolvedValue({ queued: 2, failed: 1 });
-    postalLettersRepository.countByStatus.mockResolvedValue({ sent: 4 });
+    output.countJobs.mockResolvedValue({ queued: 2, failed: 1 });
+    output.countLetters.mockResolvedValue({ sent: 4 });
     inventoryArticlesService.summary.mockResolvedValue({
       warehouseCount: 2,
       compartmentCount: 9,

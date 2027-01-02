@@ -5,6 +5,7 @@ import {
   type ReferenceDocumentsApi,
   type ReferenceDocumentUpload,
 } from '@decabill/documents-api';
+import { type SpoolJob } from '@decabill/output-api';
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
@@ -56,8 +57,7 @@ import {
   SupplierInvoicesAdminService,
   type UploadedSupplierDocument,
 } from '../services/supplier-invoices-admin.service';
-import { SpoolDownloadService } from '../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
+import { SupplierInvoicePrintsService } from '../supplier-invoices/services/supplier-invoice-prints.service';
 import { sendReferenceDocument } from '../utils/reference-document-download.utils';
 
 type AdminRequest = { user?: { id?: string } };
@@ -78,7 +78,7 @@ export class AdminSupplierInvoicesController {
     private readonly supplierContractsService: SupplierContractsService,
     private readonly eInvoiceInboundParseService: EInvoiceInboundParseService,
     @Inject(AUDIT_LOGS) private readonly auditLogService: AuditLogsApi,
-    private readonly spoolDownloads: SpoolDownloadService,
+    private readonly prints: SupplierInvoicePrintsService,
     @Inject(REFERENCE_DOCUMENTS) private readonly referenceDocuments: ReferenceDocumentsApi<Buffer, EntityManager>,
   ) {}
 
@@ -212,8 +212,8 @@ export class AdminSupplierInvoicesController {
   async spoolDocument(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Req() req: AdminRequest,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spoolDownloads.supplierInvoiceDocument(id, req.user?.id));
+  ): Promise<SpoolJob> {
+    return await this.prints.print(id, req.user?.id);
   }
 
   @Get('supplier-invoices/:id/document')

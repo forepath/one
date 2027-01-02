@@ -1,7 +1,7 @@
+import { type DocumentDeliveryChannel } from '@decabill/output-api';
 import type { AuditLogRecord } from '@decabill/platform-api';
 import { IsDateString, IsNumber, IsOptional, IsPositive, IsString, IsUUID, MaxLength } from 'class-validator';
 
-import type { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 
 import { IsOptionalNotifyFlag } from './document-delivery.dto';

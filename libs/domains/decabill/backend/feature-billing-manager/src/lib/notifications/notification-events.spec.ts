@@ -29,7 +29,7 @@ describe('emails to customers', () => {
     getTenantIdOrDefaultMock.mockReturnValue('tenant-a');
   });
 
-  describe('documents, letters, spool jobs and accounting', () => {
+  describe('documents and accounting', () => {
     const setup = () => {
       const dispatcher = { publish: jest.fn() };
       const publisher = createServices(createEvents(dispatcher));

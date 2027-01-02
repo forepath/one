@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-output-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/output/api/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:shared",
+    "type:api",
+    "area:output",
+    "license:agpl"
+  ],
+  "targets": {}
+}

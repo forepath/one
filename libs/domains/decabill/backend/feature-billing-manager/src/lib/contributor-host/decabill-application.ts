@@ -1,3 +1,4 @@
+import { POSTAL_PROVIDERS, type PostalProvidersApi } from '@decabill/output-api';
 import {
   accountingCountry,
   addon,
@@ -9,6 +10,7 @@ import {
   dnsProvider,
   integratedStack,
   paymentProcessor,
+  type PostalProvider,
   postalProvider,
   scriptModule,
   shipmentCarrier,
@@ -30,7 +32,6 @@ import { CollectionProviderFactory } from '../dunning/collection-providers/colle
 import { BILLING_NOTIFICATION_EVENTS } from '../notifications/billing-notification.events';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 import { PLATFORM_CONTRIBUTIONS } from '../platform-contributions/platform-contributions.constants';
-import { PostalProviderFactory } from '../postal-providers/postal-provider.factory';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { ScriptModuleRegistryService } from '../services/script-module-registry.service';
@@ -57,7 +58,9 @@ export const DECABILL_APPLICATION = defineContributorApplication({
     ...ADDON_SURFACES,
     accept(dnsProvider, ({ get }, provider) => get(DnsProviderFactory).contribute(provider)),
     accept(paymentProcessor, ({ get }, processor) => get(PaymentProcessorFactory).contribute(processor)),
-    accept(postalProvider, ({ get }, provider) => get(PostalProviderFactory).contribute(provider)),
+    accept(postalProvider, ({ get }, provider) =>
+      get<PostalProvidersApi<PostalProvider>>(POSTAL_PROVIDERS).contribute(provider),
+    ),
     accept(collectionProvider, ({ get }, provider) => get(CollectionProviderFactory).contribute(provider)),
     accept(integratedStack, ({ get }, stack) => get(IntegratedStackRegistryService).register(stack)),
     accept(scriptModule, ({ get }, script) => get(ScriptModuleRegistryService).register(script)),

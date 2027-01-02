@@ -25,7 +25,6 @@ import { priceRecalcJob } from './price-recalc.job';
 import { renewalReminderJob } from './renewal-reminder.job';
 import { scriptPayloadCleanupJob } from './script-payload-cleanup.job';
 import { serverTeardownRetryJob } from './server-teardown-retry.job';
-import { spoolerJob } from './spooler.job';
 import { subscriptionBillingJob } from './subscription-billing.job';
 import { subscriptionConfigChangeJob } from './subscription-config-change.job';
 import { subscriptionExpirationJob } from './subscription-expiration.job';
@@ -64,7 +63,6 @@ export const BILLING_JOBS: readonly AnyJobDefinition[] = [
   renewalReminderJob,
   scriptPayloadCleanupJob,
   serverTeardownRetryJob,
-  spoolerJob,
   subscriptionBillingJob,
   subscriptionConfigChangeJob,
   subscriptionExpirationJob,

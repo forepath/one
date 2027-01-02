@@ -98,7 +98,7 @@ describe('decabillNotificationPresenters', () => {
     const types = backendRuleTypes();
     const described = new Set([...Object.keys(set.types), ...libraryTypes()]);
 
-    expect(types.length).toBeGreaterThanOrEqual(39);
+    expect(types.length).toBeGreaterThanOrEqual(38);
     expect(types.filter((type) => !described.has(type))).toEqual([]);
     expect(set.types['addon.notice']).toBeDefined();
   });

@@ -1,12 +1,11 @@
+import { DeliverableDocumentType, DocumentDeliveryChannel, OUTPUT_API, type OutputApi } from '@decabill/output-api';
 import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import { CUSTOMERS, type CustomersApi } from '@decabill/profiles-api';
 import { BadRequestException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
-import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { buildOrderConfirmationDocumentOptions } from '../../services/e-invoice-document-options';
-import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
@@ -49,7 +48,7 @@ export class OfferConfirmationService {
     private readonly billingEmailPublisher: OffersEmailsService,
     private readonly billingNotificationPublisher: OffersEventsService,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
-    @Optional() private readonly preferredLetter?: PreferredLetterService,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
   ) {}
 
   /**
@@ -187,7 +186,7 @@ export class OfferConfirmationService {
     // Customers who prefer letters also get it posted, like invoices: in addition to the email, and also when no email
     // could be queued. The letter is supplementary (it never takes over the sent state); its job renders a PDF that
     // could not be stored at acceptance.
-    await this.preferredLetter?.sendIfPreferred({
+    await this.output?.sendPreferredLetter({
       documentType: DeliverableDocumentType.ORDER_CONFIRMATION,
       documentId: offer.id,
       documentNumber: offer.confirmationNumber ?? buildOrderConfirmationNumber(offer),

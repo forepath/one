@@ -97,6 +97,11 @@ module.exports = {
         },
         {
           glob: '*.template.html',
+          input: 'libs/domains/decabill/areas/output/backend/src/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.template.html',
           input:
             'libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/cloud-accounts/templates',
           output: 'templates',

@@ -1,3 +1,4 @@
+import { type SpoolJob } from '@decabill/output-api';
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
@@ -53,6 +54,8 @@ import { ResumeSubscriptionDto } from '../dto/resume-subscription.dto';
 import { SubscriptionResponseDto } from '../dto/subscription-response.dto';
 import { WithdrawSubscriptionDto } from '../dto/withdraw-subscription.dto';
 import { type DunningStatisticsDto, DunningStatisticsService } from '../dunning/services/dunning-statistics.service';
+import { PrintInvoiceDocumentDto } from '../invoices/dto/print-invoice-document.dto';
+import { InvoicePrintsService } from '../invoices/services/invoice-prints.service';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { AdminBillNowService } from '../services/admin-bill-now.service';
 import { BillingAdminService } from '../services/billing-admin.service';
@@ -61,9 +64,6 @@ import { InvoiceAdminService } from '../services/invoice-admin.service';
 import { InvoiceService } from '../services/invoice.service';
 import { ManualInvoiceService } from '../services/manual-invoice.service';
 import { DecideArticleOrderDto } from '../shop/dto/shop.dto';
-import { InvoiceDocumentSpoolDto } from '../spooler/spool-download.dto';
-import { SpoolDownloadService } from '../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
 
 @Controller('admin/billing')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
@@ -78,7 +78,7 @@ export class AdminBillingController {
     @Inject(AUDIT_LOGS) private readonly auditLogService: AuditLogsApi,
     private readonly invoiceService: InvoiceService,
     private readonly invoicesRepository: InvoicesRepository,
-    private readonly spoolDownloads: SpoolDownloadService,
+    private readonly prints: InvoicePrintsService,
   ) {}
 
   @RequireScopes('billing:admin')
@@ -473,15 +473,13 @@ export class AdminBillingController {
   @HttpCode(202)
   async spoolInvoiceDocument(
     @Param('invoiceRefId', new ParseUUIDPipe({ version: '4' })) invoiceRefId: string,
-    @Body() dto: InvoiceDocumentSpoolDto,
+    @Body() dto: PrintInvoiceDocumentDto,
     @Req() req?: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(
-      await this.spoolDownloads.invoiceDocument(
-        invoiceRefId,
-        dto.variant,
-        getUserFromRequest(req || ({} as RequestWithUser)).userId,
-      ),
+  ): Promise<SpoolJob> {
+    return await this.prints.print(
+      invoiceRefId,
+      dto.variant,
+      getUserFromRequest(req || ({} as RequestWithUser)).userId,
     );
   }
 

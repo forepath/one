@@ -1,22 +1,23 @@
+import { OUTPUT_API } from '@decabill/output-api';
+
 import { PaymentProcessorFactory } from '../../payment-processors/payment-processor.factory';
-import { PostalProviderFactory } from '../../postal-providers/postal-provider.factory';
 
 import { CustomerChannelsService } from './customer-channels.service';
 
 describe('CustomerChannelsService', () => {
-  const postal = { getDefaultConfiguredProvider: jest.fn() };
+  const output = { getPostalAvailability: jest.fn() };
   const processors = { getProcessor: jest.fn() };
   const moduleRef = {
     get: (type: unknown) =>
       new Map<unknown, unknown>([
-        [PostalProviderFactory, postal],
+        [OUTPUT_API, output],
         [PaymentProcessorFactory, processors],
       ]).get(type),
   };
   const service = new CustomerChannelsService(moduleRef as never);
 
   it('offers letters when a provider is configured', () => {
-    postal.getDefaultConfiguredProvider.mockReturnValueOnce({}).mockReturnValueOnce(null);
+    output.getPostalAvailability.mockReturnValueOnce({ available: true }).mockReturnValueOnce({ available: false });
 
     expect(service.isPostalDeliveryAvailable()).toBe(true);
     expect(service.isPostalDeliveryAvailable()).toBe(false);

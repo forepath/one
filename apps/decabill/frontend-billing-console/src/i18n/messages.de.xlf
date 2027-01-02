@@ -15198,118 +15198,6 @@
         <source>Use this when you delivered the offer yourself (printed and posted, handed over in person). Nothing is sent to the customer.</source>
         <target>Verwenden Sie dies, wenn Sie das Angebot selbst zugestellt haben (gedruckt und verschickt, persönlich übergeben). An den Kunden wird nichts gesendet.</target>
       </trans-unit>
-      <trans-unit id="featureAdminSpooler-empty" datatype="html">
-        <source>No printouts or sends yet</source>
-        <target>Noch keine Ausdrucke oder Sendungen</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindDocumentSend" datatype="html">
-        <source>Document send</source>
-        <target>Dokumentversand</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindLabels" datatype="html">
-        <source>Labels</source>
-        <target>Etiketten</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindMovement" datatype="html">
-        <source>Inventory document</source>
-        <target>Lagerbeleg</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindEffortReport" datatype="html">
-        <source>Effort report</source>
-        <target>Aufwandsbericht</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-targetDownload" datatype="html">
-        <source>Download</source>
-        <target>Download</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-targetEmail" datatype="html">
-        <source>Email</source>
-        <target>E-Mail</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-targetPostal" datatype="html">
-        <source>Letter</source>
-        <target>Brief</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-statusQueued" datatype="html">
-        <source>Queued</source>
-        <target>In Warteschlange</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-statusProcessing" datatype="html">
-        <source>Processing</source>
-        <target>In Bearbeitung</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-statusCompleted" datatype="html">
-        <source>Completed</source>
-        <target>Abgeschlossen</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-statusFailed" datatype="html">
-        <source>Failed</source>
-        <target>Fehlgeschlagen</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-statusCancelled" datatype="html">
-        <source>Cancelled</source>
-        <target>Abgebrochen</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-title" datatype="html">
-        <source>Spooler</source>
-        <target>Spooler</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-viewAll" datatype="html">
-        <source>All</source>
-        <target>Alle</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-colStatus" datatype="html">
-        <source>Status</source>
-        <target>Status</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-colJob" datatype="html">
-        <source>Job</source>
-        <target>Auftrag</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-colKind" datatype="html">
-        <source>Type</source>
-        <target>Art</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-colTarget" datatype="html">
-        <source>Output</source>
-        <target>Ausgabe</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-colCreated" datatype="html">
-        <source>Created</source>
-        <target>Erstellt</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-colFinished" datatype="html">
-        <source>Finished</source>
-        <target>Beendet</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-colAttempts" datatype="html">
-        <source>Attempts</source>
-        <target>Versuche</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-colError" datatype="html">
-        <source>Error</source>
-        <target>Fehler</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-retried" datatype="html">
-        <source>The job was queued again.</source>
-        <target>Der Auftrag wurde erneut eingereiht.</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-cancelled" datatype="html">
-        <source>The job was cancelled.</source>
-        <target>Der Auftrag wurde abgebrochen.</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-adminSpoolerPage" datatype="html">
-        <source>Spooler</source>
-        <target>Spooler</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-adminSpoolerTitle" datatype="html">
-        <source>Spooler: printouts and document sends</source>
-        <target>Spooler: Ausdrucke und Dokumentversand</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-adminSpooler" datatype="html">
-        <source>Spooler</source>
-        <target>Spooler</target>
-      </trans-unit>
       <trans-unit id="featureDeliveryChoice-label" datatype="html">
         <source>Send to the customer</source>
         <target>An den Kunden senden</target>
@@ -15341,30 +15229,6 @@
       <trans-unit id="featureBillingSettings-category-postal" datatype="html">
         <source>Postal delivery</source>
         <target>Postversand</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_POSTAL_PROVIDER" datatype="html">
-        <source>Postal provider</source>
-        <target>Postdienstleister</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_DEFAULT_POSTAL_PROVIDER" datatype="html">
-        <source>Provider that prints and posts letters (built in: pingen).</source>
-        <target>Dienstleister, der Briefe druckt und verschickt (integriert: pingen).</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_POSTAL_COVER_PAGE" datatype="html">
-        <source>Cover page</source>
-        <target>Deckblatt</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_POSTAL_COVER_PAGE" datatype="html">
-        <source>Adds a cover page with the address in the envelope window (needed for Decabill documents).</source>
-        <target>Fügt ein Deckblatt mit der Adresse im Sichtfenster hinzu (für Decabill-Dokumente nötig).</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_POSTAL_ADDRESS_POSITION" datatype="html">
-        <source>Address window</source>
-        <target>Adressfenster</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_POSTAL_ADDRESS_POSITION" datatype="html">
-        <source>Window position of the envelope: left (DIN 5008) or right (Swiss envelopes).</source>
-        <target>Fensterposition des Umschlags: links (DIN 5008) oder rechts (Schweizer Umschläge).</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-title-PINGEN_ENVIRONMENT" datatype="html">
         <source>Pingen environment</source>
@@ -15429,22 +15293,6 @@
       <trans-unit id="featureBillingSettings-description-PINGEN_PRINT_SPECTRUM" datatype="html">
         <source>Color or grayscale.</source>
         <target>Farbe oder Graustufen.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_SPOOLER_RETENTION_DAYS" datatype="html">
-        <source>Spooler retention (days)</source>
-        <target>Spooler-Aufbewahrung (Tage)</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_SPOOLER_RETENTION_DAYS" datatype="html">
-        <source>Finished spool jobs and their files are removed after this many days.</source>
-        <target>Beendete Spooler-Aufträge und ihre Dateien werden nach so vielen Tagen entfernt.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-SPOOLER_COORDINATOR_INTERVAL" datatype="html">
-        <source>Spooler: interval</source>
-        <target>Spooler: Intervall</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-SPOOLER_COORDINATOR_INTERVAL" datatype="html">
-        <source>How often stuck spool jobs are re-queued and old ones removed (e.g. 60000 or 1m).</source>
-        <target>Wie oft hängende Spooler-Aufträge neu eingereiht und alte entfernt werden (z. B. 60000 oder 1m).</target>
       </trans-unit>
       <trans-unit id="featureAdminBilling-sendLetterMessage" datatype="html">
         <source> The document is printed and posted to the customer&apos;s postal address as a letter (with a cover page carrying the address). </source>
@@ -17850,50 +17698,6 @@
         <source>Result</source>
         <target>Ergebnis</target>
       </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindInvoiceDocument" datatype="html">
-        <source>Invoice document</source>
-        <target>Rechnungsdokument</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindDunningNotice" datatype="html">
-        <source>Dunning notice</source>
-        <target>Mahnschreiben</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindCollectionCaseFile" datatype="html">
-        <source>Collection case file</source>
-        <target>Inkassoakte</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindOfferDocument" datatype="html">
-        <source>Offer document</source>
-        <target>Angebotsdokument</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindSupplierInvoiceDocument" datatype="html">
-        <source>Supplier invoice document</source>
-        <target>Lieferantenrechnung</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindAccountingReceipt" datatype="html">
-        <source>Accounting receipt</source>
-        <target>Buchungsbeleg</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindAccountingImportFile" datatype="html">
-        <source>Bank import file</source>
-        <target>Bankimport-Datei</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindDatevDownload" datatype="html">
-        <source>DATEV export</source>
-        <target>DATEV-Export</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindAccountingExport" datatype="html">
-        <source>Accounting export</source>
-        <target>Buchhaltungsexport</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindAccountingVatReturn" datatype="html">
-        <source>VAT return export</source>
-        <target>Umsatzsteuermeldung (Export)</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindCostCenterJournal" datatype="html">
-        <source>Cost center journal</source>
-        <target>Kostenstellenjournal</target>
-      </trans-unit>
       <trans-unit id="featureBillingDownload-failed" datatype="html">
         <source>The file could not be downloaded. Check the Spooler page for details.</source>
         <target>Die Datei konnte nicht heruntergeladen werden. Details auf der Seite Spooler.</target>
@@ -18261,18 +18065,6 @@
       <trans-unit id="featureBillingActionCenter-vehicleAccidentsOpenDescription" datatype="html">
         <source>Accidents whose claim or repair is not finished yet. Follow up with the insurer and the workshop.</source>
         <target>Unfälle, deren Schadenregulierung oder Reparatur noch nicht abgeschlossen ist. Klären Sie den Stand mit Versicherung und Werkstatt.</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindVehicleLogbook" datatype="html">
-        <source>Logbook</source>
-        <target>Fahrtenbuch</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindVehicleAccidentReport" datatype="html">
-        <source>Accident report</source>
-        <target>Unfallbericht</target>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindVehicleAttachment" datatype="html">
-        <source>Vehicle document</source>
-        <target>Fahrzeugdokument</target>
       </trans-unit>
       <trans-unit id="featureAccounting-sourceVehicleFuel" datatype="html">
         <source>Fuel and charging</source>
@@ -30159,14 +29951,6 @@
       <trans-unit id="decabillNotifications-serviceUnsuspendedTitle" datatype="html">
         <source>Service reactivated</source>
         <target>Service reaktiviert</target>
-      </trans-unit>
-      <trans-unit id="decabillNotifications-spoolJobFailedMessage" datatype="html">
-        <source>A spooler job (<x id="kind" equiv-text="notificationParam(event, &#x27;kind&#x27;)"/>) failed after <x id="attempts" equiv-text="notificationNumberParam(event, &#x27;attempts&#x27;)"/> attempts.</source>
-        <target>Ein Spooler-Auftrag (<x id="kind" equiv-text="notificationParam(event, &#x27;kind&#x27;)"/>) ist nach <x id="attempts" equiv-text="notificationNumberParam(event, &#x27;attempts&#x27;)"/> Versuchen fehlgeschlagen.</target>
-      </trans-unit>
-      <trans-unit id="decabillNotifications-spoolJobFailedTitle" datatype="html">
-        <source>Spooler job failed</source>
-        <target>Spooler-Auftrag fehlgeschlagen</target>
       </trans-unit>
       <trans-unit id="decabillNotifications-subscriptionProvisionFailedMessage" datatype="html">
         <source>The service of <x id="subscription" equiv-text="label(event, &#x27;subscriptionNumber&#x27;, &#x27;subscriptionId&#x27;)"/> could not be set up.</source>

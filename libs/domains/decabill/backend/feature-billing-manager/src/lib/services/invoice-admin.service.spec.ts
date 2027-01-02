@@ -18,7 +18,7 @@ describe('InvoiceAdminService', () => {
     markInvoiceSent: jest.fn(),
     markVoidDocumentSent: jest.fn(),
   };
-  const documentDelivery = { spoolInvoice: jest.fn(), spoolCreditNote: jest.fn() };
+  const output = { sendDocument: jest.fn() };
   const auditLog = { log: jest.fn() };
   const usersRepository = { findByIdForTenant: jest.fn() };
   const customerTrustScoreService = { triggerRecomputeForUser: jest.fn() };
@@ -34,7 +34,7 @@ describe('InvoiceAdminService', () => {
     documentSettlementService as never,
     customerProfilesRepository as never,
     billingNotificationPublisher as never,
-    documentDelivery as never,
+    output as never,
   );
   const baseInvoice = {
     id: 'inv-1',
@@ -238,14 +238,21 @@ describe('InvoiceAdminService', () => {
   });
 
   it('sendInvoice spools the email and returns the invoice as sent with its spool job', async () => {
-    documentDelivery.spoolInvoice.mockResolvedValue({
-      invoice: { ...baseInvoice, sentAt: new Date('2026-11-21T10:00:00Z'), sentVia: 'email' },
-      job: { id: 'job-1' },
+    output.sendDocument.mockResolvedValue({ id: 'job-1' });
+    invoicesRepository.findByIdOrThrow.mockResolvedValue({
+      ...baseInvoice,
+      sentAt: new Date('2026-11-21T10:00:00Z'),
+      sentVia: 'email',
     });
 
     const result = await service.sendInvoice('inv-1', 'admin-1');
 
-    expect(documentDelivery.spoolInvoice).toHaveBeenCalledWith('inv-1', 'email', 'admin-1');
+    expect(output.sendDocument).toHaveBeenCalledWith({
+      documentType: 'invoice',
+      documentId: 'inv-1',
+      channel: 'email',
+      adminUserId: 'admin-1',
+    });
     expect(result).toEqual(
       expect.objectContaining({
         sentAt: '2026-11-21T10:00:00.000Z',
@@ -257,26 +264,40 @@ describe('InvoiceAdminService', () => {
   });
 
   it('sendInvoiceLetter and sendCreditNoteLetter spool letters', async () => {
-    const voided = { ...baseInvoice, status: InvoiceStatus.VOID };
-
-    documentDelivery.spoolInvoice.mockResolvedValue({ invoice: baseInvoice, job: { id: 'job-2' } });
-    documentDelivery.spoolCreditNote.mockResolvedValue({ invoice: voided, job: { id: 'job-3' } });
+    output.sendDocument.mockResolvedValue({ id: 'job-2' });
+    invoicesRepository.findByIdOrThrow.mockResolvedValue({ ...baseInvoice, status: InvoiceStatus.VOID });
 
     await service.sendInvoiceLetter('inv-1', 'admin-1');
     await service.sendCreditNoteLetter('inv-1', 'admin-1');
 
-    expect(documentDelivery.spoolInvoice).toHaveBeenCalledWith('inv-1', 'letter', 'admin-1');
-    expect(documentDelivery.spoolCreditNote).toHaveBeenCalledWith('inv-1', 'letter', 'admin-1');
+    expect(output.sendDocument).toHaveBeenCalledWith({
+      documentType: 'invoice',
+      documentId: 'inv-1',
+      channel: 'letter',
+      adminUserId: 'admin-1',
+    });
+    expect(output.sendDocument).toHaveBeenCalledWith({
+      documentType: 'credit_note',
+      documentId: 'inv-1',
+      channel: 'letter',
+      adminUserId: 'admin-1',
+    });
   });
 
   it('sendCreditNote spools the credit note email', async () => {
     const voided = { ...baseInvoice, status: InvoiceStatus.VOID, voidDocumentSentAt: new Date() };
 
-    documentDelivery.spoolCreditNote.mockResolvedValue({ invoice: voided, job: { id: 'job-4' } });
+    output.sendDocument.mockResolvedValue({ id: 'job-4' });
+    invoicesRepository.findByIdOrThrow.mockResolvedValue(voided);
 
     const result = await service.sendCreditNote('inv-1', 'admin-1');
 
-    expect(documentDelivery.spoolCreditNote).toHaveBeenCalledWith('inv-1', 'email', 'admin-1');
+    expect(output.sendDocument).toHaveBeenCalledWith({
+      documentType: 'credit_note',
+      documentId: 'inv-1',
+      channel: 'email',
+      adminUserId: 'admin-1',
+    });
     expect(result).toEqual(expect.objectContaining({ canSendCreditNote: false, spoolJobId: 'job-4' }));
   });
 

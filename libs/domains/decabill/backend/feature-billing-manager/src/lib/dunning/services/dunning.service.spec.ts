@@ -126,7 +126,7 @@ describe('DunningService notice language', () => {
       {},
       { listForDocument: async () => [] },
       { ensureNoticePdf: jest.fn() },
-      { spoolDunningNotice: jest.fn() },
+      { sendDocument: jest.fn() },
       { publish: jest.fn() },
       { log: jest.fn() },
       {},

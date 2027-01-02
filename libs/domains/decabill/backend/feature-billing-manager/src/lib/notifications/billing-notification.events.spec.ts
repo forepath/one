@@ -114,7 +114,7 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
     );
   });
 
-  it('includes send, letter, spool job and accounting events', () => {
+  it('includes send and accounting events', () => {
     expect(BILLING_NOTIFICATION_EVENTS).toEqual(
       expect.arrayContaining([
         'invoice.sent',
@@ -122,15 +122,6 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
         'offer.updated',
         'offer.deleted',
         'dunning_notice.sent',
-        'letter.submitted',
-        'letter.sent',
-        'letter.delivered',
-        'letter.undeliverable',
-        'letter.action_required',
-        'letter.canceled',
-        'spool_job.completed',
-        'spool_job.failed',
-        'spool_job.canceled',
         'accounting.journal_entry.posted',
         'accounting.journal_entry.reversed',
         'accounting.posting_issue.created',

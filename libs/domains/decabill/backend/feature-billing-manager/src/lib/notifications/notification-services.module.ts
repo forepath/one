@@ -36,7 +36,6 @@ import { MeteringEventsService } from './metering/metering-events.service';
 import { BILLING_NOTICES } from './notification-catalogs.constants';
 import { OffersEmailsService } from './offers/offers-emails.service';
 import { OffersEventsService } from './offers/offers-events.service';
-import { OutputEventsService } from './output/output-events.service';
 import { PaymentsEmailsService } from './payments/payments-emails.service';
 import { PaymentsEventsService } from './payments/payments-events.service';
 import { PlatformEventsService } from './platform/platform-events.service';
@@ -69,7 +68,6 @@ const SERVICES = [
   MeteringEventsService,
   OffersEventsService,
   OffersEmailsService,
-  OutputEventsService,
   PaymentsEventsService,
   PaymentsEmailsService,
   PlatformEventsService,

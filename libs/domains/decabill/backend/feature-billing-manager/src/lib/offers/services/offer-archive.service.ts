@@ -4,6 +4,7 @@ import {
   documentTermsLayerFromFields,
   toDocumentTermsColumns,
 } from '@decabill/documents-api';
+import { DeliverableDocumentType, DocumentDeliveryChannel, OUTPUT_API, type OutputApi } from '@decabill/output-api';
 import {
   AUDIT_LOGS,
   type AuditLogsApi,
@@ -27,12 +28,10 @@ import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { type OutputLanguage, resolveOutputLanguage } from '@forepath/shared/backend';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
-import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { type MarkDocumentSentDto, parseMarkSentAt, shouldNotify } from '../../dto/document-delivery.dto';
 import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
-import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
 import { resolveManualSentAt } from '../../utils/manual-delivery.util';
 import { OfferLineType } from '../constants/offer-line-type.constants';
@@ -79,7 +78,7 @@ export class OfferArchiveService {
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Inject(DOCUMENT_TERMS) private readonly documentTerms: DocumentTermsApi,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
-    @Optional() private readonly preferredLetter?: PreferredLetterService,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
     @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
@@ -208,7 +207,7 @@ export class OfferArchiveService {
     if (notifyCustomer) {
       await this.billingEmailPublisher.publishOfferArchived(archived, pdfStorageKey);
       // Customers who prefer letters also get it posted (in addition to the email).
-      await this.preferredLetter?.sendIfPreferred({
+      await this.output?.sendPreferredLetter({
         documentType: DeliverableDocumentType.OFFER,
         documentId: id,
         documentNumber: allocated.number,

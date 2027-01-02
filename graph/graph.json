@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-02T18:48:37.415Z",
+  "generatedAt": "2027-01-02T18:59:32.942Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -4361,6 +4361,54 @@
       }
     },
     {
+      "id": "project:decabill-area-output-backend",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-area-output-backend",
+        "root": "libs/domains/decabill/areas/output/backend",
+        "tags": [
+          "npm:private",
+          "domain:decabill",
+          "scope:backend",
+          "type:area",
+          "area:output",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "backend",
+        "featureGroup": "area"
+      }
+    },
+    {
+      "id": "project:decabill-area-output-console",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-area-output-console",
+        "root": "libs/domains/decabill/areas/output/console",
+        "tags": [
+          "npm:private",
+          "domain:decabill",
+          "scope:frontend",
+          "type:area",
+          "area:output",
+          "license:busl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "frontend",
+        "featureGroup": "area"
+      }
+    },
+    {
       "id": "project:decabill-area-search-backend",
       "type": "lib",
       "attrs": {
@@ -5464,6 +5512,30 @@
         "domain": "agenstra",
         "context": "frontend",
         "featureGroup": "app"
+      }
+    },
+    {
+      "id": "project:decabill-area-output-api",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-area-output-api",
+        "root": "libs/domains/decabill/areas/output/api",
+        "tags": [
+          "npm:private",
+          "domain:decabill",
+          "scope:shared",
+          "type:api",
+          "area:output",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "shared",
+        "featureGroup": "api"
       }
     },
     {
@@ -18676,6 +18748,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-prints.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-prints.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-processor-sync.service.ts",
       "type": "service",
       "attrs": {
@@ -19495,15 +19576,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/postal-webhook.controller.ts",
-      "type": "controller",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/postal-webhook.controller.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/pricing.controller.ts",
       "type": "controller",
       "attrs": {
@@ -19729,6 +19801,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cost-centers/services/cost-center-prints.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/cost-centers/services/cost-center-prints.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cost-centers/services/cost-center-resolver.service.ts",
       "type": "service",
       "attrs": {
@@ -19796,6 +19877,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/customer-tasks/customer-tasks.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/datev/services/datev-prints.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/datev/services/datev-prints.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -19940,15 +20030,6 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/service-hostname-dns.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "type": "controller",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -20575,6 +20656,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/view-tenant.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/view-tenant.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/withdraw-subscription.dto.ts",
       "type": "dto",
       "attrs": {
@@ -20633,6 +20723,15 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/dto/dunning.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/dto/print-case-file.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/dto/print-case-file.dto.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -20750,6 +20849,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning-order-gate.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning-prints.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning-prints.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -20966,15 +21074,6 @@
       "type": "entity",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/payment-webhook-event.entity.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/postal-letter.entity.ts",
-      "type": "entity",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/postal-letter.entity.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -21538,6 +21637,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-prints.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-prints.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-realtime-notifier.service.ts",
       "type": "service",
       "attrs": {
@@ -21569,6 +21677,24 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-withdrawal-requests.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/invoices/dto/print-invoice-document.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/invoices/dto/print-invoice-document.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/invoices/services/invoice-prints.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/invoices/services/invoice-prints.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -22060,15 +22186,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/output/output-events.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/output/output-events.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/payments/payments-emails.service.ts",
       "type": "service",
       "attrs": {
@@ -22366,6 +22483,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-prints.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-prints.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-profile-summary.service.ts",
       "type": "service",
       "attrs": {
@@ -22415,24 +22541,6 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/subscription-order-preparation.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter-document.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter-document.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -22753,6 +22861,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-prints.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-prints.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
       "type": "service",
       "attrs": {
@@ -22991,15 +23108,6 @@
       "type": "repository",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/payment-webhook-events.repository.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/postal-letters.repository.ts",
-      "type": "repository",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/postal-letters.repository.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -24634,100 +24742,10 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/admin-spooler.controller.ts",
-      "type": "controller",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/admin-spooler.controller.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/supplier-invoices/services/supplier-invoice-prints.service.ts",
       "type": "service",
       "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/entities/spool-job-output.entity.ts",
-      "type": "entity",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/entities/spool-job-output.entity.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/entities/spool-job.entity.ts",
-      "type": "entity",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/entities/spool-job.entity.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.dto.ts",
-      "type": "dto",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.dto.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-jobs.repository.ts",
-      "type": "repository",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-jobs.repository.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-printout.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-printout.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.dto.ts",
-      "type": "dto",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.dto.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/supplier-invoices/services/supplier-invoice-prints.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -24890,6 +24908,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicle-maintenance.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicle-prints.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicle-prints.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -31138,6 +31165,311 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/areas/output/backend/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-spooler.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/controllers/admin-spooler.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/controllers/postal-webhook.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/controllers/postal-webhook.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/dto/output-events.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/dto/output-events.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/dto/print-signed-document.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/dto/print-signed-document.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/dto/send-signed-document.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/dto/send-signed-document.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/dto/spool-jobs-query.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/dto/spool-jobs-query.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/entities/postal-letter.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/entities/postal-letter.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/entities/spool-job-output.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/entities/spool-job-output.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/entities/spool-job.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/entities/spool-job.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/repositories/postal-letters.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/repositories/postal-letters.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/repositories/spool-jobs.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/repositories/spool-jobs.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/deliverable-documents.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/deliverable-documents.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/document-delivery.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/document-delivery.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/export-archive.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/export-archive.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/letter-pdf.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/letter-pdf.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/letter-status.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/letter-status.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/letters-capabilities.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/letters-capabilities.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/output-api.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/output-api.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/output-events.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/output-events.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/postal-letters.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/postal-letters.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/postal-providers.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/postal-providers.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/preferred-letters.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/preferred-letters.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/signed-document-prints.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/signed-document-prints.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/spool-job-permissions.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/spool-job-permissions.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/spool-kinds.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/spool-kinds.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/spooler-queue.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/spooler-queue.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/services/spooler.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/services/spooler.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/backend/src/spec/openapi.yaml",
+      "type": "openapi",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/backend/src/spec/openapi.yaml",
+        "languageOrKind": "openapi",
+        "projectName": "decabill-area-output-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/console/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/console/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-area-output-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/console/src/services/spool-jobs.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/console/src/services/spool-jobs.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/output/console/src/state/spool-jobs",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/console/src/state/spool-jobs",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-output-console",
+        "sliceName": "spool-jobs",
+        "memberFiles": [
+          "spool-jobs.actions.ts",
+          "spool-jobs.effects.ts",
+          "spool-jobs.facade.ts",
+          "spool-jobs.reducer.ts",
+          "spool-jobs.selectors.ts"
+        ]
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/areas/search/backend/README.md",
       "type": "readme",
       "attrs": {
@@ -33132,6 +33464,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/areas/output/api/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/output/api/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-area-output-api"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/areas/search/api/README.md",
       "type": "readme",
       "attrs": {
@@ -34196,12 +34537,12 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/postal-cover-page",
+      "id": "file:libs/domains/decabill/areas/output/backend/src/templates/postal-cover-page",
       "type": "email",
       "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/postal-cover-page",
+        "path": "libs/domains/decabill/areas/output/backend/src/templates/postal-cover-page",
         "languageOrKind": "template",
-        "projectName": "decabill-backend-feature-billing-manager",
+        "projectName": "decabill-area-output-backend",
         "templateName": "postal-cover-page",
         "memberFiles": [
           "postal-cover-page.template.html"
@@ -48795,17 +49136,6 @@
       }
     },
     {
-      "id": "api:HTTP:POST:/webhooks/postal/{provider}",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/webhooks/postal/{provider}",
-        "operationId": "postalProviderWebhook",
-        "summary": "Postal provider webhook (letter status)",
-        "specKind": "openapi"
-      }
-    },
-    {
       "id": "api:HTTP:POST:/webhooks/collection/{provider}",
       "type": "endpoint",
       "attrs": {
@@ -49829,28 +50159,6 @@
       }
     },
     {
-      "id": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/admin/billing/documents/{id}/deliver",
-        "operationId": "sendAdminSignedDocument",
-        "summary": "Send a completed document to its customer (admin)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/admin/billing/documents/{id}/pdf/spool",
-        "operationId": "spoolAdminSignedDocumentPdf",
-        "summary": "Spool the final or content PDF of a document (background download, admin)",
-        "specKind": "openapi"
-      }
-    },
-    {
       "id": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/auto-billing/setup",
       "type": "endpoint",
       "attrs": {
@@ -50408,61 +50716,6 @@
         "pathOrChannel": "/admin/billing/collection/cases/{caseId}/file/spool",
         "operationId": "spoolCollectionCaseFile",
         "summary": "Spool the case file of a collection case (background download, admin)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/admin/billing/spooler/jobs",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/admin/billing/spooler/jobs",
-        "operationId": "listSpoolJobs",
-        "summary": "List spool jobs of the tenant (admin)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/admin/billing/spooler/jobs/{id}",
-        "operationId": "getSpoolJob",
-        "summary": "Get a spool job (admin)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/admin/billing/spooler/jobs/{id}/file",
-        "operationId": "downloadSpoolJobFile",
-        "summary": "Download the file of a completed printout job (admin)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/admin/billing/spooler/jobs/{id}/retry",
-        "operationId": "retrySpoolJob",
-        "summary": "Retry a failed spool job (admin)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/admin/billing/spooler/jobs/{id}/cancel",
-        "operationId": "cancelSpoolJob",
-        "summary": "Cancel a queued spool job (admin)",
         "specKind": "openapi"
       }
     },
@@ -55838,60 +56091,6 @@
       }
     },
     {
-      "id": "webhook-event:decabill-backend-feature-billing-manager:letter.action_required",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "letter.action_required",
-        "projectName": "decabill-backend-feature-billing-manager",
-        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:decabill-backend-feature-billing-manager:letter.canceled",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "letter.canceled",
-        "projectName": "decabill-backend-feature-billing-manager",
-        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:decabill-backend-feature-billing-manager:letter.delivered",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "letter.delivered",
-        "projectName": "decabill-backend-feature-billing-manager",
-        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:decabill-backend-feature-billing-manager:letter.sent",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "letter.sent",
-        "projectName": "decabill-backend-feature-billing-manager",
-        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:decabill-backend-feature-billing-manager:letter.submitted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "letter.submitted",
-        "projectName": "decabill-backend-feature-billing-manager",
-        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:decabill-backend-feature-billing-manager:letter.undeliverable",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "letter.undeliverable",
-        "projectName": "decabill-backend-feature-billing-manager",
-        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
-      }
-    },
-    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:meter.created",
       "type": "webhook-event",
       "attrs": {
@@ -56454,33 +56653,6 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "shipment.shipped",
-        "projectName": "decabill-backend-feature-billing-manager",
-        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:decabill-backend-feature-billing-manager:spool_job.canceled",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "spool_job.canceled",
-        "projectName": "decabill-backend-feature-billing-manager",
-        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:decabill-backend-feature-billing-manager:spool_job.completed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "spool_job.completed",
-        "projectName": "decabill-backend-feature-billing-manager",
-        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:decabill-backend-feature-billing-manager:spool_job.failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "spool_job.failed",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -60760,6 +60932,94 @@
         "eventName": "search.reindex.started",
         "projectName": "shared-backend-util-opensearch",
         "catalogPath": "libs/domains/shared/backend/util-opensearch/src/lib/search-notification.events.ts"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/webhooks/postal/{provider}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/webhooks/postal/{provider}",
+        "operationId": "postalProviderWebhook",
+        "summary": "Postal provider webhook (letter status)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/documents/{id}/deliver",
+        "operationId": "sendAdminSignedDocument",
+        "summary": "Send a completed document to its customer (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/documents/{id}/pdf/spool",
+        "operationId": "spoolAdminSignedDocumentPdf",
+        "summary": "Spool the final or content PDF of a document (background download, admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/spooler/jobs",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/spooler/jobs",
+        "operationId": "listSpoolJobs",
+        "summary": "List spool jobs of the tenant (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/spooler/jobs/{id}",
+        "operationId": "getSpoolJob",
+        "summary": "Get a spool job (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/spooler/jobs/{id}/file",
+        "operationId": "downloadSpoolJobFile",
+        "summary": "Download the file of a completed printout job (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/spooler/jobs/{id}/retry",
+        "operationId": "retrySpoolJob",
+        "summary": "Retry a failed spool job (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/spooler/jobs/{id}/cancel",
+        "operationId": "cancelSpoolJob",
+        "summary": "Cancel a queued spool job (admin)",
+        "specKind": "openapi"
       }
     },
     {
@@ -88123,6 +88383,11 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "project:decabill-area-output-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "project:decabill-area-documents-api",
       "type": "depends_on"
     },
@@ -89253,7 +89518,17 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:decabill-area-output-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "project:decabill-area-platform-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:shared-backend-util-http-context",
       "type": "depends_on"
     },
     {
@@ -89349,11 +89624,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "project:shared-area-notification-delivery-api",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "project:shared-backend-util-http-context",
       "type": "depends_on"
     },
     {
@@ -91577,6 +91847,161 @@
       "type": "depends_on"
     },
     {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:decabill-area-documents-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:decabill-area-files-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:decabill-area-notifications-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:decabill-area-output-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:decabill-area-platform-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:decabill-area-profiles-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:decabill-area-signing-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:decabill-backend-util-billing-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:decabill-backend-util-contributor-host",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:decabill-backend-util-tenant-query",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:shared-backend-util-contributors",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:shared-backend-util-html-pdf",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:shared-backend-util-http-context",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:shared-backend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:shared-backend-util-otel",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:shared-backend-util-queue",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:shared-backend-util-settings-overrides",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:shared-backend-util-i18n",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:shared-backend-util-file-storage",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "project:shared-backend-util-versions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "project:decabill-area-output-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "project:decabill-frontend-ui-billing-format",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "project:decabill-frontend-util-contributor-host",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "project:shared-frontend-util-contributor-ui",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "project:shared-frontend-util-download",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "project:decabill-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "project:shared-frontend-data-access-notification-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "project:shared-frontend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "project:decabill-frontend-ui-texts",
+      "type": "depends_on"
+    },
+    {
       "from": "project:decabill-area-search-backend",
       "to": "project:decabill-area-search-api",
       "type": "depends_on"
@@ -92407,6 +92832,11 @@
       "type": "depends_on"
     },
     {
+      "from": "project:decabill-area-output-api",
+      "to": "project:shared-shared-util-contributor-contract",
+      "type": "depends_on"
+    },
+    {
       "from": "project:decabill-area-search-api",
       "to": "project:shared-area-search-index-api",
       "type": "depends_on"
@@ -92509,6 +92939,11 @@
     {
       "from": "project:decabill-frontend-billing-console",
       "to": "project:decabill-area-notifications-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "project:decabill-area-output-console",
       "type": "depends_on"
     },
     {
@@ -92774,6 +93209,11 @@
     {
       "from": "project:decabill-backend-billing-manager",
       "to": "project:decabill-area-notifications-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "project:decabill-area-output-backend",
       "type": "depends_on"
     },
     {
@@ -93049,6 +93489,11 @@
     {
       "from": "project:decabill-backend-billing-manager",
       "to": "project:decabill-area-profiles-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "project:decabill-area-output-api",
       "type": "depends_on"
     },
     {
@@ -102623,6 +103068,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-prints.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-processor-sync.service.ts",
       "type": "contains"
     },
@@ -103078,11 +103528,6 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/postal-webhook.controller.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/pricing.controller.ts",
       "type": "contains"
     },
@@ -103208,6 +103653,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cost-centers/services/cost-center-prints.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cost-centers/services/cost-center-resolver.service.ts",
       "type": "contains"
     },
@@ -103244,6 +103694,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/customer-tasks/customer-tasks.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/datev/services/datev-prints.service.ts",
       "type": "contains"
     },
     {
@@ -103324,11 +103779,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/service-hostname-dns.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
       "type": "contains"
     },
     {
@@ -103678,6 +104128,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/view-tenant.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/withdraw-subscription.dto.ts",
       "type": "contains"
     },
@@ -103709,6 +104164,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/dto/dunning.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/dto/print-case-file.dto.ts",
       "type": "contains"
     },
     {
@@ -103774,6 +104234,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning-order-gate.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning-prints.service.ts",
       "type": "contains"
     },
     {
@@ -103894,11 +104359,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/payment-webhook-event.entity.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/postal-letter.entity.ts",
       "type": "contains"
     },
     {
@@ -104213,6 +104673,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-prints.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-realtime-notifier.service.ts",
       "type": "contains"
     },
@@ -104229,6 +104694,16 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-withdrawal-requests.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/invoices/dto/print-invoice-document.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/invoices/services/invoice-prints.service.ts",
       "type": "contains"
     },
     {
@@ -104503,11 +104978,6 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/output/output-events.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/payments/payments-emails.service.ts",
       "type": "contains"
     },
@@ -104673,6 +105143,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-prints.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-profile-summary.service.ts",
       "type": "contains"
     },
@@ -104699,16 +105174,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/subscription-order-preparation.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter-document.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter.service.ts",
       "type": "contains"
     },
     {
@@ -104888,6 +105353,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-prints.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-statistics.service.ts",
       "type": "contains"
     },
@@ -105019,11 +105489,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/payment-webhook-events.repository.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/postal-letters.repository.ts",
       "type": "contains"
     },
     {
@@ -105933,57 +106398,7 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/admin-spooler.controller.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/entities/spool-job-output.entity.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/entities/spool-job.entity.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.dto.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-jobs.repository.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-printout.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.dto.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/supplier-invoices/services/supplier-invoice-prints.service.ts",
       "type": "contains"
     },
     {
@@ -106074,6 +106489,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicle-maintenance.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicle-prints.service.ts",
       "type": "contains"
     },
     {
@@ -109447,6 +109867,171 @@
       "type": "contains"
     },
     {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-spooler.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/controllers/postal-webhook.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/dto/output-events.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/dto/print-signed-document.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/dto/send-signed-document.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/dto/spool-jobs-query.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/entities/postal-letter.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/entities/spool-job-output.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/entities/spool-job.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/repositories/postal-letters.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/repositories/spool-jobs.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/deliverable-documents.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/document-delivery.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/export-archive.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/letter-pdf.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/letter-status.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/letters-capabilities.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/output-api.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/output-events.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/postal-letters.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/postal-providers.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/preferred-letters.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/signed-document-prints.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/spool-job-permissions.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/spool-kinds.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/spooler-queue.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/spooler.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/spec/openapi.yaml",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "file:libs/domains/decabill/areas/output/console/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "file:libs/domains/decabill/areas/output/console/src/services/spool-jobs.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "file:libs/domains/decabill/areas/output/console/src/state/spool-jobs",
+      "type": "contains"
+    },
+    {
       "from": "project:decabill-area-search-backend",
       "to": "file:libs/domains/decabill/areas/search/backend/README.md",
       "type": "contains"
@@ -110537,6 +111122,11 @@
       "type": "contains"
     },
     {
+      "from": "project:decabill-area-output-api",
+      "to": "file:libs/domains/decabill/areas/output/api/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:decabill-area-search-api",
       "to": "file:libs/domains/decabill/areas/search/api/README.md",
       "type": "contains"
@@ -111012,8 +111602,8 @@
       "type": "contains"
     },
     {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/postal-cover-page",
+      "from": "project:decabill-area-output-backend",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/templates/postal-cover-page",
       "type": "contains"
     },
     {
@@ -116668,11 +117258,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/webhooks/postal/{provider}",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/webhooks/collection/{provider}",
       "type": "contains"
     },
@@ -117138,16 +117723,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/auto-billing/setup",
       "type": "contains"
     },
@@ -117399,31 +117974,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/admin/billing/collection/cases/{caseId}/file/spool",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "contains"
     },
     {
@@ -120008,36 +120558,6 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "webhook-event:decabill-backend-feature-billing-manager:letter.action_required",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "webhook-event:decabill-backend-feature-billing-manager:letter.canceled",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "webhook-event:decabill-backend-feature-billing-manager:letter.delivered",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "webhook-event:decabill-backend-feature-billing-manager:letter.sent",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "webhook-event:decabill-backend-feature-billing-manager:letter.submitted",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "webhook-event:decabill-backend-feature-billing-manager:letter.undeliverable",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:meter.created",
       "type": "contains"
     },
@@ -120349,21 +120869,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:shipment.shipped",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "webhook-event:decabill-backend-feature-billing-manager:spool_job.canceled",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "webhook-event:decabill-backend-feature-billing-manager:spool_job.completed",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "webhook-event:decabill-backend-feature-billing-manager:spool_job.failed",
       "type": "contains"
     },
     {
@@ -122424,6 +122929,46 @@
     {
       "from": "project:shared-backend-util-opensearch",
       "to": "webhook-event:shared-backend-util-opensearch:search.reindex.started",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/webhooks/postal/{provider}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "contains"
     },
     {
@@ -162183,26 +162728,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/auto-billing/setup",
       "type": "implements"
     },
@@ -162694,56 +163219,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:POST:/admin/billing/collection/cases/{caseId}/file/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "implements"
     },
     {
@@ -166534,6 +167009,76 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "implements"
     },
     {
@@ -169708,16 +170253,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/auto-billing/setup",
       "type": "implements"
     },
@@ -169969,31 +170504,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/collection/cases/{caseId}/file/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "implements"
     },
     {
@@ -172113,6 +172623,41 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/files",
       "type": "implements"
     },
@@ -172504,16 +173049,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:POST:/webhooks/payments/{processor}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/postal-webhook.controller.ts",
-      "to": "api:HTTP:POST:/webhooks/postal/{provider}",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:POST:/webhooks/postal/{provider}",
       "type": "implements"
     },
     {
@@ -174732,126 +175267,6 @@
       "type": "implements"
     },
     {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/documents",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/documents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:PUT:/admin/billing/documents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:DELETE:/admin/billing/documents/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/preview",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/send",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/void",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/parties/{partyId}/replace",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/resend/{partyId}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/documents/{id}/content",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/documents/{id}/final",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/links",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:DELETE:/admin/billing/documents/{id}/links/{linkId}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/parties/{partyId}/paper",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/documents/{id}/signing",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/documents/{id}/signing/content",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/request-code",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/confirm",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/sign",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/decline",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/paper",
-      "type": "implements"
-    },
-    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/application-store",
       "type": "implements"
@@ -176498,16 +176913,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/auto-billing/setup",
       "type": "implements"
     },
@@ -176759,31 +177164,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/collection/cases/{caseId}/file/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "implements"
     },
     {
@@ -178899,6 +179279,41 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "implements"
     },
     {
@@ -180573,16 +180988,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/auto-billing/setup",
       "type": "implements"
     },
@@ -180834,31 +181239,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/collection/cases/{caseId}/file/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "implements"
     },
     {
@@ -182974,6 +183354,41 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "implements"
     },
     {
@@ -185298,16 +185713,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/auto-billing/setup",
       "type": "implements"
     },
@@ -185559,31 +185964,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/collection/cases/{caseId}/file/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "implements"
     },
     {
@@ -187703,6 +188083,41 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/files",
       "type": "implements"
     },
@@ -188319,31 +188734,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:POST:/customer-profile/delivery-addresses/{id}/default",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/admin-spooler.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/admin-spooler.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/admin-spooler.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/admin-spooler.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/admin-spooler.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "implements"
     },
     {
@@ -190208,26 +190598,6 @@
     },
     {
       "from": "file:libs/domains/decabill/areas/documents/backend/src/controllers/admin-document-signing.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-area-documents-backend",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/areas/documents/backend/src/controllers/admin-document-signing.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-area-documents-backend",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/areas/documents/backend/src/controllers/admin-document-signing.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/documents",
       "type": "implements"
     },
@@ -190444,6 +190814,26 @@
     {
       "from": "project:decabill-area-documents-backend",
       "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/paper",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/documents/backend/src/controllers/admin-document-signing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-documents-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/documents/backend/src/controllers/admin-document-signing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-documents-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
       "type": "implements"
     },
     {
@@ -190588,16 +190978,6 @@
     },
     {
       "from": "file:libs/domains/decabill/areas/documents/backend/src/controllers/admin-documents.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/areas/documents/backend/src/controllers/admin-documents.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/areas/documents/backend/src/controllers/admin-documents.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/documents",
       "type": "implements"
     },
@@ -190707,6 +191087,16 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/areas/documents/backend/src/controllers/admin-documents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/documents/backend/src/controllers/admin-documents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/areas/documents/backend/src/controllers/customer-reference-documents.controller.ts",
       "to": "api:HTTP:POST:/customer-references/{id}/documents",
       "type": "implements"
@@ -194313,26 +194703,6 @@
     },
     {
       "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-area-platform-backend",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-area-platform-backend",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}/auto-billing/setup",
       "type": "implements"
     },
@@ -194839,56 +195209,6 @@
     {
       "from": "project:decabill-area-platform-backend",
       "to": "api:HTTP:POST:/admin/billing/collection/cases/{caseId}/file/spool",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-area-platform-backend",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-area-platform-backend",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-area-platform-backend",
-      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-area-platform-backend",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-area-platform-backend",
-      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "implements"
     },
     {
@@ -199119,6 +199439,76 @@
     {
       "from": "project:decabill-area-platform-backend",
       "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-platform-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-platform-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-platform-backend",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-platform-backend",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-platform-backend",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-platform-backend",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/platform/backend/src/controllers/admin-capabilities.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-platform-backend",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
       "type": "implements"
     },
     {
@@ -199959,6 +200349,306 @@
     {
       "from": "project:decabill-area-signing-backend",
       "to": "api:HTTP:GET:/public/documents/verify/document-id",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/documents",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:GET:/admin/billing/documents",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/documents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:GET:/admin/billing/documents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:PUT:/admin/billing/documents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:PUT:/admin/billing/documents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/documents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:DELETE:/admin/billing/documents/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/preview",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/preview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/send",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/send",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/void",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/void",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/parties/{partyId}/replace",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/parties/{partyId}/replace",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/resend/{partyId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/resend/{partyId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/documents/{id}/content",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:GET:/admin/billing/documents/{id}/content",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/documents/{id}/final",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:GET:/admin/billing/documents/{id}/final",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/links",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/links",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:DELETE:/admin/billing/documents/{id}/links/{linkId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:DELETE:/admin/billing/documents/{id}/links/{linkId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/parties/{partyId}/paper",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/parties/{partyId}/paper",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/documents/{id}/signing",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:GET:/admin/billing/documents/{id}/signing",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/documents/{id}/signing/content",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:GET:/admin/billing/documents/{id}/signing/content",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/request-code",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/request-code",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/confirm",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/sign",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/sign",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/decline",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/decline",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/paper",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/signing/paper",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-spooler.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-spooler.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-spooler.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:GET:/admin/billing/spooler/jobs/{id}/file",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-spooler.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/retry",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-spooler.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/admin/billing/spooler/jobs/{id}/cancel",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/postal-webhook.controller.ts",
+      "to": "api:HTTP:POST:/webhooks/postal/{provider}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "api:HTTP:POST:/webhooks/postal/{provider}",
       "type": "implements"
     },
     {
@@ -209348,7 +210038,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/controllers/admin-accounting-banking.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-prints.service.ts",
       "type": "injects"
     },
     {
@@ -209378,7 +210068,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/controllers/admin-accounting-journal.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-prints.service.ts",
       "type": "injects"
     },
     {
@@ -209413,7 +210103,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/controllers/admin-accounting-vat.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-prints.service.ts",
       "type": "injects"
     },
     {
@@ -209679,6 +210369,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-posting.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/accounting/accounting-events.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-prints.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-vat-return.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-prints.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-bank-import.service.ts",
       "type": "injects"
     },
     {
@@ -210293,7 +210993,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/invoices/services/invoice-prints.service.ts",
       "type": "injects"
     },
     {
@@ -210313,7 +211013,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-datev-exports.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/datev/services/datev-prints.service.ts",
       "type": "injects"
     },
     {
@@ -210388,7 +211088,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/supplier-invoices/services/supplier-invoice-prints.service.ts",
       "type": "injects"
     },
     {
@@ -210514,11 +211214,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/payments-webhook.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/payment-orchestration.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/postal-webhook.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter.service.ts",
       "type": "injects"
     },
     {
@@ -210878,7 +211573,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cost-centers/controllers/admin-cost-centers.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cost-centers/services/cost-center-prints.service.ts",
       "type": "injects"
     },
     {
@@ -210939,6 +211634,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/customer-tasks/customer-tasks.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/customer-tasks/customer-task-checks.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/datev/services/datev-prints.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/datev-export-admin.service.ts",
       "type": "injects"
     },
     {
@@ -211027,16 +211727,6 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/collection.service.ts",
       "type": "injects"
@@ -211048,7 +211738,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning-prints.service.ts",
       "type": "injects"
     },
     {
@@ -211078,7 +211768,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning-prints.service.ts",
       "type": "injects"
     },
     {
@@ -211243,11 +211933,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/dunning/dunning-events.service.ts",
       "type": "injects"
     },
@@ -211333,7 +212018,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-labels.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-printout.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-prints.service.ts",
       "type": "injects"
     },
     {
@@ -211353,7 +212038,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/controllers/admin-inventory-movements.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-printout.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-prints.service.ts",
       "type": "injects"
     },
     {
@@ -211607,6 +212292,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-prints.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/repositories/inventory-movements.repository.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-realtime-notifier.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-realtime.service.ts",
       "type": "injects"
@@ -211679,6 +212369,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-withdrawal-requests.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipments/repositories/shipments.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/invoices/services/invoice-prints.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoices.repository.ts",
       "type": "injects"
     },
     {
@@ -211968,7 +212663,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/controllers/admin-offers.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-prints.service.ts",
       "type": "injects"
     },
     {
@@ -212027,11 +212722,6 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-archive.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/repositories/offers.repository.ts",
       "type": "injects"
@@ -212059,11 +212749,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/offers/offers-events.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
       "type": "injects"
     },
     {
@@ -212197,6 +212882,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-prints.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/repositories/offers.repository.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-profile-summary.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/repositories/offers.repository.ts",
       "type": "injects"
@@ -212289,11 +212979,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offers-admin.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-response.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offers-admin.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
       "type": "injects"
     },
     {
@@ -212432,43 +213117,13 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter-document.service.ts",
-      "to": "file:libs/domains/shared/backend/util-html-pdf/src/lib/html-pdf-renderer.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter-document.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/postal-letters.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoices.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/repositories/offers.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/output/output-events.service.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/controllers/admin-projects.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/projects-admin.service.ts",
       "type": "injects"
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/controllers/admin-projects.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-printout.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-prints.service.ts",
       "type": "injects"
     },
     {
@@ -212573,11 +213228,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-billing.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/eur-limit.service.ts",
       "type": "injects"
     },
@@ -212669,6 +213319,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-milestones.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/projects/projects-events.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-prints.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/repositories/projects.repository.ts",
       "type": "injects"
     },
     {
@@ -213682,11 +214337,6 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-admin.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-auto-payment.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/auto-billing.service.ts",
       "type": "injects"
@@ -213832,11 +214482,6 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-issuance.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-overdue.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoices.repository.ts",
       "type": "injects"
@@ -213964,11 +214609,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/document-settlement.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
       "type": "injects"
     },
     {
@@ -216197,108 +216837,8 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/admin-spooler.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoices.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/repositories/offers.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-archive.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoices.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/repositories/offers.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/supplier-invoices/services/supplier-invoice-prints.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/supplier-invoices.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/datev-export-admin.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-vat-return.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-bank-import.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-printout.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-printout.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/repositories/inventory-movements.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-printout.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/repositories/projects.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-jobs.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/output/output-events.service.ts",
       "type": "injects"
     },
     {
@@ -216364,6 +216904,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicle-maintenance.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/vehicles/vehicles-events.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicle-prints.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicles.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicle-prints.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicle-accidents.service.ts",
       "type": "injects"
     },
     {
@@ -218942,6 +219492,186 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/document-delivery.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-document-delivery.controller.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/signed-document-prints.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-spooler.controller.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/spooler.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/admin-spooler.controller.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/spool-job-permissions.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/controllers/postal-webhook.controller.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/letter-status.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/document-delivery.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/spooler.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/document-delivery.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/deliverable-documents.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/document-delivery.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/postal-letters.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/export-archive.service.ts",
+      "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/letter-pdf.service.ts",
+      "to": "file:libs/domains/shared/backend/util-html-pdf/src/lib/html-pdf-renderer.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/letter-status.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/postal-providers.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/letter-status.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/deliverable-documents.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/letter-status.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/repositories/postal-letters.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/letter-status.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/output-events.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/letters-capabilities.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/postal-providers.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/output-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/spooler.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/output-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/document-delivery.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/output-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/preferred-letters.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/output-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/postal-providers.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/output-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/export-archive.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/output-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/repositories/postal-letters.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/postal-letters.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/postal-providers.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/postal-letters.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/letter-pdf.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/postal-letters.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/deliverable-documents.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/postal-letters.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/repositories/postal-letters.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/postal-letters.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/output-events.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/preferred-letters.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/postal-providers.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/preferred-letters.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/deliverable-documents.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/preferred-letters.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/spooler.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/signed-document-prints.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/spooler.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/spool-job-permissions.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/spool-kinds.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/spool-job-permissions.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/deliverable-documents.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/spooler-queue.service.ts",
+      "to": "file:libs/domains/shared/backend/util-queue/src/lib/jobs/job-enqueuer.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/spooler.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/repositories/spool-jobs.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/spooler.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/spool-kinds.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/backend/src/services/spooler.service.ts",
+      "to": "file:libs/domains/decabill/areas/output/backend/src/services/output-events.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/areas/search/backend/src/controllers/quick-search.controller.ts",
       "to": "file:libs/domains/decabill/areas/search/backend/src/services/quick-search.service.ts",
       "type": "injects"
@@ -219678,11 +220408,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/controllers/admin-document-delivery.controller.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/metrics/service-metrics.controller.ts",
       "type": "provides"
     },
@@ -219978,11 +220703,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/postal-webhook.controller.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/collection-webhook.controller.ts",
       "type": "provides"
     },
@@ -219999,11 +220719,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/dunning-customer.controller.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/admin-spooler.controller.ts",
       "type": "provides"
     },
     {
@@ -220743,31 +221458,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/postal-letters.repository.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter-document.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-jobs.repository.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spooler.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/ssh-host-key-pin.service.ts",
       "type": "provides"
     },
@@ -220829,26 +221519,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/collection.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-printout.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/spool-download.service.ts",
       "type": "provides"
     },
     {
@@ -224842,6 +225512,11 @@
       "type": "contains"
     },
     {
+      "from": "file:libs/domains/decabill/areas/output/console/src/state/spool-jobs",
+      "to": "file:libs/domains/decabill/areas/output/console/src/services/spool-jobs.service.ts",
+      "type": "contains"
+    },
+    {
       "from": "file:libs/domains/shared/areas/packages/console/src/state/packages",
       "to": "file:libs/domains/shared/areas/packages/console/src/services/packages.service.ts",
       "type": "contains"
@@ -224864,6 +225539,11 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/offers",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/offers.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/output/console/src/state/spool-jobs",
+      "to": "file:libs/domains/decabill/areas/output/console/src/services/spool-jobs.service.ts",
       "type": "injects"
     },
     {
@@ -234683,16 +235363,6 @@
     },
     {
       "from": "concept:decabill-zustellung-und-druck",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-zustellung-und-druck",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-zustellung-und-druck",
       "to": "api:HTTP:GET:/documents",
       "type": "documents"
     },
@@ -234724,6 +235394,16 @@
     {
       "from": "concept:decabill-zustellung-und-druck",
       "to": "api:HTTP:DELETE:/admin/billing/documents/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-zustellung-und-druck",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-zustellung-und-druck",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
       "type": "documents"
     },
     {
@@ -237283,16 +237963,6 @@
     },
     {
       "from": "concept:decabill-spool-endpunkte",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-spool-endpunkte",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-spool-endpunkte",
       "to": "api:HTTP:POST:/admin/billing/invoices/{invoiceRefId}/send",
       "type": "documents"
     },
@@ -237689,6 +238359,16 @@
     {
       "from": "concept:decabill-spool-endpunkte",
       "to": "api:HTTP:DELETE:/admin/billing/documents/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-spool-endpunkte",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-spool-endpunkte",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
       "type": "documents"
     },
     {
@@ -242423,16 +243103,6 @@
     },
     {
       "from": "concept:decabill-delivery-and-printing",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-delivery-and-printing",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-delivery-and-printing",
       "to": "api:HTTP:GET:/documents",
       "type": "documents"
     },
@@ -242464,6 +243134,16 @@
     {
       "from": "concept:decabill-delivery-and-printing",
       "to": "api:HTTP:DELETE:/admin/billing/documents/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-delivery-and-printing",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-delivery-and-printing",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
       "type": "documents"
     },
     {
@@ -244883,16 +245563,6 @@
     },
     {
       "from": "concept:decabill-spooling-endpoints",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-spooling-endpoints",
-      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-spooling-endpoints",
       "to": "api:HTTP:POST:/admin/billing/invoices/{invoiceRefId}/send",
       "type": "documents"
     },
@@ -245289,6 +245959,16 @@
     {
       "from": "concept:decabill-spooling-endpoints",
       "to": "api:HTTP:DELETE:/admin/billing/documents/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-spooling-endpoints",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/deliver",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-spooling-endpoints",
+      "to": "api:HTTP:POST:/admin/billing/documents/{id}/pdf/spool",
       "type": "documents"
     },
     {
@@ -249187,6 +249867,36 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:decabill-area-output-backend",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-output-backend",
+      "to": "feature-group:area",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-output-console",
+      "to": "feature-group:area",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:decabill-area-search-backend",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -249874,6 +250584,21 @@
     {
       "from": "project:agenstra-frontend-billing-console",
       "to": "feature-group:app",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-output-api",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-output-api",
+      "to": "context:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-output-api",
+      "to": "feature-group:api",
       "type": "belongs_to"
     },
     {

@@ -146,12 +146,12 @@ class DunningWorld {
         readNoticePdf: async (key: string) => Buffer.from(key),
       } as any,
       {
-        spoolDunningNotice: async (id: string) => {
+        sendDocument: async ({ documentId }: any) => {
           if (this.sendingFails) {
             throw new Error('no email address');
           }
 
-          this.sent.push(id);
+          this.sent.push(documentId);
         },
       } as any,
       notifications,

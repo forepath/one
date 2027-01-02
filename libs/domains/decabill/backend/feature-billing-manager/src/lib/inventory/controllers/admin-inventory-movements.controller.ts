@@ -1,3 +1,4 @@
+import { type SpoolJob } from '@decabill/output-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
@@ -17,8 +18,6 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { SpoolPrintoutService } from '../../spooler/spool-printout.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { InventoryMovementType } from '../constants/inventory.constants';
 import {
   InventoryPutawayDto,
@@ -28,6 +27,7 @@ import {
   type PaginatedInventoryResponseDto,
 } from '../dto/inventory.dto';
 import { InventoryMovementsService } from '../services/inventory-movements.service';
+import { InventoryPrintsService } from '../services/inventory-prints.service';
 
 const UUID = new ParseUUIDPipe({ version: '4' });
 const OPTIONAL_UUID = new ParseUUIDPipe({ version: '4', optional: true });
@@ -37,7 +37,7 @@ const OPTIONAL_UUID = new ParseUUIDPipe({ version: '4', optional: true });
 export class AdminInventoryMovementsController {
   constructor(
     private readonly movements: InventoryMovementsService,
-    private readonly printouts: SpoolPrintoutService,
+    private readonly prints: InventoryPrintsService,
   ) {}
 
   @RequireScopes('inventory:admin')
@@ -77,8 +77,8 @@ export class AdminInventoryMovementsController {
   @RequireScopes('inventory:admin', 'spooler:admin')
   @Post(':id/pdf/spool')
   @HttpCode(202)
-  async spoolPdf(@Param('id', UUID) id: string, @Req() req: RequestWithUser): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.printouts.spoolInventoryMovement(id, getUserFromRequest(req).userId));
+  async spoolPdf(@Param('id', UUID) id: string, @Req() req: RequestWithUser): Promise<SpoolJob> {
+    return await this.prints.printMovement(id, getUserFromRequest(req).userId);
   }
 
   @RequireScopes('inventory:admin')

@@ -248,8 +248,6 @@ POST /admin/billing/customer-profiles/:id/auto-billing/setup
 POST /admin/billing/datev-exports/:exportId/download/spool
 POST /admin/billing/dns/zones/:id
 POST /admin/billing/dns/zones/:id/verify
-POST /admin/billing/documents/:id/deliver
-POST /admin/billing/documents/:id/pdf/spool
 POST /admin/billing/dunning/notices/:noticeId/mark-sent
 POST /admin/billing/dunning/notices/:noticeId/pdf/spool
 POST /admin/billing/dunning/notices/:noticeId/send
@@ -307,8 +305,6 @@ POST /admin/billing/shipments/:id/deliver
 POST /admin/billing/shipments/:id/requests
 POST /admin/billing/shipments/:id/requests/:requestId/remove
 POST /admin/billing/shipments/:id/ship
-POST /admin/billing/spooler/jobs/:id/cancel
-POST /admin/billing/spooler/jobs/:id/retry
 POST /admin/billing/subscriptions/:id/cancel
 POST /admin/billing/subscriptions/:id/confirm
 POST /admin/billing/subscriptions/:id/decline
@@ -545,7 +541,6 @@ POST /users/:id/lock
 POST /users/:id/sessions/revoke
 POST /users/:id/unlock
 POST /webhooks/collection/:provider
-POST /webhooks/postal/:provider
 PUT /admin/billing/contributor/addon/alert-manager/channels/:id
 PUT /admin/billing/contributor/addon/alert-manager/presets/:id
 PUT /admin/billing/contributor/addon/application-store/repositories/:repositoryId

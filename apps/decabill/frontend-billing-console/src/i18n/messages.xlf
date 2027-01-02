@@ -11264,90 +11264,6 @@
       <trans-unit id="featureAdminOffers-markSentMessage" datatype="html">
         <source>Use this when you delivered the offer yourself (printed and posted, handed over in person). Nothing is sent to the customer.</source>
         </trans-unit>
-      <trans-unit id="featureAdminSpooler-empty" datatype="html">
-        <source>No printouts or sends yet</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindDocumentSend" datatype="html">
-        <source>Document send</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindLabels" datatype="html">
-        <source>Labels</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindMovement" datatype="html">
-        <source>Inventory document</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindEffortReport" datatype="html">
-        <source>Effort report</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-targetDownload" datatype="html">
-        <source>Download</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-targetEmail" datatype="html">
-        <source>Email</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-targetPostal" datatype="html">
-        <source>Letter</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-statusQueued" datatype="html">
-        <source>Queued</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-statusProcessing" datatype="html">
-        <source>Processing</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-statusCompleted" datatype="html">
-        <source>Completed</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-statusFailed" datatype="html">
-        <source>Failed</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-statusCancelled" datatype="html">
-        <source>Cancelled</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-title" datatype="html">
-        <source>Spooler</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-viewAll" datatype="html">
-        <source>All</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-colStatus" datatype="html">
-        <source>Status</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-colJob" datatype="html">
-        <source>Job</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-colKind" datatype="html">
-        <source>Type</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-colTarget" datatype="html">
-        <source>Output</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-colCreated" datatype="html">
-        <source>Created</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-colFinished" datatype="html">
-        <source>Finished</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-colAttempts" datatype="html">
-        <source>Attempts</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-colError" datatype="html">
-        <source>Error</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-retried" datatype="html">
-        <source>The job was queued again.</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSpooler-cancelled" datatype="html">
-        <source>The job was cancelled.</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminSpoolerPage" datatype="html">
-        <source>Spooler</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminSpoolerTitle" datatype="html">
-        <source>Spooler: printouts and document sends</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminSpooler" datatype="html">
-        <source>Spooler</source>
-        </trans-unit>
       <trans-unit id="featureDeliveryChoice-label" datatype="html">
         <source>Send to the customer</source>
         </trans-unit>
@@ -11371,24 +11287,6 @@
         </trans-unit>
       <trans-unit id="featureBillingSettings-category-postal" datatype="html">
         <source>Postal delivery</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_POSTAL_PROVIDER" datatype="html">
-        <source>Postal provider</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_DEFAULT_POSTAL_PROVIDER" datatype="html">
-        <source>Provider that prints and posts letters (built in: pingen).</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_POSTAL_COVER_PAGE" datatype="html">
-        <source>Cover page</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_POSTAL_COVER_PAGE" datatype="html">
-        <source>Adds a cover page with the address in the envelope window (needed for Decabill documents).</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_POSTAL_ADDRESS_POSITION" datatype="html">
-        <source>Address window</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_POSTAL_ADDRESS_POSITION" datatype="html">
-        <source>Window position of the envelope: left (DIN 5008) or right (Swiss envelopes).</source>
         </trans-unit>
       <trans-unit id="featureBillingSettings-title-PINGEN_ENVIRONMENT" datatype="html">
         <source>Pingen environment</source>
@@ -11437,18 +11335,6 @@
         </trans-unit>
       <trans-unit id="featureBillingSettings-description-PINGEN_PRINT_SPECTRUM" datatype="html">
         <source>Color or grayscale.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_SPOOLER_RETENTION_DAYS" datatype="html">
-        <source>Spooler retention (days)</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_SPOOLER_RETENTION_DAYS" datatype="html">
-        <source>Finished spool jobs and their files are removed after this many days.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-SPOOLER_COORDINATOR_INTERVAL" datatype="html">
-        <source>Spooler: interval</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-SPOOLER_COORDINATOR_INTERVAL" datatype="html">
-        <source>How often stuck spool jobs are re-queued and old ones removed (e.g. 60000 or 1m).</source>
         </trans-unit>
       <trans-unit id="featureAdminBilling-sendLetterMessage" datatype="html">
         <source> The document is printed and posted to the customer&apos;s postal address as a letter (with a cover page carrying the address). </source>
@@ -13253,39 +13139,6 @@
       <trans-unit id="featureCostCenterJournal-summaryResult" datatype="html">
         <source>Result</source>
       </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindInvoiceDocument" datatype="html">
-        <source>Invoice document</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindDunningNotice" datatype="html">
-        <source>Dunning notice</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindCollectionCaseFile" datatype="html">
-        <source>Collection case file</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindOfferDocument" datatype="html">
-        <source>Offer document</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindSupplierInvoiceDocument" datatype="html">
-        <source>Supplier invoice document</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindAccountingReceipt" datatype="html">
-        <source>Accounting receipt</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindAccountingImportFile" datatype="html">
-        <source>Bank import file</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindDatevDownload" datatype="html">
-        <source>DATEV export</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindAccountingExport" datatype="html">
-        <source>Accounting export</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindAccountingVatReturn" datatype="html">
-        <source>VAT return export</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindCostCenterJournal" datatype="html">
-        <source>Cost center journal</source>
-      </trans-unit>
       <trans-unit id="featureBillingDownload-failed" datatype="html">
         <source>The file could not be downloaded. Check the Spooler page for details.</source>
       </trans-unit>
@@ -13561,15 +13414,6 @@
       </trans-unit>
       <trans-unit id="featureBillingActionCenter-vehicleAccidentsOpenDescription" datatype="html">
         <source>Accidents whose claim or repair is not finished yet. Follow up with the insurer and the workshop.</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindVehicleLogbook" datatype="html">
-        <source>Logbook</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindVehicleAccidentReport" datatype="html">
-        <source>Accident report</source>
-      </trans-unit>
-      <trans-unit id="featureAdminSpooler-kindVehicleAttachment" datatype="html">
-        <source>Vehicle document</source>
       </trans-unit>
       <trans-unit id="featureAccounting-sourceVehicleFuel" datatype="html">
         <source>Fuel and charging</source>
@@ -22897,12 +22741,6 @@
         </trans-unit>
       <trans-unit id="decabillNotifications-serviceUnsuspendedTitle" datatype="html">
         <source>Service reactivated</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-spoolJobFailedMessage" datatype="html">
-        <source>A spooler job (<x id="kind" equiv-text="notificationParam(event, &#x27;kind&#x27;)"/>) failed after <x id="attempts" equiv-text="notificationNumberParam(event, &#x27;attempts&#x27;)"/> attempts.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-spoolJobFailedTitle" datatype="html">
-        <source>Spooler job failed</source>
         </trans-unit>
       <trans-unit id="decabillNotifications-subscriptionProvisionFailedMessage" datatype="html">
         <source>The service of <x id="subscription" equiv-text="label(event, &#x27;subscriptionNumber&#x27;, &#x27;subscriptionId&#x27;)"/> could not be set up.</source>

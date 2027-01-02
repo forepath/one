@@ -33,7 +33,7 @@ An area is one business topic that always belongs to the product, such as `offer
 | ---- | ------ | -------- | ------- |
 | backend | `clients/` | HTTP or SDK clients of other systems | `.client.ts` |
 | backend | `constants/` | Values that several files need, fixed choices, settings, scopes, names for injection | `.constants.ts`, `.settings.ts`, `.scopes.ts`, `.tokens.ts` |
-| backend | `contributions/` | Classes behind the contribution types, such as antivirus.addon.ts | `.action-source.ts`, `.addon.ts`, `.alerts.ts`, `.assistant.ts`, `.carrier.ts`, `.charts.ts`, `.collection.ts`, `.country-profile.ts`, `.customer-tasks.ts`, `.datasets.ts`, `.dns.ts`, `.filter.ts`, `.import.ts`, `.meters.ts`, `.navigation.ts`, `.payment.ts`, `.pipeline.ts`, `.postal.ts`, `.provider.ts`, `.quick-search.ts`, `.registrar.ts`, `.search.ts`, `.stack.ts`, `.summary.ts` |
+| backend | `contributions/` | Classes behind the contribution types, such as antivirus.addon.ts | `.action-source.ts`, `.addon.ts`, `.alerts.ts`, `.assistant.ts`, `.carrier.ts`, `.charts.ts`, `.collection.ts`, `.country-profile.ts`, `.customer-tasks.ts`, `.datasets.ts`, `.delivery.ts`, `.dns.ts`, `.filter.ts`, `.import.ts`, `.meters.ts`, `.navigation.ts`, `.payment.ts`, `.pipeline.ts`, `.postal.ts`, `.provider.ts`, `.quick-search.ts`, `.registrar.ts`, `.search.ts`, `.spool.ts`, `.stack.ts`, `.summary.ts` |
 | backend | `controllers/` | One class per resource | `.controller.ts` |
 | backend | `dto/` | Requests, responses and event payloads | `.dto.ts` |
 | backend | `entities/` | Tables | `.entity.ts` |

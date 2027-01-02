@@ -8,9 +8,7 @@ import {
   recordDocumentIssued,
   recordOfferTransition,
   recordPaymentEvent,
-  recordPostalLetterSubmitted,
   recordPromotionRedeemed,
-  recordSpoolJobFinished,
 } from './billing-metrics.utils';
 
 describe('billing metrics utils', () => {
@@ -40,10 +38,9 @@ describe('billing metrics utils', () => {
     ]);
   });
 
-  it('records document, offer, postal, promotion and DATEV events with enum labels only', () => {
+  it('records document, offer, promotion and DATEV events with enum labels only', () => {
     recordDocumentIssued('void_document');
     recordOfferTransition('accepted');
-    recordPostalLetterSubmitted('pingen');
     recordPromotionRedeemed();
     recordDatevExport('failed', 'unified');
 
@@ -55,10 +52,6 @@ describe('billing metrics utils', () => {
       tenant_id: 'tenant-a',
       to_status: 'accepted',
     });
-    expect(incrementCounter).toHaveBeenCalledWith('forepath.decabill', 'decabill.postal.letters_submitted', {
-      tenant_id: 'tenant-a',
-      provider_type: 'pingen',
-    });
     expect(incrementCounter).toHaveBeenCalledWith('forepath.decabill', 'decabill.promotions.redeemed', {
       tenant_id: 'tenant-a',
     });
@@ -66,15 +59,6 @@ describe('billing metrics utils', () => {
       tenant_id: 'tenant-a',
       outcome: 'failed',
       scope: 'unified',
-    });
-  });
-
-  it('uses the job tenant for spooler events', () => {
-    recordSpoolJobFinished('completed', 'tenant-b');
-
-    expect(incrementCounter).toHaveBeenCalledWith('forepath.decabill', 'decabill.spooler.jobs_finished', {
-      tenant_id: 'tenant-b',
-      outcome: 'completed',
     });
   });
 });

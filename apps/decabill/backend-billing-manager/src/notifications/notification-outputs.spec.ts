@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { DocumentsEmailsService, DocumentsEventsService } from '@decabill/documents';
 import { CustomerEmailsService, NotificationPublisherService, toEventMessage } from '@decabill/notifications';
 import { NOTIFICATION_ROUTING_SENSITIVE_GROUPS } from '@decabill/notifications-api';
+import { OutputEventsService } from '@decabill/output';
 import { customerReferenceEntries } from '@decabill/profiles-api';
 import {
   AccountingEventsService,
@@ -21,7 +22,6 @@ import {
   MeteringEventsService,
   OffersEmailsService,
   OffersEventsService,
-  OutputEventsService,
   OutputLanguagesService,
   PaymentsEmailsService,
   PaymentsEventsService,

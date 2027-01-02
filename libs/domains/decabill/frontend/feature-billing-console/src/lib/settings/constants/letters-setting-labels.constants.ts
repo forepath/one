@@ -1,18 +1,6 @@
 import type { SettingLabel } from '@forepath/shared/frontend/util-contributor-ui';
 
 export const LETTERS_SETTING_LABELS: Readonly<Record<string, SettingLabel>> = {
-  BILLING_DEFAULT_POSTAL_PROVIDER: {
-    title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_POSTAL_PROVIDER:Postal provider`,
-    description: $localize`:@@featureBillingSettings-description-BILLING_DEFAULT_POSTAL_PROVIDER:Provider that prints and posts letters (built in: pingen).`,
-  },
-  BILLING_POSTAL_COVER_PAGE: {
-    title: $localize`:@@featureBillingSettings-title-BILLING_POSTAL_COVER_PAGE:Cover page`,
-    description: $localize`:@@featureBillingSettings-description-BILLING_POSTAL_COVER_PAGE:Adds a cover page with the address in the envelope window (needed for Decabill documents).`,
-  },
-  BILLING_POSTAL_ADDRESS_POSITION: {
-    title: $localize`:@@featureBillingSettings-title-BILLING_POSTAL_ADDRESS_POSITION:Address window`,
-    description: $localize`:@@featureBillingSettings-description-BILLING_POSTAL_ADDRESS_POSITION:Window position of the envelope: left (DIN 5008) or right (Swiss envelopes).`,
-  },
   PINGEN_ENVIRONMENT: {
     title: $localize`:@@featureBillingSettings-title-PINGEN_ENVIRONMENT:Pingen environment`,
     description: $localize`:@@featureBillingSettings-description-PINGEN_ENVIRONMENT:Staging is the Pingen sandbox: letters are never printed or posted.`,

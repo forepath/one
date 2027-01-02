@@ -11,7 +11,6 @@ import { INVOICES_EMAIL_SUBJECTS } from './invoices/invoices-emails.constants';
 import { INVOICES_NOTICES } from './invoices/invoices-notices.constants';
 import { OFFERS_EMAIL_SUBJECTS } from './offers/offers-emails.constants';
 import { OFFERS_NOTICES } from './offers/offers-notices.constants';
-import { OUTPUT_NOTICES } from './output/output-notices.constants';
 import { PAYMENTS_EMAIL_SUBJECTS } from './payments/payments-emails.constants';
 import { PAYMENTS_NOTICES } from './payments/payments-notices.constants';
 import { PLATFORM_NOTICES } from './platform/platform-notices.constants';
@@ -27,7 +26,6 @@ export const BILLING_NOTICES: Readonly<Record<string, EventNotice>> = {
   ...DNS_NOTICES,
   ...INVOICES_NOTICES,
   ...OFFERS_NOTICES,
-  ...OUTPUT_NOTICES,
   ...PAYMENTS_NOTICES,
   ...PLATFORM_NOTICES,
   ...SERVERS_NOTICES,

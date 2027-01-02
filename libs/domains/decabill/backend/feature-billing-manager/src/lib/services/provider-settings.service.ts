@@ -1,5 +1,7 @@
+import { POSTAL_PROVIDERS, type PostalProvidersApi } from '@decabill/output-api';
 import {
   addonSettingsCategory,
+  type PostalProvider,
   type ProviderSettingDefinition,
   type ProviderSettingsKind,
 } from '@forepath/decabill/backend/util-contributor-host';
@@ -11,7 +13,6 @@ import { BILLING_SETTINGS } from '../constants/billing-settings.catalog';
 import { DnsProviderFactory } from '../dns/providers/dns-provider.factory';
 import { CollectionProviderFactory } from '../dunning/collection-providers/collection-provider.factory';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
-import { PostalProviderFactory } from '../postal-providers/postal-provider.factory';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { ProviderModuleRegistryService } from './provider-module-registry.service';
@@ -100,7 +101,7 @@ export class ProviderSettingsService implements OnApplicationBootstrap {
     @Inject(SETTINGS) private readonly settings: SettingsApi,
     private readonly dnsProviders: DnsProviderFactory,
     private readonly paymentProcessors: PaymentProcessorFactory,
-    private readonly postalProviders: PostalProviderFactory,
+    @Inject(POSTAL_PROVIDERS) private readonly postalProviders: PostalProvidersApi<PostalProvider>,
     private readonly collectionProviders: CollectionProviderFactory,
     private readonly providerModules: ProviderModuleRegistryService,
     private readonly providerRegistry: ProviderRegistryService,
@@ -134,12 +135,8 @@ export class ProviderSettingsService implements OnApplicationBootstrap {
       sources.push({ kind: 'payment', group: processor.getDisplayName(), settings: processor.settings });
     }
 
-    for (const type of this.postalProviders.getRegisteredTypes()) {
-      const provider = this.postalProviders.findProvider(type);
-
-      if (provider) {
-        sources.push({ kind: 'postal', group: provider.getDisplayName(), settings: provider.settings });
-      }
+    for (const provider of this.postalProviders.list()) {
+      sources.push({ kind: 'postal', group: provider.getDisplayName(), settings: provider.settings });
     }
 
     for (const type of this.collectionProviders.getRegisteredTypes()) {

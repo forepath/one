@@ -1,4 +1,5 @@
 import { DeliveryTermsCode } from '@decabill/documents-api';
+import { type DocumentDeliveryChannel } from '@decabill/output-api';
 import { TaxCategory } from '@decabill/tax-currency-api';
 import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
@@ -19,7 +20,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import type { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { CreateSubscriptionDto } from '../../dto/create-subscription.dto';
 import {
   CustomerReferencesField,

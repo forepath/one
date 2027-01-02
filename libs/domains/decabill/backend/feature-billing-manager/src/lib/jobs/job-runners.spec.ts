@@ -1,7 +1,7 @@
 // archiver ships ESM only; the jobs load the services that use it.
 jest.mock('archiver', () => ({ ZipArchive: jest.fn() }));
 
-import { type FoundPayload, type JobContext, type JobEnqueuer, runWithTenantId } from '@forepath/shared/backend';
+import { type FoundPayload, type JobEnqueuer, runWithTenantId } from '@forepath/shared/backend';
 
 import { DatevExportScope } from '../constants/datev-export.constants';
 
@@ -34,7 +34,6 @@ import { PriceRecalcFinder, PriceRecalcRunner, resolvePriceRecalcRunDate } from 
 import { RenewalReminderFinder, RenewalReminderRunner } from './renewal-reminder.job';
 import { ScriptPayloadCleanupRunner } from './script-payload-cleanup.job';
 import { ServerTeardownRetryFinder, ServerTeardownRetryRunner } from './server-teardown-retry.job';
-import { SpoolerFinder, SpoolerRunner } from './spooler.job';
 import { SubscriptionBillingFinder, SubscriptionBillingRunner } from './subscription-billing.job';
 import { SubscriptionConfigChangeFinder, SubscriptionConfigChangeRunner } from './subscription-config-change.job';
 import { SubscriptionExpirationFinder, SubscriptionExpirationRunner } from './subscription-expiration.job';
@@ -410,16 +409,6 @@ describe('jobs of the billing manager', () => {
     process.env.BILLING_METER_COLLECT_ENABLED = 'false';
     await new MeterCollectRunner(handler as never).run({ tenantId });
     expect(handler['processTenant']).toHaveBeenCalledTimes(1);
-  });
-
-  it('tells the spooler which attempt it is', async () => {
-    const spooler = service({ coordinate: undefined, process: undefined });
-    const context = { job: { attemptsMade: 2 }, maxAttempts: 3 } as unknown as JobContext;
-
-    await new SpoolerFinder(spooler as never).find();
-    expect(spooler['coordinate']).toHaveBeenCalledTimes(1);
-    await new SpoolerRunner(spooler as never).run({ tenantId, spoolJobId: 's' }, context);
-    expect(spooler['process']).toHaveBeenCalledWith('s', { attemptsMade: 2, maxAttempts: 3 });
   });
 
   it('reminds of vehicles', async () => {

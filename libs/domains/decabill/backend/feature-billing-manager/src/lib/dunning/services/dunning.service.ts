@@ -1,3 +1,11 @@
+import {
+  DeliverableDocumentType,
+  DocumentDeliveryChannel,
+  OUTPUT_API,
+  type OutputApi,
+  type SpooledDeliveryChannel,
+  type SpoolJob,
+} from '@decabill/output-api';
 import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { CUSTOMERS, CustomerType, type CustomersApi, TRUST_SCORES, type TrustScoresApi } from '@decabill/profiles-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
@@ -14,7 +22,6 @@ import {
 } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
-import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../../constants/invoice-status.constants';
 import { SettlementDocumentType } from '../../constants/settlement.constants';
 import { InvoiceEntity } from '../../entities/invoice.entity';
@@ -23,7 +30,6 @@ import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
 import { EurLimitService } from '../../services/eur-limit.service';
 import { ServiceSuspensionService } from '../../services/service-suspension.service';
-import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
 import { roundMoney } from '../../utils/settlement-state.util';
 import {
   CollectionMode,
@@ -107,7 +113,7 @@ export class DunningService {
     @Inject(CUSTOMERS) private readonly customerProfilesRepository: CustomersApi,
     private readonly settlements: DocumentSettlementService,
     private readonly documents: DunningDocumentsService,
-    private readonly documentDelivery: DocumentDeliveryService,
+    @Inject(OUTPUT_API) private readonly output: OutputApi<Buffer>,
     private readonly notifications: DunningEventsService,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly suspension: ServiceSuspensionService,
@@ -485,11 +491,12 @@ export class DunningService {
 
     if (channel !== 'none') {
       try {
-        await this.documentDelivery.spoolDunningNotice(
-          notice.id,
-          DocumentDeliveryChannel.EMAIL,
-          options.actorUserId ?? undefined,
-        );
+        await this.output.sendDocument({
+          documentType: DeliverableDocumentType.DUNNING_NOTICE,
+          documentId: notice.id,
+          channel: DocumentDeliveryChannel.EMAIL,
+          adminUserId: options.actorUserId ?? undefined,
+        });
       } catch (error) {
         // Issued but not sent: listed as unsent (send again or mark as sent).
         await this.auditLog.log({
@@ -535,8 +542,13 @@ export class DunningService {
   }
 
   /** Sends an issued, unsent notice (email or letter) through the spooler. */
-  async sendNotice(noticeId: string, channel: SpooledDeliveryChannel, actorUserId: string) {
-    return await this.documentDelivery.spoolDunningNotice(noticeId, channel, actorUserId);
+  async sendNotice(noticeId: string, channel: SpooledDeliveryChannel, actorUserId: string): Promise<SpoolJob> {
+    return await this.output.sendDocument({
+      documentType: DeliverableDocumentType.DUNNING_NOTICE,
+      documentId: noticeId,
+      channel,
+      adminUserId: actorUserId,
+    });
   }
 
   /** Records a delivery made outside Decabill (date of sending, not in the future and not before the notice). */

@@ -1,7 +1,7 @@
+import { DocumentDeliveryChannel } from '@decabill/output-api';
 import { toCustomerReferencesPayload } from '@decabill/profiles-api';
 import { BadRequestException } from '@nestjs/common';
 
-import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { AdminOfferListItemDto } from '../dto/offer.dto';
 import type { OfferEntity } from '../entities/offer.entity';

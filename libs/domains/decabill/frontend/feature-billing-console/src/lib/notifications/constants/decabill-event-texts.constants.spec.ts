@@ -14,6 +14,6 @@ describe('DECABILL_EVENT_TEXTS', () => {
     const types = areas.flatMap((texts) => Object.keys(texts));
 
     expect(new Set(types).size).toBe(types.length);
-    expect(types).toHaveLength(361);
+    expect(types).toHaveLength(345);
   });
 });

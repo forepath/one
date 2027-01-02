@@ -802,6 +802,15 @@
       ],
       "@agenstra/notifications-api": [
         "libs/domains/agenstra/areas/notifications/api/src/index.ts"
+      ],
+      "@decabill/output": [
+        "libs/domains/decabill/areas/output/backend/src/index.ts"
+      ],
+      "@decabill/output-console": [
+        "libs/domains/decabill/areas/output/console/src/index.ts"
+      ],
+      "@decabill/output-api": [
+        "libs/domains/decabill/areas/output/api/src/index.ts"
       ]
     },
     "strict": false,

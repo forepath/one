@@ -108,7 +108,9 @@ Einzel-Jobs (`spooler.unit`) laufen im Worker innerhalb des Mandanten des Jobs. 
 
 ## Seite „Spooler“
 
-Die Seite **Spooler** in der Administration listet die Jobs des Mandanten auf, die neuesten zuerst, mit der Anzahl je Status. Dort lassen sich abgeschlossene Ausdrucke herunterladen, fehlgeschlagene Jobs wiederholen und wartende Jobs abbrechen.
+Die Seite **Spooler** in der Administration listet die Jobs des Mandanten auf, die neuesten zuerst. Dort lassen sich abgeschlossene Ausdrucke herunterladen, fehlgeschlagene Jobs wiederholen und wartende Jobs abbrechen.
+
+Die Liste folgt den Jobs von selbst: Neue Jobs und jede Änderung eines Status erscheinen etwa eine Sekunde später, ohne Aktualisieren. Ansicht, Seite und geöffnete Menüs bleiben, wie sie sind.
 
 Seiten, die Admin-Dokumente und -Exporte drucken oder herunterladen (Etiketten, Bewegungsbelege, Aufwandsberichte, Rechnungsdokumente, Mahnungen, Inkasso-Fallakten, Angebote, Lieferantenrechnungsdokumente, DATEV-Exporte, Buchhaltungsexporte, Belege, Auszugsdateien, Umsatzsteuervoranmeldungen als CSV, Kostenstellenjournale als CSV, Fahrtenbücher, Unfallberichte, Fuhrpark-Dateien), übergeben die Datei an den Spooler und laden sie automatisch herunter, sobald der Job abgeschlossen ist: Die Seite fragt den Job bis zu 5 Minuten lang ab (zunächst jede Sekunde, danach alle 3 Sekunden). Dauert der Job länger, hört die Seite auf zu warten, und die Datei bleibt auf der Seite „Spooler“ verfügbar; ein fehlgeschlagener oder abgebrochener Ausdruck zeigt seinen Fehler an.
 

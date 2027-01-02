@@ -3,6 +3,7 @@ import { Route } from '@angular/router';
 import { createDocumentsRoutes, provideDocuments } from '@decabill/documents-console';
 import { createFilesRoutes } from '@decabill/files-console';
 import { provideNotificationFields } from '@decabill/notifications-console';
+import { createOutputRoutes } from '@decabill/output-console';
 import { loadConsoleFrame } from '@decabill/platform-console';
 import { createProfilesRoutes, profilesEventTexts, provideProfiles } from '@decabill/profiles-console';
 import { loadQuickSearch } from '@decabill/search-console';
@@ -45,6 +46,7 @@ export function createAppRoutes({ parts, problems }: LoadedConsoleParts<Decabill
       ...createQueuesRoutes([authGuard, adminOnlyGuard]),
       ...createSettingsRoutes([authGuard, adminOnlyGuard], 'administration/settings'),
       ...createFilesRoutes([authGuard, billingAdminGuard]),
+      ...createOutputRoutes([authGuard, billingAdminGuard]),
       ...createTaxCurrencyRoutes([authGuard, billingAdminGuard]),
       ...createSigningKeysRoutes([authGuard, billingAdminGuard, adminOnlyGuard]),
       ...createVerifyRoutes(),

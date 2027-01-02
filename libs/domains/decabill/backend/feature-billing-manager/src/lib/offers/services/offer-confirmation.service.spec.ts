@@ -1,6 +1,6 @@
+import { DeliverableDocumentType } from '@decabill/output-api';
 import { BadRequestException } from '@nestjs/common';
 
-import { DeliverableDocumentType } from '../../constants/document-delivery.constants';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferEntity } from '../entities/offer.entity';
@@ -31,7 +31,7 @@ describe('OfferConfirmationService', () => {
   const billingEmailPublisher = { publishOfferAcceptedConfirmation: jest.fn() };
   const notifications = { publishOfferConfirmationSent: jest.fn() };
   const auditLog = { log: jest.fn() };
-  const preferredLetter = { sendIfPreferred: jest.fn() };
+  const output = { sendPreferredLetter: jest.fn() };
   const service = new OfferConfirmationService(
     offersRepository as never,
     offerLineItemsRepository as never,
@@ -42,7 +42,7 @@ describe('OfferConfirmationService', () => {
     billingEmailPublisher as never,
     notifications as never,
     auditLog as never,
-    preferredLetter as never,
+    output as never,
   );
 
   beforeEach(() => {
@@ -104,7 +104,7 @@ describe('OfferConfirmationService', () => {
       expect.objectContaining({ id: 'offer-1' }),
       expect.objectContaining({ channel: 'email' }),
     );
-    expect(preferredLetter.sendIfPreferred).toHaveBeenCalledWith(
+    expect(output.sendPreferredLetter).toHaveBeenCalledWith(
       expect.objectContaining({
         documentType: DeliverableDocumentType.ORDER_CONFIRMATION,
         documentId: 'offer-1',
@@ -120,7 +120,7 @@ describe('OfferConfirmationService', () => {
     expect(offerPdfService.generateAndStore).toHaveBeenCalled();
     expect(offersRepository.claimConfirmationSent).not.toHaveBeenCalled();
     expect(billingEmailPublisher.publishOfferAcceptedConfirmation).not.toHaveBeenCalled();
-    expect(preferredLetter.sendIfPreferred).not.toHaveBeenCalled();
+    expect(output.sendPreferredLetter).not.toHaveBeenCalled();
     expect(auditLog.log).toHaveBeenCalledWith(
       expect.objectContaining({
         process: 'offer.confirmation.generated',
@@ -137,7 +137,7 @@ describe('OfferConfirmationService', () => {
     expect(offersRepository.releaseConfirmationSent).toHaveBeenCalledWith('offer-1', expect.any(Date));
     expect(notifications.publishOfferConfirmationSent).not.toHaveBeenCalled();
     // Like invoices: customers who prefer letters still get it posted (the letter does not mark it as sent).
-    expect(preferredLetter.sendIfPreferred).toHaveBeenCalledWith(
+    expect(output.sendPreferredLetter).toHaveBeenCalledWith(
       expect.objectContaining({ documentType: DeliverableDocumentType.ORDER_CONFIRMATION, documentId: 'offer-1' }),
     );
   });
@@ -148,7 +148,7 @@ describe('OfferConfirmationService', () => {
     await expect(service.issueOnAcceptance('offer-1', { notifyCustomer: true })).resolves.toBeDefined();
     expect(offersRepository.releaseConfirmationSent).toHaveBeenCalledWith('offer-1', expect.any(Date));
     expect(notifications.publishOfferConfirmationSent).not.toHaveBeenCalled();
-    expect(preferredLetter.sendIfPreferred).toHaveBeenCalled();
+    expect(output.sendPreferredLetter).toHaveBeenCalled();
   });
 
   it('never fails the acceptance: a PDF error is logged and the email goes out without the attachment', async () => {
@@ -162,7 +162,7 @@ describe('OfferConfirmationService', () => {
     expect(offersRepository.update).toHaveBeenCalledWith('offer-1', { confirmationNumber: 'OFF-2026-00001-OC' });
     expect(billingEmailPublisher.publishOfferAcceptedConfirmation).toHaveBeenCalledWith(expect.anything(), null);
     // The letter job renders the missing PDF.
-    expect(preferredLetter.sendIfPreferred).toHaveBeenCalled();
+    expect(output.sendPreferredLetter).toHaveBeenCalled();
   });
 
   it('prints how each kind of position is billed', () => {

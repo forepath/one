@@ -1,7 +1,7 @@
+import { type DocumentDeliveryChannel } from '@decabill/output-api';
 import { decimalTransformer } from '@forepath/shared/backend/util-database';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-import type { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import type { DunningInterestRule } from '../constants/dunning.constants';
 import type { InterestSegment } from '../utils/dunning-interest.util';
 

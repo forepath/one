@@ -1,3 +1,6 @@
+// archiver ships ESM only; the contributions load the services that use it.
+jest.mock('archiver', () => ({ ZipArchive: jest.fn() }));
+
 import { addon, type BillingAddonModule, onSameService } from '@forepath/decabill/backend/util-contributor-host';
 import { type ContributorOptions, defineContributor } from '@forepath/shared/backend/util-contributors';
 import { Controller, Get } from '@nestjs/common';

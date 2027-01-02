@@ -83,7 +83,7 @@ describe('AccountingEventsService', () => {
     });
   });
 
-  describe('documents, letters, spool jobs and accounting', () => {
+  describe('documents and accounting', () => {
     const setup = () => {
       const dispatcher = { publish: jest.fn() };
       const publisher = new AccountingEventsService(createEvents(dispatcher));

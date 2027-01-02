@@ -1,3 +1,4 @@
+import { DocumentDeliveryChannel } from '@decabill/output-api';
 import { type FxUnconverted, fxConvertSql, FX_TARGET_PARAM, toUnconverted } from '@decabill/tax-currency-api';
 import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UserEntity } from '@forepath/identity/backend';
@@ -12,7 +13,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, In, IsNull, Repository, SelectQueryBuilder } from 'typeorm';
 
 import { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
-import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import {
   BILLED_INVOICE_STATUSES,
   CUSTOMER_VISIBLE_INVOICE_STATUSES,

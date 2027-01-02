@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { DocumentDeliveryChannel, OUTPUT_API, type OutputApi, type SpooledDeliveryChannel } from '@decabill/output-api';
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
   CUSTOMERS,
@@ -11,7 +12,6 @@ import {
 import { UsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, Inject, Injectable, Optional } from '@nestjs/common';
 
-import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import type {
@@ -26,7 +26,6 @@ import { MarkDocumentSentDto, parseMarkSentAt, shouldNotify } from '../dto/docum
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoicesEventsService } from '../notifications/invoices/invoices-events.service';
 import { InvoicesRepository } from '../repositories/invoices.repository';
-import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../spooler/document-delivery.service';
 import { invoiceDeliveryFields, invoiceOfferHoldFields } from '../utils/invoice-delivery.util';
 import { resolvePaymentReceivedAt } from '../utils/resolve-payment-received-at.util';
 
@@ -46,7 +45,7 @@ export class InvoiceAdminService {
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
     @Optional() private readonly billingNotificationPublisher?: InvoicesEventsService,
-    @Optional() private readonly documentDelivery?: DocumentDeliveryService,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
   ) {}
 
   async listInvoices(params: {
@@ -127,18 +126,16 @@ export class InvoiceAdminService {
 
   private async spoolSend(
     invoiceRefId: string,
-    document: 'invoice' | 'credit_note',
+    documentType: 'invoice' | 'credit_note',
     channel: SpooledDeliveryChannel,
     adminUserId: string,
   ): Promise<AdminInvoiceListItemDto> {
-    if (!this.documentDelivery) {
+    if (!this.output) {
       throw new BadRequestException('Document delivery is not available');
     }
 
-    const { invoice, job } =
-      document === 'invoice'
-        ? await this.documentDelivery.spoolInvoice(invoiceRefId, channel, adminUserId)
-        : await this.documentDelivery.spoolCreditNote(invoiceRefId, channel, adminUserId);
+    const job = await this.output.sendDocument({ documentType, documentId: invoiceRefId, channel, adminUserId });
+    const invoice = await this.invoicesRepository.findByIdOrThrow(invoiceRefId);
 
     return { ...(await this.mapAdminItem(invoice)), spoolJobId: job.id };
   }

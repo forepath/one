@@ -1,3 +1,4 @@
+import { type SpoolJob } from '@decabill/output-api';
 import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
@@ -23,8 +24,6 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
-import { SpoolDownloadService } from '../../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import {
   AccountingDateRangeQueryDto,
   AccountingPageQueryDto,
@@ -39,6 +38,7 @@ import {
 import { AccountingEnabledGuard } from '../guards/accounting-enabled.guard';
 import { AccountingAdminService } from '../services/accounting-admin.service';
 import { AccountingBankImportService } from '../services/accounting-bank-import.service';
+import { AccountingPrintsService } from '../services/accounting-prints.service';
 import { AccountingProcessorSyncService } from '../services/accounting-processor-sync.service';
 import { AccountingReconciliationService, type MatchTarget } from '../services/accounting-reconciliation.service';
 import { AccountingReferenceService } from '../services/accounting-reference.service';
@@ -71,7 +71,7 @@ export class AdminAccountingBankingController {
     private readonly processorSync: AccountingProcessorSyncService,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly references: AccountingReferenceService,
-    private readonly spoolDownloads: SpoolDownloadService,
+    private readonly prints: AccountingPrintsService,
   ) {}
 
   @Get('accounts')
@@ -200,8 +200,8 @@ export class AdminAccountingBankingController {
   async spoolImportFile(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spoolDownloads.accountingImportFile(id, getUserFromRequest(req).userId ?? undefined));
+  ): Promise<SpoolJob> {
+    return await this.prints.printImportFile(id, getUserFromRequest(req).userId ?? undefined);
   }
 
   @Get('imports/:id/file')

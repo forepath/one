@@ -1,4 +1,11 @@
 import { DOCUMENT_TERMS, type DocumentTermsApi, normalizeDocumentNote } from '@decabill/documents-api';
+import {
+  DeliverableDocumentType,
+  DocumentDeliveryChannel,
+  OUTPUT_API,
+  type OutputApi,
+  type SpooledDeliveryChannel,
+} from '@decabill/output-api';
 import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
   CUSTOMER_CURRENCIES,
@@ -25,7 +32,6 @@ import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
-import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import type { PaginatedBillingAuditLogsResponseDto } from '../../dto/admin-billing.dto';
 import { type MarkDocumentSentDto, shouldNotify } from '../../dto/document-delivery.dto';
 import { InventoryArticlesRepository } from '../../inventory/repositories/inventory-articles.repository';
@@ -34,7 +40,6 @@ import { OffersEmailsService } from '../../notifications/offers/offers-emails.se
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
-import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
@@ -117,7 +122,7 @@ export class OffersAdminService {
     @Optional() @Inject(CUSTOMERS) private readonly customerProfilesRepository?: CustomersApi,
     @Optional() private readonly billingEmailPublisher?: OffersEmailsService,
     @Optional() private readonly offerResponseService?: OfferResponseService,
-    @Optional() private readonly documentDelivery?: DocumentDeliveryService,
+    @Optional() @Inject(OUTPUT_API) private readonly output?: OutputApi<Buffer>,
     @Optional() @Inject(CUSTOMER_CURRENCIES) private readonly customerCurrencyService?: CustomerCurrenciesApi,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly offerConfirmationService?: OfferConfirmationService,
@@ -221,13 +226,18 @@ export class OffersAdminService {
     channel: SpooledDeliveryChannel,
     adminUserId?: string,
   ): Promise<AdminOfferDetailResponseDto> {
-    if (!this.documentDelivery) {
+    if (!this.output) {
       throw new BadRequestException('Document delivery is not available');
     }
 
     await this.assertStoredOfferCurrencySupported(id);
 
-    const { job } = await this.documentDelivery.spoolOffer(id, channel, adminUserId);
+    const job = await this.output.sendDocument({
+      documentType: DeliverableDocumentType.OFFER,
+      documentId: id,
+      channel,
+      adminUserId,
+    });
 
     return { ...(await this.offerArchiveService.afterDelivery(id)), spoolJobId: job.id };
   }
@@ -320,11 +330,16 @@ export class OffersAdminService {
     channel: SpooledDeliveryChannel,
     adminUserId?: string,
   ): Promise<AdminOfferDetailResponseDto> {
-    if (!this.documentDelivery) {
+    if (!this.output) {
       throw new BadRequestException('Document delivery is not available');
     }
 
-    const { job } = await this.documentDelivery.spoolOrderConfirmation(id, channel, adminUserId);
+    const job = await this.output.sendDocument({
+      documentType: DeliverableDocumentType.ORDER_CONFIRMATION,
+      documentId: id,
+      channel,
+      adminUserId,
+    });
 
     return { ...(await this.get(id)), spoolJobId: job.id };
   }

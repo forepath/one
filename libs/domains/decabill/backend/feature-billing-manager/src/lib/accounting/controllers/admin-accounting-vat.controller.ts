@@ -1,3 +1,4 @@
+import { type SpoolJob } from '@decabill/output-api';
 import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
@@ -17,10 +18,9 @@ import {
   HttpCode,
 } from '@nestjs/common';
 
-import { SpoolDownloadService } from '../../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { ComputeVatReturnDto, PayVatReturnDto, SubmitVatReturnDto } from '../dto/accounting.dto';
 import { AccountingEnabledGuard } from '../guards/accounting-enabled.guard';
+import { AccountingPrintsService } from '../services/accounting-prints.service';
 import { AccountingVatReturnService } from '../services/accounting-vat-return.service';
 import { assertGlobalAccounting } from '../utils/accounting-scope.util';
 
@@ -33,7 +33,7 @@ export class AdminAccountingVatController {
     @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly vatReturns: AccountingVatReturnService,
     @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
-    private readonly spoolDownloads: SpoolDownloadService,
+    private readonly prints: AccountingPrintsService,
   ) {}
 
   @Get('definitions')
@@ -105,8 +105,8 @@ export class AdminAccountingVatController {
   async spoolCsv(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spoolDownloads.vatReturn(id, getUserFromRequest(req).userId ?? undefined));
+  ): Promise<SpoolJob> {
+    return await this.prints.printVatReturn(id, getUserFromRequest(req).userId ?? undefined);
   }
 
   @Get(':id/csv')

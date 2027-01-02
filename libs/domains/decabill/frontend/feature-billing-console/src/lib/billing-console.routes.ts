@@ -1154,13 +1154,6 @@ export function createBillingConsoleRoutes(
               title: () => buildPageTitle($localize`:@@featureContainer-adminDatevExportsPage:DATEV exports`),
             },
             {
-              path: 'spooler',
-              canActivate: [authGuard, billingAdminGuard],
-              loadComponent: () =>
-                import('./admin-spooler-page/admin-spooler-page.component').then((m) => m.AdminSpoolerPageComponent),
-              title: () => buildPageTitle($localize`:@@featureContainer-adminSpoolerPage:Spooler`),
-            },
-            {
               path: 'dunning',
               canActivate: [authGuard, billingAdminGuard],
               loadComponent: () =>

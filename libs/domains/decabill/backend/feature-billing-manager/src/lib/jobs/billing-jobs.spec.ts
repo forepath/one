@@ -32,7 +32,6 @@ const PREVIOUS: Record<string, { queue: string; schedule?: number | string; find
   'renewal-reminder': { queue: 'deadlines', schedule: 3_600_000, finder: true },
   'offer-expiration': { queue: 'deadlines', schedule: 3_600_000, finder: true },
   'vehicle-reminders': { queue: 'deadlines', schedule: '15 6 * * *', finder: true },
-  spooler: { queue: 'output', schedule: 60_000, finder: true },
   'datev-export': { queue: 'output', schedule: '0 0 1 * *', finder: true },
   'cost-center-catch-up': { queue: 'accounting', schedule: 300_000, finder: true },
   'cost-center-allocation': { queue: 'accounting', schedule: '30 3 5 * *', finder: true },

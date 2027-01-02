@@ -1,11 +1,10 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import type { SpoolJob } from '@decabill/output-api';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { defer, Observable, switchMap, throwError, timer } from 'rxjs';
 import { filter, take, timeout } from 'rxjs/operators';
-
-import type { PaginatedSpoolJobs, SpoolJob, SpoolJobListParams } from '../types/spooler.types';
 
 /** Poll fast at first (most printouts take a few seconds), then back off. */
 export const SPOOL_POLL_FAST_MS = 1000;
@@ -40,8 +39,8 @@ export function spoolJobErrorMessage(error: unknown): string | null {
 }
 
 /**
- * Central spooler (admin printouts and document sends run as background jobs). `spoolAndDownload` turns a spool
- * request into the finished file, so pages that used to download a PDF directly keep working unchanged.
+ * Waits for the jobs that the business pages start. `spoolAndDownload` turns a spool request into the finished file.
+ * The list of all jobs belongs to the area `output`.
  */
 @Injectable({
   providedIn: 'root',
@@ -54,32 +53,12 @@ export class AdminSpoolerService {
     return `${this.environment.billing.urls.restApi}/admin/billing/spooler/jobs`;
   }
 
-  list(params: SpoolJobListParams = {}): Observable<PaginatedSpoolJobs> {
-    let httpParams = new HttpParams();
-
-    for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined && value !== null && value !== '') {
-        httpParams = httpParams.set(key, String(value));
-      }
-    }
-
-    return this.http.get<PaginatedSpoolJobs>(this.baseUrl, { params: httpParams });
-  }
-
   get(id: string): Observable<SpoolJob> {
     return this.http.get<SpoolJob>(`${this.baseUrl}/${id}`);
   }
 
   downloadFile(id: string): Observable<Blob> {
     return this.http.get(`${this.baseUrl}/${id}/file`, { responseType: 'blob' });
-  }
-
-  retry(id: string): Observable<SpoolJob> {
-    return this.http.post<SpoolJob>(`${this.baseUrl}/${id}/retry`, {});
-  }
-
-  cancel(id: string): Observable<SpoolJob> {
-    return this.http.post<SpoolJob>(`${this.baseUrl}/${id}/cancel`, {});
   }
 
   /** Emits the job once it finished (completed, failed or cancelled); errors after `SPOOL_WAIT_TIMEOUT_MS`. */

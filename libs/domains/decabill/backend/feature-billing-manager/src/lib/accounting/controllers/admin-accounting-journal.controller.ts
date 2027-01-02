@@ -1,3 +1,4 @@
+import { type SpoolJob } from '@decabill/output-api';
 import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { isoToday } from '@forepath/decabill/backend/util-booking-date';
@@ -23,9 +24,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
-import { SpoolViewTenantDto } from '../../spooler/spool-download.dto';
-import { SpoolDownloadService } from '../../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
+import { ViewTenantDto } from '../../dto/view-tenant.dto';
 import { CounterpartyType, JOURNAL_LINK_TYPES, JournalLinkType } from '../constants/accounting.constants';
 import {
   AccountingDateRangeQueryDto,
@@ -42,6 +41,7 @@ import { AccountingExportService } from '../exports/accounting-export.service';
 import { AccountingEnabledGuard } from '../guards/accounting-enabled.guard';
 import { AccountingAdminService } from '../services/accounting-admin.service';
 import { AccountingJournalService } from '../services/accounting-journal.service';
+import { AccountingPrintsService } from '../services/accounting-prints.service';
 import { AccountingReferenceService } from '../services/accounting-reference.service';
 import { AccountingReportsService } from '../services/accounting-reports.service';
 import { resolveAccountingScope } from '../utils/accounting-scope.util';
@@ -68,7 +68,7 @@ export class AdminAccountingJournalController {
     private readonly reports: AccountingReportsService,
     private readonly exports: AccountingExportService,
     private readonly references: AccountingReferenceService,
-    private readonly spoolDownloads: SpoolDownloadService,
+    private readonly prints: AccountingPrintsService,
   ) {}
 
   @Get('journal')
@@ -232,24 +232,18 @@ export class AdminAccountingJournalController {
   @HttpCode(202)
   async spoolReceipt(
     @Param('storedFileId', new ParseUUIDPipe({ version: '4' })) storedFileId: string,
-    @Body() dto: SpoolViewTenantDto,
+    @Body() dto: ViewTenantDto,
     @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(
-      await this.spoolDownloads.accountingReceipt(
-        storedFileId,
-        dto.viewTenantId,
-        getUserFromRequest(req).userId ?? undefined,
-      ),
-    );
+  ): Promise<SpoolJob> {
+    return await this.prints.printReceipt(storedFileId, dto.viewTenantId, getUserFromRequest(req).userId ?? undefined);
   }
 
   /** Spools an export (console); archived under export/accounting in the file explorer. */
   @Post('exports/spool')
   @RequireScopes('accounting_audit:admin', 'spooler:admin')
   @HttpCode(202)
-  async spoolExport(@Body() dto: AccountingExportQueryDto, @Req() req: RequestWithUser): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spoolDownloads.accountingExport(dto, getUserFromRequest(req).userId ?? undefined));
+  async spoolExport(@Body() dto: AccountingExportQueryDto, @Req() req: RequestWithUser): Promise<SpoolJob> {
+    return await this.prints.printExport(dto, getUserFromRequest(req).userId ?? undefined);
   }
 
   @Get('receipts/:storedFileId')

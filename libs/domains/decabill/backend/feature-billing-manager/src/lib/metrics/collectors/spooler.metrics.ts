@@ -1,7 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { OUTPUT_API, type OutputApi, SPOOL_JOB_STATUSES } from '@decabill/output-api';
+import { Inject, Injectable } from '@nestjs/common';
 
-import { SpoolJobsRepository } from '../../spooler/spool-jobs.repository';
-import { SPOOL_JOB_STATUSES } from '../../spooler/spooler.constants';
 import type { MetricsCollector } from '../metrics-collector.types';
 import { TenantGaugesService } from '../tenant-gauges.service';
 
@@ -11,15 +10,10 @@ export class SpoolerMetrics implements MetricsCollector {
 
   constructor(
     private readonly gauges: TenantGaugesService,
-    private readonly spoolJobsRepository: SpoolJobsRepository,
+    @Inject(OUTPUT_API) private readonly output: OutputApi<Buffer>,
   ) {}
 
   async collect(tenantId: string): Promise<void> {
-    this.gauges.setStates(
-      'decabill.spooler.jobs',
-      tenantId,
-      SPOOL_JOB_STATUSES,
-      await this.spoolJobsRepository.countByStatus(),
-    );
+    this.gauges.setStates('decabill.spooler.jobs', tenantId, SPOOL_JOB_STATUSES, await this.output.countJobs());
   }
 }

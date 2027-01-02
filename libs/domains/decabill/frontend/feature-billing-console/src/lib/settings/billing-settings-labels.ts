@@ -16,7 +16,6 @@ import { OFFERS_SETTING_LABELS } from './constants/offers-setting-labels.constan
 import { PAYMENTS_SETTING_LABELS } from './constants/payments-setting-labels.constants';
 import { PROJECTS_SETTING_LABELS } from './constants/projects-setting-labels.constants';
 import { PROVISIONING_SETTING_LABELS } from './constants/provisioning-setting-labels.constants';
-import { SPOOLER_SETTING_LABELS } from './constants/spooler-setting-labels.constants';
 import { SUBSCRIPTIONS_SETTING_LABELS } from './constants/subscriptions-setting-labels.constants';
 import { UPDATES_SETTING_LABELS } from './constants/updates-setting-labels.constants';
 import { VEHICLES_SETTING_LABELS } from './constants/vehicles-setting-labels.constants';
@@ -183,7 +182,6 @@ export const BILLING_SETTINGS_LABELS: SettingsLabels = {
     ...PAYMENTS_SETTING_LABELS,
     ...PROJECTS_SETTING_LABELS,
     ...PROVISIONING_SETTING_LABELS,
-    ...SPOOLER_SETTING_LABELS,
     ...SUBSCRIPTIONS_SETTING_LABELS,
     ...UPDATES_SETTING_LABELS,
     ...VEHICLES_SETTING_LABELS,

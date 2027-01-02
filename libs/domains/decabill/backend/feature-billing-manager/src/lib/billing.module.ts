@@ -1,3 +1,4 @@
+import { POSTAL_PROVIDERS, type PostalProvidersApi } from '@decabill/output-api';
 import type {
   BillingAddonModule,
   BillingProviderModule,
@@ -136,7 +137,6 @@ import { IntegratedStacksController } from './controllers/integrated-stacks.cont
 import { InvoicesController } from './controllers/invoices.controller';
 import { MetersController } from './controllers/meters.controller';
 import { PaymentsWebhookController } from './controllers/payments-webhook.controller';
-import { PostalWebhookController } from './controllers/postal-webhook.controller';
 import { PricingController } from './controllers/pricing.controller';
 import { PromotionsController } from './controllers/promotions.controller';
 import { PublicDomainEndingsController } from './controllers/public-domain-endings.controller';
@@ -186,7 +186,6 @@ import { CustomerDnsAccountsService } from './dns/services/customer-dns-accounts
 import { DnsZonesService } from './dns/services/dns-zones.service';
 import { LeasedHostnameDnsService } from './dns/services/leased-hostname-dns.service';
 import { ServiceHostnameDnsService } from './dns/services/service-hostname-dns.service';
-import { AdminDocumentDeliveryController } from './documents/controllers/admin-document-delivery.controller';
 import { COLLECTION_PROVIDER_INIT } from './dunning/collection-providers/collection-provider-init.token';
 import { CollectionProviderFactory } from './dunning/collection-providers/collection-provider.factory';
 import { AdminCollectionController } from './dunning/controllers/admin-collection.controller';
@@ -240,7 +239,6 @@ import { OpenPositionEntity } from './entities/open-position.entity';
 import { PaymentAttemptEntity } from './entities/payment-attempt.entity';
 import { PaymentRefundEntity } from './entities/payment-refund.entity';
 import { PaymentWebhookEventEntity } from './entities/payment-webhook-event.entity';
-import { PostalLetterEntity } from './entities/postal-letter.entity';
 import { PromotionRedemptionEntity } from './entities/promotion-redemption.entity';
 import { PromotionEntity } from './entities/promotion.entity';
 import { ProviderPriceSnapshotEntity } from './entities/provider-price-snapshot.entity';
@@ -368,9 +366,7 @@ import { OffersAdminService } from './offers/services/offers-admin.service';
 import { OffersCustomerService } from './offers/services/offers-customer.service';
 import { SubscriptionOrderPreparationService } from './offers/services/subscription-order-preparation.service';
 import { PaymentProcessorFactory } from './payment-processors/payment-processor.factory';
-import { PostalLetterDocumentService } from './postal-providers/postal-letter-document.service';
-import { PostalLetterService } from './postal-providers/postal-letter.service';
-import { PostalProviderFactory } from './postal-providers/postal-provider.factory';
+import { OUTPUT_PROVIDERS } from './platform-contributions/output-providers.constants';
 import { AdminProjectsController } from './projects/controllers/admin-projects.controller';
 import { ProjectMilestonesController } from './projects/controllers/project-milestones.controller';
 import { ProjectTicketAttachmentsController } from './projects/controllers/project-ticket-attachments.controller';
@@ -415,7 +411,6 @@ import { DATEV_EXPORT_ENQUEUE } from './queue/datev-export-enqueue.token';
 import { DunningEnqueueAdapter } from './queue/dunning-enqueue.adapter';
 import { PlanPriceMigrateEnqueueAdapter } from './queue/plan-price-migrate-enqueue.adapter';
 import { PLAN_PRICE_MIGRATE_ENQUEUE } from './queue/plan-price-migrate-enqueue.token';
-import { SpoolerEnqueueAdapter } from './queue/spooler-enqueue.adapter';
 import { AccountSecurityRepository } from './repositories/account-security.repository';
 import { AddonMetersRepository } from './repositories/addon-meters.repository';
 import { AddonsRepository } from './repositories/addons.repository';
@@ -437,7 +432,6 @@ import { OpenPositionsRepository } from './repositories/open-positions.repositor
 import { PaymentAttemptsRepository } from './repositories/payment-attempts.repository';
 import { PaymentRefundsRepository } from './repositories/payment-refunds.repository';
 import { PaymentWebhookEventsRepository } from './repositories/payment-webhook-events.repository';
-import { PostalLettersRepository } from './repositories/postal-letters.repository';
 import { PromotionRedemptionsRepository } from './repositories/promotion-redemptions.repository';
 import { PromotionsRepository } from './repositories/promotions.repository';
 import { ProviderPriceSnapshotsRepository } from './repositories/provider-price-snapshots.repository';
@@ -610,25 +604,6 @@ import { ServicePlanImagesService } from './shop/services/service-plan-images.se
 import { ShopCatalogService } from './shop/services/shop-catalog.service';
 import { SubscriptionConfirmationService } from './shop/services/subscription-confirmation.service';
 import { SubscriptionShopService } from './shop/services/subscription-shop.service';
-import { AdminSpoolerController } from './spooler/admin-spooler.controller';
-import { DocumentDeliveryService } from './spooler/document-delivery.service';
-import { SpoolJobOutputEntity } from './spooler/entities/spool-job-output.entity';
-import { SpoolJobEntity } from './spooler/entities/spool-job.entity';
-import { DocumentSendSpoolHandler } from './spooler/handlers/document-send.spool-handler';
-import { DOWNLOAD_SPOOL_HANDLERS, SpoolExportArchiveService } from './spooler/handlers/download.spool-handlers';
-import {
-  InventoryLabelsSpoolHandler,
-  InventoryMovementSpoolHandler,
-  ProjectEffortReportSpoolHandler,
-} from './spooler/handlers/printout.spool-handlers';
-import { PreferredLetterService } from './spooler/preferred-letter.service';
-import { SpoolDownloadService } from './spooler/spool-download.service';
-import { SpoolJobsRepository } from './spooler/spool-jobs.repository';
-import type { SpoolKindHandler } from './spooler/spool-kind-handler.interface';
-import { SpoolPrintoutService } from './spooler/spool-printout.service';
-import { SPOOLER_ENQUEUE } from './spooler/spooler-enqueue.token';
-import { SPOOLER_INIT } from './spooler/spooler-init.token';
-import { SpoolerService } from './spooler/spooler.service';
 import { resolveContributorNestImports } from './utils/contributor-nest-registration';
 import type { RegisteredContributorNestModule } from './utils/contributor-nest.types';
 import {
@@ -648,12 +623,6 @@ import { VehicleFuelService } from './vehicles/services/vehicle-fuel.service';
 import { VehicleGeocodingService } from './vehicles/services/vehicle-geocoding.service';
 import { VehicleMaintenanceService } from './vehicles/services/vehicle-maintenance.service';
 import { VehicleRemindersService } from './vehicles/services/vehicle-reminders.service';
-import {
-  VEHICLE_SPOOL_HANDLERS,
-  VehicleAccidentReportSpoolHandler,
-  VehicleAttachmentSpoolHandler,
-  VehicleLogbookSpoolHandler,
-} from './vehicles/services/vehicle-spool.handlers';
 import { VehicleStatisticsService } from './vehicles/services/vehicle-statistics.service';
 import { VehicleTripsService } from './vehicles/services/vehicle-trips.service';
 import { VehiclesService } from './vehicles/services/vehicles.service';
@@ -706,14 +675,11 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       PaymentAttemptEntity,
       PaymentRefundEntity,
       PaymentWebhookEventEntity,
-      PostalLetterEntity,
-      SpoolJobEntity,
       DunningLevelEntity,
       DunningCaseEntity,
       DunningNoticeEntity,
       CollectionCaseEntity,
       CollectionCaseEventEntity,
-      SpoolJobOutputEntity,
       OpenPositionEntity,
       ProviderPriceSnapshotEntity,
       BackorderEntity,
@@ -789,7 +755,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingIdentityEmailBridgeModule,
   ],
   controllers: [
-    AdminDocumentDeliveryController,
     ServiceMetricsController,
     PublicNodeAgentController,
     NodeAgentController,
@@ -864,12 +829,10 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminCatalogPricesController,
     AdminActionCenterController,
     PaymentsWebhookController,
-    PostalWebhookController,
     CollectionWebhookController,
     AdminDunningController,
     AdminCollectionController,
     DunningCustomerController,
-    AdminSpoolerController,
     AdminUsageController,
     UsageController,
     CustomerAutoBillingController,
@@ -900,7 +863,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     VehicleStatisticsService,
     VehicleDocumentsPdfService,
     VehicleRemindersService,
-    ...VEHICLE_SPOOL_HANDLERS,
     BackorderService,
     BackorderRetryJobHandler,
     BillingScheduleService,
@@ -1072,28 +1034,24 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       },
       inject: [PaymentProcessorFactory, DynamicProviderLoaderService],
     },
-    PostalLettersRepository,
-    PostalProviderFactory,
-    PostalLetterDocumentService,
-    PostalLetterService,
     {
       provide: POSTAL_PROVIDER_INIT,
-      useFactory: async (factory: PostalProviderFactory, dynamicLoader: DynamicProviderLoaderService) => {
+      useFactory: async (
+        providers: PostalProvidersApi<PostalProvider>,
+        dynamicLoader: DynamicProviderLoaderService,
+      ) => {
         await registerDynamicProviders<PostalProvider>({
           envKey: 'DYNAMIC_POSTAL_PROVIDERS',
           criticality: 'optional',
-          register: (provider) => factory.registerProvider(provider),
+          register: (provider) => providers.register(provider),
           dynamicLoader,
           loggerContext: 'PostalProviderFactory',
         });
 
         return true;
       },
-      inject: [PostalProviderFactory, DynamicProviderLoaderService],
+      inject: [POSTAL_PROVIDERS, DynamicProviderLoaderService],
     },
-    SpoolJobsRepository,
-    SpoolerService,
-    SpoolerEnqueueAdapter,
     DunningEnqueueAdapter,
     {
       provide: DUNNING_ENQUEUE,
@@ -1143,60 +1101,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       },
       inject: [CollectionProviderFactory, DynamicProviderLoaderService],
     },
-    {
-      provide: SPOOLER_ENQUEUE,
-      useExisting: SpoolerEnqueueAdapter,
-    },
-    DocumentDeliveryService,
-    PreferredLetterService,
-    SpoolPrintoutService,
-    SpoolDownloadService,
-    SpoolExportArchiveService,
-    ...DOWNLOAD_SPOOL_HANDLERS,
-    DocumentSendSpoolHandler,
-    InventoryLabelsSpoolHandler,
-    InventoryMovementSpoolHandler,
-    ProjectEffortReportSpoolHandler,
-    {
-      provide: SPOOLER_INIT,
-      useFactory: (
-        spooler: SpoolerService,
-        documentSend: DocumentSendSpoolHandler,
-        labels: InventoryLabelsSpoolHandler,
-        movement: InventoryMovementSpoolHandler,
-        effortReport: ProjectEffortReportSpoolHandler,
-        logbook: VehicleLogbookSpoolHandler,
-        accidentReport: VehicleAccidentReportSpoolHandler,
-        vehicleAttachment: VehicleAttachmentSpoolHandler,
-        ...downloads: SpoolKindHandler[]
-      ) => {
-        for (const handler of [
-          documentSend,
-          labels,
-          movement,
-          effortReport,
-          logbook,
-          accidentReport,
-          vehicleAttachment,
-          ...downloads,
-        ]) {
-          spooler.registerHandler(handler);
-        }
-
-        return true;
-      },
-      inject: [
-        SpoolerService,
-        DocumentSendSpoolHandler,
-        InventoryLabelsSpoolHandler,
-        InventoryMovementSpoolHandler,
-        ProjectEffortReportSpoolHandler,
-        VehicleLogbookSpoolHandler,
-        VehicleAccidentReportSpoolHandler,
-        VehicleAttachmentSpoolHandler,
-        ...DOWNLOAD_SPOOL_HANDLERS,
-      ],
-    },
+    ...OUTPUT_PROVIDERS,
     ProvisioningDispatchService,
     ProviderCatalogDispatchService,
     SubscriptionItemServerService,
@@ -1494,8 +1399,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProjectsService,
     ProjectsRepository,
     DatevExportJobHandler,
-    SpoolerService,
-    PostalLetterService,
     DatevExportConfigService,
     BillingContributorHostModule,
     BillingIdentityEmailBridgeModule,

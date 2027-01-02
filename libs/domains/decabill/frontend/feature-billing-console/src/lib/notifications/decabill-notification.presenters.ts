@@ -20,7 +20,6 @@ import { offersPresenters } from './offers/offers.presenters';
 import { paymentsPresenters } from './payments/payments.presenters';
 import { platformPresenters } from './platform/platform.presenters';
 import { serversPresenters } from './servers/servers.presenters';
-import { spoolerPresenters } from './spooler/spooler.presenters';
 import { subscriptionsPresenters } from './subscriptions/subscriptions.presenters';
 
 /** Words and links of all live notices, until each area registers its own. Nothing replaces the general
@@ -42,7 +41,6 @@ export function decabillNotificationPresenters(
       ...paymentsPresenters(links),
       ...platformPresenters(),
       ...serversPresenters(links),
-      ...spoolerPresenters(),
       ...subscriptionsPresenters(links),
       ...contributed.types,
       ...addonsPresenters(links, contributed),

@@ -1,3 +1,4 @@
+import { type SpoolJob } from '@decabill/output-api';
 import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import {
   canSeeInternalCosts,
@@ -15,7 +16,6 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Optional,
   Param,
   ParseEnumPipe,
   ParseUUIDPipe,
@@ -30,9 +30,6 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 
-import { SpoolJobKind, SpoolOutputTarget } from '../../spooler/spooler.constants';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
-import { SpoolerService } from '../../spooler/spooler.service';
 import {
   VEHICLE_ATTACHMENT_DEFAULT_MAX_BYTES,
   VEHICLE_GPX_MAX_BYTES,
@@ -78,6 +75,7 @@ import { VehicleDocumentsPdfService } from '../services/vehicle-documents-pdf.se
 import { VehicleFuelService } from '../services/vehicle-fuel.service';
 import { VehicleGeocodingService } from '../services/vehicle-geocoding.service';
 import { VehicleMaintenanceService } from '../services/vehicle-maintenance.service';
+import { VehiclePrintsService } from '../services/vehicle-prints.service';
 import { VehicleStatisticsService } from '../services/vehicle-statistics.service';
 import { VehicleTripsService } from '../services/vehicle-trips.service';
 import { VehiclesService } from '../services/vehicles.service';
@@ -263,7 +261,7 @@ export class AdminVehicleAccidentsController extends VehicleControllerBase {
     globalViews: TenantsApi,
     private readonly accidents: VehicleAccidentsService,
     private readonly documents: VehicleDocumentsPdfService,
-    @Optional() private readonly spooler?: SpoolerService,
+    private readonly prints: VehiclePrintsService,
   ) {
     super(globalViews);
   }
@@ -303,19 +301,8 @@ export class AdminVehicleAccidentsController extends VehicleControllerBase {
     @Param('id', UUID) id: string,
     @Body() dto: VehicleTenantBodyDto,
     @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    const scope = this.read(dto.viewTenantId);
-    const accident = await this.accidents.findInScope(scope, id);
-
-    return mapSpoolJob(
-      await this.requireSpooler().create({
-        kind: SpoolJobKind.VEHICLE_ACCIDENT_REPORT,
-        outputTarget: SpoolOutputTarget.DOWNLOAD,
-        title: `Accident report ${accident.accidentNumber}`,
-        payload: { accidentId: accident.id, tenantFilter: scope.tenantFilter },
-        createdByUserId: this.userId(req),
-      }),
-    );
+  ): Promise<SpoolJob> {
+    return await this.prints.printAccidentReport(this.read(dto.viewTenantId), id, this.userId(req));
   }
 
   @RequireScopes('vehicles:admin')
@@ -345,19 +332,8 @@ export class AdminVehicleAccidentsController extends VehicleControllerBase {
     @Param('id', UUID) id: string,
     @Body() dto: VehicleTenantBodyDto,
     @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    const scope = this.read(dto.viewTenantId);
-    const { meta } = await this.accidents.attachmentMeta(scope, id);
-
-    return mapSpoolJob(
-      await this.requireSpooler().create({
-        kind: SpoolJobKind.VEHICLE_ATTACHMENT,
-        outputTarget: SpoolOutputTarget.DOWNLOAD,
-        title: `Fleet file ${meta.fileName}`,
-        payload: { attachmentId: id, tenantFilter: scope.tenantFilter },
-        createdByUserId: this.userId(req),
-      }),
-    );
+  ): Promise<SpoolJob> {
+    return await this.prints.printAttachment(this.read(dto.viewTenantId), id, this.userId(req));
   }
 
   /**
@@ -431,14 +407,6 @@ export class AdminVehicleAccidentsController extends VehicleControllerBase {
   async deleteAttachment(@Param('id', UUID) id: string, @Query() query: VehicleViewQueryDto) {
     await this.write(query.viewTenantId, (tenantId) => this.accidents.deleteAttachment(tenantId, id));
   }
-
-  private requireSpooler(): SpoolerService {
-    if (!this.spooler) {
-      throw new BadRequestException('The spooler is not available');
-    }
-
-    return this.spooler;
-  }
 }
 
 /** Map configuration and geocoding (proxied Nominatim). */
@@ -475,7 +443,7 @@ export class AdminVehiclesController extends VehicleControllerBase {
     private readonly vehicles: VehiclesService,
     private readonly statistics: VehicleStatisticsService,
     private readonly documents: VehicleDocumentsPdfService,
-    @Optional() private readonly spooler?: SpoolerService,
+    private readonly prints: VehiclePrintsService,
   ) {
     super(globalViews);
   }
@@ -532,23 +500,8 @@ export class AdminVehiclesController extends VehicleControllerBase {
     @Param('id', UUID) id: string,
     @Body() dto: VehicleLogbookRequestDto,
     @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    const scope = this.read(dto.viewTenantId);
-    const vehicle = await this.vehicles.findInScope(scope, id);
-
-    if (!this.spooler) {
-      throw new BadRequestException('The spooler is not available');
-    }
-
-    return mapSpoolJob(
-      await this.spooler.create({
-        kind: SpoolJobKind.VEHICLE_LOGBOOK,
-        outputTarget: SpoolOutputTarget.DOWNLOAD,
-        title: `Logbook ${vehicle.licensePlate} ${dto.year}`,
-        payload: { vehicleId: vehicle.id, year: dto.year, tenantFilter: scope.tenantFilter },
-        createdByUserId: this.userId(req),
-      }),
-    );
+  ): Promise<SpoolJob> {
+    return await this.prints.printLogbook(this.read(dto.viewTenantId), id, dto.year, this.userId(req));
   }
 
   @RequireScopes('vehicles:admin')

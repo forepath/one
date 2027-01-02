@@ -12,7 +12,6 @@ import { offersNavigation } from './offers.navigation';
 import { overviewNavigation } from './overview.navigation';
 import { projectsNavigation } from './projects.navigation';
 import { promotionsNavigation } from './promotions.navigation';
-import { spoolerNavigation } from './spooler.navigation';
 import { subscriptionsNavigation } from './subscriptions.navigation';
 import { vehiclesNavigation } from './vehicles.navigation';
 
@@ -30,7 +29,6 @@ export const NAVIGATION_PARTS: readonly (() => NavigationPart)[] = [
   overviewNavigation,
   projectsNavigation,
   promotionsNavigation,
-  spoolerNavigation,
   subscriptionsNavigation,
   vehiclesNavigation,
 ];

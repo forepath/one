@@ -5,6 +5,7 @@ import type {
   EffectiveDocumentTerms,
 } from '@decabill/documents-api';
 import type { NotificationRouting } from '@decabill/notifications-api';
+import type { DocumentDeliveryChannel, PostalAvailability } from '@decabill/output-api';
 // Types based on OpenAPI spec for Billing Service API
 
 import type { CatalogCurrencyPrice, CatalogPrice, StartRatesInput, StartRatesResponse } from './catalog-prices.types';
@@ -13,7 +14,7 @@ import type { CustomerReferences, CustomerReferencesInput } from './customer-ref
 import type { ServicePlanInventoryArticle } from './inventory.types';
 import type { NodeAgentSummary } from './node-agent.types';
 import type { DeliveryAddressSnapshot, OrderHandling } from './shop.types';
-import type { CustomerDeliveryPreference, DocumentDeliveryChannel, PostalDeliveryCapability } from './spooler.types';
+import type { CustomerDeliveryPreference } from './spooler.types';
 
 // Enums
 /** `once`: charged a single time at activation; the plan runs until cancelled. */
@@ -2255,7 +2256,7 @@ export interface BillingCapabilitiesResponse {
   /** Issuer default e-invoice format. */
   einvoiceDefaultFormat: string;
   /** Documents can be sent as letters (postal provider configured for the tenant). Absent on older backends. */
-  postalDelivery?: PostalDeliveryCapability;
+  postalDelivery?: PostalAvailability;
 }
 
 export interface BillingEinvoiceFormatOption {

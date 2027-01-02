@@ -1,3 +1,4 @@
+import { type SpoolJob } from '@decabill/output-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
@@ -20,8 +21,6 @@ import {
 
 import type { PaginatedBillingAuditLogsResponseDto } from '../../dto/admin-billing.dto';
 import { MarkDocumentSentDto } from '../../dto/document-delivery.dto';
-import { SpoolDownloadService } from '../../spooler/spool-download.service';
-import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import {
   AcceptAdminOfferDto,
   ArchiveAdminOfferDto,
@@ -35,6 +34,7 @@ import {
   type OfferStatisticsResponseDto,
   type PaginatedAdminOffersResponseDto,
 } from '../dto/offer.dto';
+import { OfferPrintsService } from '../services/offer-prints.service';
 import { OfferStatisticsQueryService } from '../services/offer-statistics-query.service';
 import { OffersAdminService } from '../services/offers-admin.service';
 
@@ -46,7 +46,7 @@ export class AdminOffersController {
   constructor(
     private readonly offersAdminService: OffersAdminService,
     private readonly offerStatisticsQueryService: OfferStatisticsQueryService,
-    private readonly spoolDownloads: SpoolDownloadService,
+    private readonly prints: OfferPrintsService,
   ) {}
 
   @Get()
@@ -189,8 +189,8 @@ export class AdminOffersController {
   async spoolPdf(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spoolDownloads.offerDocument(id, getUserFromRequest(req)?.userId));
+  ): Promise<SpoolJob> {
+    return await this.prints.printOffer(id, getUserFromRequest(req)?.userId);
   }
 
   @Get(':id/pdf')
@@ -223,8 +223,8 @@ export class AdminOffersController {
   async spoolConfirmationPdf(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Req() req: RequestWithUser,
-  ): Promise<SpoolJobResponseDto> {
-    return mapSpoolJob(await this.spoolDownloads.orderConfirmationDocument(id, getUserFromRequest(req)?.userId));
+  ): Promise<SpoolJob> {
+    return await this.prints.printConfirmation(id, getUserFromRequest(req)?.userId);
   }
 
   /** Emails an order confirmation that was not sent yet (e.g. acceptance recorded without notification). */

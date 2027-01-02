@@ -1,9 +1,11 @@
+// archiver ships ESM only; the contributions load the services that use it.
+jest.mock('archiver', () => ({ ZipArchive: jest.fn() }));
+
 import { CAPABILITIES, type CapabilitiesSource, TENANTS } from '@decabill/platform-api';
 import type { Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { AccountingConfigService } from '../accounting/services/accounting-config.service';
-import { PostalLetterService } from '../postal-providers/postal-letter.service';
 import { DatevExportConfigService } from '../services/datev-export-config.service';
 import { EInvoiceFormatConfigService } from '../services/e-invoice-format-config.service';
 
@@ -23,7 +25,6 @@ describe('capabilities of the business areas', () => {
     list: () => [{ format: 'xrechnung', label: 'XRechnung', extension: 'xml' }],
     getDefault: () => 'xrechnung',
   };
-  const postalDelivery = { available: true, provider: 'pingen', providerName: 'Pingen' };
   const sources = PLATFORM_CONTRIBUTIONS.flatMap(({ key, contributes }) =>
     (contributes ?? [])
       .filter(({ type }) => type === CAPABILITIES.id)
@@ -36,7 +37,6 @@ describe('capabilities of the business areas', () => {
         { provide: AccountingConfigService, useValue: accounting },
         { provide: DatevExportConfigService, useValue: datev },
         { provide: EInvoiceFormatConfigService, useValue: formats },
-        { provide: PostalLetterService, useValue: { getAvailability: () => postalDelivery } },
         { provide: TENANTS, useValue: { isGlobalViewsAllowed: (id: string) => id === 'default' } },
       ],
     }).compile();
@@ -59,7 +59,6 @@ describe('capabilities of the business areas', () => {
         einvoiceFormats: [{ format: 'xrechnung', label: 'XRechnung' }],
         einvoiceDefaultFormat: 'xrechnung',
       },
-      letters: { postalDelivery },
     });
   });
 

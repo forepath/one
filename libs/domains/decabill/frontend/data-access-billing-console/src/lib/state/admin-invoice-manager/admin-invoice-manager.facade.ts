@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import type { SpooledDeliveryChannel } from '@decabill/output-api';
 import { Store } from '@ngrx/store';
 import { take } from 'rxjs';
 
@@ -10,7 +11,7 @@ import type {
   UpdateManualInvoiceDto,
   VoidInvoiceDto,
 } from '../../types/billing.types';
-import type { MarkDocumentSentDto, SpooledDeliveryChannel } from '../../types/spooler.types';
+import type { MarkDocumentSentDto } from '../../types/spooler.types';
 
 import {
   adminInvoiceManagerMarkPaid,
