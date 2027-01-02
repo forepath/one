@@ -7,7 +7,7 @@ sequenceDiagram
     participant Mgr as Agent Manager<br/>(IsolationCapabilitiesService, AgentsService)
     participant Docker as Docker daemon<br/>(runc, runsc-systrap, runsc-kvm<br/>and their -hostnet variants,<br/>microVM launchers on runc + /dev/kvm)
     participant DB as Database<br/>(client_isolation_snapshots)
-    participant Pub as AgenstraNotificationPublisher
+    participant Pub as AgenstraEventsService
 
     Note over Mgr,Docker: Probe on the agent manager: startup, every AGENT_ISOLATION_PROBE_INTERVAL_MS (default 6h, jitter),<br/>POST /api/isolation/probe, and after AGENT_ISOLATION_FAILURE_THRESHOLD runtime failures of a gVisor or microVM level (counted per level)
 

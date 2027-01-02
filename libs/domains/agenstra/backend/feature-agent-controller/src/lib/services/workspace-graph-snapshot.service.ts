@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   AGENT_GRAPH_LIMITS,
   type AgentGraphBuildStatus,
@@ -7,6 +8,7 @@ import {
 import { ClientAgentCredentialEntity } from '@forepath/identity/backend';
 import { buildJobId, JobEnqueuer, shouldRunApiHttp } from '@forepath/shared/backend/util-queue';
 import {
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -24,7 +26,8 @@ import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
 import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
 import { TicketEntity } from '../entities/ticket.entity';
 import { WorkspaceGraphSnapshotEntity } from '../entities/workspace-graph-snapshot.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { GraphEventType } from '../notifications/graphs/graphs-events.types';
+import { toGraphBuildFailedEvent } from '../notifications/graphs/graphs-events.utils';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceGraphSnapshotsRepository } from '../repositories/workspace-graph-snapshots.repository';
 import {
@@ -98,7 +101,7 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
     @Optional() private readonly agentProxy?: ClientAgentProxyService,
     @Optional() private readonly graphChanges?: WorkspaceGraphChangeNotifierService,
     @Optional() private readonly jobs?: JobEnqueuer,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<GraphEventType>,
   ) {}
 
   onModuleInit(): void {
@@ -569,11 +572,14 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
       const saved = await this.snapshots.upsert(clientId, { status: 'failed', error: message }).catch(() => undefined);
 
       // The error text is never published (it may carry worker hostnames).
-      this.notificationPublisher?.publishGraphBuildFailed({
-        clientId,
-        scope: 'workspace',
-        failedAt: new Date().toISOString(),
-      });
+      this.notificationPublisher?.publish(
+        'graph.build_failed',
+        toGraphBuildFailedEvent({
+          clientId,
+          scope: 'workspace',
+          failedAt: new Date().toISOString(),
+        }),
+      );
 
       return saved ? this.toStatus(saved) : { ...this.missingStatus(clientId), status: 'failed', error: message };
     }

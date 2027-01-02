@@ -1,6 +1,7 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import { normalizeAtlassianBaseUrl } from '@forepath/agenstra/backend/util-contributor-host';
 import type { ConnectionAuthType } from '@forepath/agenstra/shared/util-opencode-config';
-import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -12,7 +13,8 @@ import { CreateAtlassianSiteConnectionDto } from '../dto/context-import/create-a
 import { UpdateAtlassianSiteConnectionDto } from '../dto/context-import/update-atlassian-site-connection.dto';
 import { AtlassianSiteConnectionEntity } from '../entities/atlassian-site-connection.entity';
 import { ExternalImportProviderId } from '../entities/external-import.enums';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { ConnectionEventType } from '../notifications/connections/connections-events.types';
+import { toConnectionEvent } from '../notifications/connections/connections-events.utils';
 import { ExternalImportProviderFactory } from '../providers/external-import-provider.factory';
 import { mapAtlassianConnectionToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
@@ -33,7 +35,9 @@ export class AtlassianSiteConnectionService {
     private readonly repo: Repository<AtlassianSiteConnectionEntity>,
     private readonly searchIndex: AgenstraSearchIndexService,
     private readonly importProviders: ExternalImportProviderFactory,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional()
+    @Inject(AGENSTRA_EVENTS)
+    private readonly notificationPublisher?: AgenstraEventsApi<ConnectionEventType>,
   ) {}
 
   /**
@@ -330,12 +334,15 @@ export class AtlassianSiteConnectionService {
     type: 'connection.created' | 'connection.updated' | 'connection.deleted' | 'connection.test_failed',
     row: Pick<AtlassianSiteConnectionEntity, 'id'> & Partial<AtlassianSiteConnectionEntity>,
   ): void {
-    this.notificationPublisher?.publishConnection(type, {
-      id: row.id,
-      kind: 'atlassian',
-      provider: 'atlassian',
-      lastTestStatus: row.lastTestStatus ?? null,
-      lastTestedAt: row.lastTestedAt ?? null,
-    });
+    this.notificationPublisher?.publish(
+      type,
+      toConnectionEvent({
+        id: row.id,
+        kind: 'atlassian',
+        provider: 'atlassian',
+        lastTestStatus: row.lastTestStatus ?? null,
+        lastTestedAt: row.lastTestedAt ?? null,
+      }),
+    );
   }
 }

@@ -1,11 +1,8 @@
+import { IN_APP_NOTICE_SOURCE, IN_APP_RECIPIENT_SOURCE, IN_APP_VIEWER_SOURCE } from '@agenstra/notifications-api';
+import notificationsArea, { assertNotificationAdmin, notificationUserIdOf } from '@agenstra/notifications-controller';
 import {
-  AGENSTRA_NOTICE_RECIPIENTS,
-  AGENSTRA_NOTICE_VIEWERS,
-  AGENSTRA_NOTICES,
   AGENSTRA_NOTIFICATION_EVENTS,
   AGENSTRA_SEARCH_INDEX_MAPPINGS,
-  assertNotificationAdmin,
-  notificationUserIdOf,
 } from '@forepath/agenstra/backend/feature-agent-controller';
 import { createNotificationDeliveryArea } from '@forepath/notification-delivery';
 import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
@@ -20,6 +17,7 @@ import { CONTROLLER_SETTINGS_AREA } from './settings/controller-settings.area';
  */
 export const AREAS: readonly Registration[] = [
   CONTROLLER_SETTINGS_AREA,
+  notificationsArea,
   createNotificationDeliveryArea({
     applicationId: 'agenstra',
     scopeMode: 'instance',
@@ -28,9 +26,9 @@ export const AREAS: readonly Registration[] = [
     resolveScopeKey: () => INSTANCE_SCOPE_KEY,
     assertAdmin: assertNotificationAdmin,
     userIdOf: notificationUserIdOf,
-    recipients: AGENSTRA_NOTICE_RECIPIENTS,
-    viewers: AGENSTRA_NOTICE_VIEWERS,
-    notices: AGENSTRA_NOTICES,
+    recipients: IN_APP_RECIPIENT_SOURCE,
+    viewers: IN_APP_VIEWER_SOURCE,
+    notices: IN_APP_NOTICE_SOURCE,
   }),
   createSearchIndexArea({ mappings: AGENSTRA_SEARCH_INDEX_MAPPINGS }),
 ];

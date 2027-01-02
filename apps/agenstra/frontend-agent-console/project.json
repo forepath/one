@@ -9,6 +9,7 @@
     "locales": {
       "de": [
         "apps/agenstra/frontend-agent-console/src/i18n/messages.de.xlf",
+        "libs/domains/agenstra/areas/notifications/console/src/i18n/messages.de.xlf",
         "libs/domains/agenstra/contributors/opencode/console/src/i18n/messages.de.xlf"
       ]
     }

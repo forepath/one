@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
 import {
   ClientAgentCredentialsRepository,
   ClientUsersRepository,
@@ -7,7 +8,6 @@ import {
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
 import { AgenstraAttachmentsService } from '../services/agenstra-attachments.service';
@@ -180,11 +180,7 @@ describe('ClientsGateway', () => {
     notifyVcsStateChanged: jest.fn().mockResolvedValue(undefined),
   };
   const mockNotificationPublisher = {
-    publishChatMessage: jest.fn(),
-    publishFilterRuleTriggered: jest.fn(),
-    publishAgentPermissionDenied: jest.fn(),
-    publishAgentSessionFailed: jest.fn(),
-    publishAgentChatFailed: jest.fn(),
+    publish: jest.fn(),
   };
   const mockWorkspaceSearchIndex = {
     applyPathChanges: jest.fn().mockResolvedValue(undefined),
@@ -258,7 +254,7 @@ describe('ClientsGateway', () => {
           useValue: mockWorkspaceConfigurationOverridesProxy,
         },
         {
-          provide: AgenstraNotificationPublisher,
+          provide: AGENSTRA_EVENTS,
           useValue: mockNotificationPublisher,
         },
         {
@@ -760,7 +756,7 @@ describe('ClientsGateway', () => {
       message: 'Agent does not belong to the selected workspace',
     });
     expect(statisticsService.recordChatInput).not.toHaveBeenCalled();
-    expect(mockNotificationPublisher.publishChatMessage).not.toHaveBeenCalled();
+    expect(mockNotificationPublisher.publish).not.toHaveBeenCalledWith('chat_message.created', expect.anything());
     expect(remote.emit).not.toHaveBeenCalledWith('chat', expect.anything());
   });
 
@@ -1150,12 +1146,17 @@ describe('ClientsGateway', () => {
     onAnyHandler?.('error', { code: 'ACP_SESSION_FAILED', message: 'broken' });
     await new Promise((resolve) => setImmediate(resolve));
 
-    expect(mockNotificationPublisher.publishAgentPermissionDenied).toHaveBeenCalledTimes(2);
-    expect(mockNotificationPublisher.publishAgentSessionFailed).toHaveBeenCalledTimes(2);
-    expect(mockNotificationPublisher.publishAgentSessionFailed).toHaveBeenCalledWith('client-uuid', {
-      agentId: 'agent-uuid',
-      message: 'broken',
-      code: 'ACP_SESSION_FAILED',
+    const types = mockNotificationPublisher.publish.mock.calls.map(([type]) => type);
+
+    expect(types.filter((type) => type === 'agent.permission_denied')).toHaveLength(2);
+    expect(types.filter((type) => type === 'agent.session_failed')).toHaveLength(2);
+    expect(mockNotificationPublisher.publish).toHaveBeenCalledWith('agent.session_failed', {
+      clientId: 'client-uuid',
+      data: {
+        agentId: 'agent-uuid',
+        message: 'broken',
+        code: 'ACP_SESSION_FAILED',
+      },
     });
   });
 

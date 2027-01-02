@@ -1,6 +1,6 @@
 import '@angular/localize/init';
 
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { ServerNotificationEvent } from '@forepath/shared/frontend/data-access-notification-center';
@@ -8,16 +8,16 @@ import type { NotificationFormat, NotificationPresenter } from '@forepath/shared
 
 import { agenstraNotificationPresenters } from './agenstra-notification.presenters';
 
-/** Event types of the controller's in-app rule catalog. */
-function backendTypes(): string[] {
-  const file = join(
-    __dirname,
-    '../../../../../backend/feature-agent-controller/src/lib/notifications/agenstra-in-app-notification.rules.ts',
+/** Events of the controller that have a rule for a notice. They lie in one folder for each area. */
+function listNoticeTypes(): string[] {
+  const folder = join(__dirname, '../../../../../backend/feature-agent-controller/src/lib/notifications');
+  const files = readdirSync(folder, { recursive: true, encoding: 'utf-8' }).filter((file) =>
+    file.endsWith('-notices.constants.ts'),
   );
-  const source = readFileSync(file, 'utf-8');
-  const catalog = source.split('AGENSTRA_IN_APP_NOTIFICATION_RULES:')[1]?.split('\n};')[0] ?? '';
 
-  return [...catalog.matchAll(/^ {2}'([a-z_]+\.[a-z_.]+)':/gm)].map((match) => match[1]);
+  return files.flatMap((file) =>
+    [...readFileSync(join(folder, file), 'utf-8').matchAll(/^ {2}'([a-z_]+\.[a-z_.]+)':/gm)].map((match) => match[1]),
+  );
 }
 
 const format = (locale = 'en'): NotificationFormat => ({
@@ -47,13 +47,11 @@ function text(value: NotificationPresenter['title'], e: ServerNotificationEvent,
 describe('agenstraNotificationPresenters', () => {
   const set = agenstraNotificationPresenters();
 
-  it('presents every event type of the controller rules plus provider notices', () => {
-    const types = backendTypes();
+  it('have words for every event with a rule, and for no other', () => {
+    const types = listNoticeTypes();
 
     expect(types.length).toBeGreaterThan(15);
-    expect(types.filter((type) => !set.types[type])).toEqual([]);
-    expect(Object.keys(set.types).filter((type) => type !== 'provider.notice' && !types.includes(type))).toEqual([]);
-    expect(set.types['provider.notice']).toBeDefined();
+    expect(Object.keys(set.types).sort()).toEqual(types.sort());
   });
 
   it('renders the workspace name and links plans to the environment chat', () => {
@@ -89,30 +87,6 @@ describe('agenstraNotificationPresenters', () => {
       commands: ['/tickets', 'c-1'],
       queryParams: { openTicketId: 't-1' },
     });
-  });
-
-  it('shows provider notices with the provider name and the default message in the console locale', () => {
-    const presenter = set.types['provider.notice'];
-    const e = event(
-      'provider.notice',
-      { providerKey: 'hetzner', code: 'hetzner.quota_low', clientId: null },
-      { source: 'hetzner', defaultMessage: { en: 'Quota low', de: 'Kontingent knapp' } },
-    );
-
-    expect(text(presenter.title, e)).toBe('Hetzner');
-    expect(text(presenter.message, e)).toBe('Quota low');
-    expect(text(presenter.message, e, 'de-DE')).toBe('Kontingent knapp');
-    expect(presenter.link?.(e)).toBeNull();
-
-    const external = event(
-      'provider.notice',
-      { providerKey: 'acme', code: 'acme.x', clientId: 'c-1' },
-      { source: 'acme' },
-    );
-
-    expect(text(presenter.title, external)).toBe('acme');
-    expect(text(presenter.message, external)).toBe('Notice acme.x');
-    expect(presenter.link?.(external)?.commands).toEqual(['/clients', 'c-1']);
   });
 
   it('presents the recoveries of isolation and egress policy problems', () => {

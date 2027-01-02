@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -8,7 +9,8 @@ import { UpdateExternalImportConfigDto } from '../dto/context-import/update-exte
 import { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
 import { ExternalImportKind, ExternalImportProviderId } from '../entities/external-import.enums';
 import { TicketStatus } from '../entities/ticket.enums';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { ImportConfigEventType } from '../notifications/context-import/context-import-events.types';
+import { toImportConfigEvent } from '../notifications/context-import/context-import-events.utils';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
@@ -27,7 +29,9 @@ export class ExternalImportConfigService {
     private readonly repo: Repository<ExternalImportConfigEntity>,
     private readonly clientsRepository: ClientsRepository,
     private readonly searchIndex: AgenstraSearchIndexService,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional()
+    @Inject(AGENSTRA_EVENTS)
+    private readonly notificationPublisher?: AgenstraEventsApi<ImportConfigEventType>,
   ) {}
 
   private map(row: ExternalImportConfigEntity): ExternalImportConfigResponseDto {
@@ -181,7 +185,7 @@ export class ExternalImportConfigService {
       }),
     );
 
-    this.notificationPublisher?.publishImportConfig('import_config.created', saved);
+    this.notificationPublisher?.publish('import_config.created', toImportConfigEvent(saved));
 
     return this.map(saved);
   }
@@ -258,7 +262,7 @@ export class ExternalImportConfigService {
 
     const saved = await this.repo.save(row);
 
-    this.notificationPublisher?.publishImportConfig('import_config.updated', saved);
+    this.notificationPublisher?.publish('import_config.updated', toImportConfigEvent(saved));
 
     return this.map(saved);
   }
@@ -274,9 +278,9 @@ export class ExternalImportConfigService {
     row.lastRunAt = new Date();
     row.lastError = normalized;
     await this.repo.save(row);
-    this.notificationPublisher?.publishImportConfig(
+    this.notificationPublisher?.publish(
       normalized ? 'import_config.run_failed' : 'import_config.run_completed',
-      row,
+      toImportConfigEvent(row),
     );
   }
 
@@ -289,7 +293,7 @@ export class ExternalImportConfigService {
     }
 
     if (existing) {
-      this.notificationPublisher?.publishImportConfig('import_config.deleted', existing);
+      this.notificationPublisher?.publish('import_config.deleted', toImportConfigEvent(existing));
     }
   }
 }

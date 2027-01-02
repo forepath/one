@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
 import {
   ClientAgentCredentialEntity,
   ClientAgentCredentialsRepository,
@@ -60,7 +61,6 @@ import { UserChatSessionReadStateEntity } from '../entities/user-chat-session-re
 import { UserEnvironmentReadStateEntity } from '../entities/user-environment-read-state.entity';
 import { WorkspaceGraphSnapshotEntity } from '../entities/workspace-graph-snapshot.entity';
 import { ClientsGateway } from '../gateways/clients.gateway';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
@@ -69,7 +69,7 @@ import { ClientAgentProxyService } from '../services/client-agent-proxy.service'
 import { ClientsService } from '../services/clients.service';
 import { ExternalImportSyncMarkerService } from '../services/external-import-sync-marker.service';
 
-import { AgenstraNotificationsModule } from './agenstra-notifications.module';
+import { agenstraLiveModule } from './agenstra-live.module';
 import { ClientsModule } from './clients.module';
 import { ContextImportModule } from './context-import.module';
 
@@ -87,22 +87,23 @@ import { ContextImportModule } from './context-import.module';
 })
 class StubContextImportModule {}
 
+@Global()
 @Module({
   providers: [
     {
-      provide: AgenstraNotificationPublisher,
+      provide: AGENSTRA_EVENTS,
       useValue: {
-        publishClient: jest.fn(),
-        publishTicket: jest.fn(),
-        publishAgentConfigUpdated: jest.fn(),
         publish: jest.fn(),
         addListener: jest.fn(() => () => undefined),
       },
     },
   ],
-  exports: [AgenstraNotificationPublisher],
+  exports: [AGENSTRA_EVENTS],
 })
-class StubAgenstraNotificationsModule {}
+class StubEventsModule {}
+
+@Module({})
+class StubLiveModule {}
 
 /** Unit test: never open real Redis connections. */
 @Global()
@@ -149,12 +150,12 @@ describe('ClientsModule', () => {
 
   beforeEach(async () => {
     const moduleBuilder = Test.createTestingModule({
-      imports: [ClientsModule, StubQueueModule],
+      imports: [ClientsModule, StubQueueModule, StubEventsModule],
     })
       .overrideModule(ContextImportModule)
       .useModule(StubContextImportModule)
-      .overrideModule(AgenstraNotificationsModule)
-      .useModule(StubAgenstraNotificationsModule)
+      .overrideModule(agenstraLiveModule)
+      .useModule(StubLiveModule)
       .overrideProvider(RedisCacheService)
       .useValue({
         getJson: jest.fn().mockResolvedValue(null),

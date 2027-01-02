@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-02T18:10:33.109Z",
+  "generatedAt": "2027-01-02T18:17:18.970Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -1559,6 +1559,30 @@
       }
     },
     {
+      "id": "project:agenstra-area-notifications-controller",
+      "type": "lib",
+      "attrs": {
+        "name": "agenstra-area-notifications-controller",
+        "root": "libs/domains/agenstra/areas/notifications/controller",
+        "tags": [
+          "npm:private",
+          "domain:agenstra",
+          "scope:backend",
+          "type:area",
+          "area:notifications",
+          "license:busl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "agenstra",
+        "context": "backend",
+        "featureGroup": "area"
+      }
+    },
+    {
       "id": "project:agenstra-contributor-atlassian-backend",
       "type": "lib",
       "attrs": {
@@ -2345,6 +2369,30 @@
         "domain": "shared",
         "context": "frontend",
         "featureGroup": "feature"
+      }
+    },
+    {
+      "id": "project:agenstra-area-notifications-console",
+      "type": "lib",
+      "attrs": {
+        "name": "agenstra-area-notifications-console",
+        "root": "libs/domains/agenstra/areas/notifications/console",
+        "tags": [
+          "npm:private",
+          "domain:agenstra",
+          "scope:frontend",
+          "type:area",
+          "area:notifications",
+          "license:busl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "agenstra",
+        "context": "frontend",
+        "featureGroup": "area"
       }
     },
     {
@@ -3606,6 +3654,30 @@
         "domain": "shared",
         "context": "shared",
         "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:agenstra-area-notifications-api",
+      "type": "lib",
+      "attrs": {
+        "name": "agenstra-area-notifications-api",
+        "root": "libs/domains/agenstra/areas/notifications/api",
+        "tags": [
+          "npm:private",
+          "domain:agenstra",
+          "scope:shared",
+          "type:api",
+          "area:notifications",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "agenstra",
+        "context": "shared",
+        "featureGroup": "api"
       }
     },
     {
@@ -12753,6 +12825,27 @@
       }
     },
     {
+      "id": "file:libs/domains/agenstra/frontend/data-access-agent-console/src/lib/state/dashboard",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/agenstra/frontend/data-access-agent-console/src/lib/state/dashboard",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-frontend-data-access-agent-console",
+        "sliceName": "dashboard",
+        "memberFiles": [
+          "notifications-attention.util.ts",
+          "notifications-websocket-url.ts",
+          "notifications.actions.ts",
+          "notifications.effects.ts",
+          "notifications.facade.ts",
+          "notifications.reducer.ts",
+          "notifications.selectors.ts",
+          "notifications.types.ts",
+          "status-socket.constants.ts"
+        ]
+      }
+    },
+    {
       "id": "file:libs/domains/agenstra/frontend/data-access-agent-console/src/lib/state/deployment-connections",
       "type": "state",
       "attrs": {
@@ -12858,27 +12951,6 @@
           "knowledge-board-socket.facade.ts",
           "knowledge-board-socket.reducer.ts",
           "knowledge-board-socket.selectors.ts"
-        ]
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/frontend/data-access-agent-console/src/lib/state/notifications",
-      "type": "state",
-      "attrs": {
-        "path": "libs/domains/agenstra/frontend/data-access-agent-console/src/lib/state/notifications",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-frontend-data-access-agent-console",
-        "sliceName": "notifications",
-        "memberFiles": [
-          "notifications-attention.util.ts",
-          "notifications-websocket-url.ts",
-          "notifications.actions.ts",
-          "notifications.effects.ts",
-          "notifications.facade.ts",
-          "notifications.reducer.ts",
-          "notifications.selectors.ts",
-          "notifications.types.ts",
-          "status-socket.constants.ts"
         ]
       }
     },
@@ -14960,6 +15032,15 @@
       }
     },
     {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/contributor-host/console-sessions.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/contributor-host/console-sessions.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-controller"
+      }
+    },
+    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/contributor-host/contributor-platform.module.ts",
       "type": "module",
       "attrs": {
@@ -16220,10 +16301,10 @@
       }
     },
     {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/agenstra-notifications.module.ts",
+      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/agenstra-live.module.ts",
       "type": "module",
       "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/agenstra-notifications.module.ts",
+        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/agenstra-live.module.ts",
         "languageOrKind": "ts",
         "projectName": "agenstra-backend-feature-agent-controller"
       }
@@ -16265,24 +16346,6 @@
       }
     },
     {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/identity-email-bridge.module.ts",
-      "type": "module",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/identity-email-bridge.module.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-controller"
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/identity-notification-bridge.module.ts",
-      "type": "module",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/identity-notification-bridge.module.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-controller"
-      }
-    },
-    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/identity-statistics-bridge.module.ts",
       "type": "module",
       "attrs": {
@@ -16301,19 +16364,10 @@
       }
     },
     {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-in-app-notices.service.ts",
+      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/platform/configuration-notices.service.ts",
       "type": "service",
       "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-in-app-notices.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "agenstra-backend-feature-agent-controller"
-      }
-    },
-    {
-      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-in-app-viewers.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-in-app-viewers.service.ts",
+        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/platform/configuration-notices.service.ts",
         "languageOrKind": "ts",
         "projectName": "agenstra-backend-feature-agent-controller"
       }
@@ -25007,6 +25061,87 @@
       }
     },
     {
+      "id": "file:libs/domains/agenstra/areas/notifications/controller/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/notifications/controller/README.md",
+        "languageOrKind": "md",
+        "projectName": "agenstra-area-notifications-controller"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/notifications/controller/src/repositories/notice-recipients.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/notifications/controller/src/repositories/notice-recipients.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-notifications-controller"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/notifications/controller/src/services/agenstra-events.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/notifications/controller/src/services/agenstra-events.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-notifications-controller"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/notifications/controller/src/services/identity-emails.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/notifications/controller/src/services/identity-emails.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-notifications-controller"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/notifications/controller/src/services/identity-events.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/notifications/controller/src/services/identity-events.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-notifications-controller"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/notifications/controller/src/services/in-app-notices.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/notifications/controller/src/services/in-app-notices.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-notifications-controller"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/notifications/controller/src/services/in-app-recipients.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/notifications/controller/src/services/in-app-recipients.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-notifications-controller"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/notifications/controller/src/services/in-app-viewers.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/notifications/controller/src/services/in-app-viewers.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-notifications-controller"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/notifications/controller/src/services/provider-notices.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/notifications/controller/src/services/provider-notices.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-area-notifications-controller"
+      }
+    },
+    {
       "id": "file:libs/domains/agenstra/contributors/atlassian/backend/README.md",
       "type": "readme",
       "attrs": {
@@ -27211,6 +27346,15 @@
       }
     },
     {
+      "id": "file:libs/domains/agenstra/areas/notifications/console/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/notifications/console/README.md",
+        "languageOrKind": "md",
+        "projectName": "agenstra-area-notifications-console"
+      }
+    },
+    {
       "id": "file:libs/domains/agenstra/backend/util-microvm-bridge/README.md",
       "type": "readme",
       "attrs": {
@@ -28649,6 +28793,15 @@
         "path": "libs/domains/shared/shared/util-checkbox-tasks/README.md",
         "languageOrKind": "md",
         "projectName": "shared-shared-util-checkbox-tasks"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/areas/notifications/api/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/agenstra/areas/notifications/api/README.md",
+        "languageOrKind": "md",
+        "projectName": "agenstra-area-notifications-api"
       }
     },
     {
@@ -46041,303 +46194,6 @@
       }
     },
     {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_config.sync_failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent_config.sync_failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_config.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent_config.updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_handoff.completed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent_handoff.completed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_handoff.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent_handoff.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_handoff.delivery_failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent_handoff.delivery_failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_task_run.completed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent_task_run.completed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_task_run.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent_task_run.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_task.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent_task.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_task.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent_task.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent_task.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent_task.updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.autonomy_updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent.autonomy_updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.chat_failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent.chat_failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.isolation_overridden",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent.isolation_overridden",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.permission_denied",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent.permission_denied",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.restarted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent.restarted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.sandbox_creation_failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent.sandbox_creation_failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.session_failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent.session_failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.started",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent.started",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.stopped",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent.stopped",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:agent.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "agent.updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:attachment.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "attachment.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:attachment.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "attachment.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_message.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "chat_message.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.canceled",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "chat_plan.canceled",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "chat_plan.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.executed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "chat_plan.executed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "chat_plan.failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "chat_plan.updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_session.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "chat_session.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_session.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "chat_session.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:chat_session.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "chat_session.updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
       "id": "webhook-event:agenstra-backend-feature-agent-controller:client_user.created",
       "type": "webhook-event",
       "attrs": {
@@ -46351,456 +46207,6 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "client_user.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:client.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "client.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:client.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "client.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:client.deprovision_failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "client.deprovision_failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:client.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "client.updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:connection.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "connection.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:connection.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "connection.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:connection.test_failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "connection.test_failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:connection.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "connection.updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:deployment_run.completed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "deployment_run.completed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:deployment_run.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "deployment_run.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:deployment_workflow.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "deployment_workflow.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:deployment_workflow.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "deployment_workflow.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:deployment_workflow.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "deployment_workflow.updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:egress.blocked",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "egress.blocked",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:egress.guard_failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "egress.guard_failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:egress.observed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "egress.observed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:egress.policy_applied",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "egress.policy_applied",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:egress.policy_failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "egress.policy_failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:environment_variable.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "environment_variable.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:environment_variable.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "environment_variable.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:environment_variable.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "environment_variable.updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:graph.build_failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "graph.build_failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:import_config.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "import_config.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:import_config.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "import_config.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:import_config.run_completed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "import_config.run_completed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:import_config.run_failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "import_config.run_failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:import_config.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "import_config.updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:isolation.baseline_failed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "isolation.baseline_failed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:isolation.microvm_available",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "isolation.microvm_available",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:isolation.microvm_unavailable",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "isolation.microvm_unavailable",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:isolation.sandbox_available",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "isolation.sandbox_available",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:isolation.sandbox_kvm_available",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "isolation.sandbox_kvm_available",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:isolation.sandbox_kvm_unavailable",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "isolation.sandbox_kvm_unavailable",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:isolation.sandbox_unavailable",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "isolation.sandbox_unavailable",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_node.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "knowledge_node.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_node.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "knowledge_node.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_node.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "knowledge_node.updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_relation.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "knowledge_relation.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_relation.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "knowledge_relation.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:message_filter.triggered",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "message_filter.triggered",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:provider.notice",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "provider.notice",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:provider.notice_resolved",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "provider.notice_resolved",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:setting.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "setting.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:setting.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "setting.updated",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:ticket_automation_run.completed",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "ticket_automation_run.completed",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:ticket_automation_run.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "ticket_automation_run.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:ticket.comment.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "ticket.comment.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:ticket.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "ticket.created",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:ticket.deleted",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "ticket.deleted",
-        "projectName": "agenstra-backend-feature-agent-controller",
-        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
-      }
-    },
-    {
-      "id": "webhook-event:agenstra-backend-feature-agent-controller:ticket.updated",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "ticket.updated",
         "projectName": "agenstra-backend-feature-agent-controller",
         "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
       }
@@ -89295,6 +88701,11 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "project:agenstra-area-notifications-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "project:agenstra-shared-util-opencode-config",
       "type": "depends_on"
     },
@@ -89979,6 +89390,26 @@
       "type": "depends_on"
     },
     {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "project:agenstra-area-notifications-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "project:agenstra-backend-util-contributor-host",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "project:shared-area-notification-delivery-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "project:shared-backend-util-contributors",
+      "type": "depends_on"
+    },
+    {
       "from": "project:agenstra-contributor-atlassian-backend",
       "to": "project:agenstra-backend-util-contributor-host",
       "type": "depends_on"
@@ -90096,6 +89527,11 @@
     {
       "from": "project:agenstra-frontend-feature-agent-console",
       "to": "project:agenstra-area-containers-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-feature-agent-console",
+      "to": "project:agenstra-area-notifications-api",
       "type": "depends_on"
     },
     {
@@ -90661,6 +90097,26 @@
     {
       "from": "project:shared-frontend-feature-action-center",
       "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-notifications-console",
+      "to": "project:agenstra-area-notifications-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-notifications-console",
+      "to": "project:agenstra-frontend-util-contributor-host",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-notifications-console",
+      "to": "project:shared-area-notification-delivery-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-notifications-console",
+      "to": "project:shared-frontend-util-contributor-ui",
       "type": "depends_on"
     },
     {
@@ -91271,6 +90727,16 @@
     {
       "from": "project:shared-contributor-vultr-backend",
       "to": "project:shared-backend-util-contributors",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-notifications-api",
+      "to": "project:shared-area-notification-delivery-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-area-notifications-api",
+      "to": "project:shared-shared-util-contributor-contract",
       "type": "depends_on"
     },
     {
@@ -92535,6 +92001,16 @@
     },
     {
       "from": "project:agenstra-backend-agent-controller",
+      "to": "project:agenstra-area-notifications-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
+      "to": "project:agenstra-area-notifications-controller",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
       "to": "project:shared-area-notification-delivery-backend",
       "type": "depends_on"
     },
@@ -93541,6 +93017,11 @@
     {
       "from": "project:agenstra-frontend-agent-console",
       "to": "project:shared-frontend-util-meta",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
+      "to": "project:agenstra-area-notifications-console",
       "type": "depends_on"
     },
     {
@@ -99795,6 +99276,11 @@
     },
     {
       "from": "project:agenstra-frontend-data-access-agent-console",
+      "to": "file:libs/domains/agenstra/frontend/data-access-agent-console/src/lib/state/dashboard",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-frontend-data-access-agent-console",
       "to": "file:libs/domains/agenstra/frontend/data-access-agent-console/src/lib/state/deployment-connections",
       "type": "contains"
     },
@@ -99821,11 +99307,6 @@
     {
       "from": "project:agenstra-frontend-data-access-agent-console",
       "to": "file:libs/domains/agenstra/frontend/data-access-agent-console/src/lib/state/knowledge-board-socket",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-frontend-data-access-agent-console",
-      "to": "file:libs/domains/agenstra/frontend/data-access-agent-console/src/lib/state/notifications",
       "type": "contains"
     },
     {
@@ -100915,6 +100396,11 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/contributor-host/console-sessions.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/contributor-host/contributor-platform.module.ts",
       "type": "contains"
     },
@@ -101615,7 +101101,7 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/agenstra-notifications.module.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/agenstra-live.module.ts",
       "type": "contains"
     },
     {
@@ -101640,16 +101126,6 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/identity-email-bridge.module.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/identity-notification-bridge.module.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/identity-statistics-bridge.module.ts",
       "type": "contains"
     },
@@ -101660,12 +101136,7 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-in-app-notices.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-in-app-viewers.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/platform/configuration-notices.service.ts",
       "type": "contains"
     },
     {
@@ -106469,6 +105940,51 @@
       "type": "contains"
     },
     {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "file:libs/domains/agenstra/areas/notifications/controller/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "file:libs/domains/agenstra/areas/notifications/controller/src/repositories/notice-recipients.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "file:libs/domains/agenstra/areas/notifications/controller/src/services/agenstra-events.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "file:libs/domains/agenstra/areas/notifications/controller/src/services/identity-emails.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "file:libs/domains/agenstra/areas/notifications/controller/src/services/identity-events.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "file:libs/domains/agenstra/areas/notifications/controller/src/services/in-app-notices.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "file:libs/domains/agenstra/areas/notifications/controller/src/services/in-app-recipients.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "file:libs/domains/agenstra/areas/notifications/controller/src/services/in-app-viewers.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "file:libs/domains/agenstra/areas/notifications/controller/src/services/provider-notices.service.ts",
+      "type": "contains"
+    },
+    {
       "from": "project:agenstra-contributor-atlassian-backend",
       "to": "file:libs/domains/agenstra/contributors/atlassian/backend/README.md",
       "type": "contains"
@@ -107689,6 +107205,11 @@
       "type": "contains"
     },
     {
+      "from": "project:agenstra-area-notifications-console",
+      "to": "file:libs/domains/agenstra/areas/notifications/console/README.md",
+      "type": "contains"
+    },
+    {
       "from": "project:agenstra-backend-util-microvm-bridge",
       "to": "file:libs/domains/agenstra/backend/util-microvm-bridge/README.md",
       "type": "contains"
@@ -108446,6 +107967,11 @@
     {
       "from": "project:shared-shared-util-checkbox-tasks",
       "to": "file:libs/domains/shared/shared/util-checkbox-tasks/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-area-notifications-api",
+      "to": "file:libs/domains/agenstra/areas/notifications/api/README.md",
       "type": "contains"
     },
     {
@@ -115355,427 +114881,12 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_config.sync_failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_config.updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_handoff.completed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_handoff.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_handoff.delivery_failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_task_run.completed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_task_run.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_task.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_task.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent_task.updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.autonomy_updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.chat_failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.isolation_overridden",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.permission_denied",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.restarted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.sandbox_creation_failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.session_failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.started",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.stopped",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:agent.updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:attachment.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:attachment.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_message.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.canceled",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.executed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_plan.updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_session.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_session.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:chat_session.updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "webhook-event:agenstra-backend-feature-agent-controller:client_user.created",
       "type": "contains"
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
       "to": "webhook-event:agenstra-backend-feature-agent-controller:client_user.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:client.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:client.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:client.deprovision_failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:client.updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:connection.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:connection.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:connection.test_failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:connection.updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:deployment_run.completed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:deployment_run.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:deployment_workflow.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:deployment_workflow.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:deployment_workflow.updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:egress.blocked",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:egress.guard_failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:egress.observed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:egress.policy_applied",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:egress.policy_failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:environment_variable.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:environment_variable.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:environment_variable.updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:graph.build_failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:import_config.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:import_config.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:import_config.run_completed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:import_config.run_failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:import_config.updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:isolation.baseline_failed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:isolation.microvm_available",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:isolation.microvm_unavailable",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:isolation.sandbox_available",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:isolation.sandbox_kvm_available",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:isolation.sandbox_kvm_unavailable",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:isolation.sandbox_unavailable",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_node.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_node.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_node.updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_relation.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:knowledge_relation.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:message_filter.triggered",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:provider.notice",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:provider.notice_resolved",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:setting.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:setting.updated",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:ticket_automation_run.completed",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:ticket_automation_run.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:ticket.comment.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:ticket.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:ticket.deleted",
-      "type": "contains"
-    },
-    {
-      "from": "project:agenstra-backend-feature-agent-controller",
-      "to": "webhook-event:agenstra-backend-feature-agent-controller:ticket.updated",
       "type": "contains"
     },
     {
@@ -207899,6 +207010,21 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/contributor-host/console-sessions.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/socket-auth.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/contributor-host/console-sessions.service.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/contributor-host/console-sessions.service.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/clients.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/admin-action-center.controller.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/clients.service.ts",
       "type": "injects"
@@ -208581,21 +207707,6 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/gateways/vnc.gateway.ts",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/client-users.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-in-app-viewers.service.ts",
-      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/socket-auth.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-in-app-viewers.service.ts",
-      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-in-app-viewers.service.ts",
-      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/clients.service.ts",
       "type": "injects"
     },
     {
@@ -217004,6 +216115,16 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/agenstra/areas/notifications/controller/src/services/in-app-notices.service.ts",
+      "to": "file:libs/domains/agenstra/areas/notifications/controller/src/repositories/notice-recipients.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/areas/notifications/controller/src/services/in-app-recipients.service.ts",
+      "to": "file:libs/domains/agenstra/areas/notifications/controller/src/repositories/notice-recipients.repository.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/agenstra/contributors/atlassian/backend/src/services/confluence-import.service.ts",
       "to": "file:libs/domains/agenstra/contributors/atlassian/backend/src/services/confluence-relations.service.ts",
       "type": "injects"
@@ -220166,6 +219287,11 @@
     {
       "from": "file:libs/domains/forepath/backend/feature-communication-manager/src/lib/communication.module.ts",
       "to": "file:libs/domains/forepath/backend/feature-communication-manager/src/lib/services/content-report.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/contributor-host/contributor-platform.module.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/platform/configuration-notices.service.ts",
       "type": "provides"
     },
     {
@@ -230541,11 +229667,6 @@
     {
       "from": "concept:agenstra-building-the-guard-image",
       "to": "project:agenstra-backend-agent-manager",
-      "type": "documents"
-    },
-    {
-      "from": "concept:agenstra-wiring",
-      "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
     },
     {
@@ -248179,6 +247300,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-notifications-controller",
+      "to": "feature-group:area",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:agenstra-contributor-atlassian-backend",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -248671,6 +247807,21 @@
     {
       "from": "project:shared-frontend-feature-action-center",
       "to": "feature-group:feature",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-notifications-console",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-notifications-console",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-notifications-console",
+      "to": "feature-group:area",
       "type": "belongs_to"
     },
     {
@@ -249481,6 +248632,21 @@
     {
       "from": "project:shared-shared-util-checkbox-tasks",
       "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-notifications-api",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-notifications-api",
+      "to": "context:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:agenstra-area-notifications-api",
+      "to": "feature-group:api",
       "type": "belongs_to"
     },
     {

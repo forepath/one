@@ -1,12 +1,12 @@
 {
   "libs/domains/agenstra/backend/feature-agent-controller": {
     "circle": 5,
-    "constant outside constants/": 80,
+    "constant outside constants/": 76,
     "enum": 24,
     "environment variable": 67,
-    "file too long": 31,
-    "helper not named .utils.ts": 3,
-    "missing test": 44
+    "file too long": 30,
+    "helper not named .utils.ts": 2,
+    "missing test": 43
   },
   "libs/domains/agenstra/backend/feature-agent-manager": {
     "constant outside constants/": 37,

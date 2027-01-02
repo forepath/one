@@ -11,11 +11,13 @@ import {
   resolveIsolationRequest,
   runtimeForIsolationLevel,
 } from '@agenstra/containers-api';
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import { CreateAgentDto } from '@forepath/agenstra/backend/feature-agent-manager';
 import {
   BadRequestException,
   ConflictException,
   HttpException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -27,10 +29,15 @@ import { Repository } from 'typeorm';
 
 import type { ClientIsolationSummaryDto } from '../dto/client-isolation.dto';
 import { ClientIsolationSnapshotEntity } from '../entities/client-isolation-snapshot.entity';
+import type {
+  CreationIsolationEventType,
+  IsolationEventType,
+} from '../notifications/workspaces/workspaces-events.types';
 import {
-  AgenstraNotificationPublisher,
-  type IsolationHostTransitionType,
-} from '../notifications/agenstra-notification.publisher';
+  toIsolationEvent,
+  toIsolationOverrideEvent,
+  toSandboxCreationFailedEvent,
+} from '../notifications/workspaces/workspaces-events.utils';
 import { ClientsRepository } from '../repositories/clients.repository';
 
 import { ClientAgentProxyService } from './client-agent-proxy.service';
@@ -50,7 +57,7 @@ const ENHANCED_ISOLATION_LEVELS = ISOLATION_LEVELS.filter(
 );
 /** Transition events of the levels above the floor (`sandboxed` keeps its original event names). */
 const LEVEL_TRANSITIONS: Readonly<
-  Record<EnhancedIsolationLevel, { available: IsolationHostTransitionType; unavailable: IsolationHostTransitionType }>
+  Record<EnhancedIsolationLevel, { available: IsolationEventType; unavailable: IsolationEventType }>
 > = {
   sandboxed: { available: 'isolation.sandbox_available', unavailable: 'isolation.sandbox_unavailable' },
   'sandboxed-kvm': { available: 'isolation.sandbox_kvm_available', unavailable: 'isolation.sandbox_kvm_unavailable' },
@@ -144,7 +151,9 @@ export class ClientIsolationService {
     private readonly clientsRepository: ClientsRepository,
     @InjectRepository(ClientIsolationSnapshotEntity)
     private readonly snapshots: Repository<ClientIsolationSnapshotEntity>,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional()
+    @Inject(AGENSTRA_EVENTS)
+    private readonly notificationPublisher?: AgenstraEventsApi<CreationIsolationEventType | IsolationEventType>,
   ) {}
 
   /** Map a manager capability record to the workspace summary. */
@@ -358,14 +367,17 @@ export class ClientIsolationService {
       return;
     }
 
-    this.notificationPublisher?.publishAgentIsolationOverride(clientId, {
-      agentId: created.id,
-      agentName: created.name ?? null,
-      automaticSelection: plan.resolution.automaticSelection,
-      effectiveSelection: created.isolation?.level ?? plan.resolution.level,
-      selectedBy: created.isolation?.selection?.selectedBy ?? null,
-      capabilityRevision: plan.capabilities?.revision ?? null,
-    });
+    this.notificationPublisher?.publish(
+      'agent.isolation_overridden',
+      toIsolationOverrideEvent(clientId, {
+        agentId: created.id,
+        agentName: created.name ?? null,
+        automaticSelection: plan.resolution.automaticSelection,
+        effectiveSelection: created.isolation?.level ?? plan.resolution.level,
+        selectedBy: created.isolation?.selection?.selectedBy ?? null,
+        capabilityRevision: plan.capabilities?.revision ?? null,
+      }),
+    );
   }
 
   notifyCreationFailed(clientId: string, plan: CreationIsolationPlan, agentName: string, error: unknown): void {
@@ -378,13 +390,16 @@ export class ClientIsolationService {
       return;
     }
 
-    this.notificationPublisher?.publishAgentSandboxCreationFailed(clientId, {
-      agentName,
-      isolationLevel: level,
-      runtime: plan.capabilities?.levels[level]?.runtime ?? runtimeForIsolationLevel(level),
-      error: redactErrorMessage(message || 'Unknown error'),
-      occurredAt: new Date().toISOString(),
-    });
+    this.notificationPublisher?.publish(
+      'agent.sandbox_creation_failed',
+      toSandboxCreationFailedEvent(clientId, {
+        agentName,
+        isolationLevel: level,
+        runtime: plan.capabilities?.levels[level]?.runtime ?? runtimeForIsolationLevel(level),
+        error: redactErrorMessage(message || 'Unknown error'),
+        occurredAt: new Date().toISOString(),
+      }),
+    );
 
     // A failure may indicate a broken runtime: refresh the snapshot so transitions are detected.
     void this.refresh(clientId).catch(() => undefined);
@@ -462,7 +477,7 @@ export class ClientIsolationService {
     }
 
     const transitions: Array<{
-      type: IsolationHostTransitionType;
+      type: IsolationEventType;
       level: IsolationLevel;
       previousState: string | null;
     }> = [];
@@ -504,18 +519,21 @@ export class ClientIsolationService {
     for (const transition of transitions) {
       const level = capabilities.levels[transition.level];
 
-      this.notificationPublisher.publishIsolationHostTransition(transition.type, clientId, {
-        clientId,
-        clientName: client?.name ?? null,
-        level: transition.level,
-        runtime: level.runtime,
-        previousState: transition.previousState,
-        state: level.state,
-        reasonCode: level.reasonCode ?? null,
-        recommendedLevel: capabilities.recommendedLevel ?? null,
-        revision: capabilities.revision,
-        probedAt: capabilities.probedAt ?? null,
-      });
+      this.notificationPublisher.publish(
+        transition.type,
+        toIsolationEvent(clientId, {
+          clientId,
+          clientName: client?.name ?? null,
+          level: transition.level,
+          runtime: level.runtime,
+          previousState: transition.previousState,
+          state: level.state,
+          reasonCode: level.reasonCode ?? null,
+          recommendedLevel: capabilities.recommendedLevel ?? null,
+          revision: capabilities.revision,
+          probedAt: capabilities.probedAt ?? null,
+        }),
+      );
     }
   }
 

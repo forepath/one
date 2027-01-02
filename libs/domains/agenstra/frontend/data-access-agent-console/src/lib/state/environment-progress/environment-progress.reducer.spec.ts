@@ -1,4 +1,4 @@
-import { statusPatchReceived, statusSnapshotReceived } from '../notifications/notifications.actions';
+import { statusPatchReceived, statusSnapshotReceived } from '../dashboard/notifications.actions';
 
 import {
   environmentProgressReceived,

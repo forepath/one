@@ -1,12 +1,14 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   CreateEnvironmentVariableDto,
   EnvironmentVariableResponseDto,
   UpdateEnvironmentVariableDto,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { AgentManagerClient } from '../clients/agent-manager.client';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { EnvironmentVariableEventType } from '../notifications/environments/environments-events.types';
+import { toEnvironmentVariableEvent } from '../notifications/environments/environments-events.utils';
 import type { RelativeAgentManagerCall } from '../types/agent-manager-call.types';
 
 /**
@@ -19,7 +21,7 @@ export class ClientAgentEnvironmentVariablesProxyService {
 
   constructor(
     private readonly manager: AgentManagerClient,
-    private readonly notificationPublisher: AgenstraNotificationPublisher,
+    @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher: AgenstraEventsApi<EnvironmentVariableEventType>,
   ) {}
 
   private async makeRequest<T>(
@@ -84,7 +86,7 @@ export class ClientAgentEnvironmentVariablesProxyService {
       data: createDto,
     });
 
-    this.notificationPublisher.publishEnvironmentVariable('environment_variable.created', clientId, created);
+    this.notificationPublisher.publish('environment_variable.created', toEnvironmentVariableEvent(clientId, created));
 
     return created;
   }
@@ -109,7 +111,7 @@ export class ClientAgentEnvironmentVariablesProxyService {
       data: updateDto,
     });
 
-    this.notificationPublisher.publishEnvironmentVariable('environment_variable.updated', clientId, updated);
+    this.notificationPublisher.publish('environment_variable.updated', toEnvironmentVariableEvent(clientId, updated));
 
     return updated;
   }
@@ -126,10 +128,13 @@ export class ClientAgentEnvironmentVariablesProxyService {
       url: `/${id}`,
     });
 
-    this.notificationPublisher.publishEnvironmentVariable('environment_variable.deleted', clientId, {
-      id,
-      agentId,
-    });
+    this.notificationPublisher.publish(
+      'environment_variable.deleted',
+      toEnvironmentVariableEvent(clientId, {
+        id,
+        agentId,
+      }),
+    );
   }
 
   /**

@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   AGENT_HANDOFF_CHAT_SESSION_KIND,
   AGENT_HANDOFF_LIMITS,
@@ -12,6 +13,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -30,7 +32,8 @@ import { getAgentTaskRunMaxHandoffs } from '../constants/agent-tasks.constants';
 import { AgentHandoffEntity } from '../entities/agent-handoff.entity';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { AgentTaskEntity } from '../entities/agent-task.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { AgentTaskEventType } from '../notifications/agent-tasks/agent-tasks-events.types';
+import { toAgentHandoffEvent } from '../notifications/agent-tasks/agent-tasks-events.utils';
 import { agentHandoffEntityToSummary } from '../utils/agent-handoff-mappers';
 import { enqueueAgentHandoff } from '../utils/agent-handoff-queue.utils';
 import { assertValidPreferredModel } from '../utils/preferred-model.utils';
@@ -70,7 +73,7 @@ export class AgentHandoffsService {
     private readonly agentProxy: ClientAgentProxyService,
     private readonly chatsProxy: ClientAgentChatsProxyService,
     @Optional() private readonly jobs?: JobEnqueuer,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<AgentTaskEventType>,
   ) {}
 
   /** Other agents of the workspace (the controller only knows workspace agents by their stored credentials). */
@@ -180,7 +183,7 @@ export class AgentHandoffsService {
       });
     }
 
-    this.notificationPublisher?.publishAgentHandoff('agent_handoff.created', saved);
+    this.notificationPublisher?.publish('agent_handoff.created', toAgentHandoffEvent(saved));
 
     try {
       await enqueueAgentHandoff(this.jobs, { handoffId: saved.id });
@@ -338,7 +341,7 @@ export class AgentHandoffsService {
 
     const answered = { ...handoff, ...patch } as AgentHandoffEntity;
 
-    this.notificationPublisher?.publishAgentHandoff('agent_handoff.completed', answered);
+    this.notificationPublisher?.publish('agent_handoff.completed', toAgentHandoffEvent(answered));
 
     return agentHandoffEntityToSummary(answered);
   }

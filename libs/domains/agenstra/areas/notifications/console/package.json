@@ -1,0 +1,13 @@
+{
+  "name": "@agenstra/notifications-console",
+  "version": "0.0.1",
+  "private": true,
+  "license": "BUSL-1.1",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@agenstra/notifications-api": "*",
+    "@forepath/agenstra/frontend/util-contributor-host": "*",
+    "@forepath/notification-delivery-api": "*",
+    "@forepath/shared/frontend/util-contributor-ui": "*"
+  }
+}

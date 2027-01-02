@@ -3,6 +3,7 @@ import { BadRequestException, ConflictException, ForbiddenException, NotFoundExc
 import type { DeploymentConnectionEntity } from '../entities/deployment-connection.entity';
 import type { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { StatisticsEntityType } from '../entities/statistics-entity-event.entity';
+import { toDeploymentWorkflowEvent } from '../notifications/deployments/deployments-events.utils';
 
 import {
   DEPLOYMENT_AGENT_WORKFLOWS_MAX,
@@ -139,7 +140,7 @@ describe('DeploymentWorkflowsService', () => {
       upsertSafe: jest.fn().mockResolvedValue(undefined),
       deleteSafe: jest.fn().mockResolvedValue(undefined),
     };
-    publisher = { publishDeploymentWorkflow: jest.fn() };
+    publisher = { publish: jest.fn() };
     service = new DeploymentWorkflowsService(
       workflowRepo as never,
       runRepo as never,
@@ -199,7 +200,7 @@ describe('DeploymentWorkflowsService', () => {
         'deployment-workflows',
         expect.objectContaining({ id: WORKFLOW_ID, clientId: CLIENT_ID }),
       );
-      expect(publisher.publishDeploymentWorkflow).toHaveBeenCalledWith('deployment_workflow.created', summary);
+      expect(publisher.publish).toHaveBeenCalledWith('deployment_workflow.created', toDeploymentWorkflowEvent(summary));
       expect(statistics.recordEntityCreated).toHaveBeenCalledWith(
         StatisticsEntityType.DEPLOYMENT_WORKFLOW,
         WORKFLOW_ID,
@@ -304,7 +305,7 @@ describe('DeploymentWorkflowsService', () => {
         expect.objectContaining({ where: { id: WORKFLOW_ID, clientId: CLIENT_ID } }),
       );
       expect(summary).toEqual(expect.objectContaining({ enabled: false, name: 'Renamed' }));
-      expect(publisher.publishDeploymentWorkflow).toHaveBeenCalledWith('deployment_workflow.updated', summary);
+      expect(publisher.publish).toHaveBeenCalledWith('deployment_workflow.updated', toDeploymentWorkflowEvent(summary));
       expect(statistics.recordEntityUpdated).toHaveBeenCalledWith(
         StatisticsEntityType.DEPLOYMENT_WORKFLOW,
         WORKFLOW_ID,
@@ -430,7 +431,7 @@ describe('DeploymentWorkflowsService', () => {
       expect(summary).toEqual(expect.objectContaining({ approvalStatus: 'approved', createdBy: 'agent' }));
       expect(realtime.emitWorkflowUpsert).toHaveBeenCalledWith(summary);
       expect(searchIndex.upsertSafe).toHaveBeenCalledWith('deployment-workflows', expect.anything());
-      expect(publisher.publishDeploymentWorkflow).toHaveBeenCalledWith('deployment_workflow.updated', summary);
+      expect(publisher.publish).toHaveBeenCalledWith('deployment_workflow.updated', toDeploymentWorkflowEvent(summary));
       expect(statistics.recordEntityUpdated).toHaveBeenCalledWith(
         StatisticsEntityType.DEPLOYMENT_WORKFLOW,
         WORKFLOW_ID,
@@ -463,7 +464,7 @@ describe('DeploymentWorkflowsService', () => {
         expect.objectContaining({ approvalStatus: 'approved' }),
       );
       expect(workflowRepo.update).not.toHaveBeenCalled();
-      expect(publisher.publishDeploymentWorkflow).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
       expect(statistics.recordEntityUpdated).not.toHaveBeenCalled();
     });
   });
@@ -475,9 +476,9 @@ describe('DeploymentWorkflowsService', () => {
     expect(realtime.emitWorkflowRemoved).toHaveBeenCalledWith({ clientId: CLIENT_ID, workflowId: WORKFLOW_ID });
     expect(searchIndex.deleteSafe).toHaveBeenCalledWith('deployment-workflows', WORKFLOW_ID);
     expect(searchIndex.deleteSafe).toHaveBeenCalledWith('deployment-runs', 'run-1');
-    expect(publisher.publishDeploymentWorkflow).toHaveBeenCalledWith(
+    expect(publisher.publish).toHaveBeenCalledWith(
       'deployment_workflow.deleted',
-      expect.objectContaining({ id: WORKFLOW_ID }),
+      expect.objectContaining({ data: expect.objectContaining({ id: WORKFLOW_ID }) }),
     );
     expect(statistics.recordEntityDeleted).toHaveBeenCalledWith(
       StatisticsEntityType.DEPLOYMENT_WORKFLOW,
@@ -681,7 +682,7 @@ describe('DeploymentWorkflowsService', () => {
       );
       expect(realtime.emitWorkflowUpsert).toHaveBeenCalledWith(summary);
       expect(searchIndex.upsertSafe).toHaveBeenCalled();
-      expect(publisher.publishDeploymentWorkflow).toHaveBeenCalledWith('deployment_workflow.created', summary);
+      expect(publisher.publish).toHaveBeenCalledWith('deployment_workflow.created', toDeploymentWorkflowEvent(summary));
       expect(statistics.recordEntityCreated).toHaveBeenCalledWith(
         StatisticsEntityType.DEPLOYMENT_WORKFLOW,
         WORKFLOW_ID,
@@ -802,9 +803,9 @@ describe('DeploymentWorkflowsService', () => {
       expect(workflowRepo.delete).toHaveBeenCalledWith({ id: WORKFLOW_ID, clientId: CLIENT_ID });
       expect(realtime.emitWorkflowRemoved).toHaveBeenCalledWith({ clientId: CLIENT_ID, workflowId: WORKFLOW_ID });
       expect(searchIndex.deleteSafe).toHaveBeenCalledWith('deployment-runs', 'run-1');
-      expect(publisher.publishDeploymentWorkflow).toHaveBeenCalledWith(
+      expect(publisher.publish).toHaveBeenCalledWith(
         'deployment_workflow.deleted',
-        expect.objectContaining({ id: WORKFLOW_ID }),
+        expect.objectContaining({ data: expect.objectContaining({ id: WORKFLOW_ID }) }),
       );
       expect(statistics.recordEntityDeleted).toHaveBeenCalledWith(
         StatisticsEntityType.DEPLOYMENT_WORKFLOW,

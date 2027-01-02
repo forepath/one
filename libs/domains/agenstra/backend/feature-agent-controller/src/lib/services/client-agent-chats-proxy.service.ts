@@ -1,12 +1,14 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   ChatSessionResponseDto,
   CreateChatSessionDto,
   UpdateChatSessionDto,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { AgentManagerClient } from '../clients/agent-manager.client';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { ChatSessionEventType } from '../notifications/chat/chat-events.types';
+import { toChatSessionEvent } from '../notifications/chat/chat-events.utils';
 import type { RelativeAgentManagerCall } from '../types/agent-manager-call.types';
 
 export type ChatSessionMessageResponse = {
@@ -28,7 +30,7 @@ export class ClientAgentChatsProxyService {
 
   constructor(
     private readonly manager: AgentManagerClient,
-    private readonly notificationPublisher: AgenstraNotificationPublisher,
+    @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher: AgenstraEventsApi<ChatSessionEventType>,
   ) {}
 
   private async makeRequest<T>(
@@ -72,7 +74,7 @@ export class ClientAgentChatsProxyService {
       data: createDto,
     });
 
-    this.notificationPublisher.publishChatSession('chat_session.created', clientId, created);
+    this.notificationPublisher.publish('chat_session.created', toChatSessionEvent(clientId, created));
 
     return created;
   }
@@ -102,7 +104,7 @@ export class ClientAgentChatsProxyService {
       data: updateDto,
     });
 
-    this.notificationPublisher.publishChatSession('chat_session.updated', clientId, updated);
+    this.notificationPublisher.publish('chat_session.updated', toChatSessionEvent(clientId, updated));
 
     return updated;
   }
@@ -116,10 +118,13 @@ export class ClientAgentChatsProxyService {
       url: `/${chatId}`,
     });
 
-    this.notificationPublisher.publishChatSession('chat_session.deleted', clientId, {
-      id: chatId,
-      agentId,
-    });
+    this.notificationPublisher.publish(
+      'chat_session.deleted',
+      toChatSessionEvent(clientId, {
+        id: chatId,
+        agentId,
+      }),
+    );
   }
 
   /**

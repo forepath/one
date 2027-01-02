@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
 import {
   CreateEnvironmentVariableDto,
   EnvironmentVariableResponseDto,
@@ -9,7 +10,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import axios, { AxiosError } from 'axios';
 
 import { AgentManagerClient } from '../clients/agent-manager.client';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import { toEnvironmentVariableEvent } from '../notifications/environments/environments-events.utils';
 import { ClientsRepository } from '../repositories/clients.repository';
 
 import { ClientAgentEnvironmentVariablesProxyService } from './client-agent-environment-variables-proxy.service';
@@ -50,7 +51,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
     findByIdOrThrow: jest.fn(),
   };
   const mockNotificationPublisher = {
-    publishEnvironmentVariable: jest.fn(),
+    publish: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -67,7 +68,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
           useValue: mockClientsRepository,
         },
         {
-          provide: AgenstraNotificationPublisher,
+          provide: AGENSTRA_EVENTS,
           useValue: mockNotificationPublisher,
         },
       ],
@@ -181,10 +182,9 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
           data: createDto,
         }),
       );
-      expect(mockNotificationPublisher.publishEnvironmentVariable).toHaveBeenCalledWith(
+      expect(mockNotificationPublisher.publish).toHaveBeenCalledWith(
         'environment_variable.created',
-        mockClientId,
-        mockEnvironmentVariable,
+        toEnvironmentVariableEvent(mockClientId, mockEnvironmentVariable),
       );
     });
   });
@@ -217,10 +217,9 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
           data: updateDto,
         }),
       );
-      expect(mockNotificationPublisher.publishEnvironmentVariable).toHaveBeenCalledWith(
+      expect(mockNotificationPublisher.publish).toHaveBeenCalledWith(
         'environment_variable.updated',
-        mockClientId,
-        updatedEnvVar,
+        toEnvironmentVariableEvent(mockClientId, updatedEnvVar),
       );
     });
   });
@@ -241,13 +240,12 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
           url: expect.stringContaining(`/api/agents/${mockAgentId}/environment/${mockEnvVarId}`),
         }),
       );
-      expect(mockNotificationPublisher.publishEnvironmentVariable).toHaveBeenCalledWith(
+      expect(mockNotificationPublisher.publish).toHaveBeenCalledWith(
         'environment_variable.deleted',
-        mockClientId,
-        {
+        toEnvironmentVariableEvent(mockClientId, {
           id: mockEnvVarId,
           agentId: mockAgentId,
-        },
+        }),
       );
     });
   });

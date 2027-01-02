@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import type {
   DeploymentPipelineProvider,
   DeploymentProviderConnection,
@@ -21,6 +22,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -33,7 +35,8 @@ import { DEPLOYMENT_RUNS_DEFAULT_LIMIT, DEPLOYMENT_RUNS_MAX_LIMIT } from '../dto
 import { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import type { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { StatisticsEntityType } from '../entities/statistics-entity-event.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { DeploymentEventType } from '../notifications/deployments/deployments-events.types';
+import { toDeploymentRunEvent } from '../notifications/deployments/deployments-events.utils';
 import { mapDeploymentRunToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
@@ -130,7 +133,9 @@ export class DeploymentRunsService {
     private readonly statisticsService: StatisticsService,
     private readonly sources: AgentDeploymentSourcesService,
     @Optional() private readonly searchIndex?: AgenstraSearchIndexService,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional()
+    @Inject(AGENSTRA_EVENTS)
+    private readonly notificationPublisher?: AgenstraEventsApi<DeploymentEventType>,
   ) {}
 
   // --- workspace users -------------------------------------------------------------------------------------
@@ -482,7 +487,7 @@ export class DeploymentRunsService {
     const summary = this.toSummary(saved);
 
     this.publishRun(saved, summary);
-    this.notificationPublisher?.publishDeploymentRun('deployment_run.created', summary);
+    this.notificationPublisher?.publish('deployment_run.created', toDeploymentRunEvent(summary));
     this.statisticsService
       .recordEntityCreated(
         StatisticsEntityType.DEPLOYMENT_RUN,
@@ -859,7 +864,7 @@ export class DeploymentRunsService {
 
     if (isDeploymentRunActive(previousStatus) && !isDeploymentRunActive(run.status)) {
       recordDeploymentRunCompleted(run.conclusion);
-      this.notificationPublisher?.publishDeploymentRun('deployment_run.completed', summary);
+      this.notificationPublisher?.publish('deployment_run.completed', toDeploymentRunEvent(summary));
     }
 
     return true;

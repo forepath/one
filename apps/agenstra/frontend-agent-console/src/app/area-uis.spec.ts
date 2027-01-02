@@ -9,6 +9,8 @@ describe('AREA_UIS', () => {
   });
 
   it('name themselves', () => {
-    expect(AREA_UIS.map(({ key, displayName }) => [key, displayName?.()])).toEqual([]);
+    expect(AREA_UIS.map(({ key, displayName }) => [key, displayName?.()])).toEqual([
+      ['notifications', 'Notifications'],
+    ]);
   });
 });

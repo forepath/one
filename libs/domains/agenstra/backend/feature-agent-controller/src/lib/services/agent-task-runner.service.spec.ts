@@ -6,7 +6,6 @@ import type { AgentHandoffEntity } from '../entities/agent-handoff.entity';
 import type { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import type { AgentTaskEntity } from '../entities/agent-task.entity';
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
-import type { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 
 import type { AgentTaskChatSyncService } from './agent-task-chat-sync.service';
 import { AgentTaskRunnerService } from './agent-task-runner.service';
@@ -80,7 +79,7 @@ describe('AgentTaskRunnerService', () => {
   let handoffs: ReturnType<typeof table<AgentHandoffEntity>>;
   let remoteChat: { sendChatStreaming: jest.Mock };
   let tasks: { emitTaskUpsert: jest.Mock };
-  let publisher: { publishAgentTaskRun: jest.Mock; publishAgentHandoff: jest.Mock };
+  let publisher: { publish: jest.Mock };
   let chatSync: { emitLiveRunUpdate: jest.Mock };
   let queue: { name: string; getJob: jest.Mock; add: jest.Mock };
   let runner: AgentTaskRunnerService;
@@ -200,7 +199,7 @@ describe('AgentTaskRunnerService', () => {
       getJob: jest.fn().mockResolvedValue(undefined),
       add: jest.fn().mockResolvedValue(undefined),
     };
-    publisher = { publishAgentTaskRun: jest.fn(), publishAgentHandoff: jest.fn() };
+    publisher = { publish: jest.fn() };
     runner = new AgentTaskRunnerService(
       taskRepo as unknown as Repository<AgentTaskEntity>,
       runs as unknown as Repository<AgentTaskRunEntity>,
@@ -209,7 +208,7 @@ describe('AgentTaskRunnerService', () => {
       tasks as unknown as AgentTasksService,
       chatSync as unknown as AgentTaskChatSyncService,
       new JobEnqueuer([queue as unknown as Queue]),
-      publisher as unknown as AgenstraNotificationPublisher,
+      publisher as never,
     );
   });
 
@@ -288,14 +287,14 @@ describe('AgentTaskRunnerService', () => {
       );
       expect(taskRepo.update).toHaveBeenLastCalledWith({ id: taskId }, { lastRunStatus: 'succeeded' });
       expect(chatSync.emitLiveRunUpdate).toHaveBeenCalledTimes(2);
-      // The publisher maps the payload synchronously; the run object itself moves on afterwards.
-      expect(publisher.publishAgentTaskRun.mock.calls.map(([type]) => type)).toEqual([
+      // The event is built at once; the run object itself moves on afterwards.
+      expect(publisher.publish.mock.calls.map(([type]) => type)).toEqual([
         'agent_task_run.created',
         'agent_task_run.completed',
       ]);
-      expect(publisher.publishAgentTaskRun).toHaveBeenLastCalledWith(
+      expect(publisher.publish).toHaveBeenLastCalledWith(
         'agent_task_run.completed',
-        expect.objectContaining({ id: 'run-1', taskId, status: 'succeeded' }),
+        expect.objectContaining({ data: expect.objectContaining({ id: 'run-1', taskId, status: 'succeeded' }) }),
       );
     });
 
@@ -631,14 +630,16 @@ describe('AgentTaskRunnerService', () => {
 
     expect(handoffs.rows[0].deliveryFailureMessage).toContain('ended before the response arrived');
     expect(handoffs.rows[1].deliveryFailureMessage).toBeNull();
-    expect(publisher.publishAgentTaskRun).toHaveBeenCalledWith(
+    expect(publisher.publish).toHaveBeenCalledWith(
       'agent_task_run.completed',
-      expect.objectContaining({ status: 'failed' }),
+      expect.objectContaining({ data: expect.objectContaining({ status: 'failed' }) }),
     );
-    expect(publisher.publishAgentHandoff).toHaveBeenCalledTimes(1);
-    expect(publisher.publishAgentHandoff).toHaveBeenCalledWith(
+    const types = publisher.publish.mock.calls.map(([type]) => type);
+
+    expect(types.filter((type) => type.startsWith('agent_handoff.'))).toHaveLength(1);
+    expect(publisher.publish).toHaveBeenCalledWith(
       'agent_handoff.delivery_failed',
-      expect.objectContaining({ id: handoffs.rows[0].id }),
+      expect.objectContaining({ data: expect.objectContaining({ id: handoffs.rows[0].id }) }),
     );
   });
 

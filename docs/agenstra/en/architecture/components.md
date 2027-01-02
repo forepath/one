@@ -168,6 +168,25 @@ This document provides a detailed breakdown of all system components, their resp
 
 Other areas inject interfaces such as `CONTAINERS`, `CONTAINER_EXEC` and `HOST_ISOLATION`, never these classes.
 
+### Notifications
+
+**Location**: `libs/domains/agenstra/areas/notifications`
+
+**Purpose**: The one place where the agent controller announces what happened. An area of its own with three libraries:
+
+- `@agenstra/notifications-api` - Interfaces and the type of a rule for notices
+- `@agenstra/notifications-controller` - Registered in the agent controller (`apps/agenstra/backend-agent-controller/src/areas.ts`)
+- `@agenstra/notifications-console` - Words for the notices of providers, registered in the agent console
+
+**Key Components**:
+
+- `AgenstraEventsService` - Sends an event to webhooks, the notification center and the action center
+- `InAppNoticesService`, `InAppRecipientsService`, `InAppViewersService` - Turn events into notices, find who gets them and who may listen
+- `ProviderNoticesService` - Notices that providers for servers and imports send
+- `IdentityEventsService`, `IdentityEmailsService` - Events and emails of accounts and workspace members
+
+Other areas inject the interfaces `AGENSTRA_EVENTS` and `PROVIDER_NOTICES`, never these classes. What an event contains and whether it becomes a notice is up to the area it comes from: `lib/notifications/<area>` in the feature library has the names, the contents and the rules until those areas are libraries of their own.
+
 ## Frontend Libraries
 
 ### Feature Agent Console

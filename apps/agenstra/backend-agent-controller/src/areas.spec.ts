@@ -13,6 +13,7 @@ describe('AREAS', () => {
     expect(set.leftOut).toEqual([]);
     expect(AREAS.map(({ key, kind }) => `${kind} ${key}`)).toEqual([
       'area settings',
+      'area notifications',
       'area notification-delivery',
       'area search-index',
     ]);

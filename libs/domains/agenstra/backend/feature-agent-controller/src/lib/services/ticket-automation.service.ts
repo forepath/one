@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   normalizeAgentContentWriteOperations,
   normalizeAgentDeploymentOperations,
@@ -38,7 +39,8 @@ import {
 } from '../entities/ticket-automation.enums';
 import { TicketEntity } from '../entities/ticket.entity';
 import { TicketActionType, TicketActorType, TicketStatus } from '../entities/ticket.enums';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { TicketAutomationRunEventType } from '../notifications/tickets/tickets-events.types';
+import { toTicketAutomationRunEvent } from '../notifications/tickets/tickets-events.utils';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { recordAutomationRunFinished } from '../utils/agenstra-metrics.utils';
 import { assertAgentGrantPatScopes } from '../utils/agent-grant-scopes.utils';
@@ -114,7 +116,9 @@ export class TicketAutomationService {
     private readonly ticketAutomationChatSync: TicketAutomationChatSyncService,
     @Inject(forwardRef(() => TicketsService))
     private readonly ticketsService: TicketsService,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional()
+    @Inject(AGENSTRA_EVENTS)
+    private readonly notificationPublisher?: AgenstraEventsApi<TicketAutomationRunEventType>,
   ) {}
 
   private async assertTicketAccess(ticketId: string, req?: RequestWithUser): Promise<TicketEntity> {
@@ -699,7 +703,7 @@ export class TicketAutomationService {
       this.mapRun(run),
     );
     this.ticketAutomationChatSync.emitLiveRunUpdateFromEntity(run);
-    this.notificationPublisher?.publishTicketAutomationRun('ticket_automation_run.completed', run);
+    this.notificationPublisher?.publish('ticket_automation_run.completed', toTicketAutomationRunEvent(run));
     const autoFresh = await this.automationRepo.findOne({ where: { ticketId } });
 
     if (autoFresh) {

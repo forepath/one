@@ -1,5 +1,4 @@
 import {
-  AgenstraNotificationsModule,
   AgenstraSearchModule,
   AgenstraUpdatesModule,
   ClientsModule,
@@ -26,7 +25,6 @@ export class ControllerQueueModule {
       jobs: CONTROLLER_JOBS,
       registeredJobs: queueJobs,
       imports: [
-        AgenstraNotificationsModule,
         AgenstraUpdatesModule,
         AgenstraSearchModule,
         forwardRef(() => ClientsModule),

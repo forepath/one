@@ -1,3 +1,4 @@
+import { PROVIDER_NOTICES } from '@agenstra/notifications-api';
 import { GitRepositorySetupMode } from '@forepath/agenstra/backend/feature-agent-manager';
 import { AuthenticationType, ClientEntity } from '@forepath/identity/backend';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
@@ -86,6 +87,7 @@ describe('ProvisioningService', () => {
     findByClientId: jest.fn(),
     update: jest.fn(),
   };
+  const mockNotify = jest.fn();
   const mockStatisticsService = {
     recordEntityCreated: jest.fn().mockResolvedValue(undefined),
     recordEntityDeleted: jest.fn().mockResolvedValue(undefined),
@@ -118,6 +120,10 @@ describe('ProvisioningService', () => {
         {
           provide: StatisticsService,
           useValue: mockStatisticsService,
+        },
+        {
+          provide: PROVIDER_NOTICES,
+          useValue: { createSink: () => mockNotify },
         },
       ],
     }).compile();
@@ -499,7 +505,7 @@ describe('ProvisioningService', () => {
 
       expect(mockProvisioningReferencesRepository.findByClientId).toHaveBeenCalledWith('client-uuid');
       expect(mockProvisioningProviderFactory.hasProvider).toHaveBeenCalledWith('hetzner');
-      expect(mockProvider.deleteServer).toHaveBeenCalledWith('server-123', { notify: expect.any(Function) });
+      expect(mockProvider.deleteServer).toHaveBeenCalledWith('server-123', { notify: mockNotify });
       expect(mockClientsService.remove).toHaveBeenCalledWith('client-uuid', undefined, undefined, true);
     });
 

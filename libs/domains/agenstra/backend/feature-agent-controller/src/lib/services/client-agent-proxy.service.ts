@@ -3,6 +3,7 @@ import {
   isIsolationLevel,
   ISOLATION_RUNTIME_FAILURE_CODE,
 } from '@agenstra/containers-api';
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   AgentEgressDetailsDto,
   AgentEgressEventsPageDto,
@@ -16,14 +17,15 @@ import {
   UpdateAgentDto,
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import { ClientAgentCredentialsService } from '@forepath/identity/backend';
-import { Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import type { AxiosError } from 'axios';
 
 import { AgentManagerClient } from '../clients/agent-manager.client';
 import { LONG_CALL_TIMEOUT_MS } from '../constants/agent-manager.constants';
 import type { ClientPingResponseDto } from '../dto/client-ping-response.dto';
 import { StatisticsEntityType } from '../entities/statistics-entity-event.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { AgentEventType } from '../notifications/agents/agents-events.types';
+import { toAgentEvent } from '../notifications/agents/agents-events.utils';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
   matchesInMemoryListSearch,
@@ -53,7 +55,7 @@ export class ClientAgentProxyService {
     private readonly statisticsService: StatisticsService,
     private readonly searchIndex: AgenstraSearchIndexService,
     @Optional() private readonly membership?: ClientAgentMembershipService,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<AgentEventType>,
     @Optional() private readonly graphChanges?: WorkspaceGraphChangeNotifierService,
     @Optional() private readonly managerStates?: AgentManagerInstanceScrapeService,
   ) {}
@@ -354,7 +356,7 @@ export class ClientAgentProxyService {
           userId,
         )
         .catch(() => undefined);
-      this.notificationPublisher?.publishAgent('agent.created', clientId, result);
+      this.notificationPublisher?.publish('agent.created', toAgentEvent(clientId, result));
     }
 
     this.graphChanges?.notify(clientId, 'agent.created');
@@ -394,7 +396,7 @@ export class ClientAgentProxyService {
         userId,
       )
       .catch(() => undefined);
-    this.notificationPublisher?.publishAgent('agent.updated', clientId, result);
+    this.notificationPublisher?.publish('agent.updated', toAgentEvent(clientId, result));
     this.graphChanges?.notify(clientId, 'agent.updated');
 
     return result;
@@ -414,7 +416,7 @@ export class ClientAgentProxyService {
     // Cleanup stored credentials for this client/agent pair
     await this.clientAgentCredentialsService.deleteCredentials(clientId, agentId);
     this.membership?.forget(clientId, agentId);
-    this.notificationPublisher?.publishAgent('agent.deleted', clientId, { id: agentId, clientId });
+    this.notificationPublisher?.publish('agent.deleted', toAgentEvent(clientId, { id: agentId }));
     this.graphChanges?.notify(clientId, 'agent.deleted');
   }
 
@@ -430,11 +432,7 @@ export class ClientAgentProxyService {
       url: `/${agentId}/start`,
     });
 
-    this.notificationPublisher?.publishAgent(
-      'agent.started',
-      clientId,
-      result?.id ? result : { id: agentId, clientId },
-    );
+    this.notificationPublisher?.publish('agent.started', toAgentEvent(clientId, result?.id ? result : { id: agentId }));
 
     return result;
   }
@@ -451,11 +449,7 @@ export class ClientAgentProxyService {
       url: `/${agentId}/stop`,
     });
 
-    this.notificationPublisher?.publishAgent(
-      'agent.stopped',
-      clientId,
-      result?.id ? result : { id: agentId, clientId },
-    );
+    this.notificationPublisher?.publish('agent.stopped', toAgentEvent(clientId, result?.id ? result : { id: agentId }));
 
     return result;
   }
@@ -472,10 +466,9 @@ export class ClientAgentProxyService {
       url: `/${agentId}/restart`,
     });
 
-    this.notificationPublisher?.publishAgent(
+    this.notificationPublisher?.publish(
       'agent.restarted',
-      clientId,
-      result?.id ? result : { id: agentId, clientId },
+      toAgentEvent(clientId, result?.id ? result : { id: agentId }),
     );
 
     return result;

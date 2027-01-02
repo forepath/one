@@ -1,11 +1,13 @@
-import type { ExternalContextImportProvider } from '@forepath/agenstra/backend/util-contributor-host';
+import { PROVIDER_NOTICES, type ProviderNoticesApi } from '@agenstra/notifications-api';
+import type {
+  ExternalContextImportProvider,
+  ProviderNotifySink,
+} from '@forepath/agenstra/backend/util-contributor-host';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ExternalImportProviderFactory } from '../providers/external-import-provider.factory';
 import { CONTEXT_IMPORT_PROVIDERS } from '../providers/external-import-provider.tokens';
-import { createProviderNotifySink } from '../providers/provider-notice';
 
 import { ExternalImportConfigService } from './external-import-config.service';
 
@@ -19,7 +21,7 @@ export class ContextImportOrchestratorService {
     @Inject(CONTEXT_IMPORT_PROVIDERS)
     private readonly importProviderFactory: ExternalImportProviderFactory,
     private readonly configService: ExternalImportConfigService,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() @Inject(PROVIDER_NOTICES) private readonly providerNotices?: ProviderNoticesApi<ProviderNotifySink>,
   ) {}
 
   async runConfigById(configId: string, itemBudget = DEFAULT_ITEM_BUDGET): Promise<void> {
@@ -90,6 +92,6 @@ export class ContextImportOrchestratorService {
   }
 
   private notifySink(provider: ExternalContextImportProvider, config: ExternalImportConfigEntity) {
-    return createProviderNotifySink(this.notificationPublisher, provider.getType(), { clientId: config.clientId });
+    return this.providerNotices?.createSink(provider.getType(), { clientId: config.clientId });
   }
 }

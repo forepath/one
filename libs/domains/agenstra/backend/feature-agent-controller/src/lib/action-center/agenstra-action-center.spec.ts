@@ -241,9 +241,8 @@ describe('AgenstraActionCenterRegistrar', () => {
       actor: { userId: 'u-1' },
       silence: { id: 's-1', itemType: 'agenstra.tasks.run_failed', itemId: null, audience: 'everyone', until: null },
     });
-    expect(publisher.publish).toHaveBeenCalledWith(
-      'action_center.silence.created',
-      expect.objectContaining({ silenceId: 's-1', audience: 'everyone', actorUserId: 'u-1' }),
-    );
+    expect(publisher.publish).toHaveBeenCalledWith('action_center.silence.created', {
+      data: expect.objectContaining({ silenceId: 's-1', audience: 'everyone', actorUserId: 'u-1' }),
+    });
   });
 });

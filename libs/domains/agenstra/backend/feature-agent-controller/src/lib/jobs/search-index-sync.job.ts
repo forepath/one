@@ -1,7 +1,7 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import { defineJob, type JobRunner } from '@forepath/shared/backend';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 
 export interface SearchIndexSyncPayload {
@@ -15,7 +15,7 @@ export interface SearchIndexSyncPayload {
 export class SearchIndexSyncRunner implements JobRunner<SearchIndexSyncPayload> {
   constructor(
     private readonly searchIndex: AgenstraSearchIndexService,
-    private readonly notifications: AgenstraNotificationPublisher,
+    @Inject(AGENSTRA_EVENTS) private readonly notifications: AgenstraEventsApi,
   ) {}
 
   async run({ entityType, id, action, document }: SearchIndexSyncPayload): Promise<void> {
@@ -37,11 +37,13 @@ export class SearchIndexSyncRunner implements JobRunner<SearchIndexSyncPayload> 
       await this.searchIndex.upsert(entityType, { ...document, id, entityType });
     } catch (error) {
       this.notifications.publish('search.document.sync_failed', {
-        entityType,
-        id,
-        action,
-        error: (error as Error).message,
-        failedAt: new Date().toISOString(),
+        data: {
+          entityType,
+          id,
+          action,
+          error: (error as Error).message,
+          failedAt: new Date().toISOString(),
+        },
       });
       throw error;
     }

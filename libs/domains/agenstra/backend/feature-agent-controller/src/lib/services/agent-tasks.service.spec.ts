@@ -13,7 +13,6 @@ import { In, type Repository } from 'typeorm';
 
 import type { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import type { AgentTaskEntity } from '../entities/agent-task.entity';
-import type { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import type { ClientsRepository } from '../repositories/clients.repository';
 
 import type { AgentTaskRealtimeService } from './agent-task-realtime.service';
@@ -51,7 +50,7 @@ describe('AgentTasksService', () => {
   let credentials: { findByClientAndAgent: jest.Mock };
   let realtime: { emitTaskUpsert: jest.Mock; emitTaskRemoved: jest.Mock };
   let queue: { name: string; getJob: jest.Mock; add: jest.Mock };
-  let publisher: { publishAgentTask: jest.Mock };
+  let publisher: { publish: jest.Mock };
   let service: AgentTasksService;
   const existingTask = (overrides: Partial<AgentTaskEntity> = {}): AgentTaskEntity =>
     ({
@@ -88,7 +87,7 @@ describe('AgentTasksService', () => {
       credentials as unknown as ClientAgentCredentialsRepository,
       realtime as unknown as AgentTaskRealtimeService,
       withQueue ? new JobEnqueuer([queue as unknown as Queue]) : undefined,
-      publisher as unknown as AgenstraNotificationPublisher,
+      publisher as never,
     );
 
   beforeEach(() => {
@@ -127,7 +126,7 @@ describe('AgentTasksService', () => {
       getJob: jest.fn().mockResolvedValue(undefined),
       add: jest.fn().mockResolvedValue(undefined),
     };
-    publisher = { publishAgentTask: jest.fn() };
+    publisher = { publish: jest.fn() };
     service = build();
   });
 
@@ -517,34 +516,36 @@ describe('AgentTasksService', () => {
   describe('webhooks', () => {
     it('publishes created, updated, approved and deleted tasks (user and agent paths)', async () => {
       await service.createForAgent(clientId, agentId, input);
-      expect(publisher.publishAgentTask).toHaveBeenLastCalledWith(
+      expect(publisher.publish).toHaveBeenLastCalledWith(
         'agent_task.created',
-        expect.objectContaining({ id: taskId, clientId, agentId }),
+        expect.objectContaining({ data: expect.objectContaining({ id: taskId, clientId, agentId }) }),
       );
 
       taskRepo.findOne.mockResolvedValueOnce(existingTask());
       await service.update(clientId, agentId, taskId, { enabled: false }, {} as never);
-      expect(publisher.publishAgentTask).toHaveBeenLastCalledWith(
+      expect(publisher.publish).toHaveBeenLastCalledWith(
         'agent_task.updated',
-        expect.objectContaining({ id: taskId, enabled: false }),
+        expect.objectContaining({ data: expect.objectContaining({ id: taskId, enabled: false }) }),
       );
 
       taskRepo.findOne
         .mockResolvedValueOnce(existingTask({ approvedAt: null }))
         .mockResolvedValueOnce(existingTask({ approvedAt: new Date() }));
       await service.approve(clientId, agentId, taskId, '2026-10-21T08:00:00.000Z');
-      expect(publisher.publishAgentTask).toHaveBeenLastCalledWith(
+      expect(publisher.publish).toHaveBeenLastCalledWith(
         'agent_task.updated',
-        expect.objectContaining({ approvedAt: expect.any(Date) }),
+        expect.objectContaining({
+          data: expect.objectContaining({ approvalStatus: 'approved', approvedAt: expect.any(String) }),
+        }),
       );
 
       taskRepo.findOne.mockResolvedValueOnce(existingTask());
       await service.remove(clientId, agentId, taskId, {} as never);
-      expect(publisher.publishAgentTask).toHaveBeenLastCalledWith(
+      expect(publisher.publish).toHaveBeenLastCalledWith(
         'agent_task.deleted',
-        expect.objectContaining({ id: taskId }),
+        expect.objectContaining({ data: expect.objectContaining({ id: taskId }) }),
       );
-      expect(publisher.publishAgentTask).toHaveBeenCalledTimes(4);
+      expect(publisher.publish).toHaveBeenCalledTimes(4);
     });
 
     it('does not publish when an approval lost the race against a change', async () => {
@@ -554,7 +555,7 @@ describe('AgentTasksService', () => {
       await expect(service.approve(clientId, agentId, taskId, '2026-10-21T08:00:00.000Z')).rejects.toThrow(
         ConflictException,
       );
-      expect(publisher.publishAgentTask).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
     });
   });
 

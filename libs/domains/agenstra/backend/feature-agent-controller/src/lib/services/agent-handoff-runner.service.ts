@@ -1,5 +1,6 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import type { AgentHandoffResponseStatus } from '@forepath/agenstra/shared/util-opencode-config';
-import { Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, LessThan, Repository } from 'typeorm';
 
@@ -15,7 +16,8 @@ import { getAgentTaskHandoffWaitTimeoutMs } from '../constants/agent-tasks.const
 import { AgentHandoffEntity } from '../entities/agent-handoff.entity';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { AgentTaskEventType } from '../notifications/agent-tasks/agent-tasks-events.types';
+import { toAgentHandoffEvent } from '../notifications/agent-tasks/agent-tasks-events.utils';
 import {
   buildAgentHandoffDeliveryMessage,
   buildAgentHandoffFallbackResponse,
@@ -55,7 +57,7 @@ export class AgentHandoffRunnerService {
     private readonly remoteChat: RemoteAgentsSessionService,
     private readonly chatsProxy: ClientAgentChatsProxyService,
     private readonly taskRunner: AgentTaskRunnerService,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<AgentTaskEventType>,
   ) {}
 
   /** Continue a handoff from its stored state. Re-delivered jobs never prompt the target twice. */
@@ -460,7 +462,7 @@ export class AgentHandoffRunnerService {
       const handoff = await this.handoffRepo.findOne({ where: { id: handoffId } });
 
       if (handoff) {
-        this.notificationPublisher.publishAgentHandoff(type, handoff);
+        this.notificationPublisher.publish(type, toAgentHandoffEvent(handoff));
       }
     } catch (error) {
       this.logger.warn(`Handoff ${handoffId}: ${type} notification failed: ${(error as Error).message}`);

@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   AGENT_DEPLOYMENT_REQUEST_EVENT,
   AGENT_HANDOFF_REQUEST_EVENT,
@@ -23,7 +24,7 @@ import {
 import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { createCorrelationAwareSocketIoClient } from '@forepath/shared/backend/util-http-context';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
-import { BadRequestException, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Logger, Optional } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -47,7 +48,12 @@ import type { ChatPlanContextInjectionJson } from '../entities/chat-plan.entity'
 import { FilterDropDirection } from '../entities/statistics-chat-filter-drop.entity';
 import { FilterFlagDirection } from '../entities/statistics-chat-filter-flag.entity';
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { AgentChatEventType, ChatMessageEventType } from '../notifications/chat/chat-events.types';
+import {
+  toAgentChatProblemEvent,
+  toChatMessageEvent,
+  toMessageFilterEvent,
+} from '../notifications/chat/chat-events.utils';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
 import { AgenstraAttachmentsService } from '../services/agenstra-attachments.service';
@@ -211,7 +217,8 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
     private readonly autoContextResolverService: AutoContextResolverService,
     private readonly workspaceConfigurationOverridesProxy: ClientWorkspaceConfigurationOverridesProxyService,
     private readonly agentConsoleStatusService: AgentConsoleStatusService,
-    private readonly notificationPublisher: AgenstraNotificationPublisher,
+    @Inject(AGENSTRA_EVENTS)
+    private readonly notificationPublisher: AgenstraEventsApi<AgentChatEventType | ChatMessageEventType>,
     private readonly workspaceSearchIndex: WorkspaceSearchIndexService,
     private readonly attachmentsService: AgenstraAttachmentsService,
     @Optional() private readonly agentContextRequests?: AgentContextRequestHandlerService,
@@ -494,22 +501,31 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
             code === 'ACP_PERMISSION_DENIED' ||
             (typeof message === 'string' && message.includes('permission denied'))
           ) {
-            this.notificationPublisher.publishAgentPermissionDenied(currentClientId, {
-              agentId: lastAgentId,
-              message,
-            });
+            this.notificationPublisher.publish(
+              'agent.permission_denied',
+              toAgentChatProblemEvent(currentClientId, {
+                agentId: lastAgentId,
+                message,
+              }),
+            );
           } else if (code === 'AGENT_SESSION_FAILED' || code === 'ACP_SESSION_FAILED') {
-            this.notificationPublisher.publishAgentSessionFailed(currentClientId, {
-              agentId: lastAgentId,
-              message,
-              code,
-            });
+            this.notificationPublisher.publish(
+              'agent.session_failed',
+              toAgentChatProblemEvent(currentClientId, {
+                agentId: lastAgentId,
+                message,
+                code,
+              }),
+            );
           } else if (code === 'CHAT_ERROR') {
-            this.notificationPublisher.publishAgentChatFailed(currentClientId, {
-              agentId: lastAgentId,
-              message,
-              code,
-            });
+            this.notificationPublisher.publish(
+              'agent.chat_failed',
+              toAgentChatProblemEvent(currentClientId, {
+                agentId: lastAgentId,
+                message,
+                code,
+              }),
+            );
           }
         } else if (event === 'chatEnhanceResult' && currentClientId && lastAgentId && args.length > 0) {
           const data = args[0] as { success?: boolean; data?: Record<string, unknown> };
@@ -566,14 +582,17 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
               .recordChatOutput(currentClientId, lastAgentId, wordCount, charCount, userId, undefined, usage)
               .catch(() => undefined);
 
-            this.notificationPublisher.publishChatMessage(currentClientId, {
-              agentId: lastAgentId,
-              direction: 'outgoing',
-              source: 'agent',
-              message: text,
-              userId: userId ?? null,
-              chatId: typeof payload?.chatId === 'string' ? payload.chatId : null,
-            });
+            this.notificationPublisher.publish(
+              'chat_message.created',
+              toChatMessageEvent(currentClientId, {
+                agentId: lastAgentId,
+                direction: 'outgoing',
+                source: 'agent',
+                message: text,
+                userId: userId ?? null,
+                chatId: typeof payload?.chatId === 'string' ? payload.chatId : null,
+              }),
+            );
 
             void this.agentConsoleStatusService
               .onAgentChatActivity(
@@ -653,17 +672,20 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
               )
               .catch(() => undefined);
 
-            this.notificationPublisher.publishMessageFilterTriggered(currentClientId, {
-              agentId: lastAgentId,
-              direction: direction === FilterDropDirection.OUTGOING ? 'outgoing' : 'incoming',
-              status: 'dropped',
-              filterType: matchedFilter?.type ?? 'unknown',
-              filterDisplayName: matchedFilter?.displayName ?? 'Unknown Filter',
-              reason: matchedFilter?.reason ?? null,
-              wordCount,
-              charCount,
-              userId: userId ?? null,
-            });
+            this.notificationPublisher.publish(
+              'message_filter.triggered',
+              toMessageFilterEvent(currentClientId, {
+                agentId: lastAgentId,
+                direction: direction === FilterDropDirection.OUTGOING ? 'outgoing' : 'incoming',
+                status: 'dropped',
+                filterType: matchedFilter?.type ?? 'unknown',
+                filterDisplayName: matchedFilter?.displayName ?? 'Unknown Filter',
+                reason: matchedFilter?.reason ?? null,
+                wordCount,
+                charCount,
+                userId: userId ?? null,
+              }),
+            );
           } else if (payload?.status === 'filtered') {
             const flagDirection =
               payload.direction === 'outgoing' ? FilterFlagDirection.OUTGOING : FilterFlagDirection.INCOMING;
@@ -700,18 +722,21 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
               )
               .catch(() => undefined);
 
-            this.notificationPublisher.publishMessageFilterTriggered(currentClientId, {
-              agentId: lastAgentId,
-              direction: flagDirection === FilterFlagDirection.OUTGOING ? 'outgoing' : 'incoming',
-              status: 'filtered',
-              filterType: matchedFilter?.type ?? 'unknown',
-              filterDisplayName: matchedFilter?.displayName ?? 'Unknown Filter',
-              reason: matchedFilter?.reason ?? null,
-              wordCount,
-              charCount,
-              userId: userId ?? null,
-              messagePreview: msg || this.lastChatMessageBySocket.get(socket.id) || null,
-            });
+            this.notificationPublisher.publish(
+              'message_filter.triggered',
+              toMessageFilterEvent(currentClientId, {
+                agentId: lastAgentId,
+                direction: flagDirection === FilterFlagDirection.OUTGOING ? 'outgoing' : 'incoming',
+                status: 'filtered',
+                filterType: matchedFilter?.type ?? 'unknown',
+                filterDisplayName: matchedFilter?.displayName ?? 'Unknown Filter',
+                reason: matchedFilter?.reason ?? null,
+                wordCount,
+                charCount,
+                userId: userId ?? null,
+                messagePreview: msg || this.lastChatMessageBySocket.get(socket.id) || null,
+              }),
+            );
           }
         }
 
@@ -1639,14 +1664,17 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
         this.statisticsService
           .recordChatInput(clientId, agentId, wordCount, charCount, userInfo?.userId)
           .catch(() => undefined);
-        this.notificationPublisher.publishChatMessage(clientId, {
-          agentId,
-          direction: 'incoming',
-          source: 'user',
-          message,
-          userId: userInfo?.userId ?? null,
-          chatId: typeof chatId === 'string' ? chatId : null,
-        });
+        this.notificationPublisher.publish(
+          'chat_message.created',
+          toChatMessageEvent(clientId, {
+            agentId,
+            direction: 'incoming',
+            source: 'user',
+            message,
+            userId: userInfo?.userId ?? null,
+            chatId: typeof chatId === 'string' ? chatId : null,
+          }),
+        );
         this.lastAgentIdBySocket.set(socket.id, agentId);
         this.lastChatMessageBySocket.set(socket.id, message);
         remote.emit(event, sanitizedPayload);

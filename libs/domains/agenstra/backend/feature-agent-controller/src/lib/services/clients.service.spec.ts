@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
 import { ConfigResponseDto } from '@forepath/agenstra/backend/feature-agent-manager';
 import {
   AuthenticationType,
@@ -16,7 +17,6 @@ import { createTestPki } from '../../../../../../identity/backend/util-auth/src/
 import { CreateClientDto } from '../dto/create-client.dto';
 import { UpdateClientDto } from '../dto/update-client.dto';
 import { ProvisioningReferenceEntity } from '../entities/provisioning-reference.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { ProvisioningReferencesRepository } from '../repositories/provisioning-references.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
@@ -134,11 +134,8 @@ describe('ClientsService', () => {
           useValue: mockStatisticsService,
         },
         {
-          provide: AgenstraNotificationPublisher,
+          provide: AGENSTRA_EVENTS,
           useValue: {
-            publishClient: jest.fn(),
-            publishTicket: jest.fn(),
-            publishFilterRule: jest.fn(),
             publish: jest.fn(),
           },
         },

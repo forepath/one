@@ -168,6 +168,25 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 
 Andere Bereiche injizieren Schnittstellen wie `CONTAINERS`, `CONTAINER_EXEC` und `HOST_ISOLATION`, nie diese Klassen.
 
+### Benachrichtigungen
+
+**Speicherort**: `libs/domains/agenstra/areas/notifications`
+
+**Zweck**: Die eine Stelle, an der der Agent Controller meldet, was passiert ist. Ein eigener Bereich mit drei Bibliotheken:
+
+- `@agenstra/notifications-api` - Schnittstellen und der Typ einer Regel für Hinweise
+- `@agenstra/notifications-controller` - Im Agent Controller registriert (`apps/agenstra/backend-agent-controller/src/areas.ts`)
+- `@agenstra/notifications-console` - Texte für die Hinweise von Providern, in der Agentenkonsole registriert
+
+**Wichtige Komponenten**:
+
+- `AgenstraEventsService` - Schickt ein Ereignis an Webhooks, Benachrichtigungszentrale und Aufgabenzentrale
+- `InAppNoticesService`, `InAppRecipientsService`, `InAppViewersService` - Machen aus Ereignissen Hinweise, bestimmen die Empfänger und wer zuhören darf
+- `ProviderNoticesService` - Hinweise, die Provider für Server und Importe senden
+- `IdentityEventsService`, `IdentityEmailsService` - Ereignisse und E-Mails zu Konten und Workspace-Mitgliedern
+
+Andere Bereiche injizieren die Schnittstellen `AGENSTRA_EVENTS` und `PROVIDER_NOTICES`, nie diese Klassen. Was ein Ereignis enthält und ob daraus ein Hinweis wird, bestimmt der Bereich, aus dem es kommt: In `lib/notifications/<bereich>` der Feature-Bibliothek liegen Namen, Inhalte und Regeln, bis diese Bereiche eigene Bibliotheken sind.
+
 ## Frontend-Bibliotheken
 
 ### Feature Agent Console

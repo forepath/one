@@ -16340,10 +16340,6 @@
         <source>Plan failed</source>
         <target>Plan fehlgeschlagen</target>
       </trans-unit>
-      <trans-unit id="agenstraNotifications-providerNoticeFallback" datatype="html">
-        <source>Notice <x id="code" equiv-text="param(event, &#x27;code&#x27;)"/></source>
-        <target>Hinweis <x id="code" equiv-text="param(event, &#x27;code&#x27;)"/></target>
-      </trans-unit>
       <trans-unit id="agenstraNotifications-sandboxCreationFailedMessage" datatype="html">
         <source>The isolated environment <x id="name" equiv-text="param(event, &#x27;agentName&#x27;)"/> could not be created<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
         <target>Die isolierte Umgebung <x id="name" equiv-text="param(event, &#x27;agentName&#x27;)"/> konnte<x id="workspace" equiv-text="inWorkspace(event)"/> nicht erstellt werden.</target>
@@ -16688,14 +16684,6 @@
         <source>Module notice</source>
         <target>Modulhinweis</target>
       </trans-unit>
-      <trans-unit id="webhookEvent-provider-notice-description" datatype="html">
-        <source>A provisioning or import provider reported a notice, for example a quota that is running low.</source>
-        <target>Ein Bereitstellungs- oder Import-Provider hat einen Hinweis gemeldet, zum Beispiel ein knapp werdendes Kontingent.</target>
-      </trans-unit>
-      <trans-unit id="webhookEvent-provider-notice-label" datatype="html">
-        <source>Provider notice</source>
-        <target>Provider-Hinweis</target>
-      </trans-unit>
       <trans-unit id="identityPatScope-notifications-description" datatype="html">
         <source>Your own notification history: read, mark as read and remove</source>
         <target>Ihr eigener Benachrichtigungsverlauf: lesen, als gelesen markieren und entfernen</target>
@@ -16731,14 +16719,6 @@
       <trans-unit id="webhookEvent-addon-notice_resolved-label" datatype="html">
         <source>Module notice resolved</source>
         <target>Modulhinweis behoben</target>
-      </trans-unit>
-      <trans-unit id="webhookEvent-provider-notice_resolved-description" datatype="html">
-        <source>A provisioning or import provider reported that the cause of an earlier warning or error notice cleared.</source>
-        <target>Ein Bereitstellungs- oder Import-Provider hat gemeldet, dass der Anlass eines früheren Hinweises mit Warnung oder Fehler behoben ist.</target>
-      </trans-unit>
-      <trans-unit id="webhookEvent-provider-notice_resolved-label" datatype="html">
-        <source>Provider notice resolved</source>
-        <target>Provider-Hinweis behoben</target>
       </trans-unit>
       <trans-unit id="identityPatScope-interconnect-label" datatype="html">
         <source>Interconnect</source>

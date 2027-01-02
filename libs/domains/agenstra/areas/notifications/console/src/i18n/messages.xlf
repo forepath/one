@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="agenstraNotifications-providerNoticeFallback" datatype="html">
+        <source>Notice <x id="code" equiv-text="param(event, &#x27;code&#x27;)"/></source>
+      </trans-unit>
+      <trans-unit id="notifications-name" datatype="html">
+        <source>Notifications</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-provider-notice-description" datatype="html">
+        <source>A provisioning or import provider reported a notice, for example a quota that is running low.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-provider-notice-label" datatype="html">
+        <source>Provider notice</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-provider-notice_resolved-description" datatype="html">
+        <source>A provisioning or import provider reported that the cause of an earlier warning or error notice cleared.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-provider-notice_resolved-label" datatype="html">
+        <source>Provider notice resolved</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

@@ -2,7 +2,6 @@ import type { HostIsolationCapabilitiesDto } from '@agenstra/containers-api';
 import { BadRequestException, ConflictException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 
 import type { ClientIsolationSnapshotEntity } from '../entities/client-isolation-snapshot.entity';
-import type { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 
 import { ClientIsolationService, normalizeIsolationCapabilities, redactErrorMessage } from './client-isolation.service';
 
@@ -60,9 +59,7 @@ describe('ClientIsolationService', () => {
   let queryBuilder: Record<string, jest.Mock>;
   let snapshots: { findOne: jest.Mock; find: jest.Mock; createQueryBuilder: jest.Mock };
   let publisher: {
-    publishIsolationHostTransition: jest.Mock;
-    publishAgentIsolationOverride: jest.Mock;
-    publishAgentSandboxCreationFailed: jest.Mock;
+    publish: jest.Mock;
   };
   let service: ClientIsolationService;
   let writeSucceeds: boolean;
@@ -95,15 +92,13 @@ describe('ClientIsolationService', () => {
       createQueryBuilder: jest.fn().mockReturnValue(queryBuilder),
     };
     publisher = {
-      publishIsolationHostTransition: jest.fn(),
-      publishAgentIsolationOverride: jest.fn(),
-      publishAgentSandboxCreationFailed: jest.fn(),
+      publish: jest.fn(),
     };
     service = new ClientIsolationService(
       proxy as never,
       clientsRepository as never,
       snapshots as never,
-      publisher as unknown as AgenstraNotificationPublisher,
+      publisher as never,
     );
   });
 
@@ -281,23 +276,26 @@ describe('ClientIsolationService', () => {
         'env',
         new Error('The microvm (KVM microVM) container could not be started: no /dev/kvm'),
       );
-      expect(publisher.publishAgentSandboxCreationFailed).toHaveBeenLastCalledWith(
-        'client-1',
-        expect.objectContaining({ isolationLevel: 'microvm', runtime: 'runc' }),
+      expect(publisher.publish).toHaveBeenLastCalledWith(
+        'agent.sandbox_creation_failed',
+        expect.objectContaining({
+          clientId: 'client-1',
+          data: expect.objectContaining({ isolationLevel: 'microvm', runtime: 'runc' }),
+        }),
       );
 
-      publisher.publishAgentSandboxCreationFailed.mockClear();
+      publisher.publish.mockClear();
       service.notifyCreationFailed(
         'client-1',
         plan,
         'env',
         new BadRequestException({ statusCode: 400, message: 'reworded', code: 'E_ISOLATION_RUNTIME_FAILED' }),
       );
-      expect(publisher.publishAgentSandboxCreationFailed).toHaveBeenCalledTimes(1);
+      expect(publisher.publish).toHaveBeenCalledTimes(1);
 
-      publisher.publishAgentSandboxCreationFailed.mockClear();
+      publisher.publish.mockClear();
       service.notifyCreationFailed('client-1', plan, 'env', new ConflictException('An agent named env already exists'));
-      expect(publisher.publishAgentSandboxCreationFailed).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
     });
 
     it('publishes microvm availability and loss with its own events and records the state', async () => {
@@ -312,22 +310,22 @@ describe('ClientIsolationService', () => {
 
       await service.observe('client-1', MICROVM_READY('sha256:vm'));
 
-      expect(publisher.publishIsolationHostTransition.mock.calls.map((call) => call[0])).toEqual([
+      expect(publisher.publish.mock.calls.map((call) => call[0])).toEqual(['isolation.microvm_available']);
+      expect(publisher.publish).toHaveBeenCalledWith(
         'isolation.microvm_available',
-      ]);
-      expect(publisher.publishIsolationHostTransition).toHaveBeenCalledWith(
-        'isolation.microvm_available',
-        'client-1',
         expect.objectContaining({
-          level: 'microvm',
-          runtime: 'runc',
-          previousState: 'unsupported',
-          recommendedLevel: 'microvm',
+          clientId: 'client-1',
+          data: expect.objectContaining({
+            level: 'microvm',
+            runtime: 'runc',
+            previousState: 'unsupported',
+            recommendedLevel: 'microvm',
+          }),
         }),
       );
       expect(queryBuilder['set']).toHaveBeenCalledWith(expect.objectContaining({ microvmState: 'ready' }));
 
-      publisher.publishIsolationHostTransition.mockClear();
+      publisher.publish.mockClear();
       snapshotRow = { ...snapshotRow, revision: 'sha256:vm', microvmState: 'ready' };
 
       await service.observe(
@@ -335,9 +333,7 @@ describe('ClientIsolationService', () => {
         capabilities('ready', 'ready', 'sha256:novm', '2026-10-15T20:00:00.000Z', 'ready', 'probe-failed'),
       );
 
-      expect(publisher.publishIsolationHostTransition.mock.calls.map((call) => call[0])).toEqual([
-        'isolation.microvm_unavailable',
-      ]);
+      expect(publisher.publish.mock.calls.map((call) => call[0])).toEqual(['isolation.microvm_unavailable']);
     });
 
     it('does not publish microvm events for managers without the level', async () => {
@@ -351,7 +347,7 @@ describe('ClientIsolationService', () => {
 
       await service.observe('client-1', preMicrovmCapabilities('sha256:new'));
 
-      expect(publisher.publishIsolationHostTransition).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
       expect(queryBuilder['set']).toHaveBeenCalledWith(expect.objectContaining({ microvmState: null }));
     });
   });
@@ -470,7 +466,7 @@ describe('ClientIsolationService', () => {
       const automatic = await service.planCreation('client-1', {});
 
       service.notifyCreated('client-1', automatic, { id: 'agent-1' });
-      expect(publisher.publishAgentIsolationOverride).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
 
       const override = await service.planCreation('client-1', { isolationLevel: 'standard' });
 
@@ -479,13 +475,16 @@ describe('ClientIsolationService', () => {
         name: 'env',
         isolation: { level: 'standard', selection: { selectedBy: 'user-1' } },
       });
-      expect(publisher.publishAgentIsolationOverride).toHaveBeenCalledWith('client-1', {
-        agentId: 'agent-1',
-        agentName: 'env',
-        automaticSelection: 'sandboxed',
-        effectiveSelection: 'standard',
-        selectedBy: 'user-1',
-        capabilityRevision: 'sha256:current',
+      expect(publisher.publish).toHaveBeenCalledWith('agent.isolation_overridden', {
+        clientId: 'client-1',
+        data: {
+          agentId: 'agent-1',
+          agentName: 'env',
+          automaticSelection: 'sandboxed',
+          effectiveSelection: 'standard',
+          selectedBy: 'user-1',
+          capabilityRevision: 'sha256:current',
+        },
       });
     });
 
@@ -503,7 +502,7 @@ describe('ClientIsolationService', () => {
       const plan = await service.planCreation('client-1', {});
 
       service.notifyCreationFailed('client-1', plan, 'env', new Error("Agent with name 'env' already exists"));
-      expect(publisher.publishAgentSandboxCreationFailed).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
 
       service.notifyCreationFailed(
         'client-1',
@@ -511,9 +510,12 @@ describe('ClientIsolationService', () => {
         'env',
         new Error('The sandboxed (gVisor) container could not be started: boom'),
       );
-      expect(publisher.publishAgentSandboxCreationFailed).toHaveBeenCalledWith(
-        'client-1',
-        expect.objectContaining({ agentName: 'env', isolationLevel: 'sandboxed', runtime: 'runsc-systrap' }),
+      expect(publisher.publish).toHaveBeenCalledWith(
+        'agent.sandbox_creation_failed',
+        expect.objectContaining({
+          clientId: 'client-1',
+          data: expect.objectContaining({ agentName: 'env', isolationLevel: 'sandboxed', runtime: 'runsc-systrap' }),
+        }),
       );
     });
 
@@ -529,19 +531,22 @@ describe('ClientIsolationService', () => {
         'env',
         new Error('The sandboxed-kvm (gVisor on KVM) container could not be started: no /dev/kvm'),
       );
-      expect(publisher.publishAgentSandboxCreationFailed).toHaveBeenLastCalledWith(
-        'client-1',
-        expect.objectContaining({ isolationLevel: 'sandboxed-kvm', runtime: 'runsc-kvm' }),
+      expect(publisher.publish).toHaveBeenLastCalledWith(
+        'agent.sandbox_creation_failed',
+        expect.objectContaining({
+          clientId: 'client-1',
+          data: expect.objectContaining({ isolationLevel: 'sandboxed-kvm', runtime: 'runsc-kvm' }),
+        }),
       );
 
-      publisher.publishAgentSandboxCreationFailed.mockClear();
+      publisher.publish.mockClear();
       service.notifyCreationFailed(
         'client-1',
         plan,
         'env',
         new BadRequestException({ statusCode: 400, message: 'reworded failure', code: 'E_ISOLATION_RUNTIME_FAILED' }),
       );
-      expect(publisher.publishAgentSandboxCreationFailed).toHaveBeenCalledTimes(1);
+      expect(publisher.publish).toHaveBeenCalledTimes(1);
     });
 
     it('does not publish runtime failures of standard environments', async () => {
@@ -553,7 +558,7 @@ describe('ClientIsolationService', () => {
         'env',
         new BadRequestException({ statusCode: 400, message: 'x', code: 'E_ISOLATION_RUNTIME_FAILED' }),
       );
-      expect(publisher.publishAgentSandboxCreationFailed).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
     });
   });
 
@@ -567,11 +572,18 @@ describe('ClientIsolationService', () => {
     it('publishes sandbox availability on first observation', async () => {
       await service.observe('client-1', capabilities());
 
-      expect(publisher.publishIsolationHostTransition).toHaveBeenCalledTimes(1);
-      expect(publisher.publishIsolationHostTransition).toHaveBeenCalledWith(
+      expect(publisher.publish).toHaveBeenCalledTimes(1);
+      expect(publisher.publish).toHaveBeenCalledWith(
         'isolation.sandbox_available',
-        'client-1',
-        expect.objectContaining({ clientName: 'Workspace', level: 'sandboxed', state: 'ready', previousState: null }),
+        expect.objectContaining({
+          clientId: 'client-1',
+          data: expect.objectContaining({
+            clientName: 'Workspace',
+            level: 'sandboxed',
+            state: 'ready',
+            previousState: null,
+          }),
+        }),
       );
     });
 
@@ -586,7 +598,7 @@ describe('ClientIsolationService', () => {
       await service.observe('client-1', capabilities());
 
       expect(snapshots.createQueryBuilder).not.toHaveBeenCalled();
-      expect(publisher.publishIsolationHostTransition).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
     });
 
     it('publishes sandbox loss and runc baseline failures', async () => {
@@ -594,7 +606,7 @@ describe('ClientIsolationService', () => {
 
       await service.observe('client-1', capabilities('probe-failed', 'probe-failed', 'sha256:new'));
 
-      const types = publisher.publishIsolationHostTransition.mock.calls.map((call) => call[0]);
+      const types = publisher.publish.mock.calls.map((call) => call[0]);
 
       expect(types).toEqual(['isolation.sandbox_unavailable', 'isolation.baseline_failed']);
       expect(queryBuilder['where']).toHaveBeenCalledWith('client_id = :clientId AND revision = :revision', {
@@ -617,21 +629,23 @@ describe('ClientIsolationService', () => {
         capabilities('ready', 'ready', 'sha256:kvm', '2026-10-15T20:00:00.000Z', 'ready'),
       );
 
-      expect(publisher.publishIsolationHostTransition).toHaveBeenCalledTimes(1);
-      expect(publisher.publishIsolationHostTransition).toHaveBeenCalledWith(
+      expect(publisher.publish).toHaveBeenCalledTimes(1);
+      expect(publisher.publish).toHaveBeenCalledWith(
         'isolation.sandbox_kvm_available',
-        'client-1',
         expect.objectContaining({
-          level: 'sandboxed-kvm',
-          runtime: 'runsc-kvm',
-          state: 'ready',
-          previousState: 'unsupported',
-          recommendedLevel: 'sandboxed-kvm',
+          clientId: 'client-1',
+          data: expect.objectContaining({
+            level: 'sandboxed-kvm',
+            runtime: 'runsc-kvm',
+            state: 'ready',
+            previousState: 'unsupported',
+            recommendedLevel: 'sandboxed-kvm',
+          }),
         }),
       );
       expect(queryBuilder['set']).toHaveBeenCalledWith(expect.objectContaining({ sandboxedKvmState: 'ready' }));
 
-      publisher.publishIsolationHostTransition.mockClear();
+      publisher.publish.mockClear();
       snapshotRow = {
         clientId: 'client-1',
         revision: 'sha256:kvm',
@@ -645,9 +659,7 @@ describe('ClientIsolationService', () => {
         capabilities('ready', 'ready', 'sha256:nokvm', '2026-10-15T20:00:00.000Z', 'probe-failed'),
       );
 
-      expect(publisher.publishIsolationHostTransition.mock.calls.map((call) => call[0])).toEqual([
-        'isolation.sandbox_kvm_unavailable',
-      ]);
+      expect(publisher.publish.mock.calls.map((call) => call[0])).toEqual(['isolation.sandbox_kvm_unavailable']);
     });
 
     it('does not publish sandboxed-kvm events for snapshots of managers without the level', async () => {
@@ -655,7 +667,7 @@ describe('ClientIsolationService', () => {
 
       await service.observe('client-1', preKvmCapabilities('sha256:new'));
 
-      expect(publisher.publishIsolationHostTransition).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
       expect(queryBuilder['set']).toHaveBeenCalledWith(expect.objectContaining({ sandboxedKvmState: null }));
     });
 
@@ -668,10 +680,9 @@ describe('ClientIsolationService', () => {
         'client_id = :clientId AND revision IS NULL',
         expect.anything(),
       );
-      expect(publisher.publishIsolationHostTransition).toHaveBeenCalledWith(
+      expect(publisher.publish).toHaveBeenCalledWith(
         'isolation.sandbox_available',
-        'client-1',
-        expect.anything(),
+        expect.objectContaining({ clientId: 'client-1', data: expect.anything() }),
       );
     });
 
@@ -686,12 +697,12 @@ describe('ClientIsolationService', () => {
 
       await service.observe('client-1', capabilities());
 
-      expect(publisher.publishIsolationHostTransition).not.toHaveBeenCalled();
+      expect(publisher.publish).not.toHaveBeenCalled();
     });
 
     it('refreshes in the background job and picks the least recently checked hosts', async () => {
       await service.refresh('client-1');
-      expect(publisher.publishIsolationHostTransition).toHaveBeenCalled();
+      expect(publisher.publish).toHaveBeenCalled();
       expect(queryBuilder['orUpdate']).toHaveBeenCalledWith(['checked_at'], ['client_id']);
 
       proxy.getClientIsolation.mockRejectedValue(new Error('unreachable'));

@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import type {
   AgentTaskActorType,
   AgentTaskCreateInput,
@@ -26,6 +27,7 @@ import { JobEnqueuer } from '@forepath/shared/backend';
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
   Optional,
@@ -50,7 +52,8 @@ import type {
 } from '../dto/agent-tasks';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { AgentTaskEntity } from '../entities/agent-task.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { AgentTaskEventType } from '../notifications/agent-tasks/agent-tasks-events.types';
+import { toAgentTaskEvent } from '../notifications/agent-tasks/agent-tasks-events.utils';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { assertAgentGrantPatScopes } from '../utils/agent-grant-scopes.utils';
 import { agentTaskEntityToDto, agentTaskRunEntityToDto } from '../utils/agent-task-mappers';
@@ -108,7 +111,7 @@ export class AgentTasksService {
     private readonly clientAgentCredentialsRepository: ClientAgentCredentialsRepository,
     private readonly realtime: AgentTaskRealtimeService,
     @Optional() private readonly jobs?: JobEnqueuer,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<AgentTaskEventType>,
   ) {}
 
   // --- workspace users -------------------------------------------------------------------------------------
@@ -236,7 +239,7 @@ export class AgentTasksService {
     const saved = await this.findTaskOrThrow(clientId, agentId, taskId);
 
     this.emitTaskUpsert(saved);
-    this.notificationPublisher?.publishAgentTask('agent_task.updated', saved);
+    this.notificationPublisher?.publish('agent_task.updated', toAgentTaskEvent(saved));
 
     return agentTaskEntityToDto(saved);
   }
@@ -321,7 +324,7 @@ export class AgentTasksService {
     );
 
     this.emitTaskUpsert(saved);
-    this.notificationPublisher?.publishAgentTask('agent_task.created', saved);
+    this.notificationPublisher?.publish('agent_task.created', toAgentTaskEvent(saved));
 
     return agentTaskEntityToDto(saved);
   }
@@ -352,7 +355,7 @@ export class AgentTasksService {
     });
 
     this.emitTaskUpsert(saved);
-    this.notificationPublisher?.publishAgentTask('agent_task.updated', saved);
+    this.notificationPublisher?.publish('agent_task.updated', toAgentTaskEvent(saved));
 
     return agentTaskEntityToDto(saved);
   }
@@ -454,7 +457,7 @@ export class AgentTasksService {
   private async removeInternal(task: AgentTaskEntity): Promise<void> {
     await this.taskRepo.delete({ id: task.id });
     this.realtime.emitTaskRemoved({ clientId: task.clientId, agentId: task.agentId, taskId: task.id });
-    this.notificationPublisher?.publishAgentTask('agent_task.deleted', task);
+    this.notificationPublisher?.publish('agent_task.deleted', toAgentTaskEvent(task));
   }
 
   private async runNowInternal(task: AgentTaskEntity, actor: TaskActor): Promise<AgentTaskRunNowResponseDto> {

@@ -1,3 +1,4 @@
+import { CONSOLE_SESSIONS, NOTICE_RULES } from '@agenstra/notifications-api';
 import {
   AGENT_MANAGER,
   ATLASSIAN_CONNECTIONS,
@@ -12,14 +13,12 @@ import {
   WORKSPACE_ENVIRONMENTS,
 } from '@forepath/agenstra/backend/util-contributor-host';
 import type { AreaToken } from '@forepath/shared/shared/util-contributor-contract';
-import { type ExistingProvider, Global, Module, type Type } from '@nestjs/common';
+import { type ExistingProvider, Global, Module, type Type, type ValueProvider } from '@nestjs/common';
 
-import { AgenstraNotificationsModule } from '../modules/agenstra-notifications.module';
 import { ClientsModule } from '../modules/clients.module';
 import { ContextImportModule } from '../modules/context-import.module';
-import { AgenstraInAppViewersService } from '../notifications/agenstra-in-app-viewers.service';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import { AGENSTRA_NOTICE_VIEWERS } from '../notifications/agenstra-notification.tokens';
+import { AGENSTRA_NOTICE_RULES } from '../notifications/agenstra-notice-rules.constants';
+import { ConfigurationNoticesService } from '../notifications/platform/configuration-notices.service';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import { AgenstraSearchModule } from '../search/agenstra-search.module';
@@ -31,6 +30,8 @@ import { ExternalImportSyncMarkerService } from '../services/external-import-syn
 import { KnowledgeTreeService } from '../services/knowledge-tree.service';
 import { TicketsService } from '../services/tickets.service';
 import { WorkspaceAccessService } from '../services/workspace-access.service';
+
+import { ConsoleSessionsService } from './console-sessions.service';
 
 /** The compiler checks that the service offers everything that the host API promises. */
 const offer = <T>(token: AreaToken<T>, service: Type<T>): ExistingProvider => ({
@@ -47,16 +48,17 @@ const PLATFORM = [
   offer(WORKSPACE_ENVIRONMENTS, ClientAgentProxyService),
   offer(AGENT_MANAGER, AgentManagerRequestsService),
   offer(ENVIRONMENT_FILES, ClientAgentFileSystemProxyService),
-  offer(CONFIGURATION_NOTICES, AgenstraNotificationPublisher),
+  offer(CONFIGURATION_NOTICES, ConfigurationNoticesService),
   offer(SEARCH_INDEX, AgenstraSearchIndexService),
-  offer(AGENSTRA_NOTICE_VIEWERS, AgenstraInAppViewersService),
+  offer(CONSOLE_SESSIONS, ConsoleSessionsService),
 ];
+const RULES: ValueProvider = { provide: NOTICE_RULES, useValue: AGENSTRA_NOTICE_RULES };
 
-/** What the agent controller offers to contributors: tokens of `@forepath/agenstra/backend/util-contributor-host` only. */
+/** What the agent controller offers to contributors and areas: only tokens of the host API and of the api parts. */
 @Global()
 @Module({
-  imports: [ClientsModule, ContextImportModule, AgenstraNotificationsModule, AgenstraSearchModule],
-  providers: PLATFORM,
-  exports: PLATFORM.map(({ provide }) => provide),
+  imports: [ClientsModule, ContextImportModule, AgenstraSearchModule],
+  providers: [ConfigurationNoticesService, ...PLATFORM, RULES],
+  exports: [...PLATFORM, RULES].map(({ provide }) => provide),
 })
 export class ContributorPlatformModule {}

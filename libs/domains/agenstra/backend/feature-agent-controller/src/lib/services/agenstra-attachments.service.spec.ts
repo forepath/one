@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 
 import { AgenstraAttachmentOwnerType } from '../entities/attachment.enums';
 import { KnowledgeNodeType } from '../entities/knowledge-node.enums';
+import { toAttachmentEvent } from '../notifications/chat/chat-events.utils';
 
 import { AgenstraAttachmentsService } from './agenstra-attachments.service';
 
@@ -20,7 +21,7 @@ describe('AgenstraAttachmentsService', () => {
   const clientsRepository = { findByIdOrThrow: jest.fn() };
   const fileStorage = { writeAgenstraAttachmentFile: jest.fn(), readAgenstraAttachmentFile: jest.fn() };
   const fileSystemProxy = { writeSystemFile: jest.fn() };
-  const notificationPublisher = { publishAttachment: jest.fn() };
+  const notificationPublisher = { publish: jest.fn() };
   const service = new AgenstraAttachmentsService(
     attachmentRepo as never,
     ticketRepo as never,
@@ -51,7 +52,7 @@ describe('AgenstraAttachmentsService', () => {
       Buffer.from('hello'),
     );
     expect(ticketActivityRepo.save).toHaveBeenCalledWith(expect.objectContaining({ actionType: 'ATTACHMENT_ADDED' }));
-    expect(notificationPublisher.publishAttachment).toHaveBeenCalledWith('attachment.created', result);
+    expect(notificationPublisher.publish).toHaveBeenCalledWith('attachment.created', toAttachmentEvent(result));
   });
 
   it('strips control characters from attachment file names', async () => {

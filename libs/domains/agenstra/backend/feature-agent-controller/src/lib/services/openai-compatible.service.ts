@@ -1,10 +1,16 @@
 import { randomUUID } from 'node:crypto';
 
-import { Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { Inject, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 
 import { FilterDropDirection } from '../entities/statistics-chat-filter-drop.entity';
 import { FilterFlagDirection } from '../entities/statistics-chat-filter-flag.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { AgentChatEventType, ChatMessageEventType } from '../notifications/chat/chat-events.types';
+import {
+  toAgentChatProblemEvent,
+  toChatMessageEvent,
+  toMessageFilterEvent,
+} from '../notifications/chat/chat-events.utils';
 import { OpenAiApiError } from '../utils/openai-compatible-errors';
 import { OPENAI_DEFAULT_MODEL_ID } from '../utils/openai-compatible-request.utils';
 import { buildModel, modelOwner } from '../utils/openai-compatible-response.utils';
@@ -73,7 +79,8 @@ export class OpenAiCompatibleService {
     private readonly chatsProxy: ClientAgentChatsProxyService,
     private readonly assistantConfigurations: AssistantConfigurationsService,
     private readonly statisticsService: StatisticsService,
-    private readonly notificationPublisher: AgenstraNotificationPublisher,
+    @Inject(AGENSTRA_EVENTS)
+    private readonly notificationPublisher: AgenstraEventsApi<AgentChatEventType | ChatMessageEventType>,
     private readonly agentConsoleStatus: AgentConsoleStatusService,
   ) {}
 
@@ -185,14 +192,17 @@ export class OpenAiCompatibleService {
   async runTurn(params: OpenAiTurnParams): Promise<RemoteVisibleChatTurnResult> {
     const userId = params.userId ?? null;
 
-    this.notificationPublisher.publishChatMessage(params.clientId, {
-      agentId: params.agentId,
-      direction: 'incoming',
-      source: 'user',
-      message: params.prompt,
-      userId,
-      chatId: params.chatId,
-    });
+    this.notificationPublisher.publish(
+      'chat_message.created',
+      toChatMessageEvent(params.clientId, {
+        agentId: params.agentId,
+        direction: 'incoming',
+        source: 'user',
+        message: params.prompt,
+        userId,
+        chatId: params.chatId,
+      }),
+    );
 
     let result: RemoteVisibleChatTurnResult;
 
@@ -214,25 +224,31 @@ export class OpenAiCompatibleService {
       });
     } catch (error) {
       if (!(error instanceof NotFoundException) && !params.signal?.aborted) {
-        this.notificationPublisher.publishAgentChatFailed(params.clientId, {
-          agentId: params.agentId,
-          message: (error as Error).message,
-          code: 'CHAT_ERROR',
-        });
+        this.notificationPublisher.publish(
+          'agent.chat_failed',
+          toAgentChatProblemEvent(params.clientId, {
+            agentId: params.agentId,
+            message: (error as Error).message,
+            code: 'CHAT_ERROR',
+          }),
+        );
       }
 
       throw error;
     }
 
     if (result.finishReason === 'stop') {
-      this.notificationPublisher.publishChatMessage(params.clientId, {
-        agentId: params.agentId,
-        direction: 'outgoing',
-        source: 'agent',
-        message: result.text,
-        userId,
-        chatId: params.chatId,
-      });
+      this.notificationPublisher.publish(
+        'chat_message.created',
+        toChatMessageEvent(params.clientId, {
+          agentId: params.agentId,
+          direction: 'outgoing',
+          source: 'agent',
+          message: result.text,
+          userId,
+          chatId: params.chatId,
+        }),
+      );
     }
 
     void this.agentConsoleStatus
@@ -270,17 +286,20 @@ export class OpenAiCompatibleService {
           matchedFilter?.reason,
         )
         .catch(() => undefined);
-      this.notificationPublisher.publishMessageFilterTriggered(params.clientId, {
-        agentId: params.agentId,
-        direction: outgoing ? 'outgoing' : 'incoming',
-        status: 'dropped',
-        filterType,
-        filterDisplayName,
-        reason: matchedFilter?.reason ?? null,
-        wordCount: outgoing ? 0 : words,
-        charCount: outgoing ? 0 : chars,
-        userId: params.userId ?? null,
-      });
+      this.notificationPublisher.publish(
+        'message_filter.triggered',
+        toMessageFilterEvent(params.clientId, {
+          agentId: params.agentId,
+          direction: outgoing ? 'outgoing' : 'incoming',
+          status: 'dropped',
+          filterType,
+          filterDisplayName,
+          reason: matchedFilter?.reason ?? null,
+          wordCount: outgoing ? 0 : words,
+          charCount: outgoing ? 0 : chars,
+          userId: params.userId ?? null,
+        }),
+      );
 
       return;
     }
@@ -298,17 +317,20 @@ export class OpenAiCompatibleService {
         matchedFilter?.reason,
       )
       .catch(() => undefined);
-    this.notificationPublisher.publishMessageFilterTriggered(params.clientId, {
-      agentId: params.agentId,
-      direction: outgoing ? 'outgoing' : 'incoming',
-      status: 'filtered',
-      filterType,
-      filterDisplayName,
-      reason: matchedFilter?.reason ?? null,
-      wordCount: words,
-      charCount: chars,
-      userId: params.userId ?? null,
-      messagePreview: counted || null,
-    });
+    this.notificationPublisher.publish(
+      'message_filter.triggered',
+      toMessageFilterEvent(params.clientId, {
+        agentId: params.agentId,
+        direction: outgoing ? 'outgoing' : 'incoming',
+        status: 'filtered',
+        filterType,
+        filterDisplayName,
+        reason: matchedFilter?.reason ?? null,
+        wordCount: words,
+        charCount: chars,
+        userId: params.userId ?? null,
+        messagePreview: counted || null,
+      }),
+    );
   }
 }

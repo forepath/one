@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
 import {
   AgentModelsResponseDto,
   AgentResponseDto,
@@ -20,7 +21,7 @@ import axios, { AxiosError } from 'axios';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { createTestPki } from '../../../../../../identity/backend/util-auth/src/lib/mtls/testing/mtls-test-pki';
 import { AgentManagerClient } from '../clients/agent-manager.client';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import { toAgentEvent } from '../notifications/agents/agents-events.utils';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 
@@ -90,7 +91,7 @@ describe('ClientAgentProxyService', () => {
     searchIds: jest.fn(),
   };
   const mockNotificationPublisher = {
-    publishAgent: jest.fn(),
+    publish: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -119,7 +120,7 @@ describe('ClientAgentProxyService', () => {
           useValue: mockSearchIndex,
         },
         {
-          provide: AgenstraNotificationPublisher,
+          provide: AGENSTRA_EVENTS,
           useValue: mockNotificationPublisher,
         },
       ],
@@ -463,10 +464,9 @@ describe('ClientAgentProxyService', () => {
         mockCreateAgentResponse.id,
         mockCreateAgentResponse.password,
       );
-      expect(mockNotificationPublisher.publishAgent).toHaveBeenCalledWith(
+      expect(mockNotificationPublisher.publish).toHaveBeenCalledWith(
         'agent.created',
-        'client-uuid',
-        mockCreateAgentResponse,
+        toAgentEvent('client-uuid', mockCreateAgentResponse),
       );
     });
     it('should forward gitRepositorySetupMode when creating an agent', async () => {
@@ -520,10 +520,9 @@ describe('ClientAgentProxyService', () => {
           data: updateDto,
         }),
       );
-      expect(mockNotificationPublisher.publishAgent).toHaveBeenCalledWith(
+      expect(mockNotificationPublisher.publish).toHaveBeenCalledWith(
         'agent.updated',
-        'client-uuid',
-        mockAgentResponse,
+        toAgentEvent('client-uuid', mockAgentResponse),
       );
     });
   });
@@ -553,10 +552,12 @@ describe('ClientAgentProxyService', () => {
       };
 
       expect(credentialsService.deleteCredentials).toHaveBeenCalledWith('client-uuid', 'agent-uuid');
-      expect(mockNotificationPublisher.publishAgent).toHaveBeenCalledWith('agent.deleted', 'client-uuid', {
-        id: 'agent-uuid',
-        clientId: 'client-uuid',
-      });
+      expect(mockNotificationPublisher.publish).toHaveBeenCalledWith(
+        'agent.deleted',
+        toAgentEvent('client-uuid', {
+          id: 'agent-uuid',
+        }),
+      );
     });
   });
 

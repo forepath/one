@@ -1,7 +1,8 @@
+import { providerEventTexts } from '@agenstra/notifications-console';
 import { inject, LOCALE_ID } from '@angular/core';
 import { Route } from '@angular/router';
 import {
-  agenstraEventTexts,
+  AGENSTRA_EVENT_TEXTS,
   createAgentConsoleRoutes,
   listWebhookWorkspaces,
 } from '@forepath/agenstra/frontend/feature-agent-console';
@@ -28,7 +29,7 @@ export function createAppRoutes({ parts, problems }: LoadedConsoleParts): Route[
           apiUrl: inject<Environment>(ENVIRONMENT).console.urls.restApi,
           basePath: 'admin/webhooks',
         }),
-        eventTexts: [agenstraEventTexts],
+        eventTexts: [...AGENSTRA_EVENT_TEXTS, providerEventTexts],
         workspaces: listWebhookWorkspaces,
       }),
       ...createPackagesRoutes([authGuard, adminOnlyGuard], { pageProblems: problems }),

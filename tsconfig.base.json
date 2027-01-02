@@ -793,6 +793,15 @@
       ],
       "@agenstra/containers-manager": [
         "libs/domains/agenstra/areas/containers/manager/src/index.ts"
+      ],
+      "@agenstra/notifications-controller": [
+        "libs/domains/agenstra/areas/notifications/controller/src/index.ts"
+      ],
+      "@agenstra/notifications-console": [
+        "libs/domains/agenstra/areas/notifications/console/src/index.ts"
+      ],
+      "@agenstra/notifications-api": [
+        "libs/domains/agenstra/areas/notifications/api/src/index.ts"
       ]
     },
     "strict": false,

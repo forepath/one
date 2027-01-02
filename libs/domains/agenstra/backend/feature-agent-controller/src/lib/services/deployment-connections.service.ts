@@ -1,5 +1,6 @@
 import { createPrivateKey } from 'crypto';
 
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   type DeploymentConnectionSecrets,
   type DeploymentPipelineProvider,
@@ -20,6 +21,7 @@ import {
   ConflictException,
   ForbiddenException,
   HttpException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -34,7 +36,8 @@ import {
 } from '../dto/deployments/deployment-connection.dto';
 import { DeploymentConnectionEntity } from '../entities/deployment-connection.entity';
 import { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { ConnectionEventType } from '../notifications/connections/connections-events.types';
+import { toConnectionEvent } from '../notifications/connections/connections-events.utils';
 import { DeploymentProviderRegistry } from '../providers/deployment/deployment-provider.registry';
 import { mapDeploymentConnectionToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
@@ -82,7 +85,9 @@ export class DeploymentConnectionsService {
     private readonly clientsRepo: Repository<ClientEntity>,
     private readonly providers: DeploymentProviderRegistry,
     private readonly searchIndex: AgenstraSearchIndexService,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional()
+    @Inject(AGENSTRA_EVENTS)
+    private readonly notificationPublisher?: AgenstraEventsApi<ConnectionEventType>,
   ) {}
 
   /** The pipelines that are installed. */
@@ -341,13 +346,16 @@ export class DeploymentConnectionsService {
     type: 'connection.created' | 'connection.updated' | 'connection.deleted' | 'connection.test_failed',
     row: DeploymentConnectionEntity,
   ): void {
-    this.notificationPublisher?.publishConnection(type, {
-      id: row.id,
-      kind: 'deployment',
-      provider: row.provider,
-      lastTestStatus: row.lastTestStatus ?? 'untested',
-      lastTestedAt: row.lastTestedAt ?? null,
-    });
+    this.notificationPublisher?.publish(
+      type,
+      toConnectionEvent({
+        id: row.id,
+        kind: 'deployment',
+        provider: row.provider,
+        lastTestStatus: row.lastTestStatus ?? 'untested',
+        lastTestedAt: row.lastTestedAt ?? null,
+      }),
+    );
   }
 
   /** Decrypted connection material for a provider adapter (never leaves the controller). */

@@ -1,7 +1,7 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import { defineJob, JobEnqueuer, type JobFinder, type JobRunner } from '@forepath/shared/backend';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 
 export interface SearchReindexPayload {
@@ -14,7 +14,7 @@ export interface SearchReindexPayload {
 export class SearchReindexFinder implements JobFinder<SearchReindexPayload> {
   constructor(
     private readonly searchIndex: AgenstraSearchIndexService,
-    private readonly notifications: AgenstraNotificationPublisher,
+    @Inject(AGENSTRA_EVENTS) private readonly notifications: AgenstraEventsApi,
     private readonly jobs: JobEnqueuer,
   ) {}
 
@@ -26,7 +26,9 @@ export class SearchReindexFinder implements JobFinder<SearchReindexPayload> {
 
     const entityTypes = this.searchIndex.listEntityTypes();
 
-    this.notifications.publish('search.reindex.started', { entityTypes, startedAt: new Date().toISOString() });
+    this.notifications.publish('search.reindex.started', {
+      data: { entityTypes, startedAt: new Date().toISOString() },
+    });
 
     try {
       const limit = parseInt(process.env.SEARCH_REINDEX_BATCH_SIZE ?? '100', 10);
@@ -35,11 +37,15 @@ export class SearchReindexFinder implements JobFinder<SearchReindexPayload> {
         await this.jobs.enqueue(searchReindexJob, { entityType, offset: 0, limit });
       }
 
-      this.notifications.publish('search.reindex.completed', { entityTypes, completedAt: new Date().toISOString() });
+      this.notifications.publish('search.reindex.completed', {
+        data: { entityTypes, completedAt: new Date().toISOString() },
+      });
     } catch (error) {
       this.notifications.publish('search.reindex.failed', {
-        error: (error as Error).message,
-        failedAt: new Date().toISOString(),
+        data: {
+          error: (error as Error).message,
+          failedAt: new Date().toISOString(),
+        },
       });
       throw error;
     }
@@ -52,7 +58,7 @@ export class SearchReindexRunner implements JobRunner<SearchReindexPayload> {
 
   constructor(
     private readonly searchIndex: AgenstraSearchIndexService,
-    private readonly notifications: AgenstraNotificationPublisher,
+    @Inject(AGENSTRA_EVENTS) private readonly notifications: AgenstraEventsApi,
     private readonly jobs: JobEnqueuer,
   ) {}
 
@@ -69,10 +75,12 @@ export class SearchReindexRunner implements JobRunner<SearchReindexPayload> {
       }
     } catch (error) {
       this.notifications.publish('search.reindex.failed', {
-        entityType,
-        offset,
-        error: (error as Error).message,
-        failedAt: new Date().toISOString(),
+        data: {
+          entityType,
+          offset,
+          error: (error as Error).message,
+          failedAt: new Date().toISOString(),
+        },
       });
       throw error;
     }

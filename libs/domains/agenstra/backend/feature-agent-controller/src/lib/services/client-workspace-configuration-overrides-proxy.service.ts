@@ -1,14 +1,16 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   isWorkspaceConfigurationSecret,
   UpsertWorkspaceConfigurationOverrideDto,
   WorkspaceConfigurationSettingKey,
   WorkspaceConfigurationSettingResponseDto,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { AgentManagerClient } from '../clients/agent-manager.client';
 import { AGENT_MANAGER_CALL_FAILED } from '../constants/agent-manager.constants';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { SettingEventType } from '../notifications/platform/platform-events.types';
+import { toSettingEvent } from '../notifications/platform/platform-events.utils';
 import type { RelativeAgentManagerCall } from '../types/agent-manager-call.types';
 import { messageOf } from '../utils/agent-manager-answers.utils';
 
@@ -18,7 +20,7 @@ export class ClientWorkspaceConfigurationOverridesProxyService {
 
   constructor(
     private readonly manager: AgentManagerClient,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<SettingEventType>,
   ) {}
 
   private async makeRequest<T>(clientId: string, { url = '', ...call }: RelativeAgentManagerCall): Promise<T> {
@@ -82,13 +84,16 @@ export class ClientWorkspaceConfigurationOverridesProxyService {
     updatedByUserId?: string | null,
     isSecret?: boolean,
   ): void {
-    this.notificationPublisher?.publishSetting(type, {
-      key: settingKey,
-      category: null,
-      layer: 'workspace',
-      clientId,
-      isSecret: isSecret ?? isWorkspaceConfigurationSecret(settingKey as WorkspaceConfigurationSettingKey),
-      updatedByUserId: updatedByUserId ?? null,
-    });
+    this.notificationPublisher?.publish(
+      type,
+      toSettingEvent({
+        key: settingKey,
+        category: null,
+        layer: 'workspace',
+        clientId,
+        isSecret: isSecret ?? isWorkspaceConfigurationSecret(settingKey as WorkspaceConfigurationSettingKey),
+        updatedByUserId: updatedByUserId ?? null,
+      }),
+    );
   }
 }

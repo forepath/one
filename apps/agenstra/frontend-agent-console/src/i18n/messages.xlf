@@ -12454,9 +12454,6 @@
       <trans-unit id="agenstraNotifications-planFailedTitle" datatype="html">
         <source>Plan failed</source>
         </trans-unit>
-      <trans-unit id="agenstraNotifications-providerNoticeFallback" datatype="html">
-        <source>Notice <x id="code" equiv-text="param(event, &#x27;code&#x27;)"/></source>
-        </trans-unit>
       <trans-unit id="agenstraNotifications-sandboxCreationFailedMessage" datatype="html">
         <source>The isolated environment <x id="name" equiv-text="param(event, &#x27;agentName&#x27;)"/> could not be created<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
         </trans-unit>
@@ -12715,12 +12712,6 @@
       <trans-unit id="webhookEvent-addon-notice-label" datatype="html">
         <source>Module notice</source>
         </trans-unit>
-      <trans-unit id="webhookEvent-provider-notice-description" datatype="html">
-        <source>A provisioning or import provider reported a notice, for example a quota that is running low.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-provider-notice-label" datatype="html">
-        <source>Provider notice</source>
-        </trans-unit>
       <trans-unit id="identityPatScope-notifications-description" datatype="html">
         <source>Your own notification history: read, mark as read and remove</source>
         </trans-unit>
@@ -12747,12 +12738,6 @@
         </trans-unit>
       <trans-unit id="webhookEvent-addon-notice_resolved-label" datatype="html">
         <source>Module notice resolved</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-provider-notice_resolved-description" datatype="html">
-        <source>A provisioning or import provider reported that the cause of an earlier warning or error notice cleared.</source>
-        </trans-unit>
-      <trans-unit id="webhookEvent-provider-notice_resolved-label" datatype="html">
-        <source>Provider notice resolved</source>
         </trans-unit>
       <trans-unit id="identityPatScope-interconnect-label" datatype="html">
         <source>Interconnect</source>

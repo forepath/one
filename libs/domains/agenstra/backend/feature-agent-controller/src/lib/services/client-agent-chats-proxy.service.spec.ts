@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
 import {
   ChatSessionResponseDto,
   CreateChatSessionDto,
@@ -9,7 +10,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import axios, { AxiosError } from 'axios';
 
 import { AgentManagerClient } from '../clients/agent-manager.client';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import { toChatSessionEvent } from '../notifications/chat/chat-events.utils';
 import { ClientsRepository } from '../repositories/clients.repository';
 
 import { ClientAgentChatsProxyService } from './client-agent-chats-proxy.service';
@@ -50,7 +51,7 @@ describe('ClientAgentChatsProxyService', () => {
     findByIdOrThrow: jest.fn(),
   };
   const mockNotificationPublisher = {
-    publishChatSession: jest.fn(),
+    publish: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -67,7 +68,7 @@ describe('ClientAgentChatsProxyService', () => {
           useValue: mockClientsRepository,
         },
         {
-          provide: AgenstraNotificationPublisher,
+          provide: AGENSTRA_EVENTS,
           useValue: mockNotificationPublisher,
         },
       ],
@@ -180,10 +181,9 @@ describe('ClientAgentChatsProxyService', () => {
           data: createDto,
         }),
       );
-      expect(mockNotificationPublisher.publishChatSession).toHaveBeenCalledWith(
+      expect(mockNotificationPublisher.publish).toHaveBeenCalledWith(
         'chat_session.created',
-        mockClientId,
-        mockChatSession,
+        toChatSessionEvent(mockClientId, mockChatSession),
       );
     });
   });
@@ -234,10 +234,9 @@ describe('ClientAgentChatsProxyService', () => {
           data: updateDto,
         }),
       );
-      expect(mockNotificationPublisher.publishChatSession).toHaveBeenCalledWith(
+      expect(mockNotificationPublisher.publish).toHaveBeenCalledWith(
         'chat_session.updated',
-        mockClientId,
-        updatedSession,
+        toChatSessionEvent(mockClientId, updatedSession),
       );
     });
   });
@@ -258,10 +257,13 @@ describe('ClientAgentChatsProxyService', () => {
           url: expect.stringContaining(`/api/agents/${mockAgentId}/chats/${mockChatId}`),
         }),
       );
-      expect(mockNotificationPublisher.publishChatSession).toHaveBeenCalledWith('chat_session.deleted', mockClientId, {
-        id: mockChatId,
-        agentId: mockAgentId,
-      });
+      expect(mockNotificationPublisher.publish).toHaveBeenCalledWith(
+        'chat_session.deleted',
+        toChatSessionEvent(mockClientId, {
+          id: mockChatId,
+          agentId: mockAgentId,
+        }),
+      );
     });
   });
 

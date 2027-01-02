@@ -1,5 +1,4 @@
 import {
-  AgenstraNotificationsModule,
   CONTROLLER_SETTINGS,
   ControllerSettingsOverrideEntity,
   listControllerSettingCategories,
@@ -19,5 +18,4 @@ export const CONTROLLER_SETTINGS_AREA = createSettingsArea({
   table: { entity: ControllerSettingsOverrideEntity, hasTenants: false },
   permissions: ControllerSettingsPermissions,
   notices: ControllerSettingsNotices,
-  imports: [AgenstraNotificationsModule],
 });

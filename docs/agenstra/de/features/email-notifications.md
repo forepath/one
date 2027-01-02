@@ -28,8 +28,8 @@ Lässt sich kein Firmenname ermitteln, entfallen Kopf- und Fußzeile.
 
 ## Verdrahtung
 
-- `AgenstraNotificationsModule` registriert den E-Mail-Kanal mit den Identity-Vorlagen und Betreffzeilen
-- `IdentityEmailBridgeModule` stellt `IDENTITY_EMAIL_DISPATCHER` für `UsersService` / `AuthService` bereit
+- Der Bereich `notification-delivery` enthält den E-Mail-Kanal mit den Identity-Vorlagen und Betreffzeilen
+- Der Bereich `notifications` (`libs/domains/agenstra/areas/notifications/controller`) stellt `IDENTITY_EMAIL_DISPATCHER` für `UsersService` / `AuthService` bereit
 - Worker: `ControllerJobsProcessor` verarbeitet `email-deliver`
 
 ## Vorlagen

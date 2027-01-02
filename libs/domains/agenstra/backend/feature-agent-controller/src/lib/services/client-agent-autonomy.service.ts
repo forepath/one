@@ -1,3 +1,4 @@
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
@@ -5,7 +6,7 @@ import {
   getUserFromRequest,
   type RequestWithUser,
 } from '@forepath/identity/backend';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -15,7 +16,8 @@ import {
   UpsertClientAgentAutonomyDto,
 } from '../dto/ticket-automation';
 import { ClientAgentAutonomyEntity } from '../entities/client-agent-autonomy.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { AutonomyEventType } from '../notifications/tickets/tickets-events.types';
+import { toAutonomyUpdatedEvent } from '../notifications/tickets/tickets-events.utils';
 import { ClientsRepository } from '../repositories/clients.repository';
 
 /** Settings compared for the `changed` list of `agent.autonomy_updated` (values are never published). */
@@ -34,7 +36,7 @@ export class ClientAgentAutonomyService {
     private readonly repo: Repository<ClientAgentAutonomyEntity>,
     private readonly clientsRepository: ClientsRepository,
     private readonly clientUsersRepository: ClientUsersRepository,
-    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<AutonomyEventType>,
   ) {}
 
   private async assertAccess(clientId: string, req?: RequestWithUser): Promise<void> {
@@ -112,13 +114,16 @@ export class ClientAgentAutonomyService {
     );
     const changed = AUTONOMY_SETTING_KEYS.filter((key) => (previous?.[key] ?? null) !== (row[key] ?? null));
 
-    this.notificationPublisher?.publishAgentAutonomyUpdated({
-      clientId,
-      agentId,
-      enabled: row.enabled,
-      changed,
-      updatedByUserId: info.userId,
-    });
+    this.notificationPublisher?.publish(
+      'agent.autonomy_updated',
+      toAutonomyUpdatedEvent({
+        clientId,
+        agentId,
+        enabled: row.enabled,
+        changed,
+        updatedByUserId: info.userId,
+      }),
+    );
 
     return this.map(row);
   }

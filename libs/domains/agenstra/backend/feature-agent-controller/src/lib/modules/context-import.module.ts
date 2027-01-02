@@ -18,7 +18,6 @@ import { ContextImportOrchestratorService } from '../services/context-import-orc
 import { ExternalImportConfigService } from '../services/external-import-config.service';
 import { ExternalImportSyncMarkerService } from '../services/external-import-sync-marker.service';
 
-import { AgenstraNotificationsModule } from './agenstra-notifications.module';
 import { ClientsModule } from './clients.module';
 
 @Module({
@@ -30,7 +29,6 @@ import { ClientsModule } from './clients.module';
     ]),
     forwardRef(() => ClientsModule),
     AgenstraSearchModule,
-    AgenstraNotificationsModule,
   ],
   controllers: [ContextImportController],
   providers: [

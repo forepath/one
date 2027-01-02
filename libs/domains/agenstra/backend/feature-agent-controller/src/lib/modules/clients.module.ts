@@ -7,7 +7,7 @@ import { AgenstraSearchModule } from '../search/agenstra-search.module';
 import type { ModuleParts } from '../types/module-parts.types';
 
 import { agenstraActionCenterModule } from './agenstra-action-center.module';
-import { AgenstraNotificationsModule } from './agenstra-notifications.module';
+import { agenstraLiveModule } from './agenstra-live.module';
 import { AgenstraUpdatesModule } from './agenstra-updates.module';
 import { ContextImportModule } from './context-import.module';
 import { AGENT_TASKS_PARTS } from './parts/agent-tasks.parts.constants';
@@ -71,7 +71,7 @@ const PARTS: readonly ModuleParts[] = [
     RedisCacheModule,
     FileStorageModule,
     AgenstraSearchModule,
-    AgenstraNotificationsModule,
+    agenstraLiveModule,
     AgenstraUpdatesModule,
     agenstraActionCenterModule,
     StatisticsModule,

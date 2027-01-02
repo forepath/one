@@ -28,8 +28,8 @@ If no company name is resolved, header and footer are omitted.
 
 ## Wiring
 
-- `AgenstraNotificationsModule` registers the email channel with identity templates and subjects
-- `IdentityEmailBridgeModule` provides `IDENTITY_EMAIL_DISPATCHER` for `UsersService` / `AuthService`
+- The area `notification-delivery` has the email channel with the identity templates and subjects
+- The area `notifications` (`libs/domains/agenstra/areas/notifications/controller`) provides `IDENTITY_EMAIL_DISPATCHER` for `UsersService` / `AuthService`
 - Worker: `ControllerJobsProcessor` handles `email-deliver`
 
 ## Templates

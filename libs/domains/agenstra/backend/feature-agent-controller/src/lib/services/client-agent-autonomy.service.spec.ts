@@ -1,9 +1,9 @@
+import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
 import { ClientUsersRepository } from '@forepath/identity/backend';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
 import { ClientAgentAutonomyEntity } from '../entities/client-agent-autonomy.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ClientsRepository } from '../repositories/clients.repository';
 
 import { ClientAgentAutonomyService } from './client-agent-autonomy.service';
@@ -71,14 +71,14 @@ describe('ClientAgentAutonomyService', () => {
       }),
       find: jest.fn(),
     };
-    const publisher = { publishAgentAutonomyUpdated: jest.fn() };
+    const publisher = { publish: jest.fn() };
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ClientAgentAutonomyService,
         { provide: getRepositoryToken(ClientAgentAutonomyEntity), useValue: repo },
         { provide: ClientsRepository, useValue: {} },
         { provide: ClientUsersRepository, useValue: {} },
-        { provide: AgenstraNotificationPublisher, useValue: publisher },
+        { provide: AGENSTRA_EVENTS, useValue: publisher },
       ],
     }).compile();
     const service = module.get(ClientAgentAutonomyService);
@@ -90,12 +90,15 @@ describe('ClientAgentAutonomyService', () => {
       maxIterations: 8,
     });
 
-    expect(publisher.publishAgentAutonomyUpdated).toHaveBeenCalledWith({
+    expect(publisher.publish).toHaveBeenCalledWith('agent.autonomy_updated', {
       clientId: 'client-1',
-      agentId: 'agent-1',
-      enabled: true,
-      changed: ['enabled', 'maxIterations'],
-      updatedByUserId: 'user-1',
+      data: {
+        clientId: 'client-1',
+        agentId: 'agent-1',
+        enabled: true,
+        changed: ['enabled', 'maxIterations'],
+        updatedByUserId: 'user-1',
+      },
     });
     await module.close();
   });

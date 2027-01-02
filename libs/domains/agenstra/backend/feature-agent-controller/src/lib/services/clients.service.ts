@@ -1,5 +1,6 @@
 import { randomInt } from 'crypto';
 
+import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
   assertWorkspaceManagementAccessForUser,
   AuthenticationType,
@@ -30,7 +31,8 @@ import { CreateClientResponseDto } from '../dto/create-client-response.dto';
 import { CreateClientDto } from '../dto/create-client.dto';
 import { UpdateClientDto } from '../dto/update-client.dto';
 import { StatisticsEntityType } from '../entities/statistics-entity-event.entity';
-import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import type { ClientEventType } from '../notifications/workspaces/workspaces-events.types';
+import { toClientEvent } from '../notifications/workspaces/workspaces-events.utils';
 import { ClientsRepository } from '../repositories/clients.repository';
 import { ProvisioningReferencesRepository } from '../repositories/provisioning-references.repository';
 import { mapClientToSearchDocument } from '../search/agenstra-search-document.mapper';
@@ -60,7 +62,7 @@ export class ClientsService {
     private readonly provisioningReferencesRepository: ProvisioningReferencesRepository,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly statisticsService: StatisticsService,
-    private readonly notificationPublisher: AgenstraNotificationPublisher,
+    @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher: AgenstraEventsApi<ClientEventType>,
     private readonly searchIndex: AgenstraSearchIndexService,
     @Optional()
     @Inject(forwardRef(() => ClientIsolationService))
@@ -171,7 +173,7 @@ export class ClientsService {
     this.statisticsService
       .recordEntityCreated(StatisticsEntityType.CLIENT, client.id, {}, userId ?? undefined)
       .catch(() => undefined);
-    this.notificationPublisher.publishClient('client.created', client);
+    this.notificationPublisher.publish('client.created', toClientEvent(client));
     void this.searchIndex.upsertSafe('clients', mapClientToSearchDocument(client));
 
     return {
@@ -503,7 +505,7 @@ export class ClientsService {
     this.statisticsService
       .recordEntityUpdated(StatisticsEntityType.CLIENT, id, {}, userId ?? undefined)
       .catch(() => undefined);
-    this.notificationPublisher.publishClient('client.updated', updatedClient);
+    this.notificationPublisher.publish('client.updated', toClientEvent(updatedClient));
     void this.searchIndex.upsertSafe('clients', mapClientToSearchDocument(updatedClient));
     const dto = await this.mapToResponseDto(updatedClient, { userId, userRole, isApiKeyAuth, amr: options?.amr });
 
@@ -561,7 +563,7 @@ export class ClientsService {
     this.statisticsService
       .recordEntityDeleted(StatisticsEntityType.CLIENT, id, userId ?? undefined)
       .catch(() => undefined);
-    this.notificationPublisher.publishClient('client.deleted', client);
+    this.notificationPublisher.publish('client.deleted', toClientEvent(client));
     void this.searchIndex.deleteSafe('clients', id);
     await this.clientsRepository.delete(id);
   }
