@@ -21,7 +21,7 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 - `TicketsBoardGateway` - WebSocket-Namespace `socket/tickets` (Echtzeit-Updates des Ticket-Boards)
 - `ClientAgentProxyService` - Leitet HTTP-Requests per Proxy an entfernte Agent-Manager weiter
 - `ClientIsolationController` / `IsolationSummariesService` - Übersichten zur Container-Isolation des Workspaces (`/api/clients/:id/isolation`), Validierung beim Anlegen, Capability-Snapshots und Benachrichtigungen bei Zustandswechseln
-- `ProvisioningService` - Automatisierte Bereitstellung von Cloud-Servern
+- Bereich `provisioning` - Server für Workspaces, siehe [Server-Bereitstellung](#server-bereitstellung)
 - `DeploymentConnectionsController` (`/api/connections/deployments`, Instanz-Admins) und `ClientDeploymentsController` (`/api/clients/:clientId/deployments`) mit `DeploymentConnectionsService`, `DeploymentWorkflowsService`, `DeploymentRunsService`, `DeploymentRealtimeService`, `AgentDeploymentRequestHandlerService` und den Providern für GitHub / GitLab / Jenkins (`DeploymentProviderRegistry`) - [Workspace-Deployments](../features/deployment.md)
 - Services und Repositorys für Tickets, Automatisierung, Statistiken und die Aufnahme von Egress-Events (siehe Quellcode der Bibliothek)
 
@@ -119,7 +119,6 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 - `ClientAgentProxyService` - Proxy für HTTP-Requests
 - `ClientsGateway` - WebSocket-Namespace `socket/clients`
 - `TicketsBoardGateway` - WebSocket-Namespace `socket/tickets`
-- `ProvisioningService` - Server-Bereitstellung (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest)
 - Entities für Deployment-Verbindungen, -Workflows und -Läufe (`deployment_connections`, `deployment_workflows`, `deployment_runs`) sowie die CI/CD-Deployment-Provider
 
 **Implementierung**: Bibliothek des Backend Agent Controllers
@@ -218,6 +217,25 @@ Andere Bereiche injizieren die Schnittstellen `AGENSTRA_EVENTS` und `PROVIDER_NO
 - `ClientIsolationSnapshotEntity` - Was der Computer jedes Workspace zuletzt angeboten hat
 
 Andere Bereiche injizieren Schnittstellen wie `WORKSPACES`, `WORKSPACE_ACCESS` und `AGENT_MANAGER`, nie diese Klassen. Workspaces wissen nicht, wer zu ihnen gehört: Wer etwas zu einem Workspace speichert, registriert sich als `WORKSPACE_LISTENERS`, `WORKSPACE_REMOVERS` oder `WORKSPACE_DETAILS`. Konten und Mitgliedschaften bleiben in der Identity-Bibliothek.
+
+### Server-Bereitstellung
+
+**Speicherort**: `libs/domains/agenstra/areas/provisioning`
+
+**Zweck**: Bestellt einen Server bei einer Cloud, richtet darauf einen Agent Manager ein und legt den Workspace an. Siehe [Server-Bereitstellung](../features/server-provisioning.md). Ein eigener Bereich mit zwei Bibliotheken:
+
+- `@agenstra/provisioning-api` - Schnittstelle zum Hinzufügen von Clouds, Typen der Routen, Namen der Ereignisse und die Regeln für Hinweise
+- `@agenstra/provisioning-controller` - Im Agent Controller registriert (`apps/agenstra/backend-agent-controller/src/areas.ts`)
+
+**Wichtige Komponenten**:
+
+- `ServerProvidersService` - Clouds der Contributors und Provider aus `DYNAMIC_PROVISIONING_PROVIDERS`
+- `ServerCatalogService` - Provider, Servertypen und Standorte zur Auswahl
+- `ServerProvisioningService` - Bestellt einen Server und legt den Workspace an
+- `ProvisionedServersService` - Zeigt und löscht die Server bestehender Workspaces
+- `ProvisioningReferenceEntity` - Welcher Server zu welchem Workspace gehört
+
+Über `WORKSPACE_DETAILS` und `WORKSPACE_REMOVERS` erfahren Workspaces, welche von ihnen einen Server haben. Wer von Servern erfahren will, registriert sich als `PROVISIONED_SERVER_LISTENERS`, zum Beispiel die Statistik.
 
 ## Frontend-Bibliotheken
 

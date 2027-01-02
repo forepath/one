@@ -3,7 +3,6 @@ import { Injectable, Logger } from '@nestjs/common';
 
 /**
  * Resolves external context import implementations by provider id (e.g. {@code atlassian}).
- * Same registration model as {@link ProvisioningProviderFactory}.
  */
 @Injectable()
 export class ExternalImportProviderFactory {

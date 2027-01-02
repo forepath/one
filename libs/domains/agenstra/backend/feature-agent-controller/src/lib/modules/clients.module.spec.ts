@@ -37,7 +37,6 @@ import { KnowledgeNodeEmbeddingEntity } from '../entities/knowledge-node-embeddi
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
 import { KnowledgePageActivityEntity } from '../entities/knowledge-page-activity.entity';
 import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
-import { ProvisioningReferenceEntity } from '../entities/provisioning-reference.entity';
 import { StatisticsAgentEntity } from '../entities/statistics-agent.entity';
 import { StatisticsChatFilterDropEntity } from '../entities/statistics-chat-filter-drop.entity';
 import { StatisticsChatFilterFlagEntity } from '../entities/statistics-chat-filter-flag.entity';
@@ -201,8 +200,6 @@ describe('ClientsModule', () => {
       .overrideProvider(getRepositoryToken(ClientEntity))
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(ClientAgentCredentialEntity))
-      .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(ProvisioningReferenceEntity))
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(ClientUserEntity))
       .useValue(mockRepository)

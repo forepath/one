@@ -1,0 +1,48 @@
+sequenceDiagram
+    participant Client
+    participant Controller
+    participant Service as ServerProvisioningService
+    participant Providers as ServerProvidersService
+    participant Provider as Cloud Provider<br/>(Hetzner, DigitalOcean, Vultr,<br/>Akamai (Linode), AWS, Azure, dataforest)
+    participant CloudAPI as Cloud API<br/>(Hetzner, DigitalOcean, Vultr,<br/>Akamai (Linode), AWS, Azure, dataforest)
+    participant Server
+    participant Workspaces as Area workspaces
+    participant Database
+
+    Client->>Controller: POST /provisioning/provision
+    Controller->>Service: provision(order)
+
+    Service->>Providers: getOffered(type)
+    Providers-->>Service: Provider Instance
+
+    Service->>Service: Generate Auth Config
+    Service->>Service: Generate User Data Script
+
+    Service->>Provider: provisionServer(options)
+    Provider->>CloudAPI: POST /servers or /droplets (create server)
+    CloudAPI-->>Provider: Server Created
+    Provider->>Provider: waitForServerReady()
+
+    loop Poll Server Status
+        Provider->>CloudAPI: GET /servers/:id or /droplets/:id
+        CloudAPI-->>Provider: Server Status
+    end
+
+    Note over Server: Server boots and runs cloud-init user data script
+    Note over Server: Installs Docker CE
+    Note over Server: Starts Agent-Manager container
+
+    Provider->>CloudAPI: GET /servers/:id or /droplets/:id (get IP)
+    CloudAPI-->>Provider: Server Info with IP
+    Provider-->>Service: ProvisionedServer
+
+    Service->>Workspaces: create(clientDto)
+    Workspaces->>Database: INSERT INTO clients
+    Database-->>Workspaces: Client Entity
+    Workspaces-->>Service: Client Response
+
+    Service->>Database: INSERT INTO provisioning_references
+    Database-->>Service: Provisioning Reference
+
+    Service-->>Controller: ProvisionedWorkspace
+    Controller-->>Client: 201 Created

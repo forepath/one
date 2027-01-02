@@ -365,4 +365,15 @@ describe('WorkspaceChangesService', () => {
       );
     });
   });
+
+  describe('announceChange', () => {
+    it('lets open consoles load the workspace again', () => {
+      fixture.changes.announceChange('test-uuid');
+
+      expect(fixture.live.changed).toHaveBeenCalledWith(expect.objectContaining({ area: 'workspaces' }), {
+        id: 'test-uuid',
+        action: 'updated',
+      });
+    });
+  });
 });

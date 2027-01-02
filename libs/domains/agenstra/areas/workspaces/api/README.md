@@ -36,4 +36,5 @@ Workspaces do not know who belongs to them. Whoever stores something for a works
 - `WORKSPACES` checks no rights. Ask `WORKSPACE_ACCESS` first in every route.
 - Whoever uses an environment from an address checks with `WORKSPACE_AGENTS` that it belongs to the workspace. One agent manager can serve several workspaces. Routes of the form `clients/:id/agents/:agentId` are checked already.
 - For a live connection: `getAuthorization`, `assertAddress`, then `secure`. Never leave one out.
+- Whoever changes something that `WORKSPACE_DETAILS` adds to the answer calls `announceChange` of `WORKSPACE_ADMINISTRATION` afterwards, so open consoles load the workspace again.
 - `MANAGER_STATE_STORE` comes from the application.

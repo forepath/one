@@ -3,8 +3,8 @@
     "circle": 5,
     "constant outside constants/": 76,
     "enum": 24,
-    "environment variable": 49,
-    "file too long": 27,
+    "environment variable": 47,
+    "file too long": 26,
     "helper not named .utils.ts": 2,
     "missing test": 42
   },

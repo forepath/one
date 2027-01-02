@@ -1,4 +1,5 @@
 import { PROVIDER_NOTICE_EVENTS } from '@agenstra/notifications-api';
+import { PROVISIONING_EVENTS } from '@agenstra/provisioning-api';
 import { CLIENT_EVENTS, CREATION_ISOLATION_EVENTS, ISOLATION_EVENTS } from '@agenstra/workspaces-api';
 import { IDENTITY_NOTIFICATION_EVENTS } from '@forepath/identity/backend';
 import {
@@ -24,7 +25,6 @@ import { ENVIRONMENT_VARIABLE_EVENTS } from './environments/environments-events.
 import { GRAPH_EVENTS } from './graphs/graphs-events.constants';
 import { KNOWLEDGE_EVENTS } from './knowledge/knowledge-events.constants';
 import { AGENT_CONFIG_EVENTS, SETTING_EVENTS } from './platform/platform-events.constants';
-import { PROVISIONING_EVENTS } from './provisioning/provisioning-events.constants';
 import { AUTONOMY_EVENTS, TICKET_AUTOMATION_RUN_EVENTS, TICKET_EVENTS } from './tickets/tickets-events.constants';
 
 /**

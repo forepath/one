@@ -1,4 +1,5 @@
 import type { AgenstraNoticeRules } from '@agenstra/notifications-api';
+import { PROVISIONING_NOTICES } from '@agenstra/provisioning-api';
 import { WORKSPACES_NOTICES } from '@agenstra/workspaces-api';
 
 import { AGENT_TASKS_NOTICES } from './agent-tasks/agent-tasks-notices.constants';
@@ -9,7 +10,6 @@ import { DEPLOYMENTS_NOTICES } from './deployments/deployments-notices.constants
 import { EGRESS_NOTICES } from './egress/egress-notices.constants';
 import { GRAPHS_NOTICES } from './graphs/graphs-notices.constants';
 import { PLATFORM_NOTICES } from './platform/platform-notices.constants';
-import { PROVISIONING_NOTICES } from './provisioning/provisioning-notices.constants';
 import { TICKETS_NOTICES } from './tickets/tickets-notices.constants';
 
 /** Which events become notices in the consoles. Each area has its own rules, they move with it. */

@@ -1,5 +1,6 @@
 import { IN_APP_NOTICE_SOURCE, IN_APP_RECIPIENT_SOURCE, IN_APP_VIEWER_SOURCE } from '@agenstra/notifications-api';
 import notificationsArea, { assertNotificationAdmin, notificationUserIdOf } from '@agenstra/notifications-controller';
+import provisioningArea from '@agenstra/provisioning-controller';
 import workspacesArea from '@agenstra/workspaces-controller';
 import {
   AGENSTRA_NOTIFICATION_EVENTS,
@@ -34,5 +35,6 @@ export const AREAS: readonly Registration[] = [
   }),
   createSearchIndexArea({ mappings: AGENSTRA_SEARCH_INDEX_MAPPINGS }),
   workspacesArea,
+  provisioningArea,
   ...AREAS_WITH_WORKSPACE_HOOKS,
 ];

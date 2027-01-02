@@ -214,6 +214,8 @@ Whoever changes these parts and offers them to others, also over a network, has 
 - [`libs/domains/agenstra/areas/containers/api`](./libs/domains/agenstra/areas/containers/api/) ([LICENSE](./libs/domains/agenstra/areas/containers/api/LICENSE))
 - [`libs/domains/agenstra/areas/containers/manager`](./libs/domains/agenstra/areas/containers/manager/) ([LICENSE](./libs/domains/agenstra/areas/containers/manager/LICENSE))
 - [`libs/domains/agenstra/areas/notifications/api`](./libs/domains/agenstra/areas/notifications/api/) ([LICENSE](./libs/domains/agenstra/areas/notifications/api/LICENSE))
+- [`libs/domains/agenstra/areas/provisioning/api`](./libs/domains/agenstra/areas/provisioning/api/) ([LICENSE](./libs/domains/agenstra/areas/provisioning/api/LICENSE))
+- [`libs/domains/agenstra/areas/provisioning/controller`](./libs/domains/agenstra/areas/provisioning/controller/) ([LICENSE](./libs/domains/agenstra/areas/provisioning/controller/LICENSE))
 - [`libs/domains/agenstra/areas/workspaces/api`](./libs/domains/agenstra/areas/workspaces/api/) ([LICENSE](./libs/domains/agenstra/areas/workspaces/api/LICENSE))
 - [`libs/domains/agenstra/areas/workspaces/controller`](./libs/domains/agenstra/areas/workspaces/controller/) ([LICENSE](./libs/domains/agenstra/areas/workspaces/controller/LICENSE))
 - [`libs/domains/agenstra/backend/feature-agent-manager`](./libs/domains/agenstra/backend/feature-agent-manager/) ([LICENSE](./libs/domains/agenstra/backend/feature-agent-manager/LICENSE))

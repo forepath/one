@@ -20,7 +20,6 @@ DELETE /clients/:id/agents/:agentId/openai/v1/conversations/:conversationId
 DELETE /clients/:id/agents/:agentId/opencode/mcp/:name/auth
 DELETE /clients/:id/configuration-overrides/:settingKey
 DELETE /clients/:id/opencode/config/files/*path
-DELETE /clients/:id/provisioning
 DELETE /connections/atlassian/configs/:id
 DELETE /connections/atlassian/configs/:id/markers
 DELETE /connections/atlassian/connections/:id

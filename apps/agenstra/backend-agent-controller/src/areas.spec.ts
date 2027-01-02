@@ -41,6 +41,7 @@ describe('AREAS', () => {
       'email_deliveries',
       'in_app_notification_recipients',
       'in_app_notifications',
+      'provisioning_references',
       'webhook_deliveries',
       'webhook_endpoints',
     ]);

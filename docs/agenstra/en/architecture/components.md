@@ -21,7 +21,7 @@ This document provides a detailed breakdown of all system components, their resp
 - `TicketsBoardGateway` - WebSocket `socket/tickets` namespace (ticket board realtime)
 - `ClientAgentProxyService` - Proxies HTTP requests to remote agent-managers
 - `ClientIsolationController` / `IsolationSummariesService` - Workspace container isolation summaries (`/api/clients/:id/isolation`), creation validation, capability snapshots and transition notifications
-- `ProvisioningService` - Automated cloud server provisioning
+- Area `provisioning` - Servers for workspaces, see [Server Provisioning](#server-provisioning)
 - `DeploymentConnectionsController` (`/api/connections/deployments`, instance admins) and `ClientDeploymentsController` (`/api/clients/:clientId/deployments`) with `DeploymentConnectionsService`, `DeploymentWorkflowsService`, `DeploymentRunsService`, `DeploymentRealtimeService`, `AgentDeploymentRequestHandlerService` and the GitHub / GitLab / Jenkins providers (`DeploymentProviderRegistry`) - [Workspace deployments](../features/deployment.md)
 - Ticket, automation, statistics, and egress-event ingestion services and repositories (see library source)
 
@@ -119,7 +119,6 @@ This document provides a detailed breakdown of all system components, their resp
 - `ClientAgentProxyService` - HTTP request proxying
 - `ClientsGateway` - WebSocket `socket/clients` namespace
 - `TicketsBoardGateway` - WebSocket `socket/tickets` namespace
-- `ProvisioningService` - Server provisioning (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest)
 - Deployment connection, workflow and run entities (`deployment_connections`, `deployment_workflows`, `deployment_runs`) and the CI/CD deployment providers
 
 **Implementation**: Backend Agent Controller library
@@ -218,6 +217,25 @@ Other areas inject the interfaces `AGENSTRA_EVENTS` and `PROVIDER_NOTICES`, neve
 - `ClientIsolationSnapshotEntity` - What the computer of each workspace offered last
 
 Other areas inject interfaces such as `WORKSPACES`, `WORKSPACE_ACCESS` and `AGENT_MANAGER`, never these classes. Workspaces do not know who belongs to them: whoever stores something for a workspace registers as `WORKSPACE_LISTENERS`, `WORKSPACE_REMOVERS` or `WORKSPACE_DETAILS`. Accounts and memberships stay in the identity library.
+
+### Server Provisioning
+
+**Location**: `libs/domains/agenstra/areas/provisioning`
+
+**Purpose**: Orders a server from a cloud, sets up an agent manager on it and creates the workspace. See [Server Provisioning](../features/server-provisioning.md). An area of its own with two libraries:
+
+- `@agenstra/provisioning-api` - Interface for adding clouds, types of the routes, names of its events and the rules for its notices
+- `@agenstra/provisioning-controller` - Registered in the agent controller (`apps/agenstra/backend-agent-controller/src/areas.ts`)
+
+**Key Components**:
+
+- `ServerProvidersService` - Clouds of the contributors and providers from `DYNAMIC_PROVISIONING_PROVIDERS`
+- `ServerCatalogService` - Providers, server types and locations to choose from
+- `ServerProvisioningService` - Orders a server and creates the workspace
+- `ProvisionedServersService` - Shows and deletes the servers of existing workspaces
+- `ProvisioningReferenceEntity` - Which server belongs to which workspace
+
+Workspaces learn through `WORKSPACE_DETAILS` and `WORKSPACE_REMOVERS` which of them have a server. Whoever wants to know about servers registers as `PROVISIONED_SERVER_LISTENERS`, for example the statistics.
 
 ## Frontend Libraries
 

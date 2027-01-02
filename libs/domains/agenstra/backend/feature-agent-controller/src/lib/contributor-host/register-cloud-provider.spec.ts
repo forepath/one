@@ -1,8 +1,6 @@
+import { PROVISIONING } from '@agenstra/provisioning-api';
 import { type CloudProvider, cloudProvider } from '@forepath/shared/backend/util-cloud-providers';
 import { defineContributor } from '@forepath/shared/backend/util-contributors';
-import { resolveProviderLocationLabel } from '@forepath/shared/backend/util-provisioning-geography';
-
-import { ProvisioningProviderFactory } from '../providers/provisioning-provider.factory';
 
 import { checkControllerRegistrations } from './agenstra-controller-application';
 import { acceptCloudProviders } from './register-cloud-provider';
@@ -26,23 +24,14 @@ const registration = defineContributor({
 });
 
 describe('cloud providers of contributors', () => {
-  const factory = new ProvisioningProviderFactory();
-  const host = { registration, get: () => factory as never };
-
   it('become a place for new workspaces', () => {
-    acceptCloudProviders.register(host, provider);
+    const addCloud = jest.fn();
+    const get = jest.fn(() => ({ addCloud }) as never);
 
-    expect(factory.getProvider('acme').getDisplayName()).toBe('Acme');
-    expect(factory.isProviderConfigured('acme')).toBe(false);
-    expect(resolveProviderLocationLabel('acme', 'x1')).toBe('Example town');
-  });
+    acceptCloudProviders.register({ registration, get }, provider);
 
-  it('leave a provider of an installed package in place', () => {
-    const installed = factory.getProvider('acme');
-
-    acceptCloudProviders.register(host, provider);
-
-    expect(factory.getProvider('acme')).toBe(installed);
+    expect(get).toHaveBeenCalledWith(PROVISIONING);
+    expect(addCloud).toHaveBeenCalledWith('acme', 'Acme', provider);
   });
 
   it('have their credentials in the settings', () => {

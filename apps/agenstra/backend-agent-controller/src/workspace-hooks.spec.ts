@@ -1,3 +1,4 @@
+import { PROVISIONED_SERVER_LISTENERS } from '@agenstra/provisioning-api';
 import { WORKSPACE_DETAILS, WORKSPACE_LISTENERS, WORKSPACE_REMOVERS } from '@agenstra/workspaces-api';
 
 import { createRegistrations } from './registrations';
@@ -27,5 +28,9 @@ describe('What other areas add to workspaces', () => {
       'statistics: StatisticsOfWorkspacesService',
       'search: SearchOfWorkspacesService',
     ]);
+  });
+
+  it('also tells the statistics about servers', () => {
+    expect(contributionsOf(PROVISIONED_SERVER_LISTENERS)).toEqual(['statistics: StatisticsOfServersService']);
   });
 });

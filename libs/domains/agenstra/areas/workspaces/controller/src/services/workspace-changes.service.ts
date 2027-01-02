@@ -100,6 +100,10 @@ export class WorkspaceChangesService implements WorkspaceAdministrationApi {
     this.live.changed(WORKSPACES_LIVE, { id, action: 'deleted', userIds: readers.get(id) ?? [] });
   }
 
+  announceChange(id: string): void {
+    this.live.changed(WORKSPACES_LIVE, { id, action: 'updated' });
+  }
+
   private async assertNameIsFree(name: string, ownId?: string): Promise<void> {
     const existing = await this.clients.findByName(name);
 

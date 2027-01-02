@@ -25,6 +25,8 @@ export interface WorkspacesApi {
 
 /** Who may do what in a workspace. `request` is the request of the route. */
 export interface WorkspaceAccessApi {
+  /** Throws `ForbiddenException` unless the user may see the workspace. */
+  ensureReadAccess(clientId: string, request: object | undefined): Promise<void>;
   /** Throws `ForbiddenException` unless the user may change the configuration of the workspace. */
   ensureManagementAccess(clientId: string, request: object | undefined): Promise<void>;
   /** Throws `ForbiddenException` unless the user is an administrator. */
@@ -46,6 +48,8 @@ export interface WorkspaceAdministrationApi {
   create(workspace: NewWorkspace, caller: WorkspaceCaller): Promise<NewWorkspaceAnswer>;
   /** Throws `ForbiddenException` unless the caller may change the workspace. */
   remove(id: string, caller: WorkspaceCaller): Promise<void>;
+  /** What another area adds to the answer has changed, so open consoles load the workspace again. */
+  announceChange(id: string): void;
 }
 
 /**

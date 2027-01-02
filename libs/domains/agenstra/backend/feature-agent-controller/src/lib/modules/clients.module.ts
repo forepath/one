@@ -24,7 +24,6 @@ import { KNOWLEDGE_PARTS } from './parts/knowledge.parts.constants';
 import { NOTIFICATIONS_PARTS } from './parts/notifications.parts.constants';
 import { OPENAI_API_PARTS } from './parts/openai-api.parts.constants';
 import { PLATFORM_PARTS } from './parts/platform.parts.constants';
-import { PROVISIONING_PARTS } from './parts/provisioning.parts.constants';
 import { SEARCH_PARTS } from './parts/search.parts.constants';
 import { STATISTICS_PARTS } from './parts/statistics.parts.constants';
 import { TICKETS_PARTS } from './parts/tickets.parts.constants';
@@ -39,7 +38,6 @@ import { StatisticsModule } from './statistics.module';
 const PARTS: readonly ModuleParts[] = [
   PLATFORM_PARTS,
   IDENTITY_PARTS,
-  PROVISIONING_PARTS,
   ENVIRONMENTS_PARTS,
   AGENTS_PARTS,
   FILES_PARTS,

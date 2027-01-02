@@ -449,6 +449,247 @@ components:
           writeOnly: true
           maxLength: 32768
           description: Unencrypted PEM private key of the client certificate (mtls; stored encrypted, never returned). Certificate and key are replaced together
+    AuthenticationType:
+      type: string
+      description: Controller → agent-manager authentication (`mtls` is not available for provisioned servers)
+      enum:
+        - api_key
+        - oidc
+        - mtls
+    AgentTypeInfo:
+      type: object
+      required: [type, displayName, capabilities]
+      properties:
+        type:
+          type: string
+          description: The unique type identifier (e.g., 'opencode')
+        displayName:
+          type: string
+          description: Human-readable display name (e.g., 'OpenCode')
+        capabilities:
+          $ref: '#/components/schemas/AgentTypeCapabilities'
+    ConfigResponseDto:
+      type: object
+      required: [agentTypes]
+      properties:
+        gitRepositoryUrl:
+          type: [string, 'null']
+          description: Git repository URL used for cloning repositories when creating agents
+        gitRepositorySetupMode:
+          type: string
+          enum: [clone, empty]
+          description: Default setup mode for new agents on this instance
+        agentTypes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentTypeInfo'
+          description: Array of available agent provider types with display names
+        isolation:
+          $ref: '#/components/schemas/HostIsolationCapabilitiesDto'
+          description: Container isolation levels the agent-manager host can run (absent for agent managers without isolation support)
+    IsolationRuntimeState:
+      type: string
+      enum:
+        [
+          ready,
+          unsupported,
+          installation-failed,
+          probe-failed,
+          disabled-by-admin,
+        ]
+      description: Runtime state of an isolation level on a host (derived from real probes, never from configuration alone)
+    IsolationLevelCapabilityDto:
+      type: object
+      required: [rank, runtime, state]
+      properties:
+        rank:
+          type: integer
+          description: Strength rank (`1` = standard, `2` = sandboxed, `3` = sandboxed-kvm, `4` = microvm); higher is stronger
+        runtime:
+          type: string
+          description: Docker runtime name used for this level (`runc`, `runsc-systrap`, `runsc-kvm`; `runc` for the microVM launcher)
+        state:
+          $ref: '#/components/schemas/IsolationRuntimeState'
+        reasonCode:
+          type: string
+          description: |
+            Stable machine-readable reason when the level is not `ready`, e.g. `E_RUNTIME_NOT_REGISTERED`,
+            `E_DOCKER_BASELINE_UNAVAILABLE`, `E_RUNC_PROBE_FAILED`, `E_PROBE_PENDING`, `E_PROBE_IMAGE_UNAVAILABLE`,
+            `E_PROBE_START_FAILED`, `E_PROBE_EXEC_FAILED`, `E_PROBE_FILESYSTEM_FAILED`, `E_PROBE_LOGS_FAILED`,
+            `E_PROBE_RUNTIME_MISMATCH`, `E_PROBE_TIMEOUT`, `E_SHARED_NETNS_FAILED`, `E_REPEATED_RUNTIME_FAILURES`,
+            `E_DISABLED_BY_ADMIN`, `E_SHARED_NETNS_RUNTIME_NOT_REGISTERED`, `E_KVM_UNAVAILABLE` (the KVM platform
+            or the microVM launcher cannot open `/dev/kvm`), `E_RUNTIME_MISCONFIGURED` (runtime registered with
+            another gVisor platform / network mode), `E_MICROVM_IMAGE_UNSUPPORTED` (microVM image without this
+            manager's bridge protocol), `E_MICROVM_BOOT_FAILED` (probe microVM did not boot or failed the worker
+            contract); `E_MANAGER_UNSUPPORTED` (controller only) for agent managers without isolation support or
+            without the level (older releases)
+        reason:
+          type: string
+          description: Short operator-facing explanation (never contains secrets or workspace content)
+    HostIsolationCapabilitiesDto:
+      type: object
+      required:
+        [revision, probedAt, probing, levels, recommendedLevel, availableLevels]
+      description: Isolation capability record reported by an agent manager (`GET /api/isolation` on the manager)
+      properties:
+        revision:
+          type: string
+          description: Content hash (`sha256:...`) of the probed host state; changes whenever capabilities change
+        probedAt:
+          type: [string, 'null']
+          format: date-time
+          description: Time of the last completed probe (`null` before the first probe finished)
+        probing:
+          type: boolean
+          description: True while a probe is running (states reflect the previous probe)
+        levels:
+          type: object
+          required: [standard, sandboxed, sandboxed-kvm, microvm]
+          properties:
+            standard:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+            sandboxed:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+            sandboxed-kvm:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+            microvm:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+        recommendedLevel:
+          oneOf:
+            - $ref: '#/components/schemas/IsolationLevel'
+            - type: 'null'
+          description: Strongest ready level, or `null` when the host cannot run environments (standard baseline not ready)
+        availableLevels:
+          type: array
+          items:
+            $ref: '#/components/schemas/IsolationLevel'
+          description: Ready levels, strongest first (empty when the standard baseline is not ready)
+    ClientIsolationSummaryDto:
+      type: object
+      required:
+        [
+          supported,
+          recommendedLevel,
+          availableLevels,
+          levels,
+          revision,
+          probedAt,
+          probing,
+          stale,
+        ]
+      description: Container isolation summary of a workspace host
+      properties:
+        supported:
+          type: boolean
+          description: |
+            False when the agent manager predates isolation levels (it runs every environment with the standard
+            Docker runtime and accepts no isolation selection)
+        recommendedLevel:
+          oneOf:
+            - $ref: '#/components/schemas/IsolationLevel'
+            - type: 'null'
+          description: Strongest ready level (preselected for new environments); `null` when the host cannot run environments
+        availableLevels:
+          type: array
+          items:
+            $ref: '#/components/schemas/IsolationLevel'
+          description: Ready levels, strongest first
+        levels:
+          type: object
+          required: [standard, sandboxed, sandboxed-kvm, microvm]
+          properties:
+            standard:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+            sandboxed:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+            sandboxed-kvm:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+            microvm:
+              $ref: '#/components/schemas/IsolationLevelCapabilityDto'
+        revision:
+          type: [string, 'null']
+          description: Capability revision to submit as `capabilityRevision` with environment creation (`null` for legacy agent managers)
+        probedAt:
+          type: [string, 'null']
+          format: date-time
+        probing:
+          type: boolean
+        stale:
+          type: boolean
+          description: True when served from the last stored snapshot because the agent manager was unreachable
+    ClientResponseDto:
+      type: object
+      required:
+        [
+          id,
+          name,
+          endpoint,
+          authenticationType,
+          isAutoProvisioned,
+          canManageWorkspaceConfiguration,
+          createdAt,
+          updatedAt,
+          version,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        endpoint:
+          type: string
+          format: uri
+        authenticationType:
+          $ref: '#/components/schemas/AuthenticationType'
+        mtlsCertificate:
+          type: object
+          description: Stored client certificate (mtls authentication type only; the private key is never returned)
+          properties:
+            fingerprint256:
+              type: string
+              description: SHA-256 fingerprint of the leaf certificate (lowercase hex)
+            commonName:
+              type: string
+            validTo:
+              type: string
+              format: date-time
+        config:
+          $ref: '#/components/schemas/ConfigResponseDto'
+          description: Configuration from the agent-manager instance (optional, may be undefined if agent-manager is unreachable)
+        isolation:
+          $ref: '#/components/schemas/ClientIsolationSummaryDto'
+          description: |
+            Container isolation levels of the workspace host (recommendation, ready levels, capability revision).
+            Optional; served from the last stored snapshot (`stale: true`) when the agent-manager is unreachable.
+        isAutoProvisioned:
+          type: boolean
+          description: Indicates whether the client was auto-provisioned via server provisioning. Used to determine if server info endpoints should be called.
+        canManageWorkspaceConfiguration:
+          type: boolean
+          description: |
+            True if the current caller may change prototype autonomy, agent environment variables, agent CRUD,
+            and workspace (client) update/delete. Requires global admin, workspace creator, client_users admin,
+            API key authentication, or api-key server mode.
+        sharedManagerWorkspaceCount:
+          type: integer
+          minimum: 0
+          description: |
+            Administrators (global admin / manager sessions and API key authentication) only: number of other
+            workspaces whose endpoint (normalized) is the same agent-manager. Environments on one agent-manager can
+            read the files of every environment it hosts (shared read-only `/opt/workspace` mount), so a value above 0
+            means this workspace is not a separate trust domain. Omitted for other callers.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: string
+          description: Send it back in the header `X-Entry-Version` when saving or deleting the workspace.
     CreateClientResponseDto:
       allOf:
         - $ref: '#/components/schemas/ClientResponseDto'

@@ -1,5 +1,6 @@
 import type { AgenstraEventsApi } from '@agenstra/notifications-api';
 import { IdentityEventsService, type ProviderNoticesService } from '@agenstra/notifications-controller';
+import { toDeprovisionFailedEvent } from '@agenstra/provisioning-controller';
 import {
   toClientEvent,
   toIsolationEvent,
@@ -21,7 +22,6 @@ import {
   toConnectionEvent,
   toDeploymentRunEvent,
   toDeploymentWorkflowEvent,
-  toDeprovisionFailedEvent,
   toEgressDecisionEvent,
   toEgressGuardFailedEvent,
   toEnvironmentVariableEvent,

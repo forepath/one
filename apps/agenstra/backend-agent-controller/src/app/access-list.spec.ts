@@ -73,6 +73,25 @@ describe('access to the application', () => {
     expect(compareUnprotectedRoutes(file, access.controllers, process.env)).toEqual({ added: [], done: [] });
   });
 
+  // Several areas have routes below /clients. The application takes the first one that fits.
+  it.each([
+    ['GET /clients/provisioning/providers', undefined],
+    ['GET /clients/provisioning/providers/acme/server-types', 'GET /clients/provisioning/providers/:x/server-types'],
+    ['GET /clients/provisioning/providers/acme/locations', 'GET /clients/provisioning/providers/:x/locations'],
+    ['POST /clients/provisioning/provision', undefined],
+    ['GET /clients/w1/provisioning/info', 'GET /clients/:x/provisioning/info'],
+    ['DELETE /clients/w1/provisioning', 'DELETE /clients/:x/provisioning'],
+    ['GET /clients/w1', 'GET /clients/:x'],
+  ])('answers %s with the route for it', (request, expected = request) => {
+    const fits = (route: string): boolean => {
+      const pattern = route.replace(/\*\w+/g, '.+').replace(/:\w+/g, '[^/]+');
+
+      return new RegExp(`^${pattern}$`).test(request);
+    };
+
+    expect(access.routes.find(({ route }) => fits(route))?.route.replace(/:\w+/g, ':x')).toBe(expected);
+  });
+
   it('declares cataloged, level-consistent scopes on every PAT-reachable route', () => {
     expect(
       auditPatRouteScopes(access.controllers, {

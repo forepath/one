@@ -823,6 +823,12 @@
       ],
       "@agenstra/workspaces-controller": [
         "libs/domains/agenstra/areas/workspaces/controller/src/index.ts"
+      ],
+      "@agenstra/provisioning-api": [
+        "libs/domains/agenstra/areas/provisioning/api/src/index.ts"
+      ],
+      "@agenstra/provisioning-controller": [
+        "libs/domains/agenstra/areas/provisioning/controller/src/index.ts"
       ]
     },
     "strict": false,
