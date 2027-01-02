@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   CommitDto,
   CreateBranchDto,
@@ -20,6 +21,7 @@ import {
 } from '@forepath/identity/backend';
 import { isSafeGitRef } from '@forepath/shared/shared/util-security';
 import {
+  Inject,
   BadRequestException,
   Body,
   Controller,
@@ -34,7 +36,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentVcsProxyService } from '../services/client-agent-vcs-proxy.service';
 
 /** Mirrors the agent-manager's git ref validation for branch path parameters (letters, digits, `/ _ . -`). */
@@ -55,7 +56,7 @@ function assertSafeBranchParam(branch: string): void {
 export class ClientsVcsController {
   constructor(
     private readonly clientAgentVcsProxyService: ClientAgentVcsProxyService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

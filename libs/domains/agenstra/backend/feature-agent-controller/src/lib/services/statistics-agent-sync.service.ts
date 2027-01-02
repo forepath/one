@@ -1,8 +1,8 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { DEFAULT_ASSISTANT_TYPE } from '@forepath/agenstra/backend/feature-agent-manager';
 import { AuthenticationType } from '@forepath/identity/backend';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { StatisticsRepository } from '../repositories/statistics.repository';
 
 import { ClientAgentProxyService } from './client-agent-proxy.service';
@@ -19,7 +19,7 @@ export class StatisticsAgentSyncService {
   private readonly logger = new Logger(StatisticsAgentSyncService.name);
 
   constructor(
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly statisticsRepository: StatisticsRepository,
     private readonly clientAgentProxyService: ClientAgentProxyService,
   ) {}
@@ -27,7 +27,7 @@ export class StatisticsAgentSyncService {
   async onApplicationBootstrap(): Promise<void> {
     try {
       this.logger.log('🔄 Syncing agents to statistics mirror table...');
-      const clients = await this.clientsRepository.findAllForStatisticsSync();
+      const clients = await this.clientsRepository.listForStatistics();
       let totalAgents = 0;
 
       for (const client of clients) {

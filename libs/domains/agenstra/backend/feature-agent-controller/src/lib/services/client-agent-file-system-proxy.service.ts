@@ -1,15 +1,18 @@
 import {
+  AGENT_MANAGER,
+  type AgentManagerAnswer,
+  type AgentManagerApi,
+  type RelativeAgentManagerCall,
+} from '@agenstra/workspaces-api';
+import {
   CreateFileDto,
   FileNodeDto,
   MoveFileDto,
   type AgentFileManagerContext,
   type AgentFileType,
 } from '@forepath/agenstra/backend/feature-agent-manager';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import type { AxiosResponse, AxiosResponseHeaders, RawAxiosResponseHeaders } from 'axios';
-
-import { AgentManagerClient } from '../clients/agent-manager.client';
-import type { RelativeAgentManagerCall } from '../types/agent-manager-call.types';
+import { Inject, BadRequestException, Injectable, Logger } from '@nestjs/common';
+import type { AxiosResponseHeaders, RawAxiosResponseHeaders } from 'axios';
 
 /**
  * Proxied binary file read result from a client's agent-manager.
@@ -122,7 +125,7 @@ function parseJsonErrorMessage(data: unknown): string | undefined {
 export class ClientAgentFileSystemProxyService {
   private readonly logger = new Logger(ClientAgentFileSystemProxyService.name);
 
-  constructor(private readonly manager: AgentManagerClient) {}
+  constructor(@Inject(AGENT_MANAGER) private readonly manager: AgentManagerApi) {}
 
   /**
    * Ask the agent-manager to emit a workspace index rebuild signal (and ensure watcher).
@@ -184,7 +187,7 @@ export class ClientAgentFileSystemProxyService {
     { url = '', ...call }: RelativeAgentManagerCall,
     contentType = 'application/octet-stream',
     api: AgentFilesApi = 'files',
-  ): Promise<AxiosResponse<ArrayBuffer>> {
+  ): Promise<AgentManagerAnswer<ArrayBuffer>> {
     return await this.manager.requestResponse<ArrayBuffer>(
       clientId,
       { ...call, path: `/agents/${agentId}/${api}${url}`, responseType: 'arraybuffer', contentType },

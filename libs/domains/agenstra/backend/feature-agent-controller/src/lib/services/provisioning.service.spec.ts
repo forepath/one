@@ -1,4 +1,5 @@
 import { PROVIDER_NOTICES } from '@agenstra/notifications-api';
+import { WORKSPACE_ADMINISTRATION } from '@agenstra/workspaces-api';
 import { GitRepositorySetupMode } from '@forepath/agenstra/backend/feature-agent-manager';
 import { AuthenticationType, ClientEntity } from '@forepath/identity/backend';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
@@ -10,7 +11,6 @@ import { ProvisioningProviderFactory } from '../providers/provisioning-provider.
 import { ProvisionedServer, ProvisioningProvider, ServerInfo } from '../providers/provisioning-provider.interface';
 import { ProvisioningReferencesRepository } from '../repositories/provisioning-references.repository';
 
-import { ClientsService } from './clients.service';
 import { ProvisioningService } from './provisioning.service';
 import { StatisticsService } from './statistics.service';
 
@@ -102,7 +102,7 @@ describe('ProvisioningService', () => {
           useValue: mockProvisioningProviderFactory,
         },
         {
-          provide: ClientsService,
+          provide: WORKSPACE_ADMINISTRATION,
           useValue: mockClientsService,
         },
         {
@@ -215,9 +215,7 @@ describe('ProvisioningService', () => {
           authenticationType: AuthenticationType.API_KEY,
           apiKey: expect.any(String),
         }),
-        undefined, // userId
-        undefined, // userRole
-        false, // isApiKeyAuth
+        { userId: undefined, userRole: undefined, isApiKeyAuth: false },
       );
       expect(mockProvisioningReferencesRepository.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -285,9 +283,7 @@ describe('ProvisioningService', () => {
             oidcClientId: 'oidc-client-id',
             oidcClientSecret: 'oidc-client-secret',
           }),
-          undefined,
-          undefined,
-          false,
+          { userId: undefined, userRole: undefined, isApiKeyAuth: false },
         );
       });
 
@@ -392,9 +388,7 @@ describe('ProvisioningService', () => {
         expect.objectContaining({
           apiKey: 'custom-api-key-123',
         }),
-        undefined,
-        undefined,
-        false,
+        { userId: undefined, userRole: undefined, isApiKeyAuth: false },
       );
     });
 
@@ -506,7 +500,7 @@ describe('ProvisioningService', () => {
       expect(mockProvisioningReferencesRepository.findByClientId).toHaveBeenCalledWith('client-uuid');
       expect(mockProvisioningProviderFactory.hasProvider).toHaveBeenCalledWith('hetzner');
       expect(mockProvider.deleteServer).toHaveBeenCalledWith('server-123', { notify: mockNotify });
-      expect(mockClientsService.remove).toHaveBeenCalledWith('client-uuid', undefined, undefined, true);
+      expect(mockClientsService.remove).toHaveBeenCalledWith('client-uuid', { isApiKeyAuth: true });
     });
 
     it('should continue with client deletion even if server deletion fails', async () => {
@@ -519,7 +513,7 @@ describe('ProvisioningService', () => {
       await service.deleteProvisionedServer('client-uuid');
 
       expect(mockProvider.deleteServer).toHaveBeenCalled();
-      expect(mockClientsService.remove).toHaveBeenCalledWith('client-uuid', undefined, undefined, true);
+      expect(mockClientsService.remove).toHaveBeenCalledWith('client-uuid', { isApiKeyAuth: true });
     });
 
     it('should skip server deletion if provider is not available', async () => {
@@ -530,7 +524,7 @@ describe('ProvisioningService', () => {
       await service.deleteProvisionedServer('client-uuid');
 
       expect(mockProvider.deleteServer).not.toHaveBeenCalled();
-      expect(mockClientsService.remove).toHaveBeenCalledWith('client-uuid', undefined, undefined, true);
+      expect(mockClientsService.remove).toHaveBeenCalledWith('client-uuid', { isApiKeyAuth: true });
     });
 
     it('should throw BadRequestException when provisioning reference is not found', async () => {

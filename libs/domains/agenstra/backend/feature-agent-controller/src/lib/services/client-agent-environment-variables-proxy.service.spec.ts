@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   CreateEnvironmentVariableDto,
   EnvironmentVariableResponseDto,
@@ -9,9 +10,8 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios, { AxiosError } from 'axios';
 
-import { AgentManagerClient } from '../clients/agent-manager.client';
 import { toEnvironmentVariableEvent } from '../notifications/environments/environments-events.utils';
-import { ClientsRepository } from '../repositories/clients.repository';
+import { AGENT_MANAGER_PROVIDERS } from '../testing/agent-manager.testing';
 
 import { ClientAgentEnvironmentVariablesProxyService } from './client-agent-environment-variables-proxy.service';
 
@@ -22,7 +22,7 @@ const mockedAxios = axios as jest.Mocked<typeof axios>;
 describe('ClientAgentEnvironmentVariablesProxyService', () => {
   let service: ClientAgentEnvironmentVariablesProxyService;
   let oidcClientCredentials: jest.Mocked<OidcClientCredentialsService>;
-  let clientsRepository: jest.Mocked<ClientsRepository>;
+  let clientsRepository: jest.Mocked<WorkspacesApi>;
   const mockClientId = 'test-client-uuid';
   const mockAgentId = 'test-agent-uuid';
   const mockEnvVarId = 'test-env-var-uuid';
@@ -48,7 +48,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
     getAccessToken: jest.fn(),
   };
   const mockClientsRepository = {
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockNotificationPublisher = {
     publish: jest.fn(),
@@ -57,14 +57,14 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        AgentManagerClient,
+        ...AGENT_MANAGER_PROVIDERS,
         ClientAgentEnvironmentVariablesProxyService,
         {
           provide: OidcClientCredentialsService,
           useValue: mockOidcClientCredentials,
         },
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: mockClientsRepository,
         },
         {
@@ -76,7 +76,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
 
     service = module.get<ClientAgentEnvironmentVariablesProxyService>(ClientAgentEnvironmentVariablesProxyService);
     oidcClientCredentials = module.get(OidcClientCredentialsService);
-    clientsRepository = module.get(ClientsRepository);
+    clientsRepository = module.get(WORKSPACES);
 
     jest.clearAllMocks();
   });
@@ -85,7 +85,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
     it('should proxy get environment variables request successfully with API_KEY auth', async () => {
       const mockEnvVars: EnvironmentVariableResponseDto[] = [mockEnvironmentVariable];
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: mockEnvVars,
@@ -103,7 +103,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
     });
 
     it('should use default pagination parameters', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: [],
@@ -120,7 +120,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
     });
 
     it('should throw NotFoundException on 404 response', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 404,
         data: { message: 'Agent not found' },
@@ -130,7 +130,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
     });
 
     it('should throw BadRequestException on 400 response', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 400,
         data: { message: 'Invalid request' },
@@ -142,7 +142,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
 
   describe('countEnvironmentVariables', () => {
     it('should proxy count environment variables request successfully', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: { count: 5 },
@@ -167,7 +167,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
         content: 'secret-api-key-value',
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 201,
         data: mockEnvironmentVariable,
@@ -201,7 +201,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
         content: 'updated-secret-value',
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: updatedEnvVar,
@@ -226,7 +226,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
 
   describe('deleteEnvironmentVariable', () => {
     it('should proxy delete environment variable request successfully', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 204,
         data: undefined,
@@ -252,7 +252,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
 
   describe('deleteAllEnvironmentVariables', () => {
     it('should proxy delete all environment variables request successfully', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: { deletedCount: 3 },
@@ -271,7 +271,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
 
   describe('authentication', () => {
     it('should use API key for API_KEY authentication type', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: [],
@@ -297,7 +297,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
         oidcClientSecret: 'oidc-client-secret',
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(oidcClient);
+      clientsRepository.getById.mockResolvedValue(oidcClient);
       oidcClientCredentials.getAccessToken.mockResolvedValue('oidc-token');
       mockedAxios.request.mockResolvedValue({
         status: 200,
@@ -324,7 +324,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
         apiKey: undefined,
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(clientWithoutApiKey);
+      clientsRepository.getById.mockResolvedValue(clientWithoutApiKey);
 
       await expect(service.getEnvironmentVariables(mockClientId, mockAgentId)).rejects.toThrow(BadRequestException);
       expect(mockedAxios.request).not.toHaveBeenCalled();
@@ -333,7 +333,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
 
   describe('error handling', () => {
     it('should handle axios network errors', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
 
       const axiosError = new Error('Network error') as AxiosError;
 
@@ -344,7 +344,7 @@ describe('ClientAgentEnvironmentVariablesProxyService', () => {
     });
 
     it('should handle axios response errors', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
 
       const axiosError = new Error('Request failed') as AxiosError;
 

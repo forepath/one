@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
@@ -35,7 +36,6 @@ import {
 } from '../entities/chat-plan.enums';
 import type { ChatPlanEventType } from '../notifications/chat/chat-events.types';
 import { toChatPlanEvent } from '../notifications/chat/chat-events.utils';
-import { ClientsRepository } from '../repositories/clients.repository';
 import {
   agentContentAttribution,
   isAgentContentWriter,
@@ -90,7 +90,7 @@ export class ChatPlanService {
   constructor(
     @InjectRepository(ChatPlanEntity)
     private readonly planRepo: Repository<ChatPlanEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly chatPlanChatSync: ChatPlanChatSyncService,
     private readonly chatPlanActivity: ChatPlanActivityService,

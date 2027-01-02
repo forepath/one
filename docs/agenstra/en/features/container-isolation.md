@@ -428,4 +428,4 @@ See [Background Jobs](../deployment/background-jobs.md).
 
 ---
 
-_Diagram: `libs/domains/agenstra/backend/feature-agent-controller/docs/isolation-capabilities.mmd`._
+_Diagram: `libs/domains/agenstra/areas/workspaces/controller/docs/isolation-capabilities.mmd`._

@@ -12,7 +12,6 @@ import { StatisticsEgressEventEntity } from '../entities/statistics-egress-event
 import { StatisticsEntityEventEntity } from '../entities/statistics-entity-event.entity';
 import { StatisticsProvisioningReferenceEntity } from '../entities/statistics-provisioning-reference.entity';
 import { StatisticsUserEntity } from '../entities/statistics-user.entity';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { StatisticsSecurityRepository } from '../repositories/statistics-security.repository';
 import { StatisticsRepository } from '../repositories/statistics.repository';
 import { AgenstraSearchModule } from '../search/agenstra-search.module';
@@ -51,7 +50,6 @@ import { StatisticsService } from '../services/statistics.service';
     StatisticsQueryService,
     StatisticsUserSyncService,
     StatisticsClientSyncService,
-    ClientsRepository,
     UsersRepository,
   ],
   exports: [StatisticsService, StatisticsQueryService, StatisticsRepository, StatisticsSecurityRepository],

@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   RunVerifierCommandsDto,
   RunVerifierCommandsResponseDto,
@@ -9,9 +10,8 @@ import {
   RequireScopes,
   SignedIn,
 } from '@forepath/identity/backend';
-import { Body, Controller, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
+import { Inject, Body, Controller, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentVcsProxyService } from '../services/client-agent-vcs-proxy.service';
 
 /**
@@ -22,7 +22,7 @@ import { ClientAgentVcsProxyService } from '../services/client-agent-vcs-proxy.s
 export class ClientsAgentAutomationProxyController {
   constructor(
     private readonly clientAgentVcsProxyService: ClientAgentVcsProxyService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

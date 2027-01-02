@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
+import { AGENT_MANAGER_SOCKETS, WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientAgentCredentialsRepository,
   ClientUsersRepository,
@@ -8,7 +9,6 @@ import {
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
 import { AgenstraAttachmentsService } from '../services/agenstra-attachments.service';
 import { AgentConsoleStatusService } from '../services/agent-console-status.service';
@@ -22,11 +22,11 @@ import { ChatPlanRealtimeService } from '../services/chat-plan-realtime.service'
 import { ChatPlanService } from '../services/chat-plan.service';
 import { ClientAutomationChatRealtimeService } from '../services/client-automation-chat-realtime.service';
 import { ClientWorkspaceConfigurationOverridesProxyService } from '../services/client-workspace-configuration-overrides-proxy.service';
-import { ClientsService } from '../services/clients.service';
 import { KnowledgeTreeService } from '../services/knowledge-tree.service';
 import { StatisticsService } from '../services/statistics.service';
 import { TicketAutomationChatSyncService } from '../services/ticket-automation-chat-sync.service';
 import { TicketsService } from '../services/tickets.service';
+import { AgentManagerSocketsService } from '../testing/agent-manager.testing';
 
 import { ClientsGateway, isValidTerminalSessionIdPayload } from './clients.gateway';
 
@@ -119,7 +119,7 @@ jest.mock(
 
 describe('ClientsGateway', () => {
   let gateway: ClientsGateway;
-  let clientsRepository: jest.Mocked<ClientsRepository>;
+  let clientsRepository: jest.Mocked<WorkspacesApi>;
   let statisticsService: jest.Mocked<StatisticsService>;
 
   beforeAll(() => {
@@ -129,12 +129,9 @@ describe('ClientsGateway', () => {
   afterAll(() => {
     delete process.env.CLIENT_ENDPOINT_ALLOW_INTERNAL_HOST;
   });
-  const mockClientsService = {
-    findOne: jest.fn(),
-  };
   const mockClientsRepository = {
     findById: jest.fn(),
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockCredentialsRepo = {
     findByClientAndAgent: jest.fn(),
@@ -212,8 +209,11 @@ describe('ClientsGateway', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ClientsGateway,
-        { provide: ClientsService, useValue: mockClientsService },
-        { provide: ClientsRepository, useValue: mockClientsRepository },
+        {
+          provide: AGENT_MANAGER_SOCKETS,
+          useValue: new AgentManagerSocketsService(mockClientsRepository as never, {} as never),
+        },
+        { provide: WORKSPACES, useValue: mockClientsRepository },
         { provide: ClientUsersRepository, useValue: mockClientUsersRepository },
         { provide: ClientAgentCredentialsRepository, useValue: mockCredentialsRepo },
         { provide: SocketAuthService, useValue: mockSocketAuthService },
@@ -269,7 +269,7 @@ describe('ClientsGateway', () => {
     }).compile();
 
     gateway = module.get(ClientsGateway);
-    clientsRepository = module.get(ClientsRepository);
+    clientsRepository = module.get(WORKSPACES);
     statisticsService = module.get(StatisticsService);
   });
 
@@ -284,14 +284,14 @@ describe('ClientsGateway', () => {
   it('should set client on setClient and emit success', async () => {
     const socket = createMockSocket();
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
       apiKey: 'x',
     } as any);
     await gateway.handleSetClient({ clientId: 'client-uuid' }, socket);
-    expect(clientsRepository.findByIdOrThrow).toHaveBeenCalledWith('client-uuid');
+    expect(clientsRepository.getById).toHaveBeenCalledWith('client-uuid');
     expect(socket.emit).toHaveBeenCalledWith('setClientSuccess', expect.objectContaining({ clientId: 'client-uuid' }));
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
 
@@ -313,7 +313,7 @@ describe('ClientsGateway', () => {
     ).toEqual(expect.objectContaining({ lookup: expect.any(Function), keepAlive: false }));
     await expect(new Promise((resolve) => options.auth(resolve))).resolves.toEqual({ Authorization: 'Bearer x' });
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -414,7 +414,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -477,7 +477,7 @@ describe('ClientsGateway', () => {
         user: { id: 'admin-1', roles: ['admin'], amr: ['pwd'] },
       },
     };
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -551,7 +551,7 @@ describe('ClientsGateway', () => {
   it('should emit Unauthorized when socket has no userInfo', async () => {
     const socket = createMockSocket('socket-1', false);
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -587,7 +587,7 @@ describe('ClientsGateway', () => {
   it('should emit error on setClient when findOne throws', async () => {
     const socket = createMockSocket();
 
-    mockClientsRepository.findByIdOrThrow.mockRejectedValue(new Error('not found'));
+    mockClientsRepository.getById.mockRejectedValue(new Error('not found'));
     await gateway.handleSetClient({ clientId: 'bad' }, socket);
     expect(socket.emit).toHaveBeenCalledWith('error', expect.objectContaining({ message: 'not found' }));
   });
@@ -602,7 +602,7 @@ describe('ClientsGateway', () => {
   it('should ack forward when client is set', async () => {
     const socket = createMockSocket();
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -620,7 +620,7 @@ describe('ClientsGateway', () => {
   it('strips trust markers and platform session suffixes from every forward, with or without agentId', async () => {
     const socket = createMockSocket();
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -655,7 +655,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -689,7 +689,7 @@ describe('ClientsGateway', () => {
   it('should record chat input statistics when forwarding chat with agentId', async () => {
     const socket = createMockSocket();
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -735,7 +735,7 @@ describe('ClientsGateway', () => {
   it('should reject forwards for agents outside the selected workspace before recording or publishing', async () => {
     const socket = createMockSocket();
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -763,7 +763,7 @@ describe('ClientsGateway', () => {
   it('should record prompt enhancement input when forwarding enhanceChat with agentId', async () => {
     const socket = createMockSocket();
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -807,7 +807,7 @@ describe('ClientsGateway', () => {
   it('should record ticket body generation input when forwarding generateTicketBody with agentId', async () => {
     const socket = createMockSocket();
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -856,7 +856,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -889,7 +889,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -922,7 +922,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -963,7 +963,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -1006,7 +1006,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -1051,7 +1051,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -1077,7 +1077,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -1103,7 +1103,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -1129,7 +1129,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -1165,7 +1165,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -1198,7 +1198,7 @@ describe('ClientsGateway', () => {
     const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
     const remote = io() as any;
 
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+    mockClientsRepository.getById.mockResolvedValue({
       id: 'client-uuid',
       endpoint: 'http://localhost:3100/api',
       authenticationType: 'api_key',
@@ -1234,7 +1234,7 @@ describe('ClientsGateway', () => {
       const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
       const remote = io() as any;
 
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',
         authenticationType: 'api_key',
@@ -1263,7 +1263,7 @@ describe('ClientsGateway', () => {
       const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
       const remote = io() as any;
 
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',
         authenticationType: 'api_key',
@@ -1290,7 +1290,7 @@ describe('ClientsGateway', () => {
       const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
       const remote = io() as any;
 
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',
         authenticationType: 'api_key',
@@ -1320,7 +1320,7 @@ describe('ClientsGateway', () => {
       const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
       const remote = io() as any;
 
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',
         authenticationType: 'api_key',
@@ -1353,7 +1353,7 @@ describe('ClientsGateway', () => {
       const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
       const remote1 = io() as any;
 
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',
         authenticationType: 'api_key',
@@ -1390,7 +1390,7 @@ describe('ClientsGateway', () => {
       const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
       const remote = io() as any;
 
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',
         authenticationType: 'api_key',
@@ -1420,7 +1420,7 @@ describe('ClientsGateway', () => {
       const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
       const remote = io() as any;
 
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',
         authenticationType: 'api_key',
@@ -1456,7 +1456,7 @@ describe('ClientsGateway', () => {
       const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
       const remote = io() as any;
 
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',
         authenticationType: 'api_key',
@@ -1502,7 +1502,7 @@ describe('ClientsGateway', () => {
       const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
       const remote = io() as any;
 
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',
         authenticationType: 'api_key',
@@ -1552,7 +1552,7 @@ describe('ClientsGateway', () => {
       const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
       const remote = io() as any;
 
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',
         authenticationType: 'api_key',
@@ -1673,7 +1673,7 @@ describe('ClientsGateway', () => {
       const { io } = jest.requireMock('socket.io-client') as { io: jest.Mock };
       const remote = io() as any;
 
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',
         authenticationType: 'api_key',
@@ -1817,7 +1817,7 @@ describe('ClientsGateway', () => {
       mockClientUsersRepository.findUserClientAccess.mockResolvedValue({ role: 'user' });
       // 'agent-uuid' belongs to this workspace (forwards to foreign agents are refused before any relay).
       mockCredentialsRepo.findByClientAndAgent.mockResolvedValue({ password: 'pw' });
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         id: 'client-uuid',
         endpoint: 'http://localhost:3100/api',
         authenticationType: 'api_key',

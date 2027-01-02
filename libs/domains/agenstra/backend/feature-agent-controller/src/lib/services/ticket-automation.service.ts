@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   normalizeAgentContentWriteOperations,
   normalizeAgentDeploymentOperations,
@@ -41,7 +42,6 @@ import { TicketEntity } from '../entities/ticket.entity';
 import { TicketActionType, TicketActorType, TicketStatus } from '../entities/ticket.enums';
 import type { TicketAutomationRunEventType } from '../notifications/tickets/tickets-events.types';
 import { toTicketAutomationRunEvent } from '../notifications/tickets/tickets-events.utils';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { recordAutomationRunFinished } from '../utils/agenstra-metrics.utils';
 import { assertAgentGrantPatScopes } from '../utils/agent-grant-scopes.utils';
 import { assertValidPreferredModel } from '../utils/preferred-model.utils';
@@ -110,7 +110,7 @@ export class TicketAutomationService {
     private readonly ticketRepo: Repository<TicketEntity>,
     @InjectRepository(TicketActivityEntity)
     private readonly activityRepo: Repository<TicketActivityEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly ticketBoardRealtime: TicketBoardRealtimeService,
     private readonly ticketAutomationChatSync: TicketAutomationChatSyncService,

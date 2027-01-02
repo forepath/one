@@ -50,7 +50,7 @@ Mit **`*`** für **`CLIENT_ENDPOINT_ALLOWED_HOSTS`** **erweitern** Sie bewusst d
 
 Die DNS-Prüfung löst den Hostnamen des Endpunkts auf und weist Adressen im privaten oder Loopback-Bereich ab (sofern nicht wie oben beschrieben übersprungen). Private IP-Adressen als Literal werden bereits bei der URL-Prüfung abgewiesen.
 
-Code: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/client-endpoint-security.ts`.
+Code: `libs/domains/agenstra/areas/workspaces/controller/src/utils/client-endpoint-security.utils.ts`.
 
 **Zugangsdaten folgen dem Ziel.** Wer `endpoint`, `authenticationType` oder (bei OIDC) `oidcIssuer` eines Workspace ändert,
 muss im selben Request die Zugangsdaten des wirksamen Authentifizierungstyps mitsenden (API-Schlüssel; OIDC-Client-ID und
@@ -91,7 +91,7 @@ Code: `libs/domains/agenstra/backend/util-contributor-host/src/lib/network/outbo
 
 Ausgehende weitergeleitete HTTP-Requests **verwerfen** vom Aufrufer übergebene, zugangsdatenähnliche Header (`Authorization`, Cookies, `x-api-key` und ähnliche) und fügen nur den **vom Dienst berechneten** `Authorization`-Header für die **Client-Entität** hinzu (gespeicherter API-Schlüssel oder Token). So wird das JWT des **Portal-Benutzers** auf HTTP-Proxy-Pfaden nicht weitergegeben.
 
-Code: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/client-proxy-request-headers.ts` (verwendet von `ClientAgentProxyService` und den zugehörigen `client-*-proxy`-Diensten).
+Code: `libs/domains/agenstra/areas/workspaces/controller/src/utils/client-proxy-request-headers.utils.ts` (verwendet von `AgentManagerClient` und den zugehörigen `client-*-proxy`-Diensten).
 
 WebSocket-Verbindungen zu **`/socket/agents`** nutzen **`getAuthHeader(clientId)`** aus denselben Client-Zugangsdaten und nicht allein das Token aus dem Browser-Handshake.
 
@@ -102,7 +102,7 @@ WebSocket-Verbindungen zu **`/socket/agents`** nutzen **`getAuthHeader(clientId)
 
 Code: `libs/domains/shared/backend/util-http-context/`.
 
-Strukturierte Fehler-Payloads, die von den Proxys des Agent-Controllers protokolliert werden, können **`redactSensitive`** durchlaufen: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/redact-sensitive.ts`. Fehlgeschlagene Requests an den Agent-Manager werden mit geschwärzter URL, HTTP-Status und einer einzeiligen, auf 200 Zeichen gekürzten Meldung protokolliert; Antwort-Bodys werden nie protokolliert (`utils/upstream-error-log.utils.ts`).
+Strukturierte Fehler-Payloads, die von den Proxys des Agent-Controllers protokolliert werden, können **`redactSensitive`** durchlaufen: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/redact-sensitive.ts`. Fehlgeschlagene Requests an den Agent-Manager werden mit geschwärzter URL, HTTP-Status und einer einzeiligen, auf 200 Zeichen gekürzten Meldung protokolliert; Antwort-Bodys werden nie protokolliert (`libs/domains/agenstra/areas/workspaces/controller/src/utils/upstream-error-log.utils.ts`).
 
 ## Laufzeitkonfiguration der Frontends (`GET /config`)
 

@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import type { AgentEgressDetailsDto } from '@forepath/agenstra/backend/feature-agent-manager';
 import { evaluateEgressDestination } from '@forepath/agenstra/shared/util-opencode-config';
 import {
@@ -7,10 +8,20 @@ import {
   RequireScopes,
   SignedIn,
 } from '@forepath/identity/backend';
-import { BadRequestException, Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
+import {
+  Inject,
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Req,
+} from '@nestjs/common';
 
 import { EgressEvaluationResponseDto, EvaluateEgressDestinationDto } from '../dto/egress-evaluation.dto';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { AssistantConfigurationsService } from '../services/assistant-configurations.service';
 import { ClientAgentProxyService } from '../services/client-agent-proxy.service';
 
@@ -64,7 +75,7 @@ export class ClientAgentEgressController {
   constructor(
     private readonly clientAgentProxy: ClientAgentProxyService,
     private readonly assistantConfigurations: AssistantConfigurationsService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

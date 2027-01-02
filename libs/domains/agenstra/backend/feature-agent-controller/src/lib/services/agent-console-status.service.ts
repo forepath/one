@@ -1,3 +1,4 @@
+import { WORKSPACES, WORKSPACE_ACCESS, type WorkspaceAccessApi, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { AgentResponseDto, GitStatusDto } from '@forepath/agenstra/backend/feature-agent-manager';
 import {
   buildRequestFromSocketUser,
@@ -18,7 +19,6 @@ import {
   StatusPatchPayload,
   StatusSnapshotPayload,
 } from '../dto/agent-console-status.dto';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { TicketAutomationRunsStatusRepository } from '../repositories/ticket-automation-runs-status.repository';
 import { UserChatSessionReadStateRepository } from '../repositories/user-chat-session-read-state.repository';
 import { UserEnvironmentReadStateRepository } from '../repositories/user-environment-read-state.repository';
@@ -27,7 +27,6 @@ import { AgentConsoleStatusRealtimeService } from './agent-console-status-realti
 import { ClientAgentMessagesProxyService } from './client-agent-messages-proxy.service';
 import { ClientAgentProxyService } from './client-agent-proxy.service';
 import { ClientAgentVcsProxyService } from './client-agent-vcs-proxy.service';
-import { ClientsService } from './clients.service';
 
 const DEFAULT_VCS_CONCURRENCY = 3;
 
@@ -109,8 +108,8 @@ export class AgentConsoleStatusService {
   private readonly lastSnapshotBySocketId = new Map<string, StatusSnapshotPayload>();
 
   constructor(
-    private readonly clientsService: ClientsService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACE_ACCESS) private readonly clientsService: WorkspaceAccessApi,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly readStateRepository: UserEnvironmentReadStateRepository,
     private readonly chatReadStateRepository: UserChatSessionReadStateRepository,

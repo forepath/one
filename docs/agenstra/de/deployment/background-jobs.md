@@ -28,6 +28,7 @@ Worker und Scheduler setzen voraus, dass die API die Schemamigrationen bereits a
 Jeder Job hat eine eigene Datei, die Queue, Zeitplan, Zeitlimit und Versuche nennt:
 
 - Jobs: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/jobs/*.job.ts`, aufgelistet in `controller-jobs.ts`
+- Jobs von Bereichen: `src/jobs/*.job.ts` in der Bibliothek des Bereichs, aufgelistet in dessen `*.area.ts`. Die Prüfung der Isolationsstufen liegt in `libs/domains/agenstra/areas/workspaces/controller`
 - Queues: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/queue/controller-queues.ts`
 
 ### Queues

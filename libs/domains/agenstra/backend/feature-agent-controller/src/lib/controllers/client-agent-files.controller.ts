@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   CreateFileDto,
   FileNodeDto,
@@ -13,6 +14,7 @@ import {
   SignedIn,
 } from '@forepath/identity/backend';
 import {
+  Inject,
   BadRequestException,
   Body,
   Controller,
@@ -34,7 +36,6 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentFileSystemProxyService } from '../services/client-agent-file-system-proxy.service';
 
 /** Files in the container of an agent. */
@@ -43,7 +44,7 @@ import { ClientAgentFileSystemProxyService } from '../services/client-agent-file
 export class ClientAgentFilesController {
   constructor(
     private readonly clientAgentFileSystemProxyService: ClientAgentFileSystemProxyService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

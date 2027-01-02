@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { AGENT_MANAGER, type AgentManagerApi, type RelativeAgentManagerCall } from '@agenstra/workspaces-api';
 import {
   CreateEnvironmentVariableDto,
   EnvironmentVariableResponseDto,
@@ -6,10 +7,8 @@ import {
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { AgentManagerClient } from '../clients/agent-manager.client';
 import type { EnvironmentVariableEventType } from '../notifications/environments/environments-events.types';
 import { toEnvironmentVariableEvent } from '../notifications/environments/environments-events.utils';
-import type { RelativeAgentManagerCall } from '../types/agent-manager-call.types';
 
 /**
  * Service for proxying agent environment variable requests to client endpoints.
@@ -20,7 +19,7 @@ export class ClientAgentEnvironmentVariablesProxyService {
   private readonly logger = new Logger(ClientAgentEnvironmentVariablesProxyService.name);
 
   constructor(
-    private readonly manager: AgentManagerClient,
+    @Inject(AGENT_MANAGER) private readonly manager: AgentManagerApi,
     @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher: AgenstraEventsApi<EnvironmentVariableEventType>,
   ) {}
 

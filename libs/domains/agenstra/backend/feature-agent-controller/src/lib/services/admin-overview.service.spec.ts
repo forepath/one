@@ -26,7 +26,7 @@ describe('AdminOverviewService', () => {
   let statisticsQueryService: { getSummary: jest.Mock };
   let statisticsRepository: { queryChatIoByClient: jest.Mock; countActiveChatUsers: jest.Mock };
   let overviewRepository: { countByWorkspace: jest.Mock };
-  let clientsRepository: { findByIdsOrdered: jest.Mock };
+  let clientsRepository: { listByIds: jest.Mock };
   let service: AdminOverviewService;
 
   beforeEach(() => {
@@ -53,7 +53,7 @@ describe('AdminOverviewService', () => {
         ),
     };
     clientsRepository = {
-      findByIdsOrdered: jest.fn(async (ids: string[]) =>
+      listByIds: jest.fn(async (ids: string[]) =>
         ids.map((id) => ({ id, name: id === 'c1' ? 'Alpha' : id === 'c2' ? 'Beta' : 'Gamma' })),
       ),
     };

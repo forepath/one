@@ -9,10 +9,6 @@ jest.mock('@forepath/shared/backend/util-otel', () => ({
   shouldCollectOtelDbMetrics,
 }));
 
-jest.mock('../repositories/clients.repository', () => ({
-  ClientsRepository: class ClientsRepository {},
-}));
-
 jest.mock('../repositories/statistics.repository', () => ({
   StatisticsRepository: class StatisticsRepository {},
 }));
@@ -74,7 +70,7 @@ function repositoryReturning(rows: QueryRow[]) {
 describe('AgenstraMetricsCollectorService', () => {
   const clientsRepository = {
     count: jest.fn(),
-    findAllIds: jest.fn(),
+    listIds: jest.fn(),
   };
   const statisticsRepository = {
     countChatIoGroupedForMetrics: jest.fn(),
@@ -117,7 +113,7 @@ describe('AgenstraMetricsCollectorService', () => {
     jest.clearAllMocks();
     shouldCollectOtelDbMetrics.mockReturnValue(true);
     clientsRepository.count.mockResolvedValue(1);
-    clientsRepository.findAllIds.mockResolvedValue(['client-a']);
+    clientsRepository.listIds.mockResolvedValue(['client-a']);
     statisticsRepository.countChatIoGroupedForMetrics.mockResolvedValue([
       {
         clientId: 'client-a',

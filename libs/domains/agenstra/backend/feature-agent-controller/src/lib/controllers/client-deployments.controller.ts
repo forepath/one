@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import type {
   DeploymentBranchSummary,
   DeploymentConnectionOption,
@@ -19,6 +20,7 @@ import {
   SignedIn,
 } from '@forepath/identity/backend';
 import {
+  Inject,
   Body,
   Controller,
   Delete,
@@ -43,7 +45,6 @@ import {
   TriggerDeploymentRunDto,
   UpdateDeploymentWorkflowDto,
 } from '../dto/deployments';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { DeploymentRunsService } from '../services/deployment-runs.service';
 import { DeploymentWorkflowsService } from '../services/deployment-workflows.service';
 
@@ -65,7 +66,7 @@ export class ClientDeploymentsController {
   constructor(
     private readonly workflows: DeploymentWorkflowsService,
     private readonly runs: DeploymentRunsService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

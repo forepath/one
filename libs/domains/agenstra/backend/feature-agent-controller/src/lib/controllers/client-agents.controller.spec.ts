@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   AgentResponseDto,
   CreateAgentDto,
@@ -12,7 +13,6 @@ import {
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
 import { AssistantConfigurationsService } from '../services/assistant-configurations.service';
 import { ClientAgentProxyService } from '../services/client-agent-proxy.service';
@@ -22,7 +22,7 @@ import { ClientAgentsController } from './client-agents.controller';
 describe('ClientAgentsController', () => {
   let controller: ClientAgentsController;
   let proxyService: jest.Mocked<ClientAgentProxyService>;
-  let clientsRepository: jest.Mocked<ClientsRepository>;
+  let clientsRepository: jest.Mocked<WorkspacesApi>;
   let clientUsersRepository: jest.Mocked<ClientUsersRepository>;
   let assistantConfigurations: { synchronize: jest.Mock; forget: jest.Mock };
   const mockAgentResponse: AgentResponseDto = {
@@ -57,7 +57,7 @@ describe('ClientAgentsController', () => {
   };
   const mockClientsRepository = {
     findById: jest.fn(),
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockClientUsersRepository = {
     findUserClientAccess: jest.fn(),
@@ -72,7 +72,7 @@ describe('ClientAgentsController', () => {
           useValue: mockProxyService,
         },
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: mockClientsRepository,
         },
         {
@@ -102,7 +102,7 @@ describe('ClientAgentsController', () => {
 
     controller = module.get<ClientAgentsController>(ClientAgentsController);
     proxyService = module.get(ClientAgentProxyService);
-    clientsRepository = module.get(ClientsRepository);
+    clientsRepository = module.get(WORKSPACES);
     clientUsersRepository = module.get(ClientUsersRepository);
     assistantConfigurations = module.get(AssistantConfigurationsService);
   });

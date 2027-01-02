@@ -30,7 +30,6 @@ import { STATISTICS_PARTS } from './parts/statistics.parts.constants';
 import { TICKETS_PARTS } from './parts/tickets.parts.constants';
 import { VERSION_CONTROL_PARTS } from './parts/version-control.parts.constants';
 import { VIRTUAL_DESKTOP_PARTS } from './parts/virtual-desktop.parts.constants';
-import { WORKSPACES_PARTS } from './parts/workspaces.parts.constants';
 import { StatisticsModule } from './statistics.module';
 
 /**
@@ -40,7 +39,6 @@ import { StatisticsModule } from './statistics.module';
 const PARTS: readonly ModuleParts[] = [
   PLATFORM_PARTS,
   IDENTITY_PARTS,
-  WORKSPACES_PARTS,
   PROVISIONING_PARTS,
   ENVIRONMENTS_PARTS,
   AGENTS_PARTS,

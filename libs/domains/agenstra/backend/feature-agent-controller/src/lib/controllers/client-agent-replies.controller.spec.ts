@@ -1,8 +1,8 @@
+import { WORKSPACES } from '@agenstra/workspaces-api';
 import { ClientUsersRepository, UserRole } from '@forepath/identity/backend';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentProxyService } from '../services/client-agent-proxy.service';
 
 import { ClientAgentRepliesController } from './client-agent-replies.controller';
@@ -27,7 +27,7 @@ describe('ClientAgentRepliesController', () => {
   };
   const mockClientsRepository = {
     findById: jest.fn(),
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockClientUsersRepository = {
     findUserClientAccess: jest.fn(),
@@ -42,7 +42,7 @@ describe('ClientAgentRepliesController', () => {
           useValue: mockProxyService,
         },
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: mockClientsRepository,
         },
         {

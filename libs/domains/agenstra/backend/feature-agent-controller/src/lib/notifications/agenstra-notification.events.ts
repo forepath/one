@@ -1,4 +1,5 @@
 import { PROVIDER_NOTICE_EVENTS } from '@agenstra/notifications-api';
+import { CLIENT_EVENTS, CREATION_ISOLATION_EVENTS, ISOLATION_EVENTS } from '@agenstra/workspaces-api';
 import { IDENTITY_NOTIFICATION_EVENTS } from '@forepath/identity/backend';
 import {
   ACTION_CENTER_NOTIFICATION_EVENTS,
@@ -25,7 +26,6 @@ import { KNOWLEDGE_EVENTS } from './knowledge/knowledge-events.constants';
 import { AGENT_CONFIG_EVENTS, SETTING_EVENTS } from './platform/platform-events.constants';
 import { PROVISIONING_EVENTS } from './provisioning/provisioning-events.constants';
 import { AUTONOMY_EVENTS, TICKET_AUTOMATION_RUN_EVENTS, TICKET_EVENTS } from './tickets/tickets-events.constants';
-import { CLIENT_EVENTS, CREATION_ISOLATION_EVENTS, ISOLATION_EVENTS } from './workspaces/workspaces-events.constants';
 
 /**
  * Names of all events that webhooks can subscribe to, in the order of the list in the console. They follow

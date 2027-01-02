@@ -11,7 +11,6 @@ DELETE /auth/tokens/:id
 DELETE /clients/:clientId/agents/:agentId/tasks/:taskId
 DELETE /clients/:clientId/agents/:agentId/vcs/branches/:branch
 DELETE /clients/:clientId/deployments/workflows/:workflowId
-DELETE /clients/:id
 DELETE /clients/:id/agents/:agentId
 DELETE /clients/:id/agents/:agentId/chats/:chatId
 DELETE /clients/:id/agents/:agentId/environment
@@ -22,7 +21,6 @@ DELETE /clients/:id/agents/:agentId/opencode/mcp/:name/auth
 DELETE /clients/:id/configuration-overrides/:settingKey
 DELETE /clients/:id/opencode/config/files/*path
 DELETE /clients/:id/provisioning
-DELETE /clients/:id/users/:relationshipId
 DELETE /connections/atlassian/configs/:id
 DELETE /connections/atlassian/configs/:id/markers
 DELETE /connections/atlassian/connections/:id
@@ -68,7 +66,6 @@ POST /clients/:clientId/deployments/workflows
 POST /clients/:clientId/deployments/workflows/:workflowId/approval
 POST /clients/:clientId/deployments/workflows/:workflowId/sync
 POST /clients/:clientId/deployments/workflows/:workflowId/trigger
-POST /clients/:id
 POST /clients/:id/agents
 POST /clients/:id/agents/:agentId
 POST /clients/:id/agents/:agentId/chats
@@ -91,10 +88,8 @@ POST /clients/:id/agents/:agentId/stop
 POST /clients/:id/agents/:agentId/vnc/sessions
 POST /clients/:id/agents/:agentId/workspace-search/reindex
 POST /clients/:id/graph/snapshot/refresh
-POST /clients/:id/isolation/probe
 POST /clients/:id/opencode/config/files
 POST /clients/:id/opencode/config/files/ensure
-POST /clients/:id/users
 POST /connections/atlassian/configs/:id/run
 POST /connections/atlassian/connections/:id/test
 POST /connections/deployments/:id/test

@@ -43,7 +43,7 @@ describe('EgressEventsIngestService', () => {
       save: jest.fn(async (value: unknown) => value),
       find: jest.fn().mockResolvedValue([]),
     };
-    clients = { findAllIds: jest.fn().mockResolvedValue(['c1', 'c2', 'c3']) };
+    clients = { listIds: jest.fn().mockResolvedValue(['c1', 'c2', 'c3']) };
     proxy = { listClientEgressEvents: jest.fn() };
     statistics = {
       recordEgressEvents: jest.fn(async (_clientId: string, events: Array<{ seq: string }>) =>

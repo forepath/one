@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import type { AgentEgressEventDto } from '@forepath/agenstra/backend/feature-agent-manager';
 import { Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -7,7 +8,6 @@ import { Repository } from 'typeorm';
 import { EgressEventIngestCursorEntity } from '../entities/egress-event-ingest-cursor.entity';
 import type { EgressEventType } from '../notifications/egress/egress-events.types';
 import { toEgressDecisionEvent, toEgressGuardFailedEvent } from '../notifications/egress/egress-events.utils';
-import { ClientsRepository } from '../repositories/clients.repository';
 
 import { AssistantConfigurationsService } from './assistant-configurations.service';
 import { ClientAgentProxyService } from './client-agent-proxy.service';
@@ -32,7 +32,7 @@ export class EgressEventsIngestService {
   constructor(
     @InjectRepository(EgressEventIngestCursorEntity)
     private readonly cursors: Repository<EgressEventIngestCursorEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientAgentProxy: ClientAgentProxyService,
     private readonly statisticsService: StatisticsService,
     @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<EgressEventType>,
@@ -45,7 +45,7 @@ export class EgressEventsIngestService {
       return [];
     }
 
-    const clientIds = await this.clientsRepository.findAllIds();
+    const clientIds = await this.clientsRepository.listIds();
 
     if (clientIds.length <= max) {
       return clientIds;

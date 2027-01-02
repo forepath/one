@@ -6,7 +6,6 @@ import { deploymentBatchSize } from './deployment-batch-size';
 import { DeploymentHistorySyncRunner } from './deployment-history-sync.job';
 import { DeploymentRunPollRunner } from './deployment-run-poll.job';
 import { EgressEventsIngestFinder, EgressEventsIngestRunner } from './egress-events-ingest.job';
-import { IsolationCapabilitiesFinder, IsolationCapabilitiesRunner } from './isolation-capabilities.job';
 import { KnowledgeEmbeddingFinder, KnowledgeEmbeddingRunner } from './knowledge-embedding.job';
 import { SearchIndexSyncRunner } from './search-index-sync.job';
 import { SearchReindexFinder, searchReindexJob, SearchReindexRunner } from './search-reindex.job';
@@ -33,7 +32,6 @@ describe('jobs of the agent controller', () => {
 
   it.each([
     [EgressEventsIngestFinder, EgressEventsIngestRunner, 'findClientIdsDue', 'ingestClient', 'clientId', 10],
-    [IsolationCapabilitiesFinder, IsolationCapabilitiesRunner, 'findClientIdsDue', 'refresh', 'clientId', 25],
   ] as Array<[AnyClass, AnyClass, string, string, string, number]>)(
     '%p hands out one job each, as many as the setting allows',
     async (finder, runner, find, run, field, size) => {

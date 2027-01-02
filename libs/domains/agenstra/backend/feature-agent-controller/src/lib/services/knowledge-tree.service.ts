@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
@@ -49,7 +50,6 @@ import { KnowledgePageActivityEntity } from '../entities/knowledge-page-activity
 import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
 import type { KnowledgeEventType } from '../notifications/knowledge/knowledge-events.types';
 import { toKnowledgeNodeEvent, toKnowledgeRelationEvent } from '../notifications/knowledge/knowledge-events.utils';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { mapKnowledgeNodeToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
@@ -86,7 +86,7 @@ export class KnowledgeTreeService {
     private readonly knowledgePageActivityRepo: Repository<KnowledgePageActivityEntity>,
     @InjectRepository(AgenstraAttachmentEntity)
     private readonly attachmentRepo: Repository<AgenstraAttachmentEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly usersRepository: UsersRepository,
     private readonly ticketsService: TicketsService,

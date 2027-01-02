@@ -12,17 +12,6 @@ describe('routes and live connections of ClientsModule', () => {
   it('are registered in this order', () => {
     expect(access.routes.map(({ route }) => route)).toMatchInlineSnapshot(`
       [
-        "GET /clients",
-        "POST /clients",
-        "GET /clients/:id/ping",
-        "GET /clients/:id",
-        "POST /clients/:id",
-        "DELETE /clients/:id",
-        "GET /clients/:id/users",
-        "POST /clients/:id/users",
-        "DELETE /clients/:id/users/:relationshipId",
-        "GET /clients/:id/isolation",
-        "POST /clients/:id/isolation/probe",
         "GET /clients/provisioning/providers",
         "GET /clients/provisioning/providers/:providerType/server-types",
         "GET /clients/provisioning/providers/:providerType/locations",

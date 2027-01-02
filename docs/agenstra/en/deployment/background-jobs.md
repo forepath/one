@@ -28,6 +28,7 @@ Workers and schedulers assume the API has already applied schema migrations. Run
 Every job has a file of its own that names its queue, schedule, time limit and attempts:
 
 - Jobs: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/jobs/*.job.ts`, listed in `controller-jobs.ts`
+- Jobs of areas: `src/jobs/*.job.ts` in the library of the area, listed in its `*.area.ts`. The check of the isolation levels lies in `libs/domains/agenstra/areas/workspaces/controller`
 - Queues: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/queue/controller-queues.ts`
 
 ### Queues

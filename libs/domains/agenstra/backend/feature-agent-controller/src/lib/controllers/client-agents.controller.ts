@@ -1,4 +1,10 @@
 import {
+  WORKSPACES,
+  WORKSPACE_ISOLATION,
+  type WorkspaceIsolationApi,
+  type WorkspacesApi,
+} from '@agenstra/workspaces-api';
+import {
   AgentModelsResponseDto,
   AgentResponseDto,
   CreateAgentDto,
@@ -17,6 +23,7 @@ import {
 } from '@forepath/identity/backend';
 import { boundedPageLimit, boundedPageOffset } from '@forepath/shared/backend/util-security';
 import {
+  Inject,
   Body,
   Controller,
   Delete,
@@ -33,11 +40,9 @@ import {
   Req,
 } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
 import { AssistantConfigurationsService } from '../services/assistant-configurations.service';
 import { ClientAgentProxyService } from '../services/client-agent-proxy.service';
-import { ClientIsolationService } from '../services/client-isolation.service';
 
 /** The agents of a workspace. They live in its agent manager. */
 @SignedIn()
@@ -45,11 +50,11 @@ import { ClientIsolationService } from '../services/client-isolation.service';
 export class ClientAgentsController {
   constructor(
     private readonly clientAgentProxyService: ClientAgentProxyService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly workspaceSearchIndex: WorkspaceSearchIndexService,
     private readonly assistantConfigurations: AssistantConfigurationsService,
-    @Optional() private readonly clientIsolation?: ClientIsolationService,
+    @Optional() @Inject(WORKSPACE_ISOLATION) private readonly clientIsolation?: WorkspaceIsolationApi,
   ) {}
 
   /**

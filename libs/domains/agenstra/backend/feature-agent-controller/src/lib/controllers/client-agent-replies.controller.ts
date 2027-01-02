@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   checkClientAccess,
   ClientUsersRepository,
@@ -7,6 +8,7 @@ import {
   SignedIn,
 } from '@forepath/identity/backend';
 import {
+  Inject,
   Body,
   Controller,
   ForbiddenException,
@@ -18,7 +20,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentProxyService } from '../services/client-agent-proxy.service';
 
 /** Answers of the user to what an agent asks during a chat. */
@@ -27,7 +28,7 @@ import { ClientAgentProxyService } from '../services/client-agent-proxy.service'
 export class ClientAgentRepliesController {
   constructor(
     private readonly clientAgentProxyService: ClientAgentProxyService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

@@ -817,6 +817,12 @@
       ],
       "@agenstra/agents-api": [
         "libs/domains/agenstra/areas/agents/api/src/index.ts"
+      ],
+      "@agenstra/workspaces-api": [
+        "libs/domains/agenstra/areas/workspaces/api/src/index.ts"
+      ],
+      "@agenstra/workspaces-controller": [
+        "libs/domains/agenstra/areas/workspaces/controller/src/index.ts"
       ]
     },
     "strict": false,

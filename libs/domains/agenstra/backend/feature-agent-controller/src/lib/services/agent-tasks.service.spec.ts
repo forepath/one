@@ -1,3 +1,4 @@
+import { type WorkspacesApi } from '@agenstra/workspaces-api';
 import { ensureClientAccess, getUserFromRequest } from '@forepath/identity/backend';
 import type { ClientAgentCredentialsRepository, ClientUsersRepository } from '@forepath/identity/backend';
 import { JobEnqueuer } from '@forepath/shared/backend';
@@ -13,7 +14,6 @@ import { In, type Repository } from 'typeorm';
 
 import type { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import type { AgentTaskEntity } from '../entities/agent-task.entity';
-import type { ClientsRepository } from '../repositories/clients.repository';
 
 import type { AgentTaskRealtimeService } from './agent-task-realtime.service';
 import { AgentTasksService } from './agent-tasks.service';
@@ -82,7 +82,7 @@ describe('AgentTasksService', () => {
     new AgentTasksService(
       taskRepo as unknown as Repository<AgentTaskEntity>,
       runRepo as unknown as Repository<AgentTaskRunEntity>,
-      {} as ClientsRepository,
+      {} as WorkspacesApi,
       {} as ClientUsersRepository,
       credentials as unknown as ClientAgentCredentialsRepository,
       realtime as unknown as AgentTaskRealtimeService,

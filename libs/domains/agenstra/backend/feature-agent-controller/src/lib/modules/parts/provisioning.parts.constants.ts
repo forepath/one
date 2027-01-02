@@ -36,5 +36,5 @@ export const PROVISIONING_PARTS: ModuleParts = {
       inject: [ProvisioningProviderFactory, DynamicProviderLoaderService],
     },
   ],
-  exports: [ProvisioningService, ProvisioningProviderFactory],
+  exports: [ProvisioningReferencesRepository, ProvisioningService, ProvisioningProviderFactory],
 };

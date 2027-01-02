@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { BadRequestException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -11,7 +12,6 @@ import { ExternalImportKind, ExternalImportProviderId } from '../entities/extern
 import { TicketStatus } from '../entities/ticket.enums';
 import type { ImportConfigEventType } from '../notifications/context-import/context-import-events.types';
 import { toImportConfigEvent } from '../notifications/context-import/context-import-events.utils';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
   applyAgenstraSearchIlike,
@@ -27,7 +27,7 @@ export class ExternalImportConfigService {
   constructor(
     @InjectRepository(ExternalImportConfigEntity)
     private readonly repo: Repository<ExternalImportConfigEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly searchIndex: AgenstraSearchIndexService,
     @Optional()
     @Inject(AGENSTRA_EVENTS)
@@ -88,7 +88,7 @@ export class ExternalImportConfigService {
     let rows: ExternalImportConfigEntity[];
 
     if (sanitized) {
-      const clientIds = await this.clientsRepository.findAllIds();
+      const clientIds = await this.clientsRepository.listIds();
       const openSearchIds = await tryAgenstraSearchIds(
         this.searchIndex,
         {

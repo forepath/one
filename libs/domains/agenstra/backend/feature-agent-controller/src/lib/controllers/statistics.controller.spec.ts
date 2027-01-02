@@ -1,14 +1,14 @@
+import { WORKSPACE_ACCESS, type WorkspaceAccessApi } from '@agenstra/workspaces-api';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientsService } from '../services/clients.service';
 import { StatisticsQueryService } from '../services/statistics-query.service';
 
 import { StatisticsController } from './statistics.controller';
 
 describe('StatisticsController', () => {
   let controller: StatisticsController;
-  let clientsService: jest.Mocked<ClientsService>;
+  let clientsService: jest.Mocked<WorkspaceAccessApi>;
   let statisticsQueryService: jest.Mocked<StatisticsQueryService>;
   const mockClientsService = {
     getAccessibleClientIds: jest.fn(),
@@ -24,13 +24,13 @@ describe('StatisticsController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [StatisticsController],
       providers: [
-        { provide: ClientsService, useValue: mockClientsService },
+        { provide: WORKSPACE_ACCESS, useValue: mockClientsService },
         { provide: StatisticsQueryService, useValue: mockStatisticsQueryService },
       ],
     }).compile();
 
     controller = module.get<StatisticsController>(StatisticsController);
-    clientsService = module.get(ClientsService);
+    clientsService = module.get(WORKSPACE_ACCESS);
     statisticsQueryService = module.get(StatisticsQueryService);
     jest.clearAllMocks();
   });

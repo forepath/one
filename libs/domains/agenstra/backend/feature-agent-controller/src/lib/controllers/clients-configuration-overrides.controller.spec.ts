@@ -1,7 +1,7 @@
+import { WORKSPACES } from '@agenstra/workspaces-api';
 import { ClientUsersRepository } from '@forepath/identity/backend';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientWorkspaceConfigurationOverridesProxyService } from '../services/client-workspace-configuration-overrides-proxy.service';
 
 import { ClientsConfigurationOverridesController } from './clients-configuration-overrides.controller';
@@ -32,7 +32,7 @@ describe('ClientsConfigurationOverridesController', () => {
             deleteConfigurationOverride: jest.fn().mockResolvedValue(undefined),
           },
         },
-        { provide: ClientsRepository, useValue: {} },
+        { provide: WORKSPACES, useValue: {} },
         { provide: ClientUsersRepository, useValue: {} },
       ],
     }).compile();

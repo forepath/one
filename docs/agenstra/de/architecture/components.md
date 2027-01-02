@@ -15,12 +15,12 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 **Wichtige Komponenten** (über `ClientsModule` und zugehörige Provider aus `@forepath/agenstra/backend`):
 
 - `ClientsController` - HTTP-REST-API für Clients. Agents, Dateien, Chats, Umgebungsvariablen, Bereitstellung und weitere Themen haben eigene Controller, zum Beispiel `ClientAgentsController`
-- `ClientsService` - Geschäftslogik für Clients mit Berechtigungsprüfungen
+- Bereich `workspaces` - Clients mit Berechtigungsprüfungen, siehe [Workspaces](#workspaces)
 - `ClientUsersService` - Verwaltet die Beziehungen zwischen Clients und Benutzern sowie die Rollen pro Client
 - `ClientsGateway` - WebSocket-Namespace `socket/clients` (Manager-Proxy, Ticket-Hinweise für den Chat)
 - `TicketsBoardGateway` - WebSocket-Namespace `socket/tickets` (Echtzeit-Updates des Ticket-Boards)
 - `ClientAgentProxyService` - Leitet HTTP-Requests per Proxy an entfernte Agent-Manager weiter
-- `ClientIsolationController` / `ClientIsolationService` - Übersichten zur Container-Isolation des Workspaces (`/api/clients/:id/isolation`), Validierung beim Anlegen, Capability-Snapshots und Benachrichtigungen bei Zustandswechseln
+- `ClientIsolationController` / `IsolationSummariesService` - Übersichten zur Container-Isolation des Workspaces (`/api/clients/:id/isolation`), Validierung beim Anlegen, Capability-Snapshots und Benachrichtigungen bei Zustandswechseln
 - `ProvisioningService` - Automatisierte Bereitstellung von Cloud-Servern
 - `DeploymentConnectionsController` (`/api/connections/deployments`, Instanz-Admins) und `ClientDeploymentsController` (`/api/clients/:clientId/deployments`) mit `DeploymentConnectionsService`, `DeploymentWorkflowsService`, `DeploymentRunsService`, `DeploymentRealtimeService`, `AgentDeploymentRequestHandlerService` und den Providern für GitHub / GitLab / Jenkins (`DeploymentProviderRegistry`) - [Workspace-Deployments](../features/deployment.md)
 - Services und Repositorys für Tickets, Automatisierung, Statistiken und die Aufnahme von Egress-Events (siehe Quellcode der Bibliothek)
@@ -114,10 +114,7 @@ Dieses Dokument schlüsselt alle Systemkomponenten mit ihren Zuständigkeiten un
 - Entities für Tickets, Kommentare, Aktivitäten, Automatisierung und Body-Generierung
 - Schatten- und Event-Entities der Statistik (Tabellen `statistics_*`)
 - Entities für Egress-Events (`statistics_egress_events`, Ingest-Cursor)
-- `ClientIsolationSnapshotEntity` - Zuletzt beobachtete Container-Isolationsfähigkeiten pro Workspace-Host (einschließlich `sandboxed_kvm_state`)
-- `ClientsRepository` - Datenzugriffsschicht
 - `ClientUsersRepository` - Datenzugriff für Client-Benutzer-Beziehungen
-- `ClientsService` - Geschäftslogik mit Berechtigungsprüfungen
 - `ClientUsersService` - Verwaltung der Client-Benutzer-Beziehungen
 - `ClientAgentProxyService` - Proxy für HTTP-Requests
 - `ClientsGateway` - WebSocket-Namespace `socket/clients`
@@ -201,6 +198,26 @@ Andere Bereiche injizieren Schnittstellen wie `CONTAINERS`, `CONTAINER_EXEC` und
 - `IdentityEventsService`, `IdentityEmailsService` - Ereignisse und E-Mails zu Konten und Workspace-Mitgliedern
 
 Andere Bereiche injizieren die Schnittstellen `AGENSTRA_EVENTS` und `PROVIDER_NOTICES`, nie diese Klassen. Was ein Ereignis enthält und ob daraus ein Hinweis wird, bestimmt der Bereich, aus dem es kommt: In `lib/notifications/<bereich>` der Feature-Bibliothek liegen Namen, Inhalte und Regeln, bis diese Bereiche eigene Bibliotheken sind.
+
+### Workspaces
+
+**Speicherort**: `libs/domains/agenstra/areas/workspaces`
+
+**Zweck**: Wer welchen Workspace nutzen darf, wie der Agent Controller dessen Agent Manager erreicht und was dessen Computer ausführen kann. Ein eigener Bereich mit zwei Bibliotheken:
+
+- `@agenstra/workspaces-api` - Schnittstellen, die Namen der Events und die Regeln für Hinweise
+- `@agenstra/workspaces-controller` - Im Agent Controller registriert (`apps/agenstra/backend-agent-controller/src/areas.ts`)
+
+**Wichtige Komponenten**:
+
+- `WorkspaceAccessService` - Die einzige Stelle, die entscheidet, wer einen Workspace lesen, ändern und löschen darf
+- `WorkspaceListService`, `WorkspaceAnswersService`, `WorkspaceChangesService`, `WorkspaceCredentialsService` - Workspaces auflisten, anzeigen, anlegen, ändern und löschen
+- `AgentManagerClient` - Jeder Aufruf eines Agent Managers: prüft die Adresse, meldet sich an und übersetzt Antworten in Fehler
+- `ClientAgentMembershipAccess` - Agent-Routen erreichen nur Umgebungen des Workspace in der Adresse
+- `IsolationSummariesService`, `IsolationObservationsService`, `IsolationPlansService` - Isolationsstufen des Computers
+- `ClientIsolationSnapshotEntity` - Was der Computer jedes Workspace zuletzt angeboten hat
+
+Andere Bereiche injizieren Schnittstellen wie `WORKSPACES`, `WORKSPACE_ACCESS` und `AGENT_MANAGER`, nie diese Klassen. Workspaces wissen nicht, wer zu ihnen gehört: Wer etwas zu einem Workspace speichert, registriert sich als `WORKSPACE_LISTENERS`, `WORKSPACE_REMOVERS` oder `WORKSPACE_DETAILS`. Konten und Mitgliedschaften bleiben in der Identity-Bibliothek.
 
 ## Frontend-Bibliotheken
 

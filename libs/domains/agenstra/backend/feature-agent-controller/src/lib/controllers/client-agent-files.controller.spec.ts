@@ -1,10 +1,10 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { CreateFileDto, FileNodeDto, MoveFileDto } from '@forepath/agenstra/backend/feature-agent-manager';
 import { ClientUsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, HttpStatus, StreamableFile } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Response } from 'express';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentFileSystemProxyService } from '../services/client-agent-file-system-proxy.service';
 
 import { ClientAgentFilesController } from './client-agent-files.controller';
@@ -12,7 +12,7 @@ import { ClientAgentFilesController } from './client-agent-files.controller';
 describe('ClientAgentFilesController', () => {
   let controller: ClientAgentFilesController;
   let fileSystemProxyService: jest.Mocked<ClientAgentFileSystemProxyService>;
-  let clientsRepository: jest.Mocked<ClientsRepository>;
+  let clientsRepository: jest.Mocked<WorkspacesApi>;
   let clientUsersRepository: jest.Mocked<ClientUsersRepository>;
   const mockFileSystemProxyService = {
     probeFile: jest.fn(),
@@ -25,7 +25,7 @@ describe('ClientAgentFilesController', () => {
   };
   const mockClientsRepository = {
     findById: jest.fn(),
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockClientUsersRepository = {
     findUserClientAccess: jest.fn(),
@@ -40,7 +40,7 @@ describe('ClientAgentFilesController', () => {
           useValue: mockFileSystemProxyService,
         },
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: mockClientsRepository,
         },
         {
@@ -52,7 +52,7 @@ describe('ClientAgentFilesController', () => {
 
     controller = module.get<ClientAgentFilesController>(ClientAgentFilesController);
     fileSystemProxyService = module.get(ClientAgentFileSystemProxyService);
-    clientsRepository = module.get(ClientsRepository);
+    clientsRepository = module.get(WORKSPACES);
     clientUsersRepository = module.get(ClientUsersRepository);
   });
 

@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ChatSessionResponseDto,
   CreateChatSessionDto,
@@ -12,6 +13,7 @@ import {
 } from '@forepath/identity/backend';
 import { boundedPageLimit, boundedPageOffset } from '@forepath/shared/backend/util-security';
 import {
+  Inject,
   Body,
   Controller,
   Delete,
@@ -27,7 +29,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ChatSessionMessageResponse, ClientAgentChatsProxyService } from '../services/client-agent-chats-proxy.service';
 
 /** Chats with an agent. */
@@ -36,7 +37,7 @@ import { ChatSessionMessageResponse, ClientAgentChatsProxyService } from '../ser
 export class ClientAgentChatsController {
   constructor(
     private readonly clientAgentChatsProxyService: ClientAgentChatsProxyService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

@@ -10,8 +10,6 @@ jest.mock('axios');
 const request = jest.mocked(axios.request);
 /** Stands for a list, for a promise, and for a function that ends something. */
 const ANYTHING = Object.assign(() => undefined, { slice: () => [], catch: () => undefined });
-/** Runs what it is given, such as the ping whose result is shared between callers. */
-const runOrAnything = (_id?: unknown, run?: unknown) => (typeof run === 'function' ? run() : ANYTHING);
 
 /** How it talks to the agent manager of a workspace, recorded from the time when it had HTTP code of its own. */
 describe('ClientAgentProxyService and the agent manager', () => {
@@ -25,7 +23,7 @@ describe('ClientAgentProxyService and the agent manager', () => {
   });
 
   it('sends the same requests', async () => {
-    const service = await createManagerProxy(ClientAgentProxyService, {}, runOrAnything);
+    const service = await createManagerProxy(ClientAgentProxyService, {}, () => ANYTHING);
 
     expect(
       await recordRequests(request, {
@@ -41,12 +39,8 @@ describe('ClientAgentProxyService and the agent manager', () => {
         stopClientAgent: () => service.stopClientAgent('c1', 'a1'),
         restartClientAgent: () => service.restartClientAgent('c1', 'a1'),
         getClientEnvironmentProgress: () => service.getClientEnvironmentProgress('c1'),
-        getClientIsolation: () => service.getClientIsolation('c1'),
-        probeClientIsolation: () => service.probeClientIsolation('c1'),
         getClientAgentEgress: () => service.getClientAgentEgress('c1', 'a1'),
         listClientEgressEvents: () => service.listClientEgressEvents('c1', '7', 20),
-        getClientConfig: () => service.getClientConfig('c1'),
-        pingClient: () => service.pingClient('c1'),
       }),
     ).toMatchInlineSnapshot(`
       {
@@ -55,13 +49,9 @@ describe('ClientAgentProxyService and the agent manager', () => {
         "getClientAgent": "GET https://manager.test/api/agents/a1, headers {"Authorization":"Bearer key","Content-Type":"application/json"}, timeout 600000, tls true, answers 200 404 499",
         "getClientAgentEgress": "GET https://manager.test/api/agents/a1/egress, headers {"Authorization":"Bearer key","Content-Type":"application/json"}, timeout 600000, tls true, answers 200 404 499",
         "getClientAgents": "GET https://manager.test/api/agents, headers {"Authorization":"Bearer key","Content-Type":"application/json"}, params {"limit":1000,"offset":0}, timeout 600000, tls true, answers 200 404 499",
-        "getClientConfig": "GET https://manager.test/api/config, headers {"Authorization":"Bearer key","Content-Type":"application/json"}, timeout 5000, tls true, answers 200 404 499",
         "getClientEnvironmentProgress": "GET https://manager.test/api/agents/progress, headers {"Authorization":"Bearer key","Content-Type":"application/json"}, timeout 600000, tls true, answers 200 404 499",
-        "getClientIsolation": "GET https://manager.test/api/isolation, headers {"Authorization":"Bearer key","Content-Type":"application/json"}, timeout 10000, tls true, answers 200 404 499",
         "listClientAgentModels": "GET https://manager.test/api/agents/a1/models, headers {"Authorization":"Bearer key","Content-Type":"application/json"}, timeout 600000, tls true, answers 200 404 499",
         "listClientEgressEvents": "GET https://manager.test/api/egress/events, headers {"Authorization":"Bearer key","Content-Type":"application/json"}, params {"afterSeq":"7","limit":20}, timeout 60000, tls true, answers 200 404 499",
-        "pingClient": "GET https://manager.test/api/health, timeout 5000, tls true, answers 200 404 499 500",
-        "probeClientIsolation": "POST https://manager.test/api/isolation/probe, headers {"Authorization":"Bearer key","Content-Type":"application/json"}, timeout 300000, tls true, answers 200 404 499",
         "replyClientAgentPermission": "POST https://manager.test/api/agents/a1/permissions/p%2F1/reply, data {"reply":"once"}, headers {"Authorization":"Bearer key","Content-Type":"application/json"}, timeout 600000, tls true, answers 200 404 499",
         "replyClientAgentQuestion": "POST https://manager.test/api/agents/a1/questions/q%2F1/reply, data {"answers":["yes"]}, headers {"Authorization":"Bearer key","Content-Type":"application/json"}, timeout 600000, tls true, answers 200 404 499",
         "restartClientAgent": "POST https://manager.test/api/agents/a1/restart, headers {"Authorization":"Bearer key","Content-Type":"application/json"}, timeout 600000, tls true, answers 200 404 499",
@@ -179,156 +169,6 @@ describe('ClientAgentProxyService and the agent manager', () => {
         ],
       }
     `);
-  });
-
-  it('reports every answer about the configuration and the reachability without an error', async () => {
-    const service = await createManagerProxy(ClientAgentProxyService, {}, async () => undefined);
-
-    jest.useFakeTimers({ now: 0 });
-    expect(await recordAnswers(request, () => service.getClientConfig('c1'))).toMatchInlineSnapshot(`
-      {
-        "200": [
-          "returns {"value":1}",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-        ],
-        "400": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Failed to fetch config from https://manager.test/api/config for client c1: status 400",
-        ],
-        "400 of the isolation": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Failed to fetch config from https://manager.test/api/config for client c1: status 400",
-        ],
-        "401": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Failed to fetch config from https://manager.test/api/config for client c1: status 401",
-        ],
-        "404": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Failed to fetch config from https://manager.test/api/config for client c1: status 404",
-        ],
-        "409": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Failed to fetch config from https://manager.test/api/config for client c1: status 409",
-        ],
-        "416": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Failed to fetch config from https://manager.test/api/config for client c1: status 416",
-        ],
-        "422 without a message": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Failed to fetch config from https://manager.test/api/config for client c1: status 422",
-        ],
-        "never sent": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Error setting up config request for client c1: Invalid URL",
-        ],
-        "no connection": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: No response received when fetching config for client c1: ECONNREFUSED",
-        ],
-        "thrown 400": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Failed to fetch config for client c1: 400 Request failed with status code",
-        ],
-        "thrown 404": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Failed to fetch config for client c1: 404 Request failed with status code",
-        ],
-        "thrown 409": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Failed to fetch config for client c1: 409 Request failed with status code",
-        ],
-        "thrown 500": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Failed to fetch config for client c1: 500 Request failed with status code",
-        ],
-        "thrown 503 without a message": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Failed to fetch config for client c1: 503 Request failed with status code",
-        ],
-        "too slow": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: No response received when fetching config for client c1: timeout of 5ms",
-        ],
-        "without a reason": [
-          "returns undefined",
-          "debug: Fetching config from https://manager.test/api/config for client c1",
-          "warn: Error setting up config request for client c1: ",
-        ],
-      }
-    `);
-    expect(await recordAnswers(request, () => service.pingClient('c1'))).toMatchInlineSnapshot(`
-      {
-        "200": [
-          "returns undefined",
-        ],
-        "400": [
-          "returns undefined",
-        ],
-        "400 of the isolation": [
-          "returns undefined",
-        ],
-        "401": [
-          "returns undefined",
-        ],
-        "404": [
-          "returns undefined",
-        ],
-        "409": [
-          "returns undefined",
-        ],
-        "416": [
-          "returns undefined",
-        ],
-        "422 without a message": [
-          "returns undefined",
-        ],
-        "never sent": [
-          "returns undefined",
-        ],
-        "no connection": [
-          "returns undefined",
-        ],
-        "thrown 400": [
-          "returns undefined",
-        ],
-        "thrown 404": [
-          "returns undefined",
-        ],
-        "thrown 409": [
-          "returns undefined",
-        ],
-        "thrown 500": [
-          "returns undefined",
-        ],
-        "thrown 503 without a message": [
-          "returns undefined",
-        ],
-        "too slow": [
-          "returns undefined",
-        ],
-        "without a reason": [
-          "returns undefined",
-        ],
-      }
-    `);
-    jest.useRealTimers();
   });
 
   it('signs in like before', async () => {

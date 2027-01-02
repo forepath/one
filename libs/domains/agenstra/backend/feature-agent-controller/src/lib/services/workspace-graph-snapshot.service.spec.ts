@@ -1,3 +1,4 @@
+import { WORKSPACES } from '@agenstra/workspaces-api';
 import type {
   AgentGraphDocument,
   AgentGraphEnvironmentDigest,
@@ -14,7 +15,6 @@ import { ChatPlanEntity } from '../entities/chat-plan.entity';
 import { KnowledgeNodeEntity } from '../entities/knowledge-node.entity';
 import { KnowledgeRelationEntity } from '../entities/knowledge-relation.entity';
 import { TicketEntity } from '../entities/ticket.entity';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceGraphSnapshotsRepository } from '../repositories/workspace-graph-snapshots.repository';
 import {
   attachWorkspaceToComposedGraph,
@@ -497,7 +497,7 @@ describe('WorkspaceGraphSnapshotService', () => {
     findStatusesByClientIds: jest.fn(),
     upsert: jest.fn(),
   };
-  const clientsRepository = { findById: jest.fn(), findAllIds: jest.fn() };
+  const clientsRepository = { findById: jest.fn(), listIds: jest.fn() };
   const graphProxy = { getDigest: jest.fn() };
   const agentProxy = { getClientAgents: jest.fn() };
   const credentialsRepo = { find: jest.fn() };
@@ -514,7 +514,7 @@ describe('WorkspaceGraphSnapshotService', () => {
         WorkspaceGraphSnapshotService,
         WorkspaceGraphChangeNotifierService,
         { provide: WorkspaceGraphSnapshotsRepository, useValue: snapshots },
-        { provide: ClientsRepository, useValue: clientsRepository },
+        { provide: WORKSPACES, useValue: clientsRepository },
         { provide: ClientAgentGraphProxyService, useValue: graphProxy },
         { provide: ClientAgentProxyService, useValue: agentProxy },
         { provide: getRepositoryToken(ClientAgentCredentialEntity), useValue: credentialsRepo },
@@ -697,7 +697,7 @@ describe('WorkspaceGraphSnapshotService', () => {
   });
 
   it('rebuilds every workspace snapshot', async () => {
-    clientsRepository.findAllIds.mockResolvedValue([CLIENT_A]);
+    clientsRepository.listIds.mockResolvedValue([CLIENT_A]);
 
     await expect(service.rebuildAll()).resolves.toEqual({ built: 1, failed: 0 });
     expect(snapshots.upsert).toHaveBeenCalledWith(CLIENT_A, expect.objectContaining({ status: 'ready' }));
@@ -870,7 +870,7 @@ describe('WorkspaceGraphSnapshotService', () => {
           WorkspaceGraphChangeNotifierService,
           { provide: JobEnqueuer, useValue: new JobEnqueuer([queue as never]) },
           { provide: WorkspaceGraphSnapshotsRepository, useValue: snapshots },
-          { provide: ClientsRepository, useValue: clientsRepository },
+          { provide: WORKSPACES, useValue: clientsRepository },
           { provide: ClientAgentGraphProxyService, useValue: graphProxy },
           { provide: ClientAgentProxyService, useValue: agentProxy },
           { provide: getRepositoryToken(ClientAgentCredentialEntity), useValue: credentialsRepo },

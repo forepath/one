@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { AGENT_MANAGER, type AgentManagerApi, type RelativeAgentManagerCall } from '@agenstra/workspaces-api';
 import {
   ChatSessionResponseDto,
   CreateChatSessionDto,
@@ -6,10 +7,8 @@ import {
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { AgentManagerClient } from '../clients/agent-manager.client';
 import type { ChatSessionEventType } from '../notifications/chat/chat-events.types';
 import { toChatSessionEvent } from '../notifications/chat/chat-events.utils';
-import type { RelativeAgentManagerCall } from '../types/agent-manager-call.types';
 
 export type ChatSessionMessageResponse = {
   id: string;
@@ -29,7 +28,7 @@ export class ClientAgentChatsProxyService {
   private readonly logger = new Logger(ClientAgentChatsProxyService.name);
 
   constructor(
-    private readonly manager: AgentManagerClient,
+    @Inject(AGENT_MANAGER) private readonly manager: AgentManagerApi,
     @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher: AgenstraEventsApi<ChatSessionEventType>,
   ) {}
 

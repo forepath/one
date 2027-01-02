@@ -1,8 +1,8 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { ClientUsersRepository } from '@forepath/identity/backend';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentProxyService } from '../services/client-agent-proxy.service';
 
 import { ClientEnvironmentProgressController } from './client-environment-progress.controller';
@@ -10,7 +10,7 @@ import { ClientEnvironmentProgressController } from './client-environment-progre
 describe('ClientEnvironmentProgressController', () => {
   let controller: ClientEnvironmentProgressController;
   let proxyService: jest.Mocked<ClientAgentProxyService>;
-  let clientsRepository: jest.Mocked<ClientsRepository>;
+  let clientsRepository: jest.Mocked<WorkspacesApi>;
   let clientUsersRepository: jest.Mocked<ClientUsersRepository>;
   const mockProxyService = {
     getClientAgents: jest.fn(),
@@ -30,7 +30,7 @@ describe('ClientEnvironmentProgressController', () => {
   };
   const mockClientsRepository = {
     findById: jest.fn(),
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockClientUsersRepository = {
     findUserClientAccess: jest.fn(),
@@ -45,7 +45,7 @@ describe('ClientEnvironmentProgressController', () => {
           useValue: mockProxyService,
         },
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: mockClientsRepository,
         },
         {
@@ -57,7 +57,7 @@ describe('ClientEnvironmentProgressController', () => {
 
     controller = module.get<ClientEnvironmentProgressController>(ClientEnvironmentProgressController);
     proxyService = module.get(ClientAgentProxyService);
-    clientsRepository = module.get(ClientsRepository);
+    clientsRepository = module.get(WORKSPACES);
     clientUsersRepository = module.get(ClientUsersRepository);
   });
 

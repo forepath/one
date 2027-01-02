@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
@@ -6,6 +7,7 @@ import {
   SignedIn,
 } from '@forepath/identity/backend';
 import {
+  Inject,
   BadRequestException,
   Body,
   Controller,
@@ -22,7 +24,6 @@ import {
 } from '@nestjs/common';
 
 import { UpdateChatPlanDto } from '../dto/chat-plan';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ChatPlanService, type ChatPlanListState } from '../services/chat-plan.service';
 
 const CHAT_PLAN_LIST_STATES: readonly ChatPlanListState[] = ['editable', 'readonly'];
@@ -32,7 +33,7 @@ const CHAT_PLAN_LIST_STATES: readonly ChatPlanListState[] = ['editable', 'readon
 export class ChatPlanController {
   constructor(
     private readonly chatPlanService: ChatPlanService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

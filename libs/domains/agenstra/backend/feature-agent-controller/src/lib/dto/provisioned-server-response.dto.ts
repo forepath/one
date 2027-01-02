@@ -1,10 +1,10 @@
-import { ClientResponseDto } from './client-response.dto';
+import type { WorkspaceAnswer } from '@agenstra/workspaces-api';
 
 /**
  * DTO for provisioned server response.
  * Includes client information and server provisioning details.
  */
-export interface ProvisionedServerResponseDto extends ClientResponseDto {
+export interface ProvisionedServerResponseDto extends WorkspaceAnswer {
   /**
    * Provider type used for provisioning (e.g., 'hetzner')
    */

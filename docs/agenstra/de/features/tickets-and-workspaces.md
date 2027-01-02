@@ -24,6 +24,11 @@ Projekttickets sind workspace-bezogene Arbeitselemente, die im **Agent-Controlle
 
 Tickets werden wie andere Controller-Ressourcen autorisiert: Sie sehen nur Workspaces, auf die Sie zugreifen dürfen (globaler Admin, Ersteller des Clients oder Mitgliedschaft in `client_users`, sofern nicht der API-Key-Modus verwendet wird). Einige Automatisierungs- und Konfigurationsvorgänge erfordern **Workspace-Verwaltungsrechte**; schlägt die Prüfung fehl, wird `403` zurückgegeben (siehe Beschreibungen der OpenAPI-Operationen).
 
+Offene Konsolen können sofort erfahren, wenn sich ein Workspace, seine Mitglieder oder die Isolationsstufen seines
+Computers ändern (Live-Bereich `workspaces`). Ein solcher Hinweis nennt nur den Workspace und erreicht nur Personen, die
+ihn sehen dürfen: Administratoren und Manager, den Ersteller und die Mitglieder. Zugriffstokens von Administratoren
+zählen dabei nur für deren eigene Workspaces.
+
 ### Echtzeit: Namespace tickets
 
 ```mermaid

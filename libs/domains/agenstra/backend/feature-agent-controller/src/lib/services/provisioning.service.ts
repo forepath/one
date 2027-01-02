@@ -6,18 +6,11 @@ import {
   PROVIDER_NOTICES,
   type ProviderNoticesApi,
 } from '@agenstra/notifications-api';
+import { WORKSPACE_ADMINISTRATION, type WorkspaceAdministrationApi } from '@agenstra/workspaces-api';
 import { GitRepositorySetupMode } from '@forepath/agenstra/backend/feature-agent-manager';
 import type { ProviderNotifySink } from '@forepath/agenstra/backend/util-contributor-host';
 import { AuthenticationType, UserRole } from '@forepath/identity/backend';
-import {
-  BadRequestException,
-  forwardRef,
-  Inject,
-  Injectable,
-  Logger,
-  NotFoundException,
-  Optional,
-} from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
 import { ProvisionServerDto } from '../dto/provision-server.dto';
 import { ProvisionedServerResponseDto } from '../dto/provisioned-server-response.dto';
@@ -27,7 +20,6 @@ import { toDeprovisionFailedEvent } from '../notifications/provisioning/provisio
 import { ProvisioningProviderFactory } from '../providers/provisioning-provider.factory';
 import { ProvisioningReferencesRepository } from '../repositories/provisioning-references.repository';
 
-import { ClientsService } from './clients.service';
 import { StatisticsService } from './statistics.service';
 
 /** Docker bridge shared by the provisioned manager and its agent workers (compose `name:` keeps it unprefixed). */
@@ -52,8 +44,8 @@ export class ProvisioningService {
 
   constructor(
     private readonly provisioningProviderFactory: ProvisioningProviderFactory,
-    @Inject(forwardRef(() => ClientsService))
-    private readonly clientsService: ClientsService,
+    @Inject(WORKSPACE_ADMINISTRATION)
+    private readonly clientsService: WorkspaceAdministrationApi,
     private readonly provisioningReferencesRepository: ProvisioningReferencesRepository,
     private readonly statisticsService: StatisticsService,
     @Optional()
@@ -463,9 +455,7 @@ DOCKER_COMPOSE_EOF
         oidcIssuer: provisionServerDto.oidcIssuer,
         oidcScope: provisionServerDto.oidcScope,
       },
-      userId,
-      userRole,
-      isApiKeyAuth,
+      { userId, userRole, isApiKeyAuth },
     );
     // Create provisioning reference
     const reference = await this.provisioningReferencesRepository.create({
@@ -569,7 +559,7 @@ DOCKER_COMPOSE_EOF
     // Delete client (this will cascade delete the provisioning reference)
     // Pass undefined for userId/userRole and true for isApiKeyAuth to bypass permission checks
     // since provisioning deletion is a special administrative operation
-    await this.clientsService.remove(clientId, undefined, undefined, true);
+    await this.clientsService.remove(clientId, { isApiKeyAuth: true });
   }
 
   /**

@@ -1,13 +1,12 @@
+import { WORKSPACES, type WorkspaceAnswer, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { AuthenticationType, ClientUsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientResponseDto } from '../dto/client-response.dto';
 import { ProvisionServerDto } from '../dto/provision-server.dto';
 import { ProvisionedServerResponseDto } from '../dto/provisioned-server-response.dto';
 import { ProvisioningProviderFactory } from '../providers/provisioning-provider.factory';
 import { ProvisioningProvider } from '../providers/provisioning-provider.interface';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ProvisioningService } from '../services/provisioning.service';
 
 import { ClientProvisioningController } from './client-provisioning.controller';
@@ -16,9 +15,9 @@ describe('ClientProvisioningController', () => {
   let controller: ClientProvisioningController;
   let provisioningService: jest.Mocked<ProvisioningService>;
   let provisioningProviderFactory: jest.Mocked<ProvisioningProviderFactory>;
-  let clientsRepository: jest.Mocked<ClientsRepository>;
+  let clientsRepository: jest.Mocked<WorkspacesApi>;
   let clientUsersRepository: jest.Mocked<ClientUsersRepository>;
-  const mockClientResponse: ClientResponseDto = {
+  const mockClientResponse: WorkspaceAnswer = {
     id: 'test-uuid',
     name: 'Test Client',
     description: 'Test Description',
@@ -58,7 +57,7 @@ describe('ClientProvisioningController', () => {
   };
   const mockClientsRepository = {
     findById: jest.fn(),
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockClientUsersRepository = {
     findUserClientAccess: jest.fn(),
@@ -77,7 +76,7 @@ describe('ClientProvisioningController', () => {
           useValue: mockProvisioningProviderFactory,
         },
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: mockClientsRepository,
         },
         {
@@ -90,7 +89,7 @@ describe('ClientProvisioningController', () => {
     controller = module.get<ClientProvisioningController>(ClientProvisioningController);
     provisioningService = module.get(ProvisioningService);
     provisioningProviderFactory = module.get(ProvisioningProviderFactory);
-    clientsRepository = module.get(ClientsRepository);
+    clientsRepository = module.get(WORKSPACES);
     clientUsersRepository = module.get(ClientUsersRepository);
   });
 

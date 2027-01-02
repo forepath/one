@@ -1,6 +1,6 @@
+import { assertProductionClientEndpointAllowlistConfigured } from '@agenstra/workspaces-controller';
 import {
   AGENSTRA_CONTROLLER_APPLICATION,
-  assertProductionClientEndpointAllowlistConfigured,
   OPENAI_COMPATIBLE_CHAT_ID_HEADER,
   OPENAI_COMPATIBLE_MAX_BODY_SIZE,
   OPENAI_COMPATIBLE_ROUTE_PATTERN,

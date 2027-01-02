@@ -1,10 +1,8 @@
+import { AGENT_MANAGER, AGENT_MANAGER_CALL_FAILED, type AgentManagerApi, messageOf } from '@agenstra/workspaces-api';
 import { CreateVncSessionResponseDto } from '@forepath/agenstra/backend/feature-agent-manager';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable, Logger } from '@nestjs/common';
 
-import { AgentManagerClient } from '../clients/agent-manager.client';
-import { AGENT_MANAGER_CALL_FAILED } from '../constants/agent-manager.constants';
 import { CreateClientVncSessionResponseDto } from '../dto/create-client-vnc-session-response.dto';
-import { messageOf } from '../utils/agent-manager-answers.utils';
 import { buildRemoteVncWsUrl } from '../utils/remote-manager-url.utils';
 
 import { ControllerVncTicketService } from './controller-vnc-ticket.service';
@@ -14,7 +12,7 @@ export class ClientAgentVncProxyService {
   private readonly logger = new Logger(ClientAgentVncProxyService.name);
 
   constructor(
-    private readonly manager: AgentManagerClient,
+    @Inject(AGENT_MANAGER) private readonly manager: AgentManagerApi,
     private readonly controllerVncTicketService: ControllerVncTicketService,
   ) {}
 

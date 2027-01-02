@@ -1,4 +1,5 @@
 import type { ConsoleSession, ConsoleSessions } from '@agenstra/notifications-api';
+import { WORKSPACE_ACCESS, type WorkspaceAccessApi } from '@agenstra/workspaces-api';
 import {
   isAdministrativeRole,
   isMachineSocketUser,
@@ -6,9 +7,7 @@ import {
   SocketAuthService,
   UsersRepository,
 } from '@forepath/identity/backend';
-import { Injectable } from '@nestjs/common';
-
-import { ClientsService } from '../services/clients.service';
+import { Inject, Injectable } from '@nestjs/common';
 
 /** People with a session of the console. Access tokens, the static credential and locked users are refused. */
 @Injectable()
@@ -16,7 +15,7 @@ export class ConsoleSessionsService implements ConsoleSessions {
   constructor(
     private readonly socketAuthService: SocketAuthService,
     private readonly usersRepository: UsersRepository,
-    private readonly clientsService: ClientsService,
+    @Inject(WORKSPACE_ACCESS) private readonly clientsService: WorkspaceAccessApi,
   ) {}
 
   async find({ authorization, transport }: Parameters<ConsoleSessions['find']>[0]): Promise<ConsoleSession | null> {

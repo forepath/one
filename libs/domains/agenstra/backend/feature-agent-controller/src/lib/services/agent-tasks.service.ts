@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import type {
   AgentTaskActorType,
   AgentTaskCreateInput,
@@ -54,7 +55,6 @@ import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
 import { AgentTaskEntity } from '../entities/agent-task.entity';
 import type { AgentTaskEventType } from '../notifications/agent-tasks/agent-tasks-events.types';
 import { toAgentTaskEvent } from '../notifications/agent-tasks/agent-tasks-events.utils';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { assertAgentGrantPatScopes } from '../utils/agent-grant-scopes.utils';
 import { agentTaskEntityToDto, agentTaskRunEntityToDto } from '../utils/agent-task-mappers';
 import { enqueueAgentTaskOccurrence } from '../utils/agent-task-queue.utils';
@@ -106,7 +106,7 @@ export class AgentTasksService {
     private readonly taskRepo: Repository<AgentTaskEntity>,
     @InjectRepository(AgentTaskRunEntity)
     private readonly runRepo: Repository<AgentTaskRunEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly clientAgentCredentialsRepository: ClientAgentCredentialsRepository,
     private readonly realtime: AgentTaskRealtimeService,

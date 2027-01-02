@@ -1,5 +1,5 @@
+import type { WorkspaceRecord } from '@agenstra/workspaces-api';
 import { joinSearchable, toSearchDate } from '@forepath/agenstra/backend/util-contributor-host';
-import type { ClientEntity } from '@forepath/identity/backend';
 
 import type { AtlassianSiteConnectionEntity } from '../entities/atlassian-site-connection.entity';
 import type { DeploymentConnectionEntity } from '../entities/deployment-connection.entity';
@@ -22,7 +22,7 @@ import {
   type AgenstraSearchEntityType,
 } from './agenstra-search.types';
 
-export function mapClientToSearchDocument(client: ClientEntity): AgenstraSearchDocument {
+export function mapClientToSearchDocument(client: WorkspaceRecord): AgenstraSearchDocument {
   return {
     id: client.id,
     entityType: 'clients',

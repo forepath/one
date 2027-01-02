@@ -24,6 +24,10 @@ Project tickets are workspace-scoped work items stored on the **agent controller
 
 Tickets are authorized like other controller resources: you only see workspaces you can access (global admin, client creator, or `client_users` membership unless using API-key mode). Some automation and configuration operations require **workspace management** rights; failed checks return `403` (see OpenAPI operation descriptions).
 
+Open consoles can learn at once when a workspace, its members or the isolation levels of its computer change (live area
+`workspaces`). Such a notice only names the workspace, and it only reaches people who may see it: administrators and
+managers, its creator and its members. Access tokens of administrators only count for their own workspaces.
+
 ### Realtime: tickets namespace
 
 ```mermaid

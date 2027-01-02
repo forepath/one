@@ -1,16 +1,13 @@
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
-import { ClientEntity, OidcClientCredentialsService } from '@forepath/identity/backend';
+import { AGENT_MANAGER_STATES, type AgentManagerStatesApi } from '@agenstra/workspaces-api';
 import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
 import { UpdatesModule } from '@forepath/shared/backend';
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { assertUpdatesAdmin } from '../notifications/assert-updates-admin.util';
-import { ClientsRepository } from '../repositories/clients.repository';
-import { AgentManagerInstanceScrapeService } from '../services/agent-manager-instance-scrape.service';
 
 let eventsRef: AgenstraEventsApi | null = null;
-let instanceScrapeRef: AgentManagerInstanceScrapeService | null = null;
+let instanceScrapeRef: AgentManagerStatesApi | null = null;
 const updatesModule = UpdatesModule.register({
   applicationId: 'agenstra',
   productScope: 'agenstra',
@@ -27,22 +24,19 @@ const updatesModule = UpdatesModule.register({
 });
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ClientEntity]), updatesModule],
+  imports: [updatesModule],
   providers: [
-    ClientsRepository,
-    OidcClientCredentialsService,
-    AgentManagerInstanceScrapeService,
     {
       provide: 'UPDATES_NOTIFICATION_WIRE',
-      useFactory: (events: AgenstraEventsApi, scrapeService: AgentManagerInstanceScrapeService) => {
+      useFactory: (events: AgenstraEventsApi, scrapeService: AgentManagerStatesApi) => {
         eventsRef = events;
         instanceScrapeRef = scrapeService;
 
         return true;
       },
-      inject: [AGENSTRA_EVENTS, AgentManagerInstanceScrapeService],
+      inject: [AGENSTRA_EVENTS, AGENT_MANAGER_STATES],
     },
   ],
-  exports: [updatesModule, AgentManagerInstanceScrapeService],
+  exports: [updatesModule],
 })
 export class AgenstraUpdatesModule {}

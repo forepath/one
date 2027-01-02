@@ -1,8 +1,10 @@
 import { IN_APP_NOTICE_SOURCE, IN_APP_RECIPIENT_SOURCE, IN_APP_VIEWER_SOURCE } from '@agenstra/notifications-api';
 import notificationsArea, { assertNotificationAdmin, notificationUserIdOf } from '@agenstra/notifications-controller';
+import workspacesArea from '@agenstra/workspaces-controller';
 import {
   AGENSTRA_NOTIFICATION_EVENTS,
   AGENSTRA_SEARCH_INDEX_MAPPINGS,
+  AREAS_WITH_WORKSPACE_HOOKS,
 } from '@forepath/agenstra/backend/feature-agent-controller';
 import { createNotificationDeliveryArea } from '@forepath/notification-delivery';
 import { INSTANCE_SCOPE_KEY } from '@forepath/notification-delivery-api';
@@ -31,4 +33,6 @@ export const AREAS: readonly Registration[] = [
     notices: IN_APP_NOTICE_SOURCE,
   }),
   createSearchIndexArea({ mappings: AGENSTRA_SEARCH_INDEX_MAPPINGS }),
+  workspacesArea,
+  ...AREAS_WITH_WORKSPACE_HOOKS,
 ];

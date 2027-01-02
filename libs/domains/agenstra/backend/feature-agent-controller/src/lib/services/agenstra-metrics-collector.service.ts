@@ -1,6 +1,7 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { DEPLOYMENT_RUN_CONCLUSIONS, DEPLOYMENT_RUN_STATUSES } from '@forepath/agenstra/shared/util-opencode-config';
 import { clearGauge, setGauge, shouldCollectOtelDbMetrics } from '@forepath/shared/backend/util-otel';
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, type ObjectLiteral } from 'typeorm';
 
@@ -17,7 +18,6 @@ import { TicketAutomationRunEntity } from '../entities/ticket-automation-run.ent
 import { TicketAutomationRunStatus } from '../entities/ticket-automation.enums';
 import { TicketEntity } from '../entities/ticket.entity';
 import { TicketStatus } from '../entities/ticket.enums';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { StatisticsSecurityRepository } from '../repositories/statistics-security.repository';
 import { StatisticsRepository } from '../repositories/statistics.repository';
 import {
@@ -49,7 +49,7 @@ export class AgenstraMetricsCollectorService implements OnModuleInit, OnModuleDe
   private intervalHandle: NodeJS.Timeout | undefined;
 
   constructor(
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     @InjectRepository(TicketEntity)
     private readonly ticketRepository: Repository<TicketEntity>,
     private readonly statisticsRepository: StatisticsRepository,
@@ -89,7 +89,7 @@ export class AgenstraMetricsCollectorService implements OnModuleInit, OnModuleDe
   private async collectMetrics(): Promise<void> {
     try {
       const workspaceCount = await this.clientsRepository.count();
-      const clientIds = await this.clientsRepository.findAllIds();
+      const clientIds = await this.clientsRepository.listIds();
       const knownClients = new Set(clientIds);
       const ticketCounts = await this.countGrouped(this.ticketRepository, 'ticket', ['client_id', 'status']);
       const knowledgePageCounts = await this.countKnowledgePagesByClient();

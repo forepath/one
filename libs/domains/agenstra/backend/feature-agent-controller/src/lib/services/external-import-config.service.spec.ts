@@ -20,7 +20,7 @@ describe('ExternalImportConfigService', () => {
     createQueryBuilder: jest.fn(),
   };
   const clientsRepository = {
-    findAllIds: jest.fn().mockResolvedValue(['client-1']),
+    listIds: jest.fn().mockResolvedValue(['client-1']),
   };
   const searchIndex = {
     isEnabled: jest.fn().mockReturnValue(false),

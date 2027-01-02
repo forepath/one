@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   SocketAuthService,
@@ -9,7 +10,7 @@ import {
 } from '@forepath/identity/backend';
 import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
-import { ForbiddenException, Logger } from '@nestjs/common';
+import { Inject, ForbiddenException, Logger } from '@nestjs/common';
 import {
   ConnectedSocket,
   MessageBody,
@@ -27,7 +28,6 @@ import {
   TICKETS_SOCKET_INBOUND_SCOPES,
   TICKETS_SOCKET_OUTBOUND_SCOPES,
 } from '../auth/agenstra-websocket.scopes';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { TicketBoardRealtimeService } from '../services/ticket-board-realtime.service';
 
 interface SetClientPayload {
@@ -54,7 +54,7 @@ export class TicketsBoardGateway implements OnGatewayInit, OnGatewayConnection, 
   private readonly settingClientBySocket = new Map<string, string>();
 
   constructor(
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly socketAuthService: SocketAuthService,
     private readonly ticketBoardRealtime: TicketBoardRealtimeService,

@@ -1,5 +1,12 @@
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
 import {
+  AGENT_MANAGER,
+  AGENT_MANAGER_CALL_FAILED,
+  type AgentManagerApi,
+  type RelativeAgentManagerCall,
+  messageOf,
+} from '@agenstra/workspaces-api';
+import {
   isWorkspaceConfigurationSecret,
   UpsertWorkspaceConfigurationOverrideDto,
   WorkspaceConfigurationSettingKey,
@@ -7,19 +14,15 @@ import {
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
-import { AgentManagerClient } from '../clients/agent-manager.client';
-import { AGENT_MANAGER_CALL_FAILED } from '../constants/agent-manager.constants';
 import type { SettingEventType } from '../notifications/platform/platform-events.types';
 import { toSettingEvent } from '../notifications/platform/platform-events.utils';
-import type { RelativeAgentManagerCall } from '../types/agent-manager-call.types';
-import { messageOf } from '../utils/agent-manager-answers.utils';
 
 @Injectable()
 export class ClientWorkspaceConfigurationOverridesProxyService {
   private readonly logger = new Logger(ClientWorkspaceConfigurationOverridesProxyService.name);
 
   constructor(
-    private readonly manager: AgentManagerClient,
+    @Inject(AGENT_MANAGER) private readonly manager: AgentManagerApi,
     @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<SettingEventType>,
   ) {}
 

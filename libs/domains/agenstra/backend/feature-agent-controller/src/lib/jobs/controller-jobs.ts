@@ -7,7 +7,6 @@ import { contextImportJob } from './context-import.job';
 import { deploymentHistorySyncJob } from './deployment-history-sync.job';
 import { deploymentRunPollJob } from './deployment-run-poll.job';
 import { egressEventsIngestJob } from './egress-events-ingest.job';
-import { isolationCapabilitiesJob } from './isolation-capabilities.job';
 import { knowledgeEmbeddingJob } from './knowledge-embedding.job';
 import { searchIndexSyncJob } from './search-index-sync.job';
 import { searchReindexJob } from './search-reindex.job';
@@ -24,7 +23,6 @@ export const CONTROLLER_JOBS: readonly AnyJobDefinition[] = [
   deploymentHistorySyncJob,
   deploymentRunPollJob,
   egressEventsIngestJob,
-  isolationCapabilitiesJob,
   knowledgeEmbeddingJob,
   searchIndexSyncJob,
   searchReindexJob,

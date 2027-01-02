@@ -1,6 +1,12 @@
 import type { AgenstraEventsApi } from '@agenstra/notifications-api';
 import { IdentityEventsService, type ProviderNoticesService } from '@agenstra/notifications-controller';
 import {
+  toClientEvent,
+  toIsolationEvent,
+  toIsolationOverrideEvent,
+  toSandboxCreationFailedEvent,
+} from '@agenstra/workspaces-controller';
+import {
   ConfigurationNoticesService,
   toAgentChatProblemEvent,
   toAgentEvent,
@@ -12,7 +18,6 @@ import {
   toChatMessageEvent,
   toChatPlanEvent,
   toChatSessionEvent,
-  toClientEvent,
   toConnectionEvent,
   toDeploymentRunEvent,
   toDeploymentWorkflowEvent,
@@ -22,12 +27,9 @@ import {
   toEnvironmentVariableEvent,
   toGraphBuildFailedEvent,
   toImportConfigEvent,
-  toIsolationEvent,
-  toIsolationOverrideEvent,
   toKnowledgeNodeEvent,
   toKnowledgeRelationEvent,
   toMessageFilterEvent,
-  toSandboxCreationFailedEvent,
   toSettingEvent,
   toTicketAutomationRunEvent,
   toTicketCommentEvent,

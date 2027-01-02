@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   CreateEnvironmentVariableDto,
   EnvironmentVariableResponseDto,
@@ -6,14 +7,13 @@ import {
 import { ClientUsersRepository } from '@forepath/identity/backend';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentEnvironmentVariablesProxyService } from '../services/client-agent-environment-variables-proxy.service';
 
 import { ClientAgentEnvironmentVariablesController } from './client-agent-environment-variables.controller';
 
 describe('ClientAgentEnvironmentVariablesController', () => {
   let controller: ClientAgentEnvironmentVariablesController;
-  let clientsRepository: jest.Mocked<ClientsRepository>;
+  let clientsRepository: jest.Mocked<WorkspacesApi>;
   let clientUsersRepository: jest.Mocked<ClientUsersRepository>;
   const mockEnvironmentVariablesProxyService = {
     getEnvironmentVariables: jest.fn(),
@@ -25,7 +25,7 @@ describe('ClientAgentEnvironmentVariablesController', () => {
   };
   const mockClientsRepository = {
     findById: jest.fn(),
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockClientUsersRepository = {
     findUserClientAccess: jest.fn(),
@@ -40,7 +40,7 @@ describe('ClientAgentEnvironmentVariablesController', () => {
           useValue: mockEnvironmentVariablesProxyService,
         },
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: mockClientsRepository,
         },
         {
@@ -51,7 +51,7 @@ describe('ClientAgentEnvironmentVariablesController', () => {
     }).compile();
 
     controller = module.get<ClientAgentEnvironmentVariablesController>(ClientAgentEnvironmentVariablesController);
-    clientsRepository = module.get(ClientsRepository);
+    clientsRepository = module.get(WORKSPACES);
     clientUsersRepository = module.get(ClientUsersRepository);
   });
 

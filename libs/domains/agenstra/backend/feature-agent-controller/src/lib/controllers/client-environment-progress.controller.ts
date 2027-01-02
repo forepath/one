@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { EnvironmentProgressDto } from '@forepath/agenstra/backend/feature-agent-manager';
 import {
   checkClientAccess,
@@ -7,9 +8,8 @@ import {
   RequireScopes,
   SignedIn,
 } from '@forepath/identity/backend';
-import { Controller, ForbiddenException, Get, Param, ParseUUIDPipe, Req } from '@nestjs/common';
+import { Inject, Controller, ForbiddenException, Get, Param, ParseUUIDPipe, Req } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentProxyService } from '../services/client-agent-proxy.service';
 
 /** What is being created or changed in the environments of a workspace right now. */
@@ -18,7 +18,7 @@ import { ClientAgentProxyService } from '../services/client-agent-proxy.service'
 export class ClientEnvironmentProgressController {
   constructor(
     private readonly clientAgentProxyService: ClientAgentProxyService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

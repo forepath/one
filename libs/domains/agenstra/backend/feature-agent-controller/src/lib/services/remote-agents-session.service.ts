@@ -1,3 +1,11 @@
+import type { Agent } from 'node:http';
+
+import {
+  AGENT_MANAGER_SOCKETS,
+  WORKSPACES,
+  type AgentManagerSocketsApi,
+  type WorkspacesApi,
+} from '@agenstra/workspaces-api';
 import {
   AGENT_CLIENT_TOOL_REQUEST_EVENT,
   type AgenstraAutomationTurnStatus,
@@ -6,9 +14,10 @@ import {
   type ClientToolChoice,
   type ClientToolDefinition,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { AuthenticationType, ClientAgentCredentialsRepository } from '@forepath/identity/backend';
+import { ClientAgentCredentialsRepository } from '@forepath/identity/backend';
 import { createCorrelationAwareSocketIoClient } from '@forepath/shared/backend/util-http-context';
 import {
+  Inject,
   BadGatewayException,
   BadRequestException,
   GatewayTimeoutException,
@@ -22,24 +31,16 @@ import {
 import type { Socket as ClientSocket } from 'socket.io-client';
 
 import { StatisticsInteractionKind } from '../entities/statistics-chat-io.entity';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { classifyAgentResponse } from '../utils/agent-response-text.utils';
 import { extractAutomationTurnStatus } from '../utils/automation-turn-status';
 import { type ChatOutputUsage, extractChatOutputUsage } from '../utils/chat-output-usage.utils';
 import { extractPlanTurnStatus, type AgenstraPlanTurnStatusPayload } from '../utils/chat-plan-turn-status';
-import {
-  createPinnedSocketAgent,
-  getClientEndpointTlsPolicy,
-  validateClientEndpointWithDnsOrThrow,
-} from '../utils/client-endpoint-security';
-import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-authorization';
 import { buildRemoteAgentsSocketUrl } from '../utils/remote-manager-url.utils';
 
 import { AgentContextRequestHandlerService } from './agent-context-request-handler.service';
 import { AgentDeploymentRequestHandlerService } from './agent-deployment-request-handler.service';
 import { AgentHandoffRequestHandlerService } from './agent-handoff-request-handler.service';
 import { AgentTaskRequestHandlerService } from './agent-task-request-handler.service';
-import { ClientsService } from './clients.service';
 import { StatisticsService } from './statistics.service';
 
 export interface RemoteChatSyncParams {
@@ -187,8 +188,8 @@ export class RemoteAgentsSessionService {
   private readonly logger = new Logger(RemoteAgentsSessionService.name);
 
   constructor(
-    private readonly clientsRepository: ClientsRepository,
-    private readonly clientsService: ClientsService,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
+    @Inject(AGENT_MANAGER_SOCKETS) private readonly agentManagers: AgentManagerSocketsApi<Agent>,
     private readonly clientAgentCredentialsRepository: ClientAgentCredentialsRepository,
     private readonly statisticsService: StatisticsService,
     @Optional() private readonly agentContextRequests?: AgentContextRequestHandlerService,
@@ -199,30 +200,6 @@ export class RemoteAgentsSessionService {
 
   private buildAgentsWsUrl(endpoint: string): string {
     return buildRemoteAgentsSocketUrl(endpoint);
-  }
-
-  private async getAuthHeader(clientId: string): Promise<string> {
-    const client = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    if (client.authenticationType === AuthenticationType.API_KEY) {
-      if (!client.apiKey) {
-        throw new BadRequestException('API key not configured for client');
-      }
-
-      return `Bearer ${client.apiKey}`;
-    }
-
-    if (client.authenticationType === AuthenticationType.OIDC) {
-      const token = await this.clientsService.getAccessToken(clientId);
-
-      return `Bearer ${token}`;
-    }
-
-    if (client.authenticationType === AuthenticationType.MTLS) {
-      return createClientMtlsAuthorizationHeader(client);
-    }
-
-    throw new BadRequestException('Unsupported authentication type');
   }
 
   private extractAgentText(payload: unknown): string {
@@ -321,18 +298,16 @@ export class RemoteAgentsSessionService {
    * Connects to the remote agents gateway, logs in, sends one non-streaming `chat`, returns aggregated agent text.
    */
   async sendChatSync(params: RemoteChatSyncParams): Promise<RemoteChatSyncResult> {
-    const client = await this.clientsRepository.findByIdOrThrow(params.clientId);
-    const authHeader = await this.getAuthHeader(params.clientId);
+    const client = await this.clientsRepository.getById(params.clientId);
+    const authHeader = await this.agentManagers.getAuthorization(params.clientId);
 
-    await validateClientEndpointWithDnsOrThrow(client.endpoint);
-    const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
+    await this.agentManagers.assertAddress(client.endpoint);
     const remoteUrl = this.buildAgentsWsUrl(client.endpoint);
     const remote: ClientSocket = createCorrelationAwareSocketIoClient(remoteUrl, {
       transports: ['websocket'],
       extraHeaders: { Authorization: authHeader },
-      rejectUnauthorized: tlsPolicy.rejectUnauthorized,
       // Pin every (re)connect to a validated public address (DNS rebinding).
-      agent: createPinnedSocketAgent(remoteUrl, tlsPolicy.rejectUnauthorized),
+      ...this.agentManagers.secure(remoteUrl, this.logger),
       reconnection: false,
     });
 
@@ -574,18 +549,16 @@ export class RemoteAgentsSessionService {
    * Used by chat plan explore/refine (ephemeral + resumeSessionSuffix) and execute (chatId visible).
    */
   async sendChatStreaming(params: RemoteChatStreamingParams): Promise<RemoteChatStreamingResult> {
-    const client = await this.clientsRepository.findByIdOrThrow(params.clientId);
-    const authHeader = await this.getAuthHeader(params.clientId);
+    const client = await this.clientsRepository.getById(params.clientId);
+    const authHeader = await this.agentManagers.getAuthorization(params.clientId);
 
-    await validateClientEndpointWithDnsOrThrow(client.endpoint);
-    const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
+    await this.agentManagers.assertAddress(client.endpoint);
     const remoteUrl = this.buildAgentsWsUrl(client.endpoint);
     const remote: ClientSocket = createCorrelationAwareSocketIoClient(remoteUrl, {
       transports: ['websocket'],
       extraHeaders: { Authorization: authHeader },
-      rejectUnauthorized: tlsPolicy.rejectUnauthorized,
       // Pin every (re)connect to a validated public address (DNS rebinding).
-      agent: createPinnedSocketAgent(remoteUrl, tlsPolicy.rejectUnauthorized),
+      ...this.agentManagers.secure(remoteUrl, this.logger),
       reconnection: false,
     });
 
@@ -788,24 +761,22 @@ export class RemoteAgentsSessionService {
       throw new RemoteChatTurnAbortedError();
     }
 
-    const client = await this.clientsRepository.findByIdOrThrow(params.clientId);
-    const authHeader = await this.getAuthHeader(params.clientId);
+    const client = await this.clientsRepository.getById(params.clientId);
+    const authHeader = await this.agentManagers.getAuthorization(params.clientId);
 
-    await validateClientEndpointWithDnsOrThrow(client.endpoint);
+    await this.agentManagers.assertAddress(client.endpoint);
     const creds = await this.clientAgentCredentialsRepository.findByClientAndAgent(params.clientId, params.agentId);
 
     if (!creds?.password) {
       throw new ServiceUnavailableException('No stored credentials for this agent');
     }
 
-    const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
     const remoteUrl = this.buildAgentsWsUrl(client.endpoint);
     const remote: ClientSocket = createCorrelationAwareSocketIoClient(remoteUrl, {
       transports: ['websocket'],
       extraHeaders: { Authorization: authHeader },
-      rejectUnauthorized: tlsPolicy.rejectUnauthorized,
       // Pin every (re)connect to a validated public address (DNS rebinding).
-      agent: createPinnedSocketAgent(remoteUrl, tlsPolicy.rejectUnauthorized),
+      ...this.agentManagers.secure(remoteUrl, this.logger),
       reconnection: false,
     });
 

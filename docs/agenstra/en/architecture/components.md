@@ -15,12 +15,12 @@ This document provides a detailed breakdown of all system components, their resp
 **Key Components** (via `ClientsModule` and related providers from `@forepath/agenstra/backend`):
 
 - `ClientsController` - HTTP REST API for clients. Agents, files, chats, environment variables, provisioning and other topics have controllers of their own, such as `ClientAgentsController`
-- `ClientsService` - Business logic for clients with permission checks
+- Area `workspaces` - Clients with permission checks, see [Workspaces](#workspaces)
 - `ClientUsersService` - Manages client-user relationships and per-client roles
 - `ClientsGateway` - WebSocket `socket/clients` namespace (manager proxy, ticket hints for chat)
 - `TicketsBoardGateway` - WebSocket `socket/tickets` namespace (ticket board realtime)
 - `ClientAgentProxyService` - Proxies HTTP requests to remote agent-managers
-- `ClientIsolationController` / `ClientIsolationService` - Workspace container isolation summaries (`/api/clients/:id/isolation`), creation validation, capability snapshots and transition notifications
+- `ClientIsolationController` / `IsolationSummariesService` - Workspace container isolation summaries (`/api/clients/:id/isolation`), creation validation, capability snapshots and transition notifications
 - `ProvisioningService` - Automated cloud server provisioning
 - `DeploymentConnectionsController` (`/api/connections/deployments`, instance admins) and `ClientDeploymentsController` (`/api/clients/:clientId/deployments`) with `DeploymentConnectionsService`, `DeploymentWorkflowsService`, `DeploymentRunsService`, `DeploymentRealtimeService`, `AgentDeploymentRequestHandlerService` and the GitHub / GitLab / Jenkins providers (`DeploymentProviderRegistry`) - [Workspace deployments](../features/deployment.md)
 - Ticket, automation, statistics, and egress-event ingestion services and repositories (see library source)
@@ -114,10 +114,7 @@ This document provides a detailed breakdown of all system components, their resp
 - Ticket, comment, activity, automation, and body-generation entities
 - Statistics shadow and event entities (`statistics_*` tables)
 - Egress event entities (`statistics_egress_events`, ingest cursors)
-- `ClientIsolationSnapshotEntity` - Last observed container isolation capabilities per workspace host (including `sandboxed_kvm_state`)
-- `ClientsRepository` - Data access layer
 - `ClientUsersRepository` - Client-user relationship data access
-- `ClientsService` - Business logic with permission checks
 - `ClientUsersService` - Client-user relationship management
 - `ClientAgentProxyService` - HTTP request proxying
 - `ClientsGateway` - WebSocket `socket/clients` namespace
@@ -201,6 +198,26 @@ Other areas inject interfaces such as `CONTAINERS`, `CONTAINER_EXEC` and `HOST_I
 - `IdentityEventsService`, `IdentityEmailsService` - Events and emails of accounts and workspace members
 
 Other areas inject the interfaces `AGENSTRA_EVENTS` and `PROVIDER_NOTICES`, never these classes. What an event contains and whether it becomes a notice is up to the area it comes from: `lib/notifications/<area>` in the feature library has the names, the contents and the rules until those areas are libraries of their own.
+
+### Workspaces
+
+**Location**: `libs/domains/agenstra/areas/workspaces`
+
+**Purpose**: Who may use which workspace, how the agent controller reaches its agent manager, and what its computer can run. An area of its own with two libraries:
+
+- `@agenstra/workspaces-api` - Interfaces, the names of its events and the rules for its notices
+- `@agenstra/workspaces-controller` - Registered in the agent controller (`apps/agenstra/backend-agent-controller/src/areas.ts`)
+
+**Key Components**:
+
+- `WorkspaceAccessService` - The only place that decides who may read, change and delete a workspace
+- `WorkspaceListService`, `WorkspaceAnswersService`, `WorkspaceChangesService`, `WorkspaceCredentialsService` - List, show, create, change and delete workspaces
+- `AgentManagerClient` - Every call to an agent manager: checks the address, signs in and turns answers into errors
+- `ClientAgentMembershipAccess` - Agent routes only reach environments of the workspace in the address
+- `IsolationSummariesService`, `IsolationObservationsService`, `IsolationPlansService` - Isolation levels of the computer
+- `ClientIsolationSnapshotEntity` - What the computer of each workspace offered last
+
+Other areas inject interfaces such as `WORKSPACES`, `WORKSPACE_ACCESS` and `AGENT_MANAGER`, never these classes. Workspaces do not know who belongs to them: whoever stores something for a workspace registers as `WORKSPACE_LISTENERS`, `WORKSPACE_REMOVERS` or `WORKSPACE_DETAILS`. Accounts and memberships stay in the identity library.
 
 ## Frontend Libraries
 

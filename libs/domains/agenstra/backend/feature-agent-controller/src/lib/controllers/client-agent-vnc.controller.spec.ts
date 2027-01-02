@@ -1,8 +1,8 @@
+import { WORKSPACES } from '@agenstra/workspaces-api';
 import { ClientUsersRepository, UserRole } from '@forepath/identity/backend';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentVncProxyService } from '../services/client-agent-vnc-proxy.service';
 
 import { ClientAgentVncController } from './client-agent-vnc.controller';
@@ -14,7 +14,7 @@ describe('ClientAgentVncController', () => {
   };
   const mockClientsRepository = {
     findById: jest.fn(),
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockClientUsersRepository = {
     findUserClientAccess: jest.fn(),
@@ -29,7 +29,7 @@ describe('ClientAgentVncController', () => {
           useValue: mockVncProxyService,
         },
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: mockClientsRepository,
         },
         {

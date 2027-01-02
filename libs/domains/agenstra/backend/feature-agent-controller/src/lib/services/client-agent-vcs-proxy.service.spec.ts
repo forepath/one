@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   GitBranchDto,
   GitStatusDto,
@@ -10,8 +11,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios, { AxiosError } from 'axios';
 
-import { AgentManagerClient } from '../clients/agent-manager.client';
-import { ClientsRepository } from '../repositories/clients.repository';
+import { AGENT_MANAGER_PROVIDERS } from '../testing/agent-manager.testing';
 
 import { AgentConsoleStatusService } from './agent-console-status.service';
 import { ClientAgentVcsProxyService } from './client-agent-vcs-proxy.service';
@@ -22,7 +22,7 @@ const mockedAxios = axios as jest.Mocked<typeof axios>;
 describe('ClientAgentVcsProxyService', () => {
   let service: ClientAgentVcsProxyService;
   let oidcClientCredentials: jest.Mocked<OidcClientCredentialsService>;
-  let clientsRepository: jest.Mocked<ClientsRepository>;
+  let clientsRepository: jest.Mocked<WorkspacesApi>;
   const mockClientId = 'test-client-uuid';
   const mockAgentId = 'test-agent-uuid';
   const mockClientEntity: ClientEntity = {
@@ -39,7 +39,7 @@ describe('ClientAgentVcsProxyService', () => {
     getAccessToken: jest.fn(),
   };
   const mockClientsRepository = {
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockAgentConsoleStatusService = {
     notifyVcsStateChanged: jest.fn().mockResolvedValue(undefined),
@@ -48,17 +48,17 @@ describe('ClientAgentVcsProxyService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        AgentManagerClient,
+        ...AGENT_MANAGER_PROVIDERS,
         ClientAgentVcsProxyService,
         { provide: OidcClientCredentialsService, useValue: mockOidcClientCredentials },
-        { provide: ClientsRepository, useValue: mockClientsRepository },
+        { provide: WORKSPACES, useValue: mockClientsRepository },
         { provide: AgentConsoleStatusService, useValue: mockAgentConsoleStatusService },
       ],
     }).compile();
 
     service = module.get<ClientAgentVcsProxyService>(ClientAgentVcsProxyService);
     oidcClientCredentials = module.get(OidcClientCredentialsService);
-    clientsRepository = module.get(ClientsRepository);
+    clientsRepository = module.get(WORKSPACES);
 
     jest.clearAllMocks();
   });
@@ -74,13 +74,13 @@ describe('ClientAgentVcsProxyService', () => {
         files: [],
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({ status: 200, data: status } as any);
 
       const result = await service.getStatus(mockClientId, mockAgentId);
 
       expect(result).toEqual(status);
-      expect(clientsRepository.findByIdOrThrow).toHaveBeenCalledWith(mockClientId);
+      expect(clientsRepository.getById).toHaveBeenCalledWith(mockClientId);
       expect(mockedAxios.request).toHaveBeenCalledWith(
         expect.objectContaining({
           method: 'GET',
@@ -102,7 +102,7 @@ describe('ClientAgentVcsProxyService', () => {
         apiKey: undefined,
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(oidcClient);
+      clientsRepository.getById.mockResolvedValue(oidcClient);
       oidcClientCredentials.getAccessToken.mockResolvedValue('jwt-token');
       mockedAxios.request.mockResolvedValue({
         status: 200,
@@ -129,7 +129,7 @@ describe('ClientAgentVcsProxyService', () => {
     });
 
     it('should throw NotFoundException when remote returns 404', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 404,
         data: { message: 'Agent not found' },
@@ -139,7 +139,7 @@ describe('ClientAgentVcsProxyService', () => {
     });
 
     it('should throw BadRequestException when remote returns 400', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 400,
         data: { message: 'Dirty tree' },
@@ -151,14 +151,14 @@ describe('ClientAgentVcsProxyService', () => {
     it('should throw BadRequestException when API key is missing for API_KEY client', async () => {
       const noKey = { ...mockClientEntity, apiKey: undefined };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(noKey);
+      clientsRepository.getById.mockResolvedValue(noKey);
 
       await expect(service.getStatus(mockClientId, mockAgentId)).rejects.toThrow(BadRequestException);
       expect(mockedAxios.request).not.toHaveBeenCalled();
     });
 
     it('should map axios network error to BadRequestException', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       const err = new AxiosError('Network Error');
 
       err.request = {};
@@ -170,7 +170,7 @@ describe('ClientAgentVcsProxyService', () => {
 
   describe('getFileDiff', () => {
     it('should pass path as query param', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: {
@@ -196,7 +196,7 @@ describe('ClientAgentVcsProxyService', () => {
 
   describe('switchBranch', () => {
     it('should encode branch name in URL path', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({ status: 204, data: undefined } as any);
 
       await service.switchBranch(mockClientId, mockAgentId, 'feature/foo bar');
@@ -213,7 +213,7 @@ describe('ClientAgentVcsProxyService', () => {
 
   describe('git state notifications', () => {
     it('should notify status socket after successful push', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({ status: 204, data: undefined } as any);
 
       await service.push(mockClientId, mockAgentId, { force: true });
@@ -222,7 +222,7 @@ describe('ClientAgentVcsProxyService', () => {
     });
 
     it('should notify status socket after successful fetch', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({ status: 204, data: undefined } as any);
 
       await service.fetch(mockClientId, mockAgentId);
@@ -231,7 +231,7 @@ describe('ClientAgentVcsProxyService', () => {
     });
 
     it('should not notify status socket when getStatus fails', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 404,
         data: { message: 'Agent not found' },
@@ -242,7 +242,7 @@ describe('ClientAgentVcsProxyService', () => {
     });
 
     it('should not notify status socket when push fails', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 400,
         data: { message: 'Push rejected' },
@@ -257,7 +257,7 @@ describe('ClientAgentVcsProxyService', () => {
     it('should POST to vcs workspace/prepare-clean', async () => {
       const body: PrepareCleanWorkspaceDto = { baseBranch: 'main' };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({ status: 204, data: undefined } as any);
 
       await service.prepareCleanWorkspace(mockClientId, mockAgentId, body);
@@ -275,7 +275,7 @@ describe('ClientAgentVcsProxyService', () => {
 
   describe('additional git mutations', () => {
     beforeEach(() => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({ status: 204, data: undefined } as any);
     });
 
@@ -296,7 +296,7 @@ describe('ClientAgentVcsProxyService', () => {
 
   describe('auth and error handling', () => {
     it('throws for unsupported authentication type', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue({
+      clientsRepository.getById.mockResolvedValue({
         ...mockClientEntity,
         authenticationType: 'unknown' as AuthenticationType,
       });
@@ -305,7 +305,7 @@ describe('ClientAgentVcsProxyService', () => {
     });
 
     it('maps non-404/400 HTTP status to BadRequestException', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 403,
         data: { message: 'Forbidden' },
@@ -315,7 +315,7 @@ describe('ClientAgentVcsProxyService', () => {
     });
 
     it('maps axios response errors with non-400 status', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       const err = new AxiosError('Forbidden');
 
       err.response = { status: 403, data: { message: 'denied' } } as never;
@@ -325,7 +325,7 @@ describe('ClientAgentVcsProxyService', () => {
     });
 
     it('maps axios setup errors', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       const err = new AxiosError('Invalid config');
 
       mockedAxios.request.mockRejectedValue(err);
@@ -337,7 +337,7 @@ describe('ClientAgentVcsProxyService', () => {
       const warnSpy = jest.spyOn(service['logger'], 'warn').mockImplementation(() => undefined);
 
       mockAgentConsoleStatusService.notifyVcsStateChanged.mockRejectedValue(new Error('socket down'));
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({ status: 204, data: undefined } as any);
 
       await service.fetch(mockClientId, mockAgentId);
@@ -358,7 +358,7 @@ describe('ClientAgentVcsProxyService', () => {
         results: [{ cmd: 'npm test', exitCode: 0, output: 'ok' }],
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({ status: 200, data: response } as any);
 
       const result = await service.runVerifierCommands(mockClientId, mockAgentId, body);
@@ -387,7 +387,7 @@ describe('ClientAgentVcsProxyService', () => {
         },
       ];
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({ status: 200, data: branches } as any);
 
       const result = await service.getBranches(mockClientId, mockAgentId);

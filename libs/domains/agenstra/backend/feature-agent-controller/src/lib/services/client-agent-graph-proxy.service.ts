@@ -1,3 +1,4 @@
+import { AGENT_MANAGER, type AgentManagerApi, type AgentManagerCall } from '@agenstra/workspaces-api';
 import {
   AGENT_GRAPH_LIMITS,
   isAgentGraphQueryLayer,
@@ -13,10 +14,8 @@ import {
   type AgentGraphSearchResponse,
   type AgentGraphStatus,
 } from '@forepath/agenstra/shared/util-opencode-config';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
-import { AgentManagerClient } from '../clients/agent-manager.client';
-import type { AgentManagerCall } from '../types/agent-manager-call.types';
 import {
   clampGraphInt,
   parseGraphId,
@@ -40,7 +39,7 @@ const DEFAULT_REFERENCE_PROMPTS = 50;
 export class ClientAgentGraphProxyService {
   private readonly logger = new Logger(ClientAgentGraphProxyService.name);
 
-  constructor(private readonly manager: AgentManagerClient) {}
+  constructor(@Inject(AGENT_MANAGER) private readonly manager: AgentManagerApi) {}
 
   private async makeRequest<T>(clientId: string, path: string, call: Omit<AgentManagerCall, 'path'>): Promise<T> {
     return await this.manager.request<T>(

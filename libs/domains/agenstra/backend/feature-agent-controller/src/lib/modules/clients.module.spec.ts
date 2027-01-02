@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
+import * as workspaces from '@agenstra/workspaces-api';
 import {
   ClientAgentCredentialEntity,
   ClientAgentCredentialsRepository,
@@ -19,7 +20,6 @@ import { Global, Module } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
-import { ClientsController } from '../controllers/clients.controller';
 import { AgenstraAttachmentEntity } from '../entities/agenstra-attachment.entity';
 import { AgentHandoffEntity } from '../entities/agent-handoff.entity';
 import { AgentTaskRunEntity } from '../entities/agent-task-run.entity';
@@ -28,7 +28,6 @@ import { AtlassianSiteConnectionEntity } from '../entities/atlassian-site-connec
 import { ChatPlanActivityEntity } from '../entities/chat-plan-activity.entity';
 import { ChatPlanEntity } from '../entities/chat-plan.entity';
 import { ClientAgentAutonomyEntity } from '../entities/client-agent-autonomy.entity';
-import { ClientIsolationSnapshotEntity } from '../entities/client-isolation-snapshot.entity';
 import { DeploymentConnectionEntity } from '../entities/deployment-connection.entity';
 import { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
@@ -61,12 +60,10 @@ import { UserChatSessionReadStateEntity } from '../entities/user-chat-session-re
 import { UserEnvironmentReadStateEntity } from '../entities/user-environment-read-state.entity';
 import { WorkspaceGraphSnapshotEntity } from '../entities/workspace-graph-snapshot.entity';
 import { ClientsGateway } from '../gateways/clients.gateway';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
 import { ClientAgentFileSystemProxyService } from '../services/client-agent-file-system-proxy.service';
 import { ClientAgentProxyService } from '../services/client-agent-proxy.service';
-import { ClientsService } from '../services/clients.service';
 import { ExternalImportSyncMarkerService } from '../services/external-import-sync-marker.service';
 
 import { agenstraLiveModule } from './agenstra-live.module';
@@ -101,6 +98,29 @@ class StubContextImportModule {}
   exports: [AGENSTRA_EVENTS],
 })
 class StubEventsModule {}
+
+const WORKSPACE_APIS = [
+  workspaces.WORKSPACES,
+  workspaces.WORKSPACE_ACCESS,
+  workspaces.WORKSPACE_ADMINISTRATION,
+  workspaces.WORKSPACE_AGENTS,
+  workspaces.WORKSPACE_ISOLATION,
+  workspaces.AGENT_MANAGER,
+  workspaces.AGENT_MANAGER_SOCKETS,
+  workspaces.AGENT_MANAGER_STATES,
+  workspaces.ENVIRONMENT_REQUESTS,
+];
+
+/** The area `workspaces`, which the application registers. */
+@Global()
+@Module({
+  providers: WORKSPACE_APIS.map((provide) => ({
+    provide,
+    useValue: { listIds: async () => [], listForStatistics: async () => [] },
+  })),
+  exports: WORKSPACE_APIS,
+})
+class StubWorkspacesModule {}
 
 @Module({})
 class StubLiveModule {}
@@ -150,7 +170,7 @@ describe('ClientsModule', () => {
 
   beforeEach(async () => {
     const moduleBuilder = Test.createTestingModule({
-      imports: [ClientsModule, StubQueueModule, StubEventsModule],
+      imports: [ClientsModule, StubQueueModule, StubEventsModule, StubWorkspacesModule],
     })
       .overrideModule(ContextImportModule)
       .useModule(StubContextImportModule)
@@ -258,8 +278,6 @@ describe('ClientsModule', () => {
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(EgressEventIngestCursorEntity))
       .useValue(mockRepository)
-      .overrideProvider(getRepositoryToken(ClientIsolationSnapshotEntity))
-      .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(WorkspaceGraphSnapshotEntity))
       .useValue(mockRepository)
       .overrideProvider(getRepositoryToken(AtlassianSiteConnectionEntity))
@@ -289,39 +307,6 @@ describe('ClientsModule', () => {
 
   it('should be defined', () => {
     expect(module).toBeDefined();
-  });
-
-  it('should provide ClientsService', () => {
-    const service = module.get<ClientsService>(ClientsService);
-
-    expect(service).toBeDefined();
-    expect(service).toBeInstanceOf(ClientsService);
-  });
-
-  it('should provide ClientsRepository', () => {
-    const repository = module.get<ClientsRepository>(ClientsRepository);
-
-    expect(repository).toBeDefined();
-    expect(repository).toBeInstanceOf(ClientsRepository);
-  });
-
-  it('should provide ClientsController', () => {
-    const controller = module.get<ClientsController>(ClientsController);
-
-    expect(controller).toBeDefined();
-    expect(controller).toBeInstanceOf(ClientsController);
-  });
-
-  it('should export ClientsService', () => {
-    const service = module.get<ClientsService>(ClientsService);
-
-    expect(service).toBeDefined();
-  });
-
-  it('should export ClientsRepository', () => {
-    const repository = module.get<ClientsRepository>(ClientsRepository);
-
-    expect(repository).toBeDefined();
   });
 
   it('should provide OidcClientCredentialsService', () => {

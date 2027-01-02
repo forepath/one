@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ChatSessionResponseDto,
   CreateChatSessionDto,
@@ -6,14 +7,13 @@ import {
 import { ClientUsersRepository } from '@forepath/identity/backend';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentChatsProxyService } from '../services/client-agent-chats-proxy.service';
 
 import { ClientAgentChatsController } from './client-agent-chats.controller';
 
 describe('ClientAgentChatsController', () => {
   let controller: ClientAgentChatsController;
-  let clientsRepository: jest.Mocked<ClientsRepository>;
+  let clientsRepository: jest.Mocked<WorkspacesApi>;
   let clientUsersRepository: jest.Mocked<ClientUsersRepository>;
   const mockChatsProxyService = {
     list: jest.fn(),
@@ -26,7 +26,7 @@ describe('ClientAgentChatsController', () => {
   };
   const mockClientsRepository = {
     findById: jest.fn(),
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
   const mockClientUsersRepository = {
     findUserClientAccess: jest.fn(),
@@ -41,7 +41,7 @@ describe('ClientAgentChatsController', () => {
           useValue: mockChatsProxyService,
         },
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: mockClientsRepository,
         },
         {
@@ -52,7 +52,7 @@ describe('ClientAgentChatsController', () => {
     }).compile();
 
     controller = module.get<ClientAgentChatsController>(ClientAgentChatsController);
-    clientsRepository = module.get(ClientsRepository);
+    clientsRepository = module.get(WORKSPACES);
     clientUsersRepository = module.get(ClientUsersRepository);
   });
 

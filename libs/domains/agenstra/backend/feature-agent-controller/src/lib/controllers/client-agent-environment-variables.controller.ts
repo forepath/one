@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   CreateEnvironmentVariableDto,
   EnvironmentVariableResponseDto,
@@ -13,6 +14,7 @@ import {
 } from '@forepath/identity/backend';
 import { boundedPageLimit, boundedPageOffset } from '@forepath/shared/backend/util-security';
 import {
+  Inject,
   Body,
   Controller,
   Delete,
@@ -28,7 +30,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentEnvironmentVariablesProxyService } from '../services/client-agent-environment-variables-proxy.service';
 
 /** Environment variables of an agent. */
@@ -37,7 +38,7 @@ import { ClientAgentEnvironmentVariablesProxyService } from '../services/client-
 export class ClientAgentEnvironmentVariablesController {
   constructor(
     private readonly clientAgentEnvironmentVariablesProxyService: ClientAgentEnvironmentVariablesProxyService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

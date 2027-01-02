@@ -1,4 +1,14 @@
+import type { Agent } from 'node:http';
+
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import {
+  AGENT_MANAGER_SOCKETS,
+  WORKSPACES,
+  WORKSPACE_AGENTS,
+  type AgentManagerSocketsApi,
+  type WorkspaceAgentsApi,
+  type WorkspacesApi,
+} from '@agenstra/workspaces-api';
 import {
   AGENT_DEPLOYMENT_REQUEST_EVENT,
   AGENT_HANDOFF_REQUEST_EVENT,
@@ -6,7 +16,6 @@ import {
   isAgentTaskResumeSessionSuffix,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import {
-  AuthenticationType,
   ClientAgentCredentialsRepository,
   ClientUsersRepository,
   type RequestWithUser,
@@ -54,7 +63,6 @@ import {
   toChatMessageEvent,
   toMessageFilterEvent,
 } from '../notifications/chat/chat-events.utils';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
 import { AgenstraAttachmentsService } from '../services/agenstra-attachments.service';
 import { AgentConsoleStatusService } from '../services/agent-console-status.service';
@@ -72,11 +80,9 @@ import { ChatPlanChatSyncService } from '../services/chat-plan-chat-sync.service
 import { ChatPlanOrchestratorService } from '../services/chat-plan-orchestrator.service';
 import { ChatPlanRealtimeService } from '../services/chat-plan-realtime.service';
 import { ChatPlanService } from '../services/chat-plan.service';
-import { ClientAgentMembershipService } from '../services/client-agent-membership.service';
 import { ClientAutomationChatRealtimeService } from '../services/client-automation-chat-realtime.service';
 import { CLIENT_CHAT_PLAN_EVENTS } from '../services/client-chat-plan.constants';
 import { ClientWorkspaceConfigurationOverridesProxyService } from '../services/client-workspace-configuration-overrides-proxy.service';
-import { ClientsService } from '../services/clients.service';
 import { DeploymentRealtimeRelayService } from '../services/deployment-realtime-relay.service';
 import { DeploymentRealtimeService } from '../services/deployment-realtime.service';
 import { KnowledgeTreeService } from '../services/knowledge-tree.service';
@@ -85,12 +91,6 @@ import { TicketAutomationChatSyncService } from '../services/ticket-automation-c
 import { TicketBoardRealtimeService } from '../services/ticket-board-realtime.service';
 import { TicketsService } from '../services/tickets.service';
 import { extractChatOutputUsage } from '../utils/chat-output-usage.utils';
-import {
-  createPinnedSocketAgent,
-  getClientEndpointTlsPolicy,
-  validateClientEndpointWithDnsOrThrow,
-} from '../utils/client-endpoint-security';
-import { createClientMtlsAuthorizationHeader } from '../utils/client-mtls-authorization';
 import { buildRemoteAgentsSocketUrl } from '../utils/remote-manager-url.utils';
 
 interface SetClientPayload {
@@ -200,8 +200,8 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
   >();
 
   constructor(
-    private readonly clientsService: ClientsService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(AGENT_MANAGER_SOCKETS) private readonly agentManagers: AgentManagerSocketsApi<Agent>,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly clientAgentCredentialsRepository: ClientAgentCredentialsRepository,
     private readonly socketAuthService: SocketAuthService,
@@ -226,7 +226,7 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
     @Optional() private readonly agentTaskRealtime?: AgentTaskRealtimeService,
     @Optional() private readonly agentTaskChatSync?: AgentTaskChatSyncService,
     @Optional() private readonly agentHandoffRequests?: AgentHandoffRequestHandlerService,
-    @Optional() private readonly agentMembership?: ClientAgentMembershipService,
+    @Optional() @Inject(WORKSPACE_AGENTS) private readonly agentMembership?: WorkspaceAgentsApi,
     @Optional() private readonly agentDeploymentRequests?: AgentDeploymentRequestHandlerService,
     @Optional() private readonly deploymentRealtime?: DeploymentRealtimeService,
     @Optional() private readonly deploymentRealtimeRelay?: DeploymentRealtimeRelayService,
@@ -370,7 +370,7 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
 
       await this.joinClientRooms(socket, clientId);
 
-      const client = await this.clientsRepository.findByIdOrThrow(clientId as string);
+      const client = await this.clientsRepository.getById(clientId as string);
 
       this.selectedClientBySocket.set(socket.id, clientId);
 
@@ -392,10 +392,9 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
 
       // establish remote socket connection to the client's agents namespace
       // Resolve once up front so misconfigured credentials fail fast (same error handling as before).
-      await this.getAuthHeader(clientId);
+      await this.agentManagers.getAuthorization(clientId);
 
-      await validateClientEndpointWithDnsOrThrow(client.endpoint);
-      const tlsPolicy = getClientEndpointTlsPolicy(this.logger);
+      await this.agentManagers.assertAddress(client.endpoint);
       const remoteUrl = this.buildAgentsWsUrl(client.endpoint);
       const remote = createCorrelationAwareSocketIoClient(remoteUrl, {
         transports: ['websocket'],
@@ -403,7 +402,7 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
         // authenticates each handshake and OIDC client-credentials tokens expire, so a static header would make
         // reconnects fail after token expiry.
         auth: (callback: (data: Record<string, string>) => void) => {
-          this.getAuthHeader(clientId).then(
+          this.agentManagers.getAuthorization(clientId).then(
             (authorization) => callback({ Authorization: authorization }),
             (error: unknown) => {
               this.logger.warn(
@@ -413,9 +412,8 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
             },
           );
         },
-        rejectUnauthorized: tlsPolicy.rejectUnauthorized,
         // Pin every (re)connect to a validated public address (DNS rebinding).
-        agent: createPinnedSocketAgent(remoteUrl, tlsPolicy.rejectUnauthorized),
+        ...this.agentManagers.secure(remoteUrl, this.logger),
         reconnection: true,
         reconnectionAttempts: parseInt(process.env.SOCKET_RECONNECTION_ATTEMPTS || '5'),
         reconnectionDelay: 1000,
@@ -2192,28 +2190,6 @@ export class ClientsGateway implements OnGatewayInit, OnGatewayConnection, OnGat
 
       this.logger.warn(`Chat plan hydrate failed for agent ${agentId}: ${message}`);
     });
-  }
-
-  private async getAuthHeader(clientId: string): Promise<string> {
-    const client = await this.clientsRepository.findByIdOrThrow(clientId);
-
-    if (client.authenticationType === AuthenticationType.API_KEY) {
-      if (!client.apiKey) throw new BadRequestException('API key not configured for client');
-
-      return `Bearer ${client.apiKey}`;
-    }
-
-    if (client.authenticationType === AuthenticationType.OIDC) {
-      const token = await this.clientsService.getAccessToken(clientId);
-
-      return `Bearer ${token}`;
-    }
-
-    if (client.authenticationType === AuthenticationType.MTLS) {
-      return createClientMtlsAuthorizationHeader(client);
-    }
-
-    throw new BadRequestException(`Unsupported authentication type`);
   }
 
   private buildAgentsWsUrl(endpoint: string): string {

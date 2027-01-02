@@ -1,11 +1,11 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import { CreateFileDto, FileNodeDto, MoveFileDto } from '@forepath/agenstra/backend/feature-agent-manager';
 import { AuthenticationType, ClientEntity, OidcClientCredentialsService } from '@forepath/identity/backend';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios, { AxiosError } from 'axios';
 
-import { AgentManagerClient } from '../clients/agent-manager.client';
-import { ClientsRepository } from '../repositories/clients.repository';
+import { AGENT_MANAGER_PROVIDERS } from '../testing/agent-manager.testing';
 
 import { ClientAgentFileSystemProxyService } from './client-agent-file-system-proxy.service';
 
@@ -16,7 +16,7 @@ const mockedAxios = axios as jest.Mocked<typeof axios>;
 describe('ClientAgentFileSystemProxyService', () => {
   let service: ClientAgentFileSystemProxyService;
   let oidcClientCredentials: jest.Mocked<OidcClientCredentialsService>;
-  let clientsRepository: jest.Mocked<ClientsRepository>;
+  let clientsRepository: jest.Mocked<WorkspacesApi>;
   const mockClientId = 'test-client-uuid';
   const mockAgentId = 'test-agent-uuid';
   const mockFilePath = 'test-file.txt';
@@ -50,20 +50,20 @@ describe('ClientAgentFileSystemProxyService', () => {
     getAccessToken: jest.fn(),
   };
   const mockClientsRepository = {
-    findByIdOrThrow: jest.fn(),
+    getById: jest.fn(),
   };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        AgentManagerClient,
+        ...AGENT_MANAGER_PROVIDERS,
         ClientAgentFileSystemProxyService,
         {
           provide: OidcClientCredentialsService,
           useValue: mockOidcClientCredentials,
         },
         {
-          provide: ClientsRepository,
+          provide: WORKSPACES,
           useValue: mockClientsRepository,
         },
       ],
@@ -71,13 +71,13 @@ describe('ClientAgentFileSystemProxyService', () => {
 
     service = module.get<ClientAgentFileSystemProxyService>(ClientAgentFileSystemProxyService);
     oidcClientCredentials = module.get(OidcClientCredentialsService);
-    clientsRepository = module.get(ClientsRepository);
+    clientsRepository = module.get(WORKSPACES);
 
     jest.clearAllMocks();
   });
 
   it('forwards explicit directory refresh to the manager', async () => {
-    clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+    clientsRepository.getById.mockResolvedValue(mockClientEntity);
     mockedAxios.request.mockResolvedValue({ status: 200, data: mockFileNodes, headers: {} });
     await service.listDirectory(mockClientId, mockAgentId, 'src', 'app', true);
     expect(mockedAxios.request).toHaveBeenCalledWith(
@@ -87,7 +87,7 @@ describe('ClientAgentFileSystemProxyService', () => {
 
   describe('readFile', () => {
     it('should proxy read file request successfully with API_KEY auth', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: mockFileBuffer.buffer.slice(
@@ -110,7 +110,7 @@ describe('ClientAgentFileSystemProxyService', () => {
       expect(result.status).toBe(200);
       expect(result.acceptRanges).toBe('bytes');
       expect(result.size).toBe(mockFileBuffer.length);
-      expect(clientsRepository.findByIdOrThrow).toHaveBeenCalledWith(mockClientId);
+      expect(clientsRepository.getById).toHaveBeenCalledWith(mockClientId);
       expect(mockedAxios.request).toHaveBeenCalledWith(
         expect.objectContaining({
           method: 'GET',
@@ -125,7 +125,7 @@ describe('ClientAgentFileSystemProxyService', () => {
     });
 
     it('should forward download on read', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: new ArrayBuffer(0),
@@ -146,7 +146,7 @@ describe('ClientAgentFileSystemProxyService', () => {
     });
 
     it('should forward Range header on read', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       const chunk = Buffer.from('Hello');
 
       mockedAxios.request.mockResolvedValue({
@@ -177,7 +177,7 @@ describe('ClientAgentFileSystemProxyService', () => {
     });
 
     it('should forward 416 Range Not Satisfiable instead of mapping to 400', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 416,
         data: new ArrayBuffer(0),
@@ -200,7 +200,7 @@ describe('ClientAgentFileSystemProxyService', () => {
     });
 
     it('should probe file metadata via HEAD', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: new ArrayBuffer(0),
@@ -237,7 +237,7 @@ describe('ClientAgentFileSystemProxyService', () => {
         apiKey: undefined,
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(oidcClient);
+      clientsRepository.getById.mockResolvedValue(oidcClient);
       oidcClientCredentials.getAccessToken.mockResolvedValue('oidc-access-token');
       mockedAxios.request.mockResolvedValue({
         status: 200,
@@ -265,13 +265,13 @@ describe('ClientAgentFileSystemProxyService', () => {
     });
 
     it('should throw NotFoundException when client not found', async () => {
-      clientsRepository.findByIdOrThrow.mockRejectedValue(new NotFoundException('Client not found'));
+      clientsRepository.getById.mockRejectedValue(new NotFoundException('Client not found'));
 
       await expect(service.readFile(mockClientId, mockAgentId, mockFilePath)).rejects.toThrow(NotFoundException);
     });
 
     it('should throw NotFoundException when remote returns 404 with JSON body', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       const errorBody = Buffer.from(JSON.stringify({ message: 'File not found' }), 'utf-8');
 
       mockedAxios.request.mockResolvedValue({
@@ -284,7 +284,7 @@ describe('ClientAgentFileSystemProxyService', () => {
     });
 
     it('should use generic error when remote 400 body is not JSON', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 400,
         data: Buffer.from('not-json'),
@@ -299,7 +299,7 @@ describe('ClientAgentFileSystemProxyService', () => {
     it('should proxy write file request with raw buffer', async () => {
       const body = Buffer.from('New content', 'utf-8');
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 204,
         data: new ArrayBuffer(0),
@@ -308,7 +308,7 @@ describe('ClientAgentFileSystemProxyService', () => {
 
       await service.writeFile(mockClientId, mockAgentId, mockFilePath, body);
 
-      expect(clientsRepository.findByIdOrThrow).toHaveBeenCalledWith(mockClientId);
+      expect(clientsRepository.getById).toHaveBeenCalledWith(mockClientId);
       expect(mockedAxios.request).toHaveBeenCalledWith(
         expect.objectContaining({
           method: 'PUT',
@@ -326,7 +326,7 @@ describe('ClientAgentFileSystemProxyService', () => {
     it('should forward chunk upload headers', async () => {
       const body = Buffer.from('ab', 'utf-8');
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({ status: 204, data: new ArrayBuffer(0), headers: {} } as any);
 
       await service.writeFile(mockClientId, mockAgentId, mockFilePath, body, 'app', {
@@ -352,7 +352,7 @@ describe('ClientAgentFileSystemProxyService', () => {
 
   describe('listDirectory', () => {
     it('should proxy list directory request successfully', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: mockFileNodes,
@@ -370,7 +370,7 @@ describe('ClientAgentFileSystemProxyService', () => {
     });
 
     it('should forward path on list', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: mockFileNodes,
@@ -386,7 +386,7 @@ describe('ClientAgentFileSystemProxyService', () => {
     });
 
     it('should use default path when not provided', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 200,
         data: mockFileNodes,
@@ -409,7 +409,7 @@ describe('ClientAgentFileSystemProxyService', () => {
         type: 'file',
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 201,
         data: undefined,
@@ -430,7 +430,7 @@ describe('ClientAgentFileSystemProxyService', () => {
         type: 'directory',
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 201,
         data: undefined,
@@ -449,7 +449,7 @@ describe('ClientAgentFileSystemProxyService', () => {
 
   describe('deleteFileOrDirectory', () => {
     it('should proxy delete file request successfully', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 204,
         data: undefined,
@@ -471,7 +471,7 @@ describe('ClientAgentFileSystemProxyService', () => {
         destination: 'new-location/file.txt',
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 204,
         data: undefined,
@@ -479,7 +479,7 @@ describe('ClientAgentFileSystemProxyService', () => {
 
       await service.moveFileOrDirectory(mockClientId, mockAgentId, mockFilePath, moveDto);
 
-      expect(clientsRepository.findByIdOrThrow).toHaveBeenCalledWith(mockClientId);
+      expect(clientsRepository.getById).toHaveBeenCalledWith(mockClientId);
       expect(mockedAxios.request).toHaveBeenCalledWith(
         expect.objectContaining({
           method: 'PATCH',
@@ -505,7 +505,7 @@ describe('ClientAgentFileSystemProxyService', () => {
         apiKey: undefined,
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(oidcClient);
+      clientsRepository.getById.mockResolvedValue(oidcClient);
       oidcClientCredentials.getAccessToken.mockResolvedValue('oidc-access-token');
       mockedAxios.request.mockResolvedValue({
         status: 204,
@@ -532,7 +532,7 @@ describe('ClientAgentFileSystemProxyService', () => {
         destination: 'new-location/file.txt',
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 404,
         data: { message: 'File not found' },
@@ -548,7 +548,7 @@ describe('ClientAgentFileSystemProxyService', () => {
         destination: 'new-location/file.txt',
       };
 
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       mockedAxios.request.mockResolvedValue({
         status: 400,
         data: { message: 'Invalid path' },
@@ -562,7 +562,7 @@ describe('ClientAgentFileSystemProxyService', () => {
 
   describe('error handling', () => {
     it('should handle axios network errors', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       const axiosError = {
         request: {},
         message: 'Network error',
@@ -574,7 +574,7 @@ describe('ClientAgentFileSystemProxyService', () => {
     });
 
     it('should handle axios response errors', async () => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
       const axiosError = {
         response: {
           status: 500,
@@ -594,7 +594,7 @@ describe('ClientAgentFileSystemProxyService', () => {
     const systemBaseUrl = `https://example.com/api/api/agents/${mockAgentId}/system-files`;
 
     beforeEach(() => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
     });
 
     it('writeSystemFile PUTs raw bytes to the system-files API with the encoded absolute path', async () => {
@@ -686,7 +686,7 @@ describe('ClientAgentFileSystemProxyService', () => {
 
   describe('dot-segment paths', () => {
     beforeEach(() => {
-      clientsRepository.findByIdOrThrow.mockResolvedValue(mockClientEntity);
+      clientsRepository.getById.mockResolvedValue(mockClientEntity);
     });
 
     it.each(['..', '.', ' .. ', ''])(

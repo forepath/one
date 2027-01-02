@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
@@ -5,11 +6,10 @@ import {
   RequireScopes,
   SignedIn,
 } from '@forepath/identity/backend';
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
+import { Inject, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
 import { SEARCH_REINDEX_THROTTLE } from '../constants/route-throttles.constants';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceSearchIndexService } from '../search/workspace-search-index.service';
 import type {
   WorkspaceIndexStatusDto,
@@ -27,7 +27,7 @@ export class ClientsWorkspaceSearchController {
   constructor(
     private readonly workspaceSearch: WorkspaceSearchIndexService,
     private readonly fileProxy: ClientAgentFileSystemProxyService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

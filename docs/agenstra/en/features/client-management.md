@@ -89,6 +89,11 @@ Administrators see a warning in the **Edit workspace** dialog when the workspace
 workspaces: environments on one agent manager can read the files of every environment it hosts, so those workspaces
 form one trust domain. See [Trust domain](../security/container-images.md#trust-domain-one-agent-manager).
 
+If somebody else has changed the workspace in the meantime, API clients can prevent that their input overwrites it: they
+send the `version` of the workspace in the header `X-Entry-Version` when they update or delete it. If it has changed
+since, the answer is `409` with the code `ENTRY_CHANGED` and the saved workspace in `current`. Without the header the
+last change wins.
+
 ### Delete Client
 
 1. Open the row menu of the workspace in the Workspaces list

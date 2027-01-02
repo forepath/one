@@ -16,6 +16,10 @@ describe('AREAS', () => {
       'area notifications',
       'area notification-delivery',
       'area search-index',
+      'area workspaces',
+      'area provisioning',
+      'area statistics',
+      'area search',
     ]);
   });
 
@@ -32,6 +36,7 @@ describe('AREAS', () => {
 
     expect(typeormConfig.entities).toEqual(expect.arrayContaining(AREAS.flatMap(({ entities = [] }) => entities)));
     expect(tables.map(({ name }) => name).sort()).toEqual([
+      'client_isolation_snapshots',
       'controller_settings_overrides',
       'email_deliveries',
       'in_app_notification_recipients',

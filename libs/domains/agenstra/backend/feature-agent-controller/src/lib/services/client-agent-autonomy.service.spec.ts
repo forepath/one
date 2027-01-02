@@ -1,10 +1,10 @@
 import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
+import { WORKSPACES } from '@agenstra/workspaces-api';
 import { ClientUsersRepository } from '@forepath/identity/backend';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
 import { ClientAgentAutonomyEntity } from '../entities/client-agent-autonomy.entity';
-import { ClientsRepository } from '../repositories/clients.repository';
 
 import { ClientAgentAutonomyService } from './client-agent-autonomy.service';
 
@@ -31,7 +31,7 @@ describe('ClientAgentAutonomyService', () => {
       providers: [
         ClientAgentAutonomyService,
         { provide: getRepositoryToken(ClientAgentAutonomyEntity), useValue: repo },
-        { provide: ClientsRepository, useValue: {} },
+        { provide: WORKSPACES, useValue: {} },
         { provide: ClientUsersRepository, useValue: {} },
       ],
     }).compile();
@@ -76,7 +76,7 @@ describe('ClientAgentAutonomyService', () => {
       providers: [
         ClientAgentAutonomyService,
         { provide: getRepositoryToken(ClientAgentAutonomyEntity), useValue: repo },
-        { provide: ClientsRepository, useValue: {} },
+        { provide: WORKSPACES, useValue: {} },
         { provide: ClientUsersRepository, useValue: {} },
         { provide: AGENSTRA_EVENTS, useValue: publisher },
       ],
@@ -113,7 +113,7 @@ describe('ClientAgentAutonomyService', () => {
       providers: [
         ClientAgentAutonomyService,
         { provide: getRepositoryToken(ClientAgentAutonomyEntity), useValue: repo },
-        { provide: ClientsRepository, useValue: {} },
+        { provide: WORKSPACES, useValue: {} },
         { provide: ClientUsersRepository, useValue: {} },
       ],
     }).compile();

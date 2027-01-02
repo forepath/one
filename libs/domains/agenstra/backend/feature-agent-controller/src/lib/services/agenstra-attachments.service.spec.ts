@@ -18,7 +18,7 @@ describe('AgenstraAttachmentsService', () => {
   const knowledgeRepo = { findOne: jest.fn(), createQueryBuilder: jest.fn() };
   const ticketActivityRepo = { create: jest.fn((row) => row), save: jest.fn() };
   const knowledgeActivityRepo = { create: jest.fn((row) => row), save: jest.fn() };
-  const clientsRepository = { findByIdOrThrow: jest.fn() };
+  const clientsRepository = { getById: jest.fn() };
   const fileStorage = { writeAgenstraAttachmentFile: jest.fn(), readAgenstraAttachmentFile: jest.fn() };
   const fileSystemProxy = { writeSystemFile: jest.fn() };
   const notificationPublisher = { publish: jest.fn() };

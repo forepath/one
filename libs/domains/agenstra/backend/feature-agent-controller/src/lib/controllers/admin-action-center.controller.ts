@@ -1,3 +1,4 @@
+import { WORKSPACE_ACCESS, type WorkspaceAccessApi } from '@agenstra/workspaces-api';
 import {
   SignedIn,
   getMissingPatScopes,
@@ -13,9 +14,18 @@ import {
   type ActionCenterView,
   type ActionCenterViewer,
 } from '@forepath/shared/backend';
-import { Body, Controller, Delete, ForbiddenException, Get, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
-
-import { ClientsService } from '../services/clients.service';
+import {
+  Inject,
+  Body,
+  Controller,
+  Delete,
+  ForbiddenException,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Req,
+} from '@nestjs/common';
 
 /**
  * Action center (to-dos / next steps across all workspaces) for admins and managers (enforced here, like the other
@@ -29,7 +39,7 @@ import { ClientsService } from '../services/clients.service';
 export class AdminActionCenterController {
   constructor(
     private readonly actionCenter: ActionCenterService,
-    private readonly clientsService: ClientsService,
+    @Inject(WORKSPACE_ACCESS) private readonly clientsService: WorkspaceAccessApi,
   ) {}
 
   @Get()

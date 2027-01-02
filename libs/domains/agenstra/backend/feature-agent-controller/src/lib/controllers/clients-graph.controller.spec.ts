@@ -1,11 +1,10 @@
+import { WORKSPACES, WORKSPACE_ACCESS } from '@agenstra/workspaces-api';
 import * as identity from '@forepath/identity/backend';
 import { ClientUsersRepository, type RequestWithUser } from '@forepath/identity/backend';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentGraphProxyService } from '../services/client-agent-graph-proxy.service';
-import { ClientsService } from '../services/clients.service';
 import { WorkspaceGraphSnapshotService } from '../services/workspace-graph-snapshot.service';
 import { WorkspaceGraphViewService } from '../services/workspace-graph-view.service';
 
@@ -67,8 +66,8 @@ describe('ClientsGraphController', () => {
         { provide: ClientAgentGraphProxyService, useValue: graphProxy },
         { provide: WorkspaceGraphSnapshotService, useValue: snapshots },
         { provide: WorkspaceGraphViewService, useValue: views },
-        { provide: ClientsService, useValue: clientsService },
-        { provide: ClientsRepository, useValue: clientsRepository },
+        { provide: WORKSPACE_ACCESS, useValue: clientsService },
+        { provide: WORKSPACES, useValue: clientsRepository },
         { provide: ClientUsersRepository, useValue: {} },
       ],
     }).compile();

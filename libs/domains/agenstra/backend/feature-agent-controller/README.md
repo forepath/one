@@ -38,11 +38,9 @@ The library follows Domain-Driven Design (DDD) principles with clear separation 
   - `ClientAgentCredentialEntity` - Stores credentials for agents created via proxied requests
   - `ClientUserEntity` - Many-to-many relationship between users and clients with per-client roles
 - **Repositories**:
-  - `ClientsRepository` - Data access layer for client operations
   - `ClientAgentCredentialsRepository` - Data access layer for agent credentials
   - `ClientUsersRepository` - Data access layer for client-user relationships
 - **Services**:
-  - `ClientsService` - Business logic orchestration for clients with permission checks
   - `ClientUsersService` - Manages client-user relationships and role-based access control
   - `ClientAgentProxyService` - Proxies HTTP requests to remote agent-manager services
   - `ClientAgentFileSystemProxyService` - Proxies file system operations to remote agent-manager services
@@ -72,7 +70,7 @@ All diagrams are available in the [`docs/`](./docs/) directory:
 
 - **[Overview Diagram](./docs/overview.mmd)** - High-level flowchart showing HTTP REST API for clients, proxied agent operations, and WebSocket event forwarding
 - **[Egress Events Ingestion](./docs/egress-events-ingest.mmd)** - `egress-events-ingest` coordinator/unit jobs pulling guard decisions from managers into `statistics_egress_events`; see [Egress Filtering](../../../../docs/agenstra/en/features/egress-filtering.md)
-- **[Isolation Capabilities](./docs/isolation-capabilities.mmd)** - Container isolation probes on the agent manager, workspace summaries and `client_isolation_snapshots`, `isolation-capabilities` coordinator/unit jobs, transition notifications and isolation validation on environment creation; see [Container Isolation Levels](../../../../docs/agenstra/en/features/container-isolation.md)
+- **[Isolation Capabilities](../../areas/workspaces/controller/docs/isolation-capabilities.mmd)** - Container isolation probes on the agent manager, workspace summaries and `client_isolation_snapshots`, `isolation-capabilities` coordinator/unit jobs, transition notifications and isolation validation on environment creation; see [Container Isolation Levels](../../../../docs/agenstra/en/features/container-isolation.md)
 - **[Statistics Model](./docs/statistics-architecture.mmd)** - Flowchart of shadow tables and statistics/event tables; persistent statistics (chat I/O, filter drops, entity lifecycle), collection points, REST API
 - **[HTTP Statistics Sequence Diagram](./docs/sequence-http-statistics.mmd)** - Sequence diagram for Statistics REST API (client-scoped and aggregate endpoints)
 - **[HTTP Sequence Diagram](./docs/sequence-http.mmd)** - Detailed sequence diagram for all HTTP CRUD operations (client management and proxied agent operations)
@@ -107,22 +105,14 @@ export class AppModule {}
 
 ### Use the Service
 
+Workspaces are an area of their own. Inject what [`@agenstra/workspaces-api`](../../areas/workspaces/api/README.md) offers:
+
 ```typescript
-import { ClientsService } from '@forepath/agenstra/backend';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 
 @Injectable()
 export class MyService {
-  constructor(private readonly clientsService: ClientsService) {}
-
-  async createClient(name: string, endpoint: string) {
-    const result = await this.clientsService.create({
-      name,
-      endpoint,
-      authenticationType: 'api_key',
-    });
-    // result.apiKey contains the auto-generated API key (if API_KEY type)
-    return result;
-  }
+  constructor(@Inject(WORKSPACES) private readonly workspaces: WorkspacesApi) {}
 }
 ```
 

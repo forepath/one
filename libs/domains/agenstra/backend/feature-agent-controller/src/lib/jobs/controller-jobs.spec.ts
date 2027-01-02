@@ -13,7 +13,6 @@ const PREVIOUS: Record<string, Expected> = {
   'autonomous-ticket': { queue: 'agent-runs', every: 60_000, names: pair('autonomous-ticket') },
   'agent-handoff': { queue: 'agent-handoffs', every: 60_000, names: pair('agent-handoff') },
   'egress-events-ingest': { queue: 'workspaces', every: 30_000, names: pair('egress-events-ingest') },
-  'isolation-capabilities': { queue: 'workspaces', every: 900_000, names: pair('isolation-capabilities') },
   'deployment-run-poll': { queue: 'deployments', every: 30_000, names: ['deployment-run-poll.coordinator'] },
   'deployment-history-sync': { queue: 'deployments', every: 300_000, names: ['deployment-history-sync.coordinator'] },
   'context-import': { queue: 'knowledge', every: 120_000, names: pair('context-import') },
@@ -66,7 +65,6 @@ describe('agent controller jobs', () => {
 
   it.each([
     ['EGRESS_EVENTS_INGEST_INTERVAL_MS', 'egress-events-ingest'],
-    ['ISOLATION_CAPABILITIES_INTERVAL_MS', 'isolation-capabilities'],
     ['CONTEXT_IMPORT_SCHEDULER_INTERVAL_MS', 'context-import'],
     ['KNOWLEDGE_EMBEDDINGS_REINDEX_INTERVAL_MS', 'knowledge-embedding'],
     ['SEARCH_REINDEX_INTERVAL', 'search-reindex'],

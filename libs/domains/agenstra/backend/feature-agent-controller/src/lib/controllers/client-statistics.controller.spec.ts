@@ -1,9 +1,9 @@
+import { WORKSPACES } from '@agenstra/workspaces-api';
 import { ClientUsersRepository } from '@forepath/identity/backend';
 import * as clientAccessUtils from '@forepath/identity/backend';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { StatisticsQueryService } from '../services/statistics-query.service';
 
 import { ClientStatisticsController } from './client-statistics.controller';
@@ -30,7 +30,7 @@ describe('ClientStatisticsController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ClientStatisticsController],
       providers: [
-        { provide: ClientsRepository, useValue: mockClientsRepository },
+        { provide: WORKSPACES, useValue: mockClientsRepository },
         { provide: ClientUsersRepository, useValue: mockClientUsersRepository },
         { provide: StatisticsQueryService, useValue: mockStatisticsQueryService },
       ],

@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
@@ -18,7 +19,6 @@ import {
 import { ClientAgentAutonomyEntity } from '../entities/client-agent-autonomy.entity';
 import type { AutonomyEventType } from '../notifications/tickets/tickets-events.types';
 import { toAutonomyUpdatedEvent } from '../notifications/tickets/tickets-events.utils';
-import { ClientsRepository } from '../repositories/clients.repository';
 
 /** Settings compared for the `changed` list of `agent.autonomy_updated` (values are never published). */
 const AUTONOMY_SETTING_KEYS = [
@@ -34,7 +34,7 @@ export class ClientAgentAutonomyService {
   constructor(
     @InjectRepository(ClientAgentAutonomyEntity)
     private readonly repo: Repository<ClientAgentAutonomyEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<AutonomyEventType>,
   ) {}

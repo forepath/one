@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   AGENT_GRAPH_LIMITS,
   type AgentGraphBuildStatus,
@@ -28,7 +29,6 @@ import { TicketEntity } from '../entities/ticket.entity';
 import { WorkspaceGraphSnapshotEntity } from '../entities/workspace-graph-snapshot.entity';
 import type { GraphEventType } from '../notifications/graphs/graphs-events.types';
 import { toGraphBuildFailedEvent } from '../notifications/graphs/graphs-events.utils';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { WorkspaceGraphSnapshotsRepository } from '../repositories/workspace-graph-snapshots.repository';
 import {
   buildWorkspaceSnapshotGraph,
@@ -86,7 +86,7 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
 
   constructor(
     private readonly snapshots: WorkspaceGraphSnapshotsRepository,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly graphProxy: ClientAgentGraphProxyService,
     @InjectRepository(ClientAgentCredentialEntity)
     private readonly credentialsRepo: Repository<ClientAgentCredentialEntity>,
@@ -297,7 +297,7 @@ export class WorkspaceGraphSnapshotService implements OnModuleInit, OnApplicatio
 
   /** Rebuild the snapshots of all workspaces (bounded by the build concurrency). */
   async rebuildAll(): Promise<{ built: number; failed: number }> {
-    const clientIds = await this.clientsRepository.findAllIds();
+    const clientIds = await this.clientsRepository.listIds();
     const results = await Promise.allSettled(clientIds.map((clientId) => this.build(clientId)));
     const failed = results.filter((result) => result.status === 'rejected' || result.value.status === 'failed').length;
 

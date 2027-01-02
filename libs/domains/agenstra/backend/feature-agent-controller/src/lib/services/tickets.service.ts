@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import { WORKSPACES, WORKSPACE_ACCESS, type WorkspaceAccessApi, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
@@ -51,7 +52,6 @@ import { TicketEntity } from '../entities/ticket.entity';
 import { TicketActionType, TicketActorType, TicketPriority, TicketStatus } from '../entities/ticket.enums';
 import type { TicketEventType } from '../notifications/tickets/tickets-events.types';
 import { toTicketCommentEvent, toTicketEvent } from '../notifications/tickets/tickets-events.utils';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { mapTicketToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
@@ -77,7 +77,6 @@ import {
 } from '../utils/tickets-prototype-prompt.utils';
 
 import { ClientAutomationChatRealtimeService } from './client-automation-chat-realtime.service';
-import { ClientsService } from './clients.service';
 import { ExternalImportSyncMarkerService } from './external-import-sync-marker.service';
 import { TicketAutomationService, TICKET_APPROVAL_INVALIDATION_FIELDS } from './ticket-automation.service';
 import { TICKETS_BOARD_EVENTS } from './ticket-board-realtime.constants';
@@ -109,10 +108,10 @@ export class TicketsService {
     private readonly ticketAutomationRepo: Repository<TicketAutomationEntity>,
     @InjectRepository(AgenstraAttachmentEntity)
     private readonly attachmentRepo: Repository<AgenstraAttachmentEntity>,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
     private readonly usersRepository: UsersRepository,
-    private readonly clientsService: ClientsService,
+    @Inject(WORKSPACE_ACCESS) private readonly clientsService: WorkspaceAccessApi,
     @Inject(forwardRef(() => TicketAutomationService))
     private readonly ticketAutomationService: TicketAutomationService,
     private readonly ticketBoardRealtime: TicketBoardRealtimeService,
@@ -344,7 +343,7 @@ export class TicketsService {
       return accessible;
     }
 
-    return await this.clientsRepository.findAllIds();
+    return await this.clientsRepository.listIds();
   }
 
   async listTickets(query: TicketListQuery, req?: RequestWithUser): Promise<TicketResponseDto[]> {

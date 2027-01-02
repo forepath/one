@@ -1,15 +1,18 @@
-import {
-  HostIsolationCapabilitiesDto,
-  isIsolationLevel,
-  ISOLATION_RUNTIME_FAILURE_CODE,
-} from '@agenstra/containers-api';
 import { AGENSTRA_EVENTS, type AgenstraEventsApi } from '@agenstra/notifications-api';
+import {
+  AGENT_MANAGER,
+  type AgentManagerApi,
+  LONG_CALL_TIMEOUT_MS,
+  type RelativeAgentManagerCall,
+  WORKSPACE_AGENTS,
+  type WorkspaceAgentsApi,
+  describeIsolationFailure,
+} from '@agenstra/workspaces-api';
 import {
   AgentEgressDetailsDto,
   AgentEgressEventsPageDto,
   AgentModelsResponseDto,
   AgentResponseDto,
-  ConfigResponseDto,
   CreateAgentDto,
   CreateAgentResponseDto,
   DEFAULT_ASSISTANT_TYPE,
@@ -18,11 +21,7 @@ import {
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import { ClientAgentCredentialsService } from '@forepath/identity/backend';
 import { Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
-import type { AxiosError } from 'axios';
 
-import { AgentManagerClient } from '../clients/agent-manager.client';
-import { LONG_CALL_TIMEOUT_MS } from '../constants/agent-manager.constants';
-import type { ClientPingResponseDto } from '../dto/client-ping-response.dto';
 import { StatisticsEntityType } from '../entities/statistics-entity-event.entity';
 import type { AgentEventType } from '../notifications/agents/agents-events.types';
 import { toAgentEvent } from '../notifications/agents/agents-events.utils';
@@ -33,11 +32,7 @@ import {
   sanitizeListSearch,
   tryAgenstraSearchIds,
 } from '../search/agenstra-search-list.util';
-import type { RelativeAgentManagerCall } from '../types/agent-manager-call.types';
-import { isTimeout, readRequestTimeout, urlOf } from '../utils/agent-manager-answers.utils';
 
-import { AgentManagerInstanceScrapeService } from './agent-manager-instance-scrape.service';
-import { ClientAgentMembershipService } from './client-agent-membership.service';
 import { StatisticsService } from './statistics.service';
 import { WorkspaceGraphChangeNotifierService } from './workspace-graph-change-notifier.service';
 
@@ -50,14 +45,13 @@ export class ClientAgentProxyService {
   private readonly logger = new Logger(ClientAgentProxyService.name);
 
   constructor(
-    private readonly manager: AgentManagerClient,
+    @Inject(AGENT_MANAGER) private readonly manager: AgentManagerApi,
     private readonly clientAgentCredentialsService: ClientAgentCredentialsService,
     private readonly statisticsService: StatisticsService,
     private readonly searchIndex: AgenstraSearchIndexService,
-    @Optional() private readonly membership?: ClientAgentMembershipService,
+    @Optional() @Inject(WORKSPACE_AGENTS) private readonly membership?: WorkspaceAgentsApi,
     @Optional() @Inject(AGENSTRA_EVENTS) private readonly notificationPublisher?: AgenstraEventsApi<AgentEventType>,
     @Optional() private readonly graphChanges?: WorkspaceGraphChangeNotifierService,
-    @Optional() private readonly managerStates?: AgentManagerInstanceScrapeService,
   ) {}
 
   /** Agents of the workspace only: the manager behind it may serve other workspaces too. */
@@ -75,61 +69,16 @@ export class ClientAgentProxyService {
       {
         ...call,
         path: `${scope === 'agents' ? '/agents' : ''}${url}`,
-        timeout: call.timeout ?? readRequestTimeout(LONG_CALL_TIMEOUT_MS),
+        defaultTimeout: LONG_CALL_TIMEOUT_MS,
       },
       {
         logger: this.logger,
         announce: { subject: 'request' },
         // e.g. stale or unavailable container isolation level (agent manager re-validation)
         passConflict: true,
-        describeBadRequest: (data, message) => this.isolationRuntimeFailureBody(data, message),
+        describeBadRequest: describeIsolationFailure,
         explainTimeout: true,
       },
-    );
-  }
-
-  /**
-   * Container isolation capabilities of the workspace host (`GET /api/isolation`).
-   */
-  async getClientIsolation(clientId: string): Promise<HostIsolationCapabilitiesDto> {
-    return await this.makeRequest<HostIsolationCapabilitiesDto>(
-      clientId,
-      { method: 'GET', url: '/isolation', timeout: 10_000 },
-      'api',
-    );
-  }
-
-  /**
-   * Body of a gVisor runtime failure of the agent manager (`code: E_ISOLATION_RUNTIME_FAILED`), passed
-   * through with its machine-readable fields; `null` for every other error (forwarded as message only).
-   */
-  private isolationRuntimeFailureBody(
-    data: unknown,
-    message: string,
-  ): { statusCode: number; error: string; message: string; code: string; isolationLevel?: string } | null {
-    if (!data || typeof data !== 'object' || (data as { code?: unknown }).code !== ISOLATION_RUNTIME_FAILURE_CODE) {
-      return null;
-    }
-
-    const isolationLevel = (data as { isolationLevel?: unknown }).isolationLevel;
-
-    return {
-      statusCode: 400,
-      error: 'Bad Request',
-      message,
-      code: ISOLATION_RUNTIME_FAILURE_CODE,
-      ...(isIsolationLevel(isolationLevel) ? { isolationLevel } : {}),
-    };
-  }
-
-  /**
-   * Re-probe the container isolation capabilities of the workspace host (`POST /api/isolation/probe`).
-   */
-  async probeClientIsolation(clientId: string): Promise<HostIsolationCapabilitiesDto> {
-    return await this.makeRequest<HostIsolationCapabilitiesDto>(
-      clientId,
-      { method: 'POST', url: '/isolation/probe', timeout: 5 * 60_000 },
-      'api',
     );
   }
 
@@ -472,91 +421,5 @@ export class ClientAgentProxyService {
     );
 
     return result;
-  }
-
-  /**
-   * Reachability check of the workspace's agent-manager via its public health endpoint (`GET /api/health`).
-   * Never throws: failures are reported as `{ reachable: false, error }` and logged at debug level only, so
-   * pinging a list of workspaces cannot flood the logs.
-   */
-  async pingClient(clientId: string): Promise<ClientPingResponseDto> {
-    const ping = () => this.askHealthEndpoint(clientId);
-
-    return this.managerStates ? await this.managerStates.reachability(clientId, ping) : await ping();
-  }
-
-  private async askHealthEndpoint(clientId: string): Promise<ClientPingResponseDto> {
-    const checkedAt = new Date().toISOString();
-    const timeoutMs = Number.parseInt(process.env.CLIENT_PING_TIMEOUT_MS ?? '', 10) || 5000;
-
-    try {
-      const connection = await this.manager.connect(clientId, { anonymous: true });
-      const response = await this.manager.send(connection, {
-        method: 'GET',
-        path: '/health',
-        timeout: timeoutMs,
-        anyStatus: true,
-      });
-
-      if (response.status >= 200 && response.status < 300) {
-        return { reachable: true, checkedAt };
-      }
-
-      return { reachable: false, error: `Workspace health check failed (HTTP ${response.status})`, checkedAt };
-    } catch (error) {
-      const axiosError = error as AxiosError;
-      const message = isTimeout(axiosError)
-        ? `Workspace did not respond within ${Math.round(timeoutMs / 1000)}s`
-        : `Failed to connect to client endpoint: ${axiosError.message ?? String(error)}`;
-
-      this.logger.debug(`Ping failed for client ${clientId}: ${message}`);
-
-      return { reachable: false, error: message, checkedAt };
-    }
-  }
-
-  /**
-   * Get configuration from the client's agent-manager service.
-   * Returns undefined if the request fails (e.g., agent-manager is unreachable).
-   * @param clientId - The UUID of the client
-   * @returns The config response DTO, or undefined if the request fails
-   */
-  async getClientConfig(clientId: string): Promise<ConfigResponseDto | undefined> {
-    try {
-      const connection = await this.manager.connect(clientId);
-      const url = urlOf(connection.client, '/config');
-
-      this.logger.debug(`Fetching config from ${url} for client ${clientId}`);
-
-      const response = await this.manager.send<ConfigResponseDto>(connection, {
-        method: 'GET',
-        path: '/config',
-        timeout: 5000,
-      });
-
-      // Handle error responses
-      if (response.status >= 400) {
-        this.logger.warn(`Failed to fetch config from ${url} for client ${clientId}: status ${response.status}`);
-
-        return undefined;
-      }
-
-      return response.data;
-    } catch (error) {
-      // Log but don't throw - config is optional
-      const axiosError = error as AxiosError;
-
-      if (axiosError.response) {
-        this.logger.warn(
-          `Failed to fetch config for client ${clientId}: ${axiosError.response.status} ${axiosError.message}`,
-        );
-      } else if (axiosError.request) {
-        this.logger.warn(`No response received when fetching config for client ${clientId}: ${axiosError.message}`);
-      } else {
-        this.logger.warn(`Error setting up config request for client ${clientId}: ${axiosError.message}`);
-      }
-
-      return undefined;
-    }
   }
 }

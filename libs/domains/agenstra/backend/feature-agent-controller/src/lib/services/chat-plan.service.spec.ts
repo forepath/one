@@ -1,3 +1,4 @@
+import { WORKSPACES } from '@agenstra/workspaces-api';
 import { ClientUsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -5,7 +6,6 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 
 import { ChatPlanEntity } from '../entities/chat-plan.entity';
 import { ChatPlanActionType, ChatPlanActorType, ChatPlanPhase, ChatPlanStatus } from '../entities/chat-plan.enums';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { createAgentContentWriter } from '../utils/agent-content-writer.utils';
 import { buildChatPlanContextSection } from '../utils/chat-plan-mappers';
 
@@ -78,7 +78,7 @@ describe('ChatPlanService', () => {
       providers: [
         ChatPlanService,
         { provide: getRepositoryToken(ChatPlanEntity), useValue: planRepo },
-        { provide: ClientsRepository, useValue: {} },
+        { provide: WORKSPACES, useValue: {} },
         { provide: ClientUsersRepository, useValue: {} },
         { provide: ChatPlanChatSyncService, useValue: chatPlanChatSync },
         { provide: ChatPlanActivityService, useValue: chatPlanActivity },

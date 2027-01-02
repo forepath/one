@@ -1,3 +1,4 @@
+import { WORKSPACES, WORKSPACE_ACCESS, type WorkspaceAccessApi, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   AGENT_GRAPH_LIMITS,
   type AgentGraphDocument,
@@ -20,11 +21,9 @@ import {
   RequireScopes,
   SignedIn,
 } from '@forepath/identity/backend';
-import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
+import { Inject, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, Req } from '@nestjs/common';
 
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentGraphProxyService } from '../services/client-agent-graph-proxy.service';
-import { ClientsService } from '../services/clients.service';
 import { WorkspaceGraphSnapshotService } from '../services/workspace-graph-snapshot.service';
 import { WorkspaceGraphViewService } from '../services/workspace-graph-view.service';
 import {
@@ -60,8 +59,8 @@ export class ClientsGraphController {
     private readonly graphProxy: ClientAgentGraphProxyService,
     private readonly snapshots: WorkspaceGraphSnapshotService,
     private readonly views: WorkspaceGraphViewService,
-    private readonly clientsService: ClientsService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACE_ACCESS) private readonly clientsService: WorkspaceAccessApi,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

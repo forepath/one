@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
@@ -8,6 +9,7 @@ import {
   SignedIn,
 } from '@forepath/identity/backend';
 import {
+  Inject,
   BadRequestException,
   Body,
   Controller,
@@ -27,7 +29,6 @@ import { PROVISIONING_THROTTLE } from '../constants/route-throttles.constants';
 import { ProvisionServerDto } from '../dto/provision-server.dto';
 import { ProvisionedServerResponseDto } from '../dto/provisioned-server-response.dto';
 import { ProvisioningProviderFactory } from '../providers/provisioning-provider.factory';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ProvisioningService } from '../services/provisioning.service';
 
 /** Workspaces on servers that are ordered from a cloud provider. */
@@ -37,7 +38,7 @@ export class ClientProvisioningController {
   constructor(
     private readonly provisioningService: ProvisioningService,
     private readonly provisioningProviderFactory: ProvisioningProviderFactory,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 

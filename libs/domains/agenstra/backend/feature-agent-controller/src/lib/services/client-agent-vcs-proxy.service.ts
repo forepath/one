@@ -1,4 +1,10 @@
 import {
+  AGENT_MANAGER,
+  type AgentManagerApi,
+  LONG_CALL_TIMEOUT_MS,
+  type RelativeAgentManagerCall,
+} from '@agenstra/workspaces-api';
+import {
   CommitDto,
   CreateBranchDto,
   GitBranchDto,
@@ -14,11 +20,6 @@ import {
 } from '@forepath/agenstra/backend/feature-agent-manager';
 import { forwardRef, Inject, Injectable, Logger } from '@nestjs/common';
 
-import { AgentManagerClient } from '../clients/agent-manager.client';
-import { LONG_CALL_TIMEOUT_MS } from '../constants/agent-manager.constants';
-import type { RelativeAgentManagerCall } from '../types/agent-manager-call.types';
-import { readRequestTimeout } from '../utils/agent-manager-answers.utils';
-
 import { AgentConsoleStatusService } from './agent-console-status.service';
 
 /**
@@ -30,7 +31,7 @@ export class ClientAgentVcsProxyService {
   private readonly logger = new Logger(ClientAgentVcsProxyService.name);
 
   constructor(
-    private readonly manager: AgentManagerClient,
+    @Inject(AGENT_MANAGER) private readonly manager: AgentManagerApi,
     @Inject(forwardRef(() => AgentConsoleStatusService))
     private readonly agentConsoleStatusService: AgentConsoleStatusService,
   ) {}
@@ -62,7 +63,7 @@ export class ClientAgentVcsProxyService {
       {
         ...call,
         path: `/agents/${agentId}/${resource}${url}`,
-        timeout: readRequestTimeout(LONG_CALL_TIMEOUT_MS),
+        defaultTimeout: LONG_CALL_TIMEOUT_MS,
       },
       { logger: this.logger, announce: { subject: 'VCS request', agentId } },
     );

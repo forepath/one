@@ -1,6 +1,5 @@
 import {
   EgressEventIngestCursorEntity,
-  ClientIsolationSnapshotEntity,
   WorkspaceGraphSnapshotEntity,
   ProvisioningReferenceEntity,
   StatisticsAgentEntity,
@@ -125,7 +124,6 @@ export const typeormConfig: DataSourceOptions = {
     StatisticsEgressEventEntity,
     StatisticsEntityEventEntity,
     EgressEventIngestCursorEntity,
-    ClientIsolationSnapshotEntity,
     WorkspaceGraphSnapshotEntity,
     TicketEntity,
     TicketCommentEntity,

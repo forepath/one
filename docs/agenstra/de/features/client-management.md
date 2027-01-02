@@ -90,6 +90,11 @@ Administratoren sehen im Dialog **Workspace bearbeiten** eine Warnung, wenn der 
 Workspaces beherbergt: Umgebungen auf einem Agent-Manager können die Dateien aller Umgebungen lesen, die er beherbergt,
 deshalb bilden diese Workspaces eine gemeinsame Vertrauensdomäne. Siehe [Vertrauensdomäne](../security/container-images.md#vertrauensdomäne-ein-agent-manager).
 
+Hat jemand anderes den Workspace inzwischen geändert, können Sie als API-Client verhindern, dass Ihre Eingaben diese
+Änderung überschreiben: Senden Sie beim Aktualisieren oder Löschen die `version` des Workspace im Header
+`X-Entry-Version`. Hat er sich seitdem geändert, erhalten Sie `409` mit dem Code `ENTRY_CHANGED` und den gespeicherten
+Workspace in `current`. Ohne den Header gilt die letzte Änderung.
+
 ### Client löschen
 
 1. Öffnen Sie in der Workspace-Liste das Zeilenmenü des Workspace.

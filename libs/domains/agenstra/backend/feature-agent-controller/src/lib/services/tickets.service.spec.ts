@@ -1,4 +1,5 @@
 import { AGENSTRA_EVENTS } from '@agenstra/notifications-api';
+import { WORKSPACES, WORKSPACE_ACCESS } from '@agenstra/workspaces-api';
 import { ClientUsersRepository, UsersRepository } from '@forepath/identity/backend';
 import { ensureWorkspaceManagementAccess } from '@forepath/identity/backend';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
@@ -12,12 +13,10 @@ import { TicketBodyGenerationSessionEntity } from '../entities/ticket-body-gener
 import { TicketCommentEntity } from '../entities/ticket-comment.entity';
 import { TicketEntity } from '../entities/ticket.entity';
 import { TicketActorType, TicketPriority, TicketStatus } from '../entities/ticket.enums';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import { createAgentContentWriter } from '../utils/agent-content-writer.utils';
 
 import { ClientAutomationChatRealtimeService } from './client-automation-chat-realtime.service';
-import { ClientsService } from './clients.service';
 import { ExternalImportSyncMarkerService } from './external-import-sync-marker.service';
 import { TicketAutomationService } from './ticket-automation.service';
 import { TicketBoardRealtimeService } from './ticket-board-realtime.service';
@@ -140,10 +139,10 @@ describe('TicketsService', () => {
         { provide: getRepositoryToken(TicketBodyGenerationSessionEntity), useValue: bodySessionRepo },
         { provide: getRepositoryToken(TicketAutomationEntity), useValue: ticketAutomationRepo },
         { provide: getRepositoryToken(AgenstraAttachmentEntity), useValue: attachmentRepo },
-        { provide: ClientsRepository, useValue: {} },
+        { provide: WORKSPACES, useValue: {} },
         { provide: ClientUsersRepository, useValue: {} },
         { provide: UsersRepository, useValue: usersRepository },
-        { provide: ClientsService, useValue: clientsService },
+        { provide: WORKSPACE_ACCESS, useValue: clientsService },
         { provide: TicketAutomationService, useValue: ticketAutomationService },
         { provide: TicketBoardRealtimeService, useValue: { emitToClient: jest.fn() } },
         { provide: ClientAutomationChatRealtimeService, useValue: { emitTicketChatUpsert: jest.fn() } },

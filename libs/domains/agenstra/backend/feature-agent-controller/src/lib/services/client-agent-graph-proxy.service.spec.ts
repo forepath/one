@@ -1,11 +1,11 @@
+import { WORKSPACES } from '@agenstra/workspaces-api';
 import { AGENT_GRAPH_LIMITS } from '@forepath/agenstra/shared/util-opencode-config';
 import { AuthenticationType, ClientEntity, OidcClientCredentialsService } from '@forepath/identity/backend';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import axios from 'axios';
 
-import { AgentManagerClient } from '../clients/agent-manager.client';
-import { ClientsRepository } from '../repositories/clients.repository';
+import { AGENT_MANAGER_PROVIDERS } from '../testing/agent-manager.testing';
 
 import { ClientAgentGraphProxyService } from './client-agent-graph-proxy.service';
 
@@ -27,21 +27,21 @@ describe('ClientAgentGraphProxyService', () => {
     updatedAt: new Date('2024-01-01'),
   };
   const mockOidcClientCredentials = { getAccessToken: jest.fn() };
-  const mockClientsRepository = { findByIdOrThrow: jest.fn() };
+  const mockClientsRepository = { getById: jest.fn() };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        AgentManagerClient,
+        ...AGENT_MANAGER_PROVIDERS,
         ClientAgentGraphProxyService,
         { provide: OidcClientCredentialsService, useValue: mockOidcClientCredentials },
-        { provide: ClientsRepository, useValue: mockClientsRepository },
+        { provide: WORKSPACES, useValue: mockClientsRepository },
       ],
     }).compile();
 
     service = module.get(ClientAgentGraphProxyService);
     jest.clearAllMocks();
-    mockClientsRepository.findByIdOrThrow.mockResolvedValue(clientEntity);
+    mockClientsRepository.getById.mockResolvedValue(clientEntity);
     mockedAxios.request.mockResolvedValue({ status: 200, data: { ok: true } } as never);
   });
 
@@ -74,7 +74,7 @@ describe('ClientAgentGraphProxyService', () => {
     });
 
     it('uses the OIDC access token for OIDC clients', async () => {
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({
+      mockClientsRepository.getById.mockResolvedValue({
         ...clientEntity,
         authenticationType: AuthenticationType.OIDC,
         oidcIssuer: 'https://auth.example.com',
@@ -91,7 +91,7 @@ describe('ClientAgentGraphProxyService', () => {
     });
 
     it('rejects API key clients without a key', async () => {
-      mockClientsRepository.findByIdOrThrow.mockResolvedValue({ ...clientEntity, apiKey: undefined });
+      mockClientsRepository.getById.mockResolvedValue({ ...clientEntity, apiKey: undefined });
 
       await expect(service.getStatus(clientId, agentId)).rejects.toThrow(BadRequestException);
       expect(mockedAxios.request).not.toHaveBeenCalled();

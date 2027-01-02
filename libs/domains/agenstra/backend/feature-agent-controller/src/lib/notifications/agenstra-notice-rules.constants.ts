@@ -1,4 +1,5 @@
 import type { AgenstraNoticeRules } from '@agenstra/notifications-api';
+import { WORKSPACES_NOTICES } from '@agenstra/workspaces-api';
 
 import { AGENT_TASKS_NOTICES } from './agent-tasks/agent-tasks-notices.constants';
 import { CHAT_NOTICES } from './chat/chat-notices.constants';
@@ -10,7 +11,6 @@ import { GRAPHS_NOTICES } from './graphs/graphs-notices.constants';
 import { PLATFORM_NOTICES } from './platform/platform-notices.constants';
 import { PROVISIONING_NOTICES } from './provisioning/provisioning-notices.constants';
 import { TICKETS_NOTICES } from './tickets/tickets-notices.constants';
-import { WORKSPACES_NOTICES } from './workspaces/workspaces-notices.constants';
 
 /** Which events become notices in the consoles. Each area has its own rules, they move with it. */
 export const AGENSTRA_NOTICE_RULES: AgenstraNoticeRules = {

@@ -1,3 +1,4 @@
+import { WORKSPACES, type WorkspacesApi } from '@agenstra/workspaces-api';
 import {
   ClientUsersRepository,
   ensureClientAccess,
@@ -6,10 +7,19 @@ import {
   RequireScopes,
   SignedIn,
 } from '@forepath/identity/backend';
-import { Controller, ForbiddenException, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
+import {
+  Inject,
+  Controller,
+  ForbiddenException,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Req,
+} from '@nestjs/common';
 
 import { CreateClientVncSessionResponseDto } from '../dto/create-client-vnc-session-response.dto';
-import { ClientsRepository } from '../repositories/clients.repository';
 import { ClientAgentVncProxyService } from '../services/client-agent-vnc-proxy.service';
 
 /** Access to the virtual desktop of an agent. */
@@ -18,7 +28,7 @@ import { ClientAgentVncProxyService } from '../services/client-agent-vnc-proxy.s
 export class ClientAgentVncController {
   constructor(
     private readonly clientAgentVncProxyService: ClientAgentVncProxyService,
-    private readonly clientsRepository: ClientsRepository,
+    @Inject(WORKSPACES) private readonly clientsRepository: WorkspacesApi,
     private readonly clientUsersRepository: ClientUsersRepository,
   ) {}
 
