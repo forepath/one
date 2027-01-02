@@ -5,7 +5,7 @@ import type { Request } from 'express';
 import { Column, DataSource, Entity, PrimaryColumn, QueryFailedError } from 'typeorm';
 
 import { version } from './version';
-import { Protected } from './versions.decorators';
+import { Protected, ProtectedValue } from './versions.decorators';
 import { VersionsModule } from './versions.module';
 
 @Entity()
@@ -19,6 +19,7 @@ class Note {
 
 const NOTE_VERSION = version(Note, ['text']);
 const notes = new Map<string, Note>();
+const titles = new Map<string, string>();
 
 @Controller('notes')
 class NotesController {
@@ -46,6 +47,18 @@ class NotesController {
   @Protected(NOTE_VERSION, { id: ({ params }) => params['note'] as string, current: () => 'current' })
   remove(@Param('note') id: string) {
     notes.delete(id);
+  }
+
+  @Patch('titles/:name')
+  @ProtectedValue<NotesController>({
+    key: (_controller, { params }) => `title:${params['name'] as string}`,
+    version: async (_controller, { params }) => titles.get(params['name'] as string) ?? '0',
+    current: (_controller, { params }) => ({ text: titles.get(params['name'] as string) }),
+  })
+  setTitle(@Param('name') name: string, @Body() { text }: { text: string }) {
+    titles.set(name, text);
+
+    return { text };
   }
 }
 
@@ -152,5 +165,16 @@ describe('Protected', () => {
       200,
     );
     expect(notes.size).toBe(0);
+  });
+
+  it('protects a value that has no entry of its own yet', async () => {
+    titles.clear();
+
+    expect((await send('PATCH', 'titles/main', { 'x-entry-version': '0' }, 'first')).status).toBe(200);
+    expect(await send('PATCH', 'titles/main', { 'x-entry-version': '0' }, 'second')).toMatchObject({
+      status: 409,
+      body: { code: 'ENTRY_CHANGED', current: { text: 'first' } },
+    });
+    expect(titles.get('main')).toBe('first');
   });
 });

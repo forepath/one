@@ -1,13 +1,14 @@
+import type { IssuerProfile } from '@decabill/platform-api';
+
 import type { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
 import type { SupplierProfileEntity } from '../entities/supplier-profile.entity';
 
-import type { BillingIssuerConfig } from './billing-issuer-config.service';
 import { InvoicePdfHtmlRendererService } from './invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from './invoice-pdf-template.service';
 import { SupplierInvoicePdfService } from './supplier-invoice-pdf.service';
 
 describe('SupplierInvoicePdfService', () => {
-  const recipient: BillingIssuerConfig = {
+  const recipient: IssuerProfile = {
     name: 'Own Company GmbH',
     vatId: 'DE999',
     addressLine1: 'Own Street 1',

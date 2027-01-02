@@ -1,10 +1,11 @@
 import { createHash } from 'crypto';
 
+import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
 import type { PaymentStatusUpdate, SetupStatusUpdate } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
 import { currencyMinorUnits } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { AutoPaymentStatus, isAutoPaymentBlocking } from '../constants/auto-payment-status.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
@@ -23,10 +24,9 @@ import { PaymentAttemptsRepository } from '../repositories/payment-attempts.repo
 import { PaymentWebhookEventsRepository } from '../repositories/payment-webhook-events.repository';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { recordPaymentEvent } from '../utils/billing-metrics.utils';
-import { buildStripeCheckoutReturnUrl } from '../utils/tenant-frontend-url.utils';
+import { buildStripeCheckoutReturnUrl } from '../utils/stripe-checkout-return-url.utils';
 
 import { AutoBillingService } from './auto-billing.service';
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { DocumentSettlementService, type ApplySettlementResult } from './document-settlement.service';
 import { EurLimitService } from './eur-limit.service';
 
@@ -43,7 +43,8 @@ export class PaymentOrchestrationService {
     private readonly paymentWebhookEventsRepository: PaymentWebhookEventsRepository,
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly paymentProcessorFactory: PaymentProcessorFactory,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
     private readonly billingNotificationPublisher: PaymentsEventsService,
     private readonly invoiceEvents: InvoicesEventsService,
     private readonly billingEmailPublisher: PaymentsEmailsService,
@@ -123,8 +124,9 @@ export class PaymentOrchestrationService {
     const profile = await this.customerProfilesRepository.findByUserId(userId);
     const tenantId = getTenantIdOrDefault();
     const returnParams = { invoiceRefId: invoice.id, subscriptionId };
-    const successUrl = buildStripeCheckoutReturnUrl(tenantId, 'success', returnParams);
-    const cancelUrl = buildStripeCheckoutReturnUrl(tenantId, 'cancel', returnParams);
+    const frontendUrl = this.tenants.getFrontendUrlForTenant(tenantId);
+    const successUrl = buildStripeCheckoutReturnUrl(frontendUrl, 'success', returnParams);
+    const cancelUrl = buildStripeCheckoutReturnUrl(frontendUrl, 'cancel', returnParams);
     const session = await processor.createCheckoutSession({
       invoiceId: invoice.id,
       amount: balance,

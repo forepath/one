@@ -1,3 +1,4 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import {
   canSeeInternalCosts,
   getUserFromRequest,
@@ -6,6 +7,7 @@ import {
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { runWithTenantId } from '@forepath/shared/backend';
 import {
+  Inject,
   BadRequestException,
   Body,
   Controller,
@@ -28,7 +30,6 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 
-import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import { SpoolJobKind, SpoolOutputTarget } from '../../spooler/spooler.constants';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { SpoolerService } from '../../spooler/spooler.service';
@@ -87,7 +88,7 @@ const PDF = 'application/pdf';
 
 /** Shared tenant handling: reads in the view scope, writes in (and inside the context of) the write tenant. */
 abstract class VehicleControllerBase {
-  protected constructor(protected readonly globalViews: TenantsGlobalViewsConfigService) {}
+  protected constructor(@Inject(TENANTS) protected readonly globalViews: TenantsApi) {}
 
   protected read(viewTenantId?: string | null) {
     return resolveVehicleReadScope(this.globalViews, viewTenantId);
@@ -109,7 +110,7 @@ abstract class VehicleControllerBase {
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminVehicleFuelController extends VehicleControllerBase {
   constructor(
-    globalViews: TenantsGlobalViewsConfigService,
+    globalViews: TenantsApi,
     private readonly fuel: VehicleFuelService,
   ) {
     super(globalViews);
@@ -151,7 +152,7 @@ export class AdminVehicleFuelController extends VehicleControllerBase {
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminVehicleMaintenanceController extends VehicleControllerBase {
   constructor(
-    globalViews: TenantsGlobalViewsConfigService,
+    globalViews: TenantsApi,
     private readonly maintenance: VehicleMaintenanceService,
   ) {
     super(globalViews);
@@ -259,7 +260,7 @@ export class AdminVehicleMaintenanceController extends VehicleControllerBase {
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminVehicleAccidentsController extends VehicleControllerBase {
   constructor(
-    globalViews: TenantsGlobalViewsConfigService,
+    globalViews: TenantsApi,
     private readonly accidents: VehicleAccidentsService,
     private readonly documents: VehicleDocumentsPdfService,
     @Optional() private readonly spooler?: SpoolerService,
@@ -470,7 +471,7 @@ export class AdminVehicleGeoController {
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminVehiclesController extends VehicleControllerBase {
   constructor(
-    globalViews: TenantsGlobalViewsConfigService,
+    globalViews: TenantsApi,
     private readonly vehicles: VehiclesService,
     private readonly statistics: VehicleStatisticsService,
     private readonly documents: VehicleDocumentsPdfService,
@@ -583,7 +584,7 @@ export class AdminVehiclesController extends VehicleControllerBase {
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminVehicleTripsController extends VehicleControllerBase {
   constructor(
-    globalViews: TenantsGlobalViewsConfigService,
+    globalViews: TenantsApi,
     private readonly trips: VehicleTripsService,
   ) {
     super(globalViews);
@@ -674,7 +675,7 @@ export class AdminVehicleTripsController extends VehicleControllerBase {
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminVehicleTelematicsController extends VehicleControllerBase {
   constructor(
-    globalViews: TenantsGlobalViewsConfigService,
+    globalViews: TenantsApi,
     private readonly vehicles: VehiclesService,
     private readonly trips: VehicleTripsService,
   ) {

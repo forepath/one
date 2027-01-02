@@ -3,7 +3,7 @@ import { DataSource, type FindOneOptions, type ObjectLiteral, QueryFailedError }
 
 import { EntryLockService } from './entry-lock.service';
 import { ENTRY_CHANGED } from './versions.constants';
-import type { VersionedEntry } from './versions.types';
+import type { VersionedEntry, VersionedValue } from './versions.types';
 
 const INVALID_ID = '22P02';
 
@@ -25,11 +25,28 @@ export class VersionCheckService {
     change: () => Promise<T>,
     readCurrent: () => unknown,
   ): Promise<T> {
-    return await this.locks.run(`${version.name}:${id}`, async () => {
-      const entry = await this.load(version.entity, version.fields, id);
+    return await this.runValue(
+      { key: `${version.name}:${id}`, expected },
+      async () => {
+        const entry = await this.load(version.entity, version.fields, id);
 
-      // Without the entry, the change itself gives the usual answer
-      if (entry && version.of(entry) !== expected) {
+        // Without the entry, the change itself gives the usual answer
+        return entry ? version.of(entry) : expected;
+      },
+      change,
+      readCurrent,
+    );
+  }
+
+  /** The same for something without a row of its own, whose version the caller reads. */
+  async runValue<T>(
+    { key, expected }: VersionedValue,
+    readVersion: () => Promise<string>,
+    change: () => Promise<T>,
+    readCurrent: () => unknown,
+  ): Promise<T> {
+    return await this.locks.run(key, async () => {
+      if ((await readVersion()) !== expected) {
         throw new ConflictException({
           statusCode: 409,
           code: ENTRY_CHANGED,

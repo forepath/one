@@ -1,0 +1,14 @@
+{
+  "name": "shared-area-settings-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/areas/settings/api/src",
+  "projectType": "library",
+  "tags": [
+    "domain:shared",
+    "scope:shared",
+    "type:api",
+    "area:settings",
+    "license:agpl"
+  ],
+  "targets": {}
+}

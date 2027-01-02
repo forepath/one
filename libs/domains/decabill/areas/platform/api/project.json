@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-platform-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/platform/api/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:shared",
+    "type:api",
+    "area:platform",
+    "license:agpl"
+  ],
+  "targets": {}
+}

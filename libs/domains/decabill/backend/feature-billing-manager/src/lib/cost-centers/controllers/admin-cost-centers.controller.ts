@@ -1,3 +1,4 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import {
   canSeeInternalCosts,
   getUserFromRequest,
@@ -6,6 +7,7 @@ import {
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { attachmentDisposition } from '@forepath/shared/backend/util-security';
 import {
+  Inject,
   Body,
   Controller,
   Delete,
@@ -24,7 +26,6 @@ import {
 
 import { CostCentersEventsService } from '../../notifications/cost-centers/cost-centers-events.service';
 import type { CostCentersEventType } from '../../notifications/cost-centers/cost-centers-events.types';
-import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { CostCenterAllocationTrigger } from '../constants/cost-center.constants';
@@ -60,7 +61,7 @@ import { resolveCostCenterReadScope, resolveCostCenterWriteTenant } from '../uti
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 export class AdminCostCentersController {
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly admin: CostCentersAdminService,
     private readonly allocations: CostCenterAllocationService,
     private readonly ledger: CostCenterLedgerService,

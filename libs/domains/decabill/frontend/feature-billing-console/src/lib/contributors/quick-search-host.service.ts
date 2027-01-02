@@ -1,15 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BillingCapabilitiesFacade } from '@forepath/decabill/frontend/data-access-billing-console';
-import type {
-  QuickSearchHostApi,
-  QuickSearchPageArea,
-  QuickSearchPageText,
-  QuickSearchRecordKind,
+import {
+  consoleModeOfUrl,
+  type QuickSearchHostApi,
+  type QuickSearchPageArea,
+  type QuickSearchPageText,
+  type QuickSearchRecordKind,
 } from '@forepath/decabill/frontend/util-contributor-host';
 import { adminGuard, adminOnlyGuard, authGuard } from '@forepath/identity/frontend';
 
-import { consoleModeOfUrl } from '../container/console-mode';
 import { adminDocumentsLegacyTabRedirect } from '../documents/admin/admin-documents-routing';
 import { accountingEnabledGuard, accountingGlobalAccessGuard } from '../guards/accounting-enabled.guard';
 import { billingAdminGuard } from '../guards/billing-admin.guard';

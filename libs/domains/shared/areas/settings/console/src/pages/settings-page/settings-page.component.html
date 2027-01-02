@@ -1,0 +1,93 @@
+<div class="settings-page d-flex flex-column border-top">
+  <fpc-page-header [title]="title">
+    @if (facade.overview(); as overview) {
+      <shared-settings-level-switch fpcPageHeaderContext [overview]="overview" (selected)="facade.load($event)" />
+    }
+    <fpc-search-field
+      fpcPageHeaderActions
+      class="settings-page__search"
+      i18n-placeholder="@@featureSettings-searchPlaceholder"
+      placeholder="Search settings"
+      i18n-ariaLabel="@@featureSettings-searchPlaceholder"
+      ariaLabel="Search settings"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event ?? '')"
+    />
+    <fpc-button
+      fpcPageHeaderActions
+      variant="dark"
+      iconOnly
+      data-testid="settings-reload"
+      [loading]="facade.isLoading()"
+      i18n-title="@@featureSettings-reload"
+      title="Reload"
+      i18n-ariaLabel="@@featureSettings-reload"
+      ariaLabel="Reload"
+      (clicked)="reload()"
+    >
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-page-header>
+
+  <div class="settings-page__body">
+    @if (facade.error(); as message) {
+      <fpc-alert variant="danger" [flush]="true">{{ message }}</fpc-alert>
+    }
+
+    @if (facade.isLoading() && !facade.overview()) {
+      <div class="settings-page__loading"><fpc-spinner /></div>
+    } @else if (categories().length === 0) {
+      <fpc-empty-state icon="search" i18n-message="@@featureSettings-emptyMessage" message="No search results" />
+    } @else {
+      <fpc-tab-group
+        class="settings-page__categories"
+        orientation="vertical"
+        i18n-ariaLabel="@@featureSettings-categories"
+        ariaLabel="Setting categories"
+        [activeId]="activeCategory()"
+        (activeIdChange)="chosenCategory.set($event)"
+      >
+        @for (category of categories(); track category.id) {
+          <fpc-tab
+            [id]="category.id"
+            [label]="category.label"
+            [icon]="category.icon"
+            [section]="category.section"
+            [badge]="search() ? category.count : null"
+          >
+            <h3 class="settings-page__category-heading">{{ category.label }}</h3>
+            @for (group of category.groups; track group.heading) {
+              @if (group.heading; as heading) {
+                <h4 class="settings-page__group-heading" [attr.data-testid]="'setting-group-' + heading">
+                  {{ heading }}
+                </h4>
+              }
+              @for (setting of group.settings; track setting.key) {
+                <shared-setting-row
+                  [setting]="setting"
+                  [label]="labels.settings[setting.key] ?? null"
+                  [ownSource]="ownSource()"
+                  [draft]="facade.drafts()[setting.key] ?? null"
+                  [isPending]="facade.pendingKeys().includes(setting.key)"
+                  [error]="facade.settingErrors()[setting.key] ?? null"
+                  (edited)="edit(setting, $event)"
+                  (refused)="facade.refuse(setting.key, $event)"
+                  (saved)="save(setting)"
+                  (discarded)="facade.discard(setting.key)"
+                  (removed)="remove(setting)"
+                />
+              }
+            }
+          </fpc-tab>
+        }
+      </fpc-tab-group>
+    }
+  </div>
+</div>
+
+<fpc-conflict-dialog
+  [rows]="conflictRows()"
+  (applied)="applyMine()"
+  (discarded)="discardMine()"
+  (closed)="facade.closeConflict()"
+/>

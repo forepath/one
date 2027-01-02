@@ -1,7 +1,8 @@
 import { randomUUID } from 'crypto';
 
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { UsersRepository } from '@forepath/identity/backend';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
@@ -25,7 +26,6 @@ import { resolveCustomerNamesByUserId } from '../utils/customer-display-name.uti
 import { invoiceDeliveryFields, invoiceOfferHoldFields } from '../utils/invoice-delivery.util';
 import { resolvePaymentReceivedAt } from '../utils/resolve-payment-received-at.util';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { InvoiceService } from './invoice.service';
 
@@ -36,7 +36,7 @@ export class InvoiceAdminService {
   constructor(
     private readonly invoicesRepository: InvoicesRepository,
     private readonly invoiceService: InvoiceService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly usersRepository: UsersRepository,
     private readonly customerTrustScoreService: CustomerTrustScoreService,
     private readonly documentSettlementService: DocumentSettlementService,

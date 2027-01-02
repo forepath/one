@@ -1,4 +1,13 @@
 import {
+  AUDIT_LOGS,
+  type AuditLogsApi,
+  BILLING_DEFAULT_LANGUAGE_KEY,
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
+import {
   isEuMemberState,
   TaxMode,
   localizeTaxNote,
@@ -38,10 +47,7 @@ import {
 import { buildInvoicePaymentReference } from '../utils/payment-reference.util';
 
 import { AutoBillingService } from './auto-billing.service';
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingDocumentTermsConfigService } from './billing-document-terms-config.service';
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
-import { BILLING_DEFAULT_LANGUAGE_KEY, BillingOutputLanguageService } from './billing-output-language.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { EInvoiceFormatConfigService } from './e-invoice-format-config.service';
 import { InvoicePdfService } from './invoice-pdf.service';
@@ -73,10 +79,10 @@ export class InvoiceIssuanceService {
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly invoicePdfService: InvoicePdfService,
     private readonly billingEmailPublisher: InvoicesEmailsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly billingNotificationPublisher: InvoicesEventsService,
     private readonly autoBillingService: AutoBillingService,
     private readonly customerTrustScoreService: CustomerTrustScoreService,
@@ -90,7 +96,7 @@ export class InvoiceIssuanceService {
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly einvoiceFormats?: EInvoiceFormatConfigService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   /** Output language frozen on issue: the customer's language (profile → tenant default → en). */

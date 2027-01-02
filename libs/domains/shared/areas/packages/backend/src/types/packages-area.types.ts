@@ -1,5 +1,4 @@
 import type { ContributorPackage } from '@forepath/shared/backend/util-contributor-packages';
-import type { SettingsOverridesStore } from '@forepath/shared/backend/util-settings-overrides';
 import type { ModuleMetadata, Type } from '@nestjs/common';
 import type { Request } from 'express';
 
@@ -22,8 +21,6 @@ export interface PackagesAreaOptions {
   /** What was found before the application started. */
   packages: readonly ContributorPackage[];
   access: Type<PackagesAccess>;
-  /** Where the product keeps its settings. */
-  store: Type<SettingsOverridesStore>;
-  /** Modules with the store and with what `access` injects. */
+  /** Modules with what `access` injects. */
   imports: NonNullable<ModuleMetadata['imports']>;
 }

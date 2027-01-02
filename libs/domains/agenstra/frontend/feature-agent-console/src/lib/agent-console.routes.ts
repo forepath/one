@@ -264,7 +264,6 @@ import {
 import type { AgenstraUi } from '@forepath/agenstra/frontend/util-contributor-host';
 import {
   adminGuard,
-  adminOnlyGuard,
   authGuard,
   identityAuthProviders,
   identityAuthRoutes,
@@ -272,12 +271,8 @@ import {
 } from '@forepath/identity/frontend';
 import { provideActionCenter, provideActionCenterPresenters } from '@forepath/shared/frontend/feature-action-center';
 import { provideRouteNotificationPresenters } from '@forepath/shared/frontend/feature-notification-center';
-import {
-  SETTINGS_ADMIN_LABELS,
-  createSettingsAdminRoutes,
-  settingsAdminProviders,
-} from '@forepath/shared/frontend/feature-settings';
 import { createUpdatesAdminRoutes, updatesAdminProviders } from '@forepath/shared/frontend/feature-updates';
+import { SETTINGS_LABELS, mergeSettingsLabels } from '@forepath/shared/frontend/util-contributor-ui';
 import { provideEffects } from '@ngrx/effects';
 import { provideState } from '@ngrx/store';
 import { provideMonacoEditor } from 'ngx-monaco-editor-v2';
@@ -288,7 +283,7 @@ import {
 } from './action-center/agenstra-action-center.presenters';
 import { CONSOLE_MODE_HOME } from './container/container-nav-urls';
 import { provideContributors } from './contributors/contributor-host.providers';
-import { mergeNotificationPresenters, mergeSettingsLabels } from './contributors/contributor-labels';
+import { mergeNotificationPresenters } from './contributors/contributor-labels';
 import { createContributorPageRoutes, findConfigurationPage } from './contributors/contributor-pages';
 import { registerToolCallUis } from './contributors/tool-calls.registry';
 import { ticketsRequireActiveClientGuard } from './guards/tickets-require-active-client.guard';
@@ -318,7 +313,6 @@ const createRoutes = (areaRoutes: Route[], contributorUis: readonly AgenstraUi[]
       ...identityAuthRoutes,
       ...createUpdatesAdminRoutes([authGuard, adminGuard]),
       ...areaRoutes,
-      ...createSettingsAdminRoutes([authGuard, adminOnlyGuard], 'system-settings'),
       {
         path: 'overview/:clientId',
         canActivate: [authGuard, adminGuard],
@@ -499,8 +493,7 @@ const createRoutes = (areaRoutes: Route[], contributorUis: readonly AgenstraUi[]
       provideRouteNotificationPresenters(() =>
         mergeNotificationPresenters(agenstraNotificationPresenters(), contributorUis),
       ),
-      ...settingsAdminProviders,
-      { provide: SETTINGS_ADMIN_LABELS, useValue: mergeSettingsLabels(CONTROLLER_SETTINGS_LABELS, contributorUis) },
+      { provide: SETTINGS_LABELS, useValue: mergeSettingsLabels(CONTROLLER_SETTINGS_LABELS, contributorUis) },
       ...provideContributors(contributorUis),
       // Facades
       AgentsFacade,

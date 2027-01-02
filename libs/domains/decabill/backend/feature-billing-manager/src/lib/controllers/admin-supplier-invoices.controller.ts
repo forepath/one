@@ -1,6 +1,8 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
+  Inject,
   BadRequestException,
   Body,
   NotFoundException,
@@ -39,7 +41,6 @@ import {
   type SupplierInvoiceDetailResponseDto,
   type SupplierInvoiceParsePreviewResponseDto,
 } from '../dto/supplier-invoice.dto';
-import { BillingAuditLogService } from '../services/billing-audit-log.service';
 import { EInvoiceInboundParseService } from '../services/e-invoice-inbound-parse.service';
 import { ReferenceDocumentsService, type UploadedReferenceDocumentFile } from '../services/reference-documents.service';
 import { SupplierContractsService } from '../services/supplier-contracts.service';
@@ -70,7 +71,7 @@ export class AdminSupplierInvoicesController {
     private readonly supplierInvoicesAdminService: SupplierInvoicesAdminService,
     private readonly supplierContractsService: SupplierContractsService,
     private readonly eInvoiceInboundParseService: EInvoiceInboundParseService,
-    private readonly auditLogService: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLogService: AuditLogsApi,
     private readonly spoolDownloads: SpoolDownloadService,
     private readonly referenceDocuments: ReferenceDocumentsService,
   ) {}

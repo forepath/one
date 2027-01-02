@@ -1,5 +1,6 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../../constants/invoice-status.constants';
@@ -31,7 +32,6 @@ import { PostalLetterService } from '../../postal-providers/postal-letter.servic
 import { ProjectEffortReportService } from '../../projects/services/project-effort-report.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { PostalLettersRepository } from '../../repositories/postal-letters.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { buildCreditNoteNumber } from '../../services/e-invoice-document-options';
 import { InvoicePdfService } from '../../services/invoice-pdf.service';
 import { InvoiceService } from '../../services/invoice.service';
@@ -83,7 +83,7 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     private readonly postalLetterService: PostalLetterService,
     private readonly postalLettersRepository: PostalLettersRepository,
     private readonly documentDelivery: DocumentDeliveryService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly dunningNotices: DunningNoticesRepository,
     private readonly dunningCases: DunningCasesRepository,
     private readonly dunningDocuments: DunningDocumentsService,

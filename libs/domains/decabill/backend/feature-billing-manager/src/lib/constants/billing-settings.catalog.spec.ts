@@ -1,6 +1,7 @@
 import { normalizeSettingValue } from '@forepath/shared/backend/util-settings-overrides';
 
-import { BILLING_SETTINGS, BILLING_SETTINGS_CATEGORIES } from './billing-settings.catalog';
+import { BILLING_SETTINGS_CATEGORIES } from './billing-settings-categories.constants';
+import { BILLING_SETTINGS, listBillingSettingCategories } from './billing-settings.catalog';
 
 describe('BILLING_SETTINGS', () => {
   it('uses unique keys and known categories', () => {
@@ -9,6 +10,22 @@ describe('BILLING_SETTINGS', () => {
     for (const setting of BILLING_SETTINGS) {
       expect(BILLING_SETTINGS_CATEGORIES).toContain(setting.category);
     }
+  });
+
+  it('lists one category per add-on after those of the providers, sorted by name', () => {
+    const addons = [
+      { category: 'addons_zeta', group: 'Zeta' },
+      { category: 'addons_network', group: 'Network' },
+      { category: 'addons_network', group: 'Other name' },
+      { category: 'addons_backup' },
+    ];
+
+    expect(listBillingSettingCategories(BILLING_SETTINGS)).toEqual(BILLING_SETTINGS_CATEGORIES);
+    expect(listBillingSettingCategories([...BILLING_SETTINGS, ...addons])).toEqual(
+      BILLING_SETTINGS_CATEGORIES.flatMap((category) =>
+        category === 'providers_collection' ? [category, 'addons_backup', 'addons_network', 'addons_zeta'] : [category],
+      ),
+    );
   });
 
   it('does not expose infrastructure, cryptography, authentication or tenancy settings', () => {

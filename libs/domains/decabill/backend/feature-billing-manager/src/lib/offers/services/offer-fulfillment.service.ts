@@ -1,5 +1,6 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { DEFAULT_CURRENCY, normalizeCurrency, openPositionCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
@@ -9,7 +10,6 @@ import { ProjectPricingModel } from '../../projects/entities/project.enums';
 import { ProjectsAdminService } from '../../projects/services/projects-admin.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { OpenPositionsRepository } from '../../repositories/open-positions.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { InvoiceService } from '../../services/invoice.service';
@@ -55,7 +55,7 @@ export class OfferFulfillmentService {
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
     private readonly openPositionsRepository: OpenPositionsRepository,
     private readonly billingNotificationPublisher: OffersEventsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,
     private readonly invoicesRepository: InvoicesRepository,
     @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,

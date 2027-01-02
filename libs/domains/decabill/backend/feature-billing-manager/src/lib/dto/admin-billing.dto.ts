@@ -1,3 +1,4 @@
+import type { AuditLogRecord } from '@decabill/platform-api';
 import { IsDateString, IsNumber, IsOptional, IsPositive, IsString, IsUUID, MaxLength } from 'class-validator';
 
 import type { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
@@ -152,20 +153,8 @@ export class RecordInvoiceSettlementDto {
   reason?: string;
 }
 
-export class BillingAuditLogResponseDto {
-  id!: string;
-  process!: string;
-  level!: string;
-  message!: string;
-  invoiceId?: string;
-  offerId?: string;
-  userId?: string;
-  context!: Record<string, unknown>;
-  createdAt!: Date;
-}
-
 export class PaginatedBillingAuditLogsResponseDto {
-  items!: BillingAuditLogResponseDto[];
+  items!: AuditLogRecord[];
   total!: number;
   limit!: number;
   offset!: number;

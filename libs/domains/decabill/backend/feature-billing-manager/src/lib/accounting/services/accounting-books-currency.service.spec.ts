@@ -5,6 +5,7 @@ import {
   replaceSettingsOverrides,
   resetSettingsOverridesRegistryForTests,
   resolveSettingValue,
+  type SettingDefinition,
   type SettingsOverrideRecord,
 } from '@forepath/shared/backend/util-settings-overrides';
 import { BadRequestException, ConflictException } from '@nestjs/common';
@@ -13,6 +14,7 @@ import { BILLING_SETTINGS } from '../../constants/billing-settings.catalog';
 
 import {
   ACCOUNTING_ENABLED_SETTING,
+  ACCOUNTING_ISSUER_PREREQUISITE_SETTINGS,
   AccountingBooksCurrencyService,
   FUNCTIONAL_CURRENCY_SETTING,
 } from './accounting-books-currency.service';
@@ -58,7 +60,13 @@ describe('AccountingBooksCurrencyService', () => {
 
   beforeEach(() => {
     resetSettingsOverridesRegistryForTests();
-    registerSettingDefinitions(BILLING_SETTINGS);
+    registerSettingDefinitions([
+      ...BILLING_SETTINGS,
+      // The area platform brings them along.
+      ...ACCOUNTING_ISSUER_PREREQUISITE_SETTINGS.map(
+        (key): SettingDefinition => ({ key, category: 'issuer', type: 'string', scope: 'tenant' }),
+      ),
+    ]);
     configured = ['default', 'acme', 'beta'];
     enabled = new Set(['default', 'acme', 'beta']);
     named = ['default', 'acme', 'beta'];

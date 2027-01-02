@@ -1,5 +1,6 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { UsersRepository } from '@forepath/identity/backend';
-import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import type { InvoiceLineItemEntity } from '../../entities/invoice-line-item.entity';
@@ -11,7 +12,6 @@ import { InventoryEventsService } from '../../notifications/inventory/inventory-
 import type { OfferLineItemEntity } from '../../offers/entities/offer-line-item.entity';
 import type { OfferEntity } from '../../offers/entities/offer.entity';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { ShipmentsRepository } from '../../shipments/repositories/shipments.repository';
 import { ServicePlanArticleMode, type DeliveryAddressSnapshot } from '../../shop/constants/shop.constants';
 import type { ArticleOrderLineEntity } from '../../shop/entities/article-order-line.entity';
@@ -76,7 +76,7 @@ export class InventoryWithdrawalRequestsService {
     private readonly usersRepository: UsersRepository,
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly realtime: InventoryRealtimeNotifier,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly notifications: InventoryEventsService,
     private readonly lendingsService: InventoryLendingsService,
     @Optional() private readonly shipmentsRepository?: ShipmentsRepository,

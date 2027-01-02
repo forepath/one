@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { type TaxCalculationApi, TAX_CALCULATION, type TaxContextApi, TAX_CONTEXT } from '@decabill/tax-currency-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
@@ -21,7 +22,6 @@ import { invoiceDeliveryFields, invoiceOfferHoldFields } from '../utils/invoice-
 import { assertDraftEditable, assertNotOfferHeldDraft, isOfferHeldDraft } from '../utils/invoice-mutability.util';
 import { mapManualInvoiceLineItemsToInputs } from '../utils/map-manual-invoice-line-items.util';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { CustomerProfilesService } from './customer-profiles.service';
 import { InvoiceIssuanceService } from './invoice-issuance.service';
 import { InvoiceService, type CreateInvoiceDraftParams } from './invoice.service';
@@ -37,7 +37,7 @@ export class ManualInvoiceService {
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
     @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     private readonly customerProfilesService: CustomerProfilesService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     @Optional() private readonly costCenterResolver?: CostCenterResolverService,

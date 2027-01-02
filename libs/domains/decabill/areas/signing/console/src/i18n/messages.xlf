@@ -209,6 +209,12 @@
       <trans-unit id="signing-verify-verifyFile" datatype="html">
         <source>Verify</source>
       </trans-unit>
+      <trans-unit id="signing-navigationTitle" datatype="html">
+        <source>Document signing keys and root certificates</source>
+      </trans-unit>
+      <trans-unit id="signing-navigation" datatype="html">
+        <source>Signing keys</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

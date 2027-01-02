@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { UsersRepository } from '@forepath/identity/backend';
 import type { OutputLanguage } from '@forepath/shared/backend';
 import { parseSerialNumberInput } from '@forepath/shared/shared/util-barcode';
@@ -14,8 +15,6 @@ import { DataSource, EntityManager } from 'typeorm';
 
 import { toInventoryMovementWebhookPayload } from '../../notifications/inventory/inventory-event-payloads';
 import { InventoryEventsService } from '../../notifications/inventory/inventory-events.service';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import {
   INVENTORY_MOVEMENT_DOCUMENT,
   INVENTORY_MOVEMENTS_WITH_SOURCE,
@@ -135,9 +134,9 @@ export class InventoryMovementsService {
     private readonly pdfService: InventoryMovementPdfService,
     private readonly usersRepository: UsersRepository,
     private readonly realtime: InventoryRealtimeNotifier,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly notifications: InventoryEventsService,
-    private readonly outputLanguage: BillingOutputLanguageService,
+    @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
     @Optional() @Inject(INVENTORY_VALUATION_HOOK) private readonly valuation?: InventoryValuationHook,
   ) {}
 

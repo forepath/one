@@ -4749,62 +4749,8 @@
       <trans-unit id="featureContainer-projects" datatype="html">
         <source>Projects</source>
         </trans-unit>
-      <trans-unit id="featureContainer-accountTitle" datatype="html">
-        <source>Account</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-account" datatype="html">
-        <source>Account</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-securityAuthenticatorSuggested" datatype="html">
-        <source>Authenticator app is not enabled</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-updatesAttention" datatype="html">
-        <source>Updates need attention</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-logout" datatype="html">
-        <source>Logout</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-languageSwitcherAriaLabel" datatype="html">
-        <source>Select language</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-toggleDarkMode" datatype="html">
-        <source>Toggle dark mode</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-loadingFile" datatype="html">
-        <source>Loading file...</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-sidebarAriaLabel" datatype="html">
-        <source>Main navigation</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-sidebarCollapse" datatype="html">
-        <source>Collapse sidebar</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-sidebarExpand" datatype="html">
-        <source>Expand sidebar</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-securityTitle" datatype="html">
-        <source>Security</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-security" datatype="html">
-        <source>Security</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-tokensTitle" datatype="html">
-        <source>Access Tokens</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-tokens" datatype="html">
-        <source>Tokens</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-authorizedAppsTitle" datatype="html">
-        <source>Authorized apps</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-authorizedApps" datatype="html">
-        <source>Apps</source>
-        </trans-unit>
       <trans-unit id="featureContainer-ariaLabelRole" datatype="html">
         <source>Role <x id="role" equiv-text="role"/></source>
-        </trans-unit>
-      <trans-unit id="featureContainer-customerNumberAria" datatype="html">
-        <source>Customer number <x id="customerNumber" equiv-text="customerNumber"/></source>
         </trans-unit>
       <trans-unit id="featureContainer-adminOverviewTitle" datatype="html">
         <source>Dashboard</source>
@@ -4854,29 +4800,8 @@
       <trans-unit id="featureContainer-adminOffers" datatype="html">
         <source>Offers</source>
         </trans-unit>
-      <trans-unit id="featureContainer-updatesTitle" datatype="html">
-        <source>Updates</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-updates" datatype="html">
-        <source>Updates</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-webhooksTitle" datatype="html">
-        <source>Webhooks</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-webhooks" datatype="html">
-        <source>Webhooks</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-userManagementTitle" datatype="html">
-        <source>User Management</source>
-        </trans-unit>
       <trans-unit id="featureContainer-users" datatype="html">
         <source>Users</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-appsTitle" datatype="html">
-        <source>App management</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-apps" datatype="html">
-        <source>Apps</source>
         </trans-unit>
       <trans-unit id="featureContainer-adminProfilesTitle" datatype="html">
         <source>Billing Profiles</source>
@@ -4907,18 +4832,6 @@
         </trans-unit>
       <trans-unit id="featureContainer-adminBilling" datatype="html">
         <source>Billing</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminFileExplorerTitle" datatype="html">
-        <source>File Explorer</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminFileExplorer" datatype="html">
-        <source>Files</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminSettingsTitle" datatype="html">
-        <source>Settings</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-adminSettings" datatype="html">
-        <source>Settings</source>
         </trans-unit>
       <trans-unit id="featureContainer-adminDatevExportsTitle" datatype="html">
         <source>DATEV Exports</source>
@@ -7717,90 +7630,6 @@
       <trans-unit id="featureBillingSettings-category-background_jobs" datatype="html">
         <source>Background jobs</source>
         </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_NAME" datatype="html">
-        <source>Company name</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_NAME" datatype="html">
-        <source>Legal name on invoices, offers and the withdrawal address.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_VAT_ID" datatype="html">
-        <source>VAT ID</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_VAT_ID" datatype="html">
-        <source>VAT identification number of the issuer.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_TAX_NUMBER" datatype="html">
-        <source>Tax number</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_TAX_NUMBER" datatype="html">
-        <source>National tax number, needed for VAT returns.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_SIREN" datatype="html">
-        <source>SIREN</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_SIREN" datatype="html">
-        <source>French company number (9 digits), needed for FEC.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_ADDRESS_LINE1" datatype="html">
-        <source>Address</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_ADDRESS_LINE1" datatype="html">
-        <source>Street and number of the issuer.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_POSTAL_CODE" datatype="html">
-        <source>Postal code</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_POSTAL_CODE" datatype="html">
-        <source>Postal code of the issuer.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_CITY" datatype="html">
-        <source>City</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_CITY" datatype="html">
-        <source>City of the issuer.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_COUNTRY" datatype="html">
-        <source>Country</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_COUNTRY" datatype="html">
-        <source>ISO country code (e.g. DE); selects tax rules and the accounting profile.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_EMAIL" datatype="html">
-        <source>Email</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_EMAIL" datatype="html">
-        <source>Contact address on documents.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_CONTACT_NAME" datatype="html">
-        <source>Contact person</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_CONTACT_NAME" datatype="html">
-        <source>Seller contact on e-invoices (person or department); required for XRechnung.</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_CONTACT_PHONE" datatype="html">
-        <source>Contact phone</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_CONTACT_PHONE" datatype="html">
-        <source>Seller contact telephone on e-invoices; required for XRechnung.</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_BANK" datatype="html">
-        <source>Bank</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_BANK" datatype="html">
-        <source>Bank name for transfers.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_IBAN" datatype="html">
-        <source>IBAN</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_IBAN" datatype="html">
-        <source>Account for transfers.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_BIC" datatype="html">
-        <source>BIC</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_BIC" datatype="html">
-        <source>Bank code for transfers.</source>
-        </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_PAYMENT_DUE_DAYS" datatype="html">
         <source>Payment terms (days)</source>
         </trans-unit>
@@ -7830,18 +7659,6 @@
         </trans-unit>
       <trans-unit id="featureBillingSettings-description-BILLING_EINVOICE_FORMAT" datatype="html">
         <source>Default format; empty derives it from the issuer country.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_DOCUMENT_LOGO" datatype="html">
-        <source>Document logo</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_DOCUMENT_LOGO" datatype="html">
-        <source>Printed at the top of invoices, credit notes, offers, effort reports and inventory documents (PNG, JPEG, WebP or SVG, up to about 48 KB). Remove it to print no logo at this level.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_DOCUMENT_BRAND_COLOR" datatype="html">
-        <source>Document brand color</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_DOCUMENT_BRAND_COLOR" datatype="html">
-        <source>Color of the document type (such as Invoice) on generated documents (hex, e.g. #32a852). Everything else stays neutral.</source>
         </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_STATUTORY_WITHDRAWAL_PERIOD_DAYS" datatype="html">
         <source>Withdrawal period (days)</source>
@@ -7986,18 +7803,6 @@
         </trans-unit>
       <trans-unit id="featureBillingSettings-description-EMAIL_COMPANY_EMAIL" datatype="html">
         <source>Contact address in the email footer.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_FRONTEND_URL" datatype="html">
-        <source>Console URL</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_FRONTEND_URL" datatype="html">
-        <source>Billing console URL of the default tenant (redirects and links).</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-TENANT_FRONTEND_URLS" datatype="html">
-        <source>Tenant console URLs</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-TENANT_FRONTEND_URLS" datatype="html">
-        <source>Comma-separated tenant=https://… pairs.</source>
         </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_DATEV_EXPORT_ENABLED" datatype="html">
         <source>DATEV export</source>
@@ -11303,6 +11108,15 @@
       <trans-unit id="featureSettings-colorPicker" datatype="html">
         <source>Pick a color</source>
         </trans-unit>
+      <trans-unit id="settings-outdated" datatype="html">
+        <source>Somebody else has changed this value. Your input is kept.</source>
+      </trans-unit>
+      <trans-unit id="settings-value-secret" datatype="html">
+        <source>A secret that is not shown</source>
+      </trans-unit>
+      <trans-unit id="settings-value-image" datatype="html">
+        <source>Image</source>
+      </trans-unit>
       <trans-unit id="featureSettings-save" datatype="html">
         <source>Save</source>
         </trans-unit>
@@ -11587,24 +11401,6 @@
         </trans-unit>
       <trans-unit id="utilCookieConsent-settings" datatype="html">
         <source>Cookie Settings</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-mode" datatype="html">
-        <source>Mode</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-modeTitle" datatype="html">
-        <source>Switch between user and admin mode</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-modeUser" datatype="html">
-        <source>User</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-modeUserTitle" datatype="html">
-        <source>User mode: plans, invoices and offers</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-modeAdmin" datatype="html">
-        <source>Admin</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-modeAdminTitle" datatype="html">
-        <source>Admin mode: tenant overview and administration</source>
         </trans-unit>
       <trans-unit id="featureActionCenter-setUp" datatype="html">
         <source>Set up</source>
@@ -12029,41 +11825,8 @@
       <trans-unit id="featureActionCenter-severityInfo" datatype="html">
         <source>Info</source>
         </trans-unit>
-      <trans-unit id="featureContainer-navGroupSalesTitle" datatype="html">
-        <source>Sales: customers, subscriptions, article orders, offers and promotions</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-navGroupSales" datatype="html">
-        <source>Sales</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-navGroupFinanceTitle" datatype="html">
-        <source>Finance: billing, dunning, accounting, cost centers and DATEV</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-navGroupFinance" datatype="html">
-        <source>Finance</source>
-        </trans-unit>
       <trans-unit id="featureContainer-navGroupOperationsTitle" datatype="html">
         <source>Operations: projects, suppliers, inventory, files and spooler</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-navGroupOperations" datatype="html">
-        <source>Operations</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-navGroupCatalogTitle" datatype="html">
-        <source>Catalog: plans, providers, configs, add-ons and meters</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-navGroupCatalog" datatype="html">
-        <source>Catalog</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-navGroupExtensionsTitle" datatype="html">
-        <source>Extensions</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-navGroupExtensions" datatype="html">
-        <source>Extensions</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-navGroupSystemTitle" datatype="html">
-        <source>System: users, apps, webhooks, queues, updates and settings</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-navGroupSystem" datatype="html">
-        <source>System</source>
         </trans-unit>
       <trans-unit id="featureBillingActionCenter-spoolerFailedTitle" datatype="html">
         <source>Printouts and sends failed</source>
@@ -13660,12 +13423,6 @@
       </trans-unit>
       <trans-unit id="featureCostCentersSummary-keys" datatype="html">
         <source>Allocation keys</source>
-      </trans-unit>
-      <trans-unit id="featureContainer-adminExchangeRatesTitle" datatype="html">
-        <source>Exchange rates</source>
-      </trans-unit>
-      <trans-unit id="featureContainer-adminExchangeRates" datatype="html">
-        <source>Exchange rates</source>
       </trans-unit>
       <trans-unit id="featureBillingTenantSwitch-home" datatype="html">
         <source>Home tenant</source>
@@ -19981,12 +19738,6 @@
       <trans-unit id="featureCart-emptyPlaceOrder" datatype="html">
         <source>Place order</source>
         </trans-unit>
-      <trans-unit id="featureContainer-copyCustomerNumber" datatype="html">
-        <source>Copy customer number</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-customerNumberCopied" datatype="html">
-        <source>Customer number copied</source>
-        </trans-unit>
       <trans-unit id="featureCart-totalNow" datatype="html">
         <source>Now</source>
         </trans-unit>
@@ -20634,15 +20385,6 @@
       <trans-unit id="featureContainer-adminEmployeeProfilesPage" datatype="html">
         <source>Employees</source>
         </trans-unit>
-      <trans-unit id="featureContainer-copyEmployeeNumber" datatype="html">
-        <source>Copy employee number</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-employeeNumberCopied" datatype="html">
-        <source>Employee number copied</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-employeeNumberAria" datatype="html">
-        <source>Employee number <x id="employeeNumber" equiv-text="customerNumber"/></source>
-        </trans-unit>
       <trans-unit id="featureContainer-adminEmployeeProfilesTitle" datatype="html">
         <source>Employee profiles</source>
         </trans-unit>
@@ -20690,12 +20432,6 @@
         </trans-unit>
       <trans-unit id="webhookEvent-employee_profile-updated-description" datatype="html">
         <source>Sent when the details of an employee profile are changed.</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-navGroupHrTitle" datatype="html">
-        <source>HR: employees</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-navGroupHr" datatype="html">
-        <source>HR</source>
         </trans-unit>
       <trans-unit id="featureAdminEmployeeProfiles-revalueHelp" datatype="html">
         <source> Values the project hours of this employee again at the current internal hourly rate. Without a rate the hours lose their internal cost. Leave the dates empty to revalue all hours. </source>
@@ -23813,18 +23549,6 @@
       <trans-unit id="featureBillingSettings-description-BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE" datatype="html">
         <source>Used on German documents instead of the delivery terms text; empty uses the delivery terms text.</source>
       </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_LANGUAGE" datatype="html">
-        <source>Default document language</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_DEFAULT_LANGUAGE" datatype="html">
-        <source>Language of documents and emails for customers and employees without a language of their own, and of internal documents.</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-language-en" datatype="html">
-        <source>English</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-language-de" datatype="html">
-        <source>German</source>
-      </trans-unit>
       <trans-unit id="featureDocumentsPdfViewer-error" datatype="html">
         <source>The PDF could not be displayed.</source>
       </trans-unit>
@@ -25199,15 +24923,6 @@
       <trans-unit id="featureContainer-adminDocumentsListTitle" datatype="html">
         <source>Documents</source>
       </trans-unit>
-      <trans-unit id="featureContainer-adminSigningKeys" datatype="html">
-        <source>Signing keys</source>
-      </trans-unit>
-      <trans-unit id="featureContainer-adminSigningKeysTitle" datatype="html">
-        <source>Document signing keys and root certificates</source>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupDocuments" datatype="html">
-        <source>Documents</source>
-      </trans-unit>
       <trans-unit id="featureContainer-navGroupDocumentsTitle" datatype="html">
         <source>Documents: documents, templates, building blocks and signing keys</source>
       </trans-unit>
@@ -25309,12 +25024,6 @@
       </trans-unit>
       <trans-unit id="featureDocumentsAdmin-colDetails" datatype="html">
         <source>Details</source>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupOperationsTitle2" datatype="html">
-        <source>Operations: projects, suppliers, inventory, shipments and vehicles</source>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupDocumentsTitle2" datatype="html">
-        <source>Documents: documents, templates, building blocks, files, spooler and signing keys</source>
       </trans-unit>
       <trans-unit id="featureDocumentsEditor-blockTypeCard" datatype="html">
         <source>Block type</source>
@@ -27881,12 +27590,6 @@
       <trans-unit id="featureAuth-mcpPage" datatype="html">
         <source>MCP server</source>
         </trans-unit>
-      <trans-unit id="featureContainer-mcp" datatype="html">
-        <source>MCP server</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-mcpTitle" datatype="html">
-        <source>MCP server for AI clients</source>
-        </trans-unit>
       <trans-unit id="featureMcp-tabOverview" datatype="html">
         <source>Overview</source>
         </trans-unit>
@@ -28994,12 +28697,6 @@
       <trans-unit id="identityPatScope-queues-description" datatype="html">
         <source>Background jobs, schedules and the state of the services</source>
         </trans-unit>
-      <trans-unit id="featureContainer-queuesTitle" datatype="html">
-        <source>Queues: background jobs, schedules and services</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-queues" datatype="html">
-        <source>Queues</source>
-        </trans-unit>
       <trans-unit id="featureQuickSearch-kwQueues" datatype="html">
         <source>jobs, background, worker, scheduler, schedule</source>
         </trans-unit>
@@ -29125,12 +28822,6 @@
       </trans-unit>
       <trans-unit id="packages-unconfirmedHint" datatype="html">
         <source>Some packages have no trusted signature. Check where they come from before you allow them.</source>
-      </trans-unit>
-      <trans-unit id="featureContainer-packages" datatype="html">
-        <source>Packages</source>
-      </trans-unit>
-      <trans-unit id="featureContainer-packagesTitle" datatype="html">
-        <source>Packages: additional software inside the application</source>
       </trans-unit>
       <trans-unit id="featureQuickSearch-kwPackages" datatype="html">
         <source>plugin, extension, module, signature</source>

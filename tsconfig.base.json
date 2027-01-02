@@ -253,12 +253,6 @@
       "@forepath/shared/backend/feature-action-center": [
         "libs/domains/shared/backend/feature-action-center/src/index.ts"
       ],
-      "@forepath/shared/frontend/data-access-settings": [
-        "libs/domains/shared/frontend/data-access-settings/src/index.ts"
-      ],
-      "@forepath/shared/frontend/feature-settings": [
-        "libs/domains/shared/frontend/feature-settings/src/index.ts"
-      ],
       "@forepath/shared/frontend/data-access-updates": [
         "libs/domains/shared/frontend/data-access-updates/src/index.ts"
       ],
@@ -748,6 +742,24 @@
       ],
       "@decabill/alert-manager-console": [
         "libs/domains/decabill/contributors/alert-manager/console/src/index.ts"
+      ],
+      "@forepath/settings": [
+        "libs/domains/shared/areas/settings/backend/src/index.ts"
+      ],
+      "@forepath/settings-console": [
+        "libs/domains/shared/areas/settings/console/src/index.ts"
+      ],
+      "@forepath/settings-api": [
+        "libs/domains/shared/areas/settings/api/src/index.ts"
+      ],
+      "@decabill/platform": [
+        "libs/domains/decabill/areas/platform/backend/src/index.ts"
+      ],
+      "@decabill/platform-console": [
+        "libs/domains/decabill/areas/platform/console/src/index.ts"
+      ],
+      "@decabill/platform-api": [
+        "libs/domains/decabill/areas/platform/api/src/index.ts"
       ],
       "@decabill/backup-manager": [
         "libs/domains/decabill/contributors/backup-manager/backend/src/index.ts"

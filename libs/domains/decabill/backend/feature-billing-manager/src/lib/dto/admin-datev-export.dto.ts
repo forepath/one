@@ -3,26 +3,6 @@ import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min, Mi
 
 import { DatevExportScope, type DatevExportStatus } from '../constants/datev-export.constants';
 
-export interface BillingCapabilitiesResponseDto {
-  datevExportEnabled: boolean;
-  unifiedExportAllowed: boolean;
-  globalViewsAllowed: boolean;
-  viewableTenants: string[];
-  fileSigningEnabled: boolean;
-  /** Accounting enabled with its prerequisites (BILLING_ACCOUNTING_ENABLED + complete issuer). */
-  accountingEnabled: boolean;
-  /** Entity-wide accounting functions (request tenant on TENANTS_ALLOW_GLOBAL_VIEWS). */
-  accountingGlobalAccess: boolean;
-  accountingCountry: string | null;
-  /** Env prerequisites missing for accounting (empty when enabled or not requested). */
-  accountingMissingPrerequisites: string[];
-  /** Selectable e-invoice formats and the issuer default. */
-  einvoiceFormats: Array<{ format: string; label: string }>;
-  einvoiceDefaultFormat: string;
-  /** Documents can be sent as letters (default postal provider registered and configured for the tenant). */
-  postalDelivery: { available: boolean; provider: string | null; providerName: string | null };
-}
-
 export interface AdminDatevExportListItemDto {
   id: string;
   scope: DatevExportScope;

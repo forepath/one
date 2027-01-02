@@ -11,10 +11,10 @@
     "@forepath/shared/backend/util-access": "0.0.1",
     "@forepath/shared/backend/util-contributor-packages": "0.0.1",
     "@forepath/shared/backend/util-contributors": "0.0.1",
-    "@forepath/shared/backend/util-settings-overrides": "0.0.1",
     "@nestjs/common": "11.2.11",
     "class-validator": "0.15.1",
     "express": "4.22.3",
-    "@forepath/shared/shared/util-release-signing": "0.0.1"
+    "@forepath/shared/shared/util-release-signing": "0.0.1",
+    "@forepath/settings-api": "0.0.1"
   }
 }

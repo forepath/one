@@ -1,5 +1,6 @@
+import type { IssuerProfile } from '@decabill/platform-api';
+
 import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
-import type { BillingIssuerConfig } from '../../services/billing-issuer-config.service';
 import { OfferInvoicingMode } from '../constants/offer-invoicing.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
@@ -34,7 +35,7 @@ describe('OfferPdfTemplateService', () => {
       lineGross: 119,
     },
   ] as OfferLineItemEntity[];
-  const issuer: BillingIssuerConfig = {
+  const issuer: IssuerProfile = {
     name: 'Acme GmbH',
     vatId: 'DE123',
     addressLine1: 'Street 1',

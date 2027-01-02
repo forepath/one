@@ -10,6 +10,7 @@ What a contributor may use from the Decabill console, and where it can add somet
 | `customerTaskUi`                       | Words for the tasks on the dashboard of customers     |
 | `dnsAccountSectionUi`, `dnsZonePageUi` | Domains of an own DNS account, page of one DNS zone   |
 | `pageTabUi`                            | Tab on the detail page of another contributor         |
+| `navigationUi`                         | Pages of an area in the sidebar. Not for contributors |
 | `offeredServiceUi`, `offeredDialogUi`  | A service or a dialog that other contributors can use |
 
 ## What the console gives

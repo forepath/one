@@ -1,10 +1,10 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { Inject, BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { InvoiceStatus } from '../../constants/invoice-status.constants';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { documentTermsLayerFromFields } from '../../utils/document-terms.utils';
 import { OfferStatus } from '../constants/offer-status.constants';
@@ -35,7 +35,7 @@ export class OfferInvoiceReleaseService {
     private readonly offersRepository: OffersRepository,
     private readonly invoiceIssuanceService: InvoiceIssuanceService,
     private readonly billingNotificationPublisher: OffersEventsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
   ) {}
 
   /** Held drafts whose release date has come (current tenant). */

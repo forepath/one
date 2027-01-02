@@ -17,14 +17,11 @@ import { OutputLanguagesService } from '../contributor-host/output-languages.ser
 import { RecipientDirectoryService } from '../contributor-host/recipient-directory.service';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
-import { EmployeeProfileEntity } from '../entities/employee-profile.entity';
 import { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionEntity } from '../entities/subscription.entity';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
-import { EmployeeProfilesRepository } from '../repositories/employee-profiles.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { BillingOutputLanguageService } from '../services/billing-output-language.service';
 
 import { AccountingEventsService } from './accounting/accounting-events.service';
 import { CatalogEventsService } from './catalog/catalog-events.service';
@@ -114,16 +111,13 @@ const TOKENS = [
     TypeOrmModule.forFeature([
       CustomerProfileEntity,
       CustomerReferenceEntity,
-      EmployeeProfileEntity,
       SubscriptionEntity,
       SubscriptionItemEntity,
       UserEntity,
     ]),
   ],
   providers: [
-    BillingOutputLanguageService,
     CustomerProfilesRepository,
-    EmployeeProfilesRepository,
     SubscriptionItemsRepository,
     SubscriptionsRepository,
     UsersRepository,

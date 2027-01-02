@@ -32,6 +32,14 @@ function toComparable(value: unknown, { type, scale }: ColumnOptions): unknown {
   return sortKeys(value);
 }
 
+/** Version of something without a table of its own. Nobody can guess the values from it, because it needs a key. */
+export function versionOf(name: string, values: readonly unknown[]): string {
+  return createHmac('sha256', deriveKey('entry-version'))
+    .update(JSON.stringify([name, values]))
+    .digest('base64url')
+    .slice(0, LENGTH);
+}
+
 /** Tells whether somebody has changed an entry. Create it with `version`. */
 export class EntryVersion<T extends ObjectLiteral = ObjectLiteral> {
   private readonly columns: Map<string, ColumnOptions>;
@@ -75,10 +83,7 @@ export class EntryVersion<T extends ObjectLiteral = ObjectLiteral> {
       return toComparable(entry[field], options);
     });
 
-    return createHmac('sha256', deriveKey('entry-version'))
-      .update(JSON.stringify([this.name, values]))
-      .digest('base64url')
-      .slice(0, LENGTH);
+    return versionOf(this.name, values);
   }
 }
 

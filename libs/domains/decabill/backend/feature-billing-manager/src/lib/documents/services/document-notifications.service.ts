@@ -1,4 +1,5 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { ISSUER_PROFILES, type IssuerProfilesApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope } from '@forepath/shared/backend/util-file-storage';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
@@ -9,8 +10,6 @@ import { DocumentsEmailsService } from '../../notifications/documents/documents-
 import type { DocumentEmailInput } from '../../notifications/documents/documents-emails.types';
 import { DocumentsEventsService } from '../../notifications/documents/documents-events.service';
 import type { DocumentPartyCounts } from '../../notifications/documents/documents-events.types';
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import { resolveTenantFrontendBaseUrl } from '../../utils/tenant-frontend-url.utils';
 import { DocumentPartyAction, DocumentPartyKind, DocumentPartyStatus } from '../constants/document.constants';
 import { DocumentPartyEntity } from '../entities/document-party.entity';
 import type { DocumentEntity } from '../entities/document.entity';
@@ -23,25 +22,24 @@ export function documentSigningPath(document: { id: string }, party: { kind: Doc
 }
 
 /** Public verification page of a Document ID. */
-export function documentVerifyUrl(documentIdShort: string, tenantId = getTenantIdOrDefault()): string {
-  return `${resolveTenantFrontendBaseUrl(tenantId)}/verify?documentId=${encodeURIComponent(documentIdShort)}`;
+export function documentVerifyUrl(documentIdShort: string, frontendUrl: string): string {
+  return `${frontendUrl}/verify?documentId=${encodeURIComponent(documentIdShort)}`;
 }
 
 /** Signing link of a party: the external token link as given (or built from a bare token), else the console page. */
 export function documentSigningUrl(
   document: { id: string },
   party: { kind: DocumentPartyKind | string },
+  frontendUrl: string,
   signingLink?: string,
-  tenantId = getTenantIdOrDefault(),
 ): string {
-  const base = resolveTenantFrontendBaseUrl(tenantId);
   const link = signingLink?.trim();
 
   if (link) {
-    return /^https?:\/\//i.test(link) ? link : `${base}/sign/${encodeURIComponent(link)}`;
+    return /^https?:\/\//i.test(link) ? link : `${frontendUrl}/sign/${encodeURIComponent(link)}`;
   }
 
-  return `${base}${documentSigningPath(document, party)}`;
+  return `${frontendUrl}${documentSigningPath(document, party)}`;
 }
 
 /** Signer counters of the webhook payloads (replaced parties do not count). */
@@ -71,7 +69,8 @@ export class DocumentNotificationsService {
     @InjectRepository(DocumentPartyEntity) private readonly parties: Repository<DocumentPartyEntity>,
     private readonly emails: DocumentsEmailsService,
     private readonly webhooks: DocumentsEventsService,
-    private readonly issuer: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly issuer: IssuerProfilesApi,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
     @Optional() @Inject(FILES_API) private readonly storedFiles?: FilesApi,
   ) {}
 
@@ -158,7 +157,7 @@ export class DocumentNotificationsService {
         return;
       }
 
-      const verifyUrl = documentIdShort ? documentVerifyUrl(documentIdShort) : null;
+      const verifyUrl = documentIdShort ? documentVerifyUrl(documentIdShort, this.getFrontendUrl()) : null;
 
       for (const party of await this.activeParties(document)) {
         await this.emails.publishDocumentCompleted({
@@ -222,7 +221,7 @@ export class DocumentNotificationsService {
       ...this.emailInput(document, party),
       pdfStorageKey: document.finalStorageKey,
       documentIdShort,
-      verifyUrl: documentIdShort ? documentVerifyUrl(documentIdShort) : null,
+      verifyUrl: documentIdShort ? documentVerifyUrl(documentIdShort, this.getFrontendUrl()) : null,
     });
   }
 
@@ -240,11 +239,15 @@ export class DocumentNotificationsService {
 
     await this.emails.publishDocumentSignatureRequest({
       ...this.emailInput(document, party),
-      signingUrl: documentSigningUrl(document, party, personalLink ? signingLink : undefined),
+      signingUrl: documentSigningUrl(document, party, this.getFrontendUrl(), personalLink ? signingLink : undefined),
       personalLink: personalLink && Boolean(signingLink?.trim()),
       reminder,
       senderName: this.issuer.getConfig().name?.trim() || 'Decabill',
     });
+  }
+
+  private getFrontendUrl(): string {
+    return this.tenants.getFrontendUrlForTenant(getTenantIdOrDefault());
   }
 
   private emailInput(document: DocumentEntity, party: DocumentPartyEntity): DocumentEmailInput {

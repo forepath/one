@@ -1,7 +1,4 @@
-import type {
-  BillingAuditLogsRepository,
-  TenantsGlobalViewsConfigService,
-} from '@forepath/decabill/backend/feature-billing-manager';
+import type { AuditLogsApi, TenantsApi } from '@decabill/platform-api';
 import type { UsersRepository } from '@forepath/identity/backend';
 import { runWithTenantId } from '@forepath/shared/backend';
 import type { Request } from 'express';
@@ -9,13 +6,13 @@ import type { Request } from 'express';
 import { BillingPackagesAccess } from './billing-packages.access';
 
 describe('BillingPackagesAccess', () => {
-  const create = jest.fn();
+  const log = jest.fn();
   const access = new BillingPackagesAccess(
     {
-      isGlobalViewsAllowedForTenant: (tenant: string) => tenant === 'operator',
-    } as unknown as TenantsGlobalViewsConfigService,
+      isGlobalViewsAllowed: (tenant: string) => tenant === 'operator',
+    } as unknown as TenantsApi,
     { findById: async () => ({ email: 'jane@example.com' }) } as unknown as UsersRepository,
-    { create } as unknown as BillingAuditLogsRepository,
+    { log } as unknown as AuditLogsApi,
   );
 
   it('refuses administrators of a single tenant', () => {
@@ -43,10 +40,9 @@ describe('BillingPackagesAccess', () => {
       ),
     );
 
-    expect(create).toHaveBeenCalledWith(
+    expect(log).toHaveBeenCalledWith(
       expect.objectContaining({
         process: 'packages',
-        tenantId: 'operator',
         userId: 'user-1',
         message: 'Confirmed the package @decabill/acme',
         context: expect.objectContaining({ version: '1.0.0', checksum: 'abc' }),

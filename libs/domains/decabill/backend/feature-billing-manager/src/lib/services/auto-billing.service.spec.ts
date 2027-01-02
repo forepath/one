@@ -25,6 +25,7 @@ describe('AutoBillingService', () => {
   const paymentAttemptsRepository = {
     create: jest.fn(),
   };
+  const tenants = { getFrontendUrlForTenant: () => 'http://localhost:4202' };
   const auditLog = { log: jest.fn() };
   const billingNotificationPublisher = {
     publish: jest.fn(),
@@ -84,6 +85,7 @@ describe('AutoBillingService', () => {
       paymentAttemptsRepository as never,
       factory,
       auditLog as never,
+      tenants as never,
       billingNotificationPublisher as never,
       billingNotificationPublisher as never,
       billingEmailPublisher as never,
@@ -223,6 +225,7 @@ describe('AutoBillingService', () => {
       paymentAttemptsRepository as never,
       factory,
       auditLog as never,
+      tenants as never,
       billingNotificationPublisher as never,
       billingNotificationPublisher as never,
       billingEmailPublisher as never,

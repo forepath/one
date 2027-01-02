@@ -1,4 +1,5 @@
 import { FILE_LOCATIONS } from '@decabill/files-api';
+import { AUDIT_LOGS, ISSUER_PROFILES, PROFILE_LANGUAGES, TENANTS } from '@decabill/platform-api';
 import { BOOKS, BUYER_PROFILES, CURRENCY_USAGE, VAT_ID_JOBS } from '@decabill/tax-currency-api';
 import {
   ADDON_CATALOG,
@@ -59,9 +60,9 @@ import { DnsZonesService } from '../dns/services/dns-zones.service';
 import { LeasedHostnameDnsService } from '../dns/services/leased-hostname-dns.service';
 import { DunningConfigService } from '../dunning/services/dunning-config.service';
 import { AddonEntity } from '../entities/addon.entity';
-import { BillingAuditLogEntity } from '../entities/billing-audit-log.entity';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
+import { EmployeeProfileEntity } from '../entities/employee-profile.entity';
 import { ReservedHostnameEntity } from '../entities/reserved-hostname.entity';
 import { ScriptEntity } from '../entities/script.entity';
 import { ServicePlanEntity } from '../entities/service-plan.entity';
@@ -79,8 +80,8 @@ import { NodeAgentsRepository } from '../node-agents/repositories/node-agents.re
 import { DunningEmailsService } from '../notifications/dunning/dunning-emails.service';
 import { VatIdValidationEnqueueAdapter } from '../queue/vat-id-validation-enqueue.adapter';
 import { AddonsRepository } from '../repositories/addons.repository';
-import { BillingAuditLogsRepository } from '../repositories/billing-audit-logs.repository';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
+import { EmployeeProfilesRepository } from '../repositories/employee-profiles.repository';
 import { ReservedHostnamesRepository } from '../repositories/reserved-hostnames.repository';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -94,11 +95,8 @@ import { AddonModuleRegistryService } from '../services/addon-module-registry.se
 import { AddonNavigationService } from '../services/addon-navigation.service';
 import { AddonOfferingService } from '../services/addon-offering.service';
 import { AddonRuntimeGuardService } from '../services/addon-runtime-guard.service';
-import { BillingAuditLogService } from '../services/billing-audit-log.service';
-import { BillingIssuerConfigService } from '../services/billing-issuer-config.service';
 import { HostnameReservationService } from '../services/hostname-reservation.service';
 import { NodeExecutionService } from '../services/node-execution.service';
-import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
 
 import { AddressEmailsService } from './address-emails.service';
 import { BooksService } from './books.service';
@@ -109,18 +107,22 @@ import { CurrencyUsageService } from './currency-usage.service';
 import { CustomerLanguagesService } from './customer-languages.service';
 import { RegistrarsService } from './domain-registrars/registrars.service';
 import { FileLocationsService } from './file-locations/file-locations.service';
-import { IssuerService } from './issuer.service';
 import { NodeAgentsHostService } from './node-agents-host.service';
 import { PortClaimsService } from './port-claims.service';
+import { ProfileLanguagesService } from './profile-languages.service';
 import { ProvidersService } from './providers.service';
 import { ServiceMeasurementsService } from './service-measurements.service';
-import { TenantViewsService } from './tenant-views.service';
 import { UserConfirmationService } from './user-confirmation.service';
 
 /** The compiler checks that the service offers everything that the host API promises. */
 const offer = <T>(token: AreaToken<T>, service: Type<T>): ExistingProvider => ({
   provide: token,
   useExisting: service,
+});
+/** An area offers it already. The host API keeps its own name for contributors. */
+const forward = <T, S extends T>(token: AreaToken<T>, source: AreaToken<S>): ExistingProvider => ({
+  provide: token,
+  useExisting: source,
 });
 const PLATFORM = [
   offer(SERVICES, SubscriptionItemsRepository),
@@ -132,7 +134,7 @@ const PLATFORM = [
   offer(ADDON_OFFERS, AddonOfferingService),
   offer(ADDON_READINESS, AddonRuntimeGuardService),
   offer(NODE_EXECUTION, NodeExecutionService),
-  offer(AUDIT_LOG, BillingAuditLogService),
+  forward(AUDIT_LOG, AUDIT_LOGS),
   offer(EVENTS, ContributorEventsService),
   offer(ADDRESS_EMAILS, AddressEmailsService),
   offer(CUSTOMER_LANGUAGES, CustomerLanguagesService),
@@ -153,12 +155,13 @@ const PLATFORM = [
   offer(REGISTRARS, RegistrarsService),
   offer(SERVICE_LIFECYCLE, ServiceLifecycleEventsService),
   offer(PORT_CLAIMS, PortClaimsService),
+  offer(PROFILE_LANGUAGES, ProfileLanguagesService),
   offer(METRIC_SAMPLES, MetricSamplesService),
   offer(SERVICE_MEASUREMENTS, ServiceMeasurementsService),
   offer(PROVIDERS, ProvidersService),
   offer(NODE_AGENTS, NodeAgentsHostService),
-  offer(TENANT_VIEWS, TenantViewsService),
-  offer(ISSUER, IssuerService),
+  forward(TENANT_VIEWS, TENANTS),
+  forward(ISSUER, ISSUER_PROFILES),
   offer(FILE_LOCATIONS, FileLocationsService),
   offer(BUYER_PROFILES, BuyerProfilesService),
   offer(BOOKS, BooksService),
@@ -176,12 +179,12 @@ const PLATFORM = [
     TypeOrmModule.forFeature([
       AddonEntity,
       AddonMetricSampleEntity,
-      BillingAuditLogEntity,
       CustomerDnsAccountEntity,
       CustomerProfileEntity,
       CustomerReferenceEntity,
       DnsZoneEntity,
       DnsZoneGrantEntity,
+      EmployeeProfileEntity,
       NodeAgentEntity,
       NodeAgentMetricSampleEntity,
       ReservedHostnameEntity,
@@ -201,9 +204,6 @@ const PLATFORM = [
     AddonOfferingService,
     AddonsRepository,
     AddressEmailsService,
-    BillingAuditLogService,
-    BillingAuditLogsRepository,
-    BillingIssuerConfigService,
     BooksService,
     BuyerProfilesService,
     ContributorEventsService,
@@ -217,6 +217,7 @@ const PLATFORM = [
     DnsZonesRepository,
     DnsZonesService,
     DunningConfigService,
+    EmployeeProfilesRepository,
     HostnameReservationService,
     LeasedHostnameDnsService,
     ReservedHostnamesRepository,
@@ -224,10 +225,10 @@ const PLATFORM = [
     NodeAgentMetricSamplesRepository,
     NodeAgentsHostService,
     NodeAgentsRepository,
+    ProfileLanguagesService,
     ProvidersService,
     RegistrarsService,
     FileLocationsService,
-    IssuerService,
     QuickSearchRecordsService,
     SearchIndexSourcesService,
     ScriptsRepository,
@@ -237,8 +238,6 @@ const PLATFORM = [
     SubscriptionAddonsRepository,
     SubscriptionItemsRepository,
     SubscriptionsRepository,
-    TenantsGlobalViewsConfigService,
-    TenantViewsService,
     UserConfirmationService,
     UsersRepository,
     VatIdValidationEnqueueAdapter,

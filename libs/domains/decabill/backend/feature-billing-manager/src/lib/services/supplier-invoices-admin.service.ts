@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import {
   TaxCategory,
   EinvoiceTaxCategoryCode,
@@ -46,8 +47,6 @@ import { resolvePaymentReceivedAt } from '../utils/resolve-payment-received-at.u
 import { assertSupplierInvoiceDraftEditable } from '../utils/supplier-invoice-mutability.util';
 import { buildSupplierInvoicePdfStorageKey } from '../utils/supplier-invoice-pdf-storage.util';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { ReferenceDocumentsService, sniffReferenceDocumentType } from './reference-documents.service';
 import { SupplierContractsService } from './supplier-contracts.service';
@@ -79,10 +78,10 @@ export class SupplierInvoicesAdminService {
     private readonly supplierContractsService: SupplierContractsService,
     private readonly supplierInvoiceNumberSequencesRepository: SupplierInvoiceNumberSequencesRepository,
     @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
-    private readonly billingIssuerConfigService: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfigService: IssuerProfilesApi,
     private readonly supplierInvoicePdfService: SupplierInvoicePdfService,
     private readonly fileStorage: FileStorageService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly billingNotificationPublisher: PurchasingEventsService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly dataSource: DataSource,

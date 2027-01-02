@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
   TaxCategory,
   type TaxCalculationApi,
@@ -24,7 +25,6 @@ import { OffersEmailsService } from '../../notifications/offers/offers-emails.se
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
 import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
@@ -104,7 +104,7 @@ export class OffersAdminService {
     private readonly usersRepository: UsersRepository,
     @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
     private readonly offerArchiveService: OfferArchiveService,
     private readonly billingNotificationPublisher: OffersEventsService,

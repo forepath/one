@@ -278,6 +278,14 @@
         <source>Verify</source>
         <target>Prüfen</target>
       </trans-unit>
+      <trans-unit id="signing-navigationTitle" datatype="html">
+        <source>Document signing keys and root certificates</source>
+        <target>Signaturschlüssel und Stammzertifikate für Dokumente</target>
+      </trans-unit>
+      <trans-unit id="signing-navigation" datatype="html">
+        <source>Signing keys</source>
+        <target>Signaturschlüssel</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

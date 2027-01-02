@@ -92,6 +92,12 @@
       <trans-unit id="files-verifyTenant" datatype="html">
         <source>Tenant</source>
         </trans-unit>
+      <trans-unit id="files-navigationTitle" datatype="html">
+        <source>File Explorer</source>
+        </trans-unit>
+      <trans-unit id="files-navigation" datatype="html">
+        <source>Files</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

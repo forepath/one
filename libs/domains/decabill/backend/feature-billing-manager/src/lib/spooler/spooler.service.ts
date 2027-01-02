@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import {
   HttpException,
@@ -11,7 +12,6 @@ import {
 
 import { OutputEventsService } from '../notifications/output/output-events.service';
 import type { SpoolJobFailureCode } from '../notifications/output/output-events.types';
-import { BillingAuditLogService } from '../services/billing-audit-log.service';
 import { recordSpoolJobFinished } from '../utils/billing-metrics.utils';
 
 import type { SpoolJobEntity } from './entities/spool-job.entity';
@@ -63,7 +63,7 @@ export class SpoolerService {
 
   constructor(
     private readonly repository: SpoolJobsRepository,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() @Inject(SPOOLER_ENQUEUE) private readonly enqueuePort?: SpoolerEnqueuePort,
     @Optional() private readonly notifications?: OutputEventsService,
   ) {}

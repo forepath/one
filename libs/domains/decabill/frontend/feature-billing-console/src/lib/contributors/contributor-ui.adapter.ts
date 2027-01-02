@@ -7,6 +7,7 @@ import {
   dnsZonePageUi,
   type DecabillNotificationContext,
   type DecabillUi,
+  navigationUi,
   pageTabUi,
   offerPlanFieldsUi,
   orderPlanFieldsUi,
@@ -69,6 +70,7 @@ export function toContributorUiModule(ui: DecabillUi): ContributorUiModule {
   const tasks = listContributions(ui, customerTaskUi);
 
   return {
+    navigation: listContributions(ui, navigationUi),
     lazyTabs: Object.fromEntries(tabs.map(({ id, load }) => [id, { ui, load }])),
     tabLabels: () => Object.fromEntries(tabs.flatMap(({ id, label }) => (label ? [[id, label()]] : []))),
     dnsAccountSections: listContributions(ui, dnsAccountSectionUi).map(({ load }) => ({ ui, load })),

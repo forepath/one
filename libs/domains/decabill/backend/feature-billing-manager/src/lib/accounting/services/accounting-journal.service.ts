@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { BILLING_DEFAULT_LANGUAGE_KEY } from '@decabill/platform-api';
 import { AccountingAccountType } from '@forepath/decabill/backend/util-contributor-host';
 import { resolveOutputLanguage } from '@forepath/shared/backend';
 import { toCents, fromCents } from '@forepath/shared/shared/util-currency';
@@ -7,7 +8,6 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException,
 import { DataSource, EntityManager, In } from 'typeorm';
 
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
-import { BILLING_DEFAULT_LANGUAGE_KEY } from '../../services/billing-output-language.service';
 import {
   AccountingPeriodStatus,
   CounterpartyType,

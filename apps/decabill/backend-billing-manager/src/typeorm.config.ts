@@ -1,8 +1,6 @@
 import {
   AvailabilitySnapshotEntity,
-  BillingSettingsOverrideEntity,
   BackorderEntity,
-  BillingAuditLogEntity,
   AddonEntity,
   AddonMeterEntity,
   ScriptEntity,
@@ -187,7 +185,6 @@ export const typeormConfig: DataSourceOptions = {
   entities: [
     ...AREAS.flatMap(({ entities = [] }) => entities),
     ...CONTRIBUTORS.flatMap(({ entities = [] }) => entities),
-    BillingSettingsOverrideEntity,
     ServiceTypeEntity,
     ServicePlanEntity,
     ServicePlanPriceVariantEntity,
@@ -247,7 +244,6 @@ export const typeormConfig: DataSourceOptions = {
     CollectionCaseEntity,
     CollectionCaseEventEntity,
     SpoolJobOutputEntity,
-    BillingAuditLogEntity,
     OpenPositionEntity,
     ProviderPriceSnapshotEntity,
     BackorderEntity,

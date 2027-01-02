@@ -3,6 +3,7 @@ import { FileStorageScope } from '@forepath/shared/backend/util-file-storage';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Brackets, FindOperator, In, IsNull } from 'typeorm';
 
+import { createTestTenants } from '../../testing/tenants.testing';
 import { JournalEntryKind, JournalLinkRole, JournalSourceType } from '../constants/accounting.constants';
 import { AccountingBankImportEntity } from '../entities/accounting-bank-import.entity';
 import { AccountingBankTransactionEntity } from '../entities/accounting-bank-transaction.entity';
@@ -250,7 +251,7 @@ describe('AccountingAdminService', () => {
   });
 
   describe('scope utilities', () => {
-    const globalViews = { isGlobalViewsAllowedForTenant: jest.fn((tenant: string) => tenant === 'default') };
+    const globalViews = createTestTenants({ isGlobalViewsAllowed: jest.fn((tenant: string) => tenant === 'default') });
 
     it('assertGlobalAccounting refuses tenants without global views', () => {
       runWithTenantId('acme', () => {

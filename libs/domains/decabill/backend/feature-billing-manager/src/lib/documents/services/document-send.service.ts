@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { getTenantIdOrDefault, normalizeOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
@@ -16,8 +17,6 @@ import {
 import { DataSource } from 'typeorm';
 
 import { mapDocumentToSearchDocument } from '../../search/documents/documents-search-document.utils';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import {
   DEFAULT_DOCUMENT_EXPIRY_DAYS,
   DEFAULT_DOCUMENT_REMINDER_FIRST_DAYS,
@@ -139,8 +138,8 @@ export class DocumentSendService {
     @Inject(SIGNING_API) private readonly seal: SigningApi<Buffer>,
     @Inject(FILES_API) private readonly storedFiles: FilesApi,
     private readonly fileStorage: FileStorageService,
-    private readonly auditLog: BillingAuditLogService,
-    private readonly outputLanguage: BillingOutputLanguageService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
     @Optional() @Inject(SEARCH_INDEX) private readonly search?: SearchIndexApi,
   ) {}
 

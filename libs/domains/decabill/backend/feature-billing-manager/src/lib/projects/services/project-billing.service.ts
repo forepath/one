@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import {
   TaxCategory,
   type LineItemInput,
@@ -17,8 +18,6 @@ import { InvoicesEmailsService } from '../../notifications/invoices/invoices-ema
 import { ProjectsEventsService } from '../../notifications/projects/projects-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { EurLimitService } from '../../services/eur-limit.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
@@ -64,14 +63,14 @@ export class ProjectBillingService {
     private readonly billingEmailPublisher: InvoicesEmailsService,
     @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly projectBoardSummary: ProjectBoardSummaryService,
     private readonly projectEffortReportService: ProjectEffortReportService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
     @Optional() private readonly eurLimits?: EurLimitService,
     @Optional() private readonly notifications?: ProjectsEventsService,
     @Optional() private readonly billingTerms?: ProjectBillingTermsService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   async getUnbilledTimeBounds(projectId: string): Promise<ProjectUnbilledTimeBoundsDto> {

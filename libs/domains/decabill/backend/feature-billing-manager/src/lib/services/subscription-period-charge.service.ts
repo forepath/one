@@ -1,5 +1,6 @@
+import { OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { openPositionCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import { type SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
@@ -8,7 +9,6 @@ import { OpenPositionsRepository } from '../repositories/open-positions.reposito
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 
-import { BillingOutputLanguageService } from './billing-output-language.service';
 import { BillingScheduleService } from './billing-schedule.service';
 import { MeterBillingService } from './meter-billing.service';
 import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
@@ -27,7 +27,7 @@ export class SubscriptionPeriodChargeService {
     private readonly billingNotificationPublisher: SubscriptionsEventsService,
     private readonly meterBillingService: MeterBillingService,
     private readonly chargePeriods: SubscriptionChargePeriodService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   /**

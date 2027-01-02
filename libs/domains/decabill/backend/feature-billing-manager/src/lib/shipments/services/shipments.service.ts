@@ -1,7 +1,8 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
 import { CostCenterResolverService } from '../../cost-centers/services/cost-center-resolver.service';
@@ -12,7 +13,6 @@ import { ShippingEmailsService } from '../../notifications/shipping/shipping-ema
 import { toShipmentWebhookPayload } from '../../notifications/shipping/shipping-event-payloads';
 import { ShippingEventsService } from '../../notifications/shipping/shipping-events.service';
 import type { ShippingEventType } from '../../notifications/shipping/shipping-events.types';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { ArticleOrdersService } from '../../shop/services/article-orders.service';
 import {
   DISPATCHED_SHIPMENT_STATUSES,
@@ -54,7 +54,7 @@ export class ShipmentsService {
     private readonly numberSequences: InventoryNumberSequencesRepository,
     private readonly usersRepository: UsersRepository,
     private readonly notifications: ShippingEventsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly articleOrders: ArticleOrdersService,
     private readonly carriers: ShipmentCarriersService,
     @Optional() private readonly emails?: ShippingEmailsService,

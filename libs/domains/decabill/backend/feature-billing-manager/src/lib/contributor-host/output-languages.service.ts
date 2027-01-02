@@ -1,14 +1,14 @@
 import type { OutputLanguages } from '@decabill/notifications-api';
+import { type LanguageCarrier, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import type { OutputLanguage } from '@forepath/shared/backend/util-i18n';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
 import { BILLING_MESSAGES } from '../i18n/billing-messages';
-import { BillingOutputLanguageService, type LanguageCarrier } from '../services/billing-output-language.service';
 
-/** Languages and texts of everything that leaves the application, until the platform is an area of its own. */
+/** Joins the language of the platform with the texts, which still lie together for all areas. */
 @Injectable()
 export class OutputLanguagesService implements OutputLanguages<OutputLanguage> {
-  constructor(private readonly languages: BillingOutputLanguageService) {}
+  constructor(@Inject(OUTPUT_LANGUAGE) private readonly languages: OutputLanguageApi) {}
 
   defaultLanguage(): OutputLanguage {
     return this.languages.defaultLanguage();

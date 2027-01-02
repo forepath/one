@@ -1,4 +1,13 @@
 import {
+  AUDIT_LOGS,
+  type AuditLogsApi,
+  BILLING_DEFAULT_LANGUAGE_KEY,
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
+import {
   localizeTaxNote,
   type TaxCalculationApi,
   TAX_CALCULATION,
@@ -16,13 +25,7 @@ import { parseMarkSentAt, shouldNotify, type MarkDocumentSentDto } from '../../d
 import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import {
-  BILLING_DEFAULT_LANGUAGE_KEY,
-  BillingOutputLanguageService,
-} from '../../services/billing-output-language.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
@@ -65,16 +68,16 @@ export class OfferArchiveService {
     @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly customerProfilesService: CustomerProfilesService,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly offerPdfService: OfferPdfService,
     private readonly billingEmailPublisher: OffersEmailsService,
     private readonly billingNotificationPublisher: OffersEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   /** Output language frozen on archive: the customer's language (profile → tenant default → en). */

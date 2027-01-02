@@ -1,4 +1,4 @@
-import { BillingSettingsOverridesRepository, checkDecabillRegistrations } from '@forepath/decabill/backend';
+import { checkDecabillRegistrations } from '@forepath/decabill/backend';
 import { UserRole, UsersRoles } from '@forepath/identity/backend';
 import { createPackagesArea } from '@forepath/packages';
 import { type ContributorPackages, withProblems } from '@forepath/shared/backend/util-contributor-packages';
@@ -21,7 +21,6 @@ export function createRegistrations(
     application: PACKAGES_APPLICATION,
     packages: withProblems(packages, leftOut),
     access: BillingPackagesAccess,
-    store: BillingSettingsOverridesRepository,
     imports: [BillingPackagesModule],
   });
 

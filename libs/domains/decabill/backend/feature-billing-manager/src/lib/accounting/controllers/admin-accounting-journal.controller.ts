@@ -1,8 +1,10 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { isoToday } from '@forepath/decabill/backend/util-booking-date';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { attachmentDisposition } from '@forepath/shared/backend/util-security';
 import {
+  Inject,
   BadRequestException,
   Body,
   Controller,
@@ -21,7 +23,6 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
-import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import { SpoolViewTenantDto } from '../../spooler/spool-download.dto';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
@@ -61,7 +62,7 @@ interface UploadedReceipt {
 @UseGuards(AccountingEnabledGuard)
 export class AdminAccountingJournalController {
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly admin: AccountingAdminService,
     private readonly journal: AccountingJournalService,
     private readonly reports: AccountingReportsService,

@@ -57,6 +57,24 @@ describe('VersionCheckService', () => {
     expect(findOne).toHaveBeenLastCalledWith({ where: { id: '1' }, select: { id: true, text: true } });
   });
 
+  it('checks a value without a row, whose version the caller reads', async () => {
+    const save = jest.fn(async () => 'saved');
+    const change = (expected: string) =>
+      checks.runValue(
+        { key: 'setting:SMTP_HOST', expected },
+        async () => '0',
+        save,
+        () => ({ value: null }),
+      );
+
+    await expect(change('0')).resolves.toBe('saved');
+    await expect(change('older')).rejects.toMatchObject({
+      response: { code: 'ENTRY_CHANGED', current: { value: null } },
+    });
+    expect(run).toHaveBeenLastCalledWith('setting:SMTP_HOST', expect.any(Function));
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
   it('does not hide other errors of the database', async () => {
     findOne.mockRejectedValueOnce(new Error('connection lost'));
 

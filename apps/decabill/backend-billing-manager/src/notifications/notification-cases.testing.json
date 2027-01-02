@@ -3669,52 +3669,6 @@
       ]
     ],
     [
-      "publishSetting",
-      [
-        "setting.updated",
-        {
-          "key": "key-1",
-          "level": "level-1",
-          "tenantId": "tenantId-1",
-          "isSecret": true
-        }
-      ]
-    ],
-    [
-      "publishSetting",
-      [
-        "setting.updated",
-        {
-          "key": "key-1",
-          "level": "level-1",
-          "isSecret": true
-        }
-      ]
-    ],
-    [
-      "publishSetting",
-      [
-        "setting.deleted",
-        {
-          "key": "key-1",
-          "level": "level-1",
-          "tenantId": "tenantId-1",
-          "isSecret": true
-        }
-      ]
-    ],
-    [
-      "publishSetting",
-      [
-        "setting.deleted",
-        {
-          "key": "key-1",
-          "level": "level-1",
-          "isSecret": true
-        }
-      ]
-    ],
-    [
       "publishServicePlanPriceRecalculated",
       [
         {

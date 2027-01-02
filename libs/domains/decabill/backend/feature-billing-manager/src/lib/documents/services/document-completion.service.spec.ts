@@ -280,6 +280,7 @@ async function setup(language: 'en' | 'de' = 'de') {
     signing as never,
     notifications as never,
     auditLog as never,
+    { getFrontendUrlForTenant: () => 'http://localhost:4202' } as never,
     search as never,
   );
 

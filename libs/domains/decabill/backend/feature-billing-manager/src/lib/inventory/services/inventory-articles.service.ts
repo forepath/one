@@ -1,13 +1,13 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { parseSerialNumberInput } from '@forepath/shared/shared/util-barcode';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { Inject, BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
 import { toArticleWebhookPayload } from '../../notifications/inventory/inventory-event-payloads';
 import { InventoryEventsService } from '../../notifications/inventory/inventory-events.service';
 import { SupplierProfilesRepository } from '../../repositories/supplier-profiles.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CatalogPricesService } from '../../services/catalog-prices.service';
 import { InventoryReservationService } from '../../shop/services/inventory-reservation.service';
 import { INVENTORY_SERIALS_PER_MOVEMENT_MAX, InventoryMovementReason } from '../constants/inventory.constants';
@@ -48,7 +48,7 @@ export class InventoryArticlesService {
     private readonly supplierProfilesRepository: SupplierProfilesRepository,
     private readonly movementsService: InventoryMovementsService,
     private readonly realtime: InventoryRealtimeNotifier,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly notifications: InventoryEventsService,
     private readonly reservations: InventoryReservationService,
     private readonly catalogPrices: CatalogPricesService,

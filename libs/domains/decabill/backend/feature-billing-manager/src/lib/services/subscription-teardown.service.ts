@@ -1,10 +1,11 @@
+import { OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import {
   CUSTOMER_CLOUD_TEARDOWN_MAX_ATTEMPTS,
   isDomainProvider,
   resolveItemProvider as resolveSubscriptionItemProvider,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { openPositionCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { CustomerCloudAccountNoticesService } from '../cloud-accounts/services/customer-cloud-account-notices.service';
 import {
@@ -28,7 +29,6 @@ import { SubscriptionShopService } from '../shop/services/subscription-shop.serv
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
-import { BillingOutputLanguageService } from './billing-output-language.service';
 import { CustomerBillingLockService } from './customer-billing-lock.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
@@ -65,7 +65,7 @@ export class SubscriptionTeardownService {
     @Optional() private readonly subscriptionShipping?: SubscriptionShippingService,
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
     @Optional() private readonly nodeAgentAdmin?: NodeAgentAdminService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
     @Optional() private readonly leasedHostnameDns?: LeasedHostnameDnsService,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
     @Optional() private readonly cloudAccountNotices?: CustomerCloudAccountNoticesService,

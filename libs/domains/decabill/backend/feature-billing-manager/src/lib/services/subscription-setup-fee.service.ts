@@ -1,12 +1,11 @@
+import { OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { minBillableAmount, openPositionCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import { OpenPositionsRepository, SETUP_FEE_ADJUSTMENT_KIND } from '../repositories/open-positions.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
-
-import { BillingOutputLanguageService } from './billing-output-language.service';
 
 /** Records the setup fees of a subscription and its add-ons, each once, as own lines of the next invoice. */
 @Injectable()
@@ -14,7 +13,7 @@ export class SubscriptionSetupFeeService {
   constructor(
     private readonly openPositions: OpenPositionsRepository,
     private readonly subscriptionAddons: SubscriptionAddonsRepository,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   /** Safe to repeat: every fee has its own key. Add-ons that failed to start are not charged. */

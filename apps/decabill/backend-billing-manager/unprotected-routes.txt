@@ -45,7 +45,6 @@ DELETE /admin/billing/invoices/:invoiceRefId
 DELETE /admin/billing/offers/:id
 DELETE /admin/billing/projects/:id
 DELETE /admin/billing/promotions/:id
-DELETE /admin/billing/settings/:settingKey
 DELETE /admin/billing/shipments/:id
 DELETE /admin/billing/shipping-zones/:id
 DELETE /admin/billing/subscriptions/:id/meter-entries/:entryId
@@ -638,7 +637,6 @@ PUT /admin/billing/dunning/customers/:userId/block
 PUT /admin/billing/dunning/levels
 PUT /admin/billing/offers/:id
 PUT /admin/billing/promotions/:id
-PUT /admin/billing/settings/:settingKey
 PUT /admin/billing/shipping-zones/:id
 PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/alert-manager/rules/:ruleId
 PUT /admin/billing/subscriptions/:subscriptionId/items/:itemId/alert-manager/rules/:ruleId/enabled

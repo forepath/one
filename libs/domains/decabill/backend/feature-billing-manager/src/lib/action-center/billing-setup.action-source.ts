@@ -1,3 +1,4 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import {
   limitActionCenterSql,
   type ActionCenterSqlRunner,
@@ -12,18 +13,17 @@ import {
   type ActionCenterGroupDraft,
   type ActionCenterSource,
 } from '@forepath/shared/backend';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { AccountingBooksCurrencyService } from '../accounting/services/accounting-books-currency.service';
 import { AccountingConfigService } from '../accounting/services/accounting-config.service';
 import { DatevExportConfigService } from '../services/datev-export-config.service';
-import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
 import { parseBooleanEnv } from '../utils/datev-format.util';
 
 import { DECABILL_ACTION_TYPES as T } from './decabill-action-center.types';
 
-/** Issuer fields every invoice needs (`BillingIssuerConfigService.assertConfigured`). */
+/** Issuer fields every invoice needs (`ISSUER_PROFILES.assertConfigured`). */
 const ISSUER_REQUIRED_SETTINGS = [
   'BILLING_ISSUER_NAME',
   'BILLING_ISSUER_VAT_ID',
@@ -69,7 +69,7 @@ export class BillingSetupActionSource implements ActionCenterSource {
     dataSource: DataSource,
     private readonly accountingConfig: AccountingConfigService,
     private readonly datevConfig: DatevExportConfigService,
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     @Optional() private readonly booksCurrency?: AccountingBooksCurrencyService,
   ) {
     this.sql = limitActionCenterSql(dataSource);
@@ -77,7 +77,7 @@ export class BillingSetupActionSource implements ActionCenterSource {
 
   async collect(context: ActionCenterCollectContext): Promise<ActionCenterGroupDraft[]> {
     const tenantId = context.scopeKey;
-    const global = this.globalViews.isGlobalViewsAllowedForTenant(tenantId);
+    const global = this.globalViews.isGlobalViewsAllowed(tenantId);
     const accountingRequested = parseBooleanEnv('BILLING_ACCOUNTING_ENABLED', false);
     const accountingMissing = this.accountingConfig
       .getMissingCorePrerequisites()

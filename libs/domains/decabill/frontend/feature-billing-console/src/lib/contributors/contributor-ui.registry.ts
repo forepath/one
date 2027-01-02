@@ -5,7 +5,7 @@ import type {
   ServiceKind,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { contributorPageLink } from '@forepath/decabill/frontend/util-contributor-host';
-import type { SettingsAdminLabels } from '@forepath/shared/frontend/feature-settings';
+import { mergeSettingsLabels, type SettingsLabels } from '@forepath/shared/frontend/util-contributor-ui';
 
 import type {
   DecabillNotificationContext,
@@ -257,11 +257,14 @@ export function contributorAreaRows(
 
 /** Host settings labels plus the labels contributors bring for their own settings (host labels win). */
 export function withContributorSettingLabels(
-  labels: SettingsAdminLabels,
+  labels: SettingsLabels,
   modules: readonly ContributorUiModule[],
-): SettingsAdminLabels {
+): SettingsLabels {
   return {
-    ...labels,
+    ...mergeSettingsLabels(
+      labels,
+      modules.map(({ settingLabels }) => ({ labels: { settings: settingLabels ?? {} } })),
+    ),
     ...(labels.categoryFallback
       ? {
           categoryFallback: (id, settings) => {
@@ -275,7 +278,6 @@ export function withContributorSettingLabels(
           },
         }
       : {}),
-    settings: Object.assign({}, ...modules.map((module) => module.settingLabels ?? {}), labels.settings),
   };
 }
 

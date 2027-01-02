@@ -1,0 +1,27 @@
+{
+  "name": "@forepath/settings-console",
+  "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "dependencies": {
+    "@angular/common": "22.2.7",
+    "@angular/core": "22.2.7",
+    "@angular/forms": "22.2.7",
+    "@angular/router": "22.2.7",
+    "@forepath/settings-api": "*",
+    "@forepath/shared/frontend/ui-components": "*",
+    "@forepath/shared/frontend/util-contributor-ui": "*",
+    "@ngrx/effects": "22.0.1",
+    "@ngrx/store": "22.0.1",
+    "rxjs": "7.8.2"
+  }
+}

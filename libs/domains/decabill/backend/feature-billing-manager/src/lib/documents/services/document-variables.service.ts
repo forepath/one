@@ -1,14 +1,18 @@
 import {
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
+import {
   getTenantIdOrDefault,
   normalizeOutputLanguage,
   outputFormatter,
   type OutputLanguage,
 } from '@forepath/shared/backend';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { DocumentLinkType, DocumentPartyKind, DocumentPartyStatus } from '../constants/document.constants';
 import type { DocumentLinkEntity } from '../entities/document-link.entity';
 import type { DocumentPartyEntity } from '../entities/document-party.entity';
@@ -49,8 +53,8 @@ function personName(row: Row | undefined): string | undefined {
 export class DocumentVariablesService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly issuerConfig: BillingIssuerConfigService,
-    private readonly outputLanguage: BillingOutputLanguageService,
+    @Inject(ISSUER_PROFILES) private readonly issuerConfig: IssuerProfilesApi,
+    @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
     private readonly parties: DocumentPartiesRepository,
     private readonly links: DocumentLinksRepository,
   ) {}

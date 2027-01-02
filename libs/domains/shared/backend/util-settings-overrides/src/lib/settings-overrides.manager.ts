@@ -20,7 +20,7 @@ import {
 
 /** Persistence of override rows (values are encrypted at rest by the entity transformer). */
 export interface SettingsOverridesStore {
-  findAll(): Promise<SettingsOverrideRecord[]>;
+  listAll(): Promise<SettingsOverrideRecord[]>;
   upsert(record: SettingsOverrideRecord, updatedByUserId?: string | null): Promise<void>;
   remove(scopeKey: string, settingKey: string): Promise<boolean>;
 }
@@ -102,7 +102,7 @@ export class SettingsOverridesManager {
   }
 
   async reload(): Promise<void> {
-    replaceSettingsOverrides(await this.store.findAll());
+    replaceSettingsOverrides(await this.store.listAll());
   }
 
   /** Reloads outside the interval; keeps the current overrides when the store cannot be read. */

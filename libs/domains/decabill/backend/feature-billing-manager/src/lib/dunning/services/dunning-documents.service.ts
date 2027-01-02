@@ -1,4 +1,10 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import {
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import type { CollectionCaseData } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
@@ -12,8 +18,6 @@ import type { DocumentSettlementEntity } from '../../entities/document-settlemen
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from '../../services/invoice-pdf-template.service';
 import { InvoicePdfService } from '../../services/invoice-pdf.service';
@@ -63,12 +67,12 @@ export class DunningDocumentsService {
     private readonly htmlRenderer: InvoicePdfHtmlRendererService,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
-    private readonly issuerConfig: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly issuerConfig: IssuerProfilesApi,
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly noticesRepository: DunningNoticesRepository,
     private readonly invoiceService: InvoiceService,
     private readonly invoicePdfService: InvoicePdfService,
-    private readonly outputLanguage: BillingOutputLanguageService,
+    @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
     @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 

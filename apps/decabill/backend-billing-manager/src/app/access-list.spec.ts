@@ -49,9 +49,12 @@ describe('access to the application', () => {
   });
 
   it('also knows it for the other ways to sign in', async () => {
-    const { createBillingOidcAuthModule, createBillingSamlAuthModule } = await import('@forepath/decabill/backend');
+    const { createBillingOidcAuthModule, createBillingSamlAuthModule } = await import('../sign-in/sign-in.modules');
 
-    for (const module of [createBillingOidcAuthModule(), createBillingSamlAuthModule()]) {
+    for (const module of [
+      createBillingOidcAuthModule(billingPatScopes()),
+      createBillingSamlAuthModule(billingPatScopes()),
+    ]) {
       const { routes, live } = await collectAccess(module);
 
       expect(routes.length).toBeGreaterThan(5);
@@ -100,7 +103,7 @@ describe('access to the application', () => {
   describe('roles', () => {
     /** Managers may not change the settings of a tenant, nor the records of employees, nor see the queues and packages. */
     const adminOnly =
-      /^(AdminBillingSettings|AdminEmployeeProfiles|AdminSigningKeys|IdentityApps|McpSettings|Packages|Queues)Controller\./;
+      /^(AdminEmployeeProfiles|AdminSigningKeys|IdentityApps|McpSettings|Packages|Queues|Settings)Controller\./;
     const gated = () =>
       access.routes.filter(({ roles }) => roles.includes(UserRole.ADMIN) || roles.includes(UserRole.MANAGER));
 

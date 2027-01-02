@@ -29,6 +29,7 @@ import { DnsProviderFactory } from '../dns/providers/dns-provider.factory';
 import { CollectionProviderFactory } from '../dunning/collection-providers/collection-provider.factory';
 import { BILLING_NOTIFICATION_EVENTS } from '../notifications/billing-notification.events';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
+import { PLATFORM_CONTRIBUTIONS } from '../platform-contributions/platform-contributions.constants';
 import { PostalProviderFactory } from '../postal-providers/postal-provider.factory';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
@@ -84,7 +85,7 @@ export function checkDecabillRegistrations(
 
   return checkRegistrations({
     application: DECABILL_APPLICATION,
-    builtIn,
+    builtIn: [...builtIn, ...PLATFORM_CONTRIBUTIONS],
     external,
     hostScopes: BILLING_PAT_SCOPES,
     hostEvents: BILLING_NOTIFICATION_EVENTS,

@@ -1,4 +1,12 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import {
+  AUDIT_LOGS,
+  type AuditLogsApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+  TENANTS,
+  type TenantsApi,
+} from '@decabill/platform-api';
 import { SIGNING_API, type SignerKeyRecord, SigningKeyOwnerType, type SigningApi } from '@decabill/signing-api';
 import {
   getTenantIdOrDefault,
@@ -12,9 +20,6 @@ import { BadRequestException, ConflictException, Inject, Injectable, Logger, Not
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { EmployeeProfilesRepository } from '../../repositories/employee-profiles.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
-import { resolveTenantFrontendBaseUrl } from '../../utils/tenant-frontend-url.utils';
 import {
   DEFAULT_DOCUMENT_EXPIRY_DAYS,
   DocumentEventType,
@@ -119,8 +124,9 @@ export class DocumentSigningService {
     private readonly externalSigners: ExternalSignersRepository,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFiles: FilesApi,
-    private readonly outputLanguage: BillingOutputLanguageService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
     private readonly customerProfiles: CustomerProfilesRepository,
     private readonly employeeProfiles: EmployeeProfilesRepository,
   ) {}
@@ -782,7 +788,7 @@ export class DocumentSigningService {
     party.accessTokenHash = hashSigningToken(token);
     party.accessTokenExpiresAt = document.expiresAt ?? new Date(now.getTime() + DEFAULT_DOCUMENT_EXPIRY_DAYS * DAY_MS);
 
-    return `${resolveTenantFrontendBaseUrl(getTenantIdOrDefault())}/sign/${token}`;
+    return `${this.tenants.getFrontendUrlForTenant(getTenantIdOrDefault())}/sign/${token}`;
   }
 
   private async afterAdvance(

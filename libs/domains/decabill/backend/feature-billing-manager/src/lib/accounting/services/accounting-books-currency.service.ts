@@ -1,3 +1,4 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { runWithTenantId } from '@forepath/shared/backend';
 import {
   getEnvironmentSettingValue,
@@ -5,9 +6,14 @@ import {
   resolveSettingValue,
   type SettingsLevel,
 } from '@forepath/shared/backend/util-settings-overrides';
-import { BadRequestException, ConflictException, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
-
-import { BillingTenantService } from '../../services/billing-tenant.service';
+import {
+  Inject,
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  OnApplicationBootstrap,
+} from '@nestjs/common';
 
 import { AccountingConfigService } from './accounting-config.service';
 
@@ -92,7 +98,7 @@ export class AccountingBooksCurrencyService implements OnApplicationBootstrap {
 
   constructor(
     private readonly config: AccountingConfigService,
-    private readonly tenants: BillingTenantService,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
   ) {}
 
   onApplicationBootstrap(): void {

@@ -5,6 +5,7 @@ import { runWithTenantId } from '@forepath/shared/backend';
 import { FileStorageScope } from '@forepath/shared/backend/util-file-storage';
 import { NotFoundException } from '@nestjs/common';
 
+import { createTestTenants } from '../../testing/tenants.testing';
 import type { SpoolJobEntity } from '../entities/spool-job.entity';
 import { SpoolPermanentError } from '../spool-kind-handler.interface';
 
@@ -16,7 +17,8 @@ import {
 } from './download.spool-handlers';
 
 const job = (payload: Record<string, unknown>) => ({ payload }) as unknown as SpoolJobEntity;
-const views = (allowed: string[]) => ({ isGlobalViewsAllowedForTenant: (t: string) => allowed.includes(t) }) as never;
+const views = (allowed: string[]) =>
+  createTestTenants({ isGlobalViewsAllowed: (t: string) => allowed.includes(t) }) as never;
 const INVOICE = '11111111-1111-4111-8111-111111111111';
 
 describe('download spool handlers', () => {

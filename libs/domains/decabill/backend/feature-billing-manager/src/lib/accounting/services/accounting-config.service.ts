@@ -1,9 +1,9 @@
+import { ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import { vatAccountingCurrency } from '@decabill/tax-currency-api';
 import type { AccountingCountryProfile } from '@forepath/decabill/backend/util-contributor-host';
 import { createSettingsScopedCache } from '@forepath/shared/backend/util-settings-overrides';
-import { Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/common';
 
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
 import { parseBooleanEnv } from '../../utils/datev-format.util';
 import { AccountingMethod, VatBasis } from '../constants/accounting.constants';
 import { AccountingCountriesService } from '../profiles/accounting-countries.service';
@@ -82,7 +82,7 @@ export class AccountingConfigService implements OnModuleInit {
   private readonly state = createSettingsScopedCache(() => this.compute());
 
   constructor(
-    private readonly issuerConfig: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly issuerConfig: IssuerProfilesApi,
     private readonly countries: AccountingCountriesService,
   ) {}
 
@@ -105,7 +105,7 @@ export class AccountingConfigService implements OnModuleInit {
   }
 
   private compute(): { config: AccountingConfig; missingCore: string[] } {
-    const issuer = this.issuerConfig.getConfig() ?? ({} as ReturnType<BillingIssuerConfigService['getConfig']>);
+    const issuer = this.issuerConfig.getConfig() ?? ({} as ReturnType<IssuerProfilesApi['getConfig']>);
     const country = (process.env.BILLING_ACCOUNTING_COUNTRY ?? issuer.country ?? 'DE').trim().toUpperCase() || 'DE';
     const profile = this.countries.getProfile(country);
     const fiscalYearStartMonth = envInt(

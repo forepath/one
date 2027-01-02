@@ -1,4 +1,14 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import {
+  DEFAULT_DOCUMENT_BRANDING,
+  DOCUMENT_BRANDING,
+  type DocumentBranding,
+  type DocumentBrandingApi,
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
@@ -13,13 +23,6 @@ import {
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
-import {
-  type BillingDocumentBranding,
-  BillingDocumentBrandingConfigService,
-  DEFAULT_DOCUMENT_BRANDING,
-} from '../../services/billing-document-branding-config.service';
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { loadInventoryMovementPdfTemplate } from '../../templates/inventory-movement-pdf-template.loader';
 import {
@@ -108,7 +111,7 @@ export interface InventoryMovementPdfViewModel {
   signatureRight: string;
   authenticityShortSha?: string;
   /** Logo and accent color (`BILLING_DOCUMENT_*`). */
-  branding: BillingDocumentBranding;
+  branding: DocumentBranding;
 }
 
 /**
@@ -143,9 +146,9 @@ export class InventoryMovementPdfService {
     private readonly htmlRenderer: InvoicePdfHtmlRendererService,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
-    private readonly outputLanguage: BillingOutputLanguageService,
-    @Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
+    @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
+    @Optional() @Inject(DOCUMENT_BRANDING) private readonly brandingConfig?: DocumentBrandingApi,
     @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 

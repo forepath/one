@@ -1,0 +1,9 @@
+.setting-control__color {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+
+  .form-control-color {
+    flex: 0 0 auto;
+  }
+}

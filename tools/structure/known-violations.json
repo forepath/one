@@ -1,12 +1,12 @@
 {
   "libs/domains/agenstra/backend/feature-agent-controller": {
     "circle": 5,
-    "constant outside constants/": 81,
+    "constant outside constants/": 80,
     "enum": 24,
-    "environment variable": 72,
+    "environment variable": 71,
     "file too long": 32,
     "helper not named .utils.ts": 3,
-    "missing test": 45
+    "missing test": 44
   },
   "libs/domains/agenstra/backend/feature-agent-manager": {
     "constant outside constants/": 49,
@@ -58,12 +58,12 @@
   },
   "libs/domains/decabill/backend/feature-billing-manager": {
     "circle": 10,
-    "constant outside constants/": 219,
+    "constant outside constants/": 215,
     "enum": 107,
-    "environment variable": 154,
+    "environment variable": 134,
     "file too long": 91,
-    "helper not named .utils.ts": 72,
-    "missing test": 219
+    "helper not named .utils.ts": 71,
+    "missing test": 217
   },
   "libs/domains/decabill/backend/feature-node-agent": {
     "constant outside constants/": 5,
@@ -85,9 +85,9 @@
   },
   "libs/domains/decabill/frontend/feature-billing-console": {
     "constant outside constants/": 123,
-    "file too long": 73,
+    "file too long": 71,
     "helper not named .utils.ts": 41,
-    "missing test": 92,
+    "missing test": 91,
     "old @Input or @Output": 52
   },
   "libs/domains/decabill/frontend/feature-landingpage": {
@@ -251,10 +251,6 @@
     "constant outside constants/": 12,
     "missing test": 7
   },
-  "libs/domains/shared/frontend/data-access-settings": {
-    "constant outside constants/": 1,
-    "missing test": 3
-  },
   "libs/domains/shared/frontend/data-access-updates": {
     "constant outside constants/": 1,
     "missing test": 1
@@ -274,10 +270,6 @@
   "libs/domains/shared/frontend/feature-notification-center": {
     "constant outside constants/": 3,
     "missing test": 4
-  },
-  "libs/domains/shared/frontend/feature-settings": {
-    "constant outside constants/": 2,
-    "file too long": 1
   },
   "libs/domains/shared/frontend/feature-updates": {
     "constant outside constants/": 1,

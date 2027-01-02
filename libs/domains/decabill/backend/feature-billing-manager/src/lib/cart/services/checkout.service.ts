@@ -1,6 +1,8 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import type { UserInfoFromRequest } from '@forepath/decabill/backend/util-billing-access';
 import { assertPatScopes } from '@forepath/identity/backend';
 import {
+  Inject,
   BadRequestException,
   ConflictException,
   HttpException,
@@ -14,7 +16,6 @@ import { PROMOTION_INVALID_CODE_MESSAGE } from '../../constants/promotion.consta
 import { DunningOrderGateService } from '../../dunning/services/dunning-order-gate.service';
 import { SubscriptionStatus } from '../../entities/subscription.entity';
 import { ShopEventsService } from '../../notifications/shop/shop-events.service';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { CustomerReferencesService } from '../../services/customer-references.service';
 import { PromotionValidationService } from '../../services/promotion-validation.service';
@@ -78,7 +79,7 @@ export class CheckoutService {
     private readonly subscriptionService: SubscriptionService,
     private readonly promotionValidation: PromotionValidationService,
     private readonly notifications: ShopEventsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() private readonly customerReferences?: CustomerReferencesService,
   ) {}
 

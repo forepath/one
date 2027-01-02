@@ -1,6 +1,7 @@
 import { defineUiContributionType } from '@forepath/shared/frontend/util-contributor-ui';
 
 import type { ServiceChartLinesUi } from '../types/chart-lines.types';
+import type { NavigationPart } from '../types/console-navigation.types';
 import type { ContributorOfferUi } from '../types/contributor-offer.types';
 import type { CustomerTaskPresenters } from '../types/customer-task.types';
 import type { DnsAccountSectionUi, DnsZonePageUi } from '../types/dns-pages.types';
@@ -26,3 +27,5 @@ export const contributorOfferUi = defineUiContributionType<ContributorOfferUi>('
 export const orderPlanFieldsUi = defineUiContributionType<OrderPlanFieldsUi>('decabill.order-plan-fields');
 /** The fields of a line in an offer for plans of one kind of service. */
 export const offerPlanFieldsUi = defineUiContributionType<OfferPlanFieldsUi>('decabill.offer-plan-fields');
+/** Pages of an area in the sidebar. Contributors use `routes`, which also check who may see them. */
+export const navigationUi = defineUiContributionType<() => NavigationPart>('decabill.navigation');

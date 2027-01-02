@@ -8877,6 +8877,11 @@ paths:
           in: path
           required: true
           schema: { type: string }
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` of the setting as the caller has read it. Without the header nothing is compared.
       requestBody:
         required: true
         content:
@@ -8896,6 +8901,8 @@ paths:
           description: Admin access required
         '404':
           description: Unknown setting
+        '409':
+          description: Somebody else has changed the setting in the meantime (`code` is `ENTRY_CHANGED`, `current` is the setting as it is now). Nothing is saved.
     delete:
       tags: [Admin]
       summary: Reset one setting to its default (removes the override)
@@ -8907,6 +8914,11 @@ paths:
           in: path
           required: true
           schema: { type: string }
+        - name: X-Entry-Version
+          in: header
+          required: false
+          schema: { type: string }
+          description: Field `version` of the setting as the caller has read it. Without the header nothing is compared.
       responses:
         '200':
           description: Setting after the reset
@@ -8918,6 +8930,8 @@ paths:
           description: Admin access required
         '404':
           description: Unknown setting
+        '409':
+          description: Somebody else has changed the setting in the meantime (`code` is `ENTRY_CHANGED`, `current` is the setting as it is now). Nothing is saved.
   /clients/{id}/agents/{agentId}/egress:
     get:
       summary: Get agent egress guard details
@@ -9854,6 +9868,7 @@ components:
           hasInheritedValue,
           inheritedSource,
           effectiveSource,
+          version,
         ]
       properties:
         key:
@@ -9920,6 +9935,9 @@ components:
         inheritedSource: { type: string, enum: [global, environment, default] }
         effectiveSource:
           { type: string, enum: [tenant, global, environment, default] }
+        version:
+          type: string
+          description: Changes with the override of this level, `0` without one. Send it back in `X-Entry-Version` to save or reset.
     SettingsOverviewResponse:
       type: object
       required:

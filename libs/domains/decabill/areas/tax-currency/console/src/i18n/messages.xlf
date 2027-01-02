@@ -149,6 +149,12 @@
       <trans-unit id="tax-currency-to" datatype="html">
         <source>To</source>
       </trans-unit>
+      <trans-unit id="tax-currency-navigationTitle" datatype="html">
+        <source>Exchange rates</source>
+      </trans-unit>
+      <trans-unit id="tax-currency-navigation" datatype="html">
+        <source>Exchange rates</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

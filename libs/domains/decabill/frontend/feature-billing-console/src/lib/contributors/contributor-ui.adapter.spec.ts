@@ -7,6 +7,7 @@ import {
   defineDecabillContributorUi,
   dnsAccountSectionUi,
   dnsZonePageUi,
+  navigationUi,
   offeredServiceUi,
   pageTabUi,
   offerPlanFieldsUi,
@@ -28,6 +29,7 @@ class ZonePage {
 }
 
 describe('toContributorUiModule', () => {
+  const listPages = jest.fn();
   const loadTab = jest.fn();
   const loadSection = jest.fn();
   const loadLines = jest.fn();
@@ -49,8 +51,12 @@ describe('toContributorUiModule', () => {
         load: async () => pageRoutes,
       },
     ],
-    notices: () => ({ events: { 'sample.done': { title: 'Done' } }, codes: { 'sample.old': { title: 'Old' } } }),
+    notices: () => ({
+      events: { 'sample.done': { title: 'Done', message: 'The sample is done' } },
+      codes: { 'sample.old': { title: 'Old', message: 'The sample is old' } },
+    }),
     contributes: [
+      navigationUi(listPages),
       serviceTabUi({ id: 'sample', label: () => 'Sample tab', load: loadTab }),
       serviceTabUi({ id: 'plain', load: loadTab }),
       dnsAccountSectionUi({ load: loadSection }),
@@ -65,6 +71,10 @@ describe('toContributorUiModule', () => {
   });
   const module = toContributorUiModule(ui);
   const pagesOf = (id: string): readonly ContributorPage[] => [module.pages?.[id] ?? []].flat();
+
+  it('passes the pages in the sidebar on', () => {
+    expect(toContributorUiModule(ui).navigation).toEqual([listPages]);
+  });
 
   it('keeps tabs unloaded and uses the label of the backend when there is none', () => {
     expect(module.lazyTabs).toEqual({ sample: { ui, load: loadTab }, plain: { ui, load: loadTab } });

@@ -1,12 +1,13 @@
+import type { TenantsApi } from '@decabill/platform-api';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 
-import type { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
+import { createTestTenants } from '../../testing/tenants.testing';
 
 import { resolveCostCenterReadScope, resolveCostCenterWriteTenant } from './cost-center-scope.util';
 
 const views = (allowed: string[]) =>
-  ({ isGlobalViewsAllowedForTenant: (t: string) => allowed.includes(t) }) as unknown as TenantsGlobalViewsConfigService;
+  createTestTenants({ isGlobalViewsAllowed: (t: string) => allowed.includes(t) }) as unknown as TenantsApi;
 
 describe('cost center scope', () => {
   it('reads the request tenant by default', () => {

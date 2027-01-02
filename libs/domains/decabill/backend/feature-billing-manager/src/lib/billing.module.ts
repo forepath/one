@@ -115,7 +115,6 @@ import { BillingContributorHostModule } from './contributors/billing-contributor
 import { AddonsController } from './controllers/addons.controller';
 import { AdminActionCenterController } from './controllers/admin-action-center.controller';
 import { AdminBackordersController } from './controllers/admin-backorders.controller';
-import { AdminBillingSettingsController } from './controllers/admin-billing-settings.controller';
 import { AdminBillingController } from './controllers/admin-billing.controller';
 import { AdminCatalogPricesController } from './controllers/admin-catalog-prices.controller';
 import { AdminCustomerAutoBillingController } from './controllers/admin-customer-auto-billing.controller';
@@ -244,8 +243,6 @@ import { AddonMeterEntity } from './entities/addon-meter.entity';
 import { AddonEntity } from './entities/addon.entity';
 import { AvailabilitySnapshotEntity } from './entities/availability-snapshot.entity';
 import { BackorderEntity } from './entities/backorder.entity';
-import { BillingAuditLogEntity } from './entities/billing-audit-log.entity';
-import { BillingSettingsOverrideEntity } from './entities/billing-settings-override.entity';
 import { CatalogPriceEntity } from './entities/catalog-price.entity';
 import { ContributorJobRunEntity } from './entities/contributor-job-run.entity';
 import { CustomerNumberSequenceEntity } from './entities/customer-number-sequence.entity';
@@ -340,8 +337,10 @@ import { ServiceLifecycleHandlerService } from './lifecycle/services/service-lif
 import { AddonMetricSampleEntity } from './metrics/addon-metric-sample.entity';
 import { AddonMetricSamplesRepository } from './metrics/addon-metric-samples.repository';
 import { AddonMetricsCollectorService } from './metrics/addon-metrics-collector.service';
+import { METRICS_COLLECTORS } from './metrics/collectors/metrics-collectors.constants';
 import { AdminServiceMetricsController, ServiceMetricsController } from './metrics/service-metrics.controller';
 import { ServiceMetricsService } from './metrics/service-metrics.service';
+import { TenantGaugesService } from './metrics/tenant-gauges.service';
 import { AddonOfferingModule } from './modules/addon-offering.module';
 import { billingActionCenterModule } from './modules/billing-action-center.module';
 import { BillingIdentityEmailBridgeModule } from './modules/billing-identity-email-bridge.module';
@@ -450,8 +449,6 @@ import { AddonMetersRepository } from './repositories/addon-meters.repository';
 import { AddonsRepository } from './repositories/addons.repository';
 import { AvailabilitySnapshotsRepository } from './repositories/availability-snapshots.repository';
 import { BackordersRepository } from './repositories/backorders.repository';
-import { BillingAuditLogsRepository } from './repositories/billing-audit-logs.repository';
-import { BillingSettingsOverridesRepository } from './repositories/billing-settings-overrides.repository';
 import { CatalogPricesRepository } from './repositories/catalog-prices.repository';
 import { ContributorJobRunsRepository } from './repositories/contributor-job-runs.repository';
 import { CustomerNumberSequencesRepository } from './repositories/customer-number-sequences.repository';
@@ -514,16 +511,10 @@ import { AvailabilityService } from './services/availability.service';
 import { BackorderRetryJobHandler } from './services/backorder-retry.job-handler';
 import { BackorderService } from './services/backorder.service';
 import { BillingAdminService } from './services/billing-admin.service';
-import { BillingAuditLogService } from './services/billing-audit-log.service';
-import { BillingDocumentBrandingConfigService } from './services/billing-document-branding-config.service';
 import { BillingDocumentTermsConfigService } from './services/billing-document-terms-config.service';
-import { BillingIssuerConfigService } from './services/billing-issuer-config.service';
 import { BillingMetricsCollectorService } from './services/billing-metrics-collector.service';
-import { BillingOutputLanguageService } from './services/billing-output-language.service';
 import { BillingScheduleService } from './services/billing-schedule.service';
-import { BillingSettingsService } from './services/billing-settings.service';
 import { BillingStatisticsQueryService } from './services/billing-statistics-query.service';
-import { BillingTenantService } from './services/billing-tenant.service';
 import { CancellationPolicyService } from './services/cancellation-policy.service';
 import { CatalogPriceViewsService } from './services/catalog-price-views.service';
 import { CatalogPricesService } from './services/catalog-prices.service';
@@ -635,7 +626,6 @@ import { SupplierInvoicePdfService } from './services/supplier-invoice-pdf.servi
 import { SupplierInvoicesAdminService } from './services/supplier-invoices-admin.service';
 import { SupplierProfilesAdminService } from './services/supplier-profiles-admin.service';
 import { SupplierProfilesService } from './services/supplier-profiles.service';
-import { TenantsGlobalViewsConfigService } from './services/tenants-global-views-config.service';
 import { UsageService } from './services/usage.service';
 import { VatIdValidationJobHandler } from './services/vat-id-validation.job-handler';
 import { WithdrawalPolicyService } from './services/withdrawal-policy.service';
@@ -776,7 +766,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       InvoiceEntity,
       InvoicePromotionApplicationEntity,
       PromotionEntity,
-      BillingSettingsOverrideEntity,
       PromotionRedemptionEntity,
       InvoiceVoidDocumentEntity,
       InvoiceCreditDocumentEntity,
@@ -795,7 +784,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       CollectionCaseEntity,
       CollectionCaseEventEntity,
       SpoolJobOutputEntity,
-      BillingAuditLogEntity,
       OpenPositionEntity,
       ProviderPriceSnapshotEntity,
       BackorderEntity,
@@ -952,7 +940,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminSupplierInvoicesController,
     AdminCustomerAutoBillingController,
     AdminDatevExportsController,
-    AdminBillingSettingsController,
     AdminOverviewController,
     AdminCatalogPricesController,
     AdminActionCenterController,
@@ -1084,10 +1071,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     IntegratedScriptCatalogService,
     PlanOsImageValidationService,
     VatIdValidationJobHandler,
-    BillingIssuerConfigService,
     BillingDocumentTermsConfigService,
-    BillingDocumentBrandingConfigService,
-    BillingOutputLanguageService,
     ...DOCUMENT_PROVIDERS,
     AdminBillNowEnqueueAdapter,
     DatevExportEnqueueAdapter,
@@ -1107,11 +1091,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminBillNowService,
     BillingAdminService,
     BillingMetricsCollectorService,
-    BillingAuditLogService,
-    BillingTenantService,
-    TenantsGlobalViewsConfigService,
-    BillingSettingsOverridesRepository,
-    BillingSettingsService,
+    TenantGaugesService,
+    ...METRICS_COLLECTORS,
     AdminOverviewService,
     BillingStatisticsQueryService,
     InvoiceAdminService,
@@ -1470,7 +1451,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     PaymentAttemptsRepository,
     PaymentRefundsRepository,
     PaymentWebhookEventsRepository,
-    BillingAuditLogsRepository,
     OpenPositionsRepository,
     UsersBillingDayRepository,
     ProviderPriceSnapshotsRepository,
@@ -1543,7 +1523,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
   exports: [
     // The Queues page: who may look, what is recorded, and the node agents
     UsersRepository,
-    BillingAuditLogsRepository,
     NodeAgentsRepository,
     ScriptDeliveryService,
     ServerTeardownService,
@@ -1575,9 +1554,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BackorderService,
     BackorderRetryJobHandler,
     BillingScheduleService,
-    BillingTenantService,
-    TenantsGlobalViewsConfigService,
-    BillingSettingsService,
     BillingEmailAttachmentResolver,
     CancellationPolicyService,
     ServiceHostnameDnsService,

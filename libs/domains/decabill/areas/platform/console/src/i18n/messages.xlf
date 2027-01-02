@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="platform-account" datatype="html">
+        <source>Account</source>
+        </trans-unit>
+      <trans-unit id="platform-accountTitle" datatype="html">
+        <source>Account</source>
+        </trans-unit>
+      <trans-unit id="platform-adminSettings" datatype="html">
+        <source>Settings</source>
+        </trans-unit>
+      <trans-unit id="platform-adminSettingsTitle" datatype="html">
+        <source>Settings</source>
+        </trans-unit>
+      <trans-unit id="platform-apps" datatype="html">
+        <source>Apps</source>
+        </trans-unit>
+      <trans-unit id="platform-appsTitle" datatype="html">
+        <source>App management</source>
+        </trans-unit>
+      <trans-unit id="platform-authorizedApps" datatype="html">
+        <source>Apps</source>
+        </trans-unit>
+      <trans-unit id="platform-authorizedAppsTitle" datatype="html">
+        <source>Authorized apps</source>
+        </trans-unit>
+      <trans-unit id="platform-copyCustomerNumber" datatype="html">
+        <source>Copy customer number</source>
+        </trans-unit>
+      <trans-unit id="platform-copyEmployeeNumber" datatype="html">
+        <source>Copy employee number</source>
+        </trans-unit>
+      <trans-unit id="platform-customerNumberAria" datatype="html">
+        <source>Customer number <x id="customerNumber" equiv-text="customerNumber"/></source>
+        </trans-unit>
+      <trans-unit id="platform-customerNumberCopied" datatype="html">
+        <source>Customer number copied</source>
+        </trans-unit>
+      <trans-unit id="platform-employeeNumberAria" datatype="html">
+        <source>Employee number <x id="employeeNumber" equiv-text="customerNumber"/></source>
+        </trans-unit>
+      <trans-unit id="platform-employeeNumberCopied" datatype="html">
+        <source>Employee number copied</source>
+        </trans-unit>
+      <trans-unit id="platform-languageSwitcherAriaLabel" datatype="html">
+        <source>Select language</source>
+        </trans-unit>
+      <trans-unit id="platform-loadingFile" datatype="html">
+        <source>Loading file...</source>
+        </trans-unit>
+      <trans-unit id="platform-logout" datatype="html">
+        <source>Logout</source>
+        </trans-unit>
+      <trans-unit id="platform-mcp" datatype="html">
+        <source>MCP server</source>
+        </trans-unit>
+      <trans-unit id="platform-mcpTitle" datatype="html">
+        <source>MCP server for AI clients</source>
+        </trans-unit>
+      <trans-unit id="platform-mode" datatype="html">
+        <source>Mode</source>
+        </trans-unit>
+      <trans-unit id="platform-modeAdmin" datatype="html">
+        <source>Admin</source>
+        </trans-unit>
+      <trans-unit id="platform-modeAdminTitle" datatype="html">
+        <source>Admin mode: tenant overview and administration</source>
+        </trans-unit>
+      <trans-unit id="platform-modeTitle" datatype="html">
+        <source>Switch between user and admin mode</source>
+        </trans-unit>
+      <trans-unit id="platform-modeUser" datatype="html">
+        <source>User</source>
+        </trans-unit>
+      <trans-unit id="platform-modeUserTitle" datatype="html">
+        <source>User mode: plans, invoices and offers</source>
+        </trans-unit>
+      <trans-unit id="platform-modules" datatype="html">
+        <source>Modules</source>
+      </trans-unit>
+      <trans-unit id="platform-navGroupCatalog" datatype="html">
+        <source>Catalog</source>
+        </trans-unit>
+      <trans-unit id="platform-navGroupCatalogTitle" datatype="html">
+        <source>Catalog: plans, providers, configs, add-ons and meters</source>
+        </trans-unit>
+      <trans-unit id="platform-navGroupDocuments" datatype="html">
+        <source>Documents</source>
+      </trans-unit>
+      <trans-unit id="platform-navGroupDocumentsTitle2" datatype="html">
+        <source>Documents: documents, templates, building blocks, files, spooler and signing keys</source>
+      </trans-unit>
+      <trans-unit id="platform-navGroupExtensions" datatype="html">
+        <source>Extensions</source>
+        </trans-unit>
+      <trans-unit id="platform-navGroupExtensionsTitle" datatype="html">
+        <source>Extensions</source>
+        </trans-unit>
+      <trans-unit id="platform-navGroupFinance" datatype="html">
+        <source>Finance</source>
+        </trans-unit>
+      <trans-unit id="platform-navGroupFinanceTitle" datatype="html">
+        <source>Finance: billing, dunning, accounting, cost centers and DATEV</source>
+        </trans-unit>
+      <trans-unit id="platform-navGroupHr" datatype="html">
+        <source>HR</source>
+        </trans-unit>
+      <trans-unit id="platform-navGroupHrTitle" datatype="html">
+        <source>HR: employees</source>
+        </trans-unit>
+      <trans-unit id="platform-navGroupOperations" datatype="html">
+        <source>Operations</source>
+        </trans-unit>
+      <trans-unit id="platform-navGroupOperationsTitle2" datatype="html">
+        <source>Operations: projects, suppliers, inventory, shipments and vehicles</source>
+      </trans-unit>
+      <trans-unit id="platform-navGroupSales" datatype="html">
+        <source>Sales</source>
+        </trans-unit>
+      <trans-unit id="platform-navGroupSalesTitle" datatype="html">
+        <source>Sales: customers, subscriptions, article orders, offers and promotions</source>
+        </trans-unit>
+      <trans-unit id="platform-navGroupSystem" datatype="html">
+        <source>System</source>
+        </trans-unit>
+      <trans-unit id="platform-navGroupSystemTitle" datatype="html">
+        <source>System: users, apps, webhooks, queues, updates and settings</source>
+        </trans-unit>
+      <trans-unit id="platform-packages" datatype="html">
+        <source>Packages</source>
+      </trans-unit>
+      <trans-unit id="platform-packagesTitle" datatype="html">
+        <source>Packages: additional software inside the application</source>
+      </trans-unit>
+      <trans-unit id="platform-queues" datatype="html">
+        <source>Queues</source>
+        </trans-unit>
+      <trans-unit id="platform-queuesTitle" datatype="html">
+        <source>Queues: background jobs, schedules and services</source>
+        </trans-unit>
+      <trans-unit id="platform-security" datatype="html">
+        <source>Security</source>
+        </trans-unit>
+      <trans-unit id="platform-securityAuthenticatorSuggested" datatype="html">
+        <source>Authenticator app is not enabled</source>
+        </trans-unit>
+      <trans-unit id="platform-securityTitle" datatype="html">
+        <source>Security</source>
+        </trans-unit>
+      <trans-unit id="platform-sidebarAriaLabel" datatype="html">
+        <source>Main navigation</source>
+        </trans-unit>
+      <trans-unit id="platform-sidebarCollapse" datatype="html">
+        <source>Collapse sidebar</source>
+        </trans-unit>
+      <trans-unit id="platform-sidebarExpand" datatype="html">
+        <source>Expand sidebar</source>
+        </trans-unit>
+      <trans-unit id="platform-toggleDarkMode" datatype="html">
+        <source>Toggle dark mode</source>
+        </trans-unit>
+      <trans-unit id="platform-tokens" datatype="html">
+        <source>Tokens</source>
+        </trans-unit>
+      <trans-unit id="platform-tokensTitle" datatype="html">
+        <source>Access Tokens</source>
+        </trans-unit>
+      <trans-unit id="platform-updates" datatype="html">
+        <source>Updates</source>
+        </trans-unit>
+      <trans-unit id="platform-updatesAttention" datatype="html">
+        <source>Updates need attention</source>
+        </trans-unit>
+      <trans-unit id="platform-updatesTitle" datatype="html">
+        <source>Updates</source>
+        </trans-unit>
+      <trans-unit id="platform-userManagementTitle" datatype="html">
+        <source>User Management</source>
+        </trans-unit>
+      <trans-unit id="platform-users" datatype="html">
+        <source>Users</source>
+        </trans-unit>
+      <trans-unit id="platform-webhooks" datatype="html">
+        <source>Webhooks</source>
+        </trans-unit>
+      <trans-unit id="platform-webhooksTitle" datatype="html">
+        <source>Webhooks</source>
+        </trans-unit>
+      <trans-unit id="platform-name" datatype="html">
+        <source>Platform</source>
+      </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_DEFAULT_LANGUAGE" datatype="html">
+        <source>Language of documents and emails for customers and employees without a language of their own, and of internal documents.</source>
+      </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_DOCUMENT_BRAND_COLOR" datatype="html">
+        <source>Color of the document type (such as Invoice) on generated documents (hex, e.g. #32a852). Everything else stays neutral.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_DOCUMENT_LOGO" datatype="html">
+        <source>Printed at the top of invoices, credit notes, offers, effort reports and inventory documents (PNG, JPEG, WebP or SVG, up to about 48 KB). Remove it to print no logo at this level.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_FRONTEND_URL" datatype="html">
+        <source>Billing console URL of the default tenant (redirects and links).</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_ADDRESS_LINE1" datatype="html">
+        <source>Street and number of the issuer.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_BANK" datatype="html">
+        <source>Bank name for transfers.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_BIC" datatype="html">
+        <source>Bank code for transfers.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_CITY" datatype="html">
+        <source>City of the issuer.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_CONTACT_NAME" datatype="html">
+        <source>Seller contact on e-invoices (person or department); required for XRechnung.</source>
+      </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_CONTACT_PHONE" datatype="html">
+        <source>Seller contact telephone on e-invoices; required for XRechnung.</source>
+      </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_COUNTRY" datatype="html">
+        <source>ISO country code (e.g. DE); selects tax rules and the accounting profile.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_EMAIL" datatype="html">
+        <source>Contact address on documents.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_IBAN" datatype="html">
+        <source>Account for transfers.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_NAME" datatype="html">
+        <source>Legal name on invoices, offers and the withdrawal address.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_POSTAL_CODE" datatype="html">
+        <source>Postal code of the issuer.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_SIREN" datatype="html">
+        <source>French company number (9 digits), needed for FEC.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_TAX_NUMBER" datatype="html">
+        <source>National tax number, needed for VAT returns.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-BILLING_ISSUER_VAT_ID" datatype="html">
+        <source>VAT identification number of the issuer.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-description-TENANT_FRONTEND_URLS" datatype="html">
+        <source>Comma-separated tenant=https://… pairs.</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-language-de" datatype="html">
+        <source>German</source>
+      </trans-unit>
+      <trans-unit id="platform-settings-language-en" datatype="html">
+        <source>English</source>
+      </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_DEFAULT_LANGUAGE" datatype="html">
+        <source>Default document language</source>
+      </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_DOCUMENT_BRAND_COLOR" datatype="html">
+        <source>Document brand color</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_DOCUMENT_LOGO" datatype="html">
+        <source>Document logo</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_FRONTEND_URL" datatype="html">
+        <source>Console URL</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_ADDRESS_LINE1" datatype="html">
+        <source>Address</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_BANK" datatype="html">
+        <source>Bank</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_BIC" datatype="html">
+        <source>BIC</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_CITY" datatype="html">
+        <source>City</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_CONTACT_NAME" datatype="html">
+        <source>Contact person</source>
+      </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_CONTACT_PHONE" datatype="html">
+        <source>Contact phone</source>
+      </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_COUNTRY" datatype="html">
+        <source>Country</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_EMAIL" datatype="html">
+        <source>Email</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_IBAN" datatype="html">
+        <source>IBAN</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_NAME" datatype="html">
+        <source>Company name</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_POSTAL_CODE" datatype="html">
+        <source>Postal code</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_SIREN" datatype="html">
+        <source>SIREN</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_TAX_NUMBER" datatype="html">
+        <source>Tax number</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-BILLING_ISSUER_VAT_ID" datatype="html">
+        <source>VAT ID</source>
+        </trans-unit>
+      <trans-unit id="platform-settings-title-TENANT_FRONTEND_URLS" datatype="html">
+        <source>Tenant console URLs</source>
+        </trans-unit>
+    </body>
+  </file>
+</xliff>

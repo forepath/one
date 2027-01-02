@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 
+import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import {
   type PostalAddressPosition,
   type PostalLetterRecipient,
@@ -15,6 +16,7 @@ import {
   type OutputLanguage,
 } from '@forepath/shared/backend/util-i18n';
 import {
+  Inject,
   BadRequestException,
   Injectable,
   Logger,
@@ -35,8 +37,6 @@ import { OffersRepository } from '../offers/repositories/offers.repository';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { PostalLettersRepository } from '../repositories/postal-letters.repository';
-import { BillingAuditLogService } from '../services/billing-audit-log.service';
-import { BillingIssuerConfigService } from '../services/billing-issuer-config.service';
 import { recordPostalLetterSubmitted } from '../utils/billing-metrics.utils';
 import { formatCustomerDisplayName } from '../utils/customer-display-name.util';
 
@@ -106,8 +106,8 @@ export class PostalLetterService {
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly offersRepository: OffersRepository,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly dunningNoticesRepository: DunningNoticesRepository,
     @Optional() private readonly notifications?: OutputEventsService,
     @Optional() private readonly signedDocuments?: DocumentDeliveryClaimsService,

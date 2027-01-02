@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { SIGNING_API, type SignPdfInput, SigningKeyOwnerType, type SigningApi } from '@decabill/signing-api';
 import { UsersRepository } from '@forepath/identity/backend';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
@@ -20,7 +21,6 @@ import { DeliverableDocumentType } from '../../constants/document-delivery.const
 import { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import { EmployeeProfileEntity } from '../../entities/employee-profile.entity';
 import { mapDocumentToSearchDocument } from '../../search/documents/documents-search-document.utils';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import {
   DocumentBlockType,
@@ -109,7 +109,8 @@ export class DocumentCompletionService {
     private readonly protocol: DocumentProtocolService,
     @Inject(SIGNING_API) private readonly signing: SigningApi<Buffer>,
     private readonly notifications: DocumentNotificationsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
     @Optional() @Inject(SEARCH_INDEX) private readonly search?: SearchIndexApi,
     @Optional() private readonly users?: UsersRepository,
     @Optional()
@@ -301,7 +302,7 @@ export class DocumentCompletionService {
       title: document.title,
       number: document.number,
       documentIdShort: reserved.shas.short,
-      verifyUrl: documentVerifyUrl(reserved.shas.short, tenantId),
+      verifyUrl: documentVerifyUrl(reserved.shas.short, this.tenants.getFrontendUrlForTenant(tenantId)),
       contentSha256: document.contentSha256,
       contentPages: document.contentPageCount ?? (await PDFDocument.load(content)).getPageCount(),
       templateLabel: await this.templateLabel(document),

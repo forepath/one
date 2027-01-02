@@ -2,6 +2,8 @@ import { InjectionToken, type Type } from '@angular/core';
 import type { Route } from '@angular/router';
 import type { ServiceKind } from '@forepath/decabill/frontend/data-access-billing-console';
 import type {
+  ConsoleNavItem,
+  NavigationPart,
   ContributorOfferUi,
   DecabillUi,
   DnsAccountSectionComponent,
@@ -11,7 +13,7 @@ import type {
   ServiceChartLinesApi,
   ServiceTabComponent,
 } from '@forepath/decabill/frontend/util-contributor-host';
-import type { SettingLabel } from '@forepath/shared/frontend/feature-settings';
+import type { SettingLabel } from '@forepath/shared/frontend/util-contributor-ui';
 import type { ActionReducer } from '@ngrx/store';
 
 import type {
@@ -36,16 +38,7 @@ export type LazyDnsAccountSection = LazyContributorComponent<DnsAccountSectionCo
 /** Service for lines in charts, loaded with the state of its contributor. */
 export type LazyServiceChartLines = LazyContributorComponent<Type<ServiceChartLinesApi>>;
 
-export interface ContributorNavItem {
-  activePaths: string[];
-  /** Paths below an active path that belong to another item (e.g. Documents is not active on its Templates page). */
-  inactivePaths?: string[];
-  icon: string;
-  label: string;
-  navKey?: string;
-  routerLink: string[];
-  title: string;
-}
+export type ContributorNavItem = ConsoleNavItem;
 
 /**
  * Page of an add-on navigation entry (`BillingAddonModule.navigationEntries` in the backend), keyed by entry id. The
@@ -111,6 +104,8 @@ export interface OrderPlanFields extends LazyContributorComponent<OrderPlanField
 export type OfferPlanFields = LazyContributorComponent<OfferPlanFieldsComponent>;
 
 export interface ContributorUiModule {
+  /** Pages of a business area in the sidebar. */
+  navigation?: readonly (() => NavigationPart)[];
   /** Order wizard step of plans that do not deliver a server, by service kind. */
   orderPlanFields?: Partial<Record<ServiceKind, OrderPlanFields>>;
   /** Offer fields of plans that do not deliver a server, by service kind. */

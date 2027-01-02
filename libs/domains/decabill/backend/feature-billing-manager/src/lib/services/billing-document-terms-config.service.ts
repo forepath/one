@@ -1,8 +1,8 @@
+import { localizedSettingKey } from '@decabill/platform-api';
 import type { OutputLanguage } from '@forepath/shared/backend';
 import { createSettingsScopedCache } from '@forepath/shared/backend/util-settings-overrides';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
-import { localizedSettingKey } from '../constants/billing-settings.catalog';
 import { PAYMENT_DUE_DAYS_FALLBACK, PAYMENT_DUE_DAYS_MAX } from '../constants/document-terms.constants';
 import type { DocumentTermsLayer, ResolvedDocumentTerms } from '../utils/document-terms.utils';
 import { normalizeDeliveryTermsInput, resolveDocumentTerms } from '../utils/document-terms.utils';

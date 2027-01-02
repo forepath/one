@@ -1,10 +1,9 @@
-import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
+import { Inject, BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { buildOrderConfirmationDocumentOptions } from '../../services/e-invoice-document-options';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
@@ -44,12 +43,12 @@ export class OfferConfirmationService {
     private readonly offersRepository: OffersRepository,
     private readonly offerLineItemsRepository: OfferLineItemsRepository,
     private readonly customerProfilesService: CustomerProfilesService,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly offerPdfService: OfferPdfService,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
     private readonly billingEmailPublisher: OffersEmailsService,
     private readonly billingNotificationPublisher: OffersEventsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
   ) {}
 

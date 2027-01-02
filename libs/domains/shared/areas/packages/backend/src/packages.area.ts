@@ -1,6 +1,6 @@
+import { SETTINGS_STORE, type SettingsStoreApi } from '@forepath/settings-api';
 import { type ContributorPackage, PackageConfirmations } from '@forepath/shared/backend/util-contributor-packages';
 import { defineArea, type Registration } from '@forepath/shared/backend/util-contributors';
-import type { SettingsOverridesStore } from '@forepath/shared/backend/util-settings-overrides';
 import { Controller } from '@nestjs/common';
 
 import { LOADED_PACKAGES, PACKAGE_CONFIRMATIONS, PACKAGES_ACCESS } from './constants/packages.tokens';
@@ -13,12 +13,13 @@ import type { PackagesAreaOptions } from './types/packages-area.types';
 
 /** What the operator has installed next to the application, and the confirmation of packages without a trusted signature. */
 export function createPackagesArea(options: PackagesAreaOptions): Registration {
-  const { application, packages, access, store, imports } = options;
+  const { application, packages, access, imports } = options;
 
   for (const decorate of [Controller(options.controllerPath), ...options.decorators]) decorate(PackagesController);
 
   return defineArea({
     key: 'packages',
+    requires: [SETTINGS_STORE],
     imports,
     controllers: [PackagesController, ConsolePartsController],
     providers: [
@@ -29,8 +30,8 @@ export function createPackagesArea(options: PackagesAreaOptions): Registration {
       { provide: LOADED_PACKAGES, useValue: packages satisfies readonly ContributorPackage[] },
       {
         provide: PACKAGE_CONFIRMATIONS,
-        inject: [store],
-        useFactory: (overrides: SettingsOverridesStore) => new PackageConfirmations(overrides, application),
+        inject: [SETTINGS_STORE],
+        useFactory: (overrides: SettingsStoreApi) => new PackageConfirmations(overrides, application),
       },
     ],
   });

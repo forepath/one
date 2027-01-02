@@ -1,10 +1,11 @@
 import type { CanActivateFn, Route } from '@angular/router';
 import { buildPageTitle } from '@forepath/decabill/frontend/util-configuration';
-import { defineDecabillAreaUi } from '@forepath/decabill/frontend/util-contributor-host';
+import { defineDecabillAreaUi, navigationUi } from '@forepath/decabill/frontend/util-contributor-host';
 import { provideFpcControlSize } from '@forepath/shared/frontend/ui-components';
 import { provideEffects } from '@ngrx/effects';
 import { provideState } from '@ngrx/store';
 
+import { signingNavigation } from './labels/signing-navigation.labels';
 import { SIGNING_SETTING_LABELS } from './labels/signing-settings.labels';
 import { DocumentVerificationService } from './services/document-verification.service';
 import { SigningKeysService } from './services/signing-keys.service';
@@ -23,6 +24,7 @@ export default defineDecabillAreaUi({
   key: 'signing',
   displayName: () => $localize`:@@signing-keys-page-title:Signing keys`,
   labels: { settings: SIGNING_SETTING_LABELS },
+  contributes: [navigationUi(signingNavigation)],
 });
 
 /** The list of keys. The application decides who may open it. */

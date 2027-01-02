@@ -1,6 +1,7 @@
 import { PassThrough } from 'stream';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { DEFAULT_TENANT, runWithTenantId } from '@forepath/shared/backend';
@@ -27,7 +28,6 @@ import { SupplierProfilesRepository } from '../repositories/supplier-profiles.re
 import { recordDatevExport } from '../utils/billing-metrics.utils';
 import { buildDatevExportFileName, buildDatevStorageKey, formatDatevHeaderDate } from '../utils/datev-format.util';
 
-import { BillingTenantService } from './billing-tenant.service';
 import { DatevBookingMapperService, type DatevRowCurrency } from './datev-booking-mapper.service';
 import { DatevCreditorAccountService } from './datev-creditor-account.service';
 import { DatevCreditorMapperService } from './datev-creditor-mapper.service';
@@ -78,7 +78,7 @@ export class DatevExportService {
 
   constructor(
     private readonly configService: DatevExportConfigService,
-    private readonly billingTenantService: BillingTenantService,
+    @Inject(TENANTS) private readonly billingTenantService: TenantsApi,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly supplierInvoicesRepository: SupplierInvoicesRepository,

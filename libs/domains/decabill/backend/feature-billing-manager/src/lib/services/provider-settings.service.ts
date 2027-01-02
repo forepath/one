@@ -3,8 +3,9 @@ import {
   type ProviderSettingDefinition,
   type ProviderSettingsKind,
 } from '@forepath/decabill/backend/util-contributor-host';
+import { SETTINGS, type SettingsApi } from '@forepath/settings-api';
 import type { SettingDefinition } from '@forepath/shared/backend/util-settings-overrides';
-import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 
 import { BILLING_SETTINGS } from '../constants/billing-settings.catalog';
 import { DnsProviderFactory } from '../dns/providers/dns-provider.factory';
@@ -13,7 +14,6 @@ import { PaymentProcessorFactory } from '../payment-processors/payment-processor
 import { PostalProviderFactory } from '../postal-providers/postal-provider.factory';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
-import { BillingSettingsService } from './billing-settings.service';
 import { ProviderModuleRegistryService } from './provider-module-registry.service';
 import { ProviderRegistryService } from './provider-registry.service';
 
@@ -97,7 +97,7 @@ export class ProviderSettingsService implements OnApplicationBootstrap {
   private readonly logger = new Logger(ProviderSettingsService.name);
 
   constructor(
-    private readonly settings: BillingSettingsService,
+    @Inject(SETTINGS) private readonly settings: SettingsApi,
     private readonly dnsProviders: DnsProviderFactory,
     private readonly paymentProcessors: PaymentProcessorFactory,
     private readonly postalProviders: PostalProviderFactory,
@@ -114,7 +114,7 @@ export class ProviderSettingsService implements OnApplicationBootstrap {
       return;
     }
 
-    const added = await this.settings.addProviderDefinitions(definitions);
+    const added = await this.settings.addDefinitions(definitions);
 
     if (added.length > 0) {
       this.logger.log(`Registered provider settings: ${added.join(', ')}`);

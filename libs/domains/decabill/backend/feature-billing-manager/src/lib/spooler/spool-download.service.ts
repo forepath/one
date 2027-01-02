@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
+import { Inject, BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { instanceToPlain } from 'class-transformer';
 
 import type { AccountingExportQueryDto } from '../accounting/dto/accounting.dto';
@@ -14,7 +15,6 @@ import { assertOfferAccepted } from '../offers/utils/offer-capabilities.util';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 import { DatevExportAdminService } from '../services/datev-export-admin.service';
-import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
 
 import type { SpoolJobEntity } from './entities/spool-job.entity';
 import { type InvoiceDocumentVariant, STATUTORY_ACCOUNTING_EXPORTS } from './spool-download.constants';
@@ -37,7 +37,7 @@ const VARIANT_TITLES: Record<InvoiceDocumentVariant, string> = {
 export class SpoolDownloadService {
   constructor(
     private readonly spooler: SpoolerService,
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly invoices: InvoicesRepository,
     private readonly offers: OffersRepository,
     private readonly supplierInvoices: SupplierInvoicesRepository,

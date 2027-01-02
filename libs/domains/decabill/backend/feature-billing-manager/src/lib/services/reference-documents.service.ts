@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
@@ -28,7 +29,6 @@ import { DocumentsEventsService } from '../notifications/documents/documents-eve
 import { mapReferenceDocument } from '../utils/customer-reference.utils';
 import { sniffAttachmentType } from '../vehicles/services/vehicle-accidents.service';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { CustomerReferencesService } from './customer-references.service';
 
 /** Uploaded file (multer memory storage). */
@@ -105,7 +105,7 @@ export class ReferenceDocumentsService {
     private readonly dataSource: DataSource,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly customerReferences: CustomerReferencesService,
     @Optional() private readonly publisher?: DocumentsEventsService,
   ) {}

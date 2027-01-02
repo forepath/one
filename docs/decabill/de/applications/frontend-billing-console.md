@@ -41,7 +41,7 @@ Die Feature-Komponenten liegen in `@forepath/decabill/frontend/feature-billing-c
 
 ## Übersicht der Routen
 
-Sofern nicht anders angegeben, werden alle Routen innerhalb von `BillingConsoleContainerComponent` gerendert. Die Pfade unten lassen das optionale Sprachpräfix (`/en`, `/de`) weg, das der Express-Server im SSR-Modus einfügt.
+Sofern nicht anders angegeben, werden alle Routen innerhalb von `ConsoleFrameComponent` gerendert. Die Pfade unten lassen das optionale Sprachpräfix (`/en`, `/de`) weg, das der Express-Server im SSR-Modus einfügt.
 
 ### Standard- und Kundenrouten
 

@@ -1,4 +1,12 @@
 import {
+  AUDIT_LOGS,
+  type AuditLogsApi,
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
+import {
   invoiceCountsTowardOssLedger,
   type TaxCalculationApi,
   TAX_CALCULATION,
@@ -40,9 +48,6 @@ import { restorePriceChangeRates } from '../utils/first-rate.util';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
-import { BillingOutputLanguageService } from './billing-output-language.service';
 import { CustomerBillingLockService } from './customer-billing-lock.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
@@ -107,17 +112,17 @@ export class SubscriptionConfigChangeBillingService {
     @Inject(TAX_CALCULATION) private readonly taxCalculationService: TaxCalculationApi,
     @Inject(TAX_CONTEXT) private readonly invoiceTaxContextService: TaxContextApi,
     private readonly promotionApplicationService: PromotionApplicationService,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly invoicePdfService: InvoicePdfService,
     private readonly billingEmailPublisher: InvoicesEmailsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
     private readonly chargePeriods: SubscriptionChargePeriodService,
     @Optional() private readonly billingNotificationPublisher?: InvoicesEventsService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() @Inject(OSS_THRESHOLD) private readonly ossThresholdService?: OssThresholdApi,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
     @Optional() private readonly billingLock?: CustomerBillingLockService,
   ) {}
 

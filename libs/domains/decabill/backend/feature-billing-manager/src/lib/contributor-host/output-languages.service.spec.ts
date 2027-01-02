@@ -1,9 +1,13 @@
-import { BillingOutputLanguageService } from '../services/billing-output-language.service';
+import type { OutputLanguageApi } from '@decabill/platform-api';
 
 import { OutputLanguagesService } from './output-languages.service';
 
 describe('OutputLanguagesService', () => {
-  const service = new OutputLanguagesService(new BillingOutputLanguageService({} as never, {} as never));
+  const service = new OutputLanguagesService({
+    defaultLanguage: () => 'en',
+    forProfile: (profile) => (profile?.language === 'de' ? 'de' : 'en'),
+    ofRecord: (record) => (record?.language === 'de' ? 'de' : 'en'),
+  } as OutputLanguageApi);
 
   it('takes the language of the customer or of the record', () => {
     expect(service.forProfile({ language: 'de' })).toBe('de');

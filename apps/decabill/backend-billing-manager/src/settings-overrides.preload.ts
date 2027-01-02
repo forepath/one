@@ -1,8 +1,6 @@
-import {
-  BILLING_SETTINGS,
-  BillingSettingsOverrideEntity,
-  toBillingSettingsOverrideRecord,
-} from '@forepath/decabill/backend';
+import { BillingSettingsOverrideEntity } from '@decabill/platform';
+import { BILLING_SETTINGS } from '@forepath/decabill/backend';
+import { toSettingOverride } from '@forepath/settings';
 import { confirmationsSetting } from '@forepath/shared/backend/util-contributor-packages';
 import type { RegistrationSet } from '@forepath/shared/backend/util-contributors';
 import { preloadSettingsOverrides } from '@forepath/shared/backend/util-settings-overrides';
@@ -19,7 +17,7 @@ export async function preloadBillingSettingsOverrides(registrations: Registratio
     dataSourceOptions: typeormConfig,
     entity: BillingSettingsOverrideEntity,
     definitions: [...BILLING_SETTINGS, ...registrations.settings, confirmationsSetting(PACKAGES_APPLICATION)],
-    toRecord: toBillingSettingsOverrideRecord,
+    toRecord: toSettingOverride,
     logger: { log: (message) => logger.log(message), warn: (message) => logger.warn(message) },
   });
 }

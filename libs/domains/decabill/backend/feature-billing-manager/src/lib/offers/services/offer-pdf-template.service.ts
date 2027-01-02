@@ -1,18 +1,19 @@
+import {
+  DEFAULT_DOCUMENT_BRANDING,
+  DOCUMENT_BRANDING,
+  type DocumentBranding,
+  type DocumentBrandingApi,
+  type IssuerProfile,
+} from '@decabill/platform-api';
 import { localizeTaxNote } from '@decabill/tax-currency-api';
 import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
 import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
-import {
-  type BillingDocumentBranding,
-  BillingDocumentBrandingConfigService,
-  DEFAULT_DOCUMENT_BRANDING,
-} from '../../services/billing-document-branding-config.service';
-import type { BillingIssuerConfig } from '../../services/billing-issuer-config.service';
 import {
   documentEnumLabel,
   documentLanguageOf,
@@ -82,19 +83,19 @@ export interface OfferPdfViewModel {
   sections: Array<{ heading: string; lines: string[] }>;
   authenticityShortSha?: string;
   /** Logo and accent color (`BILLING_DOCUMENT_*`). */
-  branding: BillingDocumentBranding;
+  branding: DocumentBranding;
 }
 
 @Injectable()
 export class OfferPdfTemplateService {
   private readonly compiledTemplate = billingPdfHandlebars.compile(loadOfferPdfTemplate());
 
-  constructor(@Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService) {}
+  constructor(@Optional() @Inject(DOCUMENT_BRANDING) private readonly brandingConfig?: DocumentBrandingApi) {}
 
   buildHtml(
     offer: OfferEntity,
     lineItems: OfferLineItemEntity[],
-    issuer: BillingIssuerConfig,
+    issuer: IssuerProfile,
     buyer: CustomerProfileEntity,
     presentation: OfferPdfPresentationOptions = buildOfferPdfPresentation(offer),
     authenticityShortSha?: string,
@@ -107,7 +108,7 @@ export class OfferPdfTemplateService {
   buildViewModel(
     offer: OfferEntity,
     lineItems: OfferLineItemEntity[],
-    issuer: BillingIssuerConfig,
+    issuer: IssuerProfile,
     buyer: CustomerProfileEntity,
     presentation: OfferPdfPresentationOptions = buildOfferPdfPresentation(offer),
     authenticityShortSha?: string,
@@ -161,7 +162,7 @@ export class OfferPdfTemplateService {
     };
   }
 
-  private buildIssuerAddress(issuer: BillingIssuerConfig, language: OutputLanguage): OfferPdfViewModel['issuer'] {
+  private buildIssuerAddress(issuer: IssuerProfile, language: OutputLanguage): OfferPdfViewModel['issuer'] {
     const countryLine = resolveCountryDisplayName(issuer.country, language);
     const lines = [
       `${issuer.addressLine1}`,

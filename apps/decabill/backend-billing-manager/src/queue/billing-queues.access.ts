@@ -1,7 +1,4 @@
-import {
-  BillingAuditLogsRepository,
-  TenantsGlobalViewsConfigService,
-} from '@forepath/decabill/backend/feature-billing-manager';
+import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
 import {
   getUserFromRequest,
   readAdministratorName,
@@ -12,28 +9,28 @@ import {
 import type { QueueAction, QueuesAccess } from '@forepath/queues';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import type { LiveViewer } from '@forepath/shared/backend/util-live';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 
 /** A queue holds the jobs of all tenants, so only tenants with global views may see it. */
 @Injectable()
 export class BillingQueuesAccess implements QueuesAccess {
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
     private readonly users: UsersRepository,
-    private readonly auditLogs: BillingAuditLogsRepository,
+    @Inject(AUDIT_LOGS) private readonly auditLogs: AuditLogsApi,
   ) {}
 
   isAllowed(): boolean {
-    return this.globalViews.isGlobalViewsAllowedForTenant(getTenantIdOrDefault());
+    return this.tenants.isGlobalViewsAllowed(getTenantIdOrDefault());
   }
 
   canWatch({ roles, scopeKey }: LiveViewer): boolean {
-    return roles.includes(UserRole.ADMIN) && this.globalViews.isGlobalViewsAllowedForTenant(scopeKey);
+    return roles.includes(UserRole.ADMIN) && this.tenants.isGlobalViewsAllowed(scopeKey);
   }
 
   liveScopes(): readonly string[] {
-    return this.globalViews.getAllowedTenants();
+    return this.tenants.listGlobalViewTenants();
   }
 
   async nameOf(request: Request): Promise<string> {
@@ -41,10 +38,9 @@ export class BillingQueuesAccess implements QueuesAccess {
   }
 
   async record({ kind, queue, jobName, jobId }: QueueAction, request: Request): Promise<void> {
-    await this.auditLogs.create({
+    await this.auditLogs.log({
       process: 'queues',
       level: 'info',
-      tenantId: getTenantIdOrDefault(),
       userId: getUserFromRequest(request as RequestWithUser).userId,
       message: kind === 'retry' ? `Retried the job ${jobName}` : `Started the schedule ${jobName}`,
       context: { administrator: await this.nameOf(request), queue, jobId },

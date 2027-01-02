@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { getTenantIdOrDefault, normalizeOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
@@ -6,8 +7,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 
 import { mapDocumentToSearchDocument } from '../../search/documents/documents-search-document.utils';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import {
   DocumentBlockType,
   DocumentEventType,
@@ -152,8 +151,8 @@ export class DocumentsAdminService {
     private readonly variables: DocumentVariablesService,
     private readonly signing: DocumentSigningService,
     private readonly notifications: DocumentNotificationsService,
-    private readonly outputLanguage: BillingOutputLanguageService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly fileStorage: FileStorageService,
     @InjectRepository(DocumentSignatureEntity) private readonly signatures: Repository<DocumentSignatureEntity>,
     @Optional() @Inject(SEARCH_INDEX) private readonly search?: SearchIndexApi,

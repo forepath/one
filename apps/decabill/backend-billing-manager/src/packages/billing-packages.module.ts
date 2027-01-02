@@ -1,25 +1,11 @@
-import {
-  BillingAuditLogEntity,
-  BillingAuditLogsRepository,
-  BillingSettingsOverrideEntity,
-  BillingSettingsOverridesRepository,
-  TenantsGlobalViewsConfigService,
-} from '@forepath/decabill/backend/feature-billing-manager';
 import { UserEntity, UsersRepository } from '@forepath/identity/backend';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-const PROVIDERS = [
-  BillingAuditLogsRepository,
-  BillingSettingsOverridesRepository,
-  TenantsGlobalViewsConfigService,
-  UsersRepository,
-];
-
-/** What the page of the installed packages needs from Decabill. */
+/** What the page of the installed packages needs from Decabill, besides the platform. */
 @Module({
-  imports: [TypeOrmModule.forFeature([BillingAuditLogEntity, BillingSettingsOverrideEntity, UserEntity])],
-  providers: PROVIDERS,
-  exports: PROVIDERS,
+  imports: [TypeOrmModule.forFeature([UserEntity])],
+  providers: [UsersRepository],
+  exports: [UsersRepository],
 })
 export class BillingPackagesModule {}

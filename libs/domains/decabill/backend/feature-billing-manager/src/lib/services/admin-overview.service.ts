@@ -1,3 +1,4 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import {
   type FxUnconverted,
   maxUnconverted,
@@ -34,12 +35,9 @@ import { ShipmentStatus } from '../shipments/constants/shipment.constants';
 import { ShipmentsRepository } from '../shipments/repositories/shipments.repository';
 import { ARTICLE_ORDER_AWAITING_DISPATCH_STATUSES, ArticleOrderStatus } from '../shop/constants/shop.constants';
 import { ArticleOrdersRepository } from '../shop/repositories/article-orders.repository';
-import { resolveAdminViewTenant } from '../utils/admin-view-tenant.util';
 import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
 
 import { BillingAdminService } from './billing-admin.service';
-import { BillingTenantService } from './billing-tenant.service';
-import { TenantsGlobalViewsConfigService } from './tenants-global-views-config.service';
 
 /** `viewTenantId` value of the cross-tenant view (every configured tenant plus the combined numbers). */
 export const ADMIN_OVERVIEW_ALL_TENANTS = 'all';
@@ -150,8 +148,7 @@ interface OverviewTenantFigures {
 @Injectable()
 export class AdminOverviewService {
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
-    private readonly tenants: BillingTenantService,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
     private readonly billingAdminService: BillingAdminService,
     private readonly invoicesRepository: InvoicesRepository,
     private readonly subscriptionsRepository: SubscriptionsRepository,
@@ -213,7 +210,7 @@ export class AdminOverviewService {
     const requested = viewTenantId?.trim();
 
     if (requested === ADMIN_OVERVIEW_ALL_TENANTS) {
-      if (!this.globalViews.isGlobalViewsAllowedForTenant(requestTenantId)) {
+      if (!this.tenants.isGlobalViewsAllowed(requestTenantId)) {
         throw new ForbiddenException('Cross-tenant admin views are not allowed for this tenant');
       }
 
@@ -223,7 +220,7 @@ export class AdminOverviewService {
       return { scope: 'all', tenantIds };
     }
 
-    const tenantId = resolveAdminViewTenant(this.globalViews, requested);
+    const tenantId = this.tenants.resolveViewTenant(requested);
 
     if (tenantId !== requestTenantId && !this.tenants.isValidTenant(tenantId)) {
       throw new BadRequestException('Unknown tenant');

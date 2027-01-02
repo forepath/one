@@ -11,6 +11,7 @@ import { adminGuard, adminOnlyGuard, authGuard } from '@forepath/identity/fronte
 import { createWebhooksRoutes } from '@forepath/notification-delivery-console';
 import { createPackagesRoutes } from '@forepath/packages-console';
 import { createQueuesRoutes } from '@forepath/queues-console';
+import { createSettingsRoutes } from '@forepath/settings-console';
 import { loadConsoleParts, type LoadedConsoleParts } from '@forepath/shared/frontend/util-contributor-loader';
 
 import { CONTRIBUTOR_UIS } from './contributor-uis';
@@ -31,6 +32,7 @@ export function createAppRoutes({ parts, problems }: LoadedConsoleParts): Route[
       }),
       ...createPackagesRoutes([authGuard, adminOnlyGuard], { pageProblems: problems }),
       ...createQueuesRoutes([authGuard, adminOnlyGuard]),
+      ...createSettingsRoutes([authGuard, adminOnlyGuard], 'system-settings'),
     ],
     [...CONTRIBUTOR_UIS, ...parts],
   );

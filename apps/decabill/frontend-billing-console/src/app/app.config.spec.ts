@@ -4,11 +4,11 @@ import { TestBed } from '@angular/core/testing';
 import { ROUTER_CONFIGURATION, Route, Router } from '@angular/router';
 import { ENVIRONMENT, environment, LocaleService } from '@forepath/decabill/frontend/util-configuration';
 import { appSession, IDENTITY_AUTH_ENVIRONMENT, LOGIN_SUCCESS_REDIRECT_TARGET } from '@forepath/identity/frontend';
+import { SETTINGS_ENVIRONMENT } from '@forepath/settings-console';
 import {
   ACTION_CENTER_ENVIRONMENT,
   ACTION_CENTER_SOCKET_AUTH,
 } from '@forepath/shared/frontend/data-access-action-center';
-import { SETTINGS_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-settings';
 import { UPDATES_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-updates';
 import {
   FPC_CONTROL_SIZE,
@@ -116,9 +116,9 @@ describe('appConfig (billing console)', () => {
     });
 
     it('points the admin areas at the billing API', () => {
-      expect(TestBed.inject(SETTINGS_ADMIN_ENVIRONMENT)).toEqual({
+      expect(TestBed.inject(SETTINGS_ENVIRONMENT)).toEqual({
         apiUrl: restApi,
-        settingsBasePath: 'admin/billing/settings',
+        basePath: 'admin/billing/settings',
       });
       expect(TestBed.inject(UPDATES_ADMIN_ENVIRONMENT)).toEqual({
         apiUrl: restApi,

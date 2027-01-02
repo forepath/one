@@ -31,6 +31,10 @@ describe('PaymentOrchestrationService', () => {
   const customerProfilesRepository = {
     findByUserId: jest.fn(),
   };
+  const tenants = {
+    getFrontendUrlForTenant: (tenantId: string) =>
+      tenantId === 'acme' ? 'https://billing.acme.com' : 'http://localhost:4202',
+  };
   const auditLog = {
     log: jest.fn(),
   };
@@ -95,6 +99,7 @@ describe('PaymentOrchestrationService', () => {
       customerProfilesRepository as never,
       factory,
       auditLog as never,
+      tenants as never,
       billingNotificationPublisher as never,
       billingNotificationPublisher as never,
       billingEmailPublisher as never,
@@ -159,6 +164,7 @@ describe('PaymentOrchestrationService', () => {
         customerProfilesRepository as never,
         factory,
         auditLog as never,
+        tenants as never,
         billingNotificationPublisher as never,
         billingNotificationPublisher as never,
         billingEmailPublisher as never,
@@ -250,9 +256,6 @@ describe('PaymentOrchestrationService', () => {
     });
 
     it('uses tenant-specific stripe return urls', async () => {
-      process.env['BILLING_FRONTEND_URL'] = 'http://localhost:4202';
-      process.env['TENANT_FRONTEND_URLS'] = 'acme=https://billing.acme.com';
-
       invoicesRepository.findByIdAndSubscriptionId.mockResolvedValue({
         id: 'inv-1',
         subscriptionId: 'sub-1',

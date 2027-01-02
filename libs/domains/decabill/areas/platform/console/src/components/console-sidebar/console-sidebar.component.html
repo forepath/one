@@ -1,0 +1,197 @@
+<fpc-sidebar
+  [ariaLabel]="sidebarLabel"
+  storageKey="billing-console-sidebar-collapsed"
+  [collapseLabel]="collapseLabel"
+  [expandLabel]="expandLabel"
+>
+  <!-- Sidebar items follow the console mode (Mode switch in the footer): customer pages or administration. -->
+  @if (navigation.mode() === 'user') {
+    @for (item of navigation.customerItems(); track item.navKey) {
+      <a
+        [routerLink]="item.routerLink"
+        class="sidebar__item position-relative"
+        [class.active]="isActive(item)"
+        [title]="item.title"
+        [attr.data-testid]="'sidebar-' + item.navKey"
+      >
+        <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+        <span class="small">{{ item.label }}</span>
+        @if (item.navKey === 'offers' && hasOpenOffers()) {
+          <fpc-notification-indicator placement="absolute" />
+        }
+      </a>
+    }
+    @for (item of navigation.contributorCustomerItems; track item.routerLink.join('/')) {
+      <a
+        [routerLink]="item.routerLink"
+        routerLinkActive="active"
+        class="sidebar__item"
+        [title]="item.title"
+        [attr.aria-label]="item.title"
+      >
+        <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+        <span class="small">{{ item.label }}</span>
+      </a>
+    }
+    @if (isSignedIn()) {
+      <ng-container *ngComponentOutlet="customerAreas()" />
+    }
+  } @else {
+    <!-- Overview directly, then one item per area; it opens a popover with the area's pages. -->
+    @for (entry of navigation.adminEntries(); track entry.key) {
+      @if (entry.kind === 'item') {
+        <a
+          [routerLink]="entry.item.routerLink"
+          [class.active]="isActive(entry.item)"
+          class="sidebar__item position-relative"
+          [title]="entry.item.title"
+          [attr.aria-label]="entry.item.title"
+          [attr.data-testid]="'sidebar-admin-' + entry.item.routerLink.join('/').slice(1)"
+        >
+          <i class="bi {{ entry.item.icon }}" aria-hidden="true"></i>
+          <span class="small">{{ entry.item.label }}</span>
+          @if (entry.item.navKey === 'updates' && needsUpdates()) {
+            <fpc-notification-indicator placement="absolute" />
+            <span class="visually-hidden" i18n="@@platform-updatesAttention">Updates need attention</span>
+          }
+        </a>
+      } @else {
+        <fpc-sidebar-popover
+          [open]="openGroup() === entry.key"
+          (openChange)="changeGroup(entry.key, $event)"
+          [ariaLabel]="entry.group.label"
+        >
+          <span
+            fpcSidebarPopoverTrigger
+            class="sidebar__item position-relative"
+            [class.active]="isGroupActive(entry.group)"
+            tabindex="0"
+            role="button"
+            aria-haspopup="dialog"
+            [attr.aria-expanded]="openGroup() === entry.key"
+            [title]="entry.group.title"
+            [attr.aria-label]="entry.group.title"
+            [attr.data-testid]="'sidebar-group-' + entry.key"
+          >
+            <i class="bi {{ entry.group.icon }}" aria-hidden="true"></i>
+            <span class="small">{{ entry.group.label }}</span>
+            @if (hasUpdates(entry.group) && needsUpdates()) {
+              <fpc-notification-indicator placement="absolute" />
+              <span class="visually-hidden" i18n="@@platform-updatesAttention">Updates need attention</span>
+            }
+          </span>
+          @for (item of entry.group.items; track item.routerLink.join('/')) {
+            <a
+              [routerLink]="item.routerLink"
+              [class.active]="isActive(item)"
+              class="sidebar__item position-relative"
+              [title]="item.title"
+              [attr.aria-label]="item.title"
+              [attr.data-testid]="'sidebar-admin-' + item.routerLink.join('/').slice(1)"
+              (click)="changeGroup(entry.key, false)"
+            >
+              <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+              <span class="small">{{ item.label }}</span>
+              @if (item.navKey === 'updates' && needsUpdates()) {
+                <fpc-notification-indicator placement="absolute" />
+                <span class="visually-hidden" i18n="@@platform-updatesAttention">Updates need attention</span>
+              }
+            </a>
+          }
+        </fpc-sidebar-popover>
+      }
+    }
+  }
+  <div fpcSidebarFooter>
+    @if (isSignedIn() && navigation.accountItems().length > 0) {
+      <fpc-sidebar-popover [(open)]="isAccountOpen" [ariaLabel]="navigation.accountLabel">
+        <span
+          fpcSidebarPopoverTrigger
+          class="sidebar__item border-top position-relative"
+          [class.active]="navigation.isAccountPageOpen()"
+          tabindex="0"
+          role="button"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="isAccountOpen"
+          i18n-title="@@platform-accountTitle"
+          title="Account"
+          i18n-aria-label="@@platform-accountTitle"
+          aria-label="Account"
+          data-testid="sidebar-account"
+        >
+          <i class="bi bi-person-circle"></i>
+          <span class="small" i18n="@@platform-account">Account</span>
+          @if (hasPassword && needsSecondFactor()) {
+            <fpc-notification-indicator kind="security-warning" placement="absolute" />
+            <span class="visually-hidden" i18n="@@platform-securityAuthenticatorSuggested"
+              >Authenticator app is not enabled</span
+            >
+          }
+        </span>
+        @for (item of navigation.accountItems(); track item.routerLink.join('/')) {
+          <a
+            [routerLink]="item.routerLink"
+            routerLinkActive="active"
+            class="sidebar__item position-relative"
+            [title]="item.title"
+            [attr.aria-label]="item.title"
+            [attr.data-testid]="'sidebar-account-' + item.navKey"
+            (click)="isAccountOpen = false"
+          >
+            <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+            <span class="small">{{ item.label }}</span>
+            @if (item.navKey === 'security' && needsSecondFactor()) {
+              <fpc-notification-indicator kind="security-warning" placement="absolute" />
+              <span class="visually-hidden" i18n="@@platform-securityAuthenticatorSuggested"
+                >Authenticator app is not enabled</span
+              >
+            }
+          </a>
+        }
+      </fpc-sidebar-popover>
+    }
+    @if (navigation.mayAdministrate()) {
+      <fpc-sidebar-popover [(open)]="isModeOpen" [ariaLabel]="modeTitle">
+        <span
+          fpcSidebarPopoverTrigger
+          class="sidebar__item sidebar__item--mode border-top position-relative"
+          [class.sidebar__item--mode-admin]="navigation.mode() === 'admin'"
+          data-testid="sidebar-mode"
+          tabindex="0"
+          role="button"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="isModeOpen"
+          [title]="modeTitle"
+          [attr.aria-label]="modeTitle"
+        >
+          <i
+            class="bi bi-toggles sidebar__mode-icon"
+            [class.sidebar__mode-icon--admin]="navigation.mode() === 'admin'"
+            data-testid="sidebar-mode-icon"
+            aria-hidden="true"
+          ></i>
+          <span class="small">{{ modeLabel }}</span>
+          @if (navigation.mode() === 'user' && needsUpdates()) {
+            <fpc-notification-indicator placement="absolute" />
+            <span class="visually-hidden" i18n="@@platform-updatesAttention">Updates need attention</span>
+          }
+        </span>
+        @for (option of modes; track option.mode) {
+          <button
+            type="button"
+            class="sidebar__item position-relative"
+            [class.active]="navigation.mode() === option.mode"
+            [attr.aria-current]="navigation.mode() === option.mode ? 'true' : null"
+            [title]="option.title"
+            [attr.aria-label]="option.title"
+            [attr.data-testid]="'sidebar-mode-' + option.mode"
+            (click)="selectMode(option.mode)"
+          >
+            <i class="bi {{ option.icon }}" aria-hidden="true"></i>
+            <span class="small">{{ option.label }}</span>
+          </button>
+        }
+      </fpc-sidebar-popover>
+    }
+  </div>
+</fpc-sidebar>

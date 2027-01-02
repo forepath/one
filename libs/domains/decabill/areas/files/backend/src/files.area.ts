@@ -1,4 +1,5 @@
 import { FILES_ADMIN_SCOPE, FILES_API } from '@decabill/files-api';
+import { CAPABILITIES } from '@decabill/platform-api';
 import { defineDecabillArea } from '@forepath/decabill/backend/util-contributor-host';
 import { provideApi } from '@forepath/shared/backend/util-contributors';
 
@@ -14,6 +15,7 @@ import { FileDownloadService } from './services/file-download.service';
 import { FileListingService } from './services/file-listing.service';
 import { FileViewService } from './services/file-view.service';
 import { FilesApiService } from './services/files-api.service';
+import { FilesCapabilitiesService } from './services/files-capabilities.service';
 import { StoredFileRegistryService } from './services/stored-file-registry.service';
 import { StoredFileScopeRenameService } from './services/stored-file-scope-rename.service';
 import { StoredFileSignaturesService } from './services/stored-file-signatures.service';
@@ -29,6 +31,7 @@ export default defineDecabillArea({
   entities: [StoredFileEntity],
   queueJobs: [storedFilesBackfillJob],
   live: [FILES_LIVE],
+  contributes: [CAPABILITIES(FilesCapabilitiesService)],
   controllers: [AdminFileManagerController],
   providers: [
     StoredFilesRepository,

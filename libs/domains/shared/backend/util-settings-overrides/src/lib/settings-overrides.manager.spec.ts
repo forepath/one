@@ -12,7 +12,7 @@ const DEFINITIONS: SettingDefinition[] = [
 class MemoryStore implements SettingsOverridesStore {
   rows: SettingsOverrideRecord[] = [];
 
-  async findAll(): Promise<SettingsOverrideRecord[]> {
+  async listAll(): Promise<SettingsOverrideRecord[]> {
     return [...this.rows];
   }
 
@@ -93,7 +93,7 @@ describe('SettingsOverridesManager', () => {
     await manager.refresh();
     expect(resolveSettingValue('MANAGER_TENANT', 'acme')).toBe('7');
 
-    jest.spyOn(store, 'findAll').mockRejectedValueOnce(new Error('database down'));
+    jest.spyOn(store, 'listAll').mockRejectedValueOnce(new Error('database down'));
     await expect(manager.refresh()).resolves.toBeUndefined();
     expect(resolveSettingValue('MANAGER_TENANT', 'acme')).toBe('7');
   });

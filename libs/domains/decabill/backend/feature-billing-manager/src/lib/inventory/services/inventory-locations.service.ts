@@ -1,7 +1,7 @@
-import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { Inject, BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
 
 import { InventoryEventsService } from '../../notifications/inventory/inventory-events.service';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import type {
   CreateInventoryCompartmentDto,
   CreateInventoryPlacementDto,
@@ -31,7 +31,7 @@ export class InventoryLocationsService {
     private readonly stockRepository: InventoryStockRepository,
     private readonly articlesRepository: InventoryArticlesRepository,
     private readonly realtime: InventoryRealtimeNotifier,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() private readonly notifications?: InventoryEventsService,
   ) {}
 

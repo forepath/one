@@ -1,3 +1,4 @@
+import type { TenantsApi } from '@decabill/platform-api';
 import {
   GLOBAL_SETTINGS_SCOPE,
   registerSettingDefinitions,
@@ -8,17 +9,17 @@ import {
 import { BILLING_SETTINGS } from '../constants/billing-settings.catalog';
 
 import { DatevExportConfigService } from './datev-export-config.service';
-import { TenantsGlobalViewsConfigService } from './tenants-global-views-config.service';
 
 describe('DatevExportConfigService', () => {
   const originalEnv = process.env;
 
   function createService(): DatevExportConfigService {
-    const globalViews = new TenantsGlobalViewsConfigService();
+    const allowed = (process.env.TENANTS_ALLOW_GLOBAL_VIEWS ?? 'default').split(',');
 
-    globalViews.onModuleInit();
-
-    return new DatevExportConfigService(globalViews);
+    return new DatevExportConfigService({
+      listGlobalViewTenants: () => allowed,
+      isGlobalViewsAllowed: (tenantId: string) => allowed.includes(tenantId),
+    } as Partial<TenantsApi> as TenantsApi);
   }
 
   beforeEach(() => {

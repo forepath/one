@@ -1,7 +1,4 @@
-import {
-  BillingAuditLogsRepository,
-  TenantsGlobalViewsConfigService,
-} from '@forepath/decabill/backend/feature-billing-manager';
+import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
 import {
   getUserFromRequest,
   readAdministratorName,
@@ -11,20 +8,20 @@ import {
 import type { PackagesAccess } from '@forepath/packages';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import type { ContributorPackage } from '@forepath/shared/backend/util-contributor-packages';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 
 /** A package can read the data of all tenants, so only tenants with global views may decide about it. */
 @Injectable()
 export class BillingPackagesAccess implements PackagesAccess {
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
     private readonly users: UsersRepository,
-    private readonly auditLogs: BillingAuditLogsRepository,
+    @Inject(AUDIT_LOGS) private readonly auditLogs: AuditLogsApi,
   ) {}
 
   isAllowed(): boolean {
-    return this.globalViews.isGlobalViewsAllowedForTenant(getTenantIdOrDefault());
+    return this.tenants.isGlobalViewsAllowed(getTenantIdOrDefault());
   }
 
   userIdOf(request: Request): string | undefined {
@@ -36,10 +33,9 @@ export class BillingPackagesAccess implements PackagesAccess {
   }
 
   async record({ name, version, checksum }: ContributorPackage, request: Request): Promise<void> {
-    await this.auditLogs.create({
+    await this.auditLogs.log({
       process: 'packages',
       level: 'info',
-      tenantId: getTenantIdOrDefault(),
       userId: this.userIdOf(request),
       message: `Confirmed the package ${name}`,
       context: { administrator: await this.nameOf(request), version, checksum },

@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
   appendServiceTabs,
   createDetailsTab,
@@ -18,11 +19,11 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
   Optional,
-  Inject,
 } from '@nestjs/common';
 
 import {
@@ -59,7 +60,6 @@ import {
 } from '../utils/subscription-item-response.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { IntegratedScriptCatalogService, type IntegratedStackLabelResolver } from './integrated-script-catalog.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
@@ -94,7 +94,7 @@ export class SubscriptionItemServerService {
     @Optional() private readonly integratedScriptCatalog?: IntegratedScriptCatalogService,
     @Optional() @Inject(NOTICES) private readonly notificationSink?: NoticesApi,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
-    @Optional() private readonly auditLog?: BillingAuditLogService,
+    @Optional() @Inject(AUDIT_LOGS) private readonly auditLog?: AuditLogsApi,
     @Optional() private readonly subscriptionSearch?: SubscriptionSearchService,
   ) {}
 

@@ -167,7 +167,7 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
     );
   });
 
-  it('includes catalog CRUD, promotion, draft, warehouse, backorder, setting, file and fleet follow-up events', () => {
+  it('includes catalog CRUD, promotion, draft, warehouse, backorder, file and fleet follow-up events', () => {
     expect(BILLING_NOTIFICATION_EVENTS).toEqual(
       expect.arrayContaining([
         'service_type.created',
@@ -200,8 +200,6 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
         'backorder.fulfilled',
         'backorder.canceled',
         'dunning_level.updated',
-        'setting.updated',
-        'setting.deleted',
         'vehicle.fuel_entry.updated',
         'vehicle.maintenance.created',
         'vehicle.maintenance.updated',

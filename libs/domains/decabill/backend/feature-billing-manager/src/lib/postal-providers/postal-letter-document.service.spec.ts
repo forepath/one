@@ -1,7 +1,7 @@
+import type { IssuerProfile } from '@decabill/platform-api';
 import { PDFDocument, PageSizes } from 'pdf-lib';
 
 import { DeliverableDocumentType } from '../constants/document-delivery.constants';
-import type { BillingIssuerConfig } from '../services/billing-issuer-config.service';
 
 import { formatRecipientLines, PostalLetterDocumentService } from './postal-letter-document.service';
 
@@ -18,7 +18,7 @@ async function pdfWithPages(count: number, label: string): Promise<Buffer> {
 }
 
 describe('PostalLetterDocumentService', () => {
-  const issuer: BillingIssuerConfig = {
+  const issuer: IssuerProfile = {
     name: 'Forepath <GmbH>',
     vatId: 'DE123',
     addressLine1: 'Weg 1',

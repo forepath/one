@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import {
   TaxCategory,
   type LineItemInput,
@@ -27,8 +28,6 @@ import { InventoryWithdrawalRequestsService } from '../../inventory/services/inv
 import { toArticleOrderWebhookPayload } from '../../notifications/shop/shop-event-payloads';
 import { ShopEventsService } from '../../notifications/shop/shop-events.service';
 import type { ShopEventType } from '../../notifications/shop/shop-events.types';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { InvoiceService } from '../../services/invoice.service';
@@ -115,14 +114,14 @@ export class ArticleOrdersService implements OnModuleInit {
     private readonly numberSequences: InventoryNumberSequencesRepository,
     private readonly usersRepository: UsersRepository,
     private readonly notifications: ShopEventsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Inject(TAX_CALCULATION) private readonly taxCalculation: TaxCalculationApi,
     @Inject(TAX_CONTEXT) private readonly taxContext: TaxContextApi,
     @Optional() private readonly shipments?: ShipmentsRepository,
     @Optional() private readonly promotionRedemptions?: PromotionRedemptionService,
     @Optional() private readonly promotionApplications?: PromotionApplicationService,
     @Optional() private readonly shippingQuotes?: ShippingQuoteService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   onModuleInit(): void {

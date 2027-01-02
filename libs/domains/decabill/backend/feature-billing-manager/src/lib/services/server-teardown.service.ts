@@ -1,5 +1,6 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { resolveItemProvider } from '@forepath/decabill/backend/util-contributor-host';
-import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
 import {
   CustomerCloudCredentialsService,
@@ -18,7 +19,6 @@ import { SubscriptionsEventsService } from '../notifications/subscriptions/subsc
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 
 type TeardownSubscription = Pick<SubscriptionEntity, 'id' | 'number' | 'userId'>;
@@ -44,7 +44,7 @@ export class ServerTeardownService {
     private readonly subscriptions: SubscriptionsRepository,
     private readonly provisioning: ProvisioningDispatchService,
     private readonly notifications: SubscriptionsEventsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 

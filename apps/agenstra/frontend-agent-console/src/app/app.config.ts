@@ -35,6 +35,7 @@ import {
 } from '@forepath/identity/frontend';
 import { PACKAGES_ENVIRONMENT } from '@forepath/packages-console';
 import { QUEUES_ENVIRONMENT } from '@forepath/queues-console';
+import { SETTINGS_ENVIRONMENT } from '@forepath/settings-console';
 import {
   ACTION_CENTER_ENVIRONMENT,
   ACTION_CENTER_SOCKET_AUTH,
@@ -43,7 +44,6 @@ import {
   NOTIFICATION_CENTER_ENVIRONMENT,
   NOTIFICATION_CENTER_SOCKET_AUTH,
 } from '@forepath/shared/frontend/data-access-notification-center';
-import { SETTINGS_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-settings';
 import { UPDATES_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-updates';
 import { provideNotificationCenter } from '@forepath/shared/frontend/feature-notification-center';
 import {
@@ -166,10 +166,10 @@ export const appConfig: ApplicationConfig = {
       deps: [ENVIRONMENT],
     },
     {
-      provide: SETTINGS_ADMIN_ENVIRONMENT,
+      provide: SETTINGS_ENVIRONMENT,
       useFactory: (env: Environment) => ({
         apiUrl: env.console.urls.restApi,
-        settingsBasePath: 'admin/settings',
+        basePath: 'admin/settings',
       }),
       deps: [ENVIRONMENT],
     },

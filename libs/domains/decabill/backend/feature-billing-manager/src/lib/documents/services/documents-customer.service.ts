@@ -1,8 +1,8 @@
+import { OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { normalizeOutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import {
   DocumentPartyAction,
   DocumentPartyKind,
@@ -38,7 +38,7 @@ export class DocumentsCustomerService {
     private readonly documents: DocumentsRepository,
     private readonly parties: DocumentPartiesRepository,
     private readonly fileStorage: FileStorageService,
-    private readonly outputLanguage: BillingOutputLanguageService,
+    @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
   ) {}
 
   async list(

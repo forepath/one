@@ -21,6 +21,7 @@ version: CUSTOMER_VERSION.of(customer),
 - If somebody else has changed the entry, nothing is saved. The answer is 409 with the code `ENTRY_CHANGED` and the entry as `current` returns it.
 - `current` calls the method that reads the entry. So it also checks the access: somebody who may not see the entry gets the usual answer and no conflict.
 - Use `id` if the parameter of the route has another name.
+- What has no row with an id, such as a setting that nobody has changed yet, uses `@ProtectedValue` with `key`, `version` (see `versionOf`) and `current`.
 - Bulk actions and live connections call `VersionCheckService.run` for each entry, and name those that were not saved.
 - Describe the header in `openapi.yaml`, and say that the version comes from reading the entry. AI tools then send it as well.
 

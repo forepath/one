@@ -1,3 +1,4 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import {
   DEFAULT_DNS_PROVIDER,
   type DnsProvider,
@@ -6,11 +7,10 @@ import {
 } from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { isValidSubdomainHostname } from '@forepath/shared/backend/util-hostnames';
-import { Injectable, Logger, type OnApplicationBootstrap, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, type OnApplicationBootstrap, Optional } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
 import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
-import { BillingTenantService } from '../../services/billing-tenant.service';
 import type { DnsZoneEntity } from '../entities/dns-zone.entity';
 import { DnsProviderFactory } from '../providers/dns-provider.factory';
 import { DnsZonesRepository } from '../repositories/dns-zones.repository';
@@ -50,7 +50,7 @@ export class ServiceHostnameDnsService implements OnApplicationBootstrap {
     private readonly zonesRepository: DnsZonesRepository,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly providerFactory: DnsProviderFactory,
-    @Optional() private readonly tenants?: BillingTenantService,
+    @Optional() @Inject(TENANTS) private readonly tenants?: TenantsApi,
   ) {}
 
   /** Adopts the legacy configuration as a platform hostname zone for tenants without zones (idempotent). */

@@ -1,7 +1,7 @@
-import type { SettingsAdminLabels } from '@forepath/shared/frontend/feature-settings';
+import type { SettingsLabels } from '@forepath/shared/frontend/util-contributor-ui';
 
 /** Localized labels of the backend settings catalog (Administration → Settings). */
-export const CONTROLLER_SETTINGS_LABELS: SettingsAdminLabels = {
+export const CONTROLLER_SETTINGS_LABELS: SettingsLabels = {
   categories: {
     email: {
       icon: 'envelope',

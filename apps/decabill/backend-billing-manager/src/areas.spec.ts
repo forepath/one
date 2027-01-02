@@ -14,6 +14,8 @@ describe('AREAS', () => {
     expect(set.leftOut).toEqual([]);
     expect(AREAS.map(({ key, kind }) => `${kind} ${key}`)).toEqual([
       'area files',
+      'area platform',
+      'area settings',
       'area notification-delivery',
       'area notifications',
       'area search-index',
@@ -35,6 +37,25 @@ describe('AREAS', () => {
       ),
     ).toEqual([
       'STORED_FILES_BACKFILL_INTERVAL background_jobs duration global 300000 true',
+      'BILLING_ISSUER_NAME issuer string tenant',
+      'BILLING_ISSUER_VAT_ID issuer string tenant',
+      'BILLING_ISSUER_TAX_NUMBER issuer string tenant',
+      'BILLING_ISSUER_SIREN issuer string tenant',
+      'BILLING_ISSUER_ADDRESS_LINE1 issuer string tenant',
+      'BILLING_ISSUER_POSTAL_CODE issuer string tenant',
+      'BILLING_ISSUER_CITY issuer string tenant',
+      'BILLING_ISSUER_COUNTRY issuer string tenant DE',
+      'BILLING_ISSUER_EMAIL issuer email tenant',
+      'BILLING_ISSUER_CONTACT_NAME issuer string tenant',
+      'BILLING_ISSUER_CONTACT_PHONE issuer string tenant',
+      'BILLING_ISSUER_BANK issuer string tenant',
+      'BILLING_ISSUER_IBAN issuer string tenant',
+      'BILLING_ISSUER_BIC issuer string tenant',
+      'BILLING_DEFAULT_LANGUAGE documents enum tenant en',
+      'BILLING_DOCUMENT_LOGO documents image tenant',
+      'BILLING_DOCUMENT_BRAND_COLOR documents color tenant #32a852',
+      'BILLING_FRONTEND_URL links url global',
+      'TENANT_FRONTEND_URLS links list global',
       'SEARCH_REINDEX_INTERVAL background_jobs duration global 15m true',
       'DOCUMENT_PLATFORM_KEY_ROTATION_DAYS documents integer tenant 30 3650 365',
       'DOCUMENT_SIGNER_KEY_VALIDITY_DAYS documents integer tenant 30 3650 730',
@@ -72,6 +93,8 @@ describe('AREAS', () => {
 
     expect(events).toEqual([
       'file.created',
+      'setting.updated',
+      'setting.deleted',
       'search.reindex.started',
       'search.reindex.completed',
       'search.reindex.failed',

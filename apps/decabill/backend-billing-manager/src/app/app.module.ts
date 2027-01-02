@@ -2,9 +2,7 @@ import {
   BILLING_MCP_OPTIONS,
   BillingIdentityNotificationBridgeModule,
   BillingModule,
-  createBillingOidcAuthModule,
-  createBillingSamlAuthModule,
-  createBillingUsersAuthModule,
+  billingPatScopes,
   DecabillOtelModule,
   type RegisteredContributorNestModule,
 } from '@forepath/decabill/backend';
@@ -25,6 +23,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { BillingQueueModule } from '../queue/billing-queue.module';
 import { createRegistrations } from '../registrations';
+import {
+  createBillingOidcAuthModule,
+  createBillingSamlAuthModule,
+  createBillingUsersAuthModule,
+} from '../sign-in/sign-in.modules';
 import { typeormConfig } from '../typeorm.config';
 
 const authMethod = getAuthenticationMethod();
@@ -33,6 +36,7 @@ const authMethod = getAuthenticationMethod();
 export class AppModule {
   static register(extra: RegisteredContributorNestModule[] = [], registrations = createRegistrations()): DynamicModule {
     const billing = BillingModule.withContributors(extra, registrations);
+    const scopes = billingPatScopes(registrations);
     const options = getTypeOrmOptionsForQueueRole(typeormConfig);
     // Tables of packages are only known after the packages were loaded
     const entities = [...new Set([...(options.entities as Type<unknown>[]), ...registrations.entities])];
@@ -47,9 +51,9 @@ export class AppModule {
         ThrottlerModule.forRoot(getRateLimitConfig()),
         billing,
         BillingIdentityNotificationBridgeModule,
-        ...(authMethod === 'oidc' ? [createBillingOidcAuthModule(registrations)] : []),
-        ...(authMethod === 'saml' ? [createBillingSamlAuthModule(registrations)] : []),
-        ...(authMethod === 'users' ? [createBillingUsersAuthModule(registrations)] : []),
+        ...(authMethod === 'oidc' ? [createBillingOidcAuthModule(scopes)] : []),
+        ...(authMethod === 'saml' ? [createBillingSamlAuthModule(scopes)] : []),
+        ...(authMethod === 'users' ? [createBillingUsersAuthModule(scopes)] : []),
         DecabillOtelModule,
         MonitoringModule,
         McpModule.register(BILLING_MCP_OPTIONS),

@@ -6,7 +6,6 @@ import {
   formatDatevAmount,
   joinDatevLines,
   parseBooleanEnv,
-  parseCsvTenantIds,
   resolvePreviousCalendarMonth,
   sanitizeDatevText,
 } from './datev-format.util';
@@ -73,12 +72,6 @@ describe('datev-format.util', () => {
 
     expect(parseBooleanEnv('TEST_BOOL', true)).toBe(false);
     expect(parseBooleanEnv('MISSING_BOOL', true)).toBe(true);
-  });
-
-  it('parses CSV tenant ids with default fallback', () => {
-    expect(parseCsvTenantIds('MISSING', ['default'])).toEqual(['default']);
-    process.env.TEST_TENANTS = 'default,acme';
-    expect(parseCsvTenantIds('TEST_TENANTS', ['default'])).toEqual(['default', 'acme']);
   });
 
   it('resolves previous calendar month in timezone', () => {

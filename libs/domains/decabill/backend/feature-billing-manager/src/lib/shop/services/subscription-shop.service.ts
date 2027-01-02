@@ -1,4 +1,5 @@
-import { ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { Inject, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { ServicePlanEntity } from '../../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../../entities/subscription.entity';
@@ -6,7 +7,6 @@ import { InventoryWithdrawalRequestKind } from '../../inventory/constants/invent
 import { InventoryLendingsRepository } from '../../inventory/repositories/inventory-lendings.repository';
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
 import { inventoryToday } from '../../inventory/utils/inventory-query.utils';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { SubscriptionShippingService } from '../../shipping/services/subscription-shipping.service';
 import { UNCONFIRMED_ORDERS_MAX_PER_USER, type DeliveryAddressSnapshot } from '../constants/shop.constants';
 import { ArticleOrdersRepository } from '../repositories/article-orders.repository';
@@ -28,7 +28,7 @@ export class SubscriptionShopService {
     private readonly deliveryAddresses: DeliveryAddressesService,
     private readonly withdrawalRequests: InventoryWithdrawalRequestsService,
     private readonly lendingsRepository: InventoryLendingsRepository,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly articleOrders: ArticleOrdersRepository,
     @Optional() private readonly shipping?: SubscriptionShippingService,
   ) {}

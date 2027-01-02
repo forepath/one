@@ -1,3 +1,9 @@
+import {
+  DEFAULT_DOCUMENT_BRANDING,
+  DOCUMENT_BRANDING,
+  type DocumentBrandingApi,
+  type IssuerProfile,
+} from '@decabill/platform-api';
 import type { PostalAddressPosition, PostalLetterRecipient } from '@forepath/decabill/backend/util-contributor-host';
 import {
   FALLBACK_OUTPUT_LANGUAGE,
@@ -5,16 +11,11 @@ import {
   type OutputLanguage,
   resolveCountryDisplayName,
 } from '@forepath/shared/backend/util-i18n';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { PDFDocument, PageSizes } from 'pdf-lib';
 
 import type { DeliverableDocumentType } from '../constants/document-delivery.constants';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../i18n/billing-messages';
-import {
-  BillingDocumentBrandingConfigService,
-  DEFAULT_DOCUMENT_BRANDING,
-} from '../services/billing-document-branding-config.service';
-import type { BillingIssuerConfig } from '../services/billing-issuer-config.service';
 import { InvoicePdfHtmlRendererService } from '../services/invoice-pdf-html-renderer.service';
 import { loadPostalCoverPageTemplate } from '../templates/postal-cover-page-template.loader';
 
@@ -22,7 +23,7 @@ export interface BuildPostalLetterParams {
   /** The document first, then attachments printed with it (e.g. the effort report of a project invoice). */
   documents: Buffer[];
   recipient: PostalLetterRecipient;
-  issuer: BillingIssuerConfig;
+  issuer: IssuerProfile;
   /** Kind of the posted document: cover page title and sentence ("Invoice", "Credit note", "Offer" ...). */
   documentType: DeliverableDocumentType;
   /** Language of the posted document; the cover page is written in it (English when absent). */
@@ -61,7 +62,7 @@ export class PostalLetterDocumentService {
 
   constructor(
     private readonly renderer: InvoicePdfHtmlRendererService,
-    @Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService,
+    @Optional() @Inject(DOCUMENT_BRANDING) private readonly brandingConfig?: DocumentBrandingApi,
   ) {}
 
   async build(params: BuildPostalLetterParams): Promise<PostalLetterDocument> {

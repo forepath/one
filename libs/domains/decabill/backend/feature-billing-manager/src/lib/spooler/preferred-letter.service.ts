@@ -1,10 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { buildPostalRecipient } from '../postal-providers/postal-letter.service';
 import { PostalProviderFactory } from '../postal-providers/postal-provider.factory';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
-import { BillingAuditLogService } from '../services/billing-audit-log.service';
 
 import type { DocumentSendPayload } from './document-delivery.service';
 import { SpoolJobKind, SpoolOutputTarget } from './spooler.constants';
@@ -41,7 +41,7 @@ export class PreferredLetterService {
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly postalProviders: PostalProviderFactory,
     private readonly spooler: SpoolerService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
   ) {}
 
   /** Spools the supplementary letter when the customer prefers letters; resolves the spool job id or `null`. */

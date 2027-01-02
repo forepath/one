@@ -1,8 +1,8 @@
-import { Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { Inject, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { SshExecutorService, type SshHostKeyStore } from './ssh-executor.service';
 
 /**
@@ -15,7 +15,7 @@ export class SshHostKeyPinService implements SshHostKeyStore, OnModuleInit {
   constructor(
     private readonly sshExecutor: SshExecutorService,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
   ) {}
 
   onModuleInit(): void {

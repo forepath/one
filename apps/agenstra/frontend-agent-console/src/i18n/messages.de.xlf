@@ -11410,6 +11410,18 @@
         <source>Disabled</source>
         <target>Deaktiviert</target>
       </trans-unit>
+      <trans-unit id="settings-outdated" datatype="html">
+        <source>Somebody else has changed this value. Your input is kept.</source>
+        <target>Jemand anderes hat diesen Wert geändert. Ihre Eingabe bleibt erhalten.</target>
+      </trans-unit>
+      <trans-unit id="settings-value-secret" datatype="html">
+        <source>A secret that is not shown</source>
+        <target>Ein Geheimnis, das nicht angezeigt wird</target>
+      </trans-unit>
+      <trans-unit id="settings-value-image" datatype="html">
+        <source>Image</source>
+        <target>Bild</target>
+      </trans-unit>
       <trans-unit id="featureSettings-save" datatype="html">
         <source>Save</source>
         <target>Speichern</target>

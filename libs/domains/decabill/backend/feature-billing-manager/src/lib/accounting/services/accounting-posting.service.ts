@@ -1,3 +1,4 @@
+import { OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { TaxMode, type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import {
@@ -22,7 +23,6 @@ import { SupplierInvoiceEntity } from '../../entities/supplier-invoice.entity';
 import { SupplierProfileEntity } from '../../entities/supplier-profile.entity';
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
 import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { SHIPPING_LINE_KIND } from '../../shipping/constants/shipping.constants';
 import {
   CounterpartyType,
@@ -146,7 +146,7 @@ export class AccountingPostingService implements AccountingPostingPort {
     private readonly assets: AccountingFixedAssetService,
     @Optional() private readonly costCenters?: CostCenterResolverService,
     @Optional() private readonly notifications?: AccountingEventsService,
-    @Optional() private readonly outputLanguage?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage?: OutputLanguageApi,
   ) {}
 
   /**

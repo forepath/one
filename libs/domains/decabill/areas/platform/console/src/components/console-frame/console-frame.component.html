@@ -1,0 +1,101 @@
+<fpc-loading-overlay [loading]="isFileLoading()" [fixed]="true" spinnerSize="lg" [label]="loadingFileLabel" />
+
+@if (!isFileOnly()) {
+  <fpc-top-bar
+    brandSrc="assets/images/icon_light.svg"
+    [brandLink]="isSignedIn() ? navigation.home() : null"
+    [appearance]="isSignedIn() ? 'console' : 'landing'"
+    [brandAlt]="productName"
+  >
+    @if (isSignedIn()) {
+      <ng-container *ngComponentOutlet="parts.quickSearch; inputs: quickSearchInputs()" />
+    }
+    @if (number(); as number) {
+      <framework-number-chip [number]="number" [isEmployee]="navigation.mode() === 'admin'" />
+    }
+    <!-- The cart belongs to the customer view: no cart in admin (employee) mode. -->
+    @if (isSignedIn() && navigation.mode() !== 'admin') {
+      <ng-container *ngComponentOutlet="parts.cartToggle" />
+    }
+    @if (navigation.mayAdministrate()) {
+      <shared-action-center-toggle />
+    }
+    @if (isSignedIn()) {
+      <shared-notification-center-toggle />
+    }
+    <fpc-language-switcher
+      [locales]="locales.getAvailableLocales()"
+      [locale]="locales.getCurrentLocale()"
+      [ariaLabel]="languageLabel"
+      (localeChange)="openLanguage($event)"
+    />
+    <fpc-theme-switcher
+      variant="button"
+      [dark]="theme.isDarkMode()"
+      [ariaLabel]="darkModeLabel"
+      (darkChange)="theme.toggleTheme()"
+    />
+    @if (isSignedIn()) {
+      <fpc-button
+        variant="primary"
+        iconOnly
+        [title]="logoutLabel"
+        [ariaLabel]="logoutLabel"
+        (clicked)="logoutDialog().open()"
+        data-testid="top-bar-logout"
+        ><i class="bi bi-power" aria-hidden="true"></i
+      ></fpc-button>
+    }
+  </fpc-top-bar>
+} @else {
+  <fpc-top-bar [compact]="true">
+    @if (number(); as number) {
+      <framework-number-chip [number]="number" [isEmployee]="navigation.mode() === 'admin'" />
+    }
+    <fpc-language-switcher
+      [locales]="locales.getAvailableLocales()"
+      [locale]="locales.getCurrentLocale()"
+      [ariaLabel]="languageLabel"
+      (localeChange)="openLanguage($event)"
+    />
+    <fpc-theme-switcher
+      variant="button"
+      [dark]="theme.isDarkMode()"
+      [ariaLabel]="darkModeLabel"
+      (darkChange)="theme.toggleTheme()"
+    />
+  </fpc-top-bar>
+}
+<div
+  class="d-flex justify-content-end flex-grow-1 overflow-hidden position-relative"
+  [class.border-top]="!isSidebarShown()"
+>
+  @if (isSidebarShown()) {
+    <framework-console-sidebar [customerAreas]="parts.customerAreas" />
+  }
+  <fpc-section-container>
+    <router-outlet></router-outlet>
+    @if (isSidebarShown() && !isFileOnly()) {
+      <!-- The auth pages bring their own legal links. -->
+      <identity-legal-bar />
+    }
+  </fpc-section-container>
+  @if (navigation.mayAdministrate() && panels.areTasksOpen() && !isFileOnly()) {
+    <!-- Overlays the content: never wider than the content area (the rail stays visible). -->
+    <shared-action-center-panel [style.--action-center-inset-start]="sidebarInset()" />
+  }
+  @if (isSignedIn() && navigation.mode() !== 'admin' && panels.isCartOpen() && !isFileOnly()) {
+    <div class="d-contents" [style.--fpc-side-panel-inset-start]="sidebarInset()">
+      <ng-container *ngComponentOutlet="parts.cartPanel" />
+    </div>
+  }
+  @if (isSignedIn() && panels.areNotificationsOpen() && !isFileOnly()) {
+    <shared-notification-center-panel [style.--notification-center-inset-start]="sidebarInset()">
+      <ng-container ngProjectAs="[sharedNotificationCenterPreferences]" [ngComponentOutlet]="notificationPreferences" />
+    </shared-notification-center-panel>
+  }
+</div>
+
+<shared-notification-toast-host />
+
+<identity-logout-confirm-modal (confirmed)="logout($event)" />

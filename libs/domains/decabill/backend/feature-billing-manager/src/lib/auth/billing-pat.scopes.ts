@@ -1,134 +1,69 @@
+import { PLATFORM_SCOPES } from '@decabill/platform-api';
 import { IDENTITY_PAT_SCOPES } from '@forepath/identity/backend';
 import type { RegistrationSet } from '@forepath/shared/backend/util-contributors';
+
+import { ACCOUNTING_SCOPES } from './scopes/accounting.scopes';
+import { ACTION_CENTER_SCOPES } from './scopes/action-center.scopes';
+import { CATALOG_SCOPES } from './scopes/catalog.scopes';
+import { CLOUD_ACCOUNTS_SCOPES } from './scopes/cloud-accounts.scopes';
+import { COST_CENTERS_SCOPES } from './scopes/cost-centers.scopes';
+import { DATEV_SCOPES } from './scopes/datev.scopes';
+import { DNS_SCOPES } from './scopes/dns.scopes';
+import { DOCUMENTS_SCOPES } from './scopes/documents.scopes';
+import { DUNNING_SCOPES } from './scopes/dunning.scopes';
+import { INVENTORY_SCOPES } from './scopes/inventory.scopes';
+import { INVOICES_SCOPES } from './scopes/invoices.scopes';
+import { LETTERS_SCOPES } from './scopes/letters.scopes';
+import { NODE_AGENTS_SCOPES } from './scopes/node-agents.scopes';
+import { NOTIFICATIONS_SCOPES } from './scopes/notifications.scopes';
+import { OFFERS_SCOPES } from './scopes/offers.scopes';
+import { ORDERS_SCOPES } from './scopes/orders.scopes';
+import { PROFILES_SCOPES } from './scopes/profiles.scopes';
+import { PROJECTS_SCOPES } from './scopes/projects.scopes';
+import { PROMOTIONS_SCOPES } from './scopes/promotions.scopes';
+import { REFERENCES_SCOPES } from './scopes/references.scopes';
+import { SPOOLER_SCOPES } from './scopes/spooler.scopes';
+import { SUBSCRIPTIONS_SCOPES } from './scopes/subscriptions.scopes';
+import { SUPPLIER_INVOICES_SCOPES } from './scopes/supplier-invoices.scopes';
+import { USAGE_SCOPES } from './scopes/usage.scopes';
+import { VEHICLES_SCOPES } from './scopes/vehicles.scopes';
+import { WEBSOCKET_SCOPES } from './scopes/websocket.scopes';
 
 /**
  * Decabill PAT capability scopes (allowlist for create + JWT).
  * Every entry must be enforced via `@RequireScopes` (or equivalent) on machine routes.
+ * One file per business area, each moves into the library of its area.
  *
  * Pattern: `<resource>:read` | `<resource>:write` (implies read) | `<resource>:admin` (implies write, admin-only).
  */
 export const BILLING_PAT_SCOPES = [
-  // Orderable catalog: service plans/types, plan options, pricing preview; admin: catalog management
-  'catalog:read',
-  'catalog:admin',
-  // Subscriptions, items, servers, containers, backorders, availability; admin: all subscriptions
-  'subscriptions:read',
-  'subscriptions:write',
-  'subscriptions:admin',
-  // Article orders (shop goods); write: order / cancel own orders; admin: all orders, confirm / decline
-  'orders:read',
-  'orders:write',
-  'orders:admin',
-  // Own shopping cart (articles and configured plans); write: change it and check out (checkout also needs
-  // orders:write for articles / subscriptions:write for plans)
-  'cart:read',
-  'cart:write',
-  // Invoices; write: pay; admin: issue/void/manual invoices, send (email, spooled) and mark as sent
-  'invoices:read',
-  'invoices:write',
-  'invoices:admin',
-  'customer_profile:read',
-  'customer_profile:write',
-  'customer_profile:admin',
-  'supplier_profile:admin',
-  // Employee profiles of admin / manager accounts: the caller's own profile (admins and managers) and, for the
-  // admin role only, managing all of them (Employees page; managers are excluded even with this scope)
-  'employee_profile:admin',
-  'supplier_invoices:admin',
-  // Usage summaries; admin: record usage, meter entries
-  // DNS: read = zones and records of the caller's services (DNS Manager add-on), write = their records,
-  // claimed subdomains and own domains, admin = zone administration and every service's DNS
-  'dns:read',
-  'dns:write',
-  'dns:admin',
-  // Node agents: read = agent status and action history of the caller's services (no script output), admin = every
-  // agent, script output, install / update / probe / revoke
-  'nodes:read',
-  'nodes:admin',
-  'usage:read',
-  'usage:admin',
-  // Promotions; write: redeem; admin: manage promotions
-  'promotions:read',
-  'promotions:write',
-  'promotions:admin',
-  // Offers; admin: create, archive, send (email, spooled), mark as sent, record answers
-  'offers:read',
-  'offers:write',
-  'offers:admin',
-  // Customer references ("your reference": purchase order, contract, project, buyer reference) and their documents
-  // (signed purchase orders); write: register / change own references and upload documents; admin: every customer's
-  'references:read',
-  'references:write',
-  'references:admin',
-  // Customer cloud accounts (own provider credentials for "bring your own cloud" plans): read: own accounts and the
-  // account choices of orders; write: add / change / verify / delete own accounts (credentials are write-only);
-  // admin: every customer's accounts (read, verify, deactivate; never the credentials)
-  'cloud_accounts:read',
-  'cloud_accounts:write',
-  'cloud_accounts:admin',
-  // Documents and e-signatures: read: own documents (signer, copy recipient, shared or linked); write: sign / decline
-  // own documents; admin: create, send and void documents, templates, building blocks and signing keys
-  'documents:read',
-  'documents:write',
-  'documents:admin',
-  // Physical letters through the postal provider (costs money): required in addition to invoices:admin / offers:admin
-  // for the send-letter actions
-  'letters:admin',
-  // Dunning (admin-only): levels, cases and proposals, issue / send / mark notices, pause, waive charges, exclude
-  // customers. Sending a notice as a letter additionally needs letters:admin.
-  'dunning:admin',
-  // Collection handover (admin-only; transfers debtor data to an agency): hand over, payouts, close, case files
-  'collection:admin',
-  // Spooler (background printouts and sends): list jobs, download their files, retry and cancel; also required in
-  // addition to the domain scope to spool printouts (labels, inventory documents, effort reports)
-  'spooler:admin',
-  // Projects; admin: project management, effort reports, billing time
-  'projects:read',
-  'projects:admin',
-  // Project milestones / time entries / tickets / ticket attachments; writes (except comments) are admin-only
-  'milestones:read',
-  'milestones:admin',
-  'time_entries:read',
-  'time_entries:admin',
-  'tickets:read',
-  'tickets:write',
-  'tickets:admin',
-  'attachments:read',
-  'attachments:admin',
-  // Billing operations: summary, capabilities, tax preview, bill-now, statistics; reading exchange rates
-  'billing:admin',
-  // Tenant / global settings (issuer, accounting, DATEV, document branding / terms / notes, numbering, ...);
-  // admin-only role even for interactive users (managers cannot change settings)
-  'settings:admin',
-  // Action center (to-dos of the tenant): read the view, silence / lift silences (admins and managers)
-  'action_center:admin',
-  // Own notification history (stored server events of the account, every role): read = list, write = mark read,
-  // remove and clear
-  'notifications:read',
-  'notifications:write',
-  'datev:admin',
-  // Inventory: warehouses, compartments, articles, stock movements and withdrawal requests (admin-only)
-  'inventory:admin',
-  // Accounting is admin-only (role-gated). Two resources keep a read-only token possible:
-  // accounting_audit = read journal, ledgers, reports, statements, VAT returns, exports (auditors / tax advisors);
-  // accounting = write: postings, imports, reconciliation, closing, charts and settings.
-  'accounting_audit:admin',
-  'accounting:admin',
-  // Cost accounting (internal controlling): cost centers, assignments, budgets, journal, allocations, statistics
-  'cost_centers:admin',
-  // Fleet: vehicles, fuel / charging, maintenance, licence checks, accidents and their files, statistics
-  'vehicles:admin',
-  // Fleet logbook: trips, revisions, tracks, GPX import, logbook PDF, geocoding; read = business trips of the
-  // caller's own projects (customers)
-  'vehicle_trips:read',
-  'vehicle_trips:admin',
-  // Telematics ingest only (positions and odometer readings): for telematics tokens that need nothing else
-  'vehicle_telematics:admin',
-  // WebSockets (connect + subscribe). Events stay capped by the domain scopes above (see billing-websocket.scopes.ts).
-  'websocket:billing:read',
-  'websocket:projects:read',
-  'websocket:inventory:read',
-  'websocket:live:read',
+  ...CATALOG_SCOPES,
+  ...SUBSCRIPTIONS_SCOPES,
+  ...ORDERS_SCOPES,
+  ...INVOICES_SCOPES,
+  ...PROFILES_SCOPES,
+  ...SUPPLIER_INVOICES_SCOPES,
+  ...DNS_SCOPES,
+  ...NODE_AGENTS_SCOPES,
+  ...USAGE_SCOPES,
+  ...PROMOTIONS_SCOPES,
+  ...OFFERS_SCOPES,
+  ...REFERENCES_SCOPES,
+  ...CLOUD_ACCOUNTS_SCOPES,
+  ...DOCUMENTS_SCOPES,
+  ...LETTERS_SCOPES,
+  ...DUNNING_SCOPES,
+  ...SPOOLER_SCOPES,
+  ...PROJECTS_SCOPES,
+  ...PLATFORM_SCOPES,
+  ...ACTION_CENTER_SCOPES,
+  ...NOTIFICATIONS_SCOPES,
+  ...DATEV_SCOPES,
+  ...INVENTORY_SCOPES,
+  ...ACCOUNTING_SCOPES,
+  ...COST_CENTERS_SCOPES,
+  ...VEHICLES_SCOPES,
+  ...WEBSOCKET_SCOPES,
   ...IDENTITY_PAT_SCOPES,
 ] as const;
 

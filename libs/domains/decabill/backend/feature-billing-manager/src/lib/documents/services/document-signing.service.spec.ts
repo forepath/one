@@ -314,6 +314,7 @@ describe('DocumentSigningService', () => {
       storedFiles as never,
       { localizedSetting: jest.fn(() => ''), defaultLanguage: jest.fn(() => 'en') } as never,
       { log: jest.fn() } as never,
+      { getFrontendUrlForTenant: () => 'http://localhost:4202' } as never,
       { findByUserId: jest.fn(async () => ({ city: 'Berlin' })) } as never,
       { findByUserId: jest.fn(async () => ({ city: 'Hamburg' })) } as never,
     );

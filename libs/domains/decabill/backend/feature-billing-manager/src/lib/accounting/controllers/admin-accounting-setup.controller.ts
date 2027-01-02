@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
@@ -22,8 +23,6 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { type EntityManager } from 'typeorm';
 
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import { decodeText } from '../bank-import/bank-parse.utils';
 import {
   AccountDto,
@@ -61,14 +60,14 @@ interface UploadedImportFile {
 @UseGuards(AccountingEnabledGuard)
 export class AdminAccountingSetupController {
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly admin: AccountingAdminService,
     private readonly charts: AccountingChartService,
     private readonly fiscalYears: AccountingFiscalYearService,
     private readonly closing: AccountingClosingService,
     @Inject(EXCHANGE_RATES) private readonly fx: ExchangeRatesApi<EntityManager>,
     private readonly catchUp: AccountingCatchUpService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
   ) {}
 
   @Get('overview')

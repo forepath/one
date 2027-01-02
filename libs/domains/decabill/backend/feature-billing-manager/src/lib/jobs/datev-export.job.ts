@@ -1,3 +1,4 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import {
   DEFAULT_TENANT,
   defineJob,
@@ -6,11 +7,10 @@ import {
   type JobRunner,
   runWithTenantId,
 } from '@forepath/shared/backend';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { DatevExportScope } from '../constants/datev-export.constants';
 import { type DatevExportUnitPayload } from '../queue/datev-export.payload';
-import { BillingTenantService } from '../services/billing-tenant.service';
 import { DatevExportConfigService } from '../services/datev-export-config.service';
 import { DatevExportJobHandler } from '../services/datev-export.job-handler';
 
@@ -19,7 +19,7 @@ export class DatevExportFinder implements JobFinder<DatevExportUnitPayload> {
   private readonly logger = new Logger(DatevExportFinder.name);
 
   constructor(
-    private readonly tenants: BillingTenantService,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
     private readonly config: DatevExportConfigService,
     private readonly handler: DatevExportJobHandler,
   ) {}

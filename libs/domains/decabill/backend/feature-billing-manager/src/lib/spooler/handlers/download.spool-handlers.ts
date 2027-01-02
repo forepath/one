@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend';
 import { FileStorageService } from '@forepath/shared/backend/util-file-storage';
@@ -29,7 +30,6 @@ import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { DatevExportAdminService } from '../../services/datev-export-admin.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { SupplierInvoicesAdminService } from '../../services/supplier-invoices-admin.service';
-import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import type { SpoolJobEntity } from '../entities/spool-job.entity';
 import {
   ACCOUNTING_EXPORT_KINDS,
@@ -315,7 +315,7 @@ export class AccountingExportSpoolHandler implements SpoolKindHandler {
 
   constructor(
     private readonly config: AccountingConfigService,
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly exports: AccountingExportService,
     private readonly archive: SpoolExportArchiveService,
   ) {}
@@ -369,7 +369,7 @@ export class AccountingVatReturnSpoolHandler implements SpoolKindHandler {
 
   constructor(
     private readonly config: AccountingConfigService,
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly vatReturns: AccountingVatReturnService,
     private readonly archive: SpoolExportArchiveService,
   ) {}
@@ -400,7 +400,7 @@ export class AccountingReceiptSpoolHandler implements SpoolKindHandler {
 
   constructor(
     private readonly config: AccountingConfigService,
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly admin: AccountingAdminService,
   ) {}
 
@@ -425,7 +425,7 @@ export class AccountingImportFileSpoolHandler implements SpoolKindHandler {
 
   constructor(
     private readonly config: AccountingConfigService,
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly imports: AccountingBankImportService,
   ) {}
 
@@ -456,7 +456,7 @@ export class CostCenterJournalSpoolHandler implements SpoolKindHandler {
   readonly kind = SpoolJobKind.COST_CENTER_JOURNAL;
 
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly costCenters: CostCentersAdminService,
     private readonly archive: SpoolExportArchiveService,
   ) {}

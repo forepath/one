@@ -35,16 +35,4 @@ export class PlatformEventsService implements IIdentityNotificationPublisher {
   publishClientUserDeleted(_data: Record<string, unknown>, _clientId: string): void {
     // Decabill does not use client-user membership webhooks.
   }
-
-  /** Settings override written or reset; never the value. `tenantId` is null for the override of all tenants. */
-  publishSetting(
-    type: 'setting.updated' | 'setting.deleted',
-    setting: { key: string; level: string; tenantId?: string | null; isSecret: boolean },
-  ): void {
-    this.events.publishInTenant(setting.tenantId ?? null, type, {
-      key: setting.key,
-      level: setting.level,
-      isSecret: setting.isSecret,
-    });
-  }
 }

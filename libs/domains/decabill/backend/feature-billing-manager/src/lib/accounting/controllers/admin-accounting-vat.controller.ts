@@ -1,6 +1,8 @@
+import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
+  Inject,
   Body,
   Controller,
   Get,
@@ -15,8 +17,6 @@ import {
   HttpCode,
 } from '@nestjs/common';
 
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import { ComputeVatReturnDto, PayVatReturnDto, SubmitVatReturnDto } from '../dto/accounting.dto';
@@ -30,9 +30,9 @@ import { assertGlobalAccounting } from '../utils/accounting-scope.util';
 @UseGuards(AccountingEnabledGuard)
 export class AdminAccountingVatController {
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly vatReturns: AccountingVatReturnService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly spoolDownloads: SpoolDownloadService,
   ) {}
 

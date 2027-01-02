@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, ISSUER_PROFILES, TENANTS } from '@decabill/platform-api';
 import * as host from '@forepath/decabill/backend/util-contributor-host';
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import { getMetadataArgsStorage } from 'typeorm';
@@ -37,7 +38,16 @@ describe('ContributorPlatformModule', () => {
 
     expect(exported.some((entry) => typeof entry === 'function')).toBe(false);
     expect(offers.map(({ provide }) => provide)).toEqual(exported);
-    expect(offers.every(({ useExisting }) => typeof useExisting === 'function')).toBe(true);
+    // These three come from the area platform, which offers them under its own tokens.
+    expect(
+      offers
+        .filter(({ useExisting }) => typeof useExisting !== 'function')
+        .map(({ provide, useExisting }) => [provide, useExisting]),
+    ).toEqual([
+      [host.AUDIT_LOG, AUDIT_LOGS],
+      [host.TENANT_VIEWS, TENANTS],
+      [host.ISSUER, ISSUER_PROFILES],
+    ]);
   });
 
   it('offers every token of the host API that no area offers', () => {

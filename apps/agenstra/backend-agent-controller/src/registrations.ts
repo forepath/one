@@ -6,7 +6,6 @@ import {
   AGENSTRA_SEARCH_INDEX_MAPPINGS,
   assertNotificationAdmin,
   checkControllerRegistrations,
-  ControllerSettingsOverridesRepository,
   notificationUserIdOf,
 } from '@forepath/agenstra/backend/feature-agent-controller';
 import { UserRole, UsersRoles } from '@forepath/identity/backend';
@@ -21,6 +20,7 @@ import { CONTRIBUTORS } from './contributors';
 import { ControllerPackagesAccess } from './packages/controller-packages.access';
 import { ControllerPackagesModule } from './packages/controller-packages.module';
 import { PACKAGES_APPLICATION } from './packages/packages.constants';
+import { CONTROLLER_SETTINGS_AREA } from './settings/controller-settings.area';
 
 /** The jobs that fill the index are part of the agent controller: they have settings and events of their own. */
 const SEARCH_INDEX_AREA = createSearchIndexArea({ mappings: AGENSTRA_SEARCH_INDEX_MAPPINGS });
@@ -48,12 +48,11 @@ export function createRegistrations(
     application: PACKAGES_APPLICATION,
     packages: withProblems(packages, leftOut),
     access: ControllerPackagesAccess,
-    store: ControllerSettingsOverridesRepository,
     imports: [ControllerPackagesModule],
   });
 
   return checkControllerRegistrations(
-    [...CONTRIBUTORS, NOTIFICATION_DELIVERY_AREA, SEARCH_INDEX_AREA, packagesArea],
+    [...CONTRIBUTORS, CONTROLLER_SETTINGS_AREA, NOTIFICATION_DELIVERY_AREA, SEARCH_INDEX_AREA, packagesArea],
     external,
   );
 }

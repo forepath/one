@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { getTenantIdOrDefault } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
@@ -21,8 +22,6 @@ import { DunningEventsService } from '../../notifications/dunning/dunning-events
 import { ProfilesEventsService } from '../../notifications/profiles/profiles-events.service';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
 import { EurLimitService } from '../../services/eur-limit.service';
 import { ServiceSuspensionService } from '../../services/service-suspension.service';
@@ -114,13 +113,13 @@ export class DunningService {
     private readonly documentDelivery: DocumentDeliveryService,
     private readonly notifications: DunningEventsService,
     private readonly profileEvents: ProfilesEventsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly suspension: ServiceSuspensionService,
     private readonly store: DunningCaseStore,
     @Optional() @Inject(DUNNING_ENQUEUE) private readonly enqueuer?: DunningEnqueuePort,
     @Optional() private readonly trustScore?: CustomerTrustScoreService,
     @Optional() private readonly eurLimits?: EurLimitService,
-    @Optional() private readonly outputLanguage?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage?: OutputLanguageApi,
   ) {}
 
   /**

@@ -1,8 +1,8 @@
 import {
   CONTROLLER_SETTINGS,
   ControllerSettingsOverrideEntity,
-  toControllerSettingsOverrideRecord,
 } from '@forepath/agenstra/backend/feature-agent-controller';
+import { toSettingOverride } from '@forepath/settings';
 import { confirmationsSetting } from '@forepath/shared/backend/util-contributor-packages';
 import type { RegistrationSet } from '@forepath/shared/backend/util-contributors';
 import { preloadSettingsOverrides } from '@forepath/shared/backend/util-settings-overrides';
@@ -19,7 +19,7 @@ export async function preloadControllerSettingsOverrides(registrations: Registra
     dataSourceOptions: typeormConfig,
     entity: ControllerSettingsOverrideEntity,
     definitions: [...CONTROLLER_SETTINGS, ...registrations.settings, confirmationsSetting(PACKAGES_APPLICATION)],
-    toRecord: toControllerSettingsOverrideRecord,
+    toRecord: toSettingOverride,
     logger: { log: (message) => logger.log(message), warn: (message) => logger.warn(message) },
   });
 }

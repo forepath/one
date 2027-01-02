@@ -1,4 +1,5 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { getTenantIdOrDefault, type OutputLanguage } from '@forepath/shared/backend';
@@ -8,8 +9,6 @@ import { BadRequestException, Inject, Injectable, NotFoundException, Optional } 
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
 import { DocumentsEventsService } from '../../notifications/documents/documents-events.service';
 import { mapDocumentTemplateToSearchDocument } from '../../search/documents/documents-search-document.utils';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { DocumentBlockType } from '../constants/document.constants';
 import type {
   CreateDocumentTemplateDto,
@@ -85,9 +84,9 @@ export class DocumentTemplatesService {
     @Inject(FILES_API) private readonly storedFiles: FilesApi,
     private readonly fileStorage: FileStorageService,
     @Inject(SIGNING_API) private readonly platformSeal: SigningApi<Buffer>,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly notifications: DocumentsEventsService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
     @Optional() @Inject(SEARCH_INDEX) private readonly search?: SearchIndexApi,
   ) {}
 

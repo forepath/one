@@ -13,7 +13,7 @@ const KEY = 'ACME_CONTRIBUTORS_CONFIRMED';
 describe('confirmations of packages', () => {
   const rows: SettingsOverrideRecord[] = [];
   const store = {
-    findAll: async () => rows,
+    listAll: async () => rows,
     upsert: jest.fn(async (record: SettingsOverrideRecord) => {
       rows.splice(0, rows.length, record);
     }),

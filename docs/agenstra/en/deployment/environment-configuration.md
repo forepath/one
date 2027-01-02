@@ -10,6 +10,8 @@ Most agent controller settings below (everything except infrastructure, cryptogr
 
 An override takes precedence over the environment variable. Resetting removes the override, so the environment variable applies again; the environment itself is never changed. Settings marked **Restart required** (scheduler intervals, values read at startup) apply after the controller processes restart. Other processes (API, scheduler, worker) pick up changes within `SETTINGS_OVERRIDES_REFRESH_INTERVAL_MS` (default `30000`). API: `GET/PUT/DELETE /api/admin/settings[/:settingKey]` (admins, scope `clients:admin`). Values are stored in `controller_settings_overrides`, encrypted with `ENCRYPTION_KEY` (AES-256-GCM); secret settings are write-only.
 
+If somebody else changes the same value while you are editing it, nothing is overwritten: the console shows both values and you decide which one stays. Changes made by others appear on the open page by themselves, and your unsaved input is kept. API callers can send the field `version` of a setting in the header `X-Entry-Version`; if the setting has changed since, the answer is `409` with the code `ENTRY_CHANGED`.
+
 ## Backend Agent Controller
 
 ### Application Configuration

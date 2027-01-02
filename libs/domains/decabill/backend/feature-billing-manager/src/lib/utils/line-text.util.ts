@@ -1,7 +1,7 @@
+import type { OutputLanguageApi } from '@decabill/platform-api';
 import { FALLBACK_OUTPUT_LANGUAGE, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 
 import { BILLING_MESSAGES } from '../i18n/billing-messages';
-import type { BillingOutputLanguageService } from '../services/billing-output-language.service';
 
 /** A generated text that is rendered once the language of the receiving document is known. */
 export type LocalizedText = (language: OutputLanguage) => string;
@@ -19,7 +19,7 @@ export function lineText(language: OutputLanguage, key: string, params: Record<s
  * when the language service is not wired (unit tests).
  */
 export async function customerLineLanguage(
-  languages: Pick<BillingOutputLanguageService, 'forCustomer'> | null | undefined,
+  languages: Pick<OutputLanguageApi, 'forCustomer'> | null | undefined,
   userId: string | null | undefined,
 ): Promise<OutputLanguage> {
   return languages ? await languages.forCustomer(userId) : DEFAULT_LINE_LANGUAGE;

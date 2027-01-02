@@ -8549,6 +8549,15 @@
       <trans-unit id="featureSettings-optionFalse" datatype="html">
         <source>Disabled</source>
         </trans-unit>
+      <trans-unit id="settings-outdated" datatype="html">
+        <source>Somebody else has changed this value. Your input is kept.</source>
+      </trans-unit>
+      <trans-unit id="settings-value-secret" datatype="html">
+        <source>A secret that is not shown</source>
+      </trans-unit>
+      <trans-unit id="settings-value-image" datatype="html">
+        <source>Image</source>
+      </trans-unit>
       <trans-unit id="featureSettings-save" datatype="html">
         <source>Save</source>
         </trans-unit>

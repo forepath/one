@@ -1,3 +1,4 @@
+import type { IssuerProfile } from '@decabill/platform-api';
 import { localizeTaxNote } from '@decabill/tax-currency-api';
 import { Injectable } from '@nestjs/common';
 import { create } from 'xmlbuilder2';
@@ -10,7 +11,6 @@ import { BILLING_MESSAGES } from '../i18n/billing-messages';
 import { normalizeDocumentNote } from '../utils/document-note.utils';
 import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } from '../utils/document-terms.utils';
 
-import type { BillingIssuerConfig } from './billing-issuer-config.service';
 import { assertCustomerPostalAddress, resolveCustomerPostalAddress } from './customer-postal-address.util';
 import type { EInvoiceDocumentOptions } from './e-invoice-document-options';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
@@ -21,7 +21,7 @@ export class EInvoiceXmlService {
   buildEn16931Xml(
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
+    issuer: IssuerProfile,
     buyer: CustomerProfileEntity,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
@@ -498,7 +498,7 @@ export class EInvoiceXmlService {
     return date.toISOString().slice(0, 10).replace(/-/g, '');
   }
 
-  private appendPaymentMeans(settlement: XMLBuilder, issuer: BillingIssuerConfig): XMLBuilder {
+  private appendPaymentMeans(settlement: XMLBuilder, issuer: IssuerProfile): XMLBuilder {
     const iban = this.normalizeIban(issuer.iban);
 
     if (!iban) {

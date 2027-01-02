@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
   CUSTOMER_CLOUD_ACCOUNTS_MAX_PER_CUSTOMER,
   CUSTOMER_CLOUD_CREDENTIAL_MAX_LENGTH,
@@ -16,6 +17,7 @@ import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-quer
 import { UsersRepository } from '@forepath/identity/backend';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import {
+  Inject,
   BadRequestException,
   ConflictException,
   Injectable,
@@ -30,7 +32,6 @@ import { customerAccountLocked } from '../../cloud-accounts/utils/customer-accou
 import { ServicePlanEntity } from '../../entities/service-plan.entity';
 import { DnsEmailsService } from '../../notifications/dns/dns-emails.service';
 import { DnsEventsService } from '../../notifications/dns/dns-events.service';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import type {
   CreateCustomerDnsAccountDto,
   CustomerDnsAccountDomainDto,
@@ -83,7 +84,7 @@ export class CustomerDnsAccountsService {
     private readonly usersRepository: UsersRepository,
     private readonly publisher: DnsEventsService,
     private readonly emails: DnsEmailsService,
-    @Optional() private readonly auditLog?: BillingAuditLogService,
+    @Optional() @Inject(AUDIT_LOGS) private readonly auditLog?: AuditLogsApi,
   ) {}
 
   // ---- Availability (plans) ----

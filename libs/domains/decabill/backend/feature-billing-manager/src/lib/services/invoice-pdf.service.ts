@@ -1,4 +1,5 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import type { IssuerProfile } from '@decabill/platform-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { TaxCategory, vatAccountingCurrency, type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { getTenantIdOrDefault, type OutputLanguage } from '@forepath/shared/backend';
@@ -14,7 +15,6 @@ import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-
 import type { CustomerReferenceSnapshot } from '../utils/customer-reference.utils';
 import { buildInvoicePdfStorageKey } from '../utils/invoice-pdf-storage.util';
 
-import type { BillingIssuerConfig } from './billing-issuer-config.service';
 import { CustomerReferencesService } from './customer-references.service';
 import {
   buildCreditNoteDocumentOptions,
@@ -45,7 +45,7 @@ import type { InvoicingPeriod } from './invoicing-period.util';
 export function facturXMetadata(
   documentTitle: string,
   documentNumber: string,
-  issuer: Pick<BillingIssuerConfig, 'name'>,
+  issuer: Pick<IssuerProfile, 'name'>,
   language?: OutputLanguage,
 ): FacturXDocumentMetadata {
   return {
@@ -96,7 +96,7 @@ export class InvoicePdfService {
    */
   async resolveTaxCurrency(
     invoice: Pick<InvoiceEntity, 'id' | 'currency' | 'issuedAt' | 'createdAt'>,
-    issuer: Pick<BillingIssuerConfig, 'country'>,
+    issuer: Pick<IssuerProfile, 'country'>,
     taxTotal: number | string,
   ): Promise<EInvoiceTaxCurrency | undefined> {
     const vatCurrency = vatAccountingCurrency(issuer.country);
@@ -125,7 +125,7 @@ export class InvoicePdfService {
   private async withTaxCurrency<T extends EInvoiceDocumentOptions>(
     options: T,
     invoice: InvoiceEntity,
-    issuer: BillingIssuerConfig,
+    issuer: IssuerProfile,
     taxTotal: number | string,
   ): Promise<T> {
     const taxCurrency = await this.resolveTaxCurrency(invoice, issuer, taxTotal);
@@ -140,7 +140,7 @@ export class InvoicePdfService {
   async buildStructuredXml(
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
+    issuer: IssuerProfile,
     buyer: CustomerProfileEntity,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
@@ -224,7 +224,7 @@ export class InvoicePdfService {
   async generateAndStore(
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
+    issuer: IssuerProfile,
     buyer: CustomerProfileEntity,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
@@ -287,7 +287,7 @@ export class InvoicePdfService {
     invoice: InvoiceEntity,
     voidedAt: Date,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
+    issuer: IssuerProfile,
     buyer: CustomerProfileEntity,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
@@ -355,7 +355,7 @@ export class InvoicePdfService {
   async generatePartialCreditDocumentAndStore(
     invoice: InvoiceEntity,
     issuedAt: Date,
-    issuer: BillingIssuerConfig,
+    issuer: IssuerProfile,
     buyer: CustomerProfileEntity,
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
@@ -474,7 +474,7 @@ export class InvoicePdfService {
   private async renderPdf(
     invoice: InvoiceEntity,
     lineItems: InvoiceLineItemEntity[],
-    issuer: BillingIssuerConfig,
+    issuer: IssuerProfile,
     buyer: CustomerProfileEntity,
     presentation = buildInvoicePdfPresentation(invoice),
     authenticityShortSha?: string,

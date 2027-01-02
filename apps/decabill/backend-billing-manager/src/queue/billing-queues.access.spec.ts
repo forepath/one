@@ -1,7 +1,4 @@
-import type {
-  BillingAuditLogsRepository,
-  TenantsGlobalViewsConfigService,
-} from '@forepath/decabill/backend/feature-billing-manager';
+import type { AuditLogsApi, TenantsApi } from '@decabill/platform-api';
 import type { UsersRepository } from '@forepath/identity/backend';
 import { runWithTenantId } from '@forepath/shared/backend';
 import type { LiveViewer } from '@forepath/shared/backend/util-live';
@@ -10,14 +7,14 @@ import type { Request } from 'express';
 import { BillingQueuesAccess } from './billing-queues.access';
 
 describe('BillingQueuesAccess', () => {
-  const create = jest.fn();
+  const log = jest.fn();
   const access = new BillingQueuesAccess(
     {
-      getAllowedTenants: () => ['operator'],
-      isGlobalViewsAllowedForTenant: (tenant: string) => tenant === 'operator',
-    } as unknown as TenantsGlobalViewsConfigService,
+      listGlobalViewTenants: () => ['operator'],
+      isGlobalViewsAllowed: (tenant: string) => tenant === 'operator',
+    } as unknown as TenantsApi,
     { findById: async () => ({ email: 'jane@example.com' }) } as unknown as UsersRepository,
-    { create } as unknown as BillingAuditLogsRepository,
+    { log } as unknown as AuditLogsApi,
   );
   const viewer = (roles: string[], scopeKey: string) => ({ roles, scopeKey }) as unknown as LiveViewer;
 
@@ -39,10 +36,9 @@ describe('BillingQueuesAccess', () => {
     await runWithTenantId('operator', () =>
       access.record({ kind: 'retry', queue: 'billing', jobName: 'dunning', jobId: 'dunning.1' }, request),
     );
-    expect(create).toHaveBeenCalledWith({
+    expect(log).toHaveBeenCalledWith({
       process: 'queues',
       level: 'info',
-      tenantId: 'operator',
       userId: 'u1',
       message: 'Retried the job dunning',
       context: { administrator: 'jane@example.com', queue: 'billing', jobId: 'dunning.1' },

@@ -1,10 +1,10 @@
+import { ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { toDataURL as qrToDataUrl } from 'qrcode';
 
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from '../../services/invoice-pdf-template.service';
 import {
@@ -92,7 +92,7 @@ export class DocumentProtocolService {
     private readonly renderer: InvoicePdfHtmlRendererService,
     @Inject(SIGNING_API) private readonly signing: SigningApi<Buffer>,
     @Optional() private readonly invoicePdfTemplate?: InvoicePdfTemplateService,
-    @Optional() private readonly issuer?: BillingIssuerConfigService,
+    @Optional() @Inject(ISSUER_PROFILES) private readonly issuer?: IssuerProfilesApi,
   ) {}
 
   async render(input: ProtocolInput): Promise<Buffer> {

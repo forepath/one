@@ -23,7 +23,7 @@ export const CONTROLLER_SETTINGS_CATEGORIES = [
 ] as const;
 
 /** Categories of contributors, for example of an assistant, are shown before this one. */
-export const CATEGORY_AFTER_CONTRIBUTORS = 'workspaces';
+const CATEGORY_AFTER_CONTRIBUTORS = 'workspaces';
 
 export type ControllerSettingsCategory = (typeof CONTROLLER_SETTINGS_CATEGORIES)[number];
 
@@ -124,3 +124,12 @@ export const CONTROLLER_SETTINGS: readonly SettingDefinition[] = [
   g('background_jobs', 'AGENT_GRAPH_SNAPSHOT_STARTUP_REBUILD', 'boolean', { defaultValue: 'true', ...restart }),
   g('background_jobs', 'AGENT_GRAPH_SNAPSHOT_STARTUP_DELAY_MS', 'integer', { min: 0, ...restart }),
 ];
+
+/** All categories in the order of the page. */
+export function listControllerSettingCategories(definitions: readonly Pick<SettingDefinition, 'category'>[]): string[] {
+  const own: readonly string[] = CONTROLLER_SETTINGS_CATEGORIES;
+  const added = new Set(definitions.map(({ category }) => category).filter((category) => !own.includes(category)));
+  const position = own.indexOf(CATEGORY_AFTER_CONTRIBUTORS);
+
+  return [...own.slice(0, position), ...added, ...own.slice(position)];
+}

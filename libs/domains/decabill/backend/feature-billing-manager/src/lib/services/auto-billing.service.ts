@@ -1,6 +1,7 @@
+import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import {
   AUTO_PAYMENT_MAX_ATTEMPTS,
@@ -22,9 +23,7 @@ import { CustomerProfilesRepository } from '../repositories/customer-profiles.re
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { PaymentAttemptsRepository } from '../repositories/payment-attempts.repository';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
-import { resolveTenantFrontendBaseUrl } from '../utils/tenant-frontend-url.utils';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { CustomerCurrencyService } from './customer-currency.service';
 import { CustomerProfilesService } from './customer-profiles.service';
 import { DocumentSettlementService } from './document-settlement.service';
@@ -48,7 +47,8 @@ export class AutoBillingService {
     private readonly invoicesRepository: InvoicesRepository,
     private readonly paymentAttemptsRepository: PaymentAttemptsRepository,
     private readonly paymentProcessorFactory: PaymentProcessorFactory,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
     private readonly billingNotificationPublisher: PaymentsEventsService,
     private readonly invoiceEvents: InvoicesEventsService,
     private readonly billingEmailPublisher: PaymentsEmailsService,
@@ -95,7 +95,7 @@ export class AutoBillingService {
 
     const profile = await this.requireCompleteProfile(userId);
     const tenantId = getTenantIdOrDefault();
-    const baseUrl = resolveTenantFrontendBaseUrl(tenantId);
+    const baseUrl = this.tenants.getFrontendUrlForTenant(tenantId);
     const successUrl = `${baseUrl}/orders/subscriptions?profile=true&autoBilling=setup_success`;
     const cancelUrl = `${baseUrl}/orders/subscriptions?profile=true&autoBilling=setup_cancel`;
     const idempotencyKey = `auto-setup-${userId}-${Date.now()}`;

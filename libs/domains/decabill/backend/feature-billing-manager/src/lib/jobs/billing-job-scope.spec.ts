@@ -1,16 +1,14 @@
+import type { TenantsApi } from '@decabill/platform-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
-
-import type { BillingSettingsService } from '../services/billing-settings.service';
-import type { BillingTenantService } from '../services/billing-tenant.service';
 
 import { BillingJobScope } from './billing-job-scope';
 
 describe('BillingJobScope', () => {
   const refresh = jest.fn(async () => undefined);
-  const scope = new BillingJobScope(
-    { getConfiguredTenants: () => ['default', 'acme'] } as unknown as BillingTenantService,
-    { refresh } as unknown as BillingSettingsService,
-  );
+  const scope = new BillingJobScope({ getConfiguredTenants: () => ['default', 'acme'] } as unknown as TenantsApi, {
+    refresh,
+    addDefinitions: jest.fn(),
+  });
 
   it('visits every tenant inside it', async () => {
     const seen: unknown[] = [];

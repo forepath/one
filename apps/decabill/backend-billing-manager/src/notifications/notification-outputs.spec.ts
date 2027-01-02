@@ -11,7 +11,6 @@ import {
   BILLING_MESSAGES,
   BILLING_NOTICES,
   BILLING_NOTIFICATION_EVENTS,
-  BillingOutputLanguageService,
   CatalogEventsService,
   CloudAccountsEmailsService,
   CloudAccountsEventsService,
@@ -53,6 +52,7 @@ import { runWithTenantId } from '@forepath/shared/backend';
 import { EmailTemplateRendererService, resolveEmailSubject } from '@forepath/shared/backend/util-email';
 import { Logger } from '@nestjs/common';
 
+import { LANGUAGES } from './customer-emails.testing';
 import { example, hashOf, revive } from './notification-outputs.testing';
 
 /**
@@ -153,7 +153,7 @@ const emailServices = (dispatcher: object, profile: object | null, account: stri
     { findByIdForTenant: async () => (account ? { email: account } : null) } as never,
     { createQueryBuilder: () => query } as never,
   );
-  const languages = new OutputLanguagesService(new BillingOutputLanguageService({} as never, {} as never));
+  const languages = new OutputLanguagesService(LANGUAGES);
   const emails = new CustomerEmailsService(dispatcher as never, directory, languages);
 
   return EMAIL_SERVICES.map((Service) => new Service(emails) as unknown as Methods);

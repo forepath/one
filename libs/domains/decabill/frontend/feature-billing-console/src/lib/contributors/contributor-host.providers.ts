@@ -2,6 +2,7 @@ import type { Provider } from '@angular/core';
 import { type Environment, ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import {
   CONSOLE_CAPABILITIES,
+  CONSOLE_FRAME_HOST,
   CUSTOMER_SELECT,
   QUICK_SEARCH_HOST,
   CODE_EDITOR,
@@ -22,6 +23,7 @@ import { BILLING_COUNTRY_OPTIONS } from '../billing-country-options';
 import { ServiceChartLinesService } from '../service-detail-page/chart-lines/service-chart-lines.service';
 
 import { ConsoleCapabilitiesService } from './console-capabilities.service';
+import { ConsoleFrameHostService } from './console-frame-host.service';
 import { ContributorOffersService } from './contributor-offers.service';
 import { ContributorPageTabComponent } from './contributor-page-tab/contributor-page-tab.component';
 import { CONTRIBUTOR_SECOND_FACTOR } from './contributor-second-factor';
@@ -52,6 +54,8 @@ export const CONTRIBUTOR_HOST_PROVIDERS: readonly Provider[] = [
   { provide: SECOND_FACTOR, useValue: CONTRIBUTOR_SECOND_FACTOR },
   ConsoleCapabilitiesService,
   { provide: CONSOLE_CAPABILITIES, useExisting: ConsoleCapabilitiesService },
+  ConsoleFrameHostService,
+  { provide: CONSOLE_FRAME_HOST, useExisting: ConsoleFrameHostService },
   QuickSearchHostService,
   { provide: QUICK_SEARCH_HOST, useExisting: QuickSearchHostService },
   { provide: CODE_EDITOR, useValue: loadCodeEditor },

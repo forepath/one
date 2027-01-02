@@ -1,15 +1,19 @@
 import {
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
+import {
   code128Geometry,
   gtinBarcodeGeometry,
   isCode128Encodable,
   isValidGtin,
   renderBarcodeSvg,
 } from '@forepath/shared/shared/util-barcode';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { billingPdfHandlebars } from '../../i18n/billing-messages';
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { loadInventoryLabelsTemplate } from '../../templates/inventory-labels-template.loader';
 import {
@@ -55,8 +59,8 @@ export class InventoryLabelsService {
     private readonly articlesRepository: InventoryArticlesRepository,
     private readonly serialUnits: InventorySerialUnitsRepository,
     private readonly htmlRenderer: InvoicePdfHtmlRendererService,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
-    private readonly outputLanguage: BillingOutputLanguageService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
+    @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
   ) {}
 
   async render(dto: PrintInventoryLabelsDto): Promise<{ buffer: Buffer; fileName: string; count: number }> {

@@ -10,6 +10,8 @@ Die meisten der unten aufgeführten Einstellungen des Agent Controllers (alles a
 
 Eine Überschreibung hat Vorrang vor der Umgebungsvariable. Beim Zurücksetzen wird die Überschreibung entfernt, sodass wieder die Umgebungsvariable gilt; die Umgebung selbst wird nie verändert. Mit **Neustart erforderlich** gekennzeichnete Einstellungen (Scheduler-Intervalle, beim Start gelesene Werte) wirken erst nach einem Neustart der Controller-Prozesse. Andere Prozesse (API, Scheduler, Worker) übernehmen Änderungen innerhalb von `SETTINGS_OVERRIDES_REFRESH_INTERVAL_MS` (Standard `30000`). API: `GET/PUT/DELETE /api/admin/settings[/:settingKey]` (Admins, Scope `clients:admin`). Die Werte werden in `controller_settings_overrides` gespeichert und mit `ENCRYPTION_KEY` verschlüsselt (AES-256-GCM); geheime Einstellungen können nur geschrieben werden.
 
+Ändert jemand anderes denselben Wert, während Sie ihn bearbeiten, wird nichts überschrieben: Die Konsole zeigt beide Werte, und Sie entscheiden, welcher bleibt. Änderungen anderer erscheinen von selbst auf der geöffneten Seite, Ihre nicht gespeicherte Eingabe bleibt erhalten. Aufrufer der API können das Feld `version` einer Einstellung im Header `X-Entry-Version` mitsenden; hat sich die Einstellung seitdem geändert, ist die Antwort `409` mit dem Code `ENTRY_CHANGED`.
+
 ## Backend Agent Controller
 
 ### Anwendungskonfiguration

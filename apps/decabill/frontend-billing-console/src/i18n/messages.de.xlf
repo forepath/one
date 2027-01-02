@@ -538,14 +538,6 @@
         <source>DATEV exports</source>
         <target>DATEV-Exporte</target>
       </trans-unit>
-      <trans-unit id="featureContainer-adminFileExplorerTitle" datatype="html">
-        <source>File Explorer</source>
-        <target>Datei-Explorer</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-adminFileExplorer" datatype="html">
-        <source>Files</source>
-        <target>Dateien</target>
-      </trans-unit>
       <trans-unit id="featureAdminDatevExports-scopeTenant" datatype="html">
         <source>Tenant</source>
         <target>Mandant</target>
@@ -1110,34 +1102,6 @@
         <source>Delete</source>
         <target>Löschen</target>
       </trans-unit>
-      <trans-unit id="featureContainer-loadingFile" datatype="html">
-        <source>Loading file...</source>
-        <target>Datei wird geladen...</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-languageSwitcherAriaLabel" datatype="html">
-        <source>Select language</source>
-        <target>Sprache auswählen</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-sidebarAriaLabel" datatype="html">
-        <source>Main navigation</source>
-        <target>Hauptnavigation</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-sidebarCollapse" datatype="html">
-        <source>Collapse sidebar</source>
-        <target>Seitenleiste einklappen</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-sidebarExpand" datatype="html">
-        <source>Expand sidebar</source>
-        <target>Seitenleiste ausklappen</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-toggleDarkMode" datatype="html">
-        <source>Toggle dark mode</source>
-        <target>Dunkelmodus ein-/ausschalten</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-logout" datatype="html">
-        <source>Logout</source>
-        <target>Abmelden</target>
-      </trans-unit>
       <trans-unit id="featureContainer-overviewTitle" datatype="html">
         <source>Dashboard</source>
         <target>Dashboard</target>
@@ -1178,21 +1142,9 @@
         <source>Plans</source>
         <target>Tarife</target>
       </trans-unit>
-      <trans-unit id="featureContainer-userManagementTitle" datatype="html">
-        <source>User Management</source>
-        <target>Benutzerverwaltung</target>
-      </trans-unit>
       <trans-unit id="featureContainer-users" datatype="html">
         <source>Users</source>
         <target>Benutzer</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-tokensTitle" datatype="html">
-        <source>Access Tokens</source>
-        <target>Zugriffstoken</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-tokens" datatype="html">
-        <source>Tokens</source>
-        <target>Token</target>
       </trans-unit>
       <trans-unit id="featureContainer-adminProfilesTitle" datatype="html">
         <source>Billing Profiles</source>
@@ -1481,14 +1433,6 @@
       <trans-unit id="featureContainer-adminDatevExports" datatype="html">
         <source>DATEV</source>
         <target>DATEV</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-accountTitle" datatype="html">
-        <source>Account</source>
-        <target>Konto</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-account" datatype="html">
-        <source>Account</source>
-        <target>Konto</target>
       </trans-unit>
       <trans-unit id="featureContainer-ariaLabelRole" datatype="html">
         <source>Role <x id="role" equiv-text="role"/></source>
@@ -4242,14 +4186,6 @@
         <source>Promotions</source>
         <target>Aktionen</target>
       </trans-unit>
-      <trans-unit id="featureContainer-webhooksTitle" datatype="html">
-        <source>Webhooks</source>
-        <target>Webhooks</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-webhooks" datatype="html">
-        <source>Webhooks</source>
-        <target>Webhooks</target>
-      </trans-unit>
       <trans-unit id="featureContainer-adminProjectsTitle" datatype="html">
         <source>Projects</source>
         <target>Projekte</target>
@@ -5728,14 +5664,6 @@
         <source>Pending instant cancel</source>
         <target>Sofortkündigung ausstehend</target>
       </trans-unit>
-      <trans-unit id="featureContainer-updatesAttention" datatype="html">
-        <source>Updates need attention</source>
-        <target>Updates erfordern Aufmerksamkeit</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-securityAuthenticatorSuggested" datatype="html">
-        <source>Authenticator app is not enabled</source>
-        <target>Authenticator-App ist nicht aktiviert</target>
-      </trans-unit>
       <trans-unit id="featureContainer-metersTitle" datatype="html">
         <source>Meters</source>
         <target>Zähler</target>
@@ -5743,14 +5671,6 @@
       <trans-unit id="featureContainer-meters" datatype="html">
         <source>Meters</source>
         <target>Zähler</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-updatesTitle" datatype="html">
-        <source>Updates</source>
-        <target>Updates</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-updates" datatype="html">
-        <source>Updates</source>
-        <target>Updates</target>
       </trans-unit>
       <trans-unit id="featureMeters-title" datatype="html">
         <source>Usage meters</source>
@@ -6051,18 +5971,6 @@
       <trans-unit id="featureAuth-securityPage" datatype="html">
         <source>Security settings</source>
         <target>Sicherheitseinstellungen</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-customerNumberAria" datatype="html">
-        <source>Customer number <x id="customerNumber" equiv-text="customerNumber"/></source>
-        <target>Kundennummer <x id="customerNumber" equiv-text="customerNumber"/></target>
-      </trans-unit>
-      <trans-unit id="featureContainer-security" datatype="html">
-        <source>Security</source>
-        <target>Sicherheit</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-securityTitle" datatype="html">
-        <source>Security</source>
-        <target>Sicherheit</target>
       </trans-unit>
       <trans-unit id="featureLogin2fa-authNotAvailable" datatype="html">
         <source>Two-factor login is not available for this authentication method.</source>
@@ -8281,22 +8189,6 @@
       <trans-unit id="featureNotifications-authValueKeepPlaceholder" datatype="html">
         <source>Leave empty to keep current</source>
         <target>Leer lassen, um den aktuellen Wert zu behalten</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-appsTitle" datatype="html">
-        <source>App management</source>
-        <target>App-Verwaltung</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-apps" datatype="html">
-        <source>Apps</source>
-        <target>Apps</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-authorizedAppsTitle" datatype="html">
-        <source>Authorized apps</source>
-        <target>Autorisierte Apps</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-authorizedApps" datatype="html">
-        <source>Apps</source>
-        <target>Apps</target>
       </trans-unit>
       <trans-unit id="featureAuth-appsPage" datatype="html">
         <source>Apps</source>
@@ -13778,14 +13670,6 @@
         <source><x id="status" equiv-text="getOfferStatusLabel(status)"/> (not sent)</source>
         <target><x id="status" equiv-text="getOfferStatusLabel(status)"/> (nicht gesendet)</target>
       </trans-unit>
-      <trans-unit id="featureContainer-adminSettingsTitle" datatype="html">
-        <source>Settings</source>
-        <target>Einstellungen</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-adminSettings" datatype="html">
-        <source>Settings</source>
-        <target>Einstellungen</target>
-      </trans-unit>
       <trans-unit id="featureBillingSettings-section-company" datatype="html">
         <source>Company</source>
         <target>Unternehmen</target>
@@ -13857,118 +13741,6 @@
       <trans-unit id="featureBillingSettings-category-background_jobs" datatype="html">
         <source>Background jobs</source>
         <target>Hintergrundjobs</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_NAME" datatype="html">
-        <source>Company name</source>
-        <target>Firmenname</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_NAME" datatype="html">
-        <source>Legal name on invoices, offers and the withdrawal address.</source>
-        <target>Rechtlicher Name auf Rechnungen, Angeboten und der Widerrufsadresse.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_VAT_ID" datatype="html">
-        <source>VAT ID</source>
-        <target>USt-IdNr.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_VAT_ID" datatype="html">
-        <source>VAT identification number of the issuer.</source>
-        <target>Umsatzsteuer-Identifikationsnummer des Ausstellers.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_TAX_NUMBER" datatype="html">
-        <source>Tax number</source>
-        <target>Steuernummer</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_TAX_NUMBER" datatype="html">
-        <source>National tax number, needed for VAT returns.</source>
-        <target>Nationale Steuernummer, benötigt für Umsatzsteuer-Voranmeldungen.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_SIREN" datatype="html">
-        <source>SIREN</source>
-        <target>SIREN</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_SIREN" datatype="html">
-        <source>French company number (9 digits), needed for FEC.</source>
-        <target>Französische Unternehmensnummer (9 Ziffern), benötigt für FEC.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_ADDRESS_LINE1" datatype="html">
-        <source>Address</source>
-        <target>Adresse</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_ADDRESS_LINE1" datatype="html">
-        <source>Street and number of the issuer.</source>
-        <target>Straße und Hausnummer des Ausstellers.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_POSTAL_CODE" datatype="html">
-        <source>Postal code</source>
-        <target>Postleitzahl</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_POSTAL_CODE" datatype="html">
-        <source>Postal code of the issuer.</source>
-        <target>Postleitzahl des Ausstellers.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_CITY" datatype="html">
-        <source>City</source>
-        <target>Ort</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_CITY" datatype="html">
-        <source>City of the issuer.</source>
-        <target>Ort des Ausstellers.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_COUNTRY" datatype="html">
-        <source>Country</source>
-        <target>Land</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_COUNTRY" datatype="html">
-        <source>ISO country code (e.g. DE); selects tax rules and the accounting profile.</source>
-        <target>ISO-Ländercode (z. B. DE); bestimmt Steuerregeln und Buchhaltungsprofil.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_EMAIL" datatype="html">
-        <source>Email</source>
-        <target>E-Mail</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_EMAIL" datatype="html">
-        <source>Contact address on documents.</source>
-        <target>Kontaktadresse auf Dokumenten.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_CONTACT_NAME" datatype="html">
-        <source>Contact person</source>
-        <target>Ansprechpartner</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_CONTACT_NAME" datatype="html">
-        <source>Seller contact on e-invoices (person or department); required for XRechnung.</source>
-        <target>Verkäuferkontakt auf E-Rechnungen (Person oder Abteilung); für XRechnung erforderlich.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_CONTACT_PHONE" datatype="html">
-        <source>Contact phone</source>
-        <target>Telefon Ansprechpartner</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_CONTACT_PHONE" datatype="html">
-        <source>Seller contact telephone on e-invoices; required for XRechnung.</source>
-        <target>Telefonnummer des Verkäuferkontakts auf E-Rechnungen; für XRechnung erforderlich.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_BANK" datatype="html">
-        <source>Bank</source>
-        <target>Bank</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_BANK" datatype="html">
-        <source>Bank name for transfers.</source>
-        <target>Name der Bank für Überweisungen.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_IBAN" datatype="html">
-        <source>IBAN</source>
-        <target>IBAN</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_IBAN" datatype="html">
-        <source>Account for transfers.</source>
-        <target>Konto für Überweisungen.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ISSUER_BIC" datatype="html">
-        <source>BIC</source>
-        <target>BIC</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ISSUER_BIC" datatype="html">
-        <source>Bank code for transfers.</source>
-        <target>Bankleitcode für Überweisungen.</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_PAYMENT_DUE_DAYS" datatype="html">
         <source>Payment terms (days)</source>
@@ -14201,22 +13973,6 @@
       <trans-unit id="featureBillingSettings-description-EMAIL_COMPANY_EMAIL" datatype="html">
         <source>Contact address in the email footer.</source>
         <target>Kontaktadresse in der Fußzeile der E-Mails.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_FRONTEND_URL" datatype="html">
-        <source>Console URL</source>
-        <target>Konsolen-URL</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_FRONTEND_URL" datatype="html">
-        <source>Billing console URL of the default tenant (redirects and links).</source>
-        <target>URL der Abrechnungskonsole des Standardmandanten (Weiterleitungen und Links).</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-TENANT_FRONTEND_URLS" datatype="html">
-        <source>Tenant console URLs</source>
-        <target>Konsolen-URLs der Mandanten</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-TENANT_FRONTEND_URLS" datatype="html">
-        <source>Comma-separated tenant=https://… pairs.</source>
-        <target>Kommagetrennte Paare der Form mandant=https://….</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_DATEV_EXPORT_ENABLED" datatype="html">
         <source>DATEV export</source>
@@ -15254,6 +15010,18 @@
         <source>Disabled</source>
         <target>Deaktiviert</target>
       </trans-unit>
+      <trans-unit id="settings-outdated" datatype="html">
+        <source>Somebody else has changed this value. Your input is kept.</source>
+        <target>Jemand anderes hat diesen Wert geändert. Ihre Eingabe bleibt erhalten.</target>
+      </trans-unit>
+      <trans-unit id="settings-value-secret" datatype="html">
+        <source>A secret that is not shown</source>
+        <target>Ein Geheimnis, das nicht angezeigt wird</target>
+      </trans-unit>
+      <trans-unit id="settings-value-image" datatype="html">
+        <source>Image</source>
+        <target>Bild</target>
+      </trans-unit>
       <trans-unit id="featureSettings-save" datatype="html">
         <source>Save</source>
         <target>Speichern</target>
@@ -15345,22 +15113,6 @@
       <trans-unit id="featureSettings-secretEnter" datatype="html">
         <source>Enter a value to override</source>
         <target>Wert eingeben, um zu überschreiben</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_DOCUMENT_LOGO" datatype="html">
-        <source>Document logo</source>
-        <target>Dokumentlogo</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_DOCUMENT_LOGO" datatype="html">
-        <source>Printed at the top of invoices, credit notes, offers, effort reports and inventory documents (PNG, JPEG, WebP or SVG, up to about 48 KB). Remove it to print no logo at this level.</source>
-        <target>Wird oben auf Rechnungen, Gutschriften, Angeboten, Aufwandsberichten und Lagerbelegen gedruckt (PNG, JPEG, WebP oder SVG, bis etwa 48 KB). Entfernen, damit auf dieser Ebene kein Logo gedruckt wird.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_DOCUMENT_BRAND_COLOR" datatype="html">
-        <source>Document brand color</source>
-        <target>Markenfarbe der Dokumente</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_DOCUMENT_BRAND_COLOR" datatype="html">
-        <source>Color of the document type (such as Invoice) on generated documents (hex, e.g. #32a852). Everything else stays neutral.</source>
-        <target>Farbe der Dokumentart (etwa Rechnung) auf erzeugten Dokumenten (Hex, z. B. #32a852). Alles andere bleibt neutral.</target>
       </trans-unit>
       <trans-unit id="featureSettings-imagePreviewAlt" datatype="html">
         <source>Image preview</source>
@@ -15629,30 +15381,6 @@
       <trans-unit id="featureContainer-adminOverview" datatype="html">
         <source>Dashboard</source>
         <target>Dashboard</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-mode" datatype="html">
-        <source>Mode</source>
-        <target>Modus</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-modeTitle" datatype="html">
-        <source>Switch between user and admin mode</source>
-        <target>Zwischen Benutzer- und Adminmodus wechseln</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-modeUser" datatype="html">
-        <source>User</source>
-        <target>Benutzer</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-modeUserTitle" datatype="html">
-        <source>User mode: plans, invoices and offers</source>
-        <target>Benutzermodus: Tarife, Rechnungen und Angebote</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-modeAdmin" datatype="html">
-        <source>Admin</source>
-        <target>Admin</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-modeAdminTitle" datatype="html">
-        <source>Admin mode: tenant overview and administration</source>
-        <target>Adminmodus: Mandantenübersicht und Administration</target>
       </trans-unit>
       <trans-unit id="featureActionCenter-setUp" datatype="html">
         <source>Set up</source>
@@ -16218,53 +15946,9 @@
         <source>Info</source>
         <target>Info</target>
       </trans-unit>
-      <trans-unit id="featureContainer-navGroupSalesTitle" datatype="html">
-        <source>Sales: customers, subscriptions, article orders, offers and promotions</source>
-        <target>Vertrieb: Kunden, Abonnements, Artikelbestellungen, Angebote und Aktionen</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupSales" datatype="html">
-        <source>Sales</source>
-        <target>Vertrieb</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupFinanceTitle" datatype="html">
-        <source>Finance: billing, dunning, accounting, cost centers and DATEV</source>
-        <target>Finanzen: Abrechnung, Mahnwesen, Buchhaltung, Kostenstellen und DATEV</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupFinance" datatype="html">
-        <source>Finance</source>
-        <target>Finanzen</target>
-      </trans-unit>
       <trans-unit id="featureContainer-navGroupOperationsTitle" datatype="html">
         <source>Operations: projects, suppliers, inventory, files and spooler</source>
         <target>Betrieb: Projekte, Lieferanten, Lager, Dateien und Spooler</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupOperations" datatype="html">
-        <source>Operations</source>
-        <target>Betrieb</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupCatalogTitle" datatype="html">
-        <source>Catalog: plans, providers, configs, add-ons and meters</source>
-        <target>Katalog: Tarife, Anbieter, Konfigurationen, Add-ons und Zähler</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupCatalog" datatype="html">
-        <source>Catalog</source>
-        <target>Katalog</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupExtensionsTitle" datatype="html">
-        <source>Extensions</source>
-        <target>Erweiterungen</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupExtensions" datatype="html">
-        <source>Extensions</source>
-        <target>Erweiterungen</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupSystemTitle" datatype="html">
-        <source>System: users, apps, webhooks, queues, updates and settings</source>
-        <target>System: Benutzer, Apps, Webhooks, Warteschlangen, Updates und Einstellungen</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupSystem" datatype="html">
-        <source>System</source>
-        <target>System</target>
       </trans-unit>
       <trans-unit id="featureBillingActionCenter-spoolerFailedTitle" datatype="html">
         <source>Printouts and sends failed</source>
@@ -18393,14 +18077,6 @@
       <trans-unit id="featureCostCentersSummary-keys" datatype="html">
         <source>Allocation keys</source>
         <target>Umlageschlüssel</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-adminExchangeRatesTitle" datatype="html">
-        <source>Exchange rates</source>
-        <target>Wechselkurse</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-adminExchangeRates" datatype="html">
-        <source>Exchange rates</source>
-        <target>Wechselkurse</target>
       </trans-unit>
       <trans-unit id="featureBillingTenantSwitch-home" datatype="html">
         <source>Home tenant</source>
@@ -26820,14 +26496,6 @@
         <source>Place order</source>
         <target state="translated">Bestellung aufgeben</target>
         </trans-unit>
-      <trans-unit id="featureContainer-copyCustomerNumber" datatype="html">
-        <source>Copy customer number</source>
-        <target state="translated">Kundennummer kopieren</target>
-        </trans-unit>
-      <trans-unit id="featureContainer-customerNumberCopied" datatype="html">
-        <source>Customer number copied</source>
-        <target state="translated">Kundennummer kopiert</target>
-        </trans-unit>
       <trans-unit id="featureCart-totalNow" datatype="html">
         <source>Now</source>
         <target state="translated">Jetzt</target>
@@ -27412,18 +27080,6 @@
         <source>Employees</source>
         <target>Mitarbeitende</target>
       </trans-unit>
-      <trans-unit id="featureContainer-copyEmployeeNumber" datatype="html">
-        <source>Copy employee number</source>
-        <target>Personalnummer kopieren</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-employeeNumberCopied" datatype="html">
-        <source>Employee number copied</source>
-        <target>Personalnummer kopiert</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-employeeNumberAria" datatype="html">
-        <source>Employee number <x id="employeeNumber" equiv-text="customerNumber"/></source>
-        <target>Personalnummer <x id="employeeNumber" equiv-text="customerNumber"/></target>
-      </trans-unit>
       <trans-unit id="featureContainer-adminEmployeeProfilesTitle" datatype="html">
         <source>Employee profiles</source>
         <target>Mitarbeiterprofile</target>
@@ -27487,14 +27143,6 @@
       <trans-unit id="webhookEvent-employee_profile-updated-description" datatype="html">
         <source>Sent when the details of an employee profile are changed.</source>
         <target>Wird gesendet, wenn die Angaben eines Mitarbeiterprofils geändert werden.</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupHrTitle" datatype="html">
-        <source>HR: employees</source>
-        <target>Personal: Mitarbeitende</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupHr" datatype="html">
-        <source>HR</source>
-        <target>Personal</target>
       </trans-unit>
       <trans-unit id="featureAdminEmployeeProfiles-revalueHelp" datatype="html">
         <source>Values the project hours of this employee again at the current internal hourly rate. Without a rate the hours lose their internal cost. Leave the dates empty to revalue all hours.</source>
@@ -31380,22 +31028,6 @@
         <source>Used on German documents instead of the delivery terms text; empty uses the delivery terms text.</source>
         <target>Wird auf deutschen Dokumenten statt des Texts der Lieferbedingungen verwendet; leer verwendet den Text der Lieferbedingungen.</target>
       </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_LANGUAGE" datatype="html">
-        <source>Default document language</source>
-        <target>Standard-Dokumentsprache</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_DEFAULT_LANGUAGE" datatype="html">
-        <source>Language of documents and emails for customers and employees without a language of their own, and of internal documents.</source>
-        <target>Sprache der Dokumente und E-Mails für Kunden und Mitarbeiter ohne eigene Sprache sowie interner Dokumente.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-language-en" datatype="html">
-        <source>English</source>
-        <target>Englisch</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-language-de" datatype="html">
-        <source>German</source>
-        <target>Deutsch</target>
-      </trans-unit>
       <trans-unit id="featureDocumentsPdfViewer-error" datatype="html">
         <source>The PDF could not be displayed.</source>
         <target>Das PDF konnte nicht angezeigt werden.</target>
@@ -33228,18 +32860,6 @@
         <source>Documents</source>
         <target>Dokumente</target>
       </trans-unit>
-      <trans-unit id="featureContainer-adminSigningKeys" datatype="html">
-        <source>Signing keys</source>
-        <target>Signaturschlüssel</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-adminSigningKeysTitle" datatype="html">
-        <source>Document signing keys and root certificates</source>
-        <target>Signaturschlüssel und Stammzertifikate für Dokumente</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupDocuments" datatype="html">
-        <source>Documents</source>
-        <target>Dokumente</target>
-      </trans-unit>
       <trans-unit id="featureContainer-navGroupDocumentsTitle" datatype="html">
         <source>Documents: documents, templates, building blocks and signing keys</source>
         <target>Dokumente: Dokumente, Vorlagen, Bausteine und Signaturschlüssel</target>
@@ -33375,14 +32995,6 @@
       <trans-unit id="featureDocumentsAdmin-colDetails" datatype="html">
         <source>Details</source>
         <target>Details</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupOperationsTitle2" datatype="html">
-        <source>Operations: projects, suppliers, inventory, shipments and vehicles</source>
-        <target>Betrieb: Projekte, Lieferanten, Lager, Sendungen und Fahrzeuge</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-navGroupDocumentsTitle2" datatype="html">
-        <source>Documents: documents, templates, building blocks, files, spooler and signing keys</source>
-        <target>Dokumente: Dokumente, Vorlagen, Bausteine, Dateien, Spooler und Signaturschlüssel</target>
       </trans-unit>
       <trans-unit id="featureDocumentsEditor-blockTypeCard" datatype="html">
         <source>Block type</source>
@@ -36804,14 +36416,6 @@
         <source>MCP server</source>
         <target>MCP-Server</target>
       </trans-unit>
-      <trans-unit id="featureContainer-mcp" datatype="html">
-        <source>MCP server</source>
-        <target>MCP-Server</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-mcpTitle" datatype="html">
-        <source>MCP server for AI clients</source>
-        <target>MCP-Server für KI-Clients</target>
-      </trans-unit>
       <trans-unit id="featureMcp-tabOverview" datatype="html">
         <source>Overview</source>
         <target>Übersicht</target>
@@ -38288,14 +37892,6 @@
         <source>Background jobs, schedules and the state of the services</source>
         <target>Hintergrundjobs, Zeitpläne und der Zustand der Dienste</target>
       </trans-unit>
-      <trans-unit id="featureContainer-queuesTitle" datatype="html">
-        <source>Queues: background jobs, schedules and services</source>
-        <target>Warteschlangen: Hintergrundjobs, Zeitpläne und Dienste</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-queues" datatype="html">
-        <source>Queues</source>
-        <target>Warteschlangen</target>
-      </trans-unit>
       <trans-unit id="featureQuickSearch-kwQueues" datatype="html">
         <source>jobs, background, worker, scheduler, schedule</source>
         <target>Jobs, Hintergrund, Worker, Scheduler, Zeitplan, queues</target>
@@ -38463,14 +38059,6 @@
       <trans-unit id="packages-unconfirmedHint" datatype="html">
         <source>Some packages have no trusted signature. Check where they come from before you allow them.</source>
         <target>Einige Pakete haben keine vertrauenswürdige Signatur. Prüfen Sie, woher sie stammen, bevor Sie sie zulassen.</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-packages" datatype="html">
-        <source>Packages</source>
-        <target>Pakete</target>
-      </trans-unit>
-      <trans-unit id="featureContainer-packagesTitle" datatype="html">
-        <source>Packages: additional software inside the application</source>
-        <target>Pakete: zusätzliche Software innerhalb der Anwendung</target>
       </trans-unit>
       <trans-unit id="featureQuickSearch-kwPackages" datatype="html">
         <source>plugin, extension, module, signature</source>

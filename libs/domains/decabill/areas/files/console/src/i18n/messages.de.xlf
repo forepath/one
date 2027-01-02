@@ -122,6 +122,14 @@
         <source>Tenant</source>
         <target>Tenant</target>
       </trans-unit>
+      <trans-unit id="files-navigationTitle" datatype="html">
+        <source>File Explorer</source>
+        <target>Datei-Explorer</target>
+      </trans-unit>
+      <trans-unit id="files-navigation" datatype="html">
+        <source>Files</source>
+        <target>Dateien</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

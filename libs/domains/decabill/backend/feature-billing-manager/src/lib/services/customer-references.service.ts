@@ -4,10 +4,18 @@ import {
   type NotificationRoute,
   NotificationRoutingGroup,
 } from '@decabill/notifications-api';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
-import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import {
+  Inject,
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 
 import {
@@ -36,8 +44,6 @@ import {
 } from '../utils/customer-reference.utils';
 import { parseNotificationRouteInput } from '../utils/notification-routing.utils';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-
 /** Who changes a reference: the customer themselves or an admin / manager acting for them. */
 export interface CustomerReferenceActor {
   userId?: string | null;
@@ -56,7 +62,7 @@ export class CustomerReferencesService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly usersRepository: UsersRepository,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() private readonly publisher?: ProfilesEventsService,
     @Optional() private readonly billingEmailPublisher?: ProfilesEmailsService,
   ) {}

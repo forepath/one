@@ -1,7 +1,9 @@
+import { AUDIT_LOGS, type AuditLogsApi, TENANTS, type TenantsApi } from '@decabill/platform-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { attachmentDisposition } from '@forepath/shared/backend/util-security';
 import {
+  Inject,
   BadRequestException,
   Body,
   Controller,
@@ -21,8 +23,6 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
 import { SpoolDownloadService } from '../../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../../spooler/spooler.dto';
 import {
@@ -64,12 +64,12 @@ const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
 @UseGuards(AccountingEnabledGuard)
 export class AdminAccountingBankingController {
   constructor(
-    private readonly globalViews: TenantsGlobalViewsConfigService,
+    @Inject(TENANTS) private readonly globalViews: TenantsApi,
     private readonly admin: AccountingAdminService,
     private readonly imports: AccountingBankImportService,
     private readonly reconciliation: AccountingReconciliationService,
     private readonly processorSync: AccountingProcessorSyncService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly references: AccountingReferenceService,
     private readonly spoolDownloads: SpoolDownloadService,
   ) {}

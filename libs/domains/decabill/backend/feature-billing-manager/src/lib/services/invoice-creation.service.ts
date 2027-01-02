@@ -1,3 +1,4 @@
+import { OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import {
   type LineItemInput,
   type TaxCalculationApi,
@@ -51,7 +52,6 @@ import {
 } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
-import { BillingOutputLanguageService } from './billing-output-language.service';
 import { CustomerBillingLockService } from './customer-billing-lock.service';
 import { EurLimitService } from './eur-limit.service';
 import { InvoiceService } from './invoice.service';
@@ -101,7 +101,7 @@ export class InvoiceCreationService {
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly eurLimits?: EurLimitService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
     @Optional() private readonly billingLock?: CustomerBillingLockService,
   ) {}
 

@@ -1,6 +1,8 @@
 import { createHash, randomBytes, timingSafeEqual } from 'crypto';
 
+import { ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import {
+  Inject,
   BadRequestException,
   ConflictException,
   Injectable,
@@ -44,7 +46,6 @@ import {
   validateWithdrawalConfirmationCode,
 } from '../utils/withdrawal-confirmation-code.utils';
 
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
 import { SubscriptionService } from './subscription.service';
 
 const INVALID_CODE_MESSAGE = 'Invalid or expired confirmation code';
@@ -81,7 +82,7 @@ export class PublicWithdrawalService {
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly publicWithdrawalRequestsRepository: PublicWithdrawalRequestsRepository,
     private readonly subscriptionService: SubscriptionService,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly billingEmailPublisher: SubscriptionsEmailsService,
     @Optional() private readonly articleOrdersRepository?: ArticleOrdersRepository,
     @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,

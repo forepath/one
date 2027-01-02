@@ -1,6 +1,7 @@
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { openPositionCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 
 import { InvoiceStatus } from '../../constants/invoice-status.constants';
@@ -9,8 +10,6 @@ import type { SubscriptionEntity } from '../../entities/subscription.entity';
 import { InventoryArticleEntity } from '../../inventory/entities/inventory-article.entity';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { OpenPositionsRepository } from '../../repositories/open-positions.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { WithdrawalRefundService } from '../../services/withdrawal-refund.service';
 import { planShipsGoods, ShopCatalogService } from '../../shop/services/shop-catalog.service';
@@ -41,11 +40,11 @@ export class SubscriptionShippingService {
     private readonly quotes: ShippingQuoteService,
     private readonly catalog: ShopCatalogService,
     private readonly openPositions: OpenPositionsRepository,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly customerCurrency: CustomerCurrencyService,
     private readonly invoices: InvoicesRepository,
     @Optional() private readonly withdrawalRefund?: WithdrawalRefundService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   /** Quote for one subscription of `plan` (not_configured for plans without goods). */

@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
   CUSTOMER_CLOUD_ACCOUNTS_MAX_PER_CUSTOMER,
   CUSTOMER_CLOUD_CREDENTIAL_MAX_LENGTH,
@@ -14,6 +15,7 @@ import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-quer
 import { UsersRepository } from '@forepath/identity/backend';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import {
+  Inject,
   BadRequestException,
   ConflictException,
   Injectable,
@@ -28,7 +30,6 @@ import { ServiceTypeEntity } from '../../entities/service-type.entity';
 import { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
 import { SubscriptionStatus } from '../../entities/subscription.entity';
 import { CloudAccountsEventsService } from '../../notifications/cloud-accounts/cloud-accounts-events.service';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { ProviderModuleRegistryService } from '../../services/provider-module-registry.service';
 import { ProviderRegistryService } from '../../services/provider-registry.service';
 import { ProvisioningDispatchService } from '../../services/provisioning-dispatch.service';
@@ -78,7 +79,7 @@ export class CustomerCloudAccountsService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly usersRepository: UsersRepository,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly providerModules: ProviderModuleRegistryService,
     private readonly provisioningDispatch: ProvisioningDispatchService,

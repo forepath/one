@@ -1,4 +1,12 @@
 import {
+  AUDIT_LOGS,
+  type AuditLogsApi,
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
+import {
   TaxCategory,
   invoiceCountsTowardOssLedger,
   type TaxCalculationApi,
@@ -56,9 +64,6 @@ import {
 } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
-import { BillingOutputLanguageService } from './billing-output-language.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfService } from './invoice-pdf.service';
@@ -101,10 +106,10 @@ export class WithdrawalRefundService {
     private readonly paymentRefundsRepository: PaymentRefundsRepository,
     private readonly paymentProcessorFactory: PaymentProcessorFactory,
     private readonly customerProfilesRepository: CustomerProfilesRepository,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
     private readonly invoicePdfService: InvoicePdfService,
     private readonly billingEmailPublisher: InvoicesEmailsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
     @Optional() private readonly billingNotificationPublisher?: InvoicesEventsService,
@@ -115,7 +120,7 @@ export class WithdrawalRefundService {
     @Optional() private readonly subscriptionAddonsRepository?: SubscriptionAddonsRepository,
     @Optional() private readonly promotions?: PromotionApplicationService,
     @Optional() private readonly openPositionsRepository?: OpenPositionsRepository,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
   ) {}
 
   /**

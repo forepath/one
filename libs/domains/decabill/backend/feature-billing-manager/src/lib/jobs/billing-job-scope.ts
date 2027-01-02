@@ -1,8 +1,7 @@
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
+import { SETTINGS, type SettingsApi } from '@forepath/settings-api';
 import { DEFAULT_TENANT, type JobScope, runWithTenantId } from '@forepath/shared/backend';
-import { Injectable, Logger } from '@nestjs/common';
-
-import { BillingSettingsService } from '../services/billing-settings.service';
-import { BillingTenantService } from '../services/billing-tenant.service';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 
 /** Every job of a tenant runs inside it, and finders run once per configured tenant. */
 @Injectable()
@@ -11,8 +10,8 @@ export class BillingJobScope implements JobScope {
   private readonly logger = new Logger(BillingJobScope.name);
 
   constructor(
-    private readonly tenants: BillingTenantService,
-    private readonly settings: BillingSettingsService,
+    @Inject(TENANTS) private readonly tenants: TenantsApi,
+    @Inject(SETTINGS) private readonly settings: SettingsApi,
   ) {}
 
   async each(visit: (fields: Record<string, unknown>) => Promise<void>): Promise<void> {

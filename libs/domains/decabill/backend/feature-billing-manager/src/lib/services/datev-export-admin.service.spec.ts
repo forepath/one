@@ -2,6 +2,7 @@ import { runWithTenantId } from '@forepath/shared/backend';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 
 import { DatevExportScope, DatevExportStatus } from '../constants/datev-export.constants';
+import { createTestTenants } from '../testing/tenants.testing';
 
 import { DatevExportAdminService } from './datev-export-admin.service';
 
@@ -12,9 +13,7 @@ describe('DatevExportAdminService', () => {
     resolveUnified: jest.fn(),
     isUnifiedExportEnabled: jest.fn(),
   };
-  const tenantsGlobalViewsConfig = {
-    isGlobalViewsAllowedForTenant: jest.fn(),
-  };
+  const tenantsGlobalViewsConfig = createTestTenants({ isGlobalViewsAllowed: jest.fn() });
   const exportRepository = {
     findAllForAdmin: jest.fn(),
     findById: jest.fn(),
@@ -40,7 +39,7 @@ describe('DatevExportAdminService', () => {
     configService.resolveForTenant.mockReturnValue({ consultantNumber: '1', clientNumber: '2' });
     configService.resolveUnified.mockReturnValue({ consultantNumber: '1', clientNumber: '2' });
     configService.isUnifiedExportEnabled.mockReturnValue(true);
-    tenantsGlobalViewsConfig.isGlobalViewsAllowedForTenant.mockReturnValue(false);
+    tenantsGlobalViewsConfig.isGlobalViewsAllowed.mockReturnValue(false);
     exportRepository.findByPeriod.mockResolvedValue(null);
   });
 
@@ -72,7 +71,7 @@ describe('DatevExportAdminService', () => {
   });
 
   it('lists another tenant when global views allowed', async () => {
-    tenantsGlobalViewsConfig.isGlobalViewsAllowedForTenant.mockReturnValue(true);
+    tenantsGlobalViewsConfig.isGlobalViewsAllowed.mockReturnValue(true);
     exportRepository.findAllForAdmin.mockResolvedValue({ items: [], total: 0 });
 
     await runWithTenantId('default', () =>
@@ -154,7 +153,7 @@ describe('DatevExportAdminService', () => {
   });
 
   it('queues trigger for viewTenantId when global views allowed', async () => {
-    tenantsGlobalViewsConfig.isGlobalViewsAllowedForTenant.mockReturnValue(true);
+    tenantsGlobalViewsConfig.isGlobalViewsAllowed.mockReturnValue(true);
 
     await runWithTenantId('default', () =>
       service.triggerExport('admin-user', { year: 2026, month: 1, viewTenantId: 'acme' }),

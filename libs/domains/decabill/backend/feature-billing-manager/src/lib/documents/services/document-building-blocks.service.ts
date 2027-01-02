@@ -1,11 +1,10 @@
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import type { OutputLanguage } from '@forepath/shared/backend';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { DocumentsEventsService } from '../../notifications/documents/documents-events.service';
 import { mapDocumentBuildingBlockToSearchDocument } from '../../search/documents/documents-search-document.utils';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import type {
   CreateDocumentBuildingBlockDto,
   DocumentBuildingBlockListItemDto,
@@ -48,9 +47,9 @@ export class DocumentBuildingBlocksService {
   constructor(
     private readonly repository: DocumentBuildingBlocksRepository,
     private readonly numbers: DocumentNumberSequencesRepository,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly notifications: DocumentsEventsService,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
     @Optional() @Inject(SEARCH_INDEX) private readonly search?: SearchIndexApi,
   ) {}
 

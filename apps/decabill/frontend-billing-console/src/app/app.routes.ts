@@ -2,6 +2,7 @@ import { inject, LOCALE_ID } from '@angular/core';
 import { Route } from '@angular/router';
 import { createFilesRoutes } from '@decabill/files-console';
 import { provideNotificationFields } from '@decabill/notifications-console';
+import { loadConsoleFrame } from '@decabill/platform-console';
 import { loadQuickSearch } from '@decabill/search-console';
 import { createSigningKeysRoutes, createVerifyRoutes } from '@decabill/signing-console';
 import { createTaxCurrencyRoutes } from '@decabill/tax-currency-console';
@@ -19,6 +20,7 @@ import { adminGuard, adminOnlyGuard, authGuard } from '@forepath/identity/fronte
 import { createWebhooksRoutes } from '@forepath/notification-delivery-console';
 import { createPackagesRoutes } from '@forepath/packages-console';
 import { createQueuesRoutes } from '@forepath/queues-console';
+import { createSettingsRoutes } from '@forepath/settings-console';
 import { loadConsoleParts, type LoadedConsoleParts } from '@forepath/shared/frontend/util-contributor-loader';
 
 import { AREA_UIS } from './area-uis';
@@ -39,12 +41,14 @@ export function createAppRoutes({ parts, problems }: LoadedConsoleParts<Decabill
       }),
       ...createPackagesRoutes([authGuard, adminOnlyGuard], { pageProblems: problems }),
       ...createQueuesRoutes([authGuard, adminOnlyGuard]),
+      ...createSettingsRoutes([authGuard, adminOnlyGuard], 'administration/settings'),
       ...createFilesRoutes([authGuard, billingAdminGuard]),
       ...createTaxCurrencyRoutes([authGuard, billingAdminGuard]),
       ...createSigningKeysRoutes([authGuard, billingAdminGuard, adminOnlyGuard]),
       ...createVerifyRoutes(),
     ],
     [...AREA_UIS, ...CONTRIBUTOR_UIS, ...parts],
+    loadConsoleFrame,
     loadQuickSearch,
     [provideNotificationFields()],
   );

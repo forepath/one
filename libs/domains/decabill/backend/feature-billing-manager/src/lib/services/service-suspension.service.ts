@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import {
   isLiveAccessibleSubscriptionStatus,
   type ProviderSuspensionState,
@@ -7,6 +8,7 @@ import {
 import { getTenantIdOrDefault } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
 import {
+  Inject,
   BadRequestException,
   ForbiddenException,
   Injectable,
@@ -28,7 +30,6 @@ import { SubscriptionsEventsService } from '../notifications/subscriptions/subsc
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 
 export const SUSPENSION_REASON_MAX_LENGTH = 500;
@@ -67,7 +68,7 @@ export class ServiceSuspensionService {
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly billingNotificationPublisher: SubscriptionsEventsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() private readonly cloudCredentials?: CustomerCloudCredentialsService,
   ) {}
 

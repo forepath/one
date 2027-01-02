@@ -92,21 +92,6 @@ export function parseBooleanEnv(envKey: string, fallback: boolean): boolean {
 
 export const isDatevExportEnabled = (): boolean => parseBooleanEnv('BILLING_DATEV_EXPORT_ENABLED', true);
 
-export function parseCsvTenantIds(envKey: string, fallback: readonly string[]): readonly string[] {
-  const raw = process.env[envKey];
-
-  if (raw === undefined || raw.trim() === '') {
-    return fallback;
-  }
-
-  const ids = raw
-    .split(',')
-    .map((value) => value.trim())
-    .filter((value) => value.length > 0);
-
-  return ids.length > 0 ? ids : fallback;
-}
-
 export function formatDatevAmount(value: number): string {
   const normalized = Math.abs(Number(value));
 

@@ -1,11 +1,11 @@
 import { EMAIL_ATTACHMENT_SOURCE } from '@decabill/notifications-api';
+import { BILLING_DEFAULT_LANGUAGE_KEY } from '@decabill/platform-api';
 import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { assertPatScopes } from '@forepath/identity/backend';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend/util-http-context';
 
 import { resolveBillingEmailTemplateRoots } from '../email/resolve-billing-email-template-roots';
 import { BILLING_MESSAGES } from '../i18n/billing-messages';
-import { BILLING_DEFAULT_LANGUAGE_KEY } from '../services/billing-output-language.service';
 
 import { BILLING_EMAIL_EVENTS } from './billing-email.events';
 import { BILLING_NOTIFICATION_EVENTS } from './billing-notification.events';

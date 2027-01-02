@@ -73,7 +73,7 @@ function setupSource(
       isEnabled: () => overrides.datev ?? false,
       resolveForTenant: () => ('datevConfig' in overrides ? overrides.datevConfig : {}),
     } as never,
-    { isGlobalViewsAllowedForTenant: () => overrides.global ?? false } as never,
+    { isGlobalViewsAllowed: () => overrides.global ?? false } as never,
     overrides.booksCurrency as never,
   );
 }

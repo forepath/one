@@ -208,9 +208,6 @@ export * from './lib/constants/controller-settings.catalog';
 export * from './lib/contributor-host/agenstra-controller-application';
 export * from './lib/contributor-host/contributor-platform.module';
 export * from './lib/entities/controller-settings-override.entity';
-export * from './lib/repositories/controller-settings-overrides.repository';
-export * from './lib/services/controller-settings.service';
-export * from './lib/modules/controller-settings.module';
 
 // Remote MCP server
 export * from './lib/mcp/agenstra-mcp.options';

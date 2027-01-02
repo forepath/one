@@ -1,11 +1,11 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import type { IssuerProfile } from '@decabill/platform-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
-import type { BillingIssuerConfig } from '../../services/billing-issuer-config.service';
 import { CustomerReferencesService } from '../../services/customer-references.service';
 import {
   buildOfferDocumentOptions,
@@ -59,7 +59,7 @@ export class OfferPdfService {
   async generateAndStore(
     offer: OfferEntity,
     lineItems: OfferLineItemEntity[],
-    issuer: BillingIssuerConfig,
+    issuer: IssuerProfile,
     buyer: CustomerProfileEntity,
     variant?: OfferDocumentVariant,
   ): Promise<string> {

@@ -57,7 +57,7 @@ export class PackageConfirmations {
   }
 
   private async listStored(): Promise<string[]> {
-    const stored = (await this.store.findAll()).find(
+    const stored = (await this.store.listAll()).find(
       ({ scopeKey, settingKey }) => scopeKey === GLOBAL_SETTINGS_SCOPE && settingKey === this.key,
     );
 

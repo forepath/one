@@ -1,5 +1,6 @@
+import { ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import { createSettingsScopedCache } from '@forepath/shared/backend/util-settings-overrides';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
 import {
   EINVOICE_FORMAT_VALUES,
@@ -8,8 +9,6 @@ import {
   type EInvoiceFormatDefinition,
 } from '../constants/e-invoice-format.constants';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
-
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
 
 /** Issuer countries where Peppol BIS is the customary B2B default. */
 const PEPPOL_DEFAULT_COUNTRIES = new Set(['BE', 'NL', 'LU', 'NO', 'SE', 'DK', 'FI', 'IE']);
@@ -23,7 +22,7 @@ export class EInvoiceFormatConfigService implements OnModuleInit {
   private readonly logger = new Logger(EInvoiceFormatConfigService.name);
   private readonly defaultFormat = createSettingsScopedCache<EInvoiceFormat>(() => this.readDefault());
 
-  constructor(private readonly issuerConfig: BillingIssuerConfigService) {}
+  constructor(@Inject(ISSUER_PROFILES) private readonly issuerConfig: IssuerProfilesApi) {}
 
   /** Re-reads the configuration (also used by tests after changing the environment). */
   onModuleInit(): void {

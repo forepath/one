@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi, ISSUER_PROFILES, type IssuerProfilesApi } from '@decabill/platform-api';
 import {
   TaxCategory,
   invoiceCountsTowardOssLedger,
@@ -52,8 +53,6 @@ import { renderLocalizedText, type LocalizedText } from '../utils/line-text.util
 import { resolveManualSentAt } from '../utils/manual-delivery.util';
 import { roundMoney } from '../utils/settlement-state.util';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
-import { BillingIssuerConfigService } from './billing-issuer-config.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { buildCreditNoteNumber } from './e-invoice-document-options';
 import { EurLimitService } from './eur-limit.service';
@@ -101,8 +100,8 @@ export class InvoiceService {
     private readonly invoicePdfService: InvoicePdfService,
     private readonly invoiceVoidDocumentsRepository: InvoiceVoidDocumentsRepository,
     private readonly billingEmailPublisher: InvoicesEmailsService,
-    private readonly billingIssuerConfig: BillingIssuerConfigService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(ISSUER_PROFILES) private readonly billingIssuerConfig: IssuerProfilesApi,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly projectEffortReportService: ProjectEffortReportService,
     private readonly invoicePromotionApplicationsRepository: InvoicePromotionApplicationsRepository,
     private readonly promotionApplicationService: PromotionApplicationService,

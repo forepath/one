@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
@@ -7,7 +8,6 @@ import { shouldNotify } from '../../dto/document-delivery.dto';
 import { OffersEmailsService } from '../../notifications/offers/offers-emails.service';
 import { OffersEventsService } from '../../notifications/offers/offers-events.service';
 import { mapOfferToSearchDocument } from '../../search/offers/offers-search-document.utils';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { CustomerReferencesService } from '../../services/customer-references.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
@@ -110,7 +110,7 @@ export class OfferResponseService {
     private readonly billingEmailPublisher: OffersEmailsService,
     private readonly billingNotificationPublisher: OffersEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() private readonly customerReferencesService?: CustomerReferencesService,
     @Optional() private readonly orderPreparation?: SubscriptionOrderPreparationService,
     @Optional() private readonly offerLineItemsRepository?: OfferLineItemsRepository,

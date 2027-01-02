@@ -41,7 +41,7 @@ Feature components live in `@forepath/decabill/frontend/feature-billing-console`
 
 ## Routes Overview
 
-All routes render inside `BillingConsoleContainerComponent` unless noted. Paths below omit the optional locale prefix (`/en`, `/de`) that the Express server injects in SSR mode.
+All routes render inside `ConsoleFrameComponent` unless noted. Paths below omit the optional locale prefix (`/en`, `/de`) that the Express server injects in SSR mode.
 
 ### Default and customer routes
 

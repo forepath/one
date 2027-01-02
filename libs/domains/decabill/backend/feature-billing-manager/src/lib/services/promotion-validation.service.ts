@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { Inject, BadRequestException, Injectable, Logger } from '@nestjs/common';
 
 import {
   PROMOTION_INVALID_CODE_MESSAGE,
@@ -12,8 +13,6 @@ import { PromotionsRepository } from '../repositories/promotions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { isArticleEligible, isPlanEligible, normalizePromotionCode } from '../utils/promotion-advantage.util';
-
-import { BillingAuditLogService } from './billing-audit-log.service';
 
 export interface PromotionValidationInput {
   userId: string;
@@ -52,7 +51,7 @@ export class PromotionValidationService {
     private readonly promotionRedemptionsRepository: PromotionRedemptionsRepository,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
   ) {}
 
   async resolvePromotion(code: string): Promise<PromotionEntity> {

@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi, OUTPUT_LANGUAGE, type OutputLanguageApi } from '@decabill/platform-api';
 import {
   CollectionCaseOutcome,
   CollectionProviderError,
@@ -25,8 +26,6 @@ import { InvoiceEntity } from '../../entities/invoice.entity';
 import { DunningEventsService } from '../../notifications/dunning/dunning-events.service';
 import { InvoicesEventsService } from '../../notifications/invoices/invoices-events.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
 import { CustomerTrustScoreService } from '../../trust-score/customer-trust-score.service';
 import { roundMoney } from '../../utils/settlement-state.util';
@@ -100,10 +99,10 @@ export class CollectionService implements OnModuleInit {
     private readonly store: DunningCaseStore,
     private readonly notifications: DunningEventsService,
     private readonly invoiceEvents: InvoicesEventsService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly trustScore?: CustomerTrustScoreService,
-    @Optional() private readonly outputLanguage?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage?: OutputLanguageApi,
   ) {}
 
   onModuleInit(): void {

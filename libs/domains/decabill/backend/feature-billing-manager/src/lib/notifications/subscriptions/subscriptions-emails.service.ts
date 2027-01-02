@@ -1,10 +1,10 @@
 import { CUSTOMER_EMAILS, type CustomerEmailsApi, type CustomerEmail } from '@decabill/notifications-api';
+import type { LanguageCarrier } from '@decabill/platform-api';
 import type { OutputLanguage } from '@forepath/shared/backend/util-i18n';
 import { Inject, Injectable } from '@nestjs/common';
 
 import type { SubscriptionEntity } from '../../entities/subscription.entity';
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
-import type { LanguageCarrier } from '../../services/billing-output-language.service';
 
 import { SUBSCRIPTIONS_EMAIL_ROUTING } from './subscriptions-emails.constants';
 import type { PriceChangeEmail, SubscriptionCreatedEmailOptions } from './subscriptions-emails.types';

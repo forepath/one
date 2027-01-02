@@ -452,7 +452,7 @@ import {
   redeemPromotion$,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { buildPageTitle } from '@forepath/decabill/frontend/util-configuration';
-import type { DecabillUi } from '@forepath/decabill/frontend/util-contributor-host';
+import { CONSOLE_MODE_HOME, type DecabillUi } from '@forepath/decabill/frontend/util-contributor-host';
 import {
   adminOnlyGuard,
   authGuard,
@@ -461,13 +461,9 @@ import {
   roleHomeGuard,
 } from '@forepath/identity/frontend';
 import { provideActionCenter, provideActionCenterPresenters } from '@forepath/shared/frontend/feature-action-center';
-import {
-  SETTINGS_ADMIN_LABELS,
-  createSettingsAdminRoutes,
-  settingsAdminProviders,
-} from '@forepath/shared/frontend/feature-settings';
 import { createUpdatesAdminRoutes, updatesAdminProviders } from '@forepath/shared/frontend/feature-updates';
 import { provideFpcControlSize } from '@forepath/shared/frontend/ui-components';
+import { SETTINGS_LABELS } from '@forepath/shared/frontend/util-contributor-ui';
 import { INDEXABLE_ROUTE_DATA } from '@forepath/shared/frontend/util-meta';
 import { provideEffects } from '@ngrx/effects';
 import { provideState } from '@ngrx/store';
@@ -477,7 +473,7 @@ import {
   DECABILL_PLATFORM_ACTION_LINKS,
   decabillActionCenterPresenters,
 } from './action-center/decabill-action-center.presenters';
-import { CONSOLE_MODE_HOME } from './container/console-mode';
+import { loadFrameParts } from './contributors/console-frame-parts';
 import { CONTRIBUTOR_HOST_PROVIDERS } from './contributors/contributor-host.providers';
 import { toContributorUiModule } from './contributors/contributor-ui.adapter';
 import {
@@ -552,6 +548,7 @@ const INVENTORY_STATE_PROVIDERS = [
 export function createBillingConsoleRoutes(
   areaRoutes: Route[],
   contributorUis: readonly DecabillUi[],
+  loadFrame: () => Promise<Type<unknown>>,
   loadQuickSearch: () => Promise<Type<unknown>>,
   areaProviders: readonly (EnvironmentProviders | Provider)[] = [],
 ): Route[] {
@@ -563,9 +560,9 @@ export function createBillingConsoleRoutes(
   return [
     {
       path: '',
-      loadComponent: () => import('./container/container.component').then((m) => m.BillingConsoleContainerComponent),
+      loadComponent: loadFrame,
       // Here and not in the component, so that the top bar is complete when it is drawn.
-      resolve: { quickSearch: loadQuickSearch },
+      resolve: { frameParts: () => loadFrameParts(loadQuickSearch) },
       children: [
         {
           // Home of the highest console mode: admin overview (admins, managers) or the customer overview.
@@ -1472,7 +1469,6 @@ export function createBillingConsoleRoutes(
                 ),
               title: () => buildPageTitle($localize`:@@featureContainer-adminDunningPage:Dunning`),
             },
-            ...createSettingsAdminRoutes([authGuard, adminOnlyGuard], 'settings'),
             ...contributorRoutes.admin,
             ...buildContributorPageRoutes(
               contributorPages.admin,
@@ -1498,7 +1494,6 @@ export function createBillingConsoleRoutes(
         ...CONTRIBUTOR_HOST_PROVIDERS,
         // Uses the host interface above, which the root injector does not have.
         { provide: CONTRIBUTOR_UI_MODULES, useValue: contributors },
-        ...settingsAdminProviders,
         // Fleet and inventory state: registered once here. Route-level provideEffects run once per route injector and
         // PreloadAllModules creates every route injector, so a slice provided on several routes ran each mutation
         // several times (e.g. three POSTs for one licence check).
@@ -1508,7 +1503,7 @@ export function createBillingConsoleRoutes(
         { provide: DNS_ACCOUNT_SECTIONS, useValue: collectDnsAccountSections(contributors) },
         { provide: SERVICE_CHART_LINES, useValue: collectServiceChartLines(contributors) },
         {
-          provide: SETTINGS_ADMIN_LABELS,
+          provide: SETTINGS_LABELS,
           useValue: withContributorSettingLabels(BILLING_SETTINGS_LABELS, contributors),
         },
         ScriptsFacade,

@@ -298,8 +298,6 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'backorder.fulfilled',
   'backorder.canceled',
   'dunning_level.updated',
-  'setting.updated',
-  'setting.deleted',
   'vehicle.fuel_entry.updated',
   'vehicle.maintenance.created',
   'vehicle.maintenance.updated',

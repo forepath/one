@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
@@ -16,7 +17,6 @@ import { DataSource, In } from 'typeorm';
 import type { ServicePlanEntity } from '../../entities/service-plan.entity';
 import { InventoryArticleImagesService } from '../../inventory/services/inventory-article-images.service';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import {
   sanitizeFileName,
   sniffAttachmentType,
@@ -65,7 +65,7 @@ export class ServicePlanImagesService {
     private readonly articleImages: InventoryArticleImagesService,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
   ) {}
 
   async list(planId: string): Promise<ServicePlanImageResponseDto[]> {

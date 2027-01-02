@@ -51,6 +51,7 @@ function setup(parties: ReturnType<typeof party>[]) {
     emails as never,
     webhooks as never,
     { getConfig: () => ({ name: 'Acme GmbH' }) } as never,
+    { getFrontendUrlForTenant: () => 'http://localhost:4202' } as never,
     storedFiles as never,
   );
 
@@ -92,10 +93,10 @@ describe('DocumentNotificationsService', () => {
   });
 
   it('builds signing urls from full links, bare tokens and party kinds', () => {
-    expect(documentSigningUrl({ id: 'd' }, { kind: 'external' }, 'https://x.test/sign/a', 't')).toBe(
-      'https://x.test/sign/a',
-    );
-    expect(documentSigningUrl({ id: 'd' }, { kind: 'customer' }, undefined, 't')).toBe(
+    expect(
+      documentSigningUrl({ id: 'd' }, { kind: 'external' }, 'https://console.example', 'https://x.test/sign/a'),
+    ).toBe('https://x.test/sign/a');
+    expect(documentSigningUrl({ id: 'd' }, { kind: 'customer' }, 'http://localhost:4202')).toBe(
       'http://localhost:4202/documents/d/sign',
     );
   });

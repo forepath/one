@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { type FxUnconverted, type ExchangeRatesApi, EXCHANGE_RATES } from '@decabill/tax-currency-api';
 import { isoToday } from '@forepath/decabill/backend/util-booking-date';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
@@ -16,7 +17,6 @@ import {
 import { Brackets, DataSource, In, IsNull, type EntityManager } from 'typeorm';
 
 import { AccountingEventsService } from '../../notifications/accounting/accounting-events.service';
-import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { normalizeIban } from '../bank-import/bank-parse.utils';
 import { JournalEntryKind, JournalLinkRole, JournalSourceType } from '../constants/accounting.constants';
 import type { FinancialAccountDto, JournalLinkDto, ManualEntryDto } from '../dto/accounting.dto';
@@ -58,7 +58,7 @@ export class AccountingAdminService {
     private readonly journal: AccountingJournalService,
     private readonly reports: AccountingReportsService,
     private readonly reconciliation: AccountingReconciliationService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly references: AccountingReferenceService,

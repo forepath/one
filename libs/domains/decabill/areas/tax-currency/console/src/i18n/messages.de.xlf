@@ -198,6 +198,14 @@
         <source>To</source>
         <target>Bis</target>
       </trans-unit>
+      <trans-unit id="tax-currency-navigationTitle" datatype="html">
+        <source>Exchange rates</source>
+        <target>Wechselkurse</target>
+      </trans-unit>
+      <trans-unit id="tax-currency-navigation" datatype="html">
+        <source>Exchange rates</source>
+        <target>Wechselkurse</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -1,19 +1,22 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import {
+  DEFAULT_DOCUMENT_BRANDING,
+  DOCUMENT_BRANDING,
+  type DocumentBrandingApi,
+  ISSUER_PROFILES,
+  type IssuerProfilesApi,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
 import { outputFormatter, type OutputFormatter } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import type * as Handlebars from 'handlebars';
 import { DataSource } from 'typeorm';
 
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
-import {
-  BillingDocumentBrandingConfigService,
-  DEFAULT_DOCUMENT_BRANDING,
-} from '../../services/billing-document-branding-config.service';
-import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { VehicleAttachmentOwner, VehicleTripStatus, VehicleTripType } from '../constants/vehicle.constants';
 import { VehicleAccidentEntity } from '../entities/vehicle-accident.entity';
@@ -63,10 +66,10 @@ export class VehicleDocumentsPdfService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly htmlRenderer: InvoicePdfHtmlRendererService,
-    private readonly issuerConfig: BillingIssuerConfigService,
+    @Inject(ISSUER_PROFILES) private readonly issuerConfig: IssuerProfilesApi,
     private readonly fileStorage: FileStorageService,
-    private readonly outputLanguage: BillingOutputLanguageService,
-    @Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService,
+    @Inject(OUTPUT_LANGUAGE) private readonly outputLanguage: OutputLanguageApi,
+    @Optional() @Inject(DOCUMENT_BRANDING) private readonly brandingConfig?: DocumentBrandingApi,
   ) {}
 
   async logbookPdf(

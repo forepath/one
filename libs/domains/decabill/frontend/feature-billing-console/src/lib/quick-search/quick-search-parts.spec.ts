@@ -1,6 +1,4 @@
-import type { QuickSearchedRecord } from '@forepath/decabill/frontend/util-contributor-host';
-
-import { consoleModeOfUrl } from '../container/console-mode';
+import { consoleModeOfUrl, type QuickSearchedRecord } from '@forepath/decabill/frontend/util-contributor-host';
 
 import type { ModuleQuickSearchKinds } from './quick-search-kinds.types';
 import { QUICK_SEARCH_PARTS } from './quick-search-parts';

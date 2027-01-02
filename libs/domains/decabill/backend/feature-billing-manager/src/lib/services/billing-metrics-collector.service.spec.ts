@@ -78,6 +78,22 @@ jest.mock('../projects/entities/project.enums', () => ({
   },
 }));
 
+import { CostCentersMetrics } from '../metrics/collectors/cost-centers.metrics';
+import { DunningMetrics } from '../metrics/collectors/dunning.metrics';
+import { InventoryMetrics } from '../metrics/collectors/inventory.metrics';
+import { InvoicesMetrics } from '../metrics/collectors/invoices.metrics';
+import { LettersMetrics } from '../metrics/collectors/letters.metrics';
+import { OffersMetrics } from '../metrics/collectors/offers.metrics';
+import { ProfilesMetrics } from '../metrics/collectors/profiles.metrics';
+import { ProjectsMetrics } from '../metrics/collectors/projects.metrics';
+import { PromotionsMetrics } from '../metrics/collectors/promotions.metrics';
+import { SpoolerMetrics } from '../metrics/collectors/spooler.metrics';
+import { SubscriptionsMetrics } from '../metrics/collectors/subscriptions.metrics';
+import { SupplierInvoicesMetrics } from '../metrics/collectors/supplier-invoices.metrics';
+import { VehiclesMetrics } from '../metrics/collectors/vehicles.metrics';
+import type { MetricsCollector } from '../metrics/metrics-collector.types';
+import { TenantGaugesService } from '../metrics/tenant-gauges.service';
+
 import { BillingMetricsCollectorService } from './billing-metrics-collector.service';
 
 describe('BillingMetricsCollectorService', () => {
@@ -112,30 +128,50 @@ describe('BillingMetricsCollectorService', () => {
   const costCentersAdminService = { countByState: jest.fn() };
   const storedFileRegistry = { countPendingBackfill: jest.fn() };
   const promotionsRepository = { countActive: jest.fn() };
-  const createService = () =>
-    new BillingMetricsCollectorService(
-      invoicesRepository as never,
-      subscriptionsRepository as never,
-      openPositionsRepository as never,
-      invoiceCreationService as never,
-      projectsRepository as never,
-      projectTicketsRepository as never,
-      projectTimeEntriesRepository as never,
-      fx as never,
-      customerProfilesRepository as never,
-      supplierProfilesRepository as never,
-      offersRepository as never,
-      supplierInvoicesRepository as never,
-      dunningCasesRepository as never,
-      collectionCasesRepository as never,
-      spoolJobsRepository as never,
-      postalLettersRepository as never,
-      inventoryArticlesService as never,
-      vehiclesService as never,
-      costCentersAdminService as never,
+  const createService = () => {
+    const gauges = new TenantGaugesService();
+    const collectors = new Map<unknown, MetricsCollector>([
+      [
+        InvoicesMetrics,
+        new InvoicesMetrics(
+          gauges,
+          invoicesRepository as never,
+          openPositionsRepository as never,
+          invoiceCreationService as never,
+          fx as never,
+        ),
+      ],
+      [SubscriptionsMetrics, new SubscriptionsMetrics(gauges, subscriptionsRepository as never)],
+      [
+        ProfilesMetrics,
+        new ProfilesMetrics(gauges, customerProfilesRepository as never, supplierProfilesRepository as never),
+      ],
+      [PromotionsMetrics, new PromotionsMetrics(gauges, promotionsRepository as never)],
+      [
+        ProjectsMetrics,
+        new ProjectsMetrics(
+          gauges,
+          projectsRepository as never,
+          projectTicketsRepository as never,
+          projectTimeEntriesRepository as never,
+        ),
+      ],
+      [OffersMetrics, new OffersMetrics(gauges, fx as never, offersRepository as never)],
+      [SupplierInvoicesMetrics, new SupplierInvoicesMetrics(gauges, fx as never, supplierInvoicesRepository as never)],
+      [DunningMetrics, new DunningMetrics(gauges, dunningCasesRepository as never, collectionCasesRepository as never)],
+      [SpoolerMetrics, new SpoolerMetrics(gauges, spoolJobsRepository as never)],
+      [LettersMetrics, new LettersMetrics(gauges, postalLettersRepository as never)],
+      [InventoryMetrics, new InventoryMetrics(gauges, inventoryArticlesService as never)],
+      [VehiclesMetrics, new VehiclesMetrics(gauges, vehiclesService as never)],
+      [CostCentersMetrics, new CostCentersMetrics(gauges, costCentersAdminService as never)],
+    ]);
+
+    return new BillingMetricsCollectorService(
+      { get: (type: unknown) => collectors.get(type) } as never,
+      gauges,
       storedFileRegistry as never,
-      promotionsRepository as never,
     );
+  };
   const collect = async (service: BillingMetricsCollectorService) =>
     await (service as unknown as { collectMetrics: () => Promise<void> }).collectMetrics();
   const tenant = { tenant_id: 'tenant-a' };

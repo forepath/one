@@ -1,4 +1,10 @@
 import { FILES_API, type FilesApi } from '@decabill/files-api';
+import {
+  BILLING_DEFAULT_LANGUAGE_KEY,
+  type IssuerProfile,
+  OUTPUT_LANGUAGE,
+  type OutputLanguageApi,
+} from '@decabill/platform-api';
 import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault, resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
@@ -12,8 +18,6 @@ import type { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity'
 import type { SupplierProfileEntity } from '../entities/supplier-profile.entity';
 import { buildSupplierInvoicePdfStorageKey } from '../utils/supplier-invoice-pdf-storage.util';
 
-import type { BillingIssuerConfig } from './billing-issuer-config.service';
-import { BILLING_DEFAULT_LANGUAGE_KEY, BillingOutputLanguageService } from './billing-output-language.service';
 import { InvoicePdfHtmlRendererService } from './invoice-pdf-html-renderer.service';
 import { buildInvoicePdfPresentation } from './invoice-pdf-presentation.util';
 import { InvoicePdfTemplateService } from './invoice-pdf-template.service';
@@ -25,7 +29,7 @@ export class SupplierInvoicePdfService {
     private readonly invoicePdfHtmlRendererService: InvoicePdfHtmlRendererService,
     private readonly fileStorage: FileStorageService,
     @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
-    @Optional() private readonly languages?: BillingOutputLanguageService,
+    @Optional() @Inject(OUTPUT_LANGUAGE) private readonly languages?: OutputLanguageApi,
     @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
@@ -43,7 +47,7 @@ export class SupplierInvoicePdfService {
     invoice: SupplierInvoiceEntity,
     lineItems: SupplierInvoiceLineItemEntity[],
     supplier: SupplierProfileEntity,
-    recipient: BillingIssuerConfig,
+    recipient: IssuerProfile,
   ): Promise<string> {
     const pdfBytes = await this.renderPdf(invoice, lineItems, supplier, recipient);
     const storageKey = buildSupplierInvoicePdfStorageKey(invoice, '.pdf');
@@ -68,7 +72,7 @@ export class SupplierInvoicePdfService {
     invoice: SupplierInvoiceEntity,
     lineItems: SupplierInvoiceLineItemEntity[],
     supplier: SupplierProfileEntity,
-    recipient: BillingIssuerConfig,
+    recipient: IssuerProfile,
   ): Promise<Uint8Array> {
     const issuer = this.supplierAsIssuer(supplier);
     const buyer = this.recipientAsBuyer(recipient, invoice);
@@ -87,7 +91,7 @@ export class SupplierInvoicePdfService {
     return await this.invoicePdfHtmlRendererService.renderHtmlToPdf(html);
   }
 
-  private supplierAsIssuer(supplier: SupplierProfileEntity): BillingIssuerConfig {
+  private supplierAsIssuer(supplier: SupplierProfileEntity): IssuerProfile {
     const name =
       supplier.company?.trim() ||
       [supplier.firstName, supplier.lastName].filter(Boolean).join(' ').trim() ||
@@ -105,7 +109,7 @@ export class SupplierInvoicePdfService {
     };
   }
 
-  private recipientAsBuyer(recipient: BillingIssuerConfig, _invoice: SupplierInvoiceEntity): CustomerProfileEntity {
+  private recipientAsBuyer(recipient: IssuerProfile, _invoice: SupplierInvoiceEntity): CustomerProfileEntity {
     return {
       company: recipient.name,
       vatId: recipient.vatId,

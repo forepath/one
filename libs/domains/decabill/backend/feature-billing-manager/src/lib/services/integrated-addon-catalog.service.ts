@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 
+import { TENANTS, type TenantsApi } from '@decabill/platform-api';
 import {
   type BillingAddonModule,
   type IntegratedCatalogAddonDefinition,
@@ -8,7 +9,7 @@ import {
 import { runWithTenantId } from '@forepath/shared/backend';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { shouldRunMigrations } from '@forepath/shared/backend/util-queue';
-import { Injectable, Logger, Optional, type OnApplicationBootstrap } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional, type OnApplicationBootstrap } from '@nestjs/common';
 
 import type { AddonEntity } from '../entities/addon.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
@@ -17,7 +18,6 @@ import { AddonsRepository } from '../repositories/addons.repository';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { AddonService } from './addon.service';
-import { BillingTenantService } from './billing-tenant.service';
 import { MeterService } from './meter.service';
 
 /**
@@ -34,7 +34,7 @@ export class IntegratedAddonCatalogService implements OnApplicationBootstrap {
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly addonService: AddonService,
     private readonly meterService: MeterService,
-    @Optional() private readonly tenants?: BillingTenantService,
+    @Optional() @Inject(TENANTS) private readonly tenants?: TenantsApi,
     @Optional() private readonly notifications?: CatalogEventsService,
   ) {}
 

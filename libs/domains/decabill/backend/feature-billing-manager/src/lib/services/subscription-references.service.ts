@@ -1,3 +1,4 @@
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { SEARCH_INDEX, type SearchIndexApi } from '@forepath/search-index-api';
 import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
@@ -14,7 +15,6 @@ import {
   toCustomerReferencesPayload,
 } from '../utils/customer-reference.utils';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { type CustomerReferenceActor, CustomerReferencesService } from './customer-references.service';
 
 /**
@@ -28,7 +28,7 @@ export class SubscriptionReferencesService {
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly billingNotificationPublisher: SubscriptionsEventsService,
     @Inject(SEARCH_INDEX) private readonly searchIndex: SearchIndexApi,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     @Optional() private readonly customerReferences?: CustomerReferencesService,
   ) {}
 

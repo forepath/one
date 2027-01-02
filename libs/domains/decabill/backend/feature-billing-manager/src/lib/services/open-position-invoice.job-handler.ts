@@ -1,11 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { AUDIT_LOGS, type AuditLogsApi } from '@decabill/platform-api';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { UsersBillingDayRepository } from '../repositories/users-billing-day.repository';
 import { getTodayBillingDay } from '../utils/billing-day.utils';
 
-import { BillingAuditLogService } from './billing-audit-log.service';
 import { CustomerBillingLockService } from './customer-billing-lock.service';
 import { InvoiceCreationService } from './invoice-creation.service';
 
@@ -24,7 +24,7 @@ export class OpenPositionInvoiceJobHandler {
     private readonly usersBillingDayRepository: UsersBillingDayRepository,
     private readonly openPositionsRepository: OpenPositionsRepository,
     private readonly invoiceCreationService: InvoiceCreationService,
-    private readonly auditLog: BillingAuditLogService,
+    @Inject(AUDIT_LOGS) private readonly auditLog: AuditLogsApi,
     private readonly billingLock: CustomerBillingLockService,
   ) {}
 

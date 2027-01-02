@@ -8,6 +8,7 @@
   "types": "./src/index.d.ts",
   "dependencies": {
     "@decabill/files-api": "0.0.1",
+    "@decabill/platform-api": "0.0.1",
     "@forepath/decabill/backend/util-contributor-host": "0.0.1",
     "@forepath/shared/backend/util-access": "0.0.1",
     "@forepath/shared/backend/util-contributors": "0.0.1",

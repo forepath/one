@@ -1,6 +1,5 @@
 DELETE /admin/action-center/silences/:silenceId
 DELETE /admin/opencode/config/files/*path
-DELETE /admin/settings/:settingKey
 DELETE /apps/:id
 DELETE /apps/:id/grants
 DELETE /apps/:id/grants/:grantId
@@ -117,7 +116,6 @@ POST /users/:id/sessions/revoke
 POST /users/:id/unlock
 PUT /admin/opencode/config
 PUT /admin/opencode/config/files/*path
-PUT /admin/settings/:settingKey
 PUT /clients/:clientId/agents/:agentId/autonomy
 PUT /clients/:clientId/deployments/workflows/:workflowId
 PUT /clients/:id/agents/:agentId/chats/:chatId
