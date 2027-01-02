@@ -340,7 +340,7 @@ describe('SubscriptionOrderPreparationService.prepareForUser OS image selection'
       providerCatalogDispatchService as never,
       providerRegistry as never,
       addonChildren as never,
-      { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
+      { assertServerTypeOffered: jest.fn(), monthlyBase: jest.fn().mockResolvedValue(null) } as never,
       undefined,
       (withOsImageSelection ? osImageSelection : undefined) as never,
     );

@@ -70,8 +70,11 @@ export interface PublicPlanBuilderOptions {
   regions: Array<{ id: string; name: string; city?: string; country?: string }>;
   region: string | null;
   serverTypes: PublicPlanBuilderServerType[];
+  /** Preselected server type. Without `serverTypes` the one of the plan, known by its id only. */
   serverType: string | null;
   serverTypesUnavailable?: boolean;
+  /** Only the visitor's own cloud account can list the server types: the order offers them. */
+  serverTypesAtOrder?: boolean;
   /** Operating systems to choose from, newest first. */
   osImages?: PublicPlanBuilderOsImage[];
   osImage?: string | null;
@@ -98,6 +101,8 @@ export interface PublicPlanEstimate {
   taxTotal: number;
   totalGross: number;
   priceUnavailable?: boolean;
+  /** Only the order can calculate the price (server of an own cloud account): all amounts are 0. */
+  priceAtOrder?: boolean;
   firstPeriod?: {
     endsAt: string;
     days: number;

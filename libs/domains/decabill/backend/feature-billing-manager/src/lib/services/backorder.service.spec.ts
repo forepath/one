@@ -54,7 +54,7 @@ describe('BackorderService cancel', () => {
       supportsOsImageSelection: jest.fn().mockReturnValue(false),
     } as never,
     { getProvider: jest.fn() } as never,
-    { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
+    { assertServerTypeOffered: jest.fn(), monthlyBase: jest.fn().mockResolvedValue(null) } as never,
   );
 
   beforeEach(() => {
@@ -122,7 +122,7 @@ describe('BackorderService retry guard', () => {
       supportsOsImageSelection: jest.fn().mockReturnValue(false),
     } as never,
     { getProvider: jest.fn() } as never,
-    { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
+    { assertServerTypeOffered: jest.fn(), monthlyBase: jest.fn().mockResolvedValue(null) } as never,
   );
 
   beforeEach(() => {
@@ -178,7 +178,7 @@ describe('BackorderService server type validation', () => {
       supportsOsImageSelection: jest.fn().mockReturnValue(false),
     } as never,
     { getProvider: jest.fn().mockReturnValue(undefined) } as never,
-    { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
+    { assertServerTypeOffered: jest.fn(), monthlyBase: jest.fn().mockResolvedValue(null) } as never,
   );
 
   beforeEach(() => {
@@ -246,7 +246,7 @@ describe('BackorderService fulfilment claim', () => {
       supportsOsImageSelection: jest.fn().mockReturnValue(false),
     } as never,
     { getProvider: jest.fn() } as never,
-    { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
+    { assertServerTypeOffered: jest.fn(), monthlyBase: jest.fn().mockResolvedValue(null) } as never,
   );
   const pending = { id: 'bo-1', status: BackorderStatus.RETRYING, userId: 'user-1', planId: 'plan-1' };
 
@@ -363,7 +363,7 @@ describe('BackorderService mapToResponse currency', () => {
       {} as never,
       {} as never,
       {} as never,
-      { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
+      { assertServerTypeOffered: jest.fn(), monthlyBase: jest.fn().mockResolvedValue(null) } as never,
       customerCurrency as never,
       { planPeriodNet } as never,
     );
@@ -429,6 +429,7 @@ describe('BackorderService cloud-init delivery', () => {
     ensurePublicIpForDns: jest.fn().mockResolvedValue('1.2.3.4'),
   };
   const monthlyBase = jest.fn();
+  const assertServerTypeOffered = jest.fn();
   const scriptDeliveryService = {
     prepareUserData: jest.fn().mockResolvedValue('stub-user-data'),
     wipeForItem: jest.fn().mockResolvedValue(undefined),
@@ -470,7 +471,7 @@ describe('BackorderService cloud-init delivery', () => {
       supportsOsImageSelection: jest.fn().mockReturnValue(false),
     } as never,
     { getProvider: jest.fn().mockReturnValue(undefined) } as never,
-    { monthlyBase } as never,
+    { monthlyBase, assertServerTypeOffered } as never,
     undefined,
     undefined,
     undefined,
@@ -494,6 +495,17 @@ describe('BackorderService cloud-init delivery', () => {
     expect(subscriptionItemsRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({ configSnapshot: expect.objectContaining({ billingBasePrice: 5.5 }) }),
     );
+  });
+
+  it('creates nothing for a server type the plan does not offer', async () => {
+    assertServerTypeOffered.mockRejectedValueOnce(new Error('not offered'));
+
+    await expect(service.retry('bo-1')).rejects.toThrow('not offered');
+    expect(assertServerTypeOffered).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: 'hetzner', priced: true }),
+    );
+    expect(subscriptionsRepository.create).not.toHaveBeenCalled();
+    expect(provisioningDispatchService.provision).not.toHaveBeenCalled();
   });
 
   it('provisions with the user data prepared by the cloud-init delivery', async () => {
@@ -599,7 +611,7 @@ describe('BackorderService OS image resolution', () => {
       supportsOsImageSelection: jest.fn().mockReturnValue(true),
     } as never,
     { getProvider: jest.fn().mockReturnValue(undefined) } as never,
-    { monthlyBase: jest.fn().mockResolvedValue(null) } as never,
+    { assertServerTypeOffered: jest.fn(), monthlyBase: jest.fn().mockResolvedValue(null) } as never,
     undefined,
     undefined,
     undefined,

@@ -23,7 +23,7 @@ import {
   isAddonCompatibleWithProvider,
   normalizeAllowedProviders,
   provisioningOptionKeyFromConfig,
-  normalizeAllowedServerTypeIds,
+  selectableServerTypes,
   formatBillingProviderLocationLabel,
   providerLocationCatalogFromList,
   type AddonRequirement,
@@ -318,7 +318,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       return true;
     }
 
-    if (plan.allowCustomerServerTypeSelection && normalizeAllowedServerTypeIds(plan.allowedServerTypes).length > 0) {
+    if (plan.allowCustomerServerTypeSelection) {
       return true;
     }
 
@@ -453,9 +453,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
 
   onProviderChange(): void {
     const plan = this.selectedPlan();
-    const willReloadServerTypes =
-      plan?.allowCustomerServerTypeSelection === true &&
-      normalizeAllowedServerTypeIds(plan.allowedServerTypes).length > 0;
+    const willReloadServerTypes = plan?.allowCustomerServerTypeSelection === true;
 
     this.syncLocationState();
     this.syncServerTypeState();
@@ -1346,10 +1344,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
 
         const plan = plans.find((entry) => entry.id === planId);
 
-        if (
-          !plan?.allowCustomerServerTypeSelection ||
-          normalizeAllowedServerTypeIds(plan.allowedServerTypes).length === 0
-        ) {
+        if (!plan?.allowCustomerServerTypeSelection) {
           this.provisioningServerType = '';
 
           return;
@@ -1362,7 +1357,6 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
         }
 
         this.serverTypesLoading = true;
-        const allowed = new Set(normalizeAllowedServerTypeIds(plan.allowedServerTypes));
         const region = this.serverTypeRegion(plan, providerId);
 
         this.loadedServerTypes = { planId, providerId, region };
@@ -1374,7 +1368,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
                 return;
               }
 
-              this.serverTypeOptions = types.filter((entry) => allowed.has(entry.id));
+              this.serverTypeOptions = selectableServerTypes(types, plan.allowedServerTypes);
               const defaults = plan.providerConfigDefaults ?? {};
               const fromPlan = this.resolvePlanDefaultServerType(defaults, providerId);
               const options = this.serverTypeOptions.map((entry) => entry.id);

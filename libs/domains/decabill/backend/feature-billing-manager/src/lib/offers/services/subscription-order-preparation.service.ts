@@ -773,6 +773,17 @@ export class SubscriptionOrderPreparationService {
       }
     }
 
+    if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider)) {
+      await this.planPrices.assertServerTypeOffered({
+        plan,
+        provider,
+        region: resolveProvisioningRegion(effectiveConfig, provider),
+        serverType: effectiveConfig.serverType as string | undefined,
+        providerDefaults,
+        priced: !ignoresInfrastructureBase(pricingPlan),
+      });
+    }
+
     // Frozen on the subscription: bills use this base until a price change flow moves it.
     const infrastructurePrice =
       provider &&

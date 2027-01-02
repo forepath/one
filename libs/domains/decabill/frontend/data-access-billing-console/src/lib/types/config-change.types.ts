@@ -50,7 +50,10 @@ export interface ConfigChangeEligibility {
   currentServerType?: string | null;
   /** Canonical operating system image of the server (e.g. `ubuntu-26.04`); read-only. */
   currentOsImage?: string | null;
+  /** Empty without the choice, or for every server type (`allowsAnyServerType`). */
   allowedServerTypes: string[];
+  /** The plan restricts nothing; missing while the API is older than the console. */
+  allowsAnyServerType?: boolean;
   supportsServerTypeUpgrade: boolean;
   supportsServerTypeDowngrade: boolean;
   /** Addon ids the plan offers that are not active on the subscription yet. */

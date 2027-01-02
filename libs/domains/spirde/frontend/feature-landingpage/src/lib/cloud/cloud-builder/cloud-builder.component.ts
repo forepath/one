@@ -21,6 +21,7 @@ import {
   type PublicPlanBuilderOptions,
   type PublicPlanBuilderOptionsParams,
   type PublicPlanBuilderOsImage,
+  type PublicPlanBuilderServerType,
   type PublicPlanEstimate,
   type PublicPlanEstimateRequest,
   type PublicServicePlanOffering,
@@ -57,6 +58,8 @@ interface OperatingSystemChoice {
 
 const sameIds = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean =>
   a.size === b.size && [...a].every((id) => b.has(id));
+/** Plans may offer every server of the provider: more than this many are a list instead of tiles. */
+const MAX_SERVER_TILES = 12;
 const APPLICATION_STORE = 'application-store';
 const LOADING = { state: 'loading', value: null } as const;
 const FAILED = { state: 'failed', value: null } as const;
@@ -211,6 +214,14 @@ export class SpirdeCloudBuilderComponent {
     const options = this.options().value;
 
     return options ? billingIntervalSuffix(options.billingIntervalType, options.billingIntervalValue) : '';
+  });
+
+  readonly serversAsList = computed(() => (this.options().value?.serverTypes.length ?? 0) > MAX_SERVER_TILES);
+
+  readonly providerName = computed(() => {
+    const options = this.options().value;
+
+    return options?.providers.find((provider) => provider.id === options.provider)?.name ?? '';
   });
 
   /** Nothing to choose from: no server of the plan is available in the region. */
@@ -379,6 +390,14 @@ export class SpirdeCloudBuilderComponent {
 
   price(amount: number, currency: string): string {
     return formatPublicOfferingAmount(amount, currency, this.locale);
+  }
+
+  serverLabel(type: PublicPlanBuilderServerType, currency: string): string {
+    const size = `${type.name}, ${type.cores} vCPU, ${type.memory} GB RAM, ${type.disk} GB`;
+
+    return type.priceGross === null
+      ? size
+      : `${size}, ${this.price(type.priceGross, currency)} ${this.intervalSuffix()}`;
   }
 
   dateLabel(value: string): string {

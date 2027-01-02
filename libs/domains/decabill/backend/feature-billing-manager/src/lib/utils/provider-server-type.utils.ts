@@ -105,8 +105,30 @@ export function resolveDefaultServerTypeForProvider(
   return null;
 }
 
+type ServerTypeChoice = { allowCustomerServerTypeSelection?: boolean | null; allowedServerTypes?: unknown };
+
 /**
- * Returns an error message when serverType is not in the allowed list, or null when valid.
+ * Customers may choose every server type of the provider: the choice is on and the allow-list is empty. The allow-list
+ * then checks nothing, so chosen types must be looked up in the provider catalog
+ * (`PlanInfrastructurePriceService.assertServerTypeOffered`).
+ */
+export function allowsAnyServerType(plan: ServerTypeChoice): boolean {
+  return (
+    plan.allowCustomerServerTypeSelection === true && normalizeAllowedServerTypes(plan.allowedServerTypes).length === 0
+  );
+}
+
+/** Whether customers may choose the server type on the plan, as far as its allow-list says (empty = every type). */
+export function isServerTypeSelectable(plan: ServerTypeChoice, serverType: string): boolean {
+  return (
+    plan.allowCustomerServerTypeSelection === true &&
+    assertServerTypeAllowed(serverType, normalizeAllowedServerTypes(plan.allowedServerTypes)) === null
+  );
+}
+
+/**
+ * Returns an error message when serverType is not in the allowed list, or null when valid. An empty list allows every
+ * type, see {@link allowsAnyServerType}.
  */
 export function assertServerTypeAllowed(serverType: string, allowedServerTypes: string[]): string | null {
   const trimmed = serverType?.trim();
@@ -115,11 +137,7 @@ export function assertServerTypeAllowed(serverType: string, allowedServerTypes: 
     return 'serverType is required';
   }
 
-  if (!Array.isArray(allowedServerTypes) || allowedServerTypes.length === 0) {
-    return 'No server types are configured for customer selection on this plan';
-  }
-
-  if (!allowedServerTypes.includes(trimmed)) {
+  if (allowedServerTypes.length > 0 && !allowedServerTypes.includes(trimmed)) {
     return `serverType "${trimmed}" is not allowed for this plan`;
   }
 

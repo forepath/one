@@ -13,7 +13,12 @@ import { isRegionOfProvider } from '../utils/provider-defaults.utils';
 import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveDefaultGeographyForProvider, resolveProvisioningRegion } from '../utils/provider-location.utils';
 import { resolvePlanAllowedProviders, resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
-import { normalizeAllowedServerTypes, resolveDefaultServerTypeForProvider } from '../utils/provider-server-type.utils';
+import {
+  allowsAnyServerType,
+  isServerTypeSelectable,
+  normalizeAllowedServerTypes,
+  resolveDefaultServerTypeForProvider,
+} from '../utils/provider-server-type.utils';
 import {
   isUsablePrice,
   resolveLowestServerTypePriceMonthly,
@@ -176,6 +181,44 @@ export class PlanInfrastructurePriceService {
     return price;
   }
 
+  /**
+   * Plans that allow every server type: refuses a chosen type the provider does not list in the region, and (`priced`)
+   * one without a price, which would otherwise be charged with the plan's own base price. Nothing to do for plans with
+   * an allow-list and for the plan's default type.
+   *
+   * @throws PlanSelectionNotPricedException when the type is not offered.
+   */
+  async assertServerTypeOffered(selection: PlanPriceSelection & { priced: boolean }): Promise<void> {
+    const { plan, providerDefaults, priced } = selection;
+    const provider = selection.provider?.trim();
+    const serverType = selection.serverType?.trim();
+
+    if (
+      !provider ||
+      !serverType ||
+      !allowsAnyServerType(plan) ||
+      serverType === resolveDefaultServerTypeForProvider(plan.providerConfigDefaults, provider)
+    ) {
+      return;
+    }
+
+    const defaultRegion = defaultRegionOf(plan, provider);
+    const region = selection.region?.trim() || defaultRegion;
+
+    // Invented regions must not reach the provider's API or price list.
+    if (region !== defaultRegion && !isRegionOfProvider(provider, region)) {
+      throw new PlanSelectionNotPricedException(serverType, region);
+    }
+
+    const type = (await this.serverTypesForPlan(plan, provider, region, providerDefaults)).find(
+      ({ id }) => id === serverType,
+    );
+
+    if (!type || (priced && priceOfType(type) === null)) {
+      throw new PlanSelectionNotPricedException(serverType, region);
+    }
+  }
+
   /** Lowest monthly base price a customer can choose on the plan ("from" price); null when there is no choice. */
   async lowestBase(plan: ServicePlanEntity): Promise<number | null> {
     const serviceType = plan.serviceType ?? {};
@@ -191,9 +234,7 @@ export class PlanInfrastructurePriceService {
       }
     }
 
-    const allowedServerTypes = normalizeAllowedServerTypes(plan.allowedServerTypes);
-
-    if (plan.allowCustomerServerTypeSelection !== true || allowedServerTypes.length === 0) {
+    if (plan.allowCustomerServerTypeSelection !== true) {
       return null;
     }
 
@@ -202,7 +243,7 @@ export class PlanInfrastructurePriceService {
     return await resolveLowestServerTypePriceMonthly(
       this.providerServerTypesService,
       provider,
-      allowedServerTypes,
+      normalizeAllowedServerTypes(plan.allowedServerTypes),
       normalizeStoredProviderDefaults(plan.serviceType?.providerDefaults),
       provider ? this.staticCatalogOptions(plan, provider) : undefined,
     );
@@ -264,6 +305,9 @@ export class PlanInfrastructurePriceService {
   /**
    * Reads the current provider prices of every combination the plan allows plus the ones in use, and stores them when
    * `runDate` is given (without it: a dry run). A catalog that cannot be read keeps the stored prices.
+   *
+   * Plans that allow every server type would be thousands of combinations: all types are stored for the default region
+   * of each provider, only the default type for the other regions. The rest uses the current price when it is ordered.
    */
   async run(plan: ServicePlanEntity, inUse: PlanPriceKey[], runDate?: string): Promise<PlanPriceRun> {
     const serviceType = plan.serviceType ?? {};
@@ -293,6 +337,8 @@ export class PlanInfrastructurePriceService {
     const defaultProvider = defaultProviderOf(plan);
     const selectableTypes =
       plan.allowCustomerServerTypeSelection === true ? normalizeAllowedServerTypes(plan.allowedServerTypes) : null;
+    const anyType = allowsAnyServerType(plan);
+    const isOrderable = allowedVariantFilter(plan, serviceType);
     const candidates = new Map<string, PlanPriceKey & { isOrderable: boolean }>();
     let defaultKey: PlanPriceKey | null = null;
 
@@ -311,8 +357,17 @@ export class PlanInfrastructurePriceService {
       for (const region of regions) {
         const catalog = await catalogOf(providerId, region, planDisk);
         const isDefaultRegion = providerId === defaultProvider && region === defaultRegion;
+        const types =
+          anyType && region === defaultRegion
+            ? [
+                ...(catalog?.keys() ?? []),
+                ...stored
+                  .filter((row) => row.providerId === providerId && row.region === region)
+                  .map((row) => row.serverType),
+              ]
+            : ((anyType ? null : selectableTypes) ?? (configured ? [configured] : []));
 
-        for (const serverType of selectableTypes ?? (configured ? [configured] : [])) {
+        for (const serverType of new Set(types)) {
           const key = { providerId, region, serverType };
 
           // Allow-lists mix the types of all providers: only pairs the provider lists (or listed before) exist.
@@ -322,7 +377,9 @@ export class PlanInfrastructurePriceService {
         }
 
         if (isDefaultRegion) {
-          const fallback = configured ?? selectableTypes?.find((type) => catalog?.has(type));
+          const fallback =
+            configured ??
+            (anyType ? [...(catalog?.keys() ?? [])] : selectableTypes)?.find((type) => catalog?.has(type));
 
           defaultKey = fallback ? { providerId, region, serverType: fallback } : null;
         }
@@ -331,7 +388,7 @@ export class PlanInfrastructurePriceService {
 
     for (const key of inUse) {
       if (!candidates.has(keyOf(key))) {
-        candidates.set(keyOf(key), { ...key, isOrderable: false });
+        candidates.set(keyOf(key), { ...key, isOrderable: anyType && isOrderable(key) });
       }
     }
 
@@ -486,13 +543,12 @@ export function allowedVariantFilter(
   serviceType: ProviderSource,
 ): (key: PlanPriceKey) => boolean {
   const providers = effectiveProviders(plan, serviceType);
-  const types = normalizeAllowedServerTypes(plan.allowedServerTypes);
 
   return ({ providerId, region, serverType }) =>
     providers.includes(providerId) &&
     (plan.allowCustomerLocationSelection === true || region === defaultRegionOf(plan, providerId)) &&
     (plan.allowCustomerServerTypeSelection === true
-      ? types.includes(serverType)
+      ? isServerTypeSelectable(plan, serverType)
       : serverType === resolveDefaultServerTypeForProvider(plan.providerConfigDefaults, providerId));
 }
 

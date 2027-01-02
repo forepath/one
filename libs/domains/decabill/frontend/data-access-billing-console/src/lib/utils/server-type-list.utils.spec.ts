@@ -1,4 +1,8 @@
-import { normalizeAllowedServerTypeIds, normalizeProviderServerTypes } from './server-type-list.utils';
+import {
+  normalizeAllowedServerTypeIds,
+  normalizeProviderServerTypes,
+  selectableServerTypes,
+} from './server-type-list.utils';
 
 describe('server-type-list.utils', () => {
   it('normalizeProviderServerTypes passes through arrays', () => {
@@ -45,5 +49,13 @@ describe('server-type-list.utils', () => {
 
   it('normalizeAllowedServerTypeIds unwraps numeric-keyed id objects', () => {
     expect(normalizeAllowedServerTypeIds({ '0': 'cpx11', '1': 'cax21' })).toEqual(['cpx11', 'cax21']);
+  });
+
+  it('selectableServerTypes keeps the allow-list and offers everything from small to large without one', () => {
+    const type = (id: string, cores: number) => ({ id, name: id, cores, memory: 4, disk: 40 });
+    const types = [type('big', 8), type('small', 1)];
+
+    expect(selectableServerTypes(types, ['big']).map(({ id }) => id)).toEqual(['big']);
+    expect(selectableServerTypes(types, []).map(({ id }) => id)).toEqual(['small', 'big']);
   });
 });

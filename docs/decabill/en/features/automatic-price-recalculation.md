@@ -32,7 +32,7 @@ Schedule (when enabled): cron `BILLING_PRICE_RECALC_CRON` (default `0 0 * * *`) 
 
 ## Prices per provider, region and server type
 
-Plans that let customers choose the provider, the region or the server type need more than one price. With `autoRecalculatePriceDaily` on, the nightly run stores one base price for **every combination of provider, region and server type** the plan allows (table `billing_service_plan_price_variants`). The margins stay on the plan and apply to every combination.
+Plans that let customers choose the provider, the region or the server type need more than one price. With `autoRecalculatePriceDaily` on, the nightly run stores one base price for **every combination of provider, region and server type** the plan allows (table `billing_service_plan_price_variants`). The margins stay on the plan and apply to every combination. Plans that allow every server type (empty `allowedServerTypes`) store all types for the default region of each provider, only the default type for other regions, and everything in use; other combinations use the provider's current price when they are ordered.
 
 - Orders, price previews and configuration changes use the stored price of the chosen combination. Existing subscriptions follow the price of their own combination, also when the plan no longer offers it.
 - Prices only change when the run executes. Before the first run, and for combinations allowed since the last run, the current provider price applies.

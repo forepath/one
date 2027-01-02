@@ -510,11 +510,7 @@ export class ServicePlansController {
       this.assertNonePlanConstraints(dto);
     } else {
       await this.assertAllowLocationAllowed(dbServiceTypeId, dto.allowCustomerLocationSelection === true);
-      await this.assertAllowServerTypeAllowed(
-        dbServiceTypeId,
-        dto.allowCustomerServerTypeSelection === true,
-        dto.allowedServerTypes,
-      );
+      await this.assertAllowServerTypeAllowed(dbServiceTypeId, dto.allowCustomerServerTypeSelection === true);
 
       if ((await this.serviceKindOfType(dbServiceTypeId)) === 'domain') assertDomainPlanBilling(dto);
     }
@@ -748,11 +744,7 @@ export class ServicePlansController {
       }
 
       if (dto.allowCustomerServerTypeSelection === true) {
-        await this.assertAllowServerTypeAllowed(
-          existing.serviceTypeId,
-          true,
-          dto.allowedServerTypes ?? existing.allowedServerTypes,
-        );
+        await this.assertAllowServerTypeAllowed(existing.serviceTypeId, true);
       }
     }
 
@@ -1363,11 +1355,7 @@ export class ServicePlansController {
     }
   }
 
-  private async assertAllowServerTypeAllowed(
-    serviceTypeId: string,
-    allow: boolean,
-    allowedServerTypes: string[] | undefined,
-  ): Promise<void> {
+  private async assertAllowServerTypeAllowed(serviceTypeId: string, allow: boolean): Promise<void> {
     if (!allow) return;
 
     const serviceType = await this.serviceTypesRepository.findByIdOrThrow(serviceTypeId);
@@ -1379,14 +1367,6 @@ export class ServicePlansController {
     if (!effectiveSchemaSupportsServerTypeSelection(serviceType.configSchema, providerDetail?.configSchema)) {
       throw new BadRequestException(
         'allowCustomerServerTypeSelection requires basePriceFromField serverType on the service type config schema or on the provider registered for this service type',
-      );
-    }
-
-    const normalized = normalizeAllowedServerTypes(allowedServerTypes);
-
-    if (normalized.length === 0) {
-      throw new BadRequestException(
-        'allowedServerTypes must contain at least one server type when customer selection is enabled',
       );
     }
   }

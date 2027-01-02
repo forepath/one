@@ -148,30 +148,72 @@
 
         @if (offer.serverTypes.length) {
           <fieldset class="card border rounded-3 shadow-sm p-4">
-            <legend class="h5 fw-semibold mb-3" i18n="@@featureSpirde-builder-server">Server</legend>
-            <div class="spirde-choices">
-              @for (item of offer.serverTypes; track item.id) {
-                <label class="spirde-choice" [class.spirde-choice--active]="item.id === serverType()">
-                  <input
-                    type="radio"
-                    name="server"
-                    class="form-check-input"
-                    [checked]="item.id === serverType()"
-                    (change)="serverType.set(item.id)"
-                  />
-                  <span class="spirde-choice__body">
-                    <span class="fw-semibold">{{ item.name }}</span>
-                    <span class="small text-muted"
-                      >{{ item.cores }} vCPU, {{ item.memory }} GB RAM, {{ item.disk }} GB</span
-                    >
-                    @if (item.priceGross !== null) {
-                      <span class="small">{{ price(item.priceGross, offer.currency) }} {{ intervalSuffix() }}</span>
-                    }
-                  </span>
-                </label>
-              }
-            </div>
+            <legend id="builder-server" class="h5 fw-semibold mb-3" i18n="@@featureSpirde-builder-server">
+              Server
+            </legend>
+            @if (serversAsList()) {
+              <select
+                class="form-select"
+                aria-labelledby="builder-server"
+                data-testid="builder-server-list"
+                (change)="serverType.set($any($event.target).value)"
+              >
+                @for (item of offer.serverTypes; track item.id) {
+                  <option [value]="item.id" [selected]="item.id === serverType()">
+                    {{ serverLabel(item, offer.currency) }}
+                  </option>
+                }
+              </select>
+            } @else {
+              <div class="spirde-choices">
+                @for (item of offer.serverTypes; track item.id) {
+                  <label class="spirde-choice" [class.spirde-choice--active]="item.id === serverType()">
+                    <input
+                      type="radio"
+                      name="server"
+                      class="form-check-input"
+                      [checked]="item.id === serverType()"
+                      (change)="serverType.set(item.id)"
+                    />
+                    <span class="spirde-choice__body">
+                      <span class="fw-semibold">{{ item.name }}</span>
+                      <span class="small text-muted"
+                        >{{ item.cores }} vCPU, {{ item.memory }} GB RAM, {{ item.disk }} GB</span
+                      >
+                      @if (item.priceGross !== null) {
+                        <span class="small">{{ price(item.priceGross, offer.currency) }} {{ intervalSuffix() }}</span>
+                      }
+                    </span>
+                  </label>
+                }
+              </div>
+            }
           </fieldset>
+        } @else if (offer.serverTypesAtOrder || (offer.serverType && !offer.serverTypesUnavailable)) {
+          <div class="card border rounded-3 shadow-sm p-4" data-testid="builder-server-default">
+            <h3 class="h5 fw-semibold mb-3" i18n="@@featureSpirde-builder-server">Server</h3>
+            @if (offer.serverType) {
+              <p class="spirde-choice spirde-choice--active spirde-choice--fixed mb-0">
+                <span class="spirde-choice__body">
+                  <span class="fw-semibold">{{ offer.serverType }}</span>
+                  <span class="small text-muted" i18n="@@featureSpirde-builder-server-default"
+                    >Default server of this plan</span
+                  >
+                </span>
+              </p>
+            }
+            @if (offer.serverTypesAtOrder) {
+              <p
+                class="alert alert-info mb-0"
+                [class.mt-3]="offer.serverType"
+                role="status"
+                i18n="@@featureSpirde-builder-servers-at-order"
+              >
+                We have no access to the server list of {{ providerName() }}. You can choose from all available servers
+                in the portal when you order with your own account.
+              </p>
+            }
+          </div>
         } @else if (soldOut()) {
           <p class="mb-0" role="status" i18n="@@featureSpirde-builder-sold-out">
             No server of this plan is available at this location right now. Please pick another location.
@@ -326,7 +368,11 @@
         <p class="text-muted small">{{ plan()?.name }}</p>
         <div aria-live="polite" [attr.aria-busy]="estimate().state === 'loading'">
           @if (estimate().value; as result) {
-            @if (result.priceUnavailable) {
+            @if (result.priceAtOrder) {
+              <p data-testid="builder-price-at-order" i18n="@@featureSpirde-builder-price-at-order">
+                The price depends on the server. You see it in the portal before you order.
+              </p>
+            } @else if (result.priceUnavailable) {
               <p i18n="@@featureSpirde-builder-price-unavailable">
                 There is no price in this currency. Please choose another one.
               </p>

@@ -106,7 +106,7 @@ Ist `allowCustomerLocationSelection` am Tarif true und definiert das Provider-Sc
 
 ### Servertyp-Wahl durch Kunden
 
-Ist `allowCustomerServerTypeSelection` am Tarif true, können Kunden `serverType` in `requestedConfig` übergeben, sofern der Wert in `allowedServerTypes` aufgeführt ist. Andernfalls wird `serverType` vor dem Zusammenführen entfernt. Der Infrastrukturpreis des gewählten Typs wird für die Abrechnung in `configSnapshot.billingBasePrice` gespeichert.
+Ist `allowCustomerServerTypeSelection` am Tarif true, können Kunden `serverType` in `requestedConfig` übergeben, sofern der Wert in `allowedServerTypes` aufgeführt ist (leer = jeder Servertyp des Providers). Ohne das Flag wird `serverType` vor dem Zusammenführen entfernt. Der Infrastrukturpreis des gewählten Typs wird für die Abrechnung in `configSnapshot.billingBasePrice` gespeichert.
 
 ### Betriebssystemwahl durch Kunden
 

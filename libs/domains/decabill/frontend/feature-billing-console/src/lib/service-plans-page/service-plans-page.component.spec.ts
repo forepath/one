@@ -619,4 +619,77 @@ describe('ServicePlansPageComponent (data list)', () => {
     });
     expect(plansFacade['updateServicePlan']).toHaveBeenCalledWith('p1', expect.objectContaining({ name: 'Plan p1' }));
   });
+
+  describe('server types of a plan', () => {
+    type Internals = { ensureValidDefaultServerType(form: 'edit'): void };
+    const type = (id: string) => ({ id, name: id, cores: 2, memory: 4, disk: 40, priceMonthly: 5 });
+    const stored = { hetzner: 'cx23', aws: 't3.medium' };
+
+    beforeEach(() => {
+      component.editForm = {
+        allowCustomerServerTypeSelection: true,
+        allowCustomerProviderSelection: true,
+        providerConfigDefaults: { serverType: 'cx23', serverTypeByProvider: { ...stored } },
+      } as never;
+      component.editAllowedProviders = ['hetzner', 'aws'];
+      component.editAllowedServerTypes = [];
+      component.currentServerTypes = [type('cx23'), type('cx33')];
+      component.currentServerTypeGroups = [
+        { providerId: 'hetzner', label: 'Hetzner', types: [type('cx23'), type('cx33')] },
+        { providerId: 'aws', label: 'AWS', types: [] },
+      ];
+    });
+
+    it('keeps the default of a provider whose list could not be loaded', () => {
+      (component as unknown as Internals).ensureValidDefaultServerType('edit');
+      expect(component.getServerTypeByProviderMap('edit')).toEqual(stored);
+
+      component.onAllowedServerTypesChangeEdit(['cx33']);
+      expect(component.getServerTypeByProviderMap('edit')).toEqual({ hetzner: 'cx33', aws: 't3.medium' });
+    });
+
+    it('keeps an empty allow-list when a default is chosen and the defaults when the list is emptied', () => {
+      component.onDefaultServerTypeForProviderChange('edit', 'aws', 't3.small');
+      expect(component.editAllowedServerTypes).toEqual([]);
+      expect(component.allowsAnyServerType('edit')).toBe(true);
+
+      component.onAllowedServerTypesChangeEdit(['cx23']);
+      component.onAllowedServerTypesChangeEdit([]);
+      expect(component.getServerTypeByProviderMap('edit')).toEqual({ hetzner: 'cx23', aws: 't3.small' });
+    });
+
+    it('allows a typed in default on plans with an allow-list, in place of the former one', () => {
+      component.editAllowedServerTypes = ['cx23', 't3.medium'];
+      component.onDefaultServerTypeForProviderChange('edit', 'aws', 't3.small');
+
+      expect(component.editAllowedServerTypes).toEqual(['cx23', 't3.small']);
+      expect(component.serverTypeMultiOptions('edit').map(({ value }) => value)).toEqual(['cx23', 'cx33', 't3.small']);
+    });
+
+    it('keeps and shows the default region of a provider whose regions could not be loaded', () => {
+      const geography = { hetzner: 'gone', aws: 'eu-central-1' };
+      const internals = component as unknown as Record<string, unknown>;
+
+      component.editForm.providerConfigDefaults = { geographyByProvider: { ...geography } };
+      jest.spyOn(component, 'needsPerProviderGeographyDefaults').mockReturnValue(true);
+      internals['providersForPlanGeography'] = () => ['hetzner', 'aws'];
+      internals['providerLocationCatalogs'] = {
+        hetzner: new Map([['fsn1', { id: 'fsn1', name: 'Falkenstein' }]]),
+        aws: new Map(),
+      };
+      (internals['ensureValidDefaultGeography'] as (form: string) => void).call(component, 'edit');
+
+      expect(component.getGeographyByProviderMap('edit')).toEqual({ hetzner: 'fsn1', aws: 'eu-central-1' });
+      expect(component.defaultGeographyOptions('edit', 'aws').map(({ id }) => id)).toEqual(['eu-central-1']);
+    });
+
+    it('keeps the single default when no list could be loaded', () => {
+      component.editForm.allowCustomerProviderSelection = false;
+      component.currentServerTypes = [];
+      component.currentServerTypeGroups = [];
+      (component as unknown as Internals).ensureValidDefaultServerType('edit');
+
+      expect(component.editForm.providerConfigDefaults?.['serverType']).toBe('cx23');
+    });
+  });
 });

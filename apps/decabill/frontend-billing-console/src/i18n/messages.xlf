@@ -23406,7 +23406,16 @@
         <source>Allow server type selection</source>
         </trans-unit>
       <trans-unit id="featureServicePlans-allowServerTypeHelp" datatype="html">
-        <source>Customers can pick a server type from the selected options.</source>
+        <source>Customers can pick a server type from the allowed ones.</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-allowedServerTypesHelp" datatype="html">
+        <source> Without a selection customers can pick every server type of the provider, including very large ones. On your own infrastructure the provider bills them to you. </source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-defaultServerType" datatype="html">
+        <source>Default server type</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-serverTypesNotLoaded" datatype="html">
+        <source>List not available, e.g. without credentials. Enter the ID of the server type.</source>
         </trans-unit>
       <trans-unit id="featureServicePlans-defaultForProvider" datatype="html">
         <source>Default for <x id="INTERPOLATION"/></source>

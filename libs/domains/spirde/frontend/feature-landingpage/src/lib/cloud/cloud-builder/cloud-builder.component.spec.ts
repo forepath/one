@@ -379,4 +379,63 @@ describe('SpirdeCloudBuilderComponent', () => {
     expect(builder.getOptions).not.toHaveBeenCalled();
     expect(text()).toContain('Talk to us');
   }));
+
+  it('shows the default server and points to the portal when only the own account can list servers', fakeAsync(() => {
+    setup('flex');
+    builder.getOptions.mockReturnValue(
+      of(
+        options({
+          customerCloud: true,
+          providers: [{ id: 'aws', name: 'AWS' }],
+          provider: 'aws',
+          serverTypes: [],
+          serverType: 't3.medium',
+          serverTypesAtOrder: true,
+        }),
+      ),
+    );
+    builder.estimate.mockReturnValue(of({ ...estimate, customerCloud: true, totalGross: 0, priceAtOrder: true }));
+    settle();
+
+    expect(text()).toContain('t3.medium');
+    expect(text()).toContain('no access to the server list of AWS');
+    expect(text()).toContain('You see it in the portal before you order');
+    expect(fixture.nativeElement.querySelector('[data-testid="builder-total"]')).toBeNull();
+    expect(builder.estimate).toHaveBeenCalledWith('flex', expect.objectContaining({ serverType: 't3.medium' }));
+    expect(fixture.componentInstance.orderUrl()).toContain('serverType=t3.medium');
+  }));
+
+  it('shows only the notice without a known default, and no notice without the choice', fakeAsync(() => {
+    setup('flex');
+    const offer = { customerCloud: true, serverTypes: [] };
+
+    builder.getOptions.mockReturnValue(of(options({ ...offer, serverType: null, serverTypesAtOrder: true })));
+    settle();
+    expect(text()).toContain('no access to the server list');
+    expect(text()).not.toContain('Default server of this plan');
+
+    builder.getOptions.mockReturnValue(
+      of(options({ ...offer, allowCustomerServerTypeSelection: false, serverType: 't3.medium' })),
+    );
+    fixture.componentInstance.retry();
+    settle();
+    expect(text()).toContain('Default server of this plan');
+    expect(text()).not.toContain('no access to the server list');
+  }));
+
+  it('lists many servers in a select', fakeAsync(() => {
+    setup('flex');
+    builder.getOptions.mockReturnValue(
+      of(options({ serverTypes: Array.from({ length: 13 }, (_, index) => server(`s${index}`)), serverType: 's0' })),
+    );
+    settle();
+
+    const list: HTMLSelectElement = fixture.nativeElement.querySelector('[data-testid="builder-server-list"]');
+
+    expect(list.options).toHaveLength(13);
+    list.value = 's5';
+    list.dispatchEvent(new Event('change'));
+    settle();
+    expect(builder.estimate).toHaveBeenLastCalledWith('flex', expect.objectContaining({ serverType: 's5' }));
+  }));
 });

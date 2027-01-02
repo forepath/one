@@ -444,6 +444,15 @@ export class BackorderService {
     }
 
     if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider)) {
+      await this.planPrices.assertServerTypeOffered({
+        plan,
+        provider,
+        region,
+        serverType,
+        providerDefaults,
+        priced: true,
+      });
+
       const billingBasePrice = await this.planPrices.monthlyBase({
         plan,
         provider,

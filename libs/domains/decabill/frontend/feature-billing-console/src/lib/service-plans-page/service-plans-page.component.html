@@ -694,7 +694,7 @@
               label="Allow server type selection"
             >
               <div class="form-text" i18n="@@featureServicePlans-allowServerTypeHelp">
-                Customers can pick a server type from the selected options.
+                Customers can pick a server type from the allowed ones.
               </div>
             </fpc-form-check>
           }
@@ -830,13 +830,17 @@
                       <fpc-multi-select
                         [controlId]="'createProviderConfig_' + key"
                         [name]="'createProviderConfig_' + key + '_multi'"
-                        [options]="serverTypeMultiOptions()"
+                        [options]="serverTypeMultiOptions('create')"
                         [ngModel]="createAllowedServerTypes"
                         (ngModelChange)="onAllowedServerTypesChangeCreate($event)"
                         [disabled]="(creating$ | async) === true"
                         [searchPlaceholder]="multiSelectSearchLabel"
                         [emptyLabel]="multiSelectEmptyLabel"
                       />
+                      <div class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-allowedServerTypesHelp">
+                        Without a selection customers can pick every server type of the provider, including very large
+                        ones. On your own infrastructure the provider bills them to you.
+                      </div>
                     }
                     @if (needsPerProviderServerTypeDefaults('create')) {
                       <div class="border rounded p-3 mt-2">
@@ -853,35 +857,80 @@
                             i18n-label="@@featureServicePlans-defaultForProvider"
                             label="Default for {{ group.label }}"
                           >
-                            <fpc-form-control
-                              controlType="select"
-                              [controlId]="'createDefaultServerType_' + group.providerId"
-                              [name]="'createDefaultServerType_' + group.providerId"
-                              [ngModel]="getDefaultServerTypeForProvider('create', group.providerId)"
-                              (ngModelChange)="onDefaultServerTypeForProviderChange('create', group.providerId, $event)"
-                              [disabled]="(creating$ | async) === true"
-                            >
-                              <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
-                              @for (st of serverTypesForProviderDefault('create', group); track st.id) {
-                                <option [value]="st.id">{{ formatServerTypeOptionLabel(st) }}</option>
-                              }
-                            </fpc-form-control>
+                            @if (group.types.length > 0) {
+                              <fpc-form-control
+                                controlType="select"
+                                [controlId]="'createDefaultServerType_' + group.providerId"
+                                [name]="'createDefaultServerType_' + group.providerId"
+                                [ngModel]="getDefaultServerTypeForProvider('create', group.providerId)"
+                                (ngModelChange)="
+                                  onDefaultServerTypeForProviderChange('create', group.providerId, $event)
+                                "
+                                [disabled]="(creating$ | async) === true"
+                              >
+                                <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
+                                @for (st of serverTypesForProviderDefault('create', group); track st.id) {
+                                  <option [value]="st.id">{{ formatServerTypeOptionLabel(st) }}</option>
+                                }
+                              </fpc-form-control>
+                            } @else {
+                              <fpc-form-control
+                                [controlId]="'createDefaultServerType_' + group.providerId"
+                                [name]="'createDefaultServerType_' + group.providerId"
+                                [ngModel]="getDefaultServerTypeForProvider('create', group.providerId)"
+                                [ngModelOptions]="{ updateOn: 'blur' }"
+                                (ngModelChange)="
+                                  onDefaultServerTypeForProviderChange('create', group.providerId, $event)
+                                "
+                                [disabled]="(creating$ | async) === true"
+                              />
+                            }
+                            @if (group.types.length === 0) {
+                              <span fpcFormFieldHint i18n="@@featureServicePlans-serverTypesNotLoaded"
+                                >List not available, e.g. without credentials. Enter the ID of the server type.</span
+                              >
+                            }
                           </fpc-form-field>
                         }
                       </div>
-                    } @else if (createForm.allowCustomerServerTypeSelection !== true) {
-                      <fpc-form-control
-                        controlType="select"
-                        [controlId]="'createProviderConfig_' + key"
-                        [name]="'createProviderConfig_' + key"
-                        [(ngModel)]="createForm.providerConfigDefaults![key]"
-                        [disabled]="(creating$ | async) === true"
-                      >
-                        <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
-                        @for (st of currentServerTypes; track st.id) {
-                          <option [value]="st.id">{{ formatServerTypeOptionLabel(st) }}</option>
-                        }
-                      </fpc-form-control>
+                    } @else if (createForm.allowCustomerServerTypeSelection !== true || allowsAnyServerType('create')) {
+                      @if (allowsAnyServerType('create')) {
+                        <label
+                          class="form-label mt-3"
+                          [for]="'createProviderConfig_' + key + '_default'"
+                          i18n="@@featureServicePlans-defaultServerType"
+                          >Default server type</label
+                        >
+                      }
+                      @if (currentServerTypes.length > 0) {
+                        <fpc-form-control
+                          controlType="select"
+                          [controlId]="
+                            'createProviderConfig_' + key + (allowsAnyServerType('create') ? '_default' : '')
+                          "
+                          [name]="'createProviderConfig_' + key"
+                          [(ngModel)]="createForm.providerConfigDefaults![key]"
+                          (ngModelChange)="onDefaultServerTypeChange('create', $event)"
+                          [disabled]="(creating$ | async) === true"
+                        >
+                          <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
+                          @for (st of currentServerTypes; track st.id) {
+                            <option [value]="st.id">{{ formatServerTypeOptionLabel(st) }}</option>
+                          }
+                        </fpc-form-control>
+                      } @else {
+                        <fpc-form-control
+                          [controlId]="
+                            'createProviderConfig_' + key + (allowsAnyServerType('create') ? '_default' : '')
+                          "
+                          [name]="'createProviderConfig_' + key"
+                          [(ngModel)]="createForm.providerConfigDefaults![key]"
+                          [disabled]="(creating$ | async) === true"
+                        />
+                        <span class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-serverTypesNotLoaded"
+                          >List not available, e.g. without credentials. Enter the ID of the server type.</span
+                        >
+                      }
                     }
                   }
                 } @else {
@@ -945,7 +994,7 @@
                       [disabled]="(creating$ | async) === true"
                     >
                       <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
-                      @for (loc of locationsForProvider(group.providerId); track loc.id) {
+                      @for (loc of defaultGeographyOptions('create', group.providerId); track loc.id) {
                         <option [value]="loc.id">{{ loc.name || loc.id }}</option>
                       }
                     </fpc-form-control>
@@ -1825,7 +1874,7 @@
               label="Allow server type selection"
             >
               <div class="form-text" i18n="@@featureServicePlans-allowServerTypeHelp">
-                Customers can pick a server type from the selected options.
+                Customers can pick a server type from the allowed ones.
               </div>
             </fpc-form-check>
           }
@@ -1965,13 +2014,17 @@
                       <fpc-multi-select
                         [controlId]="'editProviderConfig_' + key"
                         [name]="'editProviderConfig_' + key + '_multi'"
-                        [options]="serverTypeMultiOptions()"
+                        [options]="serverTypeMultiOptions('edit')"
                         [ngModel]="editAllowedServerTypes"
                         (ngModelChange)="onAllowedServerTypesChangeEdit($event)"
                         [disabled]="(updating$ | async) === true"
                         [searchPlaceholder]="multiSelectSearchLabel"
                         [emptyLabel]="multiSelectEmptyLabel"
                       />
+                      <div class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-allowedServerTypesHelp">
+                        Without a selection customers can pick every server type of the provider, including very large
+                        ones. On your own infrastructure the provider bills them to you.
+                      </div>
                     }
                     @if (needsPerProviderServerTypeDefaults('edit')) {
                       <div class="border rounded p-3 mt-2">
@@ -1988,35 +2041,72 @@
                             i18n-label="@@featureServicePlans-defaultForProvider"
                             label="Default for {{ group.label }}"
                           >
-                            <fpc-form-control
-                              controlType="select"
-                              [controlId]="'editDefaultServerType_' + group.providerId"
-                              [name]="'editDefaultServerType_' + group.providerId"
-                              [ngModel]="getDefaultServerTypeForProvider('edit', group.providerId)"
-                              (ngModelChange)="onDefaultServerTypeForProviderChange('edit', group.providerId, $event)"
-                              [disabled]="(updating$ | async) === true"
-                            >
-                              <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
-                              @for (st of serverTypesForProviderDefault('edit', group); track st.id) {
-                                <option [value]="st.id">{{ formatServerTypeOptionLabel(st) }}</option>
-                              }
-                            </fpc-form-control>
+                            @if (group.types.length > 0) {
+                              <fpc-form-control
+                                controlType="select"
+                                [controlId]="'editDefaultServerType_' + group.providerId"
+                                [name]="'editDefaultServerType_' + group.providerId"
+                                [ngModel]="getDefaultServerTypeForProvider('edit', group.providerId)"
+                                (ngModelChange)="onDefaultServerTypeForProviderChange('edit', group.providerId, $event)"
+                                [disabled]="(updating$ | async) === true"
+                              >
+                                <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
+                                @for (st of serverTypesForProviderDefault('edit', group); track st.id) {
+                                  <option [value]="st.id">{{ formatServerTypeOptionLabel(st) }}</option>
+                                }
+                              </fpc-form-control>
+                            } @else {
+                              <fpc-form-control
+                                [controlId]="'editDefaultServerType_' + group.providerId"
+                                [name]="'editDefaultServerType_' + group.providerId"
+                                [ngModel]="getDefaultServerTypeForProvider('edit', group.providerId)"
+                                [ngModelOptions]="{ updateOn: 'blur' }"
+                                (ngModelChange)="onDefaultServerTypeForProviderChange('edit', group.providerId, $event)"
+                                [disabled]="(updating$ | async) === true"
+                              />
+                            }
+                            @if (group.types.length === 0) {
+                              <span fpcFormFieldHint i18n="@@featureServicePlans-serverTypesNotLoaded"
+                                >List not available, e.g. without credentials. Enter the ID of the server type.</span
+                              >
+                            }
                           </fpc-form-field>
                         }
                       </div>
-                    } @else if (editForm.allowCustomerServerTypeSelection !== true) {
-                      <fpc-form-control
-                        controlType="select"
-                        [controlId]="'editProviderConfig_' + key"
-                        [name]="'editProviderConfig_' + key"
-                        [(ngModel)]="editForm.providerConfigDefaults![key]"
-                        [disabled]="(updating$ | async) === true"
-                      >
-                        <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
-                        @for (st of currentServerTypes; track st.id) {
-                          <option [value]="st.id">{{ formatServerTypeOptionLabel(st) }}</option>
-                        }
-                      </fpc-form-control>
+                    } @else if (editForm.allowCustomerServerTypeSelection !== true || allowsAnyServerType('edit')) {
+                      @if (allowsAnyServerType('edit')) {
+                        <label
+                          class="form-label mt-3"
+                          [for]="'editProviderConfig_' + key + '_default'"
+                          i18n="@@featureServicePlans-defaultServerType"
+                          >Default server type</label
+                        >
+                      }
+                      @if (currentServerTypes.length > 0) {
+                        <fpc-form-control
+                          controlType="select"
+                          [controlId]="'editProviderConfig_' + key + (allowsAnyServerType('edit') ? '_default' : '')"
+                          [name]="'editProviderConfig_' + key"
+                          [(ngModel)]="editForm.providerConfigDefaults![key]"
+                          (ngModelChange)="onDefaultServerTypeChange('edit', $event)"
+                          [disabled]="(updating$ | async) === true"
+                        >
+                          <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
+                          @for (st of currentServerTypes; track st.id) {
+                            <option [value]="st.id">{{ formatServerTypeOptionLabel(st) }}</option>
+                          }
+                        </fpc-form-control>
+                      } @else {
+                        <fpc-form-control
+                          [controlId]="'editProviderConfig_' + key + (allowsAnyServerType('edit') ? '_default' : '')"
+                          [name]="'editProviderConfig_' + key"
+                          [(ngModel)]="editForm.providerConfigDefaults![key]"
+                          [disabled]="(updating$ | async) === true"
+                        />
+                        <span class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-serverTypesNotLoaded"
+                          >List not available, e.g. without credentials. Enter the ID of the server type.</span
+                        >
+                      }
                     }
                   }
                 } @else {
@@ -2080,7 +2170,7 @@
                       [disabled]="(updating$ | async) === true"
                     >
                       <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
-                      @for (loc of locationsForProvider(group.providerId); track loc.id) {
+                      @for (loc of defaultGeographyOptions('edit', group.providerId); track loc.id) {
                         <option [value]="loc.id">{{ loc.name || loc.id }}</option>
                       }
                     </fpc-form-control>

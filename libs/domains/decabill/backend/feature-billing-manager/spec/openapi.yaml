@@ -58888,8 +58888,16 @@ components:
               architecture: { type: string }
               priceNet: { type: number, nullable: true }
               priceGross: { type: number, nullable: true }
-        serverType: { type: string, nullable: true }
+        serverType:
+          type: string
+          nullable: true
+          description: Preselected server type. Without serverTypes the default type of the plan, known by its id only.
         serverTypesUnavailable: { type: boolean }
+        serverTypesAtOrder:
+          type: boolean
+          description: |
+            The platform cannot list the server types of the provider (customer cloud accounts only). Customers choose
+            from them in the order, where their account is known.
         osImages:
           type: array
           description: Operating systems to choose from, newest first; empty without the choice or when they cannot be read
@@ -58990,6 +58998,11 @@ components:
         taxTotal: { type: number }
         totalGross: { type: number }
         priceUnavailable: { type: boolean }
+        priceAtOrder:
+          type: boolean
+          description: |
+            The price depends on a server only the visitor's own cloud account can list: all amounts are 0 and the
+            order shows the price.
         firstPeriod:
           type: object
           properties:
@@ -59091,7 +59104,7 @@ components:
           description: When true, authenticated checkout may send region or location in subscription requestedConfig (schema must define a string enum for that field on the service type).
         allowCustomerServerTypeSelection:
           type: boolean
-          description: When true, authenticated checkout may send serverType in subscription requestedConfig; value must be in allowedServerTypes on the plan.
+          description: When true, authenticated checkout may send serverType in subscription requestedConfig; value must be in allowedServerTypes on the plan, or any server type of the provider when that list is empty.
         allowCustomerOsImageSelection:
           type: boolean
           description: When true, authenticated checkout may send osImage (canonical OS image id) in subscription requestedConfig; the server validates it against the selectable images.
@@ -59335,11 +59348,11 @@ components:
           description: Requires service type schema with region or location string enum. Ignored when false or omitted.
         allowCustomerServerTypeSelection:
           type: boolean
-          description: Requires provider schema with basePriceFromField serverType. When true, allowedServerTypes must list at least one server type id.
+          description: Requires provider schema with basePriceFromField serverType. Customers choose from allowedServerTypes, or from every server type of the provider when that list is empty.
         allowedServerTypes:
           type: array
           items: { type: string }
-          description: Server type ids customers may choose at checkout when allowCustomerServerTypeSelection is true.
+          description: Server type ids customers may choose at checkout when allowCustomerServerTypeSelection is true; empty = every server type of the plan's providers. Cleared when the flag is false.
         allowCustomerOsImageSelection:
           type: boolean
           description: |
@@ -59484,6 +59497,7 @@ components:
         allowedServerTypes:
           type: array
           items: { type: string }
+          description: Same rules as CreateServicePlanDto (empty = every server type).
         allowCustomerOsImageSelection:
           type: boolean
           description: Same rules as CreateServicePlanDto; omitted keeps the stored value.
@@ -59763,11 +59777,11 @@ components:
           description: When true, POST /subscriptions may include region or location in requestedConfig to override plan defaults (values must match service type schema enum).
         allowCustomerServerTypeSelection:
           type: boolean
-          description: When true, POST /subscriptions may include serverType in requestedConfig; value must be listed in allowedServerTypes.
+          description: When true, POST /subscriptions may include serverType in requestedConfig; value must be listed in allowedServerTypes, or be a server type of the provider when that list is empty.
         allowedServerTypes:
           type: array
           items: { type: string }
-          description: Server type ids available for customer selection when allowCustomerServerTypeSelection is true.
+          description: Server type ids available for customer selection when allowCustomerServerTypeSelection is true; empty = every server type of the provider.
         allowCustomerOsImageSelection:
           type: boolean
           description: When true, POST /subscriptions may include osImage (canonical id) in requestedConfig; the server validates it against the selectable images.
@@ -59853,7 +59867,7 @@ components:
         May also include provider-specific fields (e.g. provider, serverType, location or region).
         Region or location overrides are accepted only when the plan has allowCustomerLocationSelection and the service type schema defines that field with an enum; otherwise they are ignored server-side.
         Prices (billing*) and infrastructure settings (firewallId, diskSizeGb, securityGroupId, subnetId, networkSecurityGroupId) always come from the plan and are removed from the request.
-        serverType overrides are accepted only when the plan has allowCustomerServerTypeSelection and the value is listed in allowedServerTypes; otherwise serverType is stripped from requestedConfig before merge.
+        serverType overrides are accepted only when the plan has allowCustomerServerTypeSelection and the value is listed in allowedServerTypes (empty = every server type the provider lists in the region; types without a price are refused when the plan charges for the server); otherwise serverType is stripped from requestedConfig before merge.
         osImage (canonical OS image id, e.g. ubuntu-24.04) is accepted only when the plan has allowCustomerOsImageSelection; otherwise it is stripped and the server picks the image. osImageProviderRef from clients is always stripped. See the osImage property.
         The FQDN (hostname.DNS_BASE_DOMAIN) is used for SSL certificates and CORS; DNS_BASE_DOMAIN
         defaults to spirde.com when not set.
@@ -60580,6 +60594,7 @@ components:
         - canRequestChange
         - hasPendingChange
         - allowedServerTypes
+        - allowsAnyServerType
         - supportsServerTypeUpgrade
         - supportsServerTypeDowngrade
         - availableAddonIds
@@ -60624,6 +60639,10 @@ components:
         allowedServerTypes:
           type: array
           items: { type: string }
+          description: Empty without the choice, or for every server type (allowsAnyServerType).
+        allowsAnyServerType:
+          type: boolean
+          description: The plan restricts nothing; every server type with the processor architecture of the server can be requested.
         supportsServerTypeUpgrade: { type: boolean }
         supportsServerTypeDowngrade: { type: boolean }
         availableAddonIds:

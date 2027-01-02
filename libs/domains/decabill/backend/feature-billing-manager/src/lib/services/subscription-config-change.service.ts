@@ -51,7 +51,11 @@ import { parsePlanAllowedAddonIds, parsePlanMandatoryAddonIds } from '../utils/p
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolveProvisioningRegion } from '../utils/provider-location.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
-import { assertServerTypeAllowed, normalizeAllowedServerTypes } from '../utils/provider-server-type.utils';
+import {
+  allowsAnyServerType,
+  assertServerTypeAllowed,
+  normalizeAllowedServerTypes,
+} from '../utils/provider-server-type.utils';
 import { resolveSubscriptionBillingBaseOverride } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
@@ -343,6 +347,7 @@ export class SubscriptionConfigChangeService {
         context.plan.allowCustomerServerTypeSelection === true
           ? normalizeAllowedServerTypes(context.plan.allowedServerTypes)
           : [],
+      allowsAnyServerType: allowsAnyServerType(context.plan),
       supportsServerTypeUpgrade: detail?.supportsServerTypeUpgrade === true,
       supportsServerTypeDowngrade: detail?.supportsServerTypeDowngrade === true,
       availableAddonIds: planAddonIds.filter(
@@ -550,6 +555,11 @@ export class SubscriptionConfigChangeService {
     }
 
     const config = this.serverConfig(context.items);
+
+    if (allowsAnyServerType(context.plan)) {
+      await this.assertServerTypeFits(context, detail.id, config, targetServerType);
+    }
+
     const priceOf = (serverType: string) =>
       this.planPrices.monthlyBase({
         plan: context.plan,
@@ -595,6 +605,37 @@ export class SubscriptionConfigChangeService {
     }
 
     return { targetServerType, direction, newInfraBaseNet: newPrice };
+  }
+
+  /** Plans without an allow-list: the type must exist in the region and run the installed system (same processor). */
+  private async assertServerTypeFits(
+    context: ConfigChangeContext,
+    provider: string,
+    config: Record<string, unknown>,
+    targetServerType: string,
+  ): Promise<void> {
+    const types = await this.planPrices.serverTypesForPlan(
+      context.plan,
+      provider,
+      resolveProvisioningRegion(config, provider),
+      context.providerDefaults,
+    );
+    const target = types.find((type) => type.id === targetServerType);
+    const current = types.find((type) => type.id === context.currentServerType);
+
+    if (!target) {
+      throwConfigChangeBadRequest(
+        CONFIG_CHANGE_ERROR_CODES.SERVER_TYPE_UNSUPPORTED,
+        `serverType "${targetServerType}" is not available for this subscription`,
+      );
+    }
+
+    if (current?.architecture && target.architecture && current.architecture !== target.architecture) {
+      throwConfigChangeBadRequest(
+        CONFIG_CHANGE_ERROR_CODES.SERVER_TYPE_UNSUPPORTED,
+        'The new server type uses another processor architecture',
+      );
+    }
   }
 
   private async expandAddonsToAdd(

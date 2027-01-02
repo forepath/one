@@ -191,7 +191,7 @@ Ist `allowCustomerLocationSelection` true **und** definiert das zusammengeführt
 
 ### Servertypwahl durch Kunden
 
-Ist `allowCustomerServerTypeSelection` true **und** hat das wirksame Provider-Schema `basePriceFromField: 'serverType'`, konfigurieren Admins `allowedServerTypes`, und Kunden können `serverType` in der `requestedConfig` von `POST /subscriptions` übergeben. Der Wert muss in `allowedServerTypes` enthalten sein; andernfalls wird der Request abgelehnt. Ist das Flag false, wird `serverType` vor dem Zusammenführen aus der `requestedConfig` entfernt.
+Ist `allowCustomerServerTypeSelection` true **und** hat das wirksame Provider-Schema `basePriceFromField: 'serverType'`, konfigurieren Admins `allowedServerTypes`, und Kunden können `serverType` in der `requestedConfig` von `POST /subscriptions` übergeben. Der Wert muss in `allowedServerTypes` enthalten sein; andernfalls wird der Request abgelehnt. Eine **leere Liste erlaubt jeden Servertyp** der Provider des Tarifs: Der Typ muss dann im Katalog des Providers für die Region existieren und dort einen Preis haben, wenn der Tarif den Server berechnet. Das schließt sehr große Server ein, die der Provider Ihnen auf der Infrastruktur der Plattform in Rechnung stellt. Ist das Flag false, wird `serverType` vor dem Zusammenführen aus der `requestedConfig` entfernt.
 
 Ist die Servertypwahl durch Kunden aktiviert, wird der `priceMonthly` des aufgelösten Servertyps als `billingBasePrice` an den Abonnementpositionen gespeichert, für die wiederkehrende Abrechnung und für Erstattungen beim Widerruf. Die Preisvorschau folgt derselben Regel: Live-Katalogpreise ersetzen `basePrice` nur, wenn die Auswahl aktiviert ist. Ist die Auswahl deaktiviert, verwendet die kaufmännische Preisberechnung den gespeicherten `basePrice` des Tarifs, auch wenn `providerConfigDefaults` noch einen `serverType` für die Bereitstellung enthält.
 
@@ -241,7 +241,7 @@ Bei Tarifen mit [Auswahl des Betriebssystems](./customer-os-image-selection.md) 
 
 Der Mandant wird über `X-Tenant` gewählt (Standard `default`). Es werden weder Geheimnisse der Provider noch interne Margen ausgegeben.
 
-Hat ein Tarif `allowCustomerServerTypeSelection` und mehrere `allowedServerTypes`, enthält jedes Angebot optional **`totalPriceFrom`** (niedrigster Kundenpreis über alle zulässigen Typen). **`totalPrice`** bleibt der Gesamtpreis für den Standard-Servertyp des Tarifs. Der Vergleich für den günstigsten Tarif verwendet `totalPriceFrom ?? totalPrice`.
+Hat ein Tarif `allowCustomerServerTypeSelection` und mehrere `allowedServerTypes` (oder eine leere Liste), enthält jedes Angebot optional **`totalPriceFrom`** (niedrigster Kundenpreis über alle zulässigen Typen). **`totalPrice`** bleibt der Gesamtpreis für den Standard-Servertyp des Tarifs. Der Vergleich für den günstigsten Tarif verwendet `totalPriceFrom ?? totalPrice`.
 
 Beide Endpoints akzeptieren **`?currency=`** (bekannter ISO-4217-Code, ohne Beachtung der Groß-/Kleinschreibung; unbekannte Codes: 400). Ohne diesen Parameter sind die Preise in der Standard-Kundenwährung des Mandanten (`BILLING_DEFAULT_CURRENCY`, EUR, wenn nicht gesetzt), sodass EUR-Mandanten genau die bisherige Antwort plus `currency: "EUR"` erhalten. Die Preise sind die expliziten Tarifpreise in dieser Währung, sonst der EUR-Preis zum EZB-Kurs; Angebote ohne beides haben `totalPrice` / `totalGross` `null` und `priceUnavailable: true` (der Endpoint für den günstigsten Tarif bevorzugt Angebote mit Preis).
 

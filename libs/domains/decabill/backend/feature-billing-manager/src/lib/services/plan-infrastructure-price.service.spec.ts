@@ -331,4 +331,64 @@ describe('PlanInfrastructurePriceService', () => {
       expect(variants.saveRun).not.toHaveBeenCalled();
     });
   });
+
+  describe('plans that allow every server type', () => {
+    const any = (over = {}) => planOf({ allowedServerTypes: [], ...over });
+    const check = (service: PlanInfrastructurePriceService, over: Record<string, unknown> = {}) =>
+      service.assertServerTypeOffered({
+        plan: any(),
+        provider: 'hetzner',
+        region: 'fsn1',
+        serverType: 'cx33',
+        priced: true,
+        ...over,
+      } as never);
+
+    it('accepts listed types and refuses invented ones and those of other regions or providers', async () => {
+      const { service } = setup();
+
+      await expect(check(service)).resolves.toBeUndefined();
+      await expect(check(service, { serverType: 'invented' })).rejects.toBeInstanceOf(PlanSelectionNotPricedException);
+      await expect(check(service, { region: 'sin' })).rejects.toBeInstanceOf(PlanSelectionNotPricedException);
+      await expect(check(service, { provider: 'vultr' })).rejects.toBeInstanceOf(PlanSelectionNotPricedException);
+    });
+
+    it('refuses types without a price only where the plan charges for the server', async () => {
+      const { service, types } = setup();
+
+      for (const plan of [any(), any({ autoRecalculatePriceDaily: false })]) {
+        types.getServerTypes.mockResolvedValue([{ id: 'cx33' }] as never);
+        await expect(check(service, { plan })).rejects.toBeInstanceOf(PlanSelectionNotPricedException);
+        await expect(check(service, { plan, priced: false })).resolves.toBeUndefined();
+      }
+    });
+
+    it('does not ask the provider for the default type or plans with an allow-list', async () => {
+      const { service, types } = setup();
+
+      await check(service, { serverType: 'cx23' });
+      await check(service, { plan: planOf(), serverType: 'invented' });
+      expect(types.getServerTypes).not.toHaveBeenCalled();
+    });
+
+    it('takes the cheapest type of the provider as lowest price', async () => {
+      const { service } = setup();
+
+      await expect(service.lowestBase(any({ autoRecalculatePriceDaily: false }))).resolves.toBe(4);
+    });
+
+    it('stores all types for the default regions, the default type elsewhere and what is in use', async () => {
+      const { service, variants } = setup([row('hetzner', 'sin', 'cx23', '6.0000')]);
+      const run = await service.run(
+        any(),
+        [{ providerId: 'hetzner', region: 'sin', serverType: 'cx23' }],
+        '2026-12-02',
+      );
+
+      expect(
+        variants.saveRun.mock.calls[0][1].map((r: Record<string, string>) => `${r.region} ${r.serverType}`),
+      ).toEqual(['fsn1 cx23', 'fsn1 cx33', 'sin cx23', 'fra vc2-1c-1gb', 'sgp vc2-1c-1gb']);
+      expect(run.variants.every((variant) => variant.isOrderable)).toBe(true);
+    });
+  });
 });

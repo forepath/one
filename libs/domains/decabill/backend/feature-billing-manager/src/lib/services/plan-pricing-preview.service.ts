@@ -375,13 +375,17 @@ export class PlanPricingPreviewService {
       plan.allowCustomerServerTypeSelection === true && typeof requestedConfig?.['serverType'] === 'string'
         ? requestedConfig['serverType'].trim()
         : '';
-    const regular = await this.planPrices.monthlyBase({
+    const selection = {
       plan: { ...plan, serviceType },
       provider,
       region: plan.allowCustomerLocationSelection === true ? readRequestedGeography(requestedConfig) : null,
       serverType: requestedServerType || resolveDefaultServerTypeForProvider(plan.providerConfigDefaults, provider),
       providerDefaults,
-    });
+    };
+
+    await this.planPrices.assertServerTypeOffered({ ...selection, priced: true });
+
+    const regular = await this.planPrices.monthlyBase(selection);
 
     return regular === null ? null : { regular, first: null };
   }
