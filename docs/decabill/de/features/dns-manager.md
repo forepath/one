@@ -7,7 +7,7 @@ DNS-Zonen des Betreibers und von Kunden, verwaltet über einen DNS-Provider. Dec
 ## Übersicht
 
 - **DNS-Provider** sind austauschbar. Eingebaut sind `cloudflare` und das DNS der [Registrare](./domains.md#registrare) `opensrs`, `dynadot` und `resellerinterface`; weitere Provider werden über `DYNAMIC_DNS_PROVIDERS` geladen (siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md#dns-provider)). `BILLING_DEFAULT_DNS_PROVIDER` wählt den Provider pro Mandant (Standard `cloudflare`).
-- **DNS-Zonen** werden unter **Administration → Anbieter → DNS** verwaltet (Route `/administration/dns-zones`). Sobald eine Zone existiert, führt auch **Administration → Erweiterungen → DNS-Zonen** dorthin. Die Seite **Anbieter** hat zwei Tabs: **Tarife** (Servicetypen) und **DNS**.
+- **DNS-Zonen** werden unter **Administration → Anbieter → DNS** verwaltet (Route `/administration/dns-zones`). Sobald ein Service das Add-on DNS nutzt, führt auch **Administration → Erweiterungen → DNS-Zonen** dorthin. Die Seite **Anbieter** hat zwei Tabs: **Tarife** (Servicetypen) und **DNS**.
 - Eine Plattformzone pro Mandant kann die **Hostnamen-Zone** sein: Dort entstehen die generierten Hostnamen bereitgestellter Services (`<hostname>.<zone>`). Siehe [Server-Bereitstellung](./server-provisioning.md#tls-und-dns).
 - Das Add-on **DNS** (Modulschlüssel `dns-manager`) ergänzt die [Servicedetails](./service-details.md) um den Tab **DNS**. Kunden verwalten dort Einträge von Subdomains unter Plattformzonen und von eigenen Domains.
 - Die Zugangsdaten des Providers werden bei jedem Aufruf im Mandantenkontext gelesen. Mandanten-Overrides wirken daher ohne Neustart, und jeder Mandant kann ein eigenes Konto beim Provider nutzen.
@@ -129,7 +129,7 @@ Jede Freigabe hat einen eigenen Zugriff, `read` (**Nur lesen**) oder `write` (**
 Kunden finden alle ihre Domains unter **Domains** (`/addons/domains`, Tab **Module** des Dashboards), unabhängig von einem einzelnen Service:
 
 - **Eigene Domains** können hinzugefügt werden, bevor es einen Service gibt, dann delegiert, mit Einträgen versehen und einem oder mehreren Services des Kunden zugeordnet werden. **Subdomains** von Plattformzonen stehen ebenfalls in der Liste (gekennzeichnet mit „Subdomain von …“) und öffnen dieselbe Seite mit ihren Einträgen; sie gehören zu genau einem Service und werden in dessen Tab DNS hinzugefügt und entfernt.
-- Der Bereich erscheint, wenn eigene Domains hinzugefügt werden können (beim DNS des Betreibers oder in einem [eigenen DNS-Konto](#eigene-dns-konten)) oder der Kunde eine Domain hat.
+- Wie andere Add-on-Bereiche erscheint er, sobald ein bestellbarer Tarif das Add-on DNS anbietet oder ein Service des Kunden es hat.
 - **Entfernen**: nur vom Kunden hinzugefügte Domains ohne Service. Beim DNS des Betreibers wird die Zone samt Einträgen gelöscht; Domains im eigenen DNS-Konto werden nur getrennt.
 - **Nur lesen**: Eine Domain lässt sich weder hier noch im DNS-Tab eines ihrer Services ändern, solange einer ihrer Services gesperrt ist oder nur Lesezugriff gewährt, oder solange die Zugangsdaten ihres DNS-Kontos abgelehnt werden.
 - **Automatisches Entfernen**: Von Kunden hinzugefügte Domains, die nie delegiert wurden und zu keinem Service gehören, werden nach `BILLING_DNS_PENDING_DOMAIN_DAYS` entfernt; der Kunde wird eine Woche vorher und beim Entfernen informiert. Domains in eigenen DNS-Konten bleiben im Konto; sie werden hier auch dann entfernt, wenn das Konto seine Zugangsdaten nicht mehr akzeptiert.

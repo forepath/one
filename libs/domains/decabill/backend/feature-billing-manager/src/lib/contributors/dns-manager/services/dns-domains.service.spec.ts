@@ -266,7 +266,6 @@ describe('DnsDomainsService', () => {
       await expect(service.list('user-1')).resolves.toMatchObject({
         limits: { canAdd: false, accounts: { canAdd: true } },
       });
-      await expect(service.isVisible('user-1')).resolves.toBe(true);
 
       zones.findById.mockResolvedValue(zone());
       await expect(service.get('user-1', 'zone-1')).resolves.toMatchObject({ readOnlyReason: 'unavailable' });

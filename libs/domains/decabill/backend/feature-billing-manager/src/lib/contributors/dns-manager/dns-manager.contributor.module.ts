@@ -107,14 +107,12 @@ export class DnsManagerContributorModule implements OnModuleInit {
   constructor(
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly dnsManager: DnsManagerService,
-    private readonly domains: DnsDomainsService,
     private readonly checks: DnsDomainChecksService,
   ) {}
 
   onModuleInit(): void {
     for (const module of createBuiltinAddonModules({
       dnsManager: this.dnsManager,
-      domains: this.domains,
       checks: this.checks,
     })) {
       this.addonModuleRegistry.register(module);

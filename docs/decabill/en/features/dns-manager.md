@@ -7,7 +7,7 @@ DNS zones of the operator and of customers, managed through a DNS provider. Deca
 ## Overview
 
 - **DNS providers** are pluggable. The built-in providers are `cloudflare` and the DNS of the [registrars](./domains.md#registrars) `opensrs`, `dynadot` and `resellerinterface`; further providers are loaded from `DYNAMIC_DNS_PROVIDERS` (see [Dynamic Provider Plugins](./dynamic-provider-plugins.md#dns-providers)). `BILLING_DEFAULT_DNS_PROVIDER` selects the provider per tenant (default `cloudflare`).
-- **DNS zones** are managed under **Administration → Providers → DNS** (route `/administration/dns-zones`). Once a zone exists, **Administration → Extensions → DNS zones** leads there too. The Providers page has two tabs: **Plans** (service types) and **DNS**.
+- **DNS zones** are managed under **Administration → Providers → DNS** (route `/administration/dns-zones`). Once a service uses the DNS add-on, **Administration → Extensions → DNS zones** leads there too. The Providers page has two tabs: **Plans** (service types) and **DNS**.
 - One platform zone per tenant can be the **service hostname zone**: generated host names of provisioned services (`<hostname>.<zone>`) are created there. See [Server provisioning](./server-provisioning.md#tls-and-dns).
 - The **DNS** add-on (module key `dns-manager`) adds a **DNS** tab to the [service details](./service-details.md). Customers manage records of subdomains under platform zones and of their own domains.
 - Provider credentials are read per call inside the tenant context, so tenant overrides apply without a restart and each tenant can use its own provider account.
@@ -129,7 +129,7 @@ Each grant has its own access, `read` (**Read-only**) or `write` (**Writable**).
 Customers find all their domains under **Domains** (`/addons/domains`, **Modules** tab of the dashboard), independent of a single service:
 
 - **Own domains** can be added before a service exists, delegated, filled with records and then assigned to one or more services of the customer. **Subdomains** of platform zones are listed as well (marked "Subdomain of …") and open the same page with their records; they belong to exactly one service and are added and removed in its DNS tab.
-- The area appears when own domains can be added (at the operator's DNS or in an [own DNS account](#own-dns-accounts)) or the customer has a domain.
+- Like other add-on areas, it appears once an orderable plan offers the DNS add-on or a service of the customer has it.
 - **Remove**: only domains without a service that the customer added. At the operator's DNS the zone is deleted with its records; domains in an own DNS account are only disconnected.
 - **Read-only**: a domain cannot be changed, here or in the DNS tab of any of its services, while one of its services is suspended or grants read access only, or while the credentials of its DNS account are rejected.
 - **Automatic removal**: domains a customer added that were never delegated and belong to no service are removed after `BILLING_DNS_PENDING_DOMAIN_DAYS`; the customer is told a week before and when it happened. Domains in own DNS accounts stay in the account; they are also removed here when the account no longer accepts its credentials.

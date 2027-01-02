@@ -161,23 +161,6 @@ export class DnsDomainsService {
 
   // ---- Customer ----
 
-  /** Shown in the sidebar when there is something to see or to add. */
-  async isVisible(userId: string): Promise<boolean> {
-    const state = await this.ownDomains.customerState(userId);
-
-    if (state.allowDnsAccounts || (state.available && state.allowCustomerZones)) return true;
-
-    return (
-      (await this.zonesRepository.findByOwner(userId)).length > 0 ||
-      (await this.grantsRepository.findByUserId(userId)).length > 0
-    );
-  }
-
-  /** Admin area: shown once the tenant has a zone. */
-  async hasZones(): Promise<boolean> {
-    return (await this.zonesRepository.findAll()).length > 0;
-  }
-
   async list(userId: string): Promise<DnsDomainListView> {
     const [zones, grants, state] = await Promise.all([
       this.zonesRepository.findByOwner(userId),
