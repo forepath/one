@@ -1,3 +1,4 @@
+import { defineJob } from '@forepath/shared/backend/util-queue';
 import { contributorApi, extensionPoint } from '@forepath/shared/shared/util-contributor-contract';
 import { Inject, Injectable, Logger, Module, Optional } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -44,6 +45,13 @@ class GreetJob {
   constructor(private readonly greeter: PoliteGreeter) {}
 
   run = async (): Promise<void> => void this.greeter.greet();
+}
+
+@Injectable()
+class GreetFinder {
+  constructor(readonly greeter: PoliteGreeter) {}
+
+  find = async (): Promise<object[]> => [];
 }
 
 @Injectable()
@@ -113,6 +121,18 @@ describe('RegistrationsModule', () => {
     const module = await start([polite]);
 
     expect(module.get(GreeterRegistry, { strict: false }).greeters).toEqual(['polite: Good day!']);
+    await module.close();
+  });
+
+  it('provides the finder and the runner of a queue job', async () => {
+    const module = await start([
+      {
+        ...polite,
+        queueJobs: [defineJob({ name: 'greet', queue: 'q', find: GreetFinder, run: GreetJob, timeout: '1m' })],
+      },
+    ]);
+
+    expect(module.get(GreetFinder, { strict: false })).toBeInstanceOf(GreetFinder);
     await module.close();
   });
 

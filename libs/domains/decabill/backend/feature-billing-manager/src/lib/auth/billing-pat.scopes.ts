@@ -142,8 +142,6 @@ export const BILLING_PAT_SCOPES = [
   'notifications:write',
   // Quick search over all kinds of records; finds only kinds whose list scope the token also has
   'search:read',
-  // Stored billing documents of all domains (admin file manager): invoices, offers, notices, fleet and project files
-  'files:admin',
   'datev:admin',
   // Inventory: warehouses, compartments, articles, stock movements and withdrawal requests (admin-only)
   'inventory:admin',

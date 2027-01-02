@@ -1,8 +1,8 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { getTenantIdOrDefault, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { resolveCountryDisplayName } from '@forepath/shared/backend/util-i18n';
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+import { BadRequestException, Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import {
   degrees,
   PDFArray,
@@ -16,9 +16,7 @@ import {
   type PDFFont,
   type PDFPage,
 } from 'pdf-lib';
-import { Repository } from 'typeorm';
 
-import { StoredFileEntity } from '../../entities/stored-file.entity';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
 import {
   BillingDocumentBrandingConfigService,
@@ -289,7 +287,7 @@ export class DocumentRenderService {
   constructor(
     private readonly htmlRenderer: InvoicePdfHtmlRendererService,
     private readonly fileStorage: FileStorageService,
-    @InjectRepository(StoredFileEntity) private readonly storedFiles: Repository<StoredFileEntity>,
+    @Inject(FILES_API) private readonly storedFiles: FilesApi,
     @Optional() private readonly issuerConfig?: BillingIssuerConfigService,
     @Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService,
   ) {}
@@ -610,8 +608,9 @@ export class DocumentRenderService {
       return fail('Uploaded PDF is missing');
     }
 
-    const row = await this.storedFiles.findOne({
-      where: { id: block.storedFileId, tenantId: getTenantIdOrDefault(), scope: FileStorageScope.documentSources },
+    const row = await this.storedFiles.findById(block.storedFileId, {
+      scopes: [FileStorageScope.documentSources],
+      tenantId: getTenantIdOrDefault(),
     });
 
     if (!row) {

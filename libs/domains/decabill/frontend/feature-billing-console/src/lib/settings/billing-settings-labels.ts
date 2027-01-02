@@ -300,14 +300,6 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       title: $localize`:@@featureBillingSettings-title-DOCUMENT_SIGNING_CODE_TTL_MINUTES:Signing code validity (minutes)`,
       description: $localize`:@@featureBillingSettings-description-DOCUMENT_SIGNING_CODE_TTL_MINUTES:How long an emailed confirmation code of a signer stays valid.`,
     },
-    DOCUMENT_PLATFORM_KEY_ROTATION_DAYS: {
-      title: $localize`:@@featureBillingSettings-title-DOCUMENT_PLATFORM_KEY_ROTATION_DAYS:Platform seal key rotation (days)`,
-      description: $localize`:@@featureBillingSettings-description-DOCUMENT_PLATFORM_KEY_ROTATION_DAYS:The platform seal key is replaced after this many days; retired keys keep verifying older documents.`,
-    },
-    DOCUMENT_SIGNER_KEY_VALIDITY_DAYS: {
-      title: $localize`:@@featureBillingSettings-title-DOCUMENT_SIGNER_KEY_VALIDITY_DAYS:Signer key validity (days)`,
-      description: $localize`:@@featureBillingSettings-description-DOCUMENT_SIGNER_KEY_VALIDITY_DAYS:A signer's personal key is renewed with the next signature after this many days.`,
-    },
     BILLING_TAX_RATE_STANDARD: {
       title: $localize`:@@featureBillingSettings-title-BILLING_TAX_RATE_STANDARD:Standard VAT rate (%)`,
       description: $localize`:@@featureBillingSettings-description-BILLING_TAX_RATE_STANDARD:Used when the EU tax table has no entry for the issuer country.`,
@@ -1140,10 +1132,6 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     BILLING_CONTRIBUTOR_COLLECT_INTERVAL: {
       title: $localize`:@@featureBillingSettings-title-BILLING_CONTRIBUTOR_COLLECT_INTERVAL:Contributor collection: interval`,
       description: $localize`:@@featureBillingSettings-description-BILLING_CONTRIBUTOR_COLLECT_INTERVAL:How often the coordinator runs (e.g. 60000 or 1m).`,
-    },
-    STORED_FILES_BACKFILL_INTERVAL: {
-      title: $localize`:@@featureBillingSettings-title-STORED_FILES_BACKFILL_INTERVAL:Stored file backfill: interval`,
-      description: $localize`:@@featureBillingSettings-description-STORED_FILES_BACKFILL_INTERVAL:How often the coordinator runs (e.g. 60000 or 1m).`,
     },
     BILLING_VEHICLE_TRIP_EDIT_DAYS: {
       title: $localize`:@@featureBillingSettings-title-BILLING_VEHICLE_TRIP_EDIT_DAYS:Logbook: edit window (days)`,

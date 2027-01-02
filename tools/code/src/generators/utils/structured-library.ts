@@ -17,6 +17,8 @@ export interface StructuredLibraryOptions {
   /** Comma-separated parts. Default: `backend,console`, in Agenstra `controller,console`. */
   parts?: string;
   license?: string;
+  /** License of the console part, if it is not the one of the other parts. */
+  consoleLicense?: string;
   /** One sentence for the README. */
   description?: string;
   /** Contributors only. */
@@ -161,12 +163,13 @@ function registrationFunction(place: LibraryPlace, isConsole: boolean): { name: 
 function registrationFile(place: LibraryPlace, isConsole: boolean, family: string | undefined): string {
   const { name, from } = registrationFunction(place, isConsole);
   const contributor = place.kind === 'contributors' && !isConsole;
+  const displayName = `  displayName: () => $localize\`:@@${place.key}-name:${toPascalCase(place.key)}\`,\n`;
 
   return `import { ${name} } from '${from}';
 
 export default ${name}({
   key: '${place.key}',
-${contributor ? `  family: '${family ?? 'addon'}',\n  displayName: '${toPascalCase(place.key)}',\n  apiVersion: 1,\n` : ''}});
+${contributor ? `  family: '${family ?? 'addon'}',\n  displayName: '${toPascalCase(place.key)}',\n  apiVersion: 1,\n` : ''}${isConsole ? displayName : ''}});
 `;
 }
 
@@ -221,9 +224,11 @@ function createLibrary(tree: Tree, place: LibraryPlace, options: StructuredLibra
   }
 
   const partKey = (layout.partAliases[place.partName] ?? place.partName) as 'backend' | 'console' | 'api';
-  // Other parts of the product build on the interfaces, so those stay open also for add-ons under the BUSL.
-  const license = readLicense(tree, place.root, partKey === 'api' ? 'agpl' : options.license);
   const isConsole = partKey === 'console';
+  // Other parts of the product build on the interfaces, so those stay open also for add-ons under the BUSL.
+  const licenseName =
+    partKey === 'api' ? 'agpl' : isConsole ? (options.consoleLicense ?? options.license) : options.license;
+  const license = readLicense(tree, place.root, licenseName);
   const kindName = place.kind === 'areas' ? 'area' : 'contributor';
   const projectName = `${place.domain}-${kindName}-${place.key}-${place.partName}`;
   const packageName = packageNameOf(place);

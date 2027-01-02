@@ -206,7 +206,6 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
         'dunning_level.updated',
         'setting.updated',
         'setting.deleted',
-        'file.created',
         'vehicle.fuel_entry.updated',
         'vehicle.maintenance.created',
         'vehicle.maintenance.updated',

@@ -51,9 +51,6 @@ jest.mock('../vehicles/services/vehicles.service', () => ({ VehiclesService: cla
 jest.mock('../cost-centers/services/cost-centers-admin.service', () => ({
   CostCentersAdminService: class CostCentersAdminService {},
 }));
-jest.mock('./stored-file-registry.service', () => ({
-  StoredFileRegistryService: class StoredFileRegistryService {},
-}));
 jest.mock('./invoice-creation.service', () => ({ InvoiceCreationService: class InvoiceCreationService {} }));
 jest.mock('../projects/repositories/projects.repository', () => ({ ProjectsRepository: class ProjectsRepository {} }));
 jest.mock('../projects/repositories/project-tickets.repository', () => ({

@@ -2,6 +2,7 @@ import type { Provider } from '@nestjs/common';
 
 import { defineJob } from './job-definition';
 import { JobHistoryService } from './job-history.service';
+import { JobRegistry } from './job-registry';
 import { JobSchedulesService } from './job-schedules.service';
 import { JobsModule } from './jobs.module';
 
@@ -54,6 +55,25 @@ describe('JobsModule', () => {
     expect(
       names('worker', { QUEUE_WORKER_QUEUES: 'emails' }).filter((name) => name.startsWith('QueueProcessor')),
     ).toEqual(['QueueProcessor(emails)', 'QueueProcessor(old)']);
+  });
+
+  it('knows the jobs of areas, but leaves their finders and runners to them', () => {
+    class AreaRunner extends Runner {}
+
+    process.env.QUEUE_ROLE = 'worker';
+
+    const { providers = [] } = JobsModule.register({
+      queues: [{ name: 'schedule' }, { name: 'billing' }],
+      jobs: [],
+      registeredJobs: [defineJob({ name: 'area.job', queue: 'billing', run: AreaRunner, timeout: '1m' })],
+    });
+    const registry = providers.find(
+      (provider): provider is { provide: typeof JobRegistry; useValue: JobRegistry } =>
+        typeof provider === 'object' && provider.provide === JobRegistry,
+    );
+
+    expect(registry?.useValue.find('area.job.unit')?.definition.run).toBe(AreaRunner);
+    expect(providers).not.toContain(AreaRunner);
   });
 
   it('registers schedules in the scheduler only, and nothing in the API', () => {

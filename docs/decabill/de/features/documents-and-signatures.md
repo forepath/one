@@ -269,7 +269,7 @@ Dokumente (`number`, `title`, `status`, `language`, `customerUserId`), Vorlagen 
 Jeder Mandant hat eine eigene Signatur-PKI (`billing_signing_keys`, private Schlüssel mit AES-256-GCM verschlüsselt, von der API nie zurückgegeben):
 
 - **Stammzertifikat des Mandanten** (`tenant_ca`): bei der ersten Verwendung erzeugt, 20 Jahre gültig; stellt alle anderen Zertifikate aus.
-- **Plattformsiegel** (`platform_seal`): ECDSA-P-256-Schlüssel, der erzeugte PDFs versiegelt (Rechnungen, Gutschriften, Angebote, Auftragsbestätigungen, Mahnungen, Aufwandsberichte, Lagerbewegungsbelege, Vorlagenmuster, Inhalts- und endgültige PDFs von Dokumenten). Er rotiert nach `DOCUMENT_PLATFORM_KEY_ROTATION_DAYS` oder manuell: `POST /admin/billing/signing-keys/platform/rotate` (nur Admins).
+- **Plattformsiegel** (`platform_seal`): ECDSA-P-256-Schlüssel, der erzeugte PDFs versiegelt (Rechnungen, Gutschriften, Angebote, Auftragsbestätigungen, Mahnungen, Aufwandsberichte, Lagerbewegungsbelege, Vorlagenmuster, Inhalts- und endgültige PDFs von Dokumenten). Er rotiert nach `DOCUMENT_PLATFORM_KEY_ROTATION_DAYS` oder manuell: `POST /admin/billing/signing-keys/platform/rotate` (nur Admins). Die Liste der Schlüssel zeigt neue und ausgemusterte Schlüssel ohne Aktualisieren.
 - **Unterzeichnerschlüssel** (`signer`): ein P-256-Schlüssel je unterzeichnender Identität (Benutzerkonto oder externer Unterzeichner, identifiziert über die E-Mail), Zertifikat von der Mandanten-CA (Name, E-Mail). Erneuerung nach `DOCUMENT_SIGNER_KEY_VALIDITY_DAYS` bei der nächsten Unterschrift.
 - Ausgemusterte Schlüssel und Zertifikate bleiben erhalten, damit ältere Dokumente prüfbar bleiben.
 

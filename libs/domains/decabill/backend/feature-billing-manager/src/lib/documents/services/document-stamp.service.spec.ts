@@ -1,8 +1,5 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFHexString, PDFName } from 'pdf-lib';
 
-import { createDetachedCmsSignature } from '../../signing/utils/cms-signature.util';
-import { appendPdfSignature, hasPdfSignatures } from '../../signing/utils/pdf-signature.util';
-import { createLeafCertificate, createRootCertificate } from '../../signing/utils/signing-crypto.util';
 import { DocumentFieldType, DocumentSignatureMethod } from '../constants/document.constants';
 
 import {
@@ -28,6 +25,35 @@ const signature: StampSignature = {
   signatureImage: PNG,
 };
 
+/** A document with the field of a seal. The seal itself is not real, because stamping removes it anyway. */
+async function createSealedPdf(): Promise<Buffer> {
+  const document = await PDFDocument.create();
+  const { context, catalog } = document;
+  const page = document.addPage([595, 842]);
+
+  document.addPage([595, 842]);
+
+  const seal = context.register(context.obj({ Type: 'Sig', ByteRange: [0, 1, 2, 3], Contents: PDFHexString.of('00') }));
+  const field = context.register(
+    context.obj({
+      Type: 'Annot',
+      Subtype: 'Widget',
+      FT: 'Sig',
+      Rect: [0, 0, 0, 0],
+      T: PDFHexString.fromText('Seal'),
+      V: seal,
+      P: page.ref,
+    }),
+  );
+
+  page.node.set(PDFName.of('Annots'), context.obj([field]));
+  catalog.set(PDFName.of('AcroForm'), context.register(context.obj({ Fields: [field], SigFlags: 3 })));
+
+  return Buffer.from(await document.save({ useObjectStreams: false }));
+}
+
+const hasSeal = (pdf: Uint8Array): boolean => Buffer.from(pdf).includes('/ByteRange', 0, 'latin1');
+
 describe('document stamps', () => {
   jest.setTimeout(30_000);
 
@@ -47,20 +73,9 @@ describe('document stamps', () => {
   });
 
   it('stamps images and values into the content and removes the content seal', async () => {
-    const source = await PDFDocument.create();
+    const sealed = await createSealedPdf();
 
-    source.addPage([595, 842]);
-    source.addPage([595, 842]);
-
-    const root = await createRootCertificate({ commonName: 'Root' }, 3650);
-    const seal = await createLeafCertificate({ commonName: 'Seal' }, root, 365);
-    const sealed = await appendPdfSignature(
-      Buffer.from(await source.save()),
-      { fieldName: 'Seal', signingTime: new Date() },
-      (bytes) => createDetachedCmsSignature(bytes, seal, [root.certificate]),
-    );
-
-    expect(hasPdfSignatures(sealed)).toBe(true);
+    expect(hasSeal(sealed)).toBe(true);
 
     const stamped = await new DocumentStampService().stamp({
       contentPdf: sealed,
@@ -98,7 +113,7 @@ describe('document stamps', () => {
     });
     const reloaded = await PDFDocument.load(stamped);
 
-    expect(hasPdfSignatures(stamped)).toBe(false);
+    expect(hasSeal(stamped)).toBe(false);
     expect(reloaded.getPageCount()).toBe(2);
     expect(reloaded.getForm().getFields()).toHaveLength(0);
     // The Unicode font is embedded (subset) for the stamps and values.

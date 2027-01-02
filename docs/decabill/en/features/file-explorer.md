@@ -11,6 +11,7 @@ Administrators open **Administration → Files** in the billing console. The UI 
 Supported actions:
 
 - Browse folders (lazy expand; refresh keeps open folders and reloads those paths)
+- See new files without a refresh: about a second after files were stored, the open folders load again in the background. The selection, open folders and open dialogs stay as they are
 - Download a single file
 - Download a folder (and its subtree) as ZIP
 - Find and download a file by printed Document ID (when signing is enabled)

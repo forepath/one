@@ -42,6 +42,7 @@ function moduleOf(registration: Registration): DynamicModule {
   const extra = [
     ...classes(registration.contributes),
     ...(registration.jobs ?? []).map(({ run }) => run),
+    ...(registration.queueJobs ?? []).flatMap(({ find, run }) => (find ? [find, run] : [run])),
     ...(registration.listens ?? []).map(({ run }) => run),
     ...provides.map(({ implementation }) => implementation),
   ].filter((provider) => !known.has(provider));

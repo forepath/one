@@ -1,6 +1,8 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault, resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
@@ -8,7 +10,6 @@ import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { SupplierInvoiceLineItemEntity } from '../entities/supplier-invoice-line-item.entity';
 import type { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
 import type { SupplierProfileEntity } from '../entities/supplier-profile.entity';
-import { PlatformPdfSealService } from '../signing/services/platform-pdf-seal.service';
 import { buildSupplierInvoicePdfStorageKey } from '../utils/supplier-invoice-pdf-storage.util';
 
 import type { BillingIssuerConfig } from './billing-issuer-config.service';
@@ -16,7 +17,6 @@ import { BILLING_DEFAULT_LANGUAGE_KEY, BillingOutputLanguageService } from './bi
 import { InvoicePdfHtmlRendererService } from './invoice-pdf-html-renderer.service';
 import { buildInvoicePdfPresentation } from './invoice-pdf-presentation.util';
 import { InvoicePdfTemplateService } from './invoice-pdf-template.service';
-import { StoredFileRegistryService } from './stored-file-registry.service';
 
 @Injectable()
 export class SupplierInvoicePdfService {
@@ -24,9 +24,9 @@ export class SupplierInvoicePdfService {
     private readonly invoicePdfTemplateService: InvoicePdfTemplateService,
     private readonly invoicePdfHtmlRendererService: InvoicePdfHtmlRendererService,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Optional() private readonly languages?: BillingOutputLanguageService,
-    @Optional() private readonly platformSeal?: PlatformPdfSealService,
+    @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
   /** Embedded platform seal (best effort), after every other change to the PDF (e-invoice XML embedding). */

@@ -1,12 +1,12 @@
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { toDataURL as qrToDataUrl } from 'qrcode';
 
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from '../../services/invoice-pdf-template.service';
-import { tenantCertificateName } from '../../signing/services/signing-keys.service';
 import {
   DocumentPartyKind,
   type DocumentEventType,
@@ -90,6 +90,7 @@ export class DocumentProtocolService {
 
   constructor(
     private readonly renderer: InvoicePdfHtmlRendererService,
+    @Inject(SIGNING_API) private readonly signing: SigningApi<Buffer>,
     @Optional() private readonly invoicePdfTemplate?: InvoicePdfTemplateService,
     @Optional() private readonly issuer?: BillingIssuerConfigService,
   ) {}
@@ -111,7 +112,7 @@ export class DocumentProtocolService {
     const qrDataUri = await qrToDataUrl(input.verifyUrl, { errorCorrectionLevel: 'M', margin: 0, width: 240 });
 
     // The seal certificate carries the issuer name (else a neutral fallback): the key note names the same.
-    issuer.name = issuer.name?.trim() || tenantCertificateName();
+    issuer.name = issuer.name?.trim() || this.signing.getTenantCertificateName();
 
     return this.template({
       lang: language,

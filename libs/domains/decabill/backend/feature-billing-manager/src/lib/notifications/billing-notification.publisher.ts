@@ -1069,22 +1069,6 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
     });
   }
 
-  /** Stored file registered (generated or uploaded document); never the storage key or file name. */
-  publishFileCreated(file: {
-    id: string;
-    tenantId: string;
-    scope: string;
-    contentSha256?: string | null;
-    byteSize?: string | number | null;
-  }): void {
-    this.publishInTenant(file.tenantId, 'file.created', {
-      fileId: file.id,
-      scope: file.scope,
-      sha256: file.contentSha256 ?? null,
-      byteSize: file.byteSize == null ? null : Number(file.byteSize),
-    });
-  }
-
   publishServicePlanPriceRecalculated(
     servicePlan: Pick<ServicePlanEntity, 'id' | 'name'>,
     context: {

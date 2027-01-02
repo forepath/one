@@ -41,7 +41,7 @@ export class AppModule {
       module: AppModule,
       imports: [
         TypeOrmModule.forRoot({ ...options, entities }),
-        BillingQueueModule.register(),
+        BillingQueueModule.register(registrations),
         AccessCheckModule,
         VersionsModule,
         ThrottlerModule.forRoot(getRateLimitConfig()),

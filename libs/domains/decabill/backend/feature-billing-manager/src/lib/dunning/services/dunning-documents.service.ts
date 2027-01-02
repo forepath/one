@@ -1,7 +1,9 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import type { CollectionCaseData } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, Optional, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { PDFDocument } from 'pdf-lib';
 
 import { CustomerType } from '../../constants/customer-type.constants';
@@ -16,8 +18,6 @@ import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-r
 import { InvoicePdfTemplateService } from '../../services/invoice-pdf-template.service';
 import { InvoicePdfService } from '../../services/invoice-pdf.service';
 import { InvoiceService } from '../../services/invoice.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
-import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
 import { customerReferenceDisplayRows } from '../../utils/customer-reference.utils';
 import { buildEpcQrDataUri } from '../../utils/epc-qr.util';
 import { formatPaymentReference } from '../../utils/payment-reference.util';
@@ -62,14 +62,14 @@ export class DunningDocumentsService {
     private readonly invoiceTemplate: InvoicePdfTemplateService,
     private readonly htmlRenderer: InvoicePdfHtmlRendererService,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly issuerConfig: BillingIssuerConfigService,
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly noticesRepository: DunningNoticesRepository,
     private readonly invoiceService: InvoiceService,
     private readonly invoicePdfService: InvoicePdfService,
     private readonly outputLanguage: BillingOutputLanguageService,
-    @Optional() private readonly platformSeal?: PlatformPdfSealService,
+    @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
   /** Embedded platform seal (best effort) before archiving. */

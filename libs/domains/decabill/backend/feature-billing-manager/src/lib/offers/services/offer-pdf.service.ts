@@ -1,6 +1,8 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import type { BillingIssuerConfig } from '../../services/billing-issuer-config.service';
@@ -14,8 +16,6 @@ import { EInvoiceEmbedService } from '../../services/e-invoice-embed.service';
 import { EInvoiceXmlService } from '../../services/e-invoice-xml.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { facturXMetadata } from '../../services/invoice-pdf.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
-import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
 import { buildOfferPdfStorageKey } from '../utils/offer-pdf-storage.util';
@@ -42,9 +42,9 @@ export class OfferPdfService {
     private readonly offerPdfTemplateService: OfferPdfTemplateService,
     private readonly invoicePdfHtmlRendererService: InvoicePdfHtmlRendererService,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Optional() private readonly customerReferences?: CustomerReferencesService,
-    @Optional() private readonly platformSeal?: PlatformPdfSealService,
+    @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
   /** Embedded platform seal (best effort), after every other change to the PDF (e-invoice XML embedding). */

@@ -1,14 +1,21 @@
 import { createHash } from 'crypto';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { isoToday } from '@forepath/decabill/backend/util-booking-date';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 import { Brackets, DataSource, In, IsNull } from 'typeorm';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import { normalizeIban } from '../bank-import/bank-parse.utils';
 import { JournalEntryKind, JournalLinkRole, JournalSourceType } from '../constants/accounting.constants';
 import type { FinancialAccountDto, JournalLinkDto, ManualEntryDto } from '../dto/accounting.dto';
@@ -53,7 +60,7 @@ export class AccountingAdminService {
     private readonly reconciliation: AccountingReconciliationService,
     private readonly auditLog: BillingAuditLogService,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly references: AccountingReferenceService,
     @Optional() private readonly fx?: AccountingFxService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
@@ -430,18 +437,17 @@ export class AccountingAdminService {
     storedFileId: string,
     scope: AccountingViewScope,
   ): Promise<{ buffer: Buffer; fileName: string }> {
-    const rows: Array<{ storage_key: string; tenant_id: string }> = await this.dataSource.query(
-      `SELECT storage_key, tenant_id FROM billing_stored_files WHERE id = $1 AND scope = $2`,
-      [storedFileId, FileStorageScope.accountingReceipts],
-    );
+    const receipt = await this.storedFileRegistry.findById(storedFileId, {
+      scopes: [FileStorageScope.accountingReceipts],
+    });
 
-    if (!rows[0] || (!scope.global && rows[0].tenant_id !== scope.requestTenantId)) {
+    if (!receipt || (!scope.global && receipt.tenantId !== scope.requestTenantId)) {
       throw new NotFoundException('Receipt not found');
     }
 
     return {
-      buffer: await this.fileStorage.readAccountingReceiptFile(rows[0].storage_key),
-      fileName: rows[0].storage_key
+      buffer: await this.fileStorage.readAccountingReceiptFile(receipt.storageKey),
+      fileName: receipt.storageKey
         .split('/')
         .pop()!
         .replace(/^[0-9a-f-]{36}-[0-9a-f]{12}-/, ''),

@@ -10,7 +10,6 @@ import {
   AddonMetricSampleEntity,
   NodeAgentEntity,
   NodeAgentServerKeyEntity,
-  SigningKeyEntity,
   DocumentNumberSequenceEntity,
   DocumentBuildingBlockEntity,
   DocumentBuildingBlockVersionEntity,
@@ -75,7 +74,6 @@ import {
   DatevDebtorAccountEntity,
   DatevCreditorAccountEntity,
   DatevExportEntity,
-  StoredFileEntity,
   SupplierProfileEntity,
   SupplierContractEntity,
   SupplierInvoiceEntity,
@@ -203,6 +201,7 @@ import {
 import { CorrelationAwareTypeOrmLogger } from '@forepath/shared/backend/util-http-context';
 import { DataSource, DataSourceOptions } from 'typeorm';
 
+import { AREAS } from './areas';
 import { CONTRIBUTORS } from './contributors';
 
 function parseTypeOrmLogLevelsFromEnv(
@@ -234,6 +233,7 @@ export const typeormConfig: DataSourceOptions = {
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_DATABASE || 'billing',
   entities: [
+    ...AREAS.flatMap(({ entities = [] }) => entities),
     ...CONTRIBUTORS.flatMap(({ entities = [] }) => entities),
     BillingSettingsOverrideEntity,
     ServiceTypeEntity,
@@ -246,7 +246,6 @@ export const typeormConfig: DataSourceOptions = {
     AddonMetricSampleEntity,
     NodeAgentEntity,
     NodeAgentServerKeyEntity,
-    SigningKeyEntity,
     DocumentNumberSequenceEntity,
     DocumentBuildingBlockEntity,
     DocumentBuildingBlockVersionEntity,
@@ -347,7 +346,6 @@ export const typeormConfig: DataSourceOptions = {
     DatevDebtorAccountEntity,
     DatevCreditorAccountEntity,
     DatevExportEntity,
-    StoredFileEntity,
     SupplierProfileEntity,
     SupplierContractEntity,
     SupplierInvoiceEntity,

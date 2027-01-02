@@ -1,0 +1,266 @@
+paths:
+  /public/documents/verify:
+    post:
+      summary: Verify an issued document (unauthenticated)
+      description: |
+        Multipart upload (field `document`, at most 15 MiB): the file is hashed and its embedded signatures are
+        checked (PDF files) and looked up in the tenant's file registry. Verdicts: `invalid` (an embedded signature
+        is invalid), `modified` (the file was changed after signing), `authentic` (registered by the tenant, or all
+        embedded signatures are valid), `unknown` (neither registered nor signed). Answers
+        contain no personal data beyond the file's own signatures; uploads are not stored. Never cached.
+      operationId: verifyPublicDocument
+      security: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentVerificationUpload'
+      responses:
+        '201':
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentVerificationResponseDto'
+        '400':
+          description: No file in field `document`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: File larger than 15 MiB
+        '429':
+          description: Rate limit of the public verification routes exceeded (10 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/documents/verify/document-id:
+    get:
+      summary: Look up a printed Document ID (unauthenticated)
+      description: |
+        Existence check of the Document ID printed on issued documents (no file, no names). Ambiguous short IDs are
+        reported as not found. Never cached.
+      operationId: lookupPublicDocumentId
+      security: []
+      parameters:
+        - name: documentId
+          in: query
+          required: false
+          schema: { type: string }
+          description: Printed Document ID (7 characters)
+      responses:
+        '200':
+          description: Lookup result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentIdLookupResponseDto'
+        '429':
+          description: Rate limit of the public verification routes exceeded (10 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/signing-keys:
+    get:
+      tags: [Admin Billing]
+      summary: List document signing keys (admins only)
+      description: |
+        Keys of the tenant's document signing PKI (public data only; private keys are never returned), newest first.
+        Admins only (managers 403).
+      operationId: listAdminSigningKeys
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: kind
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/SigningKeyKind' }
+        - name: ownerType
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/SigningKeyOwnerType' }
+        - name: ownerId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 200 }
+          description: Matches subject name, fingerprint or certificate serial (case-insensitive)
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+          description: Page size (clamped to 1..200)
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Signing keys
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSigningKeysResponseDto'
+        '400':
+          description: Unknown kind or owner type, or `ownerId` is not a UUID
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin, or a PAT without the required scope
+  /admin/billing/signing-keys/platform/rotate:
+    post:
+      tags: [Admin Billing]
+      summary: Rotate the platform seal key (admins only)
+      description: Retires the tenant's platform seal key and issues a new one; documents sealed before keep verifying.
+      operationId: rotateAdminPlatformSigningKey
+      security:
+        - bearerAuth: [documents:admin]
+      responses:
+        '201':
+          description: The new platform seal key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SigningKeyResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin, or a PAT without the required scope
+  /admin/billing/signing-keys/root-certificates:
+    get:
+      tags: [Admin Billing]
+      summary: Download the root certificates of the document signing CA (admins only)
+      description: |
+        PEM bundle of the tenant's root certificates (active first, then retired), to trust them in PDF readers.
+        Creates the tenant CA on first use.
+      operationId: downloadAdminSigningRootCertificates
+      security:
+        - bearerAuth: [documents:admin]
+      responses:
+        '200':
+          description: PEM bundle (attachment, `document-signing-root-certificates.pem`)
+          content:
+            application/x-pem-file:
+              schema:
+                type: string
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin, or a PAT without the required scope
+
+components:
+  schemas:
+    SigningKeyKind:
+      type: string
+      enum: [tenant_ca, platform_seal, signer]
+      description: |
+        `tenant_ca`: root certificate of the tenant's signing CA; `platform_seal`: seals every generated document;
+        `signer`: personal key of a signing party (account or external signer).
+    SigningKeyOwnerType:
+      type: string
+      enum: [tenant, user, external_signer]
+    SigningKeyResponseDto:
+      type: object
+      required:
+        [
+          id,
+          kind,
+          ownerType,
+          ownerId,
+          algorithm,
+          subjectName,
+          fingerprint,
+          certificateSerial,
+          notBefore,
+          notAfter,
+          createdAt,
+          retiredAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: '#/components/schemas/SigningKeyKind' }
+        ownerType: { $ref: '#/components/schemas/SigningKeyOwnerType' }
+        ownerId: { type: string, format: uuid, nullable: true }
+        algorithm: { type: string }
+        subjectName: { type: string }
+        fingerprint: { type: string }
+        certificateSerial: { type: string }
+        notBefore: { type: string, format: date-time }
+        notAfter: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        retiredAt: { type: string, format: date-time, nullable: true }
+    PaginatedSigningKeysResponseDto:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/SigningKeyResponseDto' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    DocumentVerificationUpload:
+      type: object
+      required: [document]
+      properties:
+        document:
+          type: string
+          format: binary
+          description: The file to verify (at most 15 MiB; not stored)
+    DocumentVerificationSignatureDto:
+      type: object
+      required: [valid]
+      description: One embedded signature of a verified document (no personal data beyond what the file itself shows).
+      properties:
+        valid: { type: boolean }
+        kind:
+          {
+            type: string,
+            description: '`platform_seal` or `signer` (tenant keys); absent for foreign signatures',
+          }
+        signerName: { type: string }
+        signingTime: { type: string, format: date-time }
+        reason: { type: string }
+        location: { type: string }
+    DocumentVerificationResponseDto:
+      type: object
+      required: [verdict, signatures]
+      properties:
+        verdict: { type: string, enum: [authentic, modified, invalid, unknown] }
+        documentId:
+          {
+            type: string,
+            description: 'Printed Document ID (7 characters) of the registered file, when registered',
+          }
+        registeredAt:
+          {
+            type: string,
+            format: date-time,
+            description: Registration time of the file,
+          }
+        contentSha256:
+          { type: string, description: SHA-256 of the uploaded file }
+        signatures:
+          type: array
+          items:
+            { $ref: '#/components/schemas/DocumentVerificationSignatureDto' }
+    DocumentIdLookupResponseDto:
+      type: object
+      required: [found]
+      description: Lookup by printed Document ID (existence only; no file, no names).
+      properties:
+        found: { type: boolean }
+        documentId: { type: string }
+        registeredAt: { type: string, format: date-time }
+        signed:
+          {
+            type: boolean,
+            description: The registry entry carries a valid signature for its stored digests,
+          }

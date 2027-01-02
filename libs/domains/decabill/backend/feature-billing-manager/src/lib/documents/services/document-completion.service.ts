@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { SIGNING_API, type SignPdfInput, SigningKeyOwnerType, type SigningApi } from '@decabill/signing-api';
 import { UsersRepository } from '@forepath/identity/backend';
 import {
   FALLBACK_OUTPUT_LANGUAGE,
@@ -8,9 +10,8 @@ import {
   type OutputLanguage,
 } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type * as x509 from '@peculiar/x509';
 import { PDFDocument } from 'pdf-lib';
 import { In, IsNull, LessThan, Repository } from 'typeorm';
 
@@ -20,14 +21,6 @@ import { EmployeeProfileEntity } from '../../entities/employee-profile.entity';
 import { mapDocumentToSearchDocument } from '../../search/billing-search-document.mapper';
 import { BillingSearchIndexService } from '../../search/billing-search-index.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
-import { SigningKeyOwnerType } from '../../signing/constants/signing.constants';
-import { SigningKeysRepository } from '../../signing/repositories/signing-keys.repository';
-import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
-import { SigningKeysService } from '../../signing/services/signing-keys.service';
-import { createDetachedCmsSignature } from '../../signing/utils/cms-signature.util';
-import { appendPdfSignature } from '../../signing/utils/pdf-signature.util';
-import { importSigningKey, isIssuedBy, type SigningKeyMaterial } from '../../signing/utils/signing-crypto.util';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import {
   DocumentBlockType,
@@ -69,6 +62,17 @@ function evidenceOf(evidenceByParty: Map<string, DocumentSignatureEntity>, party
   return row;
 }
 
+/** Whose current key signs, should the key of the evidence be missing. */
+function signerOf(party: DocumentPartyEntity, evidence: DocumentSignatureEntity): SignPdfInput['fallback'] {
+  const external = party.kind === DocumentPartyKind.EXTERNAL;
+
+  return {
+    type: external ? SigningKeyOwnerType.EXTERNAL_SIGNER : SigningKeyOwnerType.USER,
+    ownerId: (external ? party.externalSignerId : party.userId) ?? null,
+    subject: { commonName: evidence.signerName, email: evidence.signerEmail },
+  };
+}
+
 function sha256Hex(content: Uint8Array): string {
   return createHash('sha256').update(content).digest('hex');
 }
@@ -100,12 +104,10 @@ export class DocumentCompletionService {
     @InjectRepository(DocumentSignatureEntity) private readonly signatures: Repository<DocumentSignatureEntity>,
     private readonly events: DocumentEventsRepository,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFiles: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFiles: FilesApi,
     private readonly stamps: DocumentStampService,
     private readonly protocol: DocumentProtocolService,
-    private readonly signingKeys: SigningKeysService,
-    private readonly signingKeysRepository: SigningKeysRepository,
-    private readonly platformSeal: PlatformPdfSealService,
+    @Inject(SIGNING_API) private readonly signing: SigningApi<Buffer>,
     private readonly notifications: DocumentNotificationsService,
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly search?: BillingSearchIndexService,
@@ -317,11 +319,12 @@ export class DocumentCompletionService {
     // Embedded signatures: each signer's key in signing order, then the platform seal.
     for (const [index, party] of ordered.entries()) {
       const row = evidenceOf(evidenceByParty, party.id);
-      const key = await this.signerKey(party, row);
 
-      finalPdf = await appendPdfSignature(
-        finalPdf,
-        {
+      finalPdf = await this.signing.signPdf(finalPdf, {
+        tenantId: party.tenantId,
+        keyId: row.signingKeyId,
+        fallback: signerOf(party, row),
+        signature: {
           fieldName: `Signer-${index + 1}`,
           name: row.signerName,
           reason: `Signed ${document.number}`,
@@ -329,11 +332,10 @@ export class DocumentCompletionService {
           contactInfo: row.signerEmail,
           signingTime: row.signedAt,
         },
-        (bytes) => createDetachedCmsSignature(bytes, key.material, key.chain),
-      );
+      });
     }
 
-    finalPdf = await this.platformSeal.sealOrThrow(finalPdf, {
+    finalPdf = await this.signing.sealOrThrow(finalPdf, {
       tenantId,
       documentId: reserved.shas.short,
       reason: `Document seal ${document.number} (Document ID ${reserved.shas.short})`,
@@ -416,54 +418,6 @@ export class DocumentCompletionService {
     }
 
     return images;
-  }
-
-  /**
-   * The key that signed the party's evidence (embedded signatures use the same key on the signer's behalf); falls
-   * back to the party's active signer key when that row cannot be loaded.
-   */
-  private async signerKey(
-    party: DocumentPartyEntity,
-    evidence: DocumentSignatureEntity,
-  ): Promise<{ material: SigningKeyMaterial; chain: x509.X509Certificate[] }> {
-    const tenantId = party.tenantId;
-    const row = await this.signingKeysRepository.findById(tenantId, evidence.signingKeyId);
-    let material: SigningKeyMaterial;
-
-    if (row?.privateKey) {
-      material = await importSigningKey({
-        privateKeyPkcs8: row.privateKey,
-        publicKeySpki: row.publicKey,
-        certificatePem: row.certificatePem,
-      });
-    } else {
-      const ownerType =
-        party.kind === DocumentPartyKind.EXTERNAL ? SigningKeyOwnerType.EXTERNAL_SIGNER : SigningKeyOwnerType.USER;
-      const ownerId = party.kind === DocumentPartyKind.EXTERNAL ? party.externalSignerId : party.userId;
-
-      if (!ownerId) {
-        throw new Error('Signer key owner of a party is unknown');
-      }
-
-      material = (
-        await this.signingKeys.getSignerKey(tenantId, ownerType, ownerId, {
-          commonName: evidence.signerName,
-          email: evidence.signerEmail,
-        })
-      ).material;
-    }
-
-    const roots = await this.signingKeys.trustedRoots(tenantId);
-    const chain: x509.X509Certificate[] = [];
-
-    for (const root of roots) {
-      if (await isIssuedBy(material.certificate, root)) {
-        chain.push(root);
-        break;
-      }
-    }
-
-    return { material, chain };
   }
 
   private async templateLabel(document: DocumentEntity): Promise<string | null> {

@@ -1,16 +1,23 @@
 import { createHash } from 'node:crypto';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault, normalizeOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, Injectable, InternalServerErrorException, Logger, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  Optional,
+} from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { mapDocumentToSearchDocument } from '../../search/billing-search-document.mapper';
 import { BillingSearchIndexService } from '../../search/billing-search-index.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
-import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
 import {
   DEFAULT_DOCUMENT_EXPIRY_DAYS,
   DEFAULT_DOCUMENT_REMINDER_FIRST_DAYS,
@@ -129,8 +136,8 @@ export class DocumentSendService {
     private readonly render: DocumentRenderService,
     private readonly signing: DocumentSigningService,
     private readonly notifications: DocumentNotificationsService,
-    private readonly seal: PlatformPdfSealService,
-    private readonly storedFiles: StoredFileRegistryService,
+    @Inject(SIGNING_API) private readonly seal: SigningApi<Buffer>,
+    @Inject(FILES_API) private readonly storedFiles: FilesApi,
     private readonly fileStorage: FileStorageService,
     private readonly auditLog: BillingAuditLogService,
     private readonly outputLanguage: BillingOutputLanguageService,

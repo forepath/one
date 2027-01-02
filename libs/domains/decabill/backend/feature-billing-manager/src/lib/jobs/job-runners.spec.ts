@@ -41,11 +41,6 @@ import { SearchIndexSyncRunner } from './search-index-sync.job';
 import { SearchReindexFinder, searchReindexJob, SearchReindexRunner } from './search-reindex.job';
 import { ServerTeardownRetryFinder, ServerTeardownRetryRunner } from './server-teardown-retry.job';
 import { SpoolerFinder, SpoolerRunner } from './spooler.job';
-import {
-  StoredFilesBackfillFinder,
-  storedFilesBackfillJob,
-  StoredFilesBackfillRunner,
-} from './stored-files-backfill.job';
 import { SubscriptionBillingFinder, SubscriptionBillingRunner } from './subscription-billing.job';
 import { SubscriptionConfigChangeFinder, SubscriptionConfigChangeRunner } from './subscription-config-change.job';
 import { SubscriptionExpirationFinder, SubscriptionExpirationRunner } from './subscription-expiration.job';
@@ -472,25 +467,6 @@ describe('jobs of the billing manager', () => {
 
     await new SearchIndexSyncRunner(handler as never).run(unit as never);
     expect(handler['processSyncUnit']).toHaveBeenCalledWith(unit);
-  });
-
-  it('registers older files page by page while there are some', async () => {
-    const handler = service({
-      hasPendingWork: jest.fn(async () => true),
-      processBackfillUnit: jest
-        .fn()
-        .mockResolvedValueOnce({ hasMore: true, nextOffset: 25 })
-        .mockResolvedValue({ hasMore: false }),
-    });
-    const finder = new StoredFilesBackfillFinder(handler as never);
-    const runner = new StoredFilesBackfillRunner(handler as never, enqueuer);
-    const [first] = await finder.find();
-
-    await runner.run(first);
-    await runner.run({} as never);
-    expect(jobs.enqueue.mock.calls).toEqual([[storedFilesBackfillJob, { ...first, offset: 25 }]]);
-    handler['hasPendingWork'].mockResolvedValue(false);
-    await expect(finder.find()).resolves.toEqual([]);
   });
 
   it('tells the spooler which attempt it is', async () => {

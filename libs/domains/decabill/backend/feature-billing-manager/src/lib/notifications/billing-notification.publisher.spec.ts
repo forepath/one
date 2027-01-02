@@ -1228,25 +1228,5 @@ describe('BillingNotificationPublisher', () => {
       });
       expect(JSON.stringify(last())).not.toContain('secret');
     });
-
-    it('publishes registered files without storage key or file name', () => {
-      publisher.publishFileCreated({
-        id: 'file-1',
-        tenantId: 'tenant-b',
-        scope: 'invoices',
-        storageKey: 'tenant-b/invoices/RE-1001-jane-doe.pdf',
-        contentSha256: 'abc',
-        byteSize: '2048',
-      } as never);
-
-      expect(last().type).toBe('file.created');
-      expect(last().data).toEqual({
-        tenantId: 'tenant-b',
-        fileId: 'file-1',
-        scope: 'invoices',
-        sha256: 'abc',
-        byteSize: 2048,
-      });
-    });
   });
 });

@@ -1,0 +1,12 @@
+{
+  "name": "@decabill/signing-api",
+  "version": "0.0.1",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@forepath/shared/shared/util-contributor-contract": "0.0.1"
+  }
+}

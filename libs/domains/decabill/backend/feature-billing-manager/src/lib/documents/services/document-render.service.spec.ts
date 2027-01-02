@@ -63,7 +63,7 @@ function createService(overrides: { sourcePdf?: Uint8Array | null } = {}) {
   const htmlRenderer = { renderHtmlToPdf: jest.fn(fakeRender) };
   const fileStorage = { readFile: jest.fn(async () => Buffer.from(overrides.sourcePdf ?? new Uint8Array())) };
   const storedFiles = {
-    findOne: jest.fn(async () =>
+    findById: jest.fn(async () =>
       overrides.sourcePdf === null ? null : { id: SOURCE_FILE_ID, storageKey: 'tenant/source.pdf' },
     ),
   };

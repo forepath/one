@@ -21,7 +21,6 @@ export * from './lib/types/admin-overview.types';
 export * from './lib/types/spooler.types';
 export * from './lib/types/dunning.types';
 export * from './lib/types/documents.types';
-export * from './lib/types/signing-keys.types';
 
 // Utils
 export * from './lib/constants/list-paging.constants';
@@ -74,7 +73,6 @@ export * from './lib/services/admin-offers.service';
 export * from './lib/services/admin-document-building-blocks.service';
 export * from './lib/services/admin-document-templates.service';
 export * from './lib/services/admin-document-sources.service';
-export * from './lib/services/admin-signing-keys.service';
 export * from './lib/services/admin-documents.service';
 export * from './lib/services/usage.service';
 export * from './lib/services/subscription-items.service';
@@ -324,11 +322,6 @@ export * from './lib/state/admin-datev-exports/admin-datev-exports.reducer';
 export * from './lib/state/admin-datev-exports/admin-datev-exports.selectors';
 
 // Admin File Explorer State
-export * from './lib/state/admin-file-manager/admin-file-manager.actions';
-export * from './lib/state/admin-file-manager/admin-file-manager.effects';
-export * from './lib/state/admin-file-manager/admin-file-manager.facade';
-export * from './lib/state/admin-file-manager/admin-file-manager.reducer';
-export * from './lib/state/admin-file-manager/admin-file-manager.selectors';
 
 // Availability State
 export * from './lib/state/availability/availability.actions';
@@ -470,12 +463,11 @@ export * from './lib/types/admin-backorders.types';
 export * from './lib/services/admin-backorders.service';
 export * from './lib/state/admin-backorders/admin-backorders.state';
 
-// Document signing (customers, employees, external signers), customer documents, public verification
+// Document signing (customers, employees, external signers), customer documents
 export * from './lib/types/document-signing.types';
 export * from './lib/types/documents-customer.types';
 export * from './lib/services/document-signing.service';
 export * from './lib/services/documents.service';
-export * from './lib/services/document-verification.service';
 export * from './lib/services/admin-linked-documents.service';
 export * from './lib/state/document-signing/document-signing.actions';
 export * from './lib/state/document-signing/document-signing.effects';
@@ -487,11 +479,6 @@ export * from './lib/state/documents/documents.effects';
 export * from './lib/state/documents/documents.facade';
 export * from './lib/state/documents/documents.reducer';
 export * from './lib/state/documents/documents.selectors';
-export * from './lib/state/document-verification/document-verification.actions';
-export * from './lib/state/document-verification/document-verification.effects';
-export * from './lib/state/document-verification/document-verification.facade';
-export * from './lib/state/document-verification/document-verification.reducer';
-export * from './lib/state/document-verification/document-verification.selectors';
 
 // Tasks of the customer dashboard
 export * from './lib/types/customer-tasks.types';

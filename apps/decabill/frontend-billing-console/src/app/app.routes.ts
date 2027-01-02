@@ -1,6 +1,8 @@
 import { inject, LOCALE_ID } from '@angular/core';
 import { Route } from '@angular/router';
-import { createBillingConsoleRoutes } from '@forepath/decabill/frontend/feature-billing-console';
+import { createFilesRoutes } from '@decabill/files-console';
+import { createSigningKeysRoutes, createVerifyRoutes } from '@decabill/signing-console';
+import { billingAdminGuard, createBillingConsoleRoutes } from '@forepath/decabill/frontend/feature-billing-console';
 import {
   DECABILL_UI_API_VERSIONS,
   type DecabillNotificationContext,
@@ -10,6 +12,7 @@ import { createPackagesRoutes } from '@forepath/packages-console';
 import { createQueuesRoutes } from '@forepath/queues-console';
 import { loadConsoleParts, type LoadedConsoleParts } from '@forepath/shared/frontend/util-contributor-loader';
 
+import { AREA_UIS } from './area-uis';
 import { CONTRIBUTOR_UIS } from './contributor-uis';
 
 let installedParts: Promise<LoadedConsoleParts<DecabillNotificationContext>> | undefined;
@@ -20,8 +23,11 @@ export function createAppRoutes({ parts, problems }: LoadedConsoleParts<Decabill
     [
       ...createPackagesRoutes([authGuard, adminOnlyGuard], { pageProblems: problems }),
       ...createQueuesRoutes([authGuard, adminOnlyGuard]),
+      ...createFilesRoutes([authGuard, billingAdminGuard]),
+      ...createSigningKeysRoutes([authGuard, billingAdminGuard, adminOnlyGuard]),
+      ...createVerifyRoutes(),
     ],
-    [...CONTRIBUTOR_UIS, ...parts],
+    [...AREA_UIS, ...CONTRIBUTOR_UIS, ...parts],
   );
 }
 

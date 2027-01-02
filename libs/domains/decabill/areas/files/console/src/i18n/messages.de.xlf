@@ -1,0 +1,127 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template" target-language="de">
+    <body>
+      <trans-unit id="files-download" datatype="html">
+        <source>Download</source>
+        <target>Herunterladen</target>
+      </trans-unit>
+      <trans-unit id="files-empty" datatype="html">
+        <source>No files</source>
+        <target>Keine Dateien</target>
+      </trans-unit>
+      <trans-unit id="files-loading" datatype="html">
+        <source>Loading files...</source>
+        <target>Dateien werden geladen...</target>
+      </trans-unit>
+      <trans-unit id="files-page-title" datatype="html">
+        <source>File explorer</source>
+        <target>Datei-Explorer</target>
+      </trans-unit>
+      <trans-unit id="files-refresh" datatype="html">
+        <source>Refresh</source>
+        <target>Aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="files-search" datatype="html">
+        <source>Find by document ID</source>
+        <target>Nach Dokument-ID suchen</target>
+      </trans-unit>
+      <trans-unit id="files-searchDocumentCardTitle" datatype="html">
+        <source>Document</source>
+        <target>Dokument</target>
+      </trans-unit>
+      <trans-unit id="files-searchDocumentIdLabel" datatype="html">
+        <source>Document ID</source>
+        <target>Dokument-ID</target>
+      </trans-unit>
+      <trans-unit id="files-searchHint" datatype="html">
+        <source> Enter the 7-character Document ID printed on the PDF, or the full 40-character hash. </source>
+        <target>Geben Sie die 7-stellige Dokument-ID ein, die auf dem PDF aufgedruckt ist, oder den vollständigen 40-stelligen Hash.</target>
+      </trans-unit>
+      <trans-unit id="files-searchModalTitle" datatype="html">
+        <source>Find by document ID</source>
+        <target>Nach Dokument-ID suchen</target>
+      </trans-unit>
+      <trans-unit id="files-searchSubmit" datatype="html">
+        <source>Download</source>
+        <target>Herunterladen</target>
+      </trans-unit>
+      <trans-unit id="files-searchSuccess" datatype="html">
+        <source>Download started.</source>
+        <target>Download gestartet.</target>
+      </trans-unit>
+      <trans-unit id="files-setting-description-STORED_FILES_BACKFILL_INTERVAL" datatype="html">
+        <source>How often the coordinator runs (e.g. 60000 or 1m).</source>
+        <target>Wie oft der Koordinator läuft (z. B. 60000 oder 1m).</target>
+      </trans-unit>
+      <trans-unit id="files-setting-title-STORED_FILES_BACKFILL_INTERVAL" datatype="html">
+        <source>Stored file backfill: interval</source>
+        <target>Nachträgliche Dateiablage: Intervall</target>
+      </trans-unit>
+      <trans-unit id="files-tabUnified" datatype="html">
+        <source>Unified</source>
+        <target>Vereinheitlicht</target>
+      </trans-unit>
+      <trans-unit id="files-title" datatype="html">
+        <source>File explorer</source>
+        <target>Datei-Explorer</target>
+      </trans-unit>
+      <trans-unit id="files-unifiedNote" datatype="html">
+        <source>Files of all tenants</source>
+        <target>Dateien aller Mandanten</target>
+      </trans-unit>
+      <trans-unit id="files-verdictAuthentic" datatype="html">
+        <source>Authentic. This file matches a signed registry entry.</source>
+        <target>Authentisch. Die Datei entspricht einem signierten Registry-Eintrag.</target>
+      </trans-unit>
+      <trans-unit id="files-verdictSigningDisabled" datatype="html">
+        <source>File signing is not enabled on this deployment.</source>
+        <target>Dateisignierung ist in dieser Umgebung nicht aktiviert.</target>
+      </trans-unit>
+      <trans-unit id="files-verdictUnknown" datatype="html">
+        <source>Unknown. No matching signed file was found.</source>
+        <target>Unbekannt. Keine passende signierte Datei gefunden.</target>
+      </trans-unit>
+      <trans-unit id="files-verdictUnsigned" datatype="html">
+        <source>Digest matched a registry row, but the signature is missing or invalid.</source>
+        <target>Prüfsumme gefunden, aber Signatur fehlt oder ist ungültig.</target>
+      </trans-unit>
+      <trans-unit id="files-verify" datatype="html">
+        <source>Verify file</source>
+        <target>Datei prüfen</target>
+      </trans-unit>
+      <trans-unit id="files-verifyDocumentId" datatype="html">
+        <source>Document ID</source>
+        <target>Dokument-ID</target>
+      </trans-unit>
+      <trans-unit id="files-verifyFileCardTitle" datatype="html">
+        <source>File</source>
+        <target>Datei</target>
+      </trans-unit>
+      <trans-unit id="files-verifyFileLabel" datatype="html">
+        <source>File to verify</source>
+        <target>Zu prüfende Datei</target>
+      </trans-unit>
+      <trans-unit id="files-verifyHint" datatype="html">
+        <source> Upload is checked in memory only and is never stored. </source>
+        <target> Der Upload wird nur im Speicher geprüft und nicht gespeichert. </target>
+      </trans-unit>
+      <trans-unit id="files-verifyModalTitle" datatype="html">
+        <source>Verify authenticity</source>
+        <target>Echtheit prüfen</target>
+      </trans-unit>
+      <trans-unit id="files-verifyPath" datatype="html">
+        <source>Path</source>
+        <target>Pfad</target>
+      </trans-unit>
+      <trans-unit id="files-verifySubmit" datatype="html">
+        <source>Verify</source>
+        <target>Prüfen</target>
+      </trans-unit>
+      <trans-unit id="files-verifyTenant" datatype="html">
+        <source>Tenant</source>
+        <target>Tenant</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

@@ -137,7 +137,6 @@ import { AdminCustomerReferencesController } from './controllers/admin-customer-
 import { AdminDatevExportsController } from './controllers/admin-datev-exports.controller';
 import { AdminEmployeeProfilesController } from './controllers/admin-employee-profiles.controller';
 import { AdminExchangeRatesController } from './controllers/admin-exchange-rates.controller';
-import { AdminFileManagerController } from './controllers/admin-file-manager.controller';
 import { AdminOverviewController } from './controllers/admin-overview.controller';
 import { AdminPromotionsController } from './controllers/admin-promotions.controller';
 import { AdminSubscriptionItemsController } from './controllers/admin-subscription-items.controller';
@@ -300,7 +299,6 @@ import { ServicePlanPriceVariantEntity } from './entities/service-plan-price-var
 import { ServicePlanEntity } from './entities/service-plan.entity';
 import { ServiceTypeMeterEntity } from './entities/service-type-meter.entity';
 import { ServiceTypeEntity } from './entities/service-type.entity';
-import { StoredFileEntity } from './entities/stored-file.entity';
 import { SubscriptionAddonEntity } from './entities/subscription-addon.entity';
 import { SubscriptionConfigChangeEntity } from './entities/subscription-config-change.entity';
 import { SubscriptionItemEntity } from './entities/subscription-item.entity';
@@ -539,7 +537,6 @@ import { AddonNavigationService } from './services/addon-navigation.service';
 import { AddonService } from './services/addon.service';
 import { AdminBackordersService } from './services/admin-backorders.service';
 import { AdminBillNowService } from './services/admin-bill-now.service';
-import { AdminFileManagerService } from './services/admin-file-manager.service';
 import { AdminOverviewService } from './services/admin-overview.service';
 import { AutoBillingService } from './services/auto-billing.service';
 import { AvailabilityService } from './services/availability.service';
@@ -647,10 +644,6 @@ import { ServiceSuspensionService } from './services/service-suspension.service'
 import { SshHostKeyPinService } from './services/ssh-host-key-pin.service';
 import { StartRatesAdminService } from './services/start-rates-admin.service';
 import { StartRatesService } from './services/start-rates.service';
-import { StoredFileRegistryService } from './services/stored-file-registry.service';
-import { StoredFileScopeRenameService } from './services/stored-file-scope-rename.service';
-import { StoredFileSigningConfigService } from './services/stored-file-signing-config.service';
-import { StoredFilesBackfillJobHandler } from './services/stored-files-backfill.job-handler';
 import { SubscriptionBillingJobHandler } from './services/subscription-billing.job-handler';
 import { SubscriptionChargePeriodService } from './services/subscription-charge-period.service';
 import { SubscriptionConfigChangeBillingService } from './services/subscription-config-change-billing.service';
@@ -713,14 +706,6 @@ import { ServicePlanImagesService } from './shop/services/service-plan-images.se
 import { ShopCatalogService } from './shop/services/shop-catalog.service';
 import { SubscriptionConfirmationService } from './shop/services/subscription-confirmation.service';
 import { SubscriptionShopService } from './shop/services/subscription-shop.service';
-import { AdminSigningKeysController } from './signing/controllers/admin-signing-keys.controller';
-import { PublicDocumentVerificationController } from './signing/controllers/public-document-verification.controller';
-import { SigningKeyEntity } from './signing/entities/signing-key.entity';
-import { SigningKeysRepository } from './signing/repositories/signing-keys.repository';
-import { DocumentVerificationService } from './signing/services/document-verification.service';
-import { PdfSignatureVerificationService } from './signing/services/pdf-signature-verification.service';
-import { PlatformPdfSealService } from './signing/services/platform-pdf-seal.service';
-import { SigningKeysService } from './signing/services/signing-keys.service';
 import { AdminSpoolerController } from './spooler/admin-spooler.controller';
 import { DocumentDeliveryService } from './spooler/document-delivery.service';
 import { SpoolJobOutputEntity } from './spooler/entities/spool-job-output.entity';
@@ -797,7 +782,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       AddonMetricSampleEntity,
       NodeAgentEntity,
       NodeAgentServerKeyEntity,
-      SigningKeyEntity,
       DocumentNumberSequenceEntity,
       DocumentBuildingBlockEntity,
       DocumentBuildingBlockVersionEntity,
@@ -866,7 +850,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       RevokedUserTokenEntity,
       UserPersonalAccessTokenEntity,
       DatevExportEntity,
-      StoredFileEntity,
       DatevDebtorAccountEntity,
       DatevCreditorAccountEntity,
       SupplierProfileEntity,
@@ -939,8 +922,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingIdentityEmailBridgeModule,
   ],
   controllers: [
-    AdminSigningKeysController,
-    PublicDocumentVerificationController,
     ...DOCUMENT_CONTROLLERS,
     ServiceMetricsController,
     PublicNodeAgentController,
@@ -1018,7 +999,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminCustomerAutoBillingController,
     AdminDatevExportsController,
     AdminBillingSettingsController,
-    AdminFileManagerController,
     AdminOverviewController,
     AdminExchangeRatesController,
     AdminCatalogPricesController,
@@ -1171,11 +1151,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingDocumentTermsConfigService,
     BillingDocumentBrandingConfigService,
     BillingOutputLanguageService,
-    SigningKeysRepository,
-    SigningKeysService,
-    PlatformPdfSealService,
-    PdfSignatureVerificationService,
-    DocumentVerificationService,
     ...DOCUMENT_PROVIDERS,
     AdminBillNowEnqueueAdapter,
     DatevExportEnqueueAdapter,
@@ -1200,13 +1175,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     TenantsGlobalViewsConfigService,
     BillingSettingsOverridesRepository,
     BillingSettingsService,
-    AdminFileManagerService,
     AdminOverviewService,
     ExchangeRatesService,
-    StoredFileSigningConfigService,
-    StoredFileRegistryService,
-    StoredFileScopeRenameService,
-    StoredFilesBackfillJobHandler,
     BillingStatisticsQueryService,
     InvoiceAdminService,
     DocumentSettlementService,
@@ -1773,7 +1743,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     DatevExportConfigService,
     BillingContributorHostModule,
     SearchReindexJobHandler,
-    StoredFilesBackfillJobHandler,
     BillingSearchModule,
     BillingIdentityEmailBridgeModule,
     BillingIdentityNotificationBridgeModule,

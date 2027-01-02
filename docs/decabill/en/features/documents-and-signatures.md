@@ -269,7 +269,7 @@ Documents (`number`, `title`, `status`, `language`, `customerUserId`), templates
 Every tenant has its own signing PKI (`billing_signing_keys`, private keys encrypted with AES-256-GCM, never returned by the API):
 
 - **Tenant root certificate** (`tenant_ca`): created on first use, valid for 20 years; issues all other certificates.
-- **Platform seal** (`platform_seal`): ECDSA P-256 key that seals generated PDFs (invoices, credit notes, offers, order confirmations, dunning notices, effort reports, inventory movement documents, template specimens, content and final PDFs of documents). It rotates after `DOCUMENT_PLATFORM_KEY_ROTATION_DAYS`, or manually: `POST /admin/billing/signing-keys/platform/rotate` (admins only).
+- **Platform seal** (`platform_seal`): ECDSA P-256 key that seals generated PDFs (invoices, credit notes, offers, order confirmations, dunning notices, effort reports, inventory movement documents, template specimens, content and final PDFs of documents). It rotates after `DOCUMENT_PLATFORM_KEY_ROTATION_DAYS`, or manually: `POST /admin/billing/signing-keys/platform/rotate` (admins only). The list of keys shows new and retired keys without a refresh.
 - **Signer keys** (`signer`): one P-256 key per signing identity (user account, or external signer identified by email), certificate issued by the tenant CA (name, email). Renewed after `DOCUMENT_SIGNER_KEY_VALIDITY_DAYS` on the next signature.
 - Retired keys and certificates are kept, so older documents keep verifying.
 

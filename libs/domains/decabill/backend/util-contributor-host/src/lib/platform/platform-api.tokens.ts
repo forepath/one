@@ -11,12 +11,14 @@ import type {
   CollectionSettingsApi,
   EventsApi,
   MetricSamplesApi,
+  IssuerApi,
   NoticesApi,
   PlansApi,
   PortClaimsApi,
   ServicesApi,
   SubscriptionAddonsApi,
   SubscriptionsApi,
+  TenantViewsApi,
 } from './platform-api.types';
 
 /** What contributors can inject from Decabill: `@Inject(SERVICES) private readonly services: ServicesApi`. */
@@ -36,3 +38,5 @@ export const COLLECTION_EMAILS = areaToken<CollectionEmailsApi>('decabill', 'col
 export const COLLECTION_SETTINGS = areaToken<CollectionSettingsApi>('decabill', 'collection-settings');
 export const PORT_CLAIMS = areaToken<PortClaimsApi>('decabill', 'port-claims');
 export const METRIC_SAMPLES = areaToken<MetricSamplesApi>('decabill', 'metric-samples');
+export const TENANT_VIEWS = areaToken<TenantViewsApi>('decabill', 'tenant-views');
+export const ISSUER = areaToken<IssuerApi>('decabill', 'issuer');

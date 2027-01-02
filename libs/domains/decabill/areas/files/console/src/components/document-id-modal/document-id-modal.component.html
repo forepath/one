@@ -1,0 +1,41 @@
+<fpc-modal [(open)]="isOpen" size="lg" [title]="title" (closed)="reset()">
+  <fpc-item-card
+    class="d-block"
+    title="Document"
+    i18n-title="@@files-searchDocumentCardTitle"
+    data-testid="admin-file-explorer-search-document-card"
+  >
+    <fpc-form-field forId="fileExplorerDocumentId" i18n-label="@@files-searchDocumentIdLabel" label="Document ID">
+      <fpc-form-control
+        inputType="text"
+        controlId="fileExplorerDocumentId"
+        name="fileExplorerDocumentId"
+        autocomplete="off"
+        controlClass="font-monospace"
+        [ngModel]="documentId()"
+        (ngModelChange)="change($event)"
+      />
+      <div fpcFormFieldHint i18n="@@files-searchHint">
+        Enter the 7-character Document ID printed on the PDF, or the full 40-character hash.
+      </div>
+    </fpc-form-field>
+  </fpc-item-card>
+
+  @if (facade.lookupError(); as error) {
+    <fpc-alert flush variant="danger" [message]="error" />
+  }
+
+  @if (facade.isLookupSuccessful()) {
+    <fpc-alert flush variant="success" i18n-message="@@files-searchSuccess" message="Download started." />
+  }
+
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button variant="primary" (clicked)="download()" [disabled]="!isValid() || facade.isLookingUp()">
+      @if (facade.isLookingUp()) {
+        <fpc-spinner size="sm" />
+      } @else {
+        <span i18n="@@files-searchSubmit">Download</span>
+      }
+    </fpc-button>
+  </div>
+</fpc-modal>

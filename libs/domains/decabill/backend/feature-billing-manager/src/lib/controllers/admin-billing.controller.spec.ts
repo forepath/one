@@ -46,7 +46,7 @@ describe('AdminBillingController', () => {
     getConfiguredTenants: jest.fn().mockReturnValue(['default', 'acme']),
   };
   const taxPreviewService = { preview: jest.fn() };
-  const storedFileSigningConfig = { getSecret: jest.fn().mockReturnValue('test-secret') };
+  const files = { isSigningEnabled: jest.fn() };
   const accountingConfig = {
     isEnabled: jest.fn(),
     getConfig: jest.fn(),
@@ -71,7 +71,7 @@ describe('AdminBillingController', () => {
     tenantsGlobalViewsConfig as never,
     billingTenantService as never,
     taxPreviewService as never,
-    storedFileSigningConfig as never,
+    files as never,
     new BillingDocumentTermsConfigService(),
     accountingConfig as never,
     einvoiceFormats as never,
@@ -80,7 +80,7 @@ describe('AdminBillingController', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    storedFileSigningConfig.getSecret.mockReturnValue('test-secret');
+    files.isSigningEnabled.mockReturnValue(true);
     accountingConfig.isEnabled.mockReturnValue(false);
     accountingConfig.getMissingCorePrerequisites.mockReturnValue(['BILLING_ACCOUNTING_ENABLED']);
     einvoiceFormats.list.mockReturnValue([{ format: 'factur-x-en16931', label: 'Factur-X / ZUGFeRD EN 16931' }]);
@@ -152,7 +152,7 @@ describe('AdminBillingController', () => {
     datevExportConfigService.isEnabled.mockReturnValue(true);
     datevExportConfigService.isUnifiedExportAllowedForTenant.mockReturnValue(false);
     tenantsGlobalViewsConfig.isGlobalViewsAllowedForTenant.mockReturnValue(false);
-    storedFileSigningConfig.getSecret.mockReturnValue(undefined);
+    files.isSigningEnabled.mockReturnValue(false);
 
     expect(controller.getCapabilities()).toEqual({
       datevExportEnabled: true,

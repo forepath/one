@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-signing-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/signing/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:frontend",
+    "type:area",
+    "area:signing",
+    "license:busl"
+  ],
+  "targets": {}
+}

@@ -18,6 +18,8 @@ import { createQueueProcessor } from './queue-processor';
 export interface JobsModuleOptions {
   queues: readonly QueueDefinition[];
   jobs: readonly AnyJobDefinition[];
+  /** Jobs of areas and contributors. Their own modules provide the finders and runners. */
+  registeredJobs?: readonly AnyJobDefinition[];
   /** Modules that export what the finders and runners inject. */
   imports?: ModuleMetadata['imports'];
   /** Tenants of the application. Without it, every job runs once. */
@@ -31,8 +33,8 @@ export interface JobsModuleOptions {
 @Module({})
 export class JobsModule {
   static register(options: JobsModuleOptions): DynamicModule {
-    const { queues, jobs, legacyQueues = [], retiredSchedules = [] } = options;
-    const registry = new JobRegistry(queues, jobs);
+    const { queues, jobs, registeredJobs = [], legacyQueues = [], retiredSchedules = [] } = options;
+    const registry = new JobRegistry(queues, [...jobs, ...registeredJobs]);
     const known = new Set(queues.map(({ name }) => name));
     const onlyLegacy = legacyQueues.filter(({ name }) => !known.has(name));
     const allNames = [...known, ...onlyLegacy.map(({ name }) => name)];

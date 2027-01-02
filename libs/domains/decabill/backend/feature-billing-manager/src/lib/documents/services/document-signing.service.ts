@@ -1,3 +1,5 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { SIGNING_API, type SignerKeyRecord, SigningKeyOwnerType, type SigningApi } from '@decabill/signing-api';
 import {
   getTenantIdOrDefault,
   normalizeOutputLanguage,
@@ -5,17 +7,13 @@ import {
   type OutputLanguage,
 } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { EmployeeProfilesRepository } from '../../repositories/employee-profiles.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
-import { SigningKeyOwnerType } from '../../signing/constants/signing.constants';
-import { SigningKeysService, type LoadedSigningKey } from '../../signing/services/signing-keys.service';
-import { signDetachedRaw } from '../../signing/utils/signing-crypto.util';
 import { resolveTenantFrontendBaseUrl } from '../../utils/tenant-frontend-url.utils';
 import {
   DEFAULT_DOCUMENT_EXPIRY_DAYS,
@@ -117,10 +115,10 @@ export class DocumentSigningService {
     private readonly signerAuth: DocumentSignerAuthService,
     private readonly notifications: DocumentNotificationsService,
     private readonly completion: DocumentCompletionService,
-    private readonly signingKeys: SigningKeysService,
+    @Inject(SIGNING_API) private readonly signing: SigningApi<Buffer>,
     private readonly externalSigners: ExternalSignersRepository,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFiles: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFiles: FilesApi,
     private readonly outputLanguage: BillingOutputLanguageService,
     private readonly auditLog: BillingAuditLogService,
     private readonly customerProfiles: CustomerProfilesRepository,
@@ -405,7 +403,11 @@ export class DocumentSigningService {
       paperScanSha256: paperScan?.sha256,
       signedAt,
     });
-    const detachedSignature = await signDetachedRaw(key.material.privateKey, Buffer.from(signedHash, 'hex'));
+    const detachedSignature = await this.signing.signDetached(
+      getTenantIdOrDefault(),
+      key.id,
+      Buffer.from(signedHash, 'hex'),
+    );
     const consentText = employeeUpload
       ? this.translate(language, 'documentSigning.consent.employeeUpload')
       : input.method === DocumentSignatureMethod.PAPER
@@ -428,9 +430,9 @@ export class DocumentSigningService {
         : this.signerAuth.consumeConfirmation(locked, input.confirmationToken, signedAt);
       const signature = await tx.insertSignature({
         partyId: locked.id,
-        signingKeyId: key.entity.id,
-        certificateSerial: key.entity.certificateSerial,
-        keyFingerprint: key.entity.fingerprint,
+        signingKeyId: key.id,
+        certificateSerial: key.certificateSerial,
+        keyFingerprint: key.fingerprint,
         contentSha256,
         signedHash,
         detachedSignature,
@@ -935,7 +937,7 @@ export class DocumentSigningService {
   }
 
   /** Signer key of the party: the account's key, or the external signer identity's key (by normalized email). */
-  private async signerKey(party: DocumentPartyEntity): Promise<LoadedSigningKey> {
+  private async signerKey(party: DocumentPartyEntity): Promise<SignerKeyRecord> {
     const tenantId = getTenantIdOrDefault();
     const subject = { commonName: party.name, email: party.email, organization: party.company ?? undefined };
 
@@ -947,10 +949,10 @@ export class DocumentSigningService {
         await this.repository.updateParty(party.id, { externalSignerId: signer.id });
       }
 
-      return await this.signingKeys.getSignerKey(tenantId, SigningKeyOwnerType.EXTERNAL_SIGNER, signer.id, subject);
+      return await this.signing.getSignerKey(tenantId, SigningKeyOwnerType.EXTERNAL_SIGNER, signer.id, subject);
     }
 
-    return await this.signingKeys.getSignerKey(tenantId, SigningKeyOwnerType.USER, party.userId, subject);
+    return await this.signing.getSignerKey(tenantId, SigningKeyOwnerType.USER, party.userId, subject);
   }
 
   private async store(scope: string, storageKey: string, content: Buffer): Promise<StoredImage> {

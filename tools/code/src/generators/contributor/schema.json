@@ -29,6 +29,11 @@
       "default": "agpl",
       "description": "License group in tools/structure/layout.json. Anything but the default is a decision of the owners"
     },
+    "consoleLicense": {
+      "type": "string",
+      "enum": ["agpl", "busl", "source-available"],
+      "description": "License of the console part, if it is not the one of the other parts"
+    },
     "description": {
       "type": "string",
       "description": "One sentence for the README: what it is for"

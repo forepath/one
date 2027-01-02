@@ -44,8 +44,7 @@ function setup(parties: ReturnType<typeof party>[]) {
   };
   const webhooks = { publishDocument: jest.fn(), publishDocumentParty: jest.fn() };
   const storedFiles = {
-    findByScopeKey: jest.fn().mockResolvedValue({ id: 'sf' }),
-    toShas: jest.fn().mockReturnValue({ short: 'abc1234', long: 'x' }),
+    findByScopeKey: jest.fn().mockResolvedValue({ id: 'sf', shas: { short: 'abc1234', long: 'x' } }),
   };
   const service = new DocumentNotificationsService(
     { find: jest.fn().mockResolvedValue(parties) } as never,

@@ -1,0 +1,49 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0">
+  <fpc-page-header [title]="pageTitle">
+    @if (capabilities.areGlobalViewsAllowed()) {
+      <decabill-tenant-switch
+        fpcPageHeaderContext
+        [options]="tenants()"
+        [activeId]="activeTenant()"
+        (selectTenant)="openTenant($event)"
+      />
+    }
+    @if (capabilities.isFileSigningEnabled()) {
+      <ng-container ngProjectAs="[fpcPageHeaderActions]">
+        <fpc-button
+          variant="outline-secondary"
+          iconOnly
+          [ariaLabel]="searchLabel"
+          [title]="searchLabel"
+          (clicked)="documentIdModal.show()"
+        >
+          <i class="bi bi-search" aria-hidden="true"></i>
+        </fpc-button>
+        <fpc-button
+          variant="outline-secondary"
+          iconOnly
+          [ariaLabel]="verifyLabel"
+          [title]="verifyLabel"
+          (clicked)="verifyModal.show()"
+        >
+          <i class="bi bi-shield-check" aria-hidden="true"></i>
+        </fpc-button>
+      </ng-container>
+    }
+    <fpc-button
+      fpcPageHeaderActions
+      variant="outline-secondary"
+      iconOnly
+      [ariaLabel]="refreshLabel"
+      [title]="refreshLabel"
+      (clicked)="facade.refresh()"
+    >
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-page-header>
+
+  <decabill-file-tree />
+</div>
+
+<decabill-verify-file-modal #verifyModal />
+<decabill-document-id-modal #documentIdModal />

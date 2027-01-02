@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend';
 import { FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
   FileStorageScope,
   type FileStorageScope as FileStorageScopeType,
 } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { isUUID, validate } from 'class-validator';
 
@@ -26,10 +28,8 @@ import { OffersAdminService } from '../../offers/services/offers-admin.service';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { DatevExportAdminService } from '../../services/datev-export-admin.service';
 import { InvoiceService } from '../../services/invoice.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import { SupplierInvoicesAdminService } from '../../services/supplier-invoices-admin.service';
 import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
-import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
 import type { SpoolJobEntity } from '../entities/spool-job.entity';
 import {
   ACCOUNTING_EXPORT_KINDS,
@@ -94,8 +94,8 @@ function permanentOnMissing<T>(promise: Promise<T>): Promise<T> {
 export class SpoolExportArchiveService {
   constructor(
     private readonly fileStorage: FileStorageService,
-    private readonly registry: StoredFileRegistryService,
-    @Optional() private readonly platformSeal?: PlatformPdfSealService,
+    @Inject(FILES_API) private readonly registry: FilesApi,
+    @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
   async archive(

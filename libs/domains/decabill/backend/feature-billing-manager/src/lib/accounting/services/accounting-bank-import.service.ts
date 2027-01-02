@@ -1,11 +1,13 @@
 import { createHash } from 'crypto';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { addDays } from '@forepath/shared/shared/util-iso-dates';
 import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -15,7 +17,6 @@ import {
 import { DataSource, EntityManager, In } from 'typeorm';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import {
   BANK_STATEMENT_FORMATS,
   BankStatementParseError,
@@ -70,7 +71,7 @@ export class AccountingBankImportService {
     private readonly parser: BankStatementParserService,
     private readonly reconciliation: AccountingReconciliationService,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 

@@ -1,0 +1,91 @@
+<fpc-section-row data-hero-mascot-track data-mark-stack-area class="fpc-density-comfortable" [nowrap]="true">
+  <!-- Same frame as login and the public withdrawal: mark stack, form column, legal links, mascot. -->
+  <identity-auth-mark-stack />
+  <fpc-section-column class="d-flex align-items-center" variant="form" [scroll]="true">
+    <div class="verify-page__form p-4 my-auto">
+      <div class="fpc-auth-card__header">
+        <h1 class="fs-5 fw-semibold" i18n="@@signing-verify-title">Verify a document</h1>
+        <i class="bi bi-patch-check text-primary" aria-hidden="true"></i>
+      </div>
+      <p class="form-text fpc-form-text--wrap mt-0 mb-3" i18n="@@signing-verify-intro">
+        Check whether a document was issued by us and has not been changed. Upload the PDF or enter the Document ID
+        printed in its footer.
+      </p>
+
+      <fpc-tab-group
+        class="verify-page__tabs"
+        [activeId]="mode()"
+        (activeIdChange)="setMode($event)"
+        i18n-ariaLabel="@@signing-verify-modes"
+        ariaLabel="Verification method"
+      >
+        <fpc-tab id="file" [label]="fileTabLabel">
+          <form class="verify-page__form-body" (submit)="$event.preventDefault(); verifyFile()">
+            <fpc-form-field
+              forId="verifyFile"
+              i18n-label="@@signing-verify-fileLabel"
+              label="Document (PDF)"
+              [error]="fileError()"
+            >
+              <input
+                class="form-control"
+                type="file"
+                id="verifyFile"
+                accept="application/pdf"
+                (change)="selectFile($event)"
+                data-testid="verify-file-input"
+              />
+              <div fpcFormFieldHint i18n="@@signing-verify-privacy">The file is only checked, it is not stored.</div>
+            </fpc-form-field>
+            <decabill-verification-result />
+            <div class="d-flex justify-content-end">
+              <fpc-button
+                type="submit"
+                variant="primary"
+                [disabled]="!file() || facade.isVerifying()"
+                [loading]="facade.isVerifying()"
+                data-testid="verify-file-submit"
+                i18n="@@signing-verify-verifyFile"
+                >Verify</fpc-button
+              >
+            </div>
+          </form>
+        </fpc-tab>
+        <fpc-tab id="id" [label]="idTabLabel">
+          <form class="verify-page__form-body" (submit)="$event.preventDefault(); lookup()">
+            <fpc-form-field forId="verifyDocumentId" i18n-label="@@signing-verify-idLabel" label="Document ID">
+              <fpc-form-control
+                controlId="verifyDocumentId"
+                name="verifyDocumentId"
+                maxLength="7"
+                autocomplete="off"
+                controlClass="font-monospace text-uppercase"
+                [ngModel]="documentId()"
+                (ngModelChange)="documentId.set($event)"
+              />
+              <div fpcFormFieldHint i18n="@@signing-verify-idHint">
+                7 characters, printed in the footer of every page and on the protocol pages.
+              </div>
+            </fpc-form-field>
+            <decabill-verification-result />
+            <div class="d-flex justify-content-end">
+              <fpc-button
+                type="submit"
+                variant="primary"
+                [disabled]="!isDocumentIdValid() || facade.isVerifying()"
+                [loading]="facade.isVerifying()"
+                data-testid="verify-id-submit"
+                i18n="@@signing-verify-lookup"
+                >Check</fpc-button
+              >
+            </div>
+          </form>
+        </fpc-tab>
+      </fpc-tab-group>
+    </div>
+    <!-- The legal links (as configured) right below the card. -->
+    <identity-auth-legal-links />
+  </fpc-section-column>
+  <!-- The brand character peeking up from the bottom of the form column. -->
+  <identity-auth-mascot />
+</fpc-section-row>

@@ -1,6 +1,7 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -8,7 +9,6 @@ import { BillingEmailPublisher, type DocumentEmailInput } from '../../email/bill
 import type { DocumentPartyCounts } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import { resolveTenantFrontendBaseUrl } from '../../utils/tenant-frontend-url.utils';
 import { DocumentPartyAction, DocumentPartyKind, DocumentPartyStatus } from '../constants/document.constants';
 import { DocumentPartyEntity } from '../entities/document-party.entity';
@@ -71,7 +71,7 @@ export class DocumentNotificationsService {
     private readonly emails: BillingEmailPublisher,
     private readonly webhooks: BillingNotificationPublisher,
     private readonly issuer: BillingIssuerConfigService,
-    @Optional() private readonly storedFiles?: StoredFileRegistryService,
+    @Optional() @Inject(FILES_API) private readonly storedFiles?: FilesApi,
   ) {}
 
   created(document: DocumentEntity): void {
@@ -290,7 +290,7 @@ export class DocumentNotificationsService {
 
     const row = await this.storedFiles.findByScopeKey(FileStorageScope.documentsSigned, document.finalStorageKey);
 
-    return row ? this.storedFiles.toShas(row).short : null;
+    return row?.shas.short ?? null;
   }
 
   private async guard(action: string, run: () => Promise<void>): Promise<void> {

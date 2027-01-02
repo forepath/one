@@ -1,10 +1,12 @@
 import { randomUUID } from 'crypto';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
   Optional,
@@ -19,7 +21,6 @@ import {
   toVehicleAttachmentWebhookPayload,
 } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import {
   VEHICLE_ATTACHMENT_DEFAULT_MAX_BYTES,
   VEHICLE_ATTACHMENT_MIME_TYPES,
@@ -77,7 +78,7 @@ export class VehicleAccidentsService {
     private readonly vehicles: VehiclesService,
     private readonly numberSequences: InventoryNumberSequencesRepository,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Optional() private readonly publisher?: BillingNotificationPublisher,
   ) {}
 

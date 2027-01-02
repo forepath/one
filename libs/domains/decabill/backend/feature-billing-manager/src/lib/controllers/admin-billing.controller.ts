@@ -1,3 +1,4 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
@@ -10,6 +11,7 @@ import {
   Header,
   HttpCode,
   HttpStatus,
+  Inject,
   NotFoundException,
   Optional,
   Param,
@@ -67,7 +69,6 @@ import { EInvoiceFormatConfigService } from '../services/e-invoice-format-config
 import { InvoiceAdminService } from '../services/invoice-admin.service';
 import { InvoiceService } from '../services/invoice.service';
 import { ManualInvoiceService } from '../services/manual-invoice.service';
-import { StoredFileSigningConfigService } from '../services/stored-file-signing-config.service';
 import { TaxPreviewService } from '../services/tax-preview.service';
 import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
 import { DecideArticleOrderDto } from '../shop/dto/shop.dto';
@@ -92,7 +93,7 @@ export class AdminBillingController {
     private readonly tenantsGlobalViewsConfig: TenantsGlobalViewsConfigService,
     private readonly billingTenantService: BillingTenantService,
     private readonly taxPreviewService: TaxPreviewService,
-    private readonly storedFileSigningConfig: StoredFileSigningConfigService,
+    @Inject(FILES_API) private readonly files: FilesApi,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly accountingConfig: AccountingConfigService,
     private readonly einvoiceFormats: EInvoiceFormatConfigService,
@@ -124,7 +125,7 @@ export class AdminBillingController {
       unifiedExportAllowed: this.datevExportConfigService.isUnifiedExportAllowedForTenant(tenantId),
       globalViewsAllowed,
       viewableTenants: globalViewsAllowed ? [...this.billingTenantService.getConfiguredTenants()] : [tenantId],
-      fileSigningEnabled: Boolean(this.storedFileSigningConfig.getSecret()),
+      fileSigningEnabled: this.files.isSigningEnabled(),
       accountingEnabled: this.accountingConfig.isEnabled(),
       accountingGlobalAccess: this.accountingConfig.isEnabled() && globalViewsAllowed,
       accountingCountry: this.accountingConfig.isEnabled() ? this.accountingConfig.getConfig().country : null,

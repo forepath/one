@@ -41,7 +41,6 @@ import { searchIndexSyncJob } from './search-index-sync.job';
 import { searchReindexJob } from './search-reindex.job';
 import { serverTeardownRetryJob } from './server-teardown-retry.job';
 import { spoolerJob } from './spooler.job';
-import { storedFilesBackfillJob } from './stored-files-backfill.job';
 import { subscriptionBillingJob } from './subscription-billing.job';
 import { subscriptionConfigChangeJob } from './subscription-config-change.job';
 import { subscriptionExpirationJob } from './subscription-expiration.job';
@@ -92,7 +91,6 @@ export const BILLING_JOBS: readonly AnyJobDefinition[] = [
   searchReindexJob,
   serverTeardownRetryJob,
   spoolerJob,
-  storedFilesBackfillJob,
   subscriptionBillingJob,
   subscriptionConfigChangeJob,
   subscriptionExpirationJob,

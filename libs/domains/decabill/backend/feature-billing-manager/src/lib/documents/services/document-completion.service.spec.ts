@@ -1,14 +1,9 @@
 import { createHash } from 'node:crypto';
 
+import type { SigningApi, SignPdfInput } from '@decabill/signing-api';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
-import { SigningKeyKind, SigningKeyOwnerType } from '../../signing/constants/signing.constants';
-import type { SigningKeyEntity } from '../../signing/entities/signing-key.entity';
-import { PdfSignatureVerificationService } from '../../signing/services/pdf-signature-verification.service';
-import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
-import { SigningKeysService } from '../../signing/services/signing-keys.service';
-import { extractPdfSignatures } from '../../signing/utils/pdf-signature.util';
 import {
   DocumentEventType,
   DocumentFieldType,
@@ -82,37 +77,16 @@ function memoryRepository<T extends Row>(rows: T[]) {
   };
 }
 
-function memoryKeysRepository() {
-  const rows: SigningKeyEntity[] = [];
-  const active = (tenantId: string, kind: string, ownerType: string, ownerId: string | null) =>
-    rows.find(
-      (row) =>
-        row.tenantId === tenantId &&
-        row.kind === kind &&
-        row.ownerType === ownerType &&
-        (row.ownerId ?? null) === ownerId &&
-        !row.retiredAt,
-    ) ?? null;
+/** Marks a PDF at its end instead of signing it, so the order can be read from the file. */
+function createSigning() {
+  const mark = (pdf: Buffer, text: string): Buffer => Buffer.concat([pdf, Buffer.from(`% ${text}\n`)]);
 
   return {
-    rows,
-    findActive: async (t: string, k: string, o: string, id: string | null) => active(t, k, o, id),
-    findById: async (t: string, id: string) => rows.find((r) => r.tenantId === t && r.id === id) ?? null,
-    findByFingerprint: async (t: string, f: string) =>
-      rows.find((r) => r.tenantId === t && r.fingerprint === f) ?? null,
-    findTenantCas: async (t: string) => rows.filter((r) => r.tenantId === t && r.kind === SigningKeyKind.TENANT_CA),
-    create: async (row: Omit<SigningKeyEntity, 'id' | 'createdAt' | 'retiredAt'>) => {
-      const entity = { ...row, id: `k${rows.length + 1}`, createdAt: new Date(), retiredAt: null } as SigningKeyEntity;
-
-      rows.push(entity);
-
-      return entity;
-    },
-    retire: async (id: string) => {
-      const row = rows.find((r) => r.id === id);
-
-      if (row) row.retiredAt = new Date();
-    },
+    signPdf: jest.fn(async (pdf: Buffer, { keyId }: SignPdfInput) => mark(pdf, `signed with ${keyId}`)),
+    sealOrThrow: jest.fn<ReturnType<SigningApi<Buffer>['sealOrThrow']>, Parameters<SigningApi<Buffer>['sealOrThrow']>>(
+      async (pdf) => mark(pdf, 'sealed'),
+    ),
+    getTenantCertificateName: () => 'Decabill',
   };
 }
 
@@ -130,9 +104,7 @@ async function simplePdf(text: string, pages: number): Promise<Buffer> {
 const sha256 = (content: Buffer) => createHash('sha256').update(content).digest('hex');
 
 async function setup(language: 'en' | 'de' = 'de') {
-  const keysRepository = memoryKeysRepository();
-  const signingKeys = new SigningKeysService(keysRepository as never);
-  const seal = new PlatformPdfSealService(signingKeys);
+  const signing = createSigning();
   const files = new Map<string, Buffer>();
   const fileStorage = {
     readFile: jest.fn(async (scope: string, key: string) => {
@@ -148,7 +120,7 @@ async function setup(language: 'en' | 'de' = 'de') {
   };
   // The content PDF everyone signed: sealed at send, like the send service archives it.
   const content = await runWithTenantId(TENANT, () =>
-    simplePdf('Agreement page', 2).then((pdf) => seal.sealOrThrow(pdf)),
+    simplePdf('Agreement page', 2).then((pdf) => signing.sealOrThrow(pdf)),
   );
 
   files.set(`documentsSigned:${TENANT}/DOC-2026-00001/DOC-2026-00001-content.pdf`, content);
@@ -177,14 +149,6 @@ async function setup(language: 'en' | 'de' = 'de') {
     sentAt: new Date('2026-12-01T09:00:00Z'),
     updatedAt: new Date('2026-12-02T09:00:00Z'),
   } as unknown as DocumentEntity;
-  const customerKey = await signingKeys.getSignerKey(TENANT, SigningKeyOwnerType.USER, 'user-customer', {
-    commonName: 'Jörg Müller',
-    email: 'joerg@example.com',
-  });
-  const externalKey = await signingKeys.getSignerKey(TENANT, SigningKeyOwnerType.EXTERNAL_SIGNER, 'ext-1', {
-    commonName: 'Ada External',
-    email: 'ada@example.org',
-  });
   const party = (id: string, roleKey: string | null, kind: DocumentPartyKind, extra: Row = {}) => ({
     id,
     tenantId: TENANT,
@@ -203,14 +167,14 @@ async function setup(language: 'en' | 'de' = 'de') {
     party('p-customer', 'client', DocumentPartyKind.CUSTOMER, { userId: 'user-customer' }),
     party('p-copy', null, DocumentPartyKind.EXTERNAL),
   ]);
-  const evidence = (id: string, partyId: string, key: typeof customerKey, extra: Row) => ({
+  const evidence = (id: string, partyId: string, keyId: string, extra: Row) => ({
     id,
     tenantId: TENANT,
     documentId: 'doc-1',
     partyId,
-    signingKeyId: key.entity.id,
-    certificateSerial: key.entity.certificateSerial,
-    keyFingerprint: key.entity.fingerprint,
+    signingKeyId: keyId,
+    certificateSerial: '01',
+    keyFingerprint: `sha256:${keyId}`,
     contentSha256: document.contentSha256,
     signedHash: 'h',
     detachedSignature: 's',
@@ -224,16 +188,15 @@ async function setup(language: 'en' | 'de' = 'de') {
     ...extra,
   });
   const signatures = memoryRepository<Row>([
-    evidence('11111111-aaaa-4bbb-8ccc-000000000001', 'p-customer', customerKey, {
+    evidence('11111111-aaaa-4bbb-8ccc-000000000001', 'p-customer', 'key-customer', {
       signerName: 'Jörg Müller',
       signerEmail: 'joerg@example.com',
       signatureImageStorageKey: 'sig-customer.png',
       location: 'München',
       authMethod: DocumentSignerAuthMethod.STEP_UP,
-      // Signed after the key was issued (certificates are checked at the signing time).
       signedAt: new Date(Date.now() + 60_000),
     }),
-    evidence('22222222-aaaa-4bbb-8ccc-000000000002', 'p-external', externalKey, {
+    evidence('22222222-aaaa-4bbb-8ccc-000000000002', 'p-external', 'key-external', {
       signerName: 'Ada External',
       signerEmail: 'ada@example.org',
       signatureImageStorageKey: 'sig-external.png',
@@ -300,7 +263,7 @@ async function setup(language: 'en' | 'de' = 'de') {
       async () => await simplePdf('Protocol page', 1),
     ),
   };
-  const protocol = new DocumentProtocolService(renderer as never);
+  const protocol = new DocumentProtocolService(renderer as never, signing as never);
   const notifications = { completed: jest.fn(async () => undefined) };
   const auditLog = { log: jest.fn(async () => undefined) };
   const search = { scheduleUpsert: jest.fn() };
@@ -314,9 +277,7 @@ async function setup(language: 'en' | 'de' = 'de') {
     registry as never,
     new DocumentStampService(),
     protocol,
-    signingKeys,
-    keysRepository as never,
-    seal,
+    signing as never,
     notifications as never,
     auditLog as never,
     search as never,
@@ -332,8 +293,8 @@ async function setup(language: 'en' | 'de' = 'de') {
     events,
     auditLog,
     search,
-    verifier: new PdfSignatureVerificationService(signingKeys),
-    keysRepository,
+    signing,
+    signatures,
   };
 }
 
@@ -365,21 +326,39 @@ describe('DocumentCompletionService', () => {
     // Content pages (2) + protocol page (1).
     expect((await PDFDocument.load(final)).getPageCount()).toBe(3);
 
-    const verification = await ctx.verifier.verify(final, TENANT);
+    // Each signer signs with the key of that signer's evidence, in signing order, and the seal comes last.
+    expect(final.toString('latin1')).toMatch(/% signed with key-customer\n% signed with key-external\n% sealed\n$/);
 
-    expect(verification.signatures.map((signature) => signature.error ?? 'ok')).toEqual(['ok', 'ok', 'ok']);
-    expect(verification.verdict).toBe('valid');
-    expect(verification.signatures.map((signature) => [signature.keyKind, signature.signerName])).toEqual([
-      [SigningKeyKind.SIGNER, 'Jörg Müller'],
-      [SigningKeyKind.SIGNER, 'Ada External'],
-      [SigningKeyKind.PLATFORM_SEAL, expect.any(String)],
-    ]);
-    // Each signer signature uses the key of that signer's evidence, in signing order.
-    const signerKeys = ctx.keysRepository.rows.filter((row) => row.kind === SigningKeyKind.SIGNER);
+    const [customer, external] = ctx.signing.signPdf.mock.calls.map(([, input]) => input);
 
-    expect(verification.signatures[0].certificateFingerprint).toBe(signerKeys[0].fingerprint);
-    expect(verification.signatures[1].certificateFingerprint).toBe(signerKeys[1].fingerprint);
-    expect(extractPdfSignatures(final)[0].reason).toBe('Signed DOC-2026-00001');
+    expect(customer).toEqual({
+      tenantId: TENANT,
+      keyId: 'key-customer',
+      fallback: {
+        type: 'user',
+        ownerId: 'user-customer',
+        subject: { commonName: 'Jörg Müller', email: 'joerg@example.com' },
+      },
+      signature: {
+        fieldName: 'Signer-1',
+        name: 'Jörg Müller',
+        reason: 'Signed DOC-2026-00001',
+        location: 'München',
+        contactInfo: 'joerg@example.com',
+        signingTime: ctx.signatures.rows[0].signedAt,
+      },
+    });
+    expect(external).toMatchObject({
+      keyId: 'key-external',
+      fallback: { type: 'external_signer', ownerId: 'ext-1' },
+      signature: { fieldName: 'Signer-2', name: 'Ada External', location: undefined },
+    });
+    expect(ctx.signing.sealOrThrow).toHaveBeenLastCalledWith(expect.any(Buffer), {
+      tenantId: TENANT,
+      documentId: 'a1b2c3d',
+      reason: 'Document seal DOC-2026-00001 (Document ID a1b2c3d)',
+      signingTime: ctx.document.completedAt,
+    });
 
     // The protocol carries the Document ID of the final file and its verify link.
     const html = ctx.renderer.renderHtmlToPdf.mock.calls[0][0] as string;

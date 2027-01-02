@@ -45,7 +45,6 @@ const PREVIOUS: Record<string, { queue: string; schedule?: number | string; find
   'contributor-collect': { queue: 'contributors', schedule: 30_000, finder: true },
   'search-index-sync': { queue: 'maintenance', finder: false },
   'search-reindex': { queue: 'maintenance', schedule: 900_000, finder: true },
-  'stored-files.backfill': { queue: 'maintenance', schedule: 300_000, finder: true },
   'alert-delivery': { queue: 'alerts', finder: false },
 };
 /** Jobs that do their work under the name of the schedule. */

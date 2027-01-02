@@ -1,0 +1,14 @@
+{
+  "name": "decabill-area-files-console",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/areas/files/console/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:frontend",
+    "type:area",
+    "area:files",
+    "license:busl"
+  ],
+  "targets": {}
+}

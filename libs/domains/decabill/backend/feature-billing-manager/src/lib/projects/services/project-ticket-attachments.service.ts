@@ -1,15 +1,15 @@
 import { randomUUID } from 'crypto';
 import * as path from 'path';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, Injectable, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import { ProjectTicketAttachmentResponseDto } from '../dto/project-ticket-attachment.dto';
 import { ProjectTicketAttachmentEntity } from '../entities/project-ticket-attachment.entity';
 import { ProjectTicketActionType, ProjectTicketActorType } from '../entities/project.enums';
@@ -40,7 +40,7 @@ export class ProjectTicketAttachmentsService {
     @InjectRepository(ProjectTicketAttachmentEntity)
     private readonly attachmentsRepo: Repository<ProjectTicketAttachmentEntity>,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly notificationPublisher: BillingNotificationPublisher,
   ) {}
 

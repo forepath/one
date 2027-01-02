@@ -162,34 +162,3 @@ export interface DocumentSigningResult {
   documentStatus: DocumentSigningDocumentStatus;
   signatureId?: string;
 }
-
-// ---- Public verification (`/public/documents/verify`) ----
-
-export type DocumentVerificationVerdict = 'authentic' | 'modified' | 'invalid' | 'unknown';
-
-export interface DocumentVerificationSignature {
-  valid: boolean;
-  /** `platform_seal` or `signer` (tenant keys); absent for foreign signatures. */
-  kind?: string;
-  signerName?: string;
-  signingTime?: string;
-  reason?: string;
-  location?: string;
-}
-
-export interface DocumentVerificationResult {
-  verdict: DocumentVerificationVerdict;
-  /** Printed Document ID (7 chars) of the registered file. */
-  documentId?: string;
-  registeredAt?: string;
-  contentSha256?: string;
-  signatures: DocumentVerificationSignature[];
-}
-
-export interface DocumentIdLookupResult {
-  found: boolean;
-  documentId?: string;
-  registeredAt?: string;
-  /** The registry entry carries a valid signature for its stored digests. */
-  signed?: boolean;
-}

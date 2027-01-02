@@ -631,6 +631,24 @@
       ],
       "@decabill/network-manager-api": [
         "libs/domains/decabill/contributors/network-manager/api/src/index.ts"
+      ],
+      "@decabill/files": [
+        "libs/domains/decabill/areas/files/backend/src/index.ts"
+      ],
+      "@decabill/files-console": [
+        "libs/domains/decabill/areas/files/console/src/index.ts"
+      ],
+      "@decabill/files-api": [
+        "libs/domains/decabill/areas/files/api/src/index.ts"
+      ],
+      "@decabill/signing": [
+        "libs/domains/decabill/areas/signing/backend/src/index.ts"
+      ],
+      "@decabill/signing-console": [
+        "libs/domains/decabill/areas/signing/console/src/index.ts"
+      ],
+      "@decabill/signing-api": [
+        "libs/domains/decabill/areas/signing/api/src/index.ts"
       ]
     },
     "strict": false,

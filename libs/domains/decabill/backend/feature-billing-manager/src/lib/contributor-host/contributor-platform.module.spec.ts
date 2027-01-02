@@ -55,6 +55,8 @@ describe('ContributorPlatformModule', () => {
         host.CUSTOMER_DNS_ACCOUNTS,
         host.SERVICE_HOSTNAMES,
         host.USERS,
+        host.TENANT_VIEWS,
+        host.ISSUER,
       ]),
     );
     expect(new Set(exported).size).toBe(exported.length);

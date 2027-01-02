@@ -1,6 +1,8 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { BILLING_MESSAGES } from '../../i18n/billing-messages';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
@@ -8,8 +10,6 @@ import { mapDocumentTemplateToSearchDocument } from '../../search/billing-search
 import { BillingSearchIndexService } from '../../search/billing-search-index.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
-import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
 import { DocumentBlockType } from '../constants/document.constants';
 import type {
   CreateDocumentTemplateDto,
@@ -82,9 +82,9 @@ export class DocumentTemplatesService {
     private readonly buildingBlocks: DocumentBuildingBlocksRepository,
     private readonly numbers: DocumentNumberSequencesRepository,
     private readonly render: DocumentRenderService,
-    private readonly storedFiles: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFiles: FilesApi,
     private readonly fileStorage: FileStorageService,
-    private readonly platformSeal: PlatformPdfSealService,
+    @Inject(SIGNING_API) private readonly platformSeal: SigningApi<Buffer>,
     private readonly auditLog: BillingAuditLogService,
     private readonly notifications: BillingNotificationPublisher,
     @Optional() private readonly languages?: BillingOutputLanguageService,

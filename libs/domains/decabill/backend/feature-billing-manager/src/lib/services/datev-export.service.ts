@@ -1,9 +1,10 @@
 import { PassThrough } from 'stream';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
 import { DEFAULT_TENANT, runWithTenantId } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { ZipArchive } from 'archiver';
 
 import { JournalLinkType } from '../accounting/constants/accounting.constants';
@@ -36,7 +37,6 @@ import type { DatevTenantExportConfig } from './datev-export-config.service';
 import { DatevExportConfigService } from './datev-export-config.service';
 import { DatevExtfCsvService } from './datev-extf-csv.service';
 import { InvoicePdfService } from './invoice-pdf.service';
-import { StoredFileRegistryService } from './stored-file-registry.service';
 
 export interface DatevExportRunParams {
   scope: DatevExportScope;
@@ -95,7 +95,7 @@ export class DatevExportService {
     private readonly extfCsvService: DatevExtfCsvService,
     private readonly documentArchiveService: DatevDocumentArchiveService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Optional() private readonly ledgerDatev?: AccountingDatevLedgerService,
     @Optional() private readonly accountingConfig?: AccountingConfigService,
     @Optional() private readonly accountingCharts?: AccountingChartService,

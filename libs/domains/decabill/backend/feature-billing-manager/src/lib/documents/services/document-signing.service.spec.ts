@@ -1,11 +1,8 @@
 import { createHash } from 'crypto';
 
+import type { SignerSubject } from '@decabill/signing-api';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
-import { SigningKeyKind, SigningKeyOwnerType } from '../../signing/constants/signing.constants';
-import type { SigningKeyEntity } from '../../signing/entities/signing-key.entity';
-import { SigningKeysService } from '../../signing/services/signing-keys.service';
-import { importSigningKey, verifyDetachedRaw } from '../../signing/utils/signing-crypto.util';
 import {
   DocumentEventType,
   DocumentFieldType,
@@ -123,92 +120,90 @@ class FakeSigningRepository {
   findDueReminderDocumentIds = jest.fn(async () => this.documents.map((d) => d.id));
   findExpiredDocumentIds = jest.fn(async () => this.documents.map((d) => d.id));
 
-  inDocumentTransaction = jest.fn(
-    async <T>(documentId: string, work: (tx: DocumentSigningTransaction) => Promise<T>) => {
-      const snapshot = clone({
-        documents: this.documents,
-        parties: this.parties,
-        fields: this.fields,
-        signatures: this.signatures,
-        events: this.events,
-      });
-      const document = clone(this.documents.find((d) => d.id === documentId) ?? null);
+  /** The database locks the document, so the second transaction waits for the first one. */
+  inDocumentTransaction = jest.fn(<T>(documentId: string, work: (tx: DocumentSigningTransaction) => Promise<T>) => {
+    const result = this.lastTransaction.then(() => this.runTransaction(documentId, work));
 
-      if (!document) {
-        return null;
-      }
+    this.lastTransaction = result.catch(() => undefined);
 
-      const replace = <E extends { id: string }>(list: E[], entity: E) => {
-        const index = list.findIndex((entry) => entry.id === entity.id);
+    return result;
+  });
 
-        list[index] = clone(entity);
-      };
-      const tx: DocumentSigningTransaction = {
-        document,
-        lockParty: async (id) => clone(this.parties.find((p) => p.id === id && p.documentId === documentId) ?? null),
-        listParties: async () => clone(this.parties.filter((p) => p.documentId === documentId)),
-        listFields: async () => clone(this.fields.filter((f) => f.documentId === documentId)),
-        saveDocument: async (entity) => {
-          replace(this.documents, entity);
+  private lastTransaction: Promise<unknown> = Promise.resolve();
 
-          return entity;
-        },
-        saveParty: async (entity) => {
-          replace(this.parties, entity);
+  private async runTransaction<T>(
+    documentId: string,
+    work: (tx: DocumentSigningTransaction) => Promise<T>,
+  ): Promise<T | null> {
+    const snapshot = clone({
+      documents: this.documents,
+      parties: this.parties,
+      fields: this.fields,
+      signatures: this.signatures,
+      events: this.events,
+    });
+    const document = clone(this.documents.find((d) => d.id === documentId) ?? null);
 
-          return entity;
-        },
-        saveFields: async (entities) => entities.forEach((entity) => replace(this.fields, entity)),
-        insertSignature: async (row) => {
-          if (this.signatures.some((s) => s.partyId === row.partyId)) {
-            throw new Error('duplicate key value violates unique constraint "uq_billing_document_signatures_party"');
-          }
+    if (!document) {
+      return null;
+    }
 
-          const entity = { ...row, id: `sig-${this.signatures.length + 1}`, documentId } as DocumentSignatureEntity;
+    const replace = <E extends { id: string }>(list: E[], entity: E) => {
+      const index = list.findIndex((entry) => entry.id === entity.id);
 
-          this.signatures.push(clone(entity));
+      list[index] = clone(entity);
+    };
+    const tx: DocumentSigningTransaction = {
+      document,
+      lockParty: async (id) => clone(this.parties.find((p) => p.id === id && p.documentId === documentId) ?? null),
+      listParties: async () => clone(this.parties.filter((p) => p.documentId === documentId)),
+      listFields: async () => clone(this.fields.filter((f) => f.documentId === documentId)),
+      saveDocument: async (entity) => {
+        replace(this.documents, entity);
 
-          return entity;
-        },
-        appendEvent: async (input) => {
-          this.events.push(input);
-        },
-        clearAccess: async () => this.clearAccess(documentId),
-      };
+        return entity;
+      },
+      saveParty: async (entity) => {
+        replace(this.parties, entity);
 
-      try {
-        return await work(tx);
-      } catch (error) {
-        Object.assign(this, snapshot);
-        throw error;
-      }
-    },
-  );
+        return entity;
+      },
+      saveFields: async (entities) => entities.forEach((entity) => replace(this.fields, entity)),
+      insertSignature: async (row) => {
+        if (this.signatures.some((s) => s.partyId === row.partyId)) {
+          throw new Error('duplicate key value violates unique constraint "uq_billing_document_signatures_party"');
+        }
+
+        const entity = { ...row, id: `sig-${this.signatures.length + 1}`, documentId } as DocumentSignatureEntity;
+
+        this.signatures.push(clone(entity));
+
+        return entity;
+      },
+      appendEvent: async (input) => {
+        this.events.push(input);
+      },
+      clearAccess: async () => this.clearAccess(documentId),
+    };
+
+    try {
+      return await work(tx);
+    } catch (error) {
+      Object.assign(this, snapshot);
+      throw error;
+    }
+  }
 }
 
-function signingKeysRepository() {
-  const rows: SigningKeyEntity[] = [];
-  const active = (t: string, k: string, o: string, id: string | null) =>
-    rows.find(
-      (r) => r.tenantId === t && r.kind === k && r.ownerType === o && (r.ownerId ?? null) === id && !r.retiredAt,
-    ) ?? null;
-
+/** The signature names its key and what was signed, so both can be read from it. */
+function createSigning() {
   return {
-    rows,
-    findActive: jest.fn(async (t: string, k: string, o: string, id: string | null) => active(t, k, o, id)),
-    findById: jest.fn(async (t: string, id: string) => rows.find((r) => r.tenantId === t && r.id === id) ?? null),
-    findByFingerprint: jest.fn(async () => null),
-    findTenantCas: jest.fn(async (t: string) =>
-      rows.filter((r) => r.tenantId === t && r.kind === SigningKeyKind.TENANT_CA),
-    ),
-    create: jest.fn(async (row: Omit<SigningKeyEntity, 'id' | 'createdAt' | 'retiredAt'>) => {
-      const entity = { ...row, id: `k${rows.length + 1}`, createdAt: new Date(), retiredAt: null } as SigningKeyEntity;
-
-      rows.push(entity);
-
-      return entity;
-    }),
-    retire: jest.fn(async () => undefined),
+    getSignerKey: jest.fn(async (_tenantId: string, type: string, ownerId: string, _subject: SignerSubject) => ({
+      id: `key:${type}:${ownerId}`,
+      certificateSerial: '01',
+      fingerprint: `sha256:${ownerId}`,
+    })),
+    signDetached: jest.fn(async (_tenantId: string, keyId: string, data: Buffer) => `${keyId}/${data.toString('hex')}`),
   };
 }
 
@@ -260,7 +255,7 @@ function field(overrides: Partial<DocumentFieldEntity>): DocumentFieldEntity {
 
 describe('DocumentSigningService', () => {
   let repository: FakeSigningRepository;
-  let keysRepository: ReturnType<typeof signingKeysRepository>;
+  let signing: ReturnType<typeof createSigning>;
   let notifications: Record<string, jest.Mock>;
   let completion: { complete: jest.Mock };
   let fileStorage: { readFile: jest.Mock; writeFile: jest.Mock };
@@ -271,7 +266,7 @@ describe('DocumentSigningService', () => {
 
   beforeEach(() => {
     repository = new FakeSigningRepository();
-    keysRepository = signingKeysRepository();
+    signing = createSigning();
     notifications = {
       partyInvited: jest.fn(),
       partyReminded: jest.fn(),
@@ -313,7 +308,7 @@ describe('DocumentSigningService', () => {
       signerAuth,
       notifications as never,
       completion as never,
-      new SigningKeysService(keysRepository as never),
+      signing as never,
       externalSigners as never,
       fileStorage as never,
       storedFiles as never,
@@ -438,12 +433,18 @@ describe('DocumentSigningService', () => {
     expect(evidence.consentVersion).toHaveLength(16);
 
     // The signer key (owned by the account) signed the evidence hash.
-    const key = required(keysRepository.rows.find((row) => row.id === evidence.signingKeyId));
+    expect(evidence).toMatchObject({
+      signingKeyId: 'key:user:u-emp',
+      certificateSerial: '01',
+      keyFingerprint: 'sha256:u-emp',
+      detachedSignature: `key:user:u-emp/${evidence.signedHash}`,
+    });
+    expect(signing.getSignerKey).toHaveBeenCalledWith('default', 'user', 'u-emp', {
+      commonName: 'Erika Employee',
+      email: 'erika@example.com',
+      organization: undefined,
+    });
 
-    expect(key.ownerType).toBe(SigningKeyOwnerType.USER);
-    expect(key.ownerId).toBe('u-emp');
-
-    const material = await importSigningKey({ publicKeySpki: key.publicKey, certificatePem: key.certificatePem });
     const fields = repository.fields.filter((f) => f.roleKey === 'issuer');
     const recomputed = computeSignedHash({
       documentId: 'doc-1',
@@ -456,12 +457,6 @@ describe('DocumentSigningService', () => {
     });
 
     expect(recomputed).toBe(evidence.signedHash);
-    await expect(
-      verifyDetachedRaw(material.publicKey, Buffer.from(evidence.signedHash, 'hex'), evidence.detachedSignature),
-    ).resolves.toBe(true);
-    await expect(
-      verifyDetachedRaw(material.publicKey, Buffer.from('0'.repeat(64), 'hex'), evidence.detachedSignature),
-    ).resolves.toBe(false);
 
     // Date auto-filled with the signing date (document language), location from the request.
     expect(fields[1].value).toMatch(/^\d{1,2} [A-Z][a-z]{2} \d{4}$/);
@@ -492,9 +487,7 @@ describe('DocumentSigningService', () => {
     expect(externalSigners.getOrCreate).toHaveBeenCalledWith(' Max@Example.com ', 'Max Extern');
     expect(stored('ext').externalSignerId).toBe('ext-1');
 
-    const key = required(keysRepository.rows.find((row) => row.id === repository.signatures[1].signingKeyId));
-
-    expect(key.ownerType).toBe(SigningKeyOwnerType.EXTERNAL_SIGNER);
+    expect(repository.signatures[1].signingKeyId).toBe('key:external_signer:ext-1');
     expect(required(repository.fields.find((f) => f.fieldKey === 'agree_client')).value).toBe('true');
     expect(required(repository.fields.find((f) => f.fieldKey === 'note_client')).value).toBe('ok');
   });

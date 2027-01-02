@@ -162,8 +162,6 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   t('documents', 'DOCUMENT_SIGNING_CONSENT_TEXT', 'text', { maxLength: 4000 }),
   ...localizedVariants('documents', 'DOCUMENT_SIGNING_CONSENT_TEXT', 'text', { maxLength: 4000 }),
   t('documents', 'DOCUMENT_SIGNING_CODE_TTL_MINUTES', 'integer', { min: 5, max: 60, defaultValue: '15' }),
-  t('documents', 'DOCUMENT_PLATFORM_KEY_ROTATION_DAYS', 'integer', { min: 30, max: 3650, defaultValue: '365' }),
-  t('documents', 'DOCUMENT_SIGNER_KEY_VALIDITY_DAYS', 'integer', { min: 30, max: 3650, defaultValue: '730' }),
 
   // Tax
   t('tax', 'BILLING_TAX_RATE_STANDARD', 'number', { min: 0, max: 100, defaultValue: '19' }),
@@ -414,7 +412,6 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   batch('BILLING_METER_COLLECT_BATCH_SIZE', '500'),
   g('background_jobs', 'BILLING_CONTRIBUTOR_COLLECT_ENABLED', 'boolean', { defaultValue: 'true', ...restart }),
   interval('BILLING_CONTRIBUTOR_COLLECT_INTERVAL', '30000'),
-  interval('STORED_FILES_BACKFILL_INTERVAL', '300000'),
   interval('SEARCH_REINDEX_INTERVAL', '15m'),
   g('background_jobs', 'STATUS_POLL_INTERVAL', 'integer', { min: 1000, defaultValue: '15000', ...restart }),
   g('background_jobs', 'INVENTORY_REQUESTS_POLL_INTERVAL', 'integer', {

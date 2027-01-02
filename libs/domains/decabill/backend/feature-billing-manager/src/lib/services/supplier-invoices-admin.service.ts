@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
@@ -43,7 +44,6 @@ import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { ReferenceDocumentsService, sniffReferenceDocumentType } from './reference-documents.service';
-import { StoredFileRegistryService } from './stored-file-registry.service';
 import { SupplierContractsService } from './supplier-contracts.service';
 import { SupplierInvoicePdfService } from './supplier-invoice-pdf.service';
 import { SupplierProfilesService } from './supplier-profiles.service';
@@ -79,7 +79,7 @@ export class SupplierInvoicesAdminService {
     private readonly fileStorage: FileStorageService,
     private readonly auditLog: BillingAuditLogService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly dataSource: DataSource,
     private readonly documentSettlementService: DocumentSettlementService,
     private readonly fx: AccountingFxService,

@@ -85,7 +85,6 @@ describe('BILLING_PAT_SCOPES', () => {
     'notifications:read',
     'notifications:write',
     'search:read',
-    'files:admin',
     'datev:admin',
     'inventory:admin',
     'accounting_audit:admin',

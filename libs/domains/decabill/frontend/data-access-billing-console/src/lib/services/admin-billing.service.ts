@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import type { AdminOverviewParams, AdminOverviewResponse } from '../types/admin-overview.types';
 import type {
@@ -45,9 +45,6 @@ import type {
 } from '../types/billing.types';
 import type {
   AdminDatevExportListParams,
-  AdminFileManagerListParams,
-  AdminFileManagerListResponse,
-  AdminFileVerifyResponse,
   BillingCapabilitiesResponse,
   PaginatedAdminDatevExportsResponse,
   TriggerDatevExportDto,
@@ -431,78 +428,6 @@ export class AdminBillingService {
         tenant ? { viewTenantId: tenant } : {},
       ),
     );
-  }
-
-  listAdminFiles(params: AdminFileManagerListParams): Observable<AdminFileManagerListResponse> {
-    let httpParams = new HttpParams();
-
-    if (params.path != null) httpParams = httpParams.set('path', params.path);
-
-    if (params.view) httpParams = httpParams.set('view', params.view);
-
-    if (params.viewTenantId?.trim()) httpParams = httpParams.set('viewTenantId', params.viewTenantId.trim());
-
-    return this.http.get<AdminFileManagerListResponse>(`${this.apiUrl}/admin/billing/files`, {
-      params: httpParams,
-    });
-  }
-
-  verifyAdminFile(file: File): Observable<AdminFileVerifyResponse> {
-    const formData = new FormData();
-
-    formData.append('document', file, file.name);
-
-    return this.http.post<AdminFileVerifyResponse>(`${this.apiUrl}/admin/billing/files/verify`, formData);
-  }
-
-  downloadAdminFile(params: AdminFileManagerListParams): Observable<Blob> {
-    let httpParams = new HttpParams();
-
-    if (params.path != null) httpParams = httpParams.set('path', params.path);
-
-    if (params.view) httpParams = httpParams.set('view', params.view);
-
-    if (params.viewTenantId?.trim()) httpParams = httpParams.set('viewTenantId', params.viewTenantId.trim());
-
-    return this.http.get(`${this.apiUrl}/admin/billing/files/download`, {
-      params: httpParams,
-      responseType: 'blob',
-    });
-  }
-
-  downloadAdminFileByDocumentId(documentId: string): Observable<{ blob: Blob; fileName: string }> {
-    const httpParams = new HttpParams().set('documentId', documentId.trim());
-
-    return this.http
-      .get(`${this.apiUrl}/admin/billing/files/by-document-id`, {
-        params: httpParams,
-        responseType: 'blob',
-        observe: 'response',
-      })
-      .pipe(
-        map((response) => {
-          const disposition = response.headers.get('Content-Disposition') ?? '';
-          const match = /filename="([^"]+)"/i.exec(disposition);
-          const fileName = match?.[1]?.trim() || 'download';
-
-          return { blob: response.body ?? new Blob(), fileName };
-        }),
-      );
-  }
-
-  downloadAdminFileArchive(params: AdminFileManagerListParams): Observable<Blob> {
-    let httpParams = new HttpParams();
-
-    if (params.path != null) httpParams = httpParams.set('path', params.path);
-
-    if (params.view) httpParams = httpParams.set('view', params.view);
-
-    if (params.viewTenantId?.trim()) httpParams = httpParams.set('viewTenantId', params.viewTenantId.trim());
-
-    return this.http.get(`${this.apiUrl}/admin/billing/files/archive`, {
-      params: httpParams,
-      responseType: 'blob',
-    });
   }
 
   /** One page of a subscription's meter entries (newest first) with the total. */

@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 
 import { AdminLinkedDocumentsService } from './admin-linked-documents.service';
-import { DocumentVerificationService } from './document-verification.service';
 import { DocumentsService } from './documents.service';
 
 describe('Documents services', () => {
@@ -43,26 +42,6 @@ describe('Documents services', () => {
       expect(httpMock.expectOne(`${apiUrl}/documents/d1/content`).request.responseType).toBe('blob');
       service.downloadFinal('d1').subscribe();
       expect(httpMock.expectOne(`${apiUrl}/documents/d1/final`).request.responseType).toBe('blob');
-    });
-  });
-
-  describe('DocumentVerificationService', () => {
-    it('posts the file as multipart `document`', () => {
-      const file = new File([new Uint8Array([1])], 'a.pdf', { type: 'application/pdf' });
-
-      TestBed.inject(DocumentVerificationService).verifyFile(file).subscribe();
-      const request = httpMock.expectOne(`${apiUrl}/public/documents/verify`);
-
-      expect((request.request.body as FormData).get('document')).toBeTruthy();
-      request.flush({ verdict: 'unknown', signatures: [] });
-    });
-
-    it('looks up a Document ID', () => {
-      TestBed.inject(DocumentVerificationService).lookupDocumentId(' ABC1234 ').subscribe();
-      const request = httpMock.expectOne((req) => req.url === `${apiUrl}/public/documents/verify/document-id`);
-
-      expect(request.request.params.get('documentId')).toBe('ABC1234');
-      request.flush({ found: false });
     });
   });
 

@@ -1,7 +1,9 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { Injectable, Logger, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { TaxCategory } from '../constants/tax-category.constants';
@@ -9,7 +11,6 @@ import type { CustomerProfileEntity } from '../entities/customer-profile.entity'
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
-import { PlatformPdfSealService } from '../signing/services/platform-pdf-seal.service';
 import type { CustomerReferenceSnapshot } from '../utils/customer-reference.utils';
 import { buildInvoicePdfStorageKey } from '../utils/invoice-pdf-storage.util';
 import { vatAccountingCurrency } from '../utils/vat-accounting-currency.util';
@@ -40,7 +41,6 @@ import {
 } from './invoice-pdf-presentation.util';
 import { InvoicePdfTemplateService } from './invoice-pdf-template.service';
 import type { InvoicingPeriod } from './invoicing-period.util';
-import { StoredFileRegistryService } from './stored-file-registry.service';
 
 /** Factur-X title / author / language: "Invoice INV-2026-00001" ("Rechnung INV-2026-00001"), issuer name. */
 export function facturXMetadata(
@@ -72,12 +72,12 @@ export class InvoicePdfService {
     private readonly invoicePdfHtmlRendererService: InvoicePdfHtmlRendererService,
     private readonly invoicePromotionApplicationsRepository: InvoicePromotionApplicationsRepository,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     @Optional() private readonly einvoiceFormats?: EInvoiceFormatConfigService,
     @Optional() private readonly ublService?: EInvoiceUblService,
     @Optional() private readonly fx?: AccountingFxService,
     @Optional() private readonly customerReferences?: CustomerReferencesService,
-    @Optional() private readonly platformSeal?: PlatformPdfSealService,
+    @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
   /** Embedded platform seal (best effort), after every other change to the PDF (e-invoice XML embedding). */

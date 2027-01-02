@@ -1,9 +1,11 @@
 import { randomUUID } from 'crypto';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
   PayloadTooLargeException,
@@ -12,7 +14,6 @@ import {
 import { DataSource, In } from 'typeorm';
 
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import {
   SHOP_ARTICLE_IMAGE_CONTENT_TYPES,
   SHOP_ARTICLE_IMAGE_MAX_BYTES,
@@ -51,7 +52,7 @@ export class InventoryArticleImagesService {
     private readonly dataSource: DataSource,
     private readonly articlesRepository: InventoryArticlesRepository,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly auditLog: BillingAuditLogService,
     private readonly realtime: InventoryRealtimeNotifier,
   ) {}

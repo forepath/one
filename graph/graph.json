@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-02T06:56:39.048Z",
+  "generatedAt": "2027-01-02T08:26:12.803Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -3258,6 +3258,54 @@
       }
     },
     {
+      "id": "project:decabill-area-signing-backend",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-area-signing-backend",
+        "root": "libs/domains/decabill/areas/signing/backend",
+        "tags": [
+          "npm:private",
+          "domain:decabill",
+          "scope:backend",
+          "type:area",
+          "area:signing",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "backend",
+        "featureGroup": "area"
+      }
+    },
+    {
+      "id": "project:decabill-area-signing-console",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-area-signing-console",
+        "root": "libs/domains/decabill/areas/signing/console",
+        "tags": [
+          "npm:private",
+          "domain:decabill",
+          "scope:frontend",
+          "type:area",
+          "area:signing",
+          "license:busl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "frontend",
+        "featureGroup": "area"
+      }
+    },
+    {
       "id": "project:decabill-shared-util-app-store",
       "type": "lib",
       "attrs": {
@@ -3533,6 +3581,54 @@
         "domain": "shared",
         "context": "frontend",
         "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:decabill-area-files-backend",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-area-files-backend",
+        "root": "libs/domains/decabill/areas/files/backend",
+        "tags": [
+          "npm:private",
+          "domain:decabill",
+          "scope:backend",
+          "type:area",
+          "area:files",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "backend",
+        "featureGroup": "area"
+      }
+    },
+    {
+      "id": "project:decabill-area-files-console",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-area-files-console",
+        "root": "libs/domains/decabill/areas/files/console",
+        "tags": [
+          "npm:private",
+          "domain:decabill",
+          "scope:frontend",
+          "type:area",
+          "area:files",
+          "license:busl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "frontend",
+        "featureGroup": "area"
       }
     },
     {
@@ -3901,6 +3997,30 @@
         "domain": "agenstra",
         "context": "frontend",
         "featureGroup": "ui"
+      }
+    },
+    {
+      "id": "project:decabill-area-signing-api",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-area-signing-api",
+        "root": "libs/domains/decabill/areas/signing/api",
+        "tags": [
+          "npm:private",
+          "domain:decabill",
+          "scope:shared",
+          "type:api",
+          "area:signing",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "shared",
+        "featureGroup": "api"
       }
     },
     {
@@ -4314,6 +4434,30 @@
         "domain": "shared",
         "context": "frontend",
         "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:decabill-area-files-api",
+      "type": "lib",
+      "attrs": {
+        "name": "decabill-area-files-api",
+        "root": "libs/domains/decabill/areas/files/api",
+        "tags": [
+          "npm:private",
+          "domain:decabill",
+          "scope:shared",
+          "type:api",
+          "area:files",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "decabill",
+        "context": "shared",
+        "featureGroup": "api"
       }
     },
     {
@@ -7422,15 +7566,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-signing-keys.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-signing-keys.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-spooler.service.ts",
       "type": "service",
       "attrs": {
@@ -7570,15 +7705,6 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/document-signing.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/document-verification.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/document-verification.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-frontend-data-access-billing-console"
       }
@@ -7935,23 +8061,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-file-manager",
-      "type": "state",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-file-manager",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console",
-        "sliceName": "admin-file-manager",
-        "memberFiles": [
-          "admin-file-manager.actions.ts",
-          "admin-file-manager.effects.ts",
-          "admin-file-manager.facade.ts",
-          "admin-file-manager.reducer.ts",
-          "admin-file-manager.selectors.ts"
-        ]
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-invoice-manager",
       "type": "state",
       "attrs": {
@@ -8254,23 +8363,6 @@
           "document-signing.facade.ts",
           "document-signing.reducer.ts",
           "document-signing.selectors.ts"
-        ]
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/document-verification",
-      "type": "state",
-      "attrs": {
-        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/document-verification",
-        "languageOrKind": "ts",
-        "projectName": "decabill-frontend-data-access-billing-console",
-        "sliceName": "document-verification",
-        "memberFiles": [
-          "document-verification.actions.ts",
-          "document-verification.effects.ts",
-          "document-verification.facade.ts",
-          "document-verification.reducer.ts",
-          "document-verification.selectors.ts"
         ]
       }
     },
@@ -12776,6 +12868,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/console-capabilities.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/console-capabilities.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-feature-billing-console"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager.service.ts",
       "type": "service",
       "attrs": {
@@ -13958,10 +14059,37 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/file-locations/file-locations.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/file-locations/file-locations.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/issuer.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/issuer.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/port-claims.service.ts",
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/port-claims.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/tenant-views.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/tenant-views.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -15875,15 +16003,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-file-manager.controller.ts",
-      "type": "controller",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-file-manager.controller.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-overview.controller.ts",
       "type": "controller",
       "attrs": {
@@ -17094,15 +17213,6 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/admin-datev-export.dto.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/admin-file-manager.dto.ts",
-      "type": "dto",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/admin-file-manager.dto.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -18381,15 +18491,6 @@
       "type": "entity",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/service-type.entity.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/stored-file.entity.ts",
-      "type": "entity",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/stored-file.entity.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -20591,15 +20692,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-file-manager.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-file-manager.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-overview.service.ts",
       "type": "service",
       "attrs": {
@@ -21572,42 +21664,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-scope-rename.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-scope-rename.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-signing-config.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-signing-config.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-files-backfill.job-handler.ts",
-      "type": "job",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-files-backfill.job-handler.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-billing.job-handler.ts",
       "type": "job",
       "attrs": {
@@ -22188,87 +22244,6 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/admin-signing-keys.controller.ts",
-      "type": "controller",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/admin-signing-keys.controller.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/public-document-verification.controller.ts",
-      "type": "controller",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/public-document-verification.controller.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/dto/document-verification.dto.ts",
-      "type": "dto",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/dto/document-verification.dto.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/entities/signing-key.entity.ts",
-      "type": "entity",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/entities/signing-key.entity.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/repositories/signing-keys.repository.ts",
-      "type": "repository",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/repositories/signing-keys.repository.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/document-verification.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/document-verification.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/pdf-signature-verification.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/pdf-signature-verification.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/signing-keys.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/signing-keys.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -26055,6 +26030,175 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/areas/signing/backend/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/backend/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-area-signing-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/backend/src/controllers/admin-signing-keys.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/backend/src/controllers/admin-signing-keys.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/backend/src/controllers/public-document-verification.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/backend/src/controllers/public-document-verification.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/backend/src/entities/signing-key.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/backend/src/entities/signing-key.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/backend/src/repositories/signing-keys.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/backend/src/repositories/signing-keys.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/backend/src/services/document-verification.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/backend/src/services/document-verification.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/backend/src/services/pdf-signature-verification.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/backend/src/services/pdf-signature-verification.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/backend/src/services/platform-pdf-seal.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/backend/src/services/platform-pdf-seal.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/backend/src/services/signer-signatures.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/backend/src/services/signer-signatures.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-api.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/backend/src/services/signing-api.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-keys.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/backend/src/services/signing-keys.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/backend/src/spec/openapi.yaml",
+      "type": "openapi",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/backend/src/spec/openapi.yaml",
+        "languageOrKind": "openapi",
+        "projectName": "decabill-area-signing-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/console/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/console/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-area-signing-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/console/src/services/document-verification.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/console/src/services/document-verification.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/console/src/services/signing-keys.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/console/src/services/signing-keys.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/console/src/state/document-verification",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/console/src/state/document-verification",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-console",
+        "sliceName": "document-verification",
+        "memberFiles": [
+          "document-verification.actions.ts",
+          "document-verification.effects.ts",
+          "document-verification.facade.ts",
+          "document-verification.reducer.ts",
+          "document-verification.selectors.ts"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/console/src/state/signing-keys",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/console/src/state/signing-keys",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-signing-console",
+        "sliceName": "signing-keys",
+        "memberFiles": [
+          "signing-keys.actions.ts",
+          "signing-keys.effects.ts",
+          "signing-keys.facade.ts",
+          "signing-keys.reducer.ts",
+          "signing-keys.selectors.ts"
+        ]
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/shared/util-app-store/README.md",
       "type": "readme",
       "attrs": {
@@ -27017,6 +27161,185 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/areas/files/backend/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/controllers/admin-file-manager.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/controllers/admin-file-manager.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/dto/files-events.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/dto/files-events.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/entities/stored-file.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/entities/stored-file.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/repositories/stored-files.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/repositories/stored-files.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/services/file-authenticity.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/services/file-authenticity.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/services/file-download.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/services/file-download.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/services/file-listing.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/services/file-listing.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/services/file-view.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/services/file-view.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/services/files-api.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/services/files-api.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-registry.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/services/stored-file-registry.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-scope-rename.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/services/stored-file-scope-rename.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signatures.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/services/stored-file-signatures.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signing-config.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/services/stored-file-signing-config.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/services/stored-files-backfill.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/services/stored-files-backfill.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/backend/src/spec/openapi.yaml",
+      "type": "openapi",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/backend/src/spec/openapi.yaml",
+        "languageOrKind": "openapi",
+        "projectName": "decabill-area-files-backend"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/console/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/console/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-area-files-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/console/src/services/files.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/console/src/services/files.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/console/src/state/file-explorer",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/console/src/state/file-explorer",
+        "languageOrKind": "ts",
+        "projectName": "decabill-area-files-console",
+        "sliceName": "file-explorer",
+        "memberFiles": [
+          "file-explorer.actions.ts",
+          "file-explorer.effects.ts",
+          "file-explorer.facade.ts",
+          "file-explorer.reducer.ts",
+          "file-explorer.selectors.ts"
+        ]
+      }
+    },
+    {
       "id": "file:libs/domains/identity/backend/feature-mcp/README.md",
       "type": "readme",
       "attrs": {
@@ -27445,6 +27768,15 @@
         "path": "libs/domains/agenstra/frontend/ui-texts/README.md",
         "languageOrKind": "md",
         "projectName": "agenstra-frontend-ui-texts"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/signing/api/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/signing/api/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-area-signing-api"
       }
     },
     {
@@ -27895,6 +28227,15 @@
         "path": "libs/domains/shared/frontend/util-meta/src/lib/canonical/canonical-url.service.ts",
         "languageOrKind": "ts",
         "projectName": "shared-frontend-util-meta"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/areas/files/api/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/areas/files/api/README.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-area-files-api"
       }
     },
     {
@@ -39116,28 +39457,6 @@
       }
     },
     {
-      "id": "api:HTTP:POST:/public/documents/verify",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/public/documents/verify",
-        "operationId": "verifyPublicDocument",
-        "summary": "Verify an issued document (unauthenticated)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/public/documents/verify/document-id",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/public/documents/verify/document-id",
-        "operationId": "lookupPublicDocumentId",
-        "summary": "Look up a printed Document ID (unauthenticated)",
-        "specKind": "openapi"
-      }
-    },
-    {
       "id": "api:HTTP:POST:/public/node-agent/enroll",
       "type": "endpoint",
       "attrs": {
@@ -42867,39 +43186,6 @@
       }
     },
     {
-      "id": "api:HTTP:GET:/admin/billing/signing-keys",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/admin/billing/signing-keys",
-        "operationId": "listAdminSigningKeys",
-        "summary": "List document signing keys (admins only)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/admin/billing/signing-keys/platform/rotate",
-        "operationId": "rotateAdminPlatformSigningKey",
-        "summary": "Rotate the platform seal key (admins only)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/admin/billing/signing-keys/root-certificates",
-        "operationId": "downloadAdminSigningRootCertificates",
-        "summary": "Download the root certificates of the document signing CA (admins only)",
-        "specKind": "openapi"
-      }
-    },
-    {
       "id": "api:HTTP:GET:/admin/billing/customer-profiles",
       "type": "endpoint",
       "attrs": {
@@ -43776,61 +44062,6 @@
         "pathOrChannel": "/admin/billing/tax/preview",
         "operationId": "previewTaxForAdmin",
         "summary": "Preview tax treatment and rates (issuer or customer)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/admin/billing/files",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/admin/billing/files",
-        "operationId": "listAdminBillingFiles",
-        "summary": "List virtual storage directory for managed billing files (admin only)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/admin/billing/files/download",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/admin/billing/files/download",
-        "operationId": "downloadAdminBillingFile",
-        "summary": "Download a managed billing file (admin only)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/admin/billing/files/archive",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/admin/billing/files/archive",
-        "operationId": "downloadAdminBillingFileArchive",
-        "summary": "Download a folder subtree of managed billing files as ZIP (admin only)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:POST:/admin/billing/files/verify",
-      "type": "endpoint",
-      "attrs": {
-        "method": "POST",
-        "pathOrChannel": "/admin/billing/files/verify",
-        "operationId": "verifyAdminBillingFile",
-        "summary": "Verify an uploaded file against the signed stored-file registry (admin only; never persists upload)",
-        "specKind": "openapi"
-      }
-    },
-    {
-      "id": "api:HTTP:GET:/admin/billing/files/by-document-id",
-      "type": "endpoint",
-      "attrs": {
-        "method": "GET",
-        "pathOrChannel": "/admin/billing/files/by-document-id",
-        "operationId": "downloadAdminBillingFileByDocumentId",
-        "summary": "Download a managed billing file by printed document ID (short or long SHA)",
         "specKind": "openapi"
       }
     },
@@ -53374,15 +53605,6 @@
       }
     },
     {
-      "id": "webhook-event:decabill-backend-feature-billing-manager:file.created",
-      "type": "webhook-event",
-      "attrs": {
-        "eventName": "file.created",
-        "projectName": "decabill-backend-feature-billing-manager",
-        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
-      }
-    },
-    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:interconnect_link.down",
       "type": "webhook-event",
       "attrs": {
@@ -57106,6 +57328,61 @@
       }
     },
     {
+      "id": "api:HTTP:POST:/public/documents/verify",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/public/documents/verify",
+        "operationId": "verifyPublicDocument",
+        "summary": "Verify an issued document (unauthenticated)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/public/documents/verify/document-id",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/public/documents/verify/document-id",
+        "operationId": "lookupPublicDocumentId",
+        "summary": "Look up a printed Document ID (unauthenticated)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/signing-keys",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/signing-keys",
+        "operationId": "listAdminSigningKeys",
+        "summary": "List document signing keys (admins only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/signing-keys/platform/rotate",
+        "operationId": "rotateAdminPlatformSigningKey",
+        "summary": "Rotate the platform seal key (admins only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/signing-keys/root-certificates",
+        "operationId": "downloadAdminSigningRootCertificates",
+        "summary": "Download the root certificates of the document signing CA (admins only)",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "webhook-event:shared-backend-util-opensearch:search.document.sync_failed",
       "type": "webhook-event",
       "attrs": {
@@ -57139,6 +57416,61 @@
         "eventName": "search.reindex.started",
         "projectName": "shared-backend-util-opensearch",
         "catalogPath": "libs/domains/shared/backend/util-opensearch/src/lib/search-notification.events.ts"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/files",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/files",
+        "operationId": "listAdminBillingFiles",
+        "summary": "List virtual storage directory for managed billing files (admin only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/files/download",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/files/download",
+        "operationId": "downloadAdminBillingFile",
+        "summary": "Download a managed billing file (admin only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/files/archive",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/files/archive",
+        "operationId": "downloadAdminBillingFileArchive",
+        "summary": "Download a folder subtree of managed billing files as ZIP (admin only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/files/verify",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/files/verify",
+        "operationId": "verifyAdminBillingFile",
+        "summary": "Verify an uploaded file against the signed stored-file registry (admin only; never persists upload)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/files/by-document-id",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/files/by-document-id",
+        "operationId": "downloadAdminBillingFileByDocumentId",
+        "summary": "Download a managed billing file by printed document ID (short or long SHA)",
+        "specKind": "openapi"
       }
     },
     {
@@ -84791,6 +85123,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:decabill-area-files-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "project:shared-shared-util-iso-dates",
       "type": "depends_on"
     },
@@ -84867,6 +85204,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "project:shared-backend-util-versions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "project:decabill-area-signing-api",
       "type": "depends_on"
     },
     {
@@ -86035,6 +86377,96 @@
       "type": "depends_on"
     },
     {
+      "from": "project:decabill-area-signing-backend",
+      "to": "project:decabill-area-files-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "project:decabill-area-signing-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "project:decabill-backend-util-contributor-host",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "project:shared-backend-util-contributors",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "project:shared-backend-util-http-context",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "project:shared-backend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "project:shared-backend-util-settings-overrides",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "project:shared-backend-util-crypto",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "project:decabill-area-signing-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "project:decabill-frontend-util-contributor-host",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "project:shared-frontend-util-contributor-ui",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "project:decabill-frontend-ui-texts",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "project:decabill-frontend-ui-billing-format",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "project:shared-frontend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "project:decabill-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "project:shared-frontend-util-download",
+      "type": "depends_on"
+    },
+    {
       "from": "project:identity-frontend-feature-auth",
       "to": "project:shared-frontend-ui-components",
       "type": "depends_on"
@@ -86197,6 +86629,96 @@
     {
       "from": "project:shared-area-packages-console",
       "to": "project:shared-frontend-data-access-notification-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "project:decabill-area-files-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "project:decabill-backend-util-contributor-host",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "project:shared-backend-util-access",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "project:shared-backend-util-contributors",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "project:shared-backend-util-http-context",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "project:shared-backend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "project:shared-backend-util-queue",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "project:shared-backend-util-settings-overrides",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "project:shared-backend-util-file-storage",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "project:decabill-area-files-api",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "project:decabill-frontend-util-contributor-host",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "project:shared-frontend-util-contributor-ui",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "project:shared-frontend-util-modal-flow",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "project:decabill-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "project:decabill-frontend-feature-tenant-switch",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "project:shared-frontend-util-live",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "project:shared-frontend-util-download",
       "type": "depends_on"
     },
     {
@@ -86367,6 +86889,11 @@
     {
       "from": "project:agenstra-frontend-ui-texts",
       "to": "project:shared-frontend-ui-components",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-area-signing-api",
+      "to": "project:shared-shared-util-contributor-contract",
       "type": "depends_on"
     },
     {
@@ -86686,6 +87213,16 @@
     },
     {
       "from": "project:decabill-frontend-billing-console",
+      "to": "project:decabill-area-files-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "project:decabill-area-signing-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
       "to": "project:decabill-frontend-feature-billing-console",
       "type": "depends_on"
     },
@@ -86815,6 +87352,11 @@
       "type": "depends_on"
     },
     {
+      "from": "project:decabill-area-files-api",
+      "to": "project:shared-shared-util-contributor-contract",
+      "type": "depends_on"
+    },
+    {
       "from": "project:decabill-backend-billing-manager",
       "to": "project:shared-platform-authentication",
       "type": "depends_on"
@@ -86852,6 +87394,21 @@
     {
       "from": "project:decabill-backend-billing-manager",
       "to": "project:shared-backend-util-versions",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "project:decabill-area-files-backend",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "project:decabill-area-signing-backend",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-backend-billing-manager",
+      "to": "project:shared-backend-util-contributors",
       "type": "depends_on"
     },
     {
@@ -87052,11 +87609,6 @@
     {
       "from": "project:decabill-backend-billing-manager",
       "to": "project:shared-contributor-linode-backend",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:decabill-backend-billing-manager",
-      "to": "project:shared-backend-util-contributors",
       "type": "depends_on"
     },
     {
@@ -91516,11 +92068,6 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-signing-keys.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-spooler.service.ts",
       "type": "contains"
     },
@@ -91597,11 +92144,6 @@
     {
       "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/document-signing.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/document-verification.service.ts",
       "type": "contains"
     },
     {
@@ -91761,11 +92303,6 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-file-manager",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/admin-invoice-manager",
       "type": "contains"
     },
@@ -91852,11 +92389,6 @@
     {
       "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/document-signing",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-frontend-data-access-billing-console",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/document-verification",
       "type": "contains"
     },
     {
@@ -94096,6 +94628,11 @@
     },
     {
       "from": "project:decabill-frontend-feature-billing-console",
+      "to": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/console-capabilities.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
       "to": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/container-manager/container-manager.service.ts",
       "type": "contains"
     },
@@ -94726,7 +95263,22 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/file-locations/file-locations.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/issuer.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/port-claims.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/tenant-views.service.ts",
       "type": "contains"
     },
     {
@@ -95791,11 +96343,6 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-file-manager.controller.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-overview.controller.ts",
       "type": "contains"
     },
@@ -96467,11 +97014,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/admin-datev-export.dto.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/admin-file-manager.dto.ts",
       "type": "contains"
     },
     {
@@ -97182,11 +97724,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/service-type.entity.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/stored-file.entity.ts",
       "type": "contains"
     },
     {
@@ -98411,11 +98948,6 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-file-manager.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-overview.service.ts",
       "type": "contains"
     },
@@ -98956,26 +99488,6 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-scope-rename.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-signing-config.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-files-backfill.job-handler.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-billing.job-handler.ts",
       "type": "contains"
     },
@@ -99297,51 +99809,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/admin-signing-keys.controller.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/public-document-verification.controller.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/dto/document-verification.dto.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/entities/signing-key.entity.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/repositories/signing-keys.repository.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/document-verification.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/pdf-signature-verification.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/signing-keys.service.ts",
       "type": "contains"
     },
     {
@@ -101405,6 +101872,91 @@
       "type": "contains"
     },
     {
+      "from": "project:decabill-area-signing-backend",
+      "to": "file:libs/domains/decabill/areas/signing/backend/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/controllers/admin-signing-keys.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/controllers/public-document-verification.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/entities/signing-key.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/repositories/signing-keys.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/document-verification.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/pdf-signature-verification.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/platform-pdf-seal.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/signer-signatures.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-api.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-keys.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/spec/openapi.yaml",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "file:libs/domains/decabill/areas/signing/console/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "file:libs/domains/decabill/areas/signing/console/src/services/document-verification.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "file:libs/domains/decabill/areas/signing/console/src/services/signing-keys.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "file:libs/domains/decabill/areas/signing/console/src/state/document-verification",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "file:libs/domains/decabill/areas/signing/console/src/state/signing-keys",
+      "type": "contains"
+    },
+    {
       "from": "project:decabill-shared-util-app-store",
       "to": "file:libs/domains/decabill/shared/util-app-store/README.md",
       "type": "contains"
@@ -101935,6 +102487,101 @@
       "type": "contains"
     },
     {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/controllers/admin-file-manager.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/dto/files-events.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/entities/stored-file.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/repositories/stored-files.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/file-authenticity.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/file-download.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/file-listing.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/file-view.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/files-api.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-registry.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-scope-rename.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signatures.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signing-config.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-files-backfill.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/spec/openapi.yaml",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "file:libs/domains/decabill/areas/files/console/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "file:libs/domains/decabill/areas/files/console/src/services/files.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "file:libs/domains/decabill/areas/files/console/src/state/file-explorer",
+      "type": "contains"
+    },
+    {
       "from": "project:identity-backend-feature-mcp",
       "to": "file:libs/domains/identity/backend/feature-mcp/README.md",
       "type": "contains"
@@ -102167,6 +102814,11 @@
     {
       "from": "project:agenstra-frontend-ui-texts",
       "to": "file:libs/domains/agenstra/frontend/ui-texts/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-signing-api",
+      "to": "file:libs/domains/decabill/areas/signing/api/README.md",
       "type": "contains"
     },
     {
@@ -102417,6 +103069,11 @@
     {
       "from": "project:shared-frontend-util-meta",
       "to": "file:libs/domains/shared/frontend/util-meta/src/lib/canonical/canonical-url.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-area-files-api",
+      "to": "file:libs/domains/decabill/areas/files/api/README.md",
       "type": "contains"
     },
     {
@@ -106251,16 +106908,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/public/documents/verify",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/public/documents/verify/document-id",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/public/node-agent/enroll",
       "type": "contains"
     },
@@ -108271,21 +108918,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles",
       "type": "contains"
     },
@@ -108682,31 +109314,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/admin/billing/tax/preview",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/admin/billing/files",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/admin/billing/files/download",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/admin/billing/files/archive",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:POST:/admin/billing/files/verify",
-      "type": "contains"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
-      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
       "type": "contains"
     },
     {
@@ -113221,11 +113828,6 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "webhook-event:decabill-backend-feature-billing-manager:file.created",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:interconnect_link.down",
       "type": "contains"
     },
@@ -115135,6 +115737,31 @@
       "type": "contains"
     },
     {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/public/documents/verify",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/public/documents/verify/document-id",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "contains"
+    },
+    {
       "from": "project:shared-backend-util-opensearch",
       "to": "webhook-event:shared-backend-util-opensearch:search.document.sync_failed",
       "type": "contains"
@@ -115152,6 +115779,31 @@
     {
       "from": "project:shared-backend-util-opensearch",
       "to": "webhook-event:shared-backend-util-opensearch:search.reindex.started",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/files",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/files/download",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/files/archive",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/files/verify",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
       "type": "contains"
     },
     {
@@ -145526,36 +146178,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles",
       "type": "implements"
     },
@@ -146322,56 +146944,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:POST:/admin/billing/tax/preview",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:GET:/admin/billing/files",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/download",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:GET:/admin/billing/files/download",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/archive",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:GET:/admin/billing/files/archive",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/files/verify",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:POST:/admin/billing/files/verify",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
       "type": "implements"
     },
     {
@@ -150370,6 +150942,86 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/files",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/download",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/files/download",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/archive",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/files/archive",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/files/verify",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/files/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-catalog-prices.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/catalog-prices/preview",
       "type": "implements"
@@ -150607,31 +151259,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-exchange-rates.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/exchange-rates/fetch",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-file-manager.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-file-manager.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/download",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-file-manager.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/archive",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-file-manager.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/files/verify",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-file-manager.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
       "type": "implements"
     },
     {
@@ -153206,21 +153833,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles",
       "type": "implements"
     },
@@ -153617,31 +154229,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/tax/preview",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/download",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/archive",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/files/verify",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
       "type": "implements"
     },
     {
@@ -156152,6 +156739,46 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/install",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/download",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/archive",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/files/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
       "type": "implements"
     },
     {
@@ -160861,21 +161488,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles",
       "type": "implements"
     },
@@ -161272,31 +161884,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/tax/preview",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/download",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/archive",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/files/verify",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
       "type": "implements"
     },
     {
@@ -163807,6 +164394,46 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/install",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/download",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/archive",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/files/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
       "type": "implements"
     },
     {
@@ -164936,21 +165563,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles",
       "type": "implements"
     },
@@ -165347,31 +165959,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/tax/preview",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/download",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/archive",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/files/verify",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
       "type": "implements"
     },
     {
@@ -167882,6 +168469,46 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/install",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/download",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/archive",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/files/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
       "type": "implements"
     },
     {
@@ -169661,21 +170288,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles",
       "type": "implements"
     },
@@ -170072,31 +170684,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/tax/preview",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/download",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/archive",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/files/verify",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
       "type": "implements"
     },
     {
@@ -172610,6 +173197,46 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/download",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/archive",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/files/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.controller.ts",
       "to": "api:HTTP:GET:/in-app-notifications",
       "type": "implements"
@@ -173247,41 +173874,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/controllers/customer-delivery-addresses.controller.ts",
       "to": "api:HTTP:POST:/customer-profile/delivery-addresses/{id}/default",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/admin-signing-keys.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/admin-signing-keys.controller.ts",
-      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/admin-signing-keys.controller.ts",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/public-document-verification.controller.ts",
-      "to": "api:HTTP:POST:/public/documents/verify",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:POST:/public/documents/verify",
-      "type": "implements"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/public-document-verification.controller.ts",
-      "to": "api:HTTP:GET:/public/documents/verify/document-id",
-      "type": "implements"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "api:HTTP:GET:/public/documents/verify/document-id",
       "type": "implements"
     },
     {
@@ -174900,6 +175492,56 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/controllers/admin-signing-keys.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/controllers/admin-signing-keys.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "api:HTTP:POST:/admin/billing/signing-keys/platform/rotate",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/controllers/admin-signing-keys.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/controllers/public-document-verification.controller.ts",
+      "to": "api:HTTP:POST:/public/documents/verify",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "api:HTTP:POST:/public/documents/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/controllers/public-document-verification.controller.ts",
+      "to": "api:HTTP:GET:/public/documents/verify/document-id",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "api:HTTP:GET:/public/documents/verify/document-id",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/auth.controller.ts",
       "to": "api:HTTP:POST:/auth/login",
       "type": "implements"
@@ -176247,6 +176889,56 @@
     {
       "from": "project:identity-backend-feature-auth",
       "to": "api:HTTP:DELETE:/users/{id}/2fa/webauthn",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/controllers/admin-file-manager.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "api:HTTP:GET:/admin/billing/files",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/controllers/admin-file-manager.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/download",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "api:HTTP:GET:/admin/billing/files/download",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/controllers/admin-file-manager.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/archive",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "api:HTTP:GET:/admin/billing/files/archive",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/controllers/admin-file-manager.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/files/verify",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "api:HTTP:POST:/admin/billing/files/verify",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/controllers/admin-file-manager.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "api:HTTP:GET:/admin/billing/files/by-document-id",
       "type": "implements"
     },
     {
@@ -179346,11 +180038,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-admin.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-admin.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-reference.service.ts",
       "type": "injects"
     },
@@ -179377,11 +180064,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-bank-import.service.ts",
       "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/services/accounting-bank-import.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
       "type": "injects"
     },
     {
@@ -179927,6 +180609,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cloud-accounts/services/customer-cloud-catalog-settings.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/tenant-views.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/tenants-global-views-config.service.ts",
       "type": "injects"
     },
     {
@@ -182396,11 +183083,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-signing-config.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-document-terms-config.service.ts",
       "type": "injects"
     },
@@ -182492,11 +183174,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-exchange-rates.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-file-manager.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-file-manager.service.ts",
       "type": "injects"
     },
     {
@@ -183376,32 +184053,12 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-completion.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-completion.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-stamp.service.ts",
       "type": "injects"
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-completion.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-protocol.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-completion.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/signing-keys.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-completion.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/repositories/signing-keys.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-completion.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
       "type": "injects"
     },
     {
@@ -183442,11 +184099,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-notifications.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-issuer-config.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-notifications.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
       "type": "injects"
     },
     {
@@ -183556,16 +184208,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-send.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-send.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-send.service.ts",
       "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
       "type": "injects"
     },
@@ -183636,22 +184278,12 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-signing.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/signing-keys.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-signing.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/repositories/external-signers.repository.ts",
       "type": "injects"
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-signing.service.ts",
       "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-signing.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
       "type": "injects"
     },
     {
@@ -183680,11 +184312,6 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-sources.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-templates.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/repositories/document-templates.repository.ts",
       "type": "injects"
@@ -183706,17 +184333,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-templates.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-templates.service.ts",
       "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/services/document-templates.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
       "type": "injects"
     },
     {
@@ -184041,11 +184658,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning-documents.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning-documents.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-issuer-config.service.ts",
       "type": "injects"
     },
@@ -184067,11 +184679,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning-documents.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-output-language.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/services/dunning-documents.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
       "type": "injects"
     },
     {
@@ -184306,11 +184913,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-article-images.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
       "type": "injects"
     },
@@ -184511,11 +185113,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-movement-pdf.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-movement-pdf.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-issuer-config.service.ts",
       "type": "injects"
     },
@@ -184527,11 +185124,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-movement-pdf.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-document-branding-config.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/inventory/services/inventory-movement-pdf.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
       "type": "injects"
     },
     {
@@ -185291,17 +185883,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-pdf.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-pdf.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-references.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-pdf.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
       "type": "injects"
     },
     {
@@ -185850,16 +186432,6 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-effort-report-pdf.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-effort-report-pdf.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-effort-report.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/repositories/projects.repository.ts",
       "type": "injects"
@@ -185957,11 +186529,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-ticket-attachments.service.ts",
       "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-ticket-attachments.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
       "type": "injects"
     },
     {
@@ -186327,31 +186894,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-bill-now.service.ts",
       "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-file-manager.service.ts",
-      "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-file-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/tenants-global-views-config.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-file-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-tenant.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-file-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-file-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-signing-config.service.ts",
       "type": "injects"
     },
     {
@@ -186781,11 +187323,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-metrics-collector.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/promotions.repository.ts",
       "type": "injects"
     },
@@ -187167,11 +187704,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/datev-export.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/datev-document-archive.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/datev-export.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
       "type": "injects"
     },
     {
@@ -187621,11 +188153,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-pdf.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-pdf.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/e-invoice-format-config.service.ts",
       "type": "injects"
     },
@@ -187642,11 +188169,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-pdf.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-references.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-pdf.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
       "type": "injects"
     },
     {
@@ -188566,11 +189088,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/reference-documents.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/reference-documents.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
       "type": "injects"
     },
@@ -188787,26 +189304,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/start-rates.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-server-types.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-signing-config.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-scope-rename.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-files-backfill.job-handler.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
       "type": "injects"
     },
     {
@@ -189651,17 +190148,7 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/supplier-invoice-pdf.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/supplier-invoice-pdf.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-output-language.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/supplier-invoice-pdf.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
       "type": "injects"
     },
     {
@@ -189717,11 +190204,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/supplier-invoices-admin.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/supplier-invoices-admin.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
       "type": "injects"
     },
     {
@@ -190286,11 +190768,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/service-plan-images.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
       "type": "injects"
     },
@@ -190402,46 +190879,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shop/services/subscription-shop.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/shipping/services/subscription-shipping.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/admin-signing-keys.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/signing-keys.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/admin-signing-keys.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/repositories/signing-keys.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/public-document-verification.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/document-verification.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/document-verification.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/document-verification.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/pdf-signature-verification.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/pdf-signature-verification.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/signing-keys.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/signing-keys.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/signing-keys.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/repositories/signing-keys.repository.ts",
       "type": "injects"
     },
     {
@@ -190682,11 +191119,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicle-accidents.service.ts",
       "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/vehicles/services/vehicle-accidents.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
       "type": "injects"
     },
     {
@@ -191975,6 +192407,56 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/controllers/admin-signing-keys.controller.ts",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-keys.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/controllers/public-document-verification.controller.ts",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/document-verification.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/services/document-verification.service.ts",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/pdf-signature-verification.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/services/pdf-signature-verification.service.ts",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-keys.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/services/platform-pdf-seal.service.ts",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-keys.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/services/signer-signatures.service.ts",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-keys.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-keys.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/platform-pdf-seal.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/services/signer-signatures.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/backend/src/services/signing-keys.service.ts",
+      "to": "file:libs/domains/decabill/areas/signing/backend/src/repositories/signing-keys.repository.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/shared/backend/feature-updates/src/lib/controllers/updates.controller.ts",
       "to": "file:libs/domains/shared/backend/feature-updates/src/lib/services/updates-query.service.ts",
       "type": "injects"
@@ -192287,6 +192769,136 @@
     {
       "from": "file:libs/domains/shared/areas/packages/backend/src/controllers/packages.controller.ts",
       "to": "file:libs/domains/shared/areas/packages/backend/src/services/packages.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/controllers/admin-file-manager.controller.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/file-listing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/controllers/admin-file-manager.controller.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/file-download.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/controllers/admin-file-manager.controller.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/file-authenticity.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/file-authenticity.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/repositories/stored-files.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/file-authenticity.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signatures.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/file-authenticity.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/file-view.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/file-download.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/file-view.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/file-download.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/file-download.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signatures.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/file-download.service.ts",
+      "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/file-listing.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/file-view.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/file-listing.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/file-view.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/repositories/stored-files.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/files-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/repositories/stored-files.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/files-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/files-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signatures.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/files-api.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/file-authenticity.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-registry.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/repositories/stored-files.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-registry.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signatures.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-scope-rename.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/repositories/stored-files.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-scope-rename.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signatures.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signatures.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signing-config.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signatures.service.ts",
+      "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/stored-files-backfill.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/repositories/stored-files.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/stored-files-backfill.service.ts",
+      "to": "file:libs/domains/decabill/areas/files/backend/src/services/stored-file-signatures.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/files/backend/src/services/stored-files-backfill.service.ts",
+      "to": "file:libs/domains/shared/backend/util-file-storage/src/lib/file-storage.service.ts",
       "type": "injects"
     },
     {
@@ -193201,16 +193813,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/admin-signing-keys.controller.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/controllers/public-document-verification.controller.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/metrics/service-metrics.controller.ts",
       "type": "provides"
     },
@@ -193512,11 +194114,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing-settings.controller.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-file-manager.controller.ts",
       "type": "provides"
     },
     {
@@ -194161,31 +194758,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/repositories/signing-keys.repository.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/signing-keys.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/platform-pdf-seal.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/pdf-signature-verification.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/signing/services/document-verification.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-bill-now.service.ts",
       "type": "provides"
     },
@@ -194226,37 +194798,12 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-file-manager.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-overview.service.ts",
       "type": "provides"
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/exchange-rates.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-signing-config.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-registry.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-file-scope-rename.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/stored-files-backfill.job-handler.ts",
       "type": "provides"
     },
     {
@@ -195816,6 +196363,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/contributor-platform.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/file-locations/file-locations.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/contributor-platform.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/issuer.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/contributor-platform.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/scripts.repository.ts",
       "type": "provides"
     },
@@ -195842,6 +196399,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/contributor-platform.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/contributor-platform.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/tenants-global-views-config.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/contributor-platform.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributor-host/tenant-views.service.ts",
       "type": "provides"
     },
     {
@@ -197662,26 +198229,6 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
       "to": "api:HTTP:POST:/admin/billing/datev-exports/{exportId}/download/spool",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/files",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
-      "to": "api:HTTP:POST:/admin/billing/files/verify",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/download",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-billing.service.ts",
-      "to": "api:HTTP:GET:/admin/billing/files/archive",
       "type": "calls"
     },
     {
@@ -200015,11 +200562,6 @@
       "type": "contains"
     },
     {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/document-verification",
-      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/document-verification.service.ts",
-      "type": "contains"
-    },
-    {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/documents",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/documents.service.ts",
       "type": "contains"
@@ -200222,6 +200764,16 @@
     {
       "from": "file:libs/domains/identity/frontend/data-access-auth/src/lib/state/mcp-admin",
       "to": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/mcp-admin.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/console/src/state/document-verification",
+      "to": "file:libs/domains/decabill/areas/signing/console/src/services/document-verification.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/areas/signing/console/src/state/signing-keys",
+      "to": "file:libs/domains/decabill/areas/signing/console/src/services/signing-keys.service.ts",
       "type": "contains"
     },
     {
@@ -206176,6 +206728,11 @@
     },
     {
       "from": "concept:decabill-backend-billing-manager",
+      "to": "api:HTTP:GET:/projects",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-backend-billing-manager",
       "to": "api:HTTP:GET:/admin/billing/signing-keys",
       "type": "documents"
     },
@@ -206187,11 +206744,6 @@
     {
       "from": "concept:decabill-backend-billing-manager",
       "to": "api:HTTP:GET:/admin/billing/signing-keys/root-certificates",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-backend-billing-manager",
-      "to": "api:HTTP:GET:/projects",
       "type": "documents"
     },
     {
@@ -207736,11 +208288,6 @@
     },
     {
       "from": "concept:decabill-benutzerrollen",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-benutzerrollen",
       "to": "api:HTTP:GET:/admin/billing/settings",
       "type": "documents"
     },
@@ -207757,6 +208304,11 @@
     {
       "from": "concept:decabill-benutzerrollen",
       "to": "api:HTTP:POST:/admin/billing/employee-profiles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-benutzerrollen",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys",
       "type": "documents"
     },
     {
@@ -210031,17 +210583,17 @@
     },
     {
       "from": "concept:decabill-pr-fung",
+      "to": "api:HTTP:GET:/documents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-pr-fung",
       "to": "api:HTTP:POST:/public/documents/verify",
       "type": "documents"
     },
     {
       "from": "concept:decabill-pr-fung",
       "to": "api:HTTP:GET:/public/documents/verify/document-id",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-pr-fung",
-      "to": "api:HTTP:GET:/documents",
       "type": "documents"
     },
     {
@@ -214091,12 +214643,12 @@
     },
     {
       "from": "concept:decabill-dokumente-e-signaturen-und-ffentliche-endpunkte",
-      "to": "api:HTTP:POST:/public/documents/verify",
+      "to": "api:HTTP:GET:/documents",
       "type": "documents"
     },
     {
       "from": "concept:decabill-dokumente-e-signaturen-und-ffentliche-endpunkte",
-      "to": "api:HTTP:GET:/documents",
+      "to": "api:HTTP:POST:/public/documents/verify",
       "type": "documents"
     },
     {
@@ -215771,11 +216323,6 @@
     },
     {
       "from": "concept:decabill-user-roles",
-      "to": "api:HTTP:GET:/admin/billing/signing-keys",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-user-roles",
       "to": "api:HTTP:GET:/admin/billing/settings",
       "type": "documents"
     },
@@ -215792,6 +216339,11 @@
     {
       "from": "concept:decabill-user-roles",
       "to": "api:HTTP:POST:/admin/billing/employee-profiles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-user-roles",
+      "to": "api:HTTP:GET:/admin/billing/signing-keys",
       "type": "documents"
     },
     {
@@ -217766,17 +218318,17 @@
     },
     {
       "from": "concept:decabill-verification",
+      "to": "api:HTTP:GET:/documents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-verification",
       "to": "api:HTTP:POST:/public/documents/verify",
       "type": "documents"
     },
     {
       "from": "concept:decabill-verification",
       "to": "api:HTTP:GET:/public/documents/verify/document-id",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-verification",
-      "to": "api:HTTP:GET:/documents",
       "type": "documents"
     },
     {
@@ -221681,12 +222233,12 @@
     },
     {
       "from": "concept:decabill-documents-e-signatures-and-public-endpoints",
-      "to": "api:HTTP:POST:/public/documents/verify",
+      "to": "api:HTTP:GET:/documents",
       "type": "documents"
     },
     {
       "from": "concept:decabill-documents-e-signatures-and-public-endpoints",
-      "to": "api:HTTP:GET:/documents",
+      "to": "api:HTTP:POST:/public/documents/verify",
       "type": "documents"
     },
     {
@@ -223875,6 +224427,36 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:decabill-area-signing-backend",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-signing-backend",
+      "to": "feature-group:area",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-signing-console",
+      "to": "feature-group:area",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:decabill-shared-util-app-store",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -224052,6 +224634,36 @@
     {
       "from": "project:shared-frontend-util-versions",
       "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "context:backend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-files-backend",
+      "to": "feature-group:area",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-files-console",
+      "to": "feature-group:area",
       "type": "belongs_to"
     },
     {
@@ -224292,6 +224904,21 @@
     {
       "from": "project:agenstra-frontend-ui-texts",
       "to": "feature-group:ui",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-signing-api",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-signing-api",
+      "to": "context:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-signing-api",
+      "to": "feature-group:api",
       "type": "belongs_to"
     },
     {
@@ -224532,6 +225159,21 @@
     {
       "from": "project:shared-frontend-util-meta",
       "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-files-api",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-files-api",
+      "to": "context:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:decabill-area-files-api",
+      "to": "feature-group:api",
       "type": "belongs_to"
     },
     {

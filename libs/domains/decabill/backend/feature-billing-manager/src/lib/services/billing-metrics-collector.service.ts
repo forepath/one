@@ -1,6 +1,7 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { parseConfiguredTenants, runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { clearGauge, setGauge, shouldCollectOtelDbMetrics } from '@forepath/shared/backend/util-otel';
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
@@ -32,7 +33,6 @@ import { VEHICLE_STATUSES } from '../vehicles/constants/vehicle.constants';
 import { VehiclesService } from '../vehicles/services/vehicles.service';
 
 import { InvoiceCreationService } from './invoice-creation.service';
-import { StoredFileRegistryService } from './stored-file-registry.service';
 
 const METER_NAME = DECABILL_METER_NAME;
 const POLL_INTERVAL_MS = 60_000;
@@ -83,7 +83,7 @@ export class BillingMetricsCollectorService implements OnModuleInit, OnModuleDes
     private readonly inventoryArticlesService: InventoryArticlesService,
     private readonly vehiclesService: VehiclesService,
     private readonly costCentersAdminService: CostCentersAdminService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly promotionsRepository: PromotionsRepository,
   ) {}
 

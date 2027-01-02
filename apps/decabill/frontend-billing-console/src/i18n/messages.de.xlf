@@ -538,10 +538,6 @@
         <source>DATEV exports</source>
         <target>DATEV-Exporte</target>
       </trans-unit>
-      <trans-unit id="featureContainer-adminFileExplorerPage" datatype="html">
-        <source>File explorer</source>
-        <target>Datei-Explorer</target>
-      </trans-unit>
       <trans-unit id="featureContainer-adminFileExplorerTitle" datatype="html">
         <source>File Explorer</source>
         <target>Datei-Explorer</target>
@@ -549,102 +545,6 @@
       <trans-unit id="featureContainer-adminFileExplorer" datatype="html">
         <source>Files</source>
         <target>Dateien</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-title" datatype="html">
-        <source>File explorer</source>
-        <target>Datei-Explorer</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-tabUnified" datatype="html">
-        <source>Unified</source>
-        <target>Vereinheitlicht</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-refresh" datatype="html">
-        <source>Refresh</source>
-        <target>Aktualisieren</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verify" datatype="html">
-        <source>Verify file</source>
-        <target>Datei prüfen</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-search" datatype="html">
-        <source>Find by document ID</source>
-        <target>Nach Dokument-ID suchen</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verifyModalTitle" datatype="html">
-        <source>Verify authenticity</source>
-        <target>Echtheit prüfen</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-searchModalTitle" datatype="html">
-        <source>Find by document ID</source>
-        <target>Nach Dokument-ID suchen</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verifyFileLabel" datatype="html">
-        <source>File to verify</source>
-        <target>Zu prüfende Datei</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verifyHint" datatype="html">
-        <source> Upload is checked in memory only and is never stored. </source>
-        <target> Der Upload wird nur im Speicher geprüft und nicht gespeichert. </target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verifySubmit" datatype="html">
-        <source>Verify</source>
-        <target>Prüfen</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-searchDocumentIdLabel" datatype="html">
-        <source>Document ID</source>
-        <target>Dokument-ID</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-searchHint" datatype="html">
-        <source> Enter the 7-character Document ID printed on the PDF, or the full 40-character hash. </source>
-        <target>Geben Sie die 7-stellige Dokument-ID ein, die auf dem PDF aufgedruckt ist, oder den vollständigen 40-stelligen Hash.</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-searchSuccess" datatype="html">
-        <source>Download started.</source>
-        <target>Download gestartet.</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-searchSubmit" datatype="html">
-        <source>Download</source>
-        <target>Herunterladen</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verifyDocumentId" datatype="html">
-        <source>Document ID</source>
-        <target>Dokument-ID</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verifyPath" datatype="html">
-        <source>Path</source>
-        <target>Pfad</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verifyTenant" datatype="html">
-        <source>Tenant</source>
-        <target>Tenant</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verdictAuthentic" datatype="html">
-        <source>Authentic. This file matches a signed registry entry.</source>
-        <target>Authentisch. Die Datei entspricht einem signierten Registry-Eintrag.</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verdictUnknown" datatype="html">
-        <source>Unknown. No matching signed file was found.</source>
-        <target>Unbekannt. Keine passende signierte Datei gefunden.</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verdictUnsigned" datatype="html">
-        <source>Digest matched a registry row, but the signature is missing or invalid.</source>
-        <target>Prüfsumme gefunden, aber Signatur fehlt oder ist ungültig.</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verdictSigningDisabled" datatype="html">
-        <source>File signing is not enabled on this deployment.</source>
-        <target>Dateisignierung ist in dieser Umgebung nicht aktiviert.</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-download" datatype="html">
-        <source>Download</source>
-        <target>Herunterladen</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-loading" datatype="html">
-        <source>Loading files...</source>
-        <target>Dateien werden geladen...</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-empty" datatype="html">
-        <source>No files</source>
-        <target>Keine Dateien</target>
       </trans-unit>
       <trans-unit id="featureAdminDatevExports-scopeTenant" datatype="html">
         <source>Tenant</source>
@@ -13094,10 +12994,6 @@
         <source>One export across all tenants</source>
         <target>Ein Export über alle Mandanten</target>
       </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-unifiedNote" datatype="html">
-        <source>Files of all tenants</source>
-        <target>Dateien aller Mandanten</target>
-      </trans-unit>
       <trans-unit id="featureAccounting-typeAsset" datatype="html">
         <source>Asset</source>
         <target>Aktiva</target>
@@ -15499,14 +15395,6 @@
         <target>Erfassung integrierter Produkte: Intervall</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-description-BILLING_CONTRIBUTOR_COLLECT_INTERVAL" datatype="html">
-        <source>How often the coordinator runs (e.g. 60000 or 1m).</source>
-        <target>Wie oft der Koordinator läuft (z. B. 60000 oder 1m).</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-STORED_FILES_BACKFILL_INTERVAL" datatype="html">
-        <source>Stored file backfill: interval</source>
-        <target>Nachträgliche Dateiablage: Intervall</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-STORED_FILES_BACKFILL_INTERVAL" datatype="html">
         <source>How often the coordinator runs (e.g. 60000 or 1m).</source>
         <target>Wie oft der Koordinator läuft (z. B. 60000 oder 1m).</target>
       </trans-unit>
@@ -31548,14 +31436,6 @@
         <source>Period</source>
         <target>Zeitraum</target>
       </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-verifyFileCardTitle" datatype="html">
-        <source>File</source>
-        <target>Datei</target>
-      </trans-unit>
-      <trans-unit id="featureAdminFileExplorer-searchDocumentCardTitle" datatype="html">
-        <source>Document</source>
-        <target>Dokument</target>
-      </trans-unit>
       <trans-unit id="featureShipmentsAdmin-carrierCostCardTitle" datatype="html">
         <source>Cost</source>
         <target>Kosten</target>
@@ -32335,22 +32215,6 @@
       <trans-unit id="featureBillingSettings-description-DOCUMENT_SIGNING_CODE_TTL_MINUTES" datatype="html">
         <source>How long an emailed confirmation code of a signer stays valid.</source>
         <target>Wie lange ein per E-Mail gesendeter Bestätigungscode eines Unterzeichners gültig bleibt.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-DOCUMENT_PLATFORM_KEY_ROTATION_DAYS" datatype="html">
-        <source>Platform seal key rotation (days)</source>
-        <target>Rotation des Plattformsiegels (Tage)</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-DOCUMENT_PLATFORM_KEY_ROTATION_DAYS" datatype="html">
-        <source>The platform seal key is replaced after this many days; retired keys keep verifying older documents.</source>
-        <target>Der Schlüssel des Plattformsiegels wird nach so vielen Tagen ersetzt; ausgemusterte Schlüssel prüfen ältere Dokumente weiterhin.</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-DOCUMENT_SIGNER_KEY_VALIDITY_DAYS" datatype="html">
-        <source>Signer key validity (days)</source>
-        <target>Gültigkeit der Unterzeichnerschlüssel (Tage)</target>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-DOCUMENT_SIGNER_KEY_VALIDITY_DAYS" datatype="html">
-        <source>A signer's personal key is renewed with the next signature after this many days.</source>
-        <target>Der persönliche Schlüssel eines Unterzeichners wird nach so vielen Tagen mit der nächsten Unterschrift erneuert.</target>
       </trans-unit>
       <trans-unit id="featureBillingActionCenter-categoryDocuments" datatype="html">
         <source>Documents</source>
@@ -33340,130 +33204,6 @@
         <source>Sign document</source>
         <target>Dokument unterschreiben</target>
       </trans-unit>
-      <trans-unit id="featureDocumentVerify-modes" datatype="html">
-        <source>Verification method</source>
-        <target>Prüfmethode</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-fileLabel" datatype="html">
-        <source>Document (PDF)</source>
-        <target>Dokument (PDF)</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-idLabel" datatype="html">
-        <source>Document ID</source>
-        <target>Dokument-ID</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-lookupNotFound" datatype="html">
-        <source>No document with this ID is registered here.</source>
-        <target>Unter dieser ID ist hier kein Dokument registriert.</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-title" datatype="html">
-        <source>Verify a document</source>
-        <target>Dokument prüfen</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-intro" datatype="html">
-        <source> Check whether a document was issued by us and has not been changed. Upload the PDF or enter the Document ID printed in its footer. </source>
-        <target> Prüfen Sie, ob ein Dokument von uns ausgestellt und seitdem nicht verändert wurde. Laden Sie das PDF hoch oder geben Sie die Dokument-ID aus der Fußzeile ein. </target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-privacy" datatype="html">
-        <source> The file is only checked, it is not stored. </source>
-        <target> Die Datei wird nur geprüft, nicht gespeichert. </target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-verifyFile" datatype="html">
-        <source>Verify</source>
-        <target>Prüfen</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-idHint" datatype="html">
-        <source> 7 characters, printed in the footer of every page and on the protocol pages. </source>
-        <target> 7 Zeichen, gedruckt in der Fußzeile jeder Seite und auf den Protokollseiten. </target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-lookup" datatype="html">
-        <source>Check</source>
-        <target>Prüfen</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-file" datatype="html">
-        <source>File</source>
-        <target>Datei</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-documentId" datatype="html">
-        <source>Document ID</source>
-        <target>Dokument-ID</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-registeredAt" datatype="html">
-        <source>Registered</source>
-        <target>Registriert</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-sha256" datatype="html">
-        <source>SHA-256</source>
-        <target>SHA-256</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-signatures" datatype="html">
-        <source>Signatures</source>
-        <target>Signaturen</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-noSignatures" datatype="html">
-        <source> The file contains no signatures. </source>
-        <target> Die Datei enthält keine Signaturen. </target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-lookupUploadHint" datatype="html">
-        <source> To check that your copy is unchanged, upload the file. </source>
-        <target> Um zu prüfen, ob Ihre Kopie unverändert ist, laden Sie die Datei hoch. </target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-verdictAuthentic" datatype="html">
-        <source>The document is authentic: it was issued here and has not been changed since.</source>
-        <target>Das Dokument ist echt: Es wurde hier ausgestellt und seitdem nicht verändert.</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-verdictModified" datatype="html">
-        <source>The document was changed after it was signed. Do not rely on its content.</source>
-        <target>Das Dokument wurde nach der Signatur verändert. Verlassen Sie sich nicht auf seinen Inhalt.</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-verdictInvalid" datatype="html">
-        <source>The signatures of the document are not valid.</source>
-        <target>Die Signaturen des Dokuments sind ungültig.</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-verdictUnknown" datatype="html">
-        <source>The document is not known here. It was not issued by this service or it is not the original file.</source>
-        <target>Das Dokument ist hier nicht bekannt. Es wurde nicht von diesem Dienst ausgestellt oder ist nicht die Originaldatei.</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-kindSeal" datatype="html">
-        <source>Seal</source>
-        <target>Siegel</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-kindSigner" datatype="html">
-        <source>Signer</source>
-        <target>Unterzeichner</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-kindOther" datatype="html">
-        <source>Other signature</source>
-        <target>Andere Signatur</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-tabFile" datatype="html">
-        <source>Upload file</source>
-        <target>Datei hochladen</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-tabId" datatype="html">
-        <source>Document ID</source>
-        <target>Dokument-ID</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-signatureValid" datatype="html">
-        <source>Valid</source>
-        <target>Gültig</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-signatureInvalid" datatype="html">
-        <source>Invalid</source>
-        <target>Ungültig</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-lookupFound" datatype="html">
-        <source>Document ID <x id="documentId" equiv-text="lookup.documentId ?? &apos;&apos;"/> is registered here (registered <x id="registeredAt" equiv-text="registered"/>).</source>
-        <target>Die Dokument-ID <x id="documentId" equiv-text="lookup.documentId ?? &apos;&apos;"/> ist hier registriert (registriert <x id="registeredAt" equiv-text="registered"/>).</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-lookupSigned" datatype="html">
-        <source>The registry entry is sealed.</source>
-        <target>Der Registereintrag ist versiegelt.</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-fileTooLarge" datatype="html">
-        <source>The file is too large to verify.</source>
-        <target>Die Datei ist zu groß für die Prüfung.</target>
-      </trans-unit>
       <trans-unit id="featureDocuments-linkedEmpty" datatype="html">
         <source>No documents linked yet.</source>
         <target>Noch keine Dokumente verknüpft.</target>
@@ -33591,10 +33331,6 @@
       <trans-unit id="featureDocumentSigning-publicPage" datatype="html">
         <source>Sign document</source>
         <target>Dokument unterschreiben</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentVerify-page" datatype="html">
-        <source>Verify document</source>
-        <target>Dokument prüfen</target>
       </trans-unit>
       <trans-unit id="featureContainer-documentsPage" datatype="html">
         <source>Documents</source>
@@ -34184,10 +33920,6 @@
         <source>Signing keys</source>
         <target>Signaturschlüssel</target>
       </trans-unit>
-      <trans-unit id="featureContainer-adminSigningKeysPage" datatype="html">
-        <source>Signing keys</source>
-        <target>Signaturschlüssel</target>
-      </trans-unit>
       <trans-unit id="featureContainer-adminSigningKeysTitle" datatype="html">
         <source>Document signing keys and root certificates</source>
         <target>Signaturschlüssel und Stammzertifikate für Dokumente</target>
@@ -34243,130 +33975,6 @@
       <trans-unit id="featureDocumentsTemplates-createCard" datatype="html">
         <source>Template</source>
         <target>Vorlage</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-active" datatype="html">
-        <source>Active</source>
-        <target>Aktiv</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-allKinds" datatype="html">
-        <source>All kinds</source>
-        <target>Alle Arten</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-colAlgorithm" datatype="html">
-        <source>Algorithm</source>
-        <target>Algorithmus</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-colCreated" datatype="html">
-        <source>Created</source>
-        <target>Erstellt</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-colFingerprint" datatype="html">
-        <source>Fingerprint</source>
-        <target>Fingerabdruck</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-colKind" datatype="html">
-        <source>Kind</source>
-        <target>Art</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-colOwner" datatype="html">
-        <source>Owner</source>
-        <target>Inhaber</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-colRetired" datatype="html">
-        <source>Retired</source>
-        <target>Außer Dienst</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-colStatus" datatype="html">
-        <source>Status</source>
-        <target>Status</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-colSubject" datatype="html">
-        <source>Subject</source>
-        <target>Antragsteller</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-colValidUntil" datatype="html">
-        <source>Valid until</source>
-        <target>Gültig bis</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-copyFingerprint" datatype="html">
-        <source>Copy fingerprint</source>
-        <target>Fingerabdruck kopieren</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-downloadFailed" datatype="html">
-        <source>The root certificates could not be downloaded.</source>
-        <target>Die Stammzertifikate konnten nicht heruntergeladen werden.</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-downloadRoots" datatype="html">
-        <source>Download root certificates</source>
-        <target>Stammzertifikate herunterladen</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-empty" datatype="html">
-        <source>No signing keys yet</source>
-        <target>Noch keine Signaturschlüssel</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-kindFilter" datatype="html">
-        <source>Kind</source>
-        <target>Art</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-kindPlatformSeal" datatype="html">
-        <source>Platform seal</source>
-        <target>Plattformsiegel</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-kindSigner" datatype="html">
-        <source>Signer</source>
-        <target>Unterzeichner</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-kindTenantCa" datatype="html">
-        <source>Tenant root</source>
-        <target>Mandanten-Stammzertifikat</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-loadFailed" datatype="html">
-        <source>The signing keys could not be loaded.</source>
-        <target>Die Signaturschlüssel konnten nicht geladen werden.</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-ownerExternal" datatype="html">
-        <source>External signer</source>
-        <target>Externer Unterzeichner</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-ownerTenant" datatype="html">
-        <source>Tenant</source>
-        <target>Mandant</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-ownerUser" datatype="html">
-        <source>Account</source>
-        <target>Konto</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-retired" datatype="html">
-        <source>Retired</source>
-        <target>Außer Dienst</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-rotate" datatype="html">
-        <source>Rotate platform key</source>
-        <target>Plattformschlüssel erneuern</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-rotateConfirm" datatype="html">
-        <source>Rotate</source>
-        <target>Erneuern</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-rotateFailed" datatype="html">
-        <source>The platform key could not be rotated.</source>
-        <target>Der Plattformschlüssel konnte nicht erneuert werden.</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-rotateMessage" datatype="html">
-        <source>The current platform seal key is retired and a new one seals all documents from now on. Documents sealed before keep verifying with the retired key.</source>
-        <target>Der aktuelle Plattformsiegel-Schlüssel wird außer Dienst gestellt und ein neuer versiegelt ab jetzt alle Dokumente. Bereits versiegelte Dokumente lassen sich weiterhin mit dem alten Schlüssel prüfen.</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-rotateTitle" datatype="html">
-        <source>Rotate the platform key?</source>
-        <target>Plattformschlüssel erneuern?</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-rotated" datatype="html">
-        <source>The platform key was rotated.</source>
-        <target>Der Plattformschlüssel wurde erneuert.</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-title" datatype="html">
-        <source>Signing keys</source>
-        <target>Signaturschlüssel</target>
       </trans-unit>
       <trans-unit id="featureDocumentsAdmin-searchParties" datatype="html">
         <source>Search parties</source>
@@ -34463,10 +34071,6 @@
       <trans-unit id="featureContainer-navGroupDocumentsTitle2" datatype="html">
         <source>Documents: documents, templates, building blocks, files, spooler and signing keys</source>
         <target>Dokumente: Dokumente, Vorlagen, Bausteine, Dateien, Spooler und Signaturschlüssel</target>
-      </trans-unit>
-      <trans-unit id="featureDocumentsSigningKeys-search" datatype="html">
-        <source>Search name, fingerprint or serial</source>
-        <target>Name, Fingerabdruck oder Seriennummer suchen</target>
       </trans-unit>
       <trans-unit id="featureDocumentsEditor-blockTypeCard" datatype="html">
         <source>Block type</source>

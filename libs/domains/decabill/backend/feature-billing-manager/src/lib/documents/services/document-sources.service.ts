@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
+import { FILES_API, type FilesApi, type StoredFileRecord } from '@decabill/files-api';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, Injectable, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+import { BadRequestException, Inject, Injectable, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
 import {
   PDFArray,
   PDFDict,
@@ -15,10 +15,7 @@ import {
   type PDFObject,
   type PDFPage,
 } from 'pdf-lib';
-import { In, Repository } from 'typeorm';
 
-import { StoredFileEntity } from '../../entities/stored-file.entity';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import { DOCUMENT_UPLOAD_MAX_BYTES, DocumentFieldType } from '../constants/document.constants';
 import type { PdfFieldDefinition } from '../utils/document-definition.types';
 
@@ -130,8 +127,7 @@ export class DocumentSourcesService {
 
   constructor(
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
-    @InjectRepository(StoredFileEntity) private readonly storedFiles: Repository<StoredFileEntity>,
+    @Inject(FILES_API) private readonly storedFiles: FilesApi,
   ) {}
 
   async upload(file: UploadedDocumentSourceFile | undefined): Promise<DocumentSourceUploadResult> {
@@ -155,7 +151,7 @@ export class DocumentSourcesService {
 
     await this.fileStorage.writeFile(FileStorageScope.documentSources, storageKey, content);
 
-    const stored = await this.storedFileRegistry.registerFromBuffer({
+    const stored = await this.storedFiles.registerFromBuffer({
       tenantId,
       scope: FileStorageScope.documentSources,
       storageKey,
@@ -236,9 +232,10 @@ export class DocumentSourcesService {
   }
 
   /** The stored file row of a source PDF of the current tenant (404 otherwise). */
-  async findSourceOrThrow(storedFileId: string): Promise<StoredFileEntity> {
-    const row = await this.storedFiles.findOne({
-      where: { id: storedFileId, tenantId: getTenantIdOrDefault(), scope: In([...SOURCE_SCOPES]) },
+  async findSourceOrThrow(storedFileId: string): Promise<StoredFileRecord> {
+    const row = await this.storedFiles.findById(storedFileId, {
+      scopes: SOURCE_SCOPES,
+      tenantId: getTenantIdOrDefault(),
     });
 
     if (!row || !row.contentSha256) {

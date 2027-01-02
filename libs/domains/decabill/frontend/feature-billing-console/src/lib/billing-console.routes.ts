@@ -25,7 +25,6 @@ import {
   AdminEmployeeProfilesFacade,
   AdminSupplierInvoiceManagerFacade,
   AdminDatevExportsFacade,
-  AdminFileManagerFacade,
   InventoryFacade,
   inventoryReducer,
   loadInventoryWarehouses$,
@@ -148,7 +147,6 @@ import {
   updateManualInvoice$,
   adminBillingReducer,
   adminDatevExportsReducer,
-  adminFileManagerReducer,
   billingCapabilitiesReducer,
   billNow$,
   loadAdminAuditLogs$,
@@ -321,12 +319,6 @@ import {
   pollQueuedDatevExports$,
   expireQueuedDatevExports$,
   downloadDatevExport$,
-  listAdminFileManagerDirectory$,
-  refreshAdminFileManager$,
-  downloadAdminFileManagerFile$,
-  downloadAdminFileManagerArchive$,
-  downloadAdminFileManagerByDocumentId$,
-  verifyAdminFileManagerFile$,
   ProjectsFacade,
   projectsReducer,
   loadProjects$,
@@ -387,10 +379,6 @@ import {
   loadDocuments$,
   loadDocumentDetail$,
   reloadDocumentsAfterSigning$,
-  DocumentVerificationFacade,
-  documentVerificationReducer,
-  verifyDocumentFile$,
-  lookupDocumentId$,
   loadPublicWithdrawalAddressee$,
   requestPublicWithdrawal$,
   verifyPublicWithdrawalCode$,
@@ -623,19 +611,6 @@ export function createBillingConsoleRoutes(areaRoutes: Route[], contributorUis: 
             ),
           title: () => buildPageTitle($localize`:@@featureDocumentSigning-publicPage:Sign document`),
           providers: [provideFpcControlSize('md')],
-        },
-        {
-          // Public verification of issued documents (upload or Document ID; `?documentId=` from the protocol QR code).
-          path: 'verify',
-          loadComponent: () =>
-            import('./documents/verify-page/verify-page.component').then((m) => m.DocumentVerifyPageComponent),
-          title: () => buildPageTitle($localize`:@@featureDocumentVerify-page:Verify document`),
-          providers: [
-            provideFpcControlSize('md'),
-            DocumentVerificationFacade,
-            provideState('documentVerification', documentVerificationReducer),
-            provideEffects({ verifyDocumentFile$, lookupDocumentId$ }),
-          ],
         },
         {
           path: 'dashboard',
@@ -968,17 +943,6 @@ export function createBillingConsoleRoutes(areaRoutes: Route[], contributorUis: 
                     ),
                   data: { [ADMIN_DOCUMENTS_SECTION_KEY]: 'building-blocks' },
                   title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentBlocksPage:Building blocks`),
-                },
-                {
-                  // Document signing PKI of the tenant (admins only, like the backend).
-                  path: 'signing-keys',
-                  pathMatch: 'full',
-                  canActivate: [adminOnlyGuard],
-                  loadComponent: () =>
-                    import('./documents/admin/admin-signing-keys-page/admin-signing-keys-page.component').then(
-                      (m) => m.AdminSigningKeysPageComponent,
-                    ),
-                  title: () => buildPageTitle($localize`:@@featureContainer-adminSigningKeysPage:Signing keys`),
                 },
                 {
                   path: 'templates/:id',
@@ -1494,15 +1458,6 @@ export function createBillingConsoleRoutes(areaRoutes: Route[], contributorUis: 
               title: () => buildPageTitle($localize`:@@featureContainer-adminDatevExportsPage:DATEV exports`),
             },
             {
-              path: 'file-explorer',
-              canActivate: [authGuard, billingAdminGuard],
-              loadComponent: () =>
-                import('./admin-file-manager-page/admin-file-manager-page.component').then(
-                  (m) => m.AdminFileManagerPageComponent,
-                ),
-              title: () => buildPageTitle($localize`:@@featureContainer-adminFileExplorerPage:File explorer`),
-            },
-            {
               path: 'spooler',
               canActivate: [authGuard, billingAdminGuard],
               loadComponent: () =>
@@ -1579,7 +1534,6 @@ export function createBillingConsoleRoutes(areaRoutes: Route[], contributorUis: 
         InvoicesFacade,
         AdminBillingFacade,
         AdminDatevExportsFacade,
-        AdminFileManagerFacade,
         BillingCapabilitiesFacade,
         ContributorNavigationFacade,
         CustomerServicesFacade,
@@ -1624,7 +1578,6 @@ export function createBillingConsoleRoutes(areaRoutes: Route[], contributorUis: 
         provideState(CONTRIBUTOR_NAVIGATION_FEATURE_KEY, contributorNavigationReducer),
         provideState(CUSTOMER_SERVICES_FEATURE_KEY, customerServicesReducer),
         provideState('adminDatevExports', adminDatevExportsReducer),
-        provideState('adminFileManager', adminFileManagerReducer),
         provideState('adminInvoiceManager', adminInvoiceManagerReducer),
         provideState('adminCustomerProfiles', adminCustomerProfilesReducer),
         provideState('adminSupplierProfiles', adminSupplierProfilesReducer),
@@ -1858,12 +1811,6 @@ export function createBillingConsoleRoutes(areaRoutes: Route[], contributorUis: 
           pollQueuedDatevExports$,
           expireQueuedDatevExports$,
           downloadDatevExport$,
-          listAdminFileManagerDirectory$,
-          refreshAdminFileManager$,
-          downloadAdminFileManagerFile$,
-          downloadAdminFileManagerArchive$,
-          downloadAdminFileManagerByDocumentId$,
-          verifyAdminFileManagerFile$,
           createAdminCustomerProfile$,
           updateAdminCustomerProfile$,
           deleteAdminCustomerProfile$,

@@ -1,3 +1,5 @@
+import { FILES_API, type FilesApi } from '@decabill/files-api';
+import { SIGNING_API, type SigningApi } from '@decabill/signing-api';
 import { getTenantIdOrDefault, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
@@ -8,7 +10,7 @@ import {
   isValidGtin,
   renderBarcodeSvg,
 } from '@forepath/shared/shared/util-barcode';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
 import {
@@ -19,8 +21,6 @@ import {
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
-import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
-import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
 import { loadInventoryMovementPdfTemplate } from '../../templates/inventory-movement-pdf-template.loader';
 import {
   INVENTORY_MOVEMENT_DOCUMENT,
@@ -142,11 +142,11 @@ export class InventoryMovementPdfService {
   constructor(
     private readonly htmlRenderer: InvoicePdfHtmlRendererService,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
     private readonly outputLanguage: BillingOutputLanguageService,
     @Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService,
-    @Optional() private readonly platformSeal?: PlatformPdfSealService,
+    @Optional() @Inject(SIGNING_API) private readonly platformSeal?: SigningApi<Buffer>,
   ) {}
 
   /** View model in the movement's frozen language (legacy movements without one are English). */

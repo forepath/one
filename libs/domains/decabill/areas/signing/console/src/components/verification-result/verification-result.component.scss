@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+.verification-result__hash {
+  word-break: break-all;
+}
+
+// No outcome yet: no empty space above the actions.
+.verification-result__results:empty {
+  display: none;
+}

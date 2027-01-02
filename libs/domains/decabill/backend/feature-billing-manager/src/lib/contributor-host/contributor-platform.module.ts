@@ -1,3 +1,4 @@
+import { FILE_LOCATIONS } from '@decabill/files-api';
 import {
   ADDON_CATALOG,
   ADDON_MODULES,
@@ -13,6 +14,7 @@ import {
   DNS_ZONES,
   EVENTS,
   METRIC_SAMPLES,
+  ISSUER,
   NODE_EXECUTION,
   NOTICES,
   PLANS,
@@ -22,6 +24,7 @@ import {
   SUBSCRIPTION_ADDONS,
   SUBSCRIPTIONS,
   USERS,
+  TENANT_VIEWS,
 } from '@forepath/decabill/backend/util-contributor-host';
 import { UserEntity, UsersRepository } from '@forepath/identity/backend';
 import type { AreaToken } from '@forepath/shared/shared/util-contributor-contract';
@@ -69,9 +72,13 @@ import { AddonOfferingService } from '../services/addon-offering.service';
 import { AddonRuntimeGuardService } from '../services/addon-runtime-guard.service';
 import { BillingAuditLogService } from '../services/billing-audit-log.service';
 import { NodeExecutionService } from '../services/node-execution.service';
+import { TenantsGlobalViewsConfigService } from '../services/tenants-global-views-config.service';
 
 import { ContributorEventsService } from './contributor-events.service';
+import { FileLocationsService } from './file-locations/file-locations.service';
+import { IssuerService } from './issuer.service';
 import { PortClaimsService } from './port-claims.service';
+import { TenantViewsService } from './tenant-views.service';
 
 /** The compiler checks that the service offers everything that the host API promises. */
 const offer = <T>(token: AreaToken<T>, service: Type<T>): ExistingProvider => ({
@@ -102,6 +109,9 @@ const PLATFORM = [
   offer(USERS, UsersRepository),
   offer(PORT_CLAIMS, PortClaimsService),
   offer(METRIC_SAMPLES, MetricSamplesService),
+  offer(TENANT_VIEWS, TenantViewsService),
+  offer(ISSUER, IssuerService),
+  offer(FILE_LOCATIONS, FileLocationsService),
 ];
 
 /** The side of the host API that contributors inject. They only see the tokens, never the classes behind them. */
@@ -145,12 +155,16 @@ const PLATFORM = [
     DunningConfigService,
     ReservedHostnamesRepository,
     MetricSamplesService,
+    FileLocationsService,
+    IssuerService,
     ScriptsRepository,
     ServicePlanDnsZonesRepository,
     ServicePlansRepository,
     SubscriptionAddonsRepository,
     SubscriptionItemsRepository,
     SubscriptionsRepository,
+    TenantsGlobalViewsConfigService,
+    TenantViewsService,
     UsersRepository,
     ...PLATFORM,
   ],

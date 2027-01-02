@@ -29,13 +29,12 @@ async function pdfWithSignatureField(pages = 2): Promise<Buffer> {
 
 describe('DocumentSourcesService', () => {
   const fileStorage = { writeFile: jest.fn(), readFile: jest.fn() };
-  const registry = { registerFromBuffer: jest.fn() };
-  const storedFiles = { findOne: jest.fn() };
-  const service = new DocumentSourcesService(fileStorage as never, registry as never, storedFiles as never);
+  const storedFiles = { registerFromBuffer: jest.fn(), findById: jest.fn() };
+  const service = new DocumentSourcesService(fileStorage as never, storedFiles as never);
 
   beforeEach(() => {
     jest.clearAllMocks();
-    registry.registerFromBuffer.mockResolvedValue({ id: 'stored-1' });
+    storedFiles.registerFromBuffer.mockResolvedValue({ id: 'stored-1' });
   });
 
   it('rewrites the PDF without form widgets, archives it and suggests signature fields', async () => {
@@ -54,7 +53,7 @@ describe('DocumentSourcesService', () => {
 
     expect(scope).toBe(FileStorageScope.documentSources);
     expect(key).toMatch(/^default\/\d{4}\/[0-9a-f-]{36}\.pdf$/);
-    expect(registry.registerFromBuffer).toHaveBeenCalledWith(
+    expect(storedFiles.registerFromBuffer).toHaveBeenCalledWith(
       expect.objectContaining({ scope: FileStorageScope.documentSources, storageKey: key, content }),
     );
 
@@ -84,15 +83,16 @@ describe('DocumentSourcesService', () => {
   });
 
   it('serves sources of the tenant only and checks page counts', async () => {
-    storedFiles.findOne.mockResolvedValue(null);
+    storedFiles.findById.mockResolvedValue(null);
     await expect(service.read('foreign')).rejects.toThrow(NotFoundException);
-    expect(storedFiles.findOne).toHaveBeenCalledWith({
-      where: expect.objectContaining({ id: 'foreign', tenantId: 'default' }),
+    expect(storedFiles.findById).toHaveBeenCalledWith('foreign', {
+      scopes: expect.arrayContaining([FileStorageScope.documentSources]),
+      tenantId: 'default',
     });
 
     const pdf = await pdfWithSignatureField(3);
 
-    storedFiles.findOne.mockResolvedValue({
+    storedFiles.findById.mockResolvedValue({
       id: 'src-1',
       scope: FileStorageScope.documentSources,
       storageKey: 'default/2026/x.pdf',
@@ -109,7 +109,7 @@ describe('DocumentSourcesService', () => {
     // The page count is cached per stored file.
     expect(fileStorage.readFile).toHaveBeenCalledTimes(1);
 
-    storedFiles.findOne.mockResolvedValue(null);
+    storedFiles.findById.mockResolvedValue(null);
     await expect(service.validateSources([{ blockId: 'p3', storedFileId: 'gone', pageCount: 1 }])).resolves.toEqual([
       'block "p3": uploaded PDF not found',
     ]);

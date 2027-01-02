@@ -1,0 +1,29 @@
+{
+  "name": "@decabill/signing",
+  "version": "0.0.1",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@decabill/files-api": "0.0.1",
+    "@decabill/signing-api": "0.0.1",
+    "@forepath/decabill/backend/util-contributor-host": "0.0.1",
+    "@forepath/shared/backend/util-access": "0.0.1",
+    "@forepath/shared/backend/util-contributors": "0.0.1",
+    "@forepath/shared/backend/util-http-context": "0.0.1",
+    "@forepath/shared/backend/util-live": "0.0.1",
+    "@forepath/shared/backend/util-settings-overrides": "0.0.1",
+    "@nestjs/common": "11.2.11",
+    "@nestjs/platform-express": "11.2.11",
+    "@nestjs/throttler": "6.8.0",
+    "@nestjs/typeorm": "11.0.3",
+    "@peculiar/x509": "1.14.3",
+    "@shared/backend/util-crypto": "0.0.1",
+    "asn1js": "3.1.0",
+    "pdf-lib": "1.17.1",
+    "pkijs": "3.4.3",
+    "typeorm": "1.1.3"
+  }
+}

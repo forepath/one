@@ -222,3 +222,17 @@ export interface MetricSamplesApi {
     to: Date,
   ): Promise<MetricChart[] | null>;
 }
+
+/** Who may look at the data of other tenants. */
+export interface TenantViewsApi {
+  /** Whether people of this tenant may see all tenants. */
+  isGlobalViewsAllowed(tenantId: string): boolean;
+  /** The tenant to show: the wished one if that is allowed, and without a wish the tenant of the request. */
+  resolveViewTenant(viewTenantId?: string | null): string;
+}
+
+/** The company that the current tenant is. */
+export interface IssuerApi {
+  /** `null` while no name is set. */
+  findIssuerName(): string | null;
+}

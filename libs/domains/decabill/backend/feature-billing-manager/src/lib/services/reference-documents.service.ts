@@ -1,10 +1,12 @@
 import { randomUUID } from 'crypto';
 
+import { FILES_API, type FilesApi } from '@decabill/files-api';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
   Optional,
@@ -28,7 +30,6 @@ import { sniffAttachmentType } from '../vehicles/services/vehicle-accidents.serv
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { CustomerReferencesService } from './customer-references.service';
-import { StoredFileRegistryService } from './stored-file-registry.service';
 
 /** Uploaded file (multer memory storage). */
 export interface UploadedReferenceDocumentFile {
@@ -103,7 +104,7 @@ export class ReferenceDocumentsService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly fileStorage: FileStorageService,
-    private readonly storedFileRegistry: StoredFileRegistryService,
+    @Inject(FILES_API) private readonly storedFileRegistry: FilesApi,
     private readonly auditLog: BillingAuditLogService,
     private readonly customerReferences: CustomerReferencesService,
     @Optional() private readonly publisher?: BillingNotificationPublisher,
