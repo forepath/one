@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-02T17:03:16.056Z",
+  "generatedAt": "2027-01-02T18:02:14.780Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -4952,6 +4952,28 @@
       "attrs": {
         "name": "shared-frontend-util-access",
         "root": "libs/domains/shared/frontend/util-access",
+        "tags": [
+          "domain:shared",
+          "scope:frontend",
+          "type:util",
+          "license:agpl"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "frontend",
+        "featureGroup": "util"
+      }
+    },
+    {
+      "id": "project:shared-frontend-util-monaco",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-frontend-util-monaco",
+        "root": "libs/domains/shared/frontend/util-monaco",
         "tags": [
           "domain:shared",
           "scope:frontend",
@@ -32183,6 +32205,24 @@
         "path": "libs/domains/shared/frontend/util-access/README.md",
         "languageOrKind": "md",
         "projectName": "shared-frontend-util-access"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/util-monaco/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/util-monaco/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-frontend-util-monaco"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/util-monaco/src/lib/monaco-loader.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/util-monaco/src/lib/monaco-loader.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-frontend-util-monaco"
       }
     },
     {
@@ -89913,6 +89953,11 @@
     },
     {
       "from": "project:agenstra-frontend-feature-agent-console",
+      "to": "project:shared-frontend-util-monaco",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-feature-agent-console",
       "to": "project:agenstra-area-containers-api",
       "type": "depends_on"
     },
@@ -91534,6 +91579,11 @@
     {
       "from": "project:shared-backend-feature-updates",
       "to": "project:shared-backend-util-redis-cache",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-ui-code-editor",
+      "to": "project:shared-frontend-util-monaco",
       "type": "depends_on"
     },
     {
@@ -110044,6 +110094,16 @@
     {
       "from": "project:shared-frontend-util-access",
       "to": "file:libs/domains/shared/frontend/util-access/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-util-monaco",
+      "to": "file:libs/domains/shared/frontend/util-monaco/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-util-monaco",
+      "to": "file:libs/domains/shared/frontend/util-monaco/src/lib/monaco-loader.service.ts",
       "type": "contains"
     },
     {
@@ -249508,6 +249568,21 @@
     },
     {
       "from": "project:shared-frontend-util-access",
+      "to": "feature-group:util",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-monaco",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-monaco",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-util-monaco",
       "to": "feature-group:util",
       "type": "belongs_to"
     },

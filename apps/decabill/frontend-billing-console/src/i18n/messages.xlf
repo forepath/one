@@ -28832,6 +28832,15 @@
       <trans-unit id="packages-pagesOutdated" datatype="html">
         <source>Its pages do not fit this version of the console. Install a newer version of the package.</source>
       </trans-unit>
+      <trans-unit id="featureEditor-loadFailed" datatype="html">
+        <source>The editor could not be loaded.</source>
+      </trans-unit>
+      <trans-unit id="featureEditor-loadRetry" datatype="html">
+        <source>Try again</source>
+      </trans-unit>
+      <trans-unit id="featureEditor-loading" datatype="html">
+        <source>Loading editor...</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

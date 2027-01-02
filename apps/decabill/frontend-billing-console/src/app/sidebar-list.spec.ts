@@ -24,8 +24,6 @@ import { createAppRoutes } from './app.routes';
 jest.mock('i18n-iso-countries/langs/en.json', () => ({ locale: 'en', countries: {} }), { virtual: true });
 
 // Jest cannot load the bundle of the editor.
-jest.mock('monaco-editor', () => ({ editor: { setModelLanguage: jest.fn() } }));
-
 const LIST = join(__dirname, '../../sidebar-list.txt');
 
 interface Viewer {

@@ -12,10 +12,14 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { FpcButtonComponent, FpcButtonGroupComponent } from '@forepath/shared/frontend/ui-components';
+import {
+  FpcButtonComponent,
+  FpcButtonGroupComponent,
+  FpcEmptyStateComponent,
+} from '@forepath/shared/frontend/ui-components';
+import { MonacoLoaderService } from '@forepath/shared/frontend/util-monaco';
 import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import type { editor } from 'monaco-editor';
-import * as monaco from 'monaco-editor';
 import { MonacoEditorModule } from 'ngx-monaco-editor-v2';
 
 /** A line to bring into view. Another `nonce` shows the same line again. */
@@ -37,14 +41,14 @@ const SUGGESTIONS_ON = {
 
 /**
  * Editor for code and configuration files with line numbers, highlighting and undo. It follows the light and dark theme.
- * The page needs `provideMonacoEditor()` in its route.
+ * The editor itself is fetched when the first one is shown. The page needs `provideMonacoEditor()` in its route.
  *
  * Slot: `[fpcCodeEditorActions]` = buttons on the right of the toolbar.
  */
 @Component({
   selector: 'fpc-code-editor',
   standalone: true,
-  imports: [FpcButtonComponent, FpcButtonGroupComponent, MonacoEditorModule],
+  imports: [FpcButtonComponent, FpcButtonGroupComponent, FpcEmptyStateComponent, MonacoEditorModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   exportAs: 'fpcCodeEditor',
   host: { class: 'fpc-code-editor', '[class.fpc-code-editor--framed]': 'framed()', '[style.height]': 'height()' },
@@ -54,6 +58,7 @@ const SUGGESTIONS_ON = {
 export class FpcCodeEditorComponent {
   private readonly zone = inject(NgZone);
   private readonly theme = inject(ThemeService);
+  protected readonly loader = inject(MonacoLoaderService);
 
   readonly value = input('');
   readonly language = input('plaintext');
@@ -69,6 +74,9 @@ export class FpcCodeEditorComponent {
   readonly revealLine = input<FpcRevealLine | null>(null);
   readonly undoLabel = input('Undo (Ctrl+Z)');
   readonly redoLabel = input('Redo (Ctrl+Y)');
+  readonly loadingLabel = input('Loading editor...');
+  readonly loadFailedLabel = input('The editor could not be loaded.');
+  readonly retryLabel = input('Try again');
 
   /** What a person has typed. Texts set from outside are not reported. */
   readonly valueChange = output<string>();
@@ -94,14 +102,16 @@ export class FpcCodeEditorComponent {
   }));
 
   constructor() {
+    this.loader.load();
+
     effect(() => {
-      if (this.instance()) monaco.editor.setTheme(this.themeName());
+      if (this.instance()) this.loader.monaco()?.editor.setTheme(this.themeName());
     });
 
     effect(() => {
       const model = this.instance()?.getModel();
 
-      if (model) monaco.editor.setModelLanguage(model, this.language());
+      if (model) this.loader.monaco()?.editor.setModelLanguage(model, this.language());
     });
 
     effect(() => {

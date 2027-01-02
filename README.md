@@ -366,6 +366,7 @@ Whoever changes these parts and offers them to others, also over a network, has 
 - [`libs/domains/shared/frontend/util-loading-indicator`](./libs/domains/shared/frontend/util-loading-indicator/) ([LICENSE](./libs/domains/shared/frontend/util-loading-indicator/LICENSE))
 - [`libs/domains/shared/frontend/util-meta`](./libs/domains/shared/frontend/util-meta/) ([LICENSE](./libs/domains/shared/frontend/util-meta/LICENSE))
 - [`libs/domains/shared/frontend/util-modal-flow`](./libs/domains/shared/frontend/util-modal-flow/) ([LICENSE](./libs/domains/shared/frontend/util-modal-flow/LICENSE))
+- [`libs/domains/shared/frontend/util-monaco`](./libs/domains/shared/frontend/util-monaco/) ([LICENSE](./libs/domains/shared/frontend/util-monaco/LICENSE))
 - [`libs/domains/shared/frontend/util-number-input`](./libs/domains/shared/frontend/util-number-input/) ([LICENSE](./libs/domains/shared/frontend/util-number-input/LICENSE))
 - [`libs/domains/shared/frontend/util-provisioning-geography`](./libs/domains/shared/frontend/util-provisioning-geography/) ([LICENSE](./libs/domains/shared/frontend/util-provisioning-geography/LICENSE))
 - [`libs/domains/shared/frontend/util-runtime-config-server`](./libs/domains/shared/frontend/util-runtime-config-server/) ([LICENSE](./libs/domains/shared/frontend/util-runtime-config-server/LICENSE))

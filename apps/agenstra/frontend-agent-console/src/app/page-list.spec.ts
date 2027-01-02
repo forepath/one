@@ -8,8 +8,6 @@ import { ContributorInjectorsService } from '@forepath/shared/frontend/util-cont
 import { createAppRoutes } from './app.routes';
 
 // Jest cannot load the bundle of the editor.
-jest.mock('monaco-editor', () => ({ editor: { setModelLanguage: jest.fn() } }));
-
 const LIST = join(__dirname, '../../page-list.txt');
 
 describe('pages of the console', () => {

@@ -16,7 +16,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { VcsFacade } from '@forepath/agenstra/frontend/data-access-agent-console';
-import { FpcButtonComponent, FpcSpinnerComponent } from '@forepath/shared/frontend/ui-components';
+import {
+  FpcButtonComponent,
+  FpcEmptyStateComponent,
+  FpcSpinnerComponent,
+} from '@forepath/shared/frontend/ui-components';
+import { MonacoLoaderService } from '@forepath/shared/frontend/util-monaco';
 import { ThemeService } from '@forepath/shared/frontend/util-theme';
 import type { editor } from 'monaco-editor';
 

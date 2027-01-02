@@ -38072,6 +38072,18 @@
         <source>Its pages do not fit this version of the console. Install a newer version of the package.</source>
         <target>Seine Seiten passen nicht zu dieser Version der Konsole. Installieren Sie eine neuere Version des Pakets.</target>
       </trans-unit>
+      <trans-unit id="featureEditor-loadFailed" datatype="html">
+        <source>The editor could not be loaded.</source>
+        <target>Der Editor konnte nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureEditor-loadRetry" datatype="html">
+        <source>Try again</source>
+        <target>Erneut versuchen</target>
+      </trans-unit>
+      <trans-unit id="featureEditor-loading" datatype="html">
+        <source>Loading editor...</source>
+        <target>Editor wird geladen...</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -14,5 +14,15 @@
   </div>
 }
 <div class="fpc-code-editor__text d-flex flex-column flex-grow-1 overflow-hidden">
-  <ngx-monaco-editor class="flex-grow-1" [options]="options()" (onInit)="onInit($event)" />
+  @if (loader.state() === 'ready') {
+    <ngx-monaco-editor class="flex-grow-1" [options]="options()" (onInit)="onInit($event)" />
+  } @else if (loader.state() === 'failed') {
+    <fpc-empty-state class="flex-grow-1 min-h-0" icon="exclamation-triangle" size="sm" [message]="loadFailedLabel()">
+      <fpc-button fpcEmptyStateActions size="sm" variant="secondary" (clicked)="loader.load()">
+        {{ retryLabel() }}
+      </fpc-button>
+    </fpc-empty-state>
+  } @else {
+    <fpc-empty-state class="flex-grow-1 min-h-0" loading size="sm" [title]="loadingLabel()" />
+  }
 </div>

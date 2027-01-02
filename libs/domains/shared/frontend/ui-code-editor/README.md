@@ -1,7 +1,8 @@
 # shared-frontend-ui-code-editor
 
-Editor for code and configuration files: `fpc-code-editor`. The library brings Monaco, so only pages that need an editor
-load it. Those pages need `provideMonacoEditor()` in their route and the worker files in the application (see the target
+Editor for code and configuration files: `fpc-code-editor`. Monaco is fetched when the first editor is
+shown (`util-monaco`), never with the page. Until then the editor shows a placeholder, and after a failure a button to
+try again. Pages with an editor need `provideMonacoEditor()` in their route and the worker files in the application (see the target
 `stage-monaco-assets`).
 
 ```html
@@ -10,4 +11,4 @@ load it. Those pages need `provideMonacoEditor()` in their route and the worker 
 
 - `documentId` names the text, such as the path of a file. With a new name the undo steps start anew.
 - `revealLine` brings a line into view, `suggestions` completes words, `readOnly` forbids changes.
-- `undoLabel` and `redoLabel` are the texts of the buttons. Further buttons go into `[fpcCodeEditorActions]`.
+- `undoLabel`, `redoLabel`, `loadingLabel`, `loadFailedLabel` and `retryLabel` are the texts. Further buttons go into `[fpcCodeEditorActions]`.

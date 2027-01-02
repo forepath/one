@@ -38,7 +38,7 @@
     "constant outside constants/": 39,
     "file too long": 31,
     "helper not named .utils.ts": 8,
-    "missing test": 20,
+    "missing test": 18,
     "old @Input or @Output": 23
   },
   "libs/domains/agenstra/frontend/feature-landingpage": {
