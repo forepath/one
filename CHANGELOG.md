@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [6.4.1](https://github.com/forepath/one/compare/v6.4.0...v6.4.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **decabill:** dns addon visibility conditions ([#875](https://github.com/forepath/one/issues/875)) ([bc344e9](https://github.com/forepath/one/commit/bc344e94746482d7f7ca493f40ed9c092c6f1a6c))
+* **decabill:** plan instance size selection ([#876](https://github.com/forepath/one/issues/876)) ([ad8ba1e](https://github.com/forepath/one/commit/ad8ba1e5d20575a2d03f415e260ed24c5ac06d7a))
+
 ## [6.4.0](https://github.com/forepath/one/compare/v6.3.0...v6.4.0) (2027-01-01)
 
 
