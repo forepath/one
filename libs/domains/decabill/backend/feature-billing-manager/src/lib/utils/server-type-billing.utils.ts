@@ -44,8 +44,8 @@ export function isUsablePrice(price: number | null | undefined): price is number
 }
 
 /**
- * Resolves the lowest monthly infrastructure price (EUR) across allowed server types. Types whose price is unavailable
- * (no exchange rate) are left out.
+ * Resolves the lowest monthly infrastructure price (EUR) across allowed server types (empty = every type). Types whose
+ * price is unavailable (no exchange rate) are left out.
  */
 export async function resolveLowestServerTypePriceMonthly(
   providerServerTypesService: ProviderServerTypesService,
@@ -54,7 +54,7 @@ export async function resolveLowestServerTypePriceMonthly(
   providerDefaults?: Record<string, string>,
   options?: ServerTypeCatalogOptions,
 ): Promise<number | null> {
-  if (!providerId?.trim() || !Array.isArray(allowedServerTypes) || allowedServerTypes.length === 0) {
+  if (!providerId?.trim()) {
     return null;
   }
 
@@ -65,7 +65,7 @@ export async function resolveLowestServerTypePriceMonthly(
   let lowest: number | null = null;
 
   for (const st of types) {
-    if (!allowed.has(st.id) || st.priceUnavailable || !isUsablePrice(st.priceMonthly)) continue;
+    if ((allowed.size > 0 && !allowed.has(st.id)) || st.priceUnavailable || !isUsablePrice(st.priceMonthly)) continue;
 
     if (lowest === null || st.priceMonthly < lowest) {
       lowest = st.priceMonthly;

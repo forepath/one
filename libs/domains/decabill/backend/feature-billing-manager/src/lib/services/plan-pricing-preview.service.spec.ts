@@ -43,7 +43,7 @@ describe('PlanPricingPreviewService first period', () => {
       { resolveForUser: jest.fn().mockResolvedValue({}) } as never,
       { findByIdOrThrow: jest.fn().mockResolvedValue(plan) } as never,
       {} as never,
-      { monthlyBase: jest.fn() } as never,
+      { assertServerTypeOffered: jest.fn(), monthlyBase: jest.fn() } as never,
       {} as never,
       {
         currencyForUser: jest.fn().mockResolvedValue(currency),
@@ -86,7 +86,7 @@ describe('PlanPricingPreviewService without a customer', () => {
       { resolveForUser, resolveIssuerDefault: jest.fn().mockResolvedValue({}) } as never,
       { findByIdOrThrow: jest.fn().mockResolvedValue(plan) } as never,
       {} as never,
-      { monthlyBase: jest.fn() } as never,
+      { assertServerTypeOffered: jest.fn(), monthlyBase: jest.fn() } as never,
       {} as never,
       {
         currencyForUser,
@@ -118,7 +118,7 @@ describe('PlanPricingPreviewService base price', () => {
     const monthlyBase = jest.fn().mockResolvedValue(6);
     const service = Object.assign(Object.create(PlanPricingPreviewService.prototype), {
       serviceTypesRepository: { findByIdOrThrow: async () => ({ provider: 'hetzner', providerDefaults: {} }) },
-      planPrices: { monthlyBase },
+      planPrices: { monthlyBase, assertServerTypeOffered: jest.fn() },
     });
 
     await expect(service.infrastructurePrice(plan, { serverType: ' cx33 ', region: 'sin' })).resolves.toMatchObject({
@@ -162,7 +162,7 @@ describe('PlanPricingPreviewService base price', () => {
           providerDefaults: { PLATFORM: 'token' },
         }),
       } as never,
-      { monthlyBase } as never,
+      { monthlyBase, assertServerTypeOffered: jest.fn() } as never,
       {
         orderProviderSupportsAddons: jest.fn().mockResolvedValue(true),
         resolveOrderAddonSelection: jest.fn().mockResolvedValue({ compatible: [], incompatible: [] }),

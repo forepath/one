@@ -24,7 +24,7 @@ The option needs a service type whose provider supports customer cloud accounts 
 
 Customers can use every provider the plan allows (`allowedProviders`) with their own account. The platform needs no credentials for it: server types, regions, OS images, availability and prices are read with the credentials of the chosen account. To offer your own infrastructure on fewer providers than customer accounts, allow all providers on the plan and configure platform credentials only for yours.
 
-The public price calculator knows no account. It offers providers without platform credentials for own accounts when the price does not depend on the server: `customerCloudPricingMode: custom`, or a plan with a fixed price (no daily recalculation and no server type selection). For plans that charge the server type price, choose `custom` prices to offer every provider there too.
+The public price calculator knows no account. It offers providers without platform credentials for own accounts, but cannot list their server types: it shows the default type of the plan (if one is set for the provider) and refers to the order, which offers every allowed type (`serverTypesAtOrder`). When the price depends on the server type, the price follows in the order as well (`priceAtOrder`). With `customerCloudPricingMode: custom`, or a fixed price (no daily recalculation and no server type selection), the calculator shows a price for every provider.
 
 ## Pricing
 

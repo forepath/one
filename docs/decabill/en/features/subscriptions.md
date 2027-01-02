@@ -106,7 +106,7 @@ When `allowCustomerLocationSelection` is true on the plan and the provider schem
 
 ### Customer Server Type
 
-When `allowCustomerServerTypeSelection` is true on the plan, customers may pass `serverType` in `requestedConfig` if the value is listed in `allowedServerTypes`. Otherwise `serverType` is stripped before merge. The chosen type’s infrastructure price is stored in `configSnapshot.billingBasePrice` for billing.
+When `allowCustomerServerTypeSelection` is true on the plan, customers may pass `serverType` in `requestedConfig` if the value is listed in `allowedServerTypes` (empty = every server type of the provider). Without the flag `serverType` is stripped before merge. The chosen type’s infrastructure price is stored in `configSnapshot.billingBasePrice` for billing.
 
 ### Customer Operating System
 

@@ -32,7 +32,7 @@ Zeitplan (wenn aktiviert): Cron `BILLING_PRICE_RECALC_CRON` (Standard `0 0 * * *
 
 ## Preise je Provider, Region und Servertyp
 
-Tarife, bei denen Kunden Provider, Region oder Servertyp wählen, brauchen mehr als einen Preis. Ist `autoRecalculatePriceDaily` aktiv, speichert der nächtliche Lauf einen Grundpreis für **jede Kombination aus Provider, Region und Servertyp**, die der Tarif erlaubt (Tabelle `billing_service_plan_price_variants`). Die Aufschläge bleiben am Tarif und gelten für jede Kombination.
+Tarife, bei denen Kunden Provider, Region oder Servertyp wählen, brauchen mehr als einen Preis. Ist `autoRecalculatePriceDaily` aktiv, speichert der nächtliche Lauf einen Grundpreis für **jede Kombination aus Provider, Region und Servertyp**, die der Tarif erlaubt (Tabelle `billing_service_plan_price_variants`). Die Aufschläge bleiben am Tarif und gelten für jede Kombination. Tarife, die jeden Servertyp erlauben (leere `allowedServerTypes`), speichern alle Typen für die Standardregion jedes Providers, für andere Regionen nur den Standardtyp, und alles, was in Verwendung ist; andere Kombinationen verwenden bei der Bestellung den aktuellen Preis des Providers.
 
 - Bestellungen, Preisvorschauen und Konfigurationsänderungen verwenden den gespeicherten Preis der gewählten Kombination. Bestehende Abonnements folgen dem Preis ihrer eigenen Kombination, auch wenn der Tarif sie nicht mehr anbietet.
 - Preise ändern sich nur, wenn der Lauf ausgeführt wird. Vor dem ersten Lauf und für seit dem letzten Lauf neu erlaubte Kombinationen gilt der aktuelle Provider-Preis.

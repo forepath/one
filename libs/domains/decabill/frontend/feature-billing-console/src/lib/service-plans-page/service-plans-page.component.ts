@@ -1772,14 +1772,41 @@ export class ServicePlansPageComponent implements OnInit {
   }
 
   /** Server types for the multi-select; with several providers the provider name is the option hint. */
-  serverTypeMultiOptions(): FpcMultiSelectOption[] {
-    if (this.currentServerTypeGroups.length > 1) {
-      return this.currentServerTypeGroups.flatMap((group) =>
-        group.types.map((st) => ({ value: st.id, label: this.formatServerTypeOptionLabel(st), hint: group.label })),
-      );
+  serverTypeMultiOptions(form: 'create' | 'edit'): FpcMultiSelectOption[] {
+    const known = new Set(this.currentServerTypes.map((st) => st.id));
+    const options =
+      this.currentServerTypeGroups.length > 1
+        ? this.currentServerTypeGroups.flatMap((group) =>
+            group.types.map((st) => ({ value: st.id, label: this.formatServerTypeOptionLabel(st), hint: group.label })),
+          )
+        : this.currentServerTypes.map((st) => ({ value: st.id, label: this.formatServerTypeOptionLabel(st) }));
+    // Allowed types of providers whose list cannot be loaded: visible, so they can be removed.
+    const unlisted = (form === 'create' ? this.createAllowedServerTypes : this.editAllowedServerTypes)
+      .filter((id) => !known.has(id))
+      .map((id) => ({ value: id, label: id }));
+
+    return [...options, ...unlisted];
+  }
+
+  /** An empty allow-list offers every server type of the plan's providers. */
+  allowsAnyServerType(form: 'create' | 'edit'): boolean {
+    const target = form === 'create' ? this.createForm : this.editForm;
+    const allowed = form === 'create' ? this.createAllowedServerTypes : this.editAllowedServerTypes;
+
+    return target.allowCustomerServerTypeSelection === true && allowed.length === 0;
+  }
+
+  /** Default of a plan with one provider; without an allow-list its price is the base price. */
+  onDefaultServerTypeChange(form: 'create' | 'edit', serverTypeId: string): void {
+    if (!this.allowsAnyServerType(form)) {
+      return;
     }
 
-    return this.currentServerTypes.map((st) => ({ value: st.id, label: this.formatServerTypeOptionLabel(st) }));
+    if (form === 'create') {
+      this.onServerTypeSelectCreate(serverTypeId);
+    } else {
+      this.onServerTypeSelectEdit(serverTypeId);
+    }
   }
 
   getServiceTypeAllowedProviders(
@@ -2551,6 +2578,12 @@ export class ServicePlansPageComponent implements OnInit {
 
       for (const group of this.currentServerTypeGroups) {
         const current = map[group.providerId];
+
+        // The list could not be loaded (e.g. no credentials): nothing is known against the stored default.
+        if (group.types.length === 0) {
+          continue;
+        }
+
         const options = this.serverTypesForProviderDefault(form, group);
 
         if (current && options.some((entry) => entry.id === current)) {
@@ -2578,7 +2611,7 @@ export class ServicePlansPageComponent implements OnInit {
       return;
     }
 
-    if (this.currentServerTypes.some((entry) => entry.id === current)) {
+    if (this.currentServerTypes.length === 0 || this.currentServerTypes.some((entry) => entry.id === current)) {
       return;
     }
 
@@ -2662,6 +2695,7 @@ export class ServicePlansPageComponent implements OnInit {
   ): void {
     const typeId = typeof serverTypeId === 'string' ? serverTypeId.trim() : '';
     const map = this.getServerTypeByProviderMap(form);
+    const previous = map[providerId];
 
     if (!typeId) {
       delete map[providerId];
@@ -2672,16 +2706,20 @@ export class ServicePlansPageComponent implements OnInit {
         form === 'create'
           ? this.createForm.allowCustomerServerTypeSelection === true
           : this.editForm.allowCustomerServerTypeSelection === true;
+      const allowed = form === 'create' ? this.createAllowedServerTypes : this.editAllowedServerTypes;
 
-      if (allowServerTypeSelection) {
-        if (form === 'create' && !this.createAllowedServerTypes.includes(typeId)) {
-          this.createAllowedServerTypes = [...this.createAllowedServerTypes, typeId];
-          this.createForm.allowedServerTypes = [...this.createAllowedServerTypes];
-        }
+      // An empty list allows every type: adding the default would restrict the plan to it.
+      if (allowServerTypeSelection && allowed.length > 0 && !allowed.includes(typeId)) {
+        // A default typed in for a provider without a list replaces the former one.
+        const replaced = this.currentServerTypes.some((st) => st.id === previous) ? undefined : previous;
+        const next = [...allowed.filter((id) => id !== replaced), typeId];
 
-        if (form === 'edit' && !this.editAllowedServerTypes.includes(typeId)) {
-          this.editAllowedServerTypes = [...this.editAllowedServerTypes, typeId];
-          this.editForm.allowedServerTypes = [...this.editAllowedServerTypes];
+        if (form === 'create') {
+          this.createAllowedServerTypes = next;
+          this.createForm.allowedServerTypes = [...next];
+        } else {
+          this.editAllowedServerTypes = next;
+          this.editForm.allowedServerTypes = [...next];
         }
       }
     }
@@ -2738,6 +2776,11 @@ export class ServicePlansPageComponent implements OnInit {
     }
 
     for (const group of this.currentServerTypeGroups) {
+      // Every type is allowed, or the provider's list could not be loaded: the default stays.
+      if (allowed.size === 0 || group.types.length === 0) {
+        continue;
+      }
+
       const selectedInGroup = group.types.map((entry) => entry.id).filter((id) => allowed.has(id));
 
       if (selectedInGroup.length === 0) {
@@ -2815,6 +2858,14 @@ export class ServicePlansPageComponent implements OnInit {
     return [...catalog.values()];
   }
 
+  /** Locations for the default of a provider; the stored one when the list could not be loaded (e.g. no credentials). */
+  defaultGeographyOptions(form: 'create' | 'edit', providerId: string): Pick<ProviderLocation, 'id' | 'name'>[] {
+    const locations = this.locationsForProvider(providerId);
+    const stored = this.getDefaultGeographyForProvider(form, providerId);
+
+    return locations.length === 0 && stored ? [{ id: stored, name: stored }] : locations;
+  }
+
   onDefaultGeographyForProviderChange(
     form: 'create' | 'edit',
     providerId: string,
@@ -2877,7 +2928,7 @@ export class ServicePlansPageComponent implements OnInit {
 
     for (const providerId of keep) {
       const current = map[providerId];
-      const options = this.locationsForProvider(providerId);
+      const options = this.defaultGeographyOptions(form, providerId);
 
       if (current && options.some((entry) => entry.id === current)) {
         continue;
@@ -3101,7 +3152,10 @@ export class ServicePlansPageComponent implements OnInit {
       const current = this.createForm.providerConfigDefaults?.['serverType'];
 
       if (typeof current === 'string' && current.trim()) {
-        this.onAllowedServerTypesChangeCreate([current.trim()]);
+        this.onAllowedServerTypesChangeCreate([
+          current.trim(),
+          ...Object.values(this.getServerTypeByProviderMap('create')),
+        ]);
       }
 
       this.typesAndProviders$.pipe(take(1)).subscribe(({ serviceTypes, providerDetails }) => {
@@ -3124,7 +3178,7 @@ export class ServicePlansPageComponent implements OnInit {
     const current = this.editForm.providerConfigDefaults?.['serverType'];
 
     if (typeof current === 'string' && current.trim()) {
-      this.onAllowedServerTypesChangeEdit([current.trim()]);
+      this.onAllowedServerTypesChangeEdit([current.trim(), ...Object.values(this.getServerTypeByProviderMap('edit'))]);
     }
 
     this.typesAndProviders$.pipe(take(1)).subscribe(({ serviceTypes, providerDetails }) => {

@@ -73,6 +73,7 @@ function setup(planOverrides: Record<string, unknown> = {}) {
     },
     planPrices: {
       serverTypesForPlan: jest.fn().mockResolvedValue([type('cx23', 4), type('cx33', 8), type('cx99', 99)]),
+      assertServerTypeOffered: jest.fn().mockResolvedValue(undefined),
     },
     preview: {
       previewAnonymous: jest.fn().mockResolvedValue({
@@ -386,7 +387,7 @@ describe('PublicPlanBuilderService', () => {
     );
   });
 
-  it('offers every provider for own cloud accounts of fixed-price plans, only usable ones for priced servers', async () => {
+  it('offers every provider for own cloud accounts, whether the price depends on the server or not', async () => {
     const own = { customerCloudAccountMode: 'optional' };
     const providers = async (overrides: Record<string, unknown>, customerCloud: boolean) =>
       (await setup({ ...own, ...overrides }).service.options(PLAN_ID, { customerCloud })).providers.map(({ id }) => id);
@@ -394,8 +395,13 @@ describe('PublicPlanBuilderService', () => {
 
     await expect(providers(fixed, true)).resolves.toEqual(['hetzner', 'vultr', 'aws']);
     await expect(providers(fixed, false)).resolves.toEqual(['hetzner', 'vultr']);
-    await expect(providers({}, true)).resolves.toEqual(['hetzner', 'vultr']);
-    await expect(providers({ ...fixed, autoRecalculatePriceDaily: true }, true)).resolves.toEqual(['hetzner', 'vultr']);
+    await expect(providers({}, true)).resolves.toEqual(['hetzner', 'vultr', 'aws']);
+    await expect(providers({}, false)).resolves.toEqual(['hetzner', 'vultr']);
+    await expect(providers({ ...fixed, autoRecalculatePriceDaily: true }, true)).resolves.toEqual([
+      'hetzner',
+      'vultr',
+      'aws',
+    ]);
   });
 
   it('ignores the own cloud switch on plans that prohibit it', async () => {
@@ -416,5 +422,104 @@ describe('PublicPlanBuilderService', () => {
     });
     await expect(service.estimate(PLAN_ID, {})).rejects.toThrow(ServiceUnavailableException);
     await expect(service.estimate(PLAN_ID, {})).rejects.not.toThrow(/TOKEN/);
+  });
+
+  describe('providers without platform credentials', () => {
+    const own = (over: Record<string, unknown> = {}) => ({
+      customerCloudAccountMode: 'optional',
+      allowedServerTypes: [],
+      providerConfigDefaults: { serverType: 'cx33', serverTypeByProvider: { hetzner: 'cx33', aws: 't3.medium' } },
+      ...over,
+    });
+    const aws = { customerCloud: true, provider: 'aws' };
+
+    it('names the default type of the plan and leaves the list to the order', async () => {
+      const { service, planPrices } = setup(own());
+
+      await expect(service.options(PLAN_ID, aws)).resolves.toMatchObject({
+        provider: 'aws',
+        serverTypes: [],
+        serverType: 't3.medium',
+        serverTypesAtOrder: true,
+      });
+      expect(planPrices.serverTypesForPlan).not.toHaveBeenCalled();
+    });
+
+    it('promises no list where customers cannot choose', async () => {
+      const options = await setup(own({ allowCustomerServerTypeSelection: false })).service.options(PLAN_ID, aws);
+
+      expect(options.serverType).toBe('t3.medium');
+      expect(options.serverTypesAtOrder).toBeUndefined();
+    });
+
+    it('names no type of another provider and none the plan does not allow', async () => {
+      const defaults = { providerConfigDefaults: { serverType: 'cx33' } };
+
+      await expect(setup(own(defaults)).service.options(PLAN_ID, aws)).resolves.toMatchObject({
+        serverType: null,
+        serverTypesAtOrder: true,
+      });
+      await expect(setup(own({ allowedServerTypes: ['cx33'] })).service.options(PLAN_ID, aws)).resolves.toMatchObject({
+        serverType: null,
+      });
+    });
+
+    it('preselects a provider with a price', async () => {
+      const { service } = setup(own({ allowedProviders: ['aws', 'vultr'] }));
+
+      await expect(service.options(PLAN_ID, { customerCloud: true })).resolves.toMatchObject({ provider: 'vultr' });
+    });
+
+    it('leaves a price that depends on the server to the order, without naming the reason', async () => {
+      const { service, preview } = setup(own());
+
+      preview.previewAnonymous.mockRejectedValue(new ProviderCatalogUnavailableException('aws', 'AWS_KEY is missing'));
+
+      const estimate = await service.estimate(PLAN_ID, { ...aws, serverType: 't3.medium' });
+
+      expect(estimate).toMatchObject({ priceAtOrder: true, totalGross: 0, selection: { serverType: 't3.medium' } });
+      expect(JSON.stringify(estimate)).not.toContain('AWS_KEY');
+    });
+
+    it('accepts only the default type: nothing else is known to exist', async () => {
+      const { service, preview } = setup(own());
+
+      await expect(service.estimate(PLAN_ID, { ...aws, serverType: 'invented' })).rejects.toThrow(BadRequestException);
+      expect(preview.previewAnonymous).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('plans that allow every server type', () => {
+    it('offers the whole list of the provider, except types that cannot be ordered without a price', async () => {
+      const { service, planPrices } = setup({ allowedServerTypes: [] });
+
+      planPrices.serverTypesForPlan.mockResolvedValue([
+        { id: 'big', name: 'big', cores: 8, memory: 16, disk: 1, priceMonthly: 50 },
+        { id: 'free', name: 'free', cores: 1, memory: 1, disk: 1 },
+        { id: 'cx33', name: 'cx33', cores: 2, memory: 4, disk: 1, priceMonthly: 8 },
+      ]);
+
+      const options = await service.options(PLAN_ID, {});
+
+      expect(options.serverTypes.map(({ id }) => id)).toEqual(['cx33', 'big']);
+      expect(options.serverType).toBe('cx33');
+    });
+
+    it('looks chosen types up and hides why that failed', async () => {
+      const { service, planPrices, preview } = setup({ allowedServerTypes: [] });
+
+      await service.estimate(PLAN_ID, { serverType: 'cx99' });
+      expect(planPrices.assertServerTypeOffered).toHaveBeenCalledWith(
+        expect.objectContaining({ provider: 'hetzner', region: 'nbg1', serverType: 'cx99' }),
+      );
+      preview.previewAnonymous.mockClear();
+      planPrices.assertServerTypeOffered.mockRejectedValue(new BadRequestException('not available'));
+      await expect(service.estimate(PLAN_ID, { serverType: 'invented' })).rejects.toThrow(BadRequestException);
+      planPrices.assertServerTypeOffered.mockRejectedValue(
+        new ProviderCatalogUnavailableException('hetzner', 'HETZNER_API_TOKEN is missing'),
+      );
+      await expect(service.estimate(PLAN_ID, { serverType: 'cx99' })).rejects.toThrow(ServiceUnavailableException);
+      expect(preview.previewAnonymous).not.toHaveBeenCalled();
+    });
   });
 });

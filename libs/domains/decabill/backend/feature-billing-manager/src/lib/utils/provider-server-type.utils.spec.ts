@@ -1,6 +1,8 @@
 import {
+  allowsAnyServerType,
   assertServerTypeAllowed,
   effectiveSchemaSupportsServerTypeSelection,
+  isServerTypeSelectable,
   normalizeAllowedServerTypes,
   normalizeServerTypeByProvider,
   providerConfigSchemaSupportsServerTypeSelection,
@@ -30,6 +32,17 @@ describe('provider-server-type.utils', () => {
 
   it('assertServerTypeAllowed accepts allowed types', () => {
     expect(assertServerTypeAllowed('cx11', ['cx11', 'cx22'])).toBeNull();
+  });
+
+  it('treats an empty allow-list as every type, but only with the choice', () => {
+    expect(assertServerTypeAllowed('anything', [])).toBeNull();
+    expect(assertServerTypeAllowed(' ', [])).toBe('serverType is required');
+    expect(allowsAnyServerType({ allowCustomerServerTypeSelection: true, allowedServerTypes: [' '] })).toBe(true);
+    expect(allowsAnyServerType({ allowCustomerServerTypeSelection: true, allowedServerTypes: ['cx11'] })).toBe(false);
+    expect(allowsAnyServerType({ allowCustomerServerTypeSelection: false, allowedServerTypes: [] })).toBe(false);
+    expect(isServerTypeSelectable({ allowCustomerServerTypeSelection: false, allowedServerTypes: [] }, 'x')).toBe(
+      false,
+    );
   });
 
   it('normalizeAllowedServerTypes deduplicates and trims', () => {

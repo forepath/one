@@ -129,9 +129,15 @@ export interface PublicPlanBuilderOptionsDto {
   regions: Array<{ id: string; name: string; city?: string; country?: string }>;
   region: string | null;
   serverTypes: PublicPlanBuilderServerTypeDto[];
+  /** Preselected server type. Without `serverTypes` the one of the plan, known by its id only. */
   serverType: string | null;
   /** The provider's price list cannot be read right now. */
   serverTypesUnavailable?: boolean;
+  /**
+   * The platform cannot list the server types of the provider (own cloud accounts): customers choose from them in the
+   * order, where their account is known.
+   */
+  serverTypesAtOrder?: boolean;
   /** Operating systems to choose from, newest first; empty without the choice or when they cannot be read right now. */
   osImages: PublicPlanBuilderOsImageDto[];
   /** Preselected operating system. */
@@ -158,6 +164,8 @@ export interface PublicPlanEstimateDto {
   totalGross: number;
   /** Something of the selection has no price in the currency: the totals are incomplete. */
   priceUnavailable?: boolean;
+  /** The price depends on a server only the customer's own cloud account can list: all amounts are 0, the order shows it. */
+  priceAtOrder?: boolean;
   /** The first period is charged by the day when it is shorter than a full one. */
   firstPeriod?: {
     endsAt: string;

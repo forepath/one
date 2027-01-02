@@ -65,7 +65,7 @@ import {
   isSubscriptionItemDetailEligible,
   isAddonCompatibleWithProvider,
   normalizeAllowedProviders,
-  normalizeAllowedServerTypeIds,
+  selectableServerTypes,
   providerLocationCatalogFromList,
   resolveServiceDisplayLabel,
   resolveSubscriptionItemProvisioningDisplayStatus,
@@ -2813,11 +2813,7 @@ export class SubscriptionsComponent implements OnInit {
     const chosen = this.orderProvisioningServerType;
 
     // Server types and prices of the new region; the price follows once they are loaded.
-    if (
-      plan?.allowCustomerServerTypeSelection === true &&
-      normalizeAllowedServerTypeIds(plan.allowedServerTypes).length > 0 &&
-      this.orderServerTypeRegion(plan)
-    ) {
+    if (plan?.allowCustomerServerTypeSelection === true && this.orderServerTypeRegion(plan)) {
       this.syncOrderServerTypeState(chosen);
 
       return;
@@ -2838,9 +2834,7 @@ export class SubscriptionsComponent implements OnInit {
 
   onOrderProviderChange(): void {
     const plan = this.getCurrentOrderPlan();
-    const willReloadServerTypes =
-      plan?.allowCustomerServerTypeSelection === true &&
-      normalizeAllowedServerTypeIds(plan.allowedServerTypes).length > 0;
+    const willReloadServerTypes = plan?.allowCustomerServerTypeSelection === true;
 
     this.syncOrderProvisioningLocationState();
     this.syncOrderServerTypeState();
@@ -2884,7 +2878,7 @@ export class SubscriptionsComponent implements OnInit {
       return true;
     }
 
-    if (plan.allowCustomerServerTypeSelection && normalizeAllowedServerTypeIds(plan.allowedServerTypes).length > 0) {
+    if (plan.allowCustomerServerTypeSelection) {
       return true;
     }
 
@@ -4208,10 +4202,7 @@ export class SubscriptionsComponent implements OnInit {
 
         const plan = plans.find((p) => p.id === this.orderPlanId);
 
-        if (
-          !plan?.allowCustomerServerTypeSelection ||
-          normalizeAllowedServerTypeIds(plan.allowedServerTypes).length === 0
-        ) {
+        if (!plan?.allowCustomerServerTypeSelection) {
           return;
         }
 
@@ -4220,7 +4211,6 @@ export class SubscriptionsComponent implements OnInit {
         if (!providerId) return;
 
         this.orderServerTypesLoading = true;
-        const allowed = new Set(normalizeAllowedServerTypeIds(plan.allowedServerTypes));
 
         this.serviceTypesService
           .getProviderServerTypes(
@@ -4236,7 +4226,7 @@ export class SubscriptionsComponent implements OnInit {
                 return;
               }
 
-              this.orderServerTypeOptions = types.filter((st) => allowed.has(st.id));
+              this.orderServerTypeOptions = selectableServerTypes(types, plan.allowedServerTypes);
               const defaults = plan.providerConfigDefaults ?? {};
               const fromPlanStr = this.resolvePlanDefaultServerType(defaults, providerId);
               const options = this.orderServerTypeOptions.map((st) => st.id);
@@ -4558,7 +4548,7 @@ export class SubscriptionsComponent implements OnInit {
         this.loadConfigChangeAddons(sub.planId, eligibility.provider);
         this.loadConfigChangeServerTypes(
           sub.planId,
-          eligibility.allowedServerTypes,
+          eligibility,
           eligibility.provider,
           eligibility.region,
           eligibility.customerCloudAccountId,
@@ -4634,7 +4624,7 @@ export class SubscriptionsComponent implements OnInit {
 
   private loadConfigChangeServerTypes(
     planId: string,
-    allowedServerTypes: string[],
+    { allowedServerTypes, allowsAnyServerType, currentServerType }: ConfigChangeEligibility,
     eligibilityProvider?: string | null,
     region?: string | null,
     customerCloudAccountId?: string | null,
@@ -4643,7 +4633,7 @@ export class SubscriptionsComponent implements OnInit {
 
     this.configChangeServerTypeOptions = [];
 
-    if (allowedServerTypes.length === 0) {
+    if (allowedServerTypes.length === 0 && !allowsAnyServerType) {
       this.configChangeServerTypesLoading = false;
 
       return;
@@ -4678,8 +4668,6 @@ export class SubscriptionsComponent implements OnInit {
           return;
         }
 
-        const allowed = new Set(allowedServerTypes);
-
         this.serviceTypesService
           .getProviderServerTypes(providerId, serviceType.id, planId, region, customerCloudAccountId)
           .subscribe({
@@ -4688,7 +4676,10 @@ export class SubscriptionsComponent implements OnInit {
                 return;
               }
 
-              this.configChangeServerTypeOptions = types.filter((type) => allowed.has(type.id));
+              this.configChangeServerTypeOptions = serverTypesForChange(
+                selectableServerTypes(types, allowedServerTypes),
+                allowsAnyServerType ? currentServerType : null,
+              );
               this.configChangeServerTypesLoading = false;
               this.cdr.detectChanges();
             },
@@ -4717,7 +4708,7 @@ export class SubscriptionsComponent implements OnInit {
       return false;
     }
 
-    return eligibility.allowedServerTypes.length > 0;
+    return eligibility.allowedServerTypes.length > 0 || eligibility.allowsAnyServerType === true;
   }
 
   configChangeHasAddonsStep(): boolean {
@@ -5508,4 +5499,11 @@ export class SubscriptionsComponent implements OnInit {
       },
     };
   }
+}
+
+/** Plans without an allow-list: only types with the processor of the server run its installed system. */
+function serverTypesForChange(types: ServerType[], currentServerType: string | null | undefined): ServerType[] {
+  const architecture = types.find((type) => type.id === currentServerType)?.architecture;
+
+  return architecture ? types.filter((type) => !type.architecture || type.architecture === architecture) : types;
 }

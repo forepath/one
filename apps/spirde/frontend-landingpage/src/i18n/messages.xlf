@@ -413,6 +413,15 @@
       <trans-unit id="featureSpirde-builder-sold-out" datatype="html">
         <source> No server of this plan is available at this location right now. Please pick another location. </source>
         </trans-unit>
+      <trans-unit id="featureSpirde-builder-server-default" datatype="html">
+        <source>Default server of this plan</source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-servers-at-order" datatype="html">
+        <source> We have no access to the server list of <x id="INTERPOLATION" equiv-text="{{ providerName() }}"/>. You can choose from all available servers in the portal when you order with your own account. </source>
+        </trans-unit>
+      <trans-unit id="featureSpirde-builder-price-at-order" datatype="html">
+        <source> The price depends on the server. You see it in the portal before you order. </source>
+        </trans-unit>
       <trans-unit id="featureSpirde-builder-servers-unavailable" datatype="html">
         <source> The provider&apos;s server list is not available right now. Please try again later or pick another provider. </source>
         </trans-unit>

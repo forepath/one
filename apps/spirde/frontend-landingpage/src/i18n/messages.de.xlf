@@ -550,6 +550,18 @@
         <source> No server of this plan is available at this location right now. Please pick another location. </source>
         <target state="translated">An diesem Standort ist derzeit kein Server dieses Tarifs verfügbar. Bitte wählen Sie einen anderen Standort.</target>
       </trans-unit>
+      <trans-unit id="featureSpirde-builder-server-default" datatype="html">
+        <source>Default server of this plan</source>
+        <target state="translated">Standardserver dieses Tarifs</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-builder-servers-at-order" datatype="html">
+        <source> We have no access to the server list of <x id="INTERPOLATION" equiv-text="{{ providerName() }}"/>. You can choose from all available servers in the portal when you order with your own account. </source>
+        <target state="translated">Wir haben keinen Zugriff auf die Serverliste von <x id="INTERPOLATION" equiv-text="{{ providerName() }}"/>. Im Portal können Sie bei der Bestellung mit Ihrem eigenen Konto aus allen verfügbaren Servern wählen.</target>
+      </trans-unit>
+      <trans-unit id="featureSpirde-builder-price-at-order" datatype="html">
+        <source> The price depends on the server. You see it in the portal before you order. </source>
+        <target state="translated">Der Preis hängt vom Server ab. Sie sehen ihn im Portal, bevor Sie bestellen.</target>
+      </trans-unit>
       <trans-unit id="featureSpirde-builder-servers-unavailable" datatype="html">
         <source> The provider&apos;s server list is not available right now. Please try again later or pick another provider. </source>
         <target state="translated">Die Serverliste des Providers ist gerade nicht verfügbar. Bitte versuchen Sie es später erneut oder wählen Sie einen anderen Provider.</target>

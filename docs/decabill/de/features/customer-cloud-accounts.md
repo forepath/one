@@ -24,7 +24,7 @@ Die Option setzt einen Diensttyp voraus, dessen Anbieter Kunden-Cloud-Konten unt
 
 Kunden können mit dem eigenen Konto jeden Provider nutzen, den der Tarif erlaubt (`allowedProviders`). Die Plattform braucht dafür keine Zugangsdaten: Servertypen, Regionen, Betriebssystem-Images, Verfügbarkeit und Preise werden mit den Zugangsdaten des gewählten Kontos gelesen. Um eigene Infrastruktur bei weniger Providern anzubieten als für Kundenkonten, erlauben Sie im Tarif alle Provider und hinterlegen Zugangsdaten der Plattform nur für Ihre.
 
-Der öffentliche Preisrechner kennt kein Konto. Er bietet Provider ohne Zugangsdaten der Plattform für eigene Konten an, wenn der Preis nicht vom Server abhängt: `customerCloudPricingMode: custom` oder ein Tarif mit festem Preis (ohne tägliche Neuberechnung und ohne Servertyp-Auswahl). Bei Tarifen, die den Preis des Servertyps berechnen, wählen Sie Preise im Modus `custom`, um auch dort jeden Provider anzubieten.
+Der öffentliche Preisrechner kennt kein Konto. Er bietet Provider ohne Zugangsdaten der Plattform für eigene Konten an, kann deren Servertypen aber nicht auflisten: Er zeigt den Standardtyp des Tarifs (falls für den Provider einer festgelegt ist) und verweist auf die Bestellung, die jeden erlaubten Typ anbietet (`serverTypesAtOrder`). Hängt der Preis vom Servertyp ab, folgt auch der Preis in der Bestellung (`priceAtOrder`). Mit `customerCloudPricingMode: custom` oder einem festen Preis (ohne tägliche Neuberechnung und ohne Servertyp-Auswahl) zeigt der Rechner für jeden Provider einen Preis.
 
 ## Preise
 

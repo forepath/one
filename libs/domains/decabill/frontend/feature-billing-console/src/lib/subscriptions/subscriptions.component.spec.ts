@@ -517,6 +517,21 @@ describe('SubscriptionsComponent (bulk actions)', () => {
       expect(component.formatServerTypeOptionLabel(component.orderServerTypeOptions[0])).not.toContain('€');
     });
 
+    it('offers every server type of the account when the plan has no allow-list', () => {
+      activePlans$.next([{ ...plan, allowedServerTypes: [] }]);
+      types['getProviderServerTypes'].mockReturnValue(
+        of([
+          { id: 'm7.large', name: 'm7.large', cores: 8, memory: 32, disk: 40 },
+          { id: 't3.nano', name: 't3.nano', cores: 1, memory: 1, disk: 40 },
+        ]),
+      );
+      component.orderCloudAccountId = 'acc-1';
+      component.onOrderCloudAccountChange();
+
+      expect(component.orderServerTypeOptions.map(({ id }) => id)).toEqual(['t3.nano', 'm7.large']);
+      expect(component.orderHasInfrastructureStep()).toBe(true);
+    });
+
     it('reloads the catalog for another account of the same provider and keeps the server type', () => {
       component.orderCloudAccountId = 'acc-1';
       component.onOrderCloudAccountChange();

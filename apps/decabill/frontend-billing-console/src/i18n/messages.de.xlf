@@ -30181,8 +30181,20 @@
         <target state="translated">Auswahl des Servertyps erlauben</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-allowServerTypeHelp" datatype="html">
-        <source>Customers can pick a server type from the selected options.</source>
-        <target state="translated">Kunden können einen der ausgewählten Servertypen wählen.</target>
+        <source>Customers can pick a server type from the allowed ones.</source>
+        <target state="translated">Kunden können einen der erlaubten Servertypen wählen.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-allowedServerTypesHelp" datatype="html">
+        <source> Without a selection customers can pick every server type of the provider, including very large ones. On your own infrastructure the provider bills them to you. </source>
+        <target state="translated">Ohne Auswahl können Kunden jeden Servertyp des Anbieters wählen, auch sehr große. Auf Ihrer eigenen Infrastruktur stellt der Anbieter sie Ihnen in Rechnung.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-defaultServerType" datatype="html">
+        <source>Default server type</source>
+        <target state="translated">Standard-Servertyp</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-serverTypesNotLoaded" datatype="html">
+        <source>List not available, e.g. without credentials. Enter the ID of the server type.</source>
+        <target state="translated">Liste nicht verfügbar, z. B. ohne Zugangsdaten. Geben Sie die ID des Servertyps ein.</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-defaultForProvider" datatype="html">
         <source>Default for <x id="INTERPOLATION"/></source>

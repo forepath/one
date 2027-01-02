@@ -65,6 +65,8 @@ import {
   resolvePrimaryProvider,
   resolveServiceTypeAllowedProviders,
 } from '../utils/provider-selection.utils';
+import { allowsAnyServerType } from '../utils/provider-server-type.utils';
+import { isUsablePrice } from '../utils/server-type-billing.utils';
 
 @Controller('service-types')
 export class ServiceTypesController {
@@ -104,7 +106,7 @@ export class ServiceTypesController {
     // Tenant-scoped lookup: a foreign tenant's plan is "not found".
     const plan = planId ? await this.servicePlansRepository.findByIdOrThrow(planId) : null;
     // With a plan: the prices its orders use (stored prices when the plan is recalculated daily).
-    const types = plan
+    const listed = plan
       ? await this.planPrices.serverTypesForPlan(plan, providerId, chosenRegion, providerDefaults)
       : await (chosenRegion
           ? this.providerServerTypesService.getServerTypes(providerId, providerDefaults, { region: chosenRegion })
@@ -124,6 +126,11 @@ export class ServiceTypesController {
       )
         ? plan
         : null;
+    // Without an allow-list nothing else keeps types out that cannot be ordered because they have no price.
+    const types =
+      pricedPlan && allowsAnyServerType(pricedPlan)
+        ? listed.filter((type) => type.priceUnavailable || isUsablePrice(type.priceMonthly))
+        : listed;
     // Customers get `customerPrice` in their billing currency (derived from the EUR price; EUR unchanged).
     const customerCurrency = internal ? null : await this.customerCatalogPricing.currencyForRequest(req);
     const converted =

@@ -109,3 +109,15 @@ export function normalizeAllowedServerTypeIds(value: unknown): string[] {
 
   return [];
 }
+
+/**
+ * Server types customers may choose: the ones on the plan's allow-list, for an empty list every type of the provider
+ * from small to large.
+ */
+export function selectableServerTypes(types: readonly ServerType[], allowedServerTypes: unknown): ServerType[] {
+  const allowed = new Set(normalizeAllowedServerTypeIds(allowedServerTypes));
+
+  return allowed.size > 0
+    ? types.filter((type) => allowed.has(type.id))
+    : [...types].sort((a, b) => a.cores - b.cores || a.memory - b.memory || a.id.localeCompare(b.id));
+}

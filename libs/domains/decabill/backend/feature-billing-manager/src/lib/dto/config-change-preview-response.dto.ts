@@ -18,7 +18,10 @@ export class ConfigChangeEligibilityDto {
   currentServerType?: string;
   /** Canonical OS image of the server (e.g. ubuntu-26.04); add-ons are only offered when compatible with it. */
   currentOsImage?: string;
+  /** Server types of the plan to change to; empty without the choice, or for every type (`allowsAnyServerType`). */
   allowedServerTypes!: string[];
+  /** The plan restricts nothing: every server type of the provider with the processor architecture of the server. */
+  allowsAnyServerType!: boolean;
   supportsServerTypeUpgrade!: boolean;
   supportsServerTypeDowngrade!: boolean;
   /** Addon IDs the plan offers and that are not active on the subscription yet. */

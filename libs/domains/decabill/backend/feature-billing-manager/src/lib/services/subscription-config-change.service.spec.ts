@@ -158,6 +158,40 @@ describe('SubscriptionConfigChangeService', () => {
     expect(eligibility.activeAddonIds).toEqual(['addon-2']);
   });
 
+  describe('plan that allows every server type', () => {
+    beforeEach(() => {
+      servicePlansRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'plan-1',
+        basePrice: '0',
+        marginPercent: '0',
+        marginFixed: '0',
+        billingIntervalType: BillingIntervalType.MONTH,
+        billingIntervalValue: 1,
+        allowCustomerServerTypeSelection: true,
+        allowedServerTypes: [],
+        providerConfigDefaults: {},
+      });
+      providerServerTypesService.getServerTypes.mockResolvedValue([
+        { id: 'cx11', priceMonthly: 5, architecture: 'x86' },
+        { id: 'cx21', priceMonthly: 10, architecture: 'x86' },
+        { id: 'cax21', priceMonthly: 12, architecture: 'arm' },
+      ]);
+    });
+
+    it('says so instead of sending an empty list only', async () => {
+      await expect(service.getEligibility('sub-1', 'user-1')).resolves.toMatchObject({
+        allowedServerTypes: [],
+        allowsAnyServerType: true,
+      });
+    });
+
+    it('accepts listed types, but no invented ones and none for another processor', async () => {
+      await expect(service.preview('sub-1', 'user-1', { serverType: 'cx21' })).resolves.toBeDefined();
+      await expect(service.preview('sub-1', 'user-1', { serverType: 'invented' })).rejects.toThrow();
+      await expect(service.preview('sub-1', 'user-1', { serverType: 'cax21' })).rejects.toThrow();
+    });
+  });
+
   it('getEligibility excludes addons incompatible with the subscription provider', async () => {
     servicePlansRepository.findByIdOrThrow.mockResolvedValue({
       id: 'plan-1',

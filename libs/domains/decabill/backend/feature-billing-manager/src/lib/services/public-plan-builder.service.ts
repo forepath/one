@@ -48,8 +48,15 @@ import { fallbackRegionOf } from '../utils/provider-defaults.utils';
 import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveDefaultGeographyForProvider } from '../utils/provider-location.utils';
 import { resolvePlanAllowedProviders } from '../utils/provider-selection.utils';
-import { normalizeAllowedServerTypes, resolveDefaultServerTypeForProvider } from '../utils/provider-server-type.utils';
+import {
+  allowsAnyServerType,
+  isServerTypeSelectable,
+  normalizeServerTypeByProvider,
+  resolveDefaultServerTypeForProvider,
+  SERVER_TYPE_BY_PROVIDER_KEY,
+} from '../utils/provider-server-type.utils';
 import { resolvePlanProvisioningOptions } from '../utils/scripts/plan-provisioning-options.utils';
+import { isUsablePrice } from '../utils/server-type-billing.utils';
 
 import { AddonChildrenService } from './addon-children.service';
 import { AddonService } from './addon.service';
@@ -73,6 +80,8 @@ interface BuilderSelection {
   customerCloud: boolean;
   providers: string[];
   provider: string | null;
+  /** The platform has no credentials for the provider: only an own cloud account can list its servers. */
+  unlisted: boolean;
   providerDefaults: Record<string, string> | undefined;
 }
 
@@ -157,8 +166,11 @@ export class PublicPlanBuilderService {
       regions,
       region,
       serverTypes: serverTypes ?? [],
-      serverType: (serverTypes?.find((type) => type.id === defaultType) ?? serverTypes?.[0])?.id ?? null,
+      serverType: selection.unlisted
+        ? unlistedServerTypeOf(selection)
+        : ((serverTypes?.find((type) => type.id === defaultType) ?? serverTypes?.[0])?.id ?? null),
       ...(serverTypes === null ? { serverTypesUnavailable: true } : {}),
+      ...(selection.unlisted && plan.allowCustomerServerTypeSelection === true ? { serverTypesAtOrder: true } : {}),
       osImages,
       osImage,
       addons: addons.map(({ compatibleOsImages, ...addon }) => ({
@@ -180,7 +192,7 @@ export class PublicPlanBuilderService {
       plan.allowCustomerLocationSelection === true && dto.region ? await this.regionsOf(selection) : [],
       dto.region,
     );
-    const serverType = this.resolveServerType(plan, provider, dto.serverType);
+    const serverType = await this.resolveServerType(selection, region, dto.serverType);
     const addons = dto.addonIds ?? [];
 
     try {
@@ -217,6 +229,24 @@ export class PublicPlanBuilderService {
         ...(result.firstRate ? { firstRate: result.firstRate } : {}),
       };
     } catch (error) {
+      if (isCatalogProblem(error) && selection.unlisted) {
+        return {
+          planId: plan.id,
+          currency,
+          billingIntervalType: plan.billingIntervalType,
+          billingIntervalValue: plan.billingIntervalValue,
+          customerCloud,
+          selection: { provider, region, serverType },
+          planNet: 0,
+          addons: [],
+          totalNet: 0,
+          taxRate: (await this.taxer(plan))(0).taxRate,
+          taxTotal: 0,
+          totalGross: 0,
+          priceAtOrder: true,
+        };
+      }
+
       if (isCatalogProblem(error)) {
         this.logger.warn(`No public estimate for plan ${plan.id}: ${error.message}`);
 
@@ -247,22 +277,26 @@ export class PublicPlanBuilderService {
     const customerCloud =
       mode === CustomerCloudAccountMode.REQUIRED ||
       (mode === CustomerCloudAccountMode.OPTIONAL && (request.customerCloud === true || usable.length === 0));
-    // Own accounts bring their credentials: the platform's are only needed when the price depends on the server.
+    // Own accounts bring their credentials: without the platform's, a price that depends on the server follows in the
+    // order, so providers with a price are preselected.
     const fixedPrice =
       normalizeCustomerCloudPricingMode(plan.customerCloudPricingMode) === CustomerCloudPricingMode.CUSTOM ||
       (plan.autoRecalculatePriceDaily !== true && plan.allowCustomerServerTypeSelection !== true);
-    const providers = customerCloud && fixedPrice ? offered : usable;
+    const providers = customerCloud ? offered : usable;
     const requested = plan.allowCustomerProviderSelection === true ? request.provider?.trim() : undefined;
 
     if (requested && !providers.includes(requested)) {
       throw new BadRequestException('This provider is not available for the plan');
     }
 
+    const provider = requested || ((fixedPrice ? undefined : usable[0]) ?? providers[0] ?? null);
+
     return {
       plan,
       customerCloud,
       providers,
-      provider: requested || (providers[0] ?? null),
+      provider,
+      unlisted: provider !== null && !usable.includes(provider),
       providerDefaults: plan.serviceType
         ? normalizeStoredProviderDefaults(plan.serviceType.providerDefaults)
         : undefined,
@@ -319,20 +353,46 @@ export class PublicPlanBuilderService {
     return region || defaultRegionOf(plan, provider) || null;
   }
 
-  private resolveServerType(
-    plan: ServicePlanEntity,
-    provider: string | null,
+  private async resolveServerType(
+    selection: BuilderSelection,
+    region: string | null,
     requested: string | undefined,
-  ): string | null {
-    if (plan.allowCustomerServerTypeSelection === true && requested) {
-      if (!normalizeAllowedServerTypes(plan.allowedServerTypes).includes(requested)) {
-        throw new BadRequestException('This server type is not available for the plan');
-      }
+  ): Promise<string | null> {
+    const { plan, provider, providerDefaults, unlisted } = selection;
+    const defaultType = resolveDefaultServerTypeForProvider(plan.providerConfigDefaults, provider);
 
-      return requested;
+    if (plan.allowCustomerServerTypeSelection !== true || !requested) {
+      return unlisted ? unlistedServerTypeOf(selection) : defaultType;
     }
 
-    return resolveDefaultServerTypeForProvider(plan.providerConfigDefaults, provider);
+    // Without a list nothing but the plan's own type is known to exist.
+    if (
+      !isServerTypeSelectable(plan, requested) ||
+      (unlisted && allowsAnyServerType(plan) && requested !== defaultType)
+    ) {
+      throw new BadRequestException('This server type is not available for the plan');
+    }
+
+    try {
+      await this.planPrices.assertServerTypeOffered({
+        plan,
+        provider,
+        region,
+        serverType: requested,
+        providerDefaults,
+        priced: false,
+      });
+    } catch (error) {
+      if (isCatalogProblem(error)) {
+        this.logger.warn(`Server type of plan ${plan.id} not checked: ${error.message}`);
+
+        throw new ServiceUnavailableException('Prices are currently unavailable; try again later');
+      }
+
+      throw error;
+    }
+
+    return requested;
   }
 
   /** Server types of the plan in the region; null when the provider's price list cannot be read. */
@@ -348,7 +408,7 @@ export class PublicPlanBuilderService {
 
     const choice = plan.allowCustomerServerTypeSelection === true;
     const defaultType = resolveDefaultServerTypeForProvider(plan.providerConfigDefaults, provider);
-    const offered = new Set(choice ? normalizeAllowedServerTypes(plan.allowedServerTypes) : [defaultType ?? '']);
+    const anyType = allowsAnyServerType(plan);
     const view = planPricingViewFor(plan, priceVariantOf(customerCloud));
     const priced = choice && !ignoresInfrastructureBase(view);
 
@@ -357,7 +417,10 @@ export class PublicPlanBuilderService {
 
       return await Promise.all(
         types
-          .filter((type) => offered.has(type.id))
+          .filter((type) => (choice ? isServerTypeSelectable(plan, type.id) : type.id === defaultType))
+          // Without an allow-list nothing else keeps types out that cannot be ordered because they have no price.
+          .filter((type) => !anyType || !priced || type.priceUnavailable || isUsablePrice(type.priceMonthly))
+          .sort((a, b) => (anyType ? a.cores - b.cores || a.memory - b.memory || a.id.localeCompare(b.id) : 0))
           .map(async (type) => {
             const priceNet =
               priced && type.priceMonthly != null && Number.isFinite(type.priceMonthly)
@@ -527,6 +590,17 @@ type Taxer = (net: number) => { totalGross: number; taxRate: number };
 
 function defaultRegionOf(plan: ServicePlanEntity, provider: string): string {
   return resolveDefaultGeographyForProvider(plan.providerConfigDefaults, provider) ?? fallbackRegionOf(provider);
+}
+
+/** The plan's type for a provider the platform cannot ask; null when the plan names none (or does not allow it). */
+function unlistedServerTypeOf({ plan, provider }: BuilderSelection): string | null {
+  const primary = resolvePlanAllowedProviders(plan, plan.serviceType ?? {})[0];
+  const own = normalizeServerTypeByProvider(plan.providerConfigDefaults?.[SERVER_TYPE_BY_PROVIDER_KEY])[provider ?? ''];
+  // The plan-wide type belongs to the first provider: ids are provider-specific.
+  const type =
+    own ?? (provider === primary ? resolveDefaultServerTypeForProvider(plan.providerConfigDefaults, provider) : null);
+
+  return type && (plan.allowCustomerServerTypeSelection !== true || isServerTypeSelectable(plan, type)) ? type : null;
 }
 
 function isCatalogProblem(error: unknown): error is Error {

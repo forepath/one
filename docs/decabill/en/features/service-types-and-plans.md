@@ -191,7 +191,7 @@ When `allowCustomerLocationSelection` is true **and** the merged provider schema
 
 ### Customer Server Type Selection
 
-When `allowCustomerServerTypeSelection` is true **and** the effective provider schema has `basePriceFromField: 'serverType'`, admins configure `allowedServerTypes` and customers may pass `serverType` in `POST /subscriptions` `requestedConfig`. The value must be in `allowedServerTypes`; otherwise the request is rejected. When the flag is false, `serverType` is stripped from `requestedConfig` before merge.
+When `allowCustomerServerTypeSelection` is true **and** the effective provider schema has `basePriceFromField: 'serverType'`, admins configure `allowedServerTypes` and customers may pass `serverType` in `POST /subscriptions` `requestedConfig`. The value must be in `allowedServerTypes`; otherwise the request is rejected. An **empty list allows every server type** of the plan's providers: the type must then exist in the provider's catalog for the region and, when the plan charges for the server, have a price there. This includes very large servers, which the provider bills to you on platform infrastructure. When the flag is false, `serverType` is stripped from `requestedConfig` before merge.
 
 When customer server type selection is enabled, the resolved server type’s `priceMonthly` is snapshotted as `billingBasePrice` on subscription items for recurring billing and withdrawal refunds. Pricing preview follows the same rule: live catalog prices override `basePrice` only when selection is enabled. When selection is disabled, commercial pricing uses the plan’s stored `basePrice` even if `providerConfigDefaults` still contains a provisioning `serverType`.
 
@@ -241,7 +241,7 @@ For plans with [operating system selection](./customer-os-image-selection.md), `
 
 Tenant is selected via `X-Tenant` (defaults to `default`). No provider secrets or internal margins are exposed.
 
-When a plan has `allowCustomerServerTypeSelection` and multiple `allowedServerTypes`, each offering includes optional **`totalPriceFrom`** (lowest customer total across allowed types). **`totalPrice`** remains the total for the plan’s default server type. Cheapest-plan comparison uses `totalPriceFrom ?? totalPrice`.
+When a plan has `allowCustomerServerTypeSelection` and multiple `allowedServerTypes` (or an empty list), each offering includes optional **`totalPriceFrom`** (lowest customer total across allowed types). **`totalPrice`** remains the total for the plan’s default server type. Cheapest-plan comparison uses `totalPriceFrom ?? totalPrice`.
 
 Both endpoints accept **`?currency=`** (known ISO 4217 code, case-insensitive; unknown codes: 400). Without it the prices are in the tenant default customer currency (`BILLING_DEFAULT_CURRENCY`, EUR when unset), so EUR tenants get exactly the former response plus `currency: "EUR"`. Prices are the explicit plan prices in that currency, otherwise the EUR price at the ECB rate; offerings without either have `totalPrice` / `totalGross` `null` and `priceUnavailable: true` (the cheapest endpoint prefers offerings with a price).
 
