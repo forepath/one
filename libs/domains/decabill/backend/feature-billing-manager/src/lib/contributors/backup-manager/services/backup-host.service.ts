@@ -1,9 +1,10 @@
 import { isIP } from 'node:net';
 
+import type { NodeExecResult } from '@forepath/decabill/backend/util-contributor-host';
 import { ConflictException, Injectable } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
-import { NodeExecutionService, type NodeExecResult } from '../../../services/node-execution.service';
+import { NodeExecutionService } from '../../../services/node-execution.service';
 import { BACKUP_PURPOSE } from '../constants/backup-manager.constants';
 
 export interface BackupHostExecOptions {

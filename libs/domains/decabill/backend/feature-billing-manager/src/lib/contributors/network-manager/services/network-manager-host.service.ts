@@ -1,9 +1,10 @@
 import { isIP } from 'node:net';
 
+import type { NodeExecResult } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
-import { NodeExecutionService, type NodeExecResult } from '../../../services/node-execution.service';
+import { NodeExecutionService } from '../../../services/node-execution.service';
 import { NETWORK_MANAGER_PURPOSE, NETWORK_MANAGER_SETUP_PURPOSE } from '../constants/network-manager.constants';
 import { NETWORK_DETECT_SCRIPT } from '../utils/network-manager-detect.utils';
 import { parseNetworkHostState, type NetworkHostState } from '../utils/network-manager-overview.utils';

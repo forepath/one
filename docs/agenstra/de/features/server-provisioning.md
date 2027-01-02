@@ -18,6 +18,8 @@ Mit der Server-Bereitstellung können Sie automatisch:
 
 Ein eingebauter Provider ist verfügbar, sobald seine Zugangsdaten vollständig sind, als Umgebungsvariablen oder in den Einstellungen der Konsole (kein Neustart nötig). Provider ohne vollständige Zugangsdaten werden nicht aufgeführt, Anfragen dafür werden abgelehnt. Weitere Cloud-Backends lassen sich zur Laufzeit über [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) (`DYNAMIC_PROVISIONING_PROVIDERS`) hinzufügen.
 
+Alle eingebauten Provider verhalten sich gleich: Agenstra wartet bis zu 10 Minuten, bis ein neuer Server bereit ist. Ein Server, der nicht bereit wird, wird wieder entfernt, damit er nichts kostet.
+
 #### Hetzner
 
 - **Provider-Typ**: `hetzner`

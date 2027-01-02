@@ -1,4 +1,6 @@
-import { ScriptModuleRegistryService, type ScriptModule } from './script-module-registry.service';
+import { type ScriptModule } from '@forepath/decabill/backend/util-contributor-host';
+
+import { ScriptModuleRegistryService } from './script-module-registry.service';
 
 describe('ScriptModuleRegistryService', () => {
   it('registers and retrieves modules by config key', () => {

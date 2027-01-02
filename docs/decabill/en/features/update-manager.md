@@ -6,8 +6,8 @@ First-party Decabill add-on module that manages the system updates of a service'
 
 The Updates add-on is a **self-contained first-party contributor**:
 
-- **Backend** (`contributors/update-manager`): Nest module with its controllers, services, entities, repositories, settings, collect jobs and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, jobs, settings, `getServiceSummary`).
-- **Console** (`contributors/update-manager`): the `updateManagerContributorUi` module with the service tab, its NgRx store, HTTP service, types and the labels of its settings.
+- **Backend** (`libs/domains/decabill/contributors/update-manager/backend`): a library of its own with controllers, services, entities, repositories, settings, collect jobs and one root file (`update-manager.contributor.ts`) that declares everything it adds. The rest of Decabill only knows the generic add-on module hooks (service tabs, jobs, settings, `getServiceSummary`).
+- **Console** (`libs/domains/decabill/contributors/update-manager/console`): a library of its own with the root file `update-manager.contributor-ui.ts`, the service tab, its NgRx store, HTTP service, types and the labels of its settings.
 
 ## Overview
 

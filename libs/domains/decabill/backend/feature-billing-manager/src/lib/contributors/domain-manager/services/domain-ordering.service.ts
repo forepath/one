@@ -1,21 +1,19 @@
+import {
+  type AddonCatalogOffer,
+  type AddonInfrastructurePrice,
+  type AddonOrderContext,
+  type AddonOrdering,
+  getProvisioningCredentials,
+  hasCompleteProviderCredentials,
+  normalizeStoredProviderDefaults,
+  type RegistrarAvailability,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 import type { ServicePlanEntity } from '../../../entities/service-plan.entity';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
-import type {
-  AddonCatalogOffer,
-  AddonInfrastructurePrice,
-  AddonOrderContext,
-  AddonOrdering,
-} from '../../../services/addon-module-registry.service';
-import {
-  getProvisioningCredentials,
-  hasCompleteProviderCredentials,
-  normalizeStoredProviderDefaults,
-} from '../../../utils/provider-env-defaults.utils';
 import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
-import type { RegistrarAvailability } from '../../shared/domain-registrar.types';
 import {
   DOMAIN_ACTIONS,
   DOMAIN_CONFIG,

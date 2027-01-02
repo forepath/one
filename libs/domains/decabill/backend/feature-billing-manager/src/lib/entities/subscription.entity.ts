@@ -1,3 +1,4 @@
+import { SubscriptionStatus } from '@forepath/decabill/backend/util-contributor-host';
 import {
   Column,
   CreateDateColumn,
@@ -14,17 +15,7 @@ import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
 
 import { ServicePlanEntity } from './service-plan.entity';
 
-export enum SubscriptionStatus {
-  ACTIVE = 'active',
-  PENDING_BACKORDER = 'pending_backorder',
-  PENDING_CANCEL = 'pending_cancel',
-  PENDING_WITHDRAWAL = 'pending_withdrawal',
-  PENDING_INSTANT_CANCEL = 'pending_instant_cancel',
-  PENDING_CONFIG_CHANGE = 'pending_config_change',
-  CANCELED = 'canceled',
-  /** Plan with confirmation handling: nothing is provisioned, billed or withdrawn until an administrator confirms. */
-  PENDING_CONFIRMATION = 'pending_confirmation',
-}
+export { SubscriptionStatus };
 
 /** Teardown phase recorded on withdrawal so the queued job knows how to bill and refund. */
 export type WithdrawalTeardownPhase = 'unprovisioned' | 'withdrawal_period';

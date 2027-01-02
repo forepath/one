@@ -1,0 +1,2 @@
+tab antivirus antivirus
+tab update-manager update-manager

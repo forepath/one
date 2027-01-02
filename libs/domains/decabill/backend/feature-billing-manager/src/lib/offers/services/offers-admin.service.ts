@@ -1,12 +1,12 @@
+import {
+  CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
+  CustomerCloudAccountMode,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
-import {
-  CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
-  CustomerCloudAccountMode,
-} from '../../cloud-accounts/constants/customer-cloud.constants';
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { TaxCategory } from '../../constants/tax-category.constants';
 import type { PaginatedBillingAuditLogsResponseDto } from '../../dto/admin-billing.dto';

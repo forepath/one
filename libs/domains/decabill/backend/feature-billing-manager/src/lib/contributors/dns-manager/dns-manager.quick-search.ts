@@ -1,14 +1,15 @@
-import { DnsZoneGrantEntity } from '../../dns/entities/dns-zone-grant.entity';
-import { DnsZoneEntity } from '../../dns/entities/dns-zone.entity';
-import { CustomerProfileEntity } from '../../entities/customer-profile.entity';
-import { SubscriptionEntity } from '../../entities/subscription.entity';
 import {
   CUSTOMER_NAME,
   ofTenant,
   ownedBy,
   type QuickSearchSource,
   SHOWS_CUSTOMER,
-} from '../../quick-search/quick-search.source';
+} from '@forepath/decabill/backend/util-contributor-host';
+
+import { DnsZoneGrantEntity } from '../../dns/entities/dns-zone-grant.entity';
+import { DnsZoneEntity } from '../../dns/entities/dns-zone.entity';
+import { CustomerProfileEntity } from '../../entities/customer-profile.entity';
+import { SubscriptionEntity } from '../../entities/subscription.entity';
 
 import { DNS_MANAGER_MODULE_KEY, DNS_MANAGER_NAVIGATION_ENTRY_ID } from './constants/dns-manager.constants';
 

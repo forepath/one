@@ -1,3 +1,9 @@
+import {
+  ALERT_SEVERITIES,
+  type AlertCondition,
+  type AlertDatasetRef,
+  type AlertSeverity,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -19,12 +25,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import {
-  ALERT_SEVERITIES,
-  type AlertCondition,
-  type AlertDatasetRef,
-  type AlertSeverity,
-} from '../../../metrics/alert-rules.types';
 import {
   ALERT_CREATABLE_CHANNEL_KINDS,
   ALERT_INCIDENT_STATUSES,

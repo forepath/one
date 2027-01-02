@@ -1,6 +1,22 @@
 import { randomUUID } from 'crypto';
 
 import type { RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import {
+  allowedOsImagesEqual,
+  allowedProvidersEqual,
+  CustomerCloudAccountMode,
+  CustomerCloudPricingMode,
+  expandAddonSelection,
+  normalizeAllowedOsImages,
+  normalizeAllowedProviders,
+  normalizeCustomerCloudAccountMode,
+  normalizeCustomerCloudPricingMode,
+  normalizeOsImageProviderConfigDefaults,
+  resolveServiceTypeAllowedProviders,
+  type ServiceKind,
+  serviceKindOf,
+  validateAllowedOsImages,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { normalizeDiskSizeGb } from '@forepath/shared/backend/util-cloud-providers';
@@ -26,14 +42,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import {
-  normalizeCustomerCloudAccountMode,
-  normalizeCustomerCloudPricingMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
-import {
-  CustomerCloudAccountMode,
-  CustomerCloudPricingMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
 import { CustomerCloudCatalogSettingsService } from '../cloud-accounts/services/customer-cloud-catalog-settings.service';
 import { customerCloudPlanPricingView } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
@@ -91,7 +99,6 @@ import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
 import { ServicePlanImagesService } from '../shop/services/service-plan-images.service';
 import { planShipsGoods } from '../shop/services/shop-catalog.service';
-import { expandAddonSelection } from '../utils/addon-children.utils';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
 import {
   documentTermsLayerFromFields,
@@ -106,12 +113,6 @@ import {
   customerVisibleProviderConfigDefaults,
 } from '../utils/internal-pricing-visibility.util';
 import {
-  allowedOsImagesEqual,
-  normalizeAllowedOsImages,
-  normalizeOsImageProviderConfigDefaults,
-  validateAllowedOsImages,
-} from '../utils/os-image.utils';
-import {
   parsePlanAllowedAddonIds,
   parsePlanMandatoryAddonIds,
   reconcilePlanAddonIdLists,
@@ -124,11 +125,6 @@ import {
 import { isPlanOrderable, usablePlanProviders } from '../utils/provider-availability.utils';
 import { effectiveSchemaSupportsLocationSelection } from '../utils/provider-location.utils';
 import {
-  allowedProvidersEqual,
-  normalizeAllowedProviders,
-  resolveServiceTypeAllowedProviders,
-} from '../utils/provider-selection.utils';
-import {
   effectiveSchemaSupportsServerTypeSelection,
   normalizeAllowedServerTypes,
 } from '../utils/provider-server-type.utils';
@@ -136,7 +132,6 @@ import {
   normalizePlanProviderConfigDefaults,
   resolvePlanProvisioningOptions,
 } from '../utils/scripts/plan-provisioning-options.utils';
-import { serviceKindOf, type ServiceKind } from '../utils/service-kind.utils';
 
 /** Plans whose customer cloud subscriptions have their own prices. */
 function hasCustomCustomerCloudPricing(plan: ServicePlanEntity): boolean {

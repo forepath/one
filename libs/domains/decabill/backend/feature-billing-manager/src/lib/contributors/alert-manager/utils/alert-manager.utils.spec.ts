@@ -1,5 +1,8 @@
-import type { AlertMetricCondition } from '../../../metrics/alert-rules.types';
-import type { MetricChart, ServiceMetricsSource } from '../../../metrics/service-metrics.types';
+import type {
+  AlertMetricCondition,
+  MetricChart,
+  ServiceMetricsSource,
+} from '@forepath/decabill/backend/util-contributor-host';
 
 import {
   channelAddressLabel,

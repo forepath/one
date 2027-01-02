@@ -24,6 +24,7 @@ export function isMainSidebarUrl(url: string): boolean {
     path.includes('/users') ||
     path.includes('/webhooks') ||
     path.includes('/updates') ||
+    path === '/packages' ||
     isQueuesPath(path) ||
     path.includes('/audit') ||
     path === '/overview' ||
@@ -63,6 +64,7 @@ export function isAdminNavUrl(url: string): boolean {
     path.includes('/connections') ||
     path.includes('/webhooks') ||
     path.includes('/updates') ||
+    path === '/packages' ||
     isQueuesPath(path)
   );
 }

@@ -1,3 +1,4 @@
+import type { EventEmailDetails } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import {
@@ -10,6 +11,7 @@ import {
   type EmailAttachmentRef,
   type OutputLanguage,
 } from '@forepath/shared/backend';
+import type { EventDefinition } from '@forepath/shared/backend/util-contributors';
 import { currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
@@ -780,20 +782,22 @@ export class BillingEmailPublisher {
     });
   }
 
-  /**
-   * Antivirus add-on: a scan found infected files (`antivirus_threat.detected`, SERVICE routing group). Counts and the
-   * service name only, never file paths or signature names.
-   */
-  async publishAntivirusThreatDetected(
-    subscription: SubscriptionEntity,
-    planName: string,
-    details: { serviceName: string; threatCount: number },
+  /** Sends the email that an event of a contributor declares to the owner of the subscription. */
+  async publishDeclaredEvent(
+    { type, email }: Pick<EventDefinition, 'type' | 'email'>,
+    { subscription, planName, context }: EventEmailDetails,
   ): Promise<void> {
+    if (!email) return;
+
     const profile = await this.customerProfilesRepository.findByUserId(subscription.userId);
-    const recipient = await this.resolveRecipient('antivirus_threat.detected', subscription.userId, profile);
+    const recipient = await this.resolveRecipientOf(
+      subscription.userId,
+      profile,
+      email.routing as NotificationRoutingGroup,
+    );
 
     if (!recipient) {
-      this.logger.warn(`No billing email for user ${subscription.userId}, skipping antivirus_threat.detected email`);
+      this.logger.warn(`No billing email for user ${subscription.userId}, skipping ${type} email`);
 
       return;
     }
@@ -801,16 +805,15 @@ export class BillingEmailPublisher {
     const language = this.profileLanguage(profile);
 
     await this.emailDispatcher.publish({
-      eventType: 'antivirus_threat.detected',
+      eventType: type,
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
-      templateKey: 'antivirus-threat-detected',
+      templateKey: email.template,
       language,
       templateContext: {
         ...this.greeting(profile, language),
         planName,
-        serviceName: details.serviceName,
-        threatCount: String(details.threatCount),
+        ...context,
         ...(subscription.number ? { subscriptionNumber: subscription.number } : {}),
       },
     });
@@ -1594,7 +1597,15 @@ export class BillingEmailPublisher {
       }
     }
 
-    const groupRoute = this.profileRoute(profile, NOTIFICATION_ROUTING_GROUP_BY_EVENT[eventType]);
+    return await this.resolveRecipientOf(userId, profile, NOTIFICATION_ROUTING_GROUP_BY_EVENT[eventType]);
+  }
+
+  private async resolveRecipientOf(
+    userId: string,
+    profile: CustomerProfileEntity | null,
+    group: NotificationRoutingGroup,
+  ): Promise<BillingEmailRecipient | undefined> {
+    const groupRoute = this.profileRoute(profile, group);
 
     if (groupRoute) {
       return toRecipient(groupRoute);

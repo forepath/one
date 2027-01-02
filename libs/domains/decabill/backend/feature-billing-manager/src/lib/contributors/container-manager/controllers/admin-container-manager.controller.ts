@@ -1,4 +1,5 @@
 import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { isMetricRange, type MetricRange } from '@forepath/decabill/backend/util-contributor-host';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -16,8 +17,6 @@ import {
   Req,
 } from '@nestjs/common';
 
-import type { MetricRange } from '../../../metrics/service-metrics.types';
-import { isMetricRange } from '../../../metrics/service-metrics.utils';
 import {
   ContainerManagerComposeCreateDto,
   ContainerManagerComposeDeployOptionsDto,

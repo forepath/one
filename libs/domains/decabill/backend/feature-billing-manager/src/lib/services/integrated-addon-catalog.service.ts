@@ -1,5 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 
+import {
+  type BillingAddonModule,
+  type IntegratedCatalogAddonDefinition,
+  normalizeOsImagePatterns,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { shouldRunMigrations } from '@forepath/shared/backend/util-queue';
@@ -9,13 +14,8 @@ import type { AddonEntity } from '../entities/addon.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { AddonsRepository } from '../repositories/addons.repository';
-import { normalizeOsImagePatterns } from '../utils/os-image.utils';
 
-import {
-  AddonModuleRegistryService,
-  type BillingAddonModule,
-  type IntegratedCatalogAddonDefinition,
-} from './addon-module-registry.service';
+import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { AddonService } from './addon.service';
 import { BillingTenantService } from './billing-tenant.service';
 import { MeterService } from './meter.service';

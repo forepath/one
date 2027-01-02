@@ -3,6 +3,7 @@ import { IsNull, Not } from 'typeorm';
 
 import { ServiceTypeEntity } from '../../entities/service-type.entity';
 import { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
+import { registerTestClouds } from '../../testing/clouds.testing';
 import {
   CustomerCloudAccountEntity,
   CustomerCloudAccountServiceTypeEntity,
@@ -27,6 +28,8 @@ function queryBuilder(result: { many?: unknown[]; count?: number }) {
 }
 
 describe('CustomerCloudAccountsService', () => {
+  beforeAll(() => registerTestClouds());
+
   const hetzner = {
     id: 'hetzner',
     displayName: 'Hetzner',

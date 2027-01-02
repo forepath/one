@@ -1,9 +1,5 @@
 import type { UserInfoFromRequest } from '@forepath/decabill/backend/util-billing-access';
-
-/** Part of the console a hit belongs to: the caller's own records or the administration. */
-export const QUICK_SEARCH_AREAS = ['customer', 'admin'] as const;
-
-export type QuickSearchArea = (typeof QUICK_SEARCH_AREAS)[number];
+import type { QuickSearchArea } from '@forepath/decabill/backend/util-contributor-host';
 
 export const QUICK_SEARCH_TYPES = [
   'services',

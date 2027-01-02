@@ -1,4 +1,6 @@
-import { AccountingAccountRole as R, JournalSourceType } from '../constants/accounting.constants';
+import { AccountingAccountRole as R } from '@forepath/decabill/backend/util-contributor-host';
+
+import { JournalSourceType } from '../constants/accounting.constants';
 
 import { AccountingFxClearingService } from './accounting-fx-clearing.service';
 

@@ -1,16 +1,18 @@
+import {
+  isLiveAccessibleSubscriptionStatus,
+  normalizeZoneName,
+  SUSPENDED_SERVICE_MESSAGE,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { DnsZonesRepository } from '../../../dns/repositories/dns-zones.repository';
 import { LEGACY_DEFAULT_BASE_DOMAIN } from '../../../dns/services/service-hostname-dns.service';
-import { normalizeZoneName } from '../../../dns/utils/dns-name.utils';
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import type { SubscriptionEntity } from '../../../entities/subscription.entity';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
 import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
-import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
-import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
   APP_STORE_DNS_MODULE_KEY,
   APP_STORE_MODULE_KEY,

@@ -1,8 +1,16 @@
+import {
+  fallbackServerTypeOf,
+  isCustomerCloudVariant,
+  isDomainProvider,
+  OS_IMAGE_CONFIG_KEY,
+  resolveItemProvider,
+  resolveProvisioningOsImageConfig,
+  serviceKindOf,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 
-import { isCustomerCloudVariant } from '../cloud-accounts/constants/customer-cloud.constants';
 import { CustomerCloudAccountsService } from '../cloud-accounts/services/customer-cloud-accounts.service';
 import {
   CustomerCloudCredentialsService,
@@ -42,20 +50,16 @@ import {
   toCustomerReferencesPayload,
 } from '../utils/customer-reference.utils';
 import { subscriptionFirstRate } from '../utils/first-rate.util';
-import { OS_IMAGE_CONFIG_KEY, resolveProvisioningOsImageConfig } from '../utils/os-image.utils';
 import { subscriptionPlan } from '../utils/plan-commercial-pricing.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
-import { fallbackServerTypeOf } from '../utils/provider-defaults.utils';
 import { resolveProviderInfrastructureConfig } from '../utils/provider-infrastructure-config.utils';
 import { mirrorGeographyInConfig, resolveProvisioningRegion } from '../utils/provider-location.utils';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
 import {
   buildBackorderRequestedConfigSnapshot,
   ignoreProviderPriceUnavailable,
   resolvePeriodTotalPrice,
 } from '../utils/server-type-billing.utils';
-import { isDomainProvider, serviceKindOf } from '../utils/service-kind.utils';
 import { generateSshKeyPair } from '../utils/ssh-key.utils';
 import { mapSubscriptionItemToResponse } from '../utils/subscription-item-response.utils';
 import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-price-display.util';

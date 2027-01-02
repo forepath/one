@@ -1,7 +1,7 @@
+import { ChatFilter, FilterDirection } from '@forepath/agenstra/backend/util-contributor-host';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { ChatFilterFactory } from './chat-filter.factory';
-import { ChatFilter, FilterDirection } from './chat-filter.interface';
 
 describe('ChatFilterFactory', () => {
   let factory: ChatFilterFactory;

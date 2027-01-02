@@ -1,0 +1,22 @@
+{
+  "name": "shared-shared-util-contributor-contract",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/shared/util-contributor-contract/src",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:shared", "type:util", "license:agpl"],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/shared/util-contributor-contract",
+        "main": "libs/domains/shared/shared/util-contributor-contract/src/index.ts",
+        "tsConfig": "libs/domains/shared/shared/util-contributor-contract/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/shared/util-contributor-contract/*.md",
+          "libs/domains/shared/shared/util-contributor-contract/LICENSE"
+        ]
+      }
+    }
+  }
+}

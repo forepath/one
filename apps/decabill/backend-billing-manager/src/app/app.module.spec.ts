@@ -1,15 +1,8 @@
 import {
-  AgenstraControllerContributorModule,
-  AgenstraManagerContributorModule,
-  AntivirusContributorModule,
   BillingModule,
   ContainerManagerContributorModule,
-  DecabillBillingContributorModule,
-  DigitalOceanContributorModule,
-  HetznerContributorModule,
   InterconnectContributorModule,
   NetworkManagerContributorModule,
-  UpdateManagerContributorModule,
 } from '@forepath/decabill/backend';
 
 import { BillingQueueModule } from '../queue/billing-queue.module';
@@ -49,22 +42,15 @@ describe('AppModule.register', () => {
     BillingModule.withContributors([]);
   });
 
-  it('includes first-party provider, Container Manager, and integrated stack modules for API and worker registrations', () => {
+  it('includes first-party provider and add-on modules for API and worker registrations', () => {
     const app = AppModule.register([]);
     const billing = findBillingDynamicModule(app.imports);
 
     expect(billing?.imports).toEqual(
       expect.arrayContaining([
-        HetznerContributorModule,
-        DigitalOceanContributorModule,
         ContainerManagerContributorModule,
-        AntivirusContributorModule,
-        UpdateManagerContributorModule,
         NetworkManagerContributorModule,
         InterconnectContributorModule,
-        AgenstraControllerContributorModule,
-        AgenstraManagerContributorModule,
-        DecabillBillingContributorModule,
       ]),
     );
 
@@ -73,16 +59,9 @@ describe('AppModule.register', () => {
 
     expect(queueBilling?.imports).toEqual(
       expect.arrayContaining([
-        HetznerContributorModule,
-        DigitalOceanContributorModule,
         ContainerManagerContributorModule,
-        AntivirusContributorModule,
-        UpdateManagerContributorModule,
         NetworkManagerContributorModule,
         InterconnectContributorModule,
-        AgenstraControllerContributorModule,
-        AgenstraManagerContributorModule,
-        DecabillBillingContributorModule,
       ]),
     );
   });

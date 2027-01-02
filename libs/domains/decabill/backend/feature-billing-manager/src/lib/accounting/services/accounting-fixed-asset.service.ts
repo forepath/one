@@ -1,3 +1,4 @@
+import { AccountingAccountRole as R } from '@forepath/decabill/backend/util-contributor-host';
 import { publishAfterCommit } from '@forepath/shared/backend/util-database';
 import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
 import { addDays, addMonths, endOfMonth } from '@forepath/shared/shared/util-iso-dates';
@@ -6,7 +7,6 @@ import { DataSource, EntityManager, In } from 'typeorm';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import {
-  AccountingAccountRole as R,
   JournalEntryKind,
   JournalLinkRole,
   JournalLinkType,

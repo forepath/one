@@ -1,3 +1,6 @@
+import { AccountingCountriesService } from '../profiles/accounting-countries.service';
+import { GERMAN_REGISTRATIONS } from '../testing/germany.testing';
+
 import { AccountingConfigService } from './accounting-config.service';
 
 describe('AccountingConfigService', () => {
@@ -26,7 +29,7 @@ describe('AccountingConfigService', () => {
       }
     }
 
-    const service = new AccountingConfigService(issuer as never);
+    const service = new AccountingConfigService(issuer as never, new AccountingCountriesService(GERMAN_REGISTRATIONS));
 
     service.onModuleInit();
 

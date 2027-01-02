@@ -90,6 +90,8 @@ Die Migration `UnifyBillingWebhookEventNames1793800000000` schreibt gespeicherte
 
 Events veröffentlicht der **Billing**-Service nach erfolgreichen Änderungen. Änderungen innerhalb einer Datenbanktransaktion (Verrechnungen, Bankabgleich, Buchungen, Sperren von Geschäftsjahren und Perioden) werden erst nach dem Commit der Transaktion veröffentlicht; bei einem Rollback wird nichts veröffentlicht.
 
+Installierte Pakete können eigene Events mitbringen. Wird ein Paket entfernt, bleiben bestehende Abonnements seiner Events erhalten, es wird dafür aber nichts mehr gesendet.
+
 ### Abrechnung und Abonnements
 
 - `invoice.created`, `invoice.issued`, `invoice.voided`

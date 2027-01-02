@@ -1,3 +1,4 @@
+import { CollectionCaseOutcome } from '@forepath/decabill/backend/util-contributor-host';
 import { Logger } from '@nestjs/common';
 
 import { InvoiceStatus } from '../../constants/invoice-status.constants';
@@ -5,7 +6,7 @@ import { SettlementType } from '../../constants/settlement.constants';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
 import { CollectionProviderFactory } from '../collection-providers/collection-provider.factory';
-import { CollectionCaseOutcome, CollectionCaseStatus } from '../constants/collection.constants';
+import { CollectionCaseStatus } from '../constants/collection.constants';
 import { DunningStatus } from '../constants/dunning.constants';
 
 import { CollectionService } from './collection.service';

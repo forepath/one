@@ -1,0 +1,128 @@
+<fpc-panel-grid stretchLast [columns]="2">
+  @if (scan(); as sc) {
+    <fpc-panel [title]="sc.startedAt | fpcDate: 'datetime' : '-'" [span]="2" data-testid="antivirus-scan">
+      <div fpcPanelActions class="d-flex align-items-center gap-2">
+        <fpc-badge size="sm" [tone]="state().tone" data-testid="antivirus-scan-state">{{ state().label }}</fpc-badge>
+        @if (sc.status === 'running') {
+          <fpc-button
+            size="sm"
+            variant="danger"
+            iconOnly
+            [title]="labels.cancelScan"
+            [ariaLabel]="labels.cancelScan"
+            [disabled]="pendingKey() === 'cancel:' + sc.id"
+            (clicked)="cancel(sc)"
+            data-testid="antivirus-cancel-scan"
+          >
+            <i class="bi bi-stop-fill" aria-hidden="true"></i>
+          </fpc-button>
+        }
+      </div>
+      @if (sc.warnings) {
+        <fpc-alert
+          flush
+          variant="warning"
+          i18n-message="@@antivirus-scanWarnings"
+          message="Some files could not be read during the scan (permissions or files that changed). The result covers the rest."
+        />
+      }
+      <fpc-key-value-list [items]="facts()" [columns]="2" />
+    </fpc-panel>
+
+    @if (sc.status === 'running' || sc.status === 'failed') {
+      <fpc-panel title="Scanner output" i18n-title="@@antivirus-outputTitle" [span]="2" flush>
+        @if (sc.status === 'running') {
+          <span fpcPanelActions class="d-inline-flex align-items-center gap-2 small text-body-secondary">
+            <fpc-spinner size="sm" />
+            <span i18n="@@antivirus-scanInProgress">Scan in progress</span>
+          </span>
+        }
+        @if (sc.logTail) {
+          <pre class="antivirus-scan__output mb-0" data-testid="antivirus-scan-output">{{ sc.logTail }}</pre>
+        } @else {
+          <fpc-empty-state size="sm" icon="terminal" message="No output yet." i18n-message="@@antivirus-noOutput" />
+        }
+      </fpc-panel>
+    }
+
+    <fpc-panel
+      title="Findings"
+      i18n-title="@@antivirus-findingsTitle"
+      [span]="2"
+      flush
+      data-testid="antivirus-findings"
+    >
+      @if (sc.findings.length === 0) {
+        <fpc-empty-state
+          size="sm"
+          [icon]="sc.status === 'completed' ? 'shield-check' : 'hourglass-split'"
+          [message]="sc.status === 'completed' ? noFindingsText : findingsPendingText"
+          data-testid="antivirus-no-findings"
+        />
+        @if (sc.rejectedRecords > 0) {
+          <p class="small text-body-secondary mb-0 px-3 py-2" data-testid="antivirus-rejected-records">
+            {{ rejectedRecordsText(sc.rejectedRecords) }}
+          </p>
+        }
+      } @else {
+        <fpc-list [flush]="true">
+          @for (finding of sc.findings; track finding.id) {
+            <fpc-list-item data-testid="antivirus-finding">
+              <span fpcListItemTitle class="antivirus-scan__path font-monospace">{{ finding.path }}</span>
+              <span fpcListItemMeta class="d-block text-truncate min-w-0">{{ finding.signature }}</span>
+              <span fpcListItemActions class="d-flex align-items-center gap-2">
+                <fpc-badge size="sm" [tone]="findingState(finding.state).tone">{{
+                  findingState(finding.state).label
+                }}</fpc-badge>
+                @if (finding.state === 'detected') {
+                  <span
+                    class="fpc-row-actions d-inline-flex gap-1"
+                    role="group"
+                    [attr.aria-label]="labels.findingActions"
+                  >
+                    <fpc-button
+                      variant="dark"
+                      size="sm"
+                      iconOnly
+                      [title]="labels.quarantine"
+                      [ariaLabel]="labels.quarantine"
+                      [disabled]="pendingKey() === 'finding:' + finding.id"
+                      (clicked)="askFor(sc.id, finding, 'quarantine')"
+                      data-testid="antivirus-finding-quarantine"
+                    >
+                      <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                    </fpc-button>
+                    <fpc-button
+                      variant="outline-danger"
+                      size="sm"
+                      iconOnly
+                      [title]="labels.deleteFile"
+                      [ariaLabel]="labels.deleteFile"
+                      [disabled]="pendingKey() === 'finding:' + finding.id"
+                      (clicked)="askFor(sc.id, finding, 'delete')"
+                      data-testid="antivirus-finding-delete"
+                    >
+                      <i class="bi bi-trash" aria-hidden="true"></i>
+                    </fpc-button>
+                  </span>
+                }
+              </span>
+            </fpc-list-item>
+          }
+        </fpc-list>
+        @if (sc.rejectedRecords > 0) {
+          <p class="small text-body-secondary mb-0 px-3 py-2" data-testid="antivirus-rejected-records">
+            {{ rejectedRecordsText(sc.rejectedRecords) }}
+          </p>
+        }
+        @if (sc.findingsTruncated) {
+          <p class="small text-body-secondary mb-0 px-3 py-2" i18n="@@antivirus-findingsTruncated">
+            Only the first 500 findings are listed.
+          </p>
+        }
+      }
+    </fpc-panel>
+  } @else if (loading()) {
+    <fpc-panel [span]="2"><fpc-empty-state size="sm" loading /></fpc-panel>
+  }
+</fpc-panel-grid>

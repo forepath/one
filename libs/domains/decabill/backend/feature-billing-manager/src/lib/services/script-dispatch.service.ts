@@ -75,6 +75,7 @@ export class ScriptDispatchService {
       hostname,
       baseDomain,
       effectiveConfig,
+      letsEncryptEmail: process.env.LETS_ENCRYPT_EMAIL,
       notify: this.notificationSink?.forModule(stack.key),
     });
   }

@@ -1,7 +1,7 @@
+import type { ExternalContextImportProvider } from '@forepath/agenstra/backend/util-contributor-host';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { ExternalImportProviderFactory } from './external-import-provider.factory';
-import type { ExternalContextImportProvider } from './external-import-provider.interface';
 
 describe('ExternalImportProviderFactory', () => {
   let factory: ExternalImportProviderFactory;

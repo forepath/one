@@ -1,12 +1,23 @@
+import {
+  assertProviderAllowed,
+  CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
+  CustomerCloudAccountMode,
+  fallbackServerTypeOf,
+  normalizeCustomerCloudAccountMode,
+  normalizeStoredProviderDefaults,
+  OS_IMAGE_CONFIG_KEY,
+  OS_IMAGE_PROVIDER_REF_CONFIG_KEY,
+  readRequestedOsImage,
+  resolvePlanAllowedProviders,
+  resolveServiceTypeAllowedProviders,
+  stripOsImageFromRequestedConfig,
+  stripOsImageInternalKeysFromConfig,
+  stripProviderFromRequestedConfig,
+  type SubscriptionPriceVariant,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
-import {
-  CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
-  CustomerCloudAccountMode,
-  type SubscriptionPriceVariant,
-  normalizeCustomerCloudAccountMode,
-} from '../../cloud-accounts/constants/customer-cloud.constants';
 import type { CustomerCloudAccountEntity } from '../../cloud-accounts/entities/customer-cloud-account.entity';
 import { CustomerCloudAccountsService } from '../../cloud-accounts/services/customer-cloud-accounts.service';
 import { CustomerCloudCredentialsService } from '../../cloud-accounts/services/customer-cloud-credentials.service';
@@ -47,18 +58,9 @@ import {
   canonicalizeOrderServiceInConfig,
   provisioningServiceAllowlist,
 } from '../../utils/integrated-stack-order.utils';
-import {
-  OS_IMAGE_CONFIG_KEY,
-  OS_IMAGE_PROVIDER_REF_CONFIG_KEY,
-  readRequestedOsImage,
-  stripOsImageFromRequestedConfig,
-  stripOsImageInternalKeysFromConfig,
-} from '../../utils/os-image.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../../utils/pricing-tax.utils';
 import { isProviderUsable, resolveOrderProvider } from '../../utils/provider-availability.utils';
-import { fallbackServerTypeOf } from '../../utils/provider-defaults.utils';
-import { normalizeStoredProviderDefaults } from '../../utils/provider-env-defaults.utils';
 import {
   mirrorGeographyInConfig,
   readRequestedGeography,
@@ -67,12 +69,6 @@ import {
   stripGeographyByProviderFromConfig,
   stripGeographyFromRequestedConfig,
 } from '../../utils/provider-location.utils';
-import {
-  assertProviderAllowed,
-  resolvePlanAllowedProviders,
-  resolveServiceTypeAllowedProviders,
-  stripProviderFromRequestedConfig,
-} from '../../utils/provider-selection.utils';
 import {
   assertServerTypeAllowed,
   normalizeAllowedServerTypes,

@@ -1,0 +1,55 @@
+<fpc-modal
+  size="lg"
+  [(open)]="open"
+  [title]="mode() === 'install' ? labels.installPackages : labels.removePackages"
+  [accent]="mode() === 'remove' ? 'danger' : 'primary'"
+  data-testid="update-manager-package-modal"
+>
+  <fpc-form-field forId="umPackageManager" i18n-label="@@update-manager-fieldManager" label="Package manager">
+    <fpc-form-control
+      controlType="select"
+      controlId="umPackageManager"
+      name="umPackageManager"
+      [(ngModel)]="manager"
+      data-testid="update-manager-package-manager"
+    >
+      @for (manager of managers(); track manager.manager) {
+        <option [value]="manager.manager">{{ managerLabels[manager.manager] }}</option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+  <fpc-form-field
+    forId="umPackageNames"
+    i18n-label="@@update-manager-fieldPackages"
+    label="Packages"
+    i18n-hint="@@update-manager-fieldPackagesHint"
+    hint="Package names separated by spaces, commas or line breaks (up to 200)."
+    required
+  >
+    <fpc-form-control
+      controlType="textarea"
+      controlId="umPackageNames"
+      name="umPackageNames"
+      [rows]="4"
+      [(ngModel)]="text"
+      placeholder="htop jq"
+      data-testid="update-manager-package-names"
+    />
+  </fpc-form-field>
+  @if (mode() === 'remove') {
+    <p class="small text-body-secondary mb-0" i18n="@@update-manager-removeHint">
+      Packages that other packages need are removed together with them. Removals that would touch protected system
+      packages are refused.
+    </p>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      [variant]="mode() === 'remove' ? 'danger' : 'primary'"
+      [disabled]="!isValid() || taskRunning()"
+      (clicked)="submit()"
+      data-testid="update-manager-package-submit"
+    >
+      {{ mode() === 'install' ? labels.installPackages : labels.removePackages }}
+    </fpc-button>
+  </div>
+</fpc-modal>

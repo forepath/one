@@ -264,7 +264,7 @@ export class AgentsContextController {
    * Auto-approval tickets (hidden automation / plan sessions) grant context without asking anybody, so they only serve
    * requests issued as a tool call (matching ticket and arguments) that answers the platform's own prompt carrying the
    * ticket — directly or in a subagent started from it. A ticket copied into another process (e.g. a background job
-   * started from a visible chat, also one that injects prompts through the OpenCode API) is useless.
+   * started from a visible chat, also one that injects prompts through the API of the assistant) is useless.
    */
   private async requireToolCall(
     record: AgentContextTicketRecord,

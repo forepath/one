@@ -1,0 +1,9 @@
+{
+  "key": "aws",
+  "displayName": "AWS",
+  "publisher": "ForePath",
+  "hostApi": {
+    "decabill": 1,
+    "agenstra": 1
+  }
+}

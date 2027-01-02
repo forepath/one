@@ -52,10 +52,6 @@ import {
   ContainerStatsSampleEntity,
   ContainerStatsSummaryEntity,
   ContainerComposeProjectEntity,
-  AntivirusSummaryEntity,
-  AntivirusScanEntity,
-  UpdateManagerSummaryEntity,
-  UpdateManagerRunEntity,
   NetworkManagerSummaryEntity,
   NetworkManagerRuleEntity,
   NetworkManagerEntryEntity,
@@ -218,6 +214,8 @@ import {
 import { CorrelationAwareTypeOrmLogger } from '@forepath/shared/backend/util-http-context';
 import { DataSource, DataSourceOptions } from 'typeorm';
 
+import { CONTRIBUTORS } from './contributors';
+
 function parseTypeOrmLogLevelsFromEnv(
   raw: string | undefined,
 ): ('query' | 'schema' | 'error' | 'warn' | 'info' | 'log' | 'migration')[] {
@@ -247,6 +245,7 @@ export const typeormConfig: DataSourceOptions = {
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_DATABASE || 'billing',
   entities: [
+    ...CONTRIBUTORS.flatMap(({ entities = [] }) => entities),
     BillingSettingsOverrideEntity,
     ServiceTypeEntity,
     ServicePlanEntity,
@@ -300,10 +299,6 @@ export const typeormConfig: DataSourceOptions = {
     ContainerStatsSampleEntity,
     ContainerStatsSummaryEntity,
     ContainerComposeProjectEntity,
-    AntivirusSummaryEntity,
-    AntivirusScanEntity,
-    UpdateManagerSummaryEntity,
-    UpdateManagerRunEntity,
     NetworkManagerSummaryEntity,
     NetworkManagerRuleEntity,
     NetworkManagerEntryEntity,

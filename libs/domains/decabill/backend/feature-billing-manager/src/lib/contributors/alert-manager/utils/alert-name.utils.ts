@@ -1,6 +1,5 @@
+import { hasForbiddenNameCharacters } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException } from '@nestjs/common';
-
-import { hasForbiddenNameCharacters } from '../../../utils/service-name.utils';
 
 /** Name of a rule, channel or preset as stored: trimmed, not empty, without control characters and line breaks. */
 export function normalizeAlertName(name: string): string {

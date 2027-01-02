@@ -1,12 +1,15 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BILLING_MCP_OPTIONS, BILLING_PAT_SCOPES } from '@forepath/decabill/backend';
+import { BILLING_MCP_OPTIONS, billingPatScopes } from '@forepath/decabill/backend';
 import { auditPatRouteScopes, UserRole } from '@forepath/identity/backend';
 import { buildCatalog, discoverPatRoutes, findUndescribedRoutes } from '@forepath/identity/backend/feature-mcp';
 import { collectAccess, compareAccessList, findAccessProblems } from '@forepath/shared/backend/util-access';
 import { compareUnprotectedRoutes } from '@forepath/shared/backend/util-versions';
 import { parse } from 'yaml';
+
+import { createRegistrations } from '../registrations';
 
 const ENVIRONMENT = {
   AUTHENTICATION_METHOD: 'users',
@@ -18,7 +21,8 @@ const ENVIRONMENT = {
 };
 /** These check in the code that the user is an administrator. */
 const ADMIN_IN_CODE = /^(UpdatesController|WebhookEndpointsController)_/;
-const SPEC_DIRECTORY = join(__dirname, '../../../../../libs/domains/decabill/backend/feature-billing-manager/spec');
+const ROOT = join(__dirname, '../../../../..');
+const SPEC_DIRECTORY = join(ROOT, 'dist/api-description/billing-manager');
 
 describe('access to the application', () => {
   const before = { ...process.env };
@@ -72,7 +76,7 @@ describe('access to the application', () => {
   it('declares cataloged, level-consistent scopes on every PAT-reachable route', () => {
     expect(
       auditPatRouteScopes(access.controllers, {
-        catalog: BILLING_PAT_SCOPES,
+        catalog: billingPatScopes(createRegistrations()),
         inCodeAdminControllers: access.controllers.filter(({ name }) => ADMIN_IN_CODE.test(name)),
         // Admin enforced in services via ensureProjectAdmin (controllers also serve customers).
         inCodeAdminRoutes: [
@@ -94,13 +98,13 @@ describe('access to the application', () => {
   });
 
   describe('roles', () => {
-    /** Managers may not change the settings of a tenant, nor the records of employees, nor see the queues. */
+    /** Managers may not change the settings of a tenant, nor the records of employees, nor see the queues and packages. */
     const adminOnly =
-      /^(AdminBillingSettings|AdminEmployeeProfiles|AdminSigningKeys|IdentityApps|McpSettings|Queues)Controller\./;
+      /^(AdminBillingSettings|AdminEmployeeProfiles|AdminSigningKeys|IdentityApps|McpSettings|Packages|Queues)Controller\./;
     const gated = () =>
       access.routes.filter(({ roles }) => roles.includes(UserRole.ADMIN) || roles.includes(UserRole.MANAGER));
 
-    it('opens every admin route to managers, except the settings, employees and queues', () => {
+    it('opens every admin route to managers, except the settings, employees, queues and packages', () => {
       expect(gated().length).toBeGreaterThan(700);
       expect(
         gated()
@@ -115,6 +119,8 @@ describe('access to the application', () => {
   });
 
   describe('MCP operations', () => {
+    execFileSync('node', [join(ROOT, 'tools/api-description/merge.mjs'), 'billing-manager']);
+
     const spec = (name: string) => parse(readFileSync(join(SPEC_DIRECTORY, name), 'utf8')) as unknown;
     const openApi = spec('openapi.yaml');
     const asyncApi = spec('asyncapi.yaml') as { channels: Record<string, unknown> };

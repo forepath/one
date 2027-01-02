@@ -1,9 +1,9 @@
+import { DnsProviderError } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { IsNull, Not } from 'typeorm';
 
 import { CustomerDnsAccountEntity } from '../entities/customer-dns-account.entity';
 import { DnsZoneEntity } from '../entities/dns-zone.entity';
-import { DnsProviderError } from '../providers/dns-provider.interface';
 
 import { CustomerDnsAccountsService } from './customer-dns-accounts.service';
 

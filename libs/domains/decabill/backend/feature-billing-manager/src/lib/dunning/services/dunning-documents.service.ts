@@ -1,3 +1,4 @@
+import type { CollectionCaseData } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { Injectable, Optional, Logger, NotFoundException } from '@nestjs/common';
@@ -40,46 +41,6 @@ function interestBasis(language: OutputLanguage, rule: DunningInterestRule): str
   return rule === DunningInterestRule.OFF
     ? null
     : BILLING_MESSAGES.translate(language, `dunning.interestBasis.${rule}`);
-}
-
-/** Data handed to collection providers (also stored as the case's JSON export). */
-export interface CollectionCaseData {
-  caseNumber: string;
-  handedOverAt: string;
-  currency: string;
-  creditor: { name: string; vatId: string; email: string | null; address: string[] };
-  debtor: {
-    customerType: string | null;
-    company: string | null;
-    firstName: string | null;
-    lastName: string | null;
-    email: string | null;
-    vatId: string | null;
-    address: string[];
-    country: string | null;
-  };
-  invoice: {
-    number: string | null;
-    issueDate: string | null;
-    dueDate: string | null;
-    totalGross: number;
-    outstanding: number;
-    paymentReference: string | null;
-  };
-  defaultSince: string | null;
-  charges: { open: number; flatFeeApplied: boolean; flatFeeAmount: number };
-  claimTotal: number;
-  notices: Array<{
-    number: string;
-    level: number;
-    levelName: string;
-    noticeDate: string;
-    deadline: string;
-    sentAt: string | null;
-    sentVia: string | null;
-    totalDue: number;
-  }>;
-  settlements: Array<{ date: string; type: string; amount: number }>;
 }
 
 /**

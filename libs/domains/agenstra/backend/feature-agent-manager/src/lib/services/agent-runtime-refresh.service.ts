@@ -1,14 +1,12 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
-import { OpenCodeClientFactory } from '../providers/opencode/opencode-client.factory';
-import { OpenCodeEventBridge } from '../providers/opencode/opencode-event-bridge';
-
+import { AgentAssistantsService } from './agent-assistants.service';
 import { AgentGitCredentialsService } from './agent-git-credentials.service';
 import { WorkspaceInotifySupervisor } from './workspace-inotify-supervisor.service';
 
 /**
  * Resets manager-side runtime state bound to an agent container after the container was restarted
- * or recreated (e.g. to apply environment changes): cached OpenCode clients, the shared OpenCode
+ * or recreated (e.g. to apply environment changes): cached connections of the assistant, its
  * event stream and the workspace inotify exec do not survive the container's processes, and the Git
  * credential files (`~/.ssh`, `~/.netrc`) must reflect the current environment.
  */
@@ -17,34 +15,32 @@ export class AgentRuntimeRefreshService {
   private readonly logger = new Logger(AgentRuntimeRefreshService.name);
 
   constructor(
-    @Optional() private readonly openCodeClientFactory?: OpenCodeClientFactory,
-    @Optional() private readonly openCodeEventBridge?: OpenCodeEventBridge,
+    @Optional() private readonly assistants?: AgentAssistantsService,
     @Optional() private readonly workspaceInotifySupervisor?: WorkspaceInotifySupervisor,
     @Optional() private readonly gitCredentials?: AgentGitCredentialsService,
   ) {}
 
   /** Drop cached connections so the next request targets the restarted processes. */
   invalidateConnections(agentId: string): void {
-    this.openCodeClientFactory?.invalidate(agentId);
-    this.openCodeEventBridge?.closeForAgent(agentId);
+    this.assistants?.invalidateConnections(agentId);
   }
 
   /**
-   * Wait until OpenCode in the restarted container is healthy.
+   * Wait until the assistant in the restarted container is healthy.
    * @returns `true` when healthy; `false` when the check failed (logged as warning)
    */
   async waitForHealthy(agentId: string, containerId: string): Promise<boolean> {
-    if (!this.openCodeClientFactory) {
+    if (!this.assistants) {
       return true;
     }
 
     try {
-      await this.openCodeClientFactory.waitForHealthy(agentId, containerId);
+      await this.assistants.waitForHealthy(agentId, containerId);
 
       return true;
     } catch (error: unknown) {
       this.logger.warn(
-        `OpenCode health check failed after environment update for agent ${agentId}: ${(error as Error).message}`,
+        `Health check of the assistant failed after environment update for agent ${agentId}: ${(error as Error).message}`,
       );
 
       return false;

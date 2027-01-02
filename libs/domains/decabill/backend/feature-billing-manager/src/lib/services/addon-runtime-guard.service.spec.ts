@@ -1,10 +1,7 @@
+import { type AddonGuardContext, type BillingAddonModule } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException } from '@nestjs/common';
 
-import {
-  AddonModuleRegistryService,
-  type AddonGuardContext,
-  type BillingAddonModule,
-} from './addon-module-registry.service';
+import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { ADDON_GUARD_TIMEOUT_MS, AddonRuntimeGuardService } from './addon-runtime-guard.service';
 
 function module(key: string, overrides: Partial<BillingAddonModule> = {}): BillingAddonModule {

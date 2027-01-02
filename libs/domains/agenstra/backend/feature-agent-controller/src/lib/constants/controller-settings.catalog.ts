@@ -86,11 +86,10 @@ export const CONTROLLER_SETTINGS: readonly SettingDefinition[] = [
   g('knowledge', 'KNOWLEDGE_EMBEDDINGS_REINDEX_INTERVAL_MS', 'duration', { defaultValue: '3600000', ...restart }),
   g('knowledge', 'KNOWLEDGE_EMBEDDINGS_PAGE_BATCH_SIZE', 'integer', { min: 1, defaultValue: '50' }),
 
-  // Context import (Atlassian)
+  // Context import
   g('context_import', 'CONTEXT_IMPORT_SCHEDULER_INTERVAL_MS', 'duration', { defaultValue: '120000', ...restart }),
   g('context_import', 'CONTEXT_IMPORT_SCHEDULER_CONFIG_BATCH', 'integer', { min: 1, defaultValue: '3' }),
   g('context_import', 'CONTEXT_IMPORT_ITEM_BUDGET', 'integer', { min: 1, defaultValue: '25' }),
-  g('context_import', 'ATLASSIAN_IMPORT_DISABLED', 'boolean', { defaultValue: 'false' }),
 
   // Workspace deployments
   g('deployments', 'DEPLOYMENT_RUN_POLL_INTERVAL_MS', 'duration', { defaultValue: '30000', ...restart }),
@@ -120,20 +119,6 @@ export const CONTROLLER_SETTINGS: readonly SettingDefinition[] = [
   g('workspaces', 'REQUEST_TIMEOUT', 'integer', { min: 1000 }),
   g('workspaces', 'CLIENT_PING_TIMEOUT_MS', 'integer', { min: 100, defaultValue: '5000' }),
   g('workspaces', 'SOCKET_RECONNECTION_ATTEMPTS', 'integer', { min: 0, defaultValue: '5', ...restart }),
-
-  // Server provisioning
-  g('provisioning', 'HETZNER_API_TOKEN', 'secret'),
-  g('provisioning', 'DIGITALOCEAN_API_TOKEN', 'secret'),
-  g('provisioning', 'VULTR_API_KEY', 'secret'),
-  g('provisioning', 'LINODE_API_TOKEN', 'secret'),
-  g('provisioning', 'AWS_PROVISIONING_ACCESS_KEY_ID', 'secret'),
-  g('provisioning', 'AWS_PROVISIONING_SECRET_ACCESS_KEY', 'secret'),
-  g('provisioning', 'AZURE_PROVISIONING_TENANT_ID', 'string', { maxLength: 64 }),
-  g('provisioning', 'AZURE_PROVISIONING_CLIENT_ID', 'string', { maxLength: 64 }),
-  g('provisioning', 'AZURE_PROVISIONING_CLIENT_SECRET', 'secret'),
-  g('provisioning', 'AZURE_PROVISIONING_SUBSCRIPTION_ID', 'string', { maxLength: 64 }),
-  g('provisioning', 'DATAFOREST_API_TOKEN', 'secret'),
-  g('provisioning', 'DATAFOREST_PROJECT_ID', 'string', { maxLength: 64 }),
 
   // Background jobs
   g('background_jobs', 'EGRESS_EVENTS_INGEST_INTERVAL_MS', 'duration', { defaultValue: '30000', ...restart }),

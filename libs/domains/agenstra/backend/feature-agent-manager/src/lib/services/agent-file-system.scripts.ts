@@ -37,7 +37,7 @@ export const AGENT_PATH_CONTAINMENT_SCRIPT = [
  * directory is agent-owned) and installed with `mv -fT` (never written through a final-component symlink).
  * Created entries are root-owned `u=rwX,go=rX`, and `rm -rf` never follows links. Entries stay read-only for the
  * agent only where their parent chain is root-owned (e.g. `/opt/agenstra/context`); in agent-owned directories
- * (e.g. `~/.config/opencode`) the agent can still remove or replace them, but never redirect root writes.
+ * (e.g. `~/.config/<assistant>`) the agent can still remove or replace them, but never redirect root writes.
  * Args: $1 operation (write | touch | mkdir | delete), $2 absolute target. `write` reads base64 from stdin.
  */
 export const AGENT_SYSTEM_FS_SCRIPT = [

@@ -1,4 +1,4 @@
-import type { ProviderSettingDefinition } from '../../../utils/provider-settings.types';
+import type { ProviderSettingDefinition } from '@forepath/decabill/backend/util-contributor-host';
 
 /**
  * Console settings of the Network Manager (Administration → Settings → Add-ons → Network Manager).

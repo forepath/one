@@ -1,3 +1,4 @@
+import type { AccountingCountryProfile } from '@forepath/decabill/backend/util-contributor-host';
 import { createSettingsScopedCache } from '@forepath/shared/backend/util-settings-overrides';
 import { Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/common';
 
@@ -5,8 +6,8 @@ import { BillingIssuerConfigService } from '../../services/billing-issuer-config
 import { parseBooleanEnv } from '../../utils/datev-format.util';
 import { vatAccountingCurrency } from '../../utils/vat-accounting-currency.util';
 import { AccountingMethod, VatBasis } from '../constants/accounting.constants';
-import type { AccountingCountryProfile } from '../profiles/accounting-profile.types';
-import { EINVOICE_MANDATE_COUNTRIES, resolveAccountingProfile } from '../profiles/accounting-profiles.registry';
+import { AccountingCountriesService } from '../profiles/accounting-countries.service';
+import { EINVOICE_MANDATE_COUNTRIES } from '../profiles/constants/einvoice-mandates.constants';
 
 export type VatReturnPeriodicity = 'month' | 'quarter' | 'year';
 
@@ -84,7 +85,10 @@ export class AccountingConfigService implements OnModuleInit {
   /** Parsed per tenant (console overrides) and settings version. */
   private readonly state = createSettingsScopedCache(() => this.compute());
 
-  constructor(private readonly issuerConfig: BillingIssuerConfigService) {}
+  constructor(
+    private readonly issuerConfig: BillingIssuerConfigService,
+    private readonly countries: AccountingCountriesService,
+  ) {}
 
   onModuleInit(): void {
     this.reload();
@@ -107,7 +111,7 @@ export class AccountingConfigService implements OnModuleInit {
   private compute(): { config: AccountingConfig; missingCore: string[] } {
     const issuer = this.issuerConfig.getConfig() ?? ({} as ReturnType<BillingIssuerConfigService['getConfig']>);
     const country = (process.env.BILLING_ACCOUNTING_COUNTRY ?? issuer.country ?? 'DE').trim().toUpperCase() || 'DE';
-    const profile = resolveAccountingProfile(country);
+    const profile = this.countries.getProfile(country);
     const fiscalYearStartMonth = envInt(
       'BILLING_ACCOUNTING_FISCAL_YEAR_START_MONTH',
       envInt('BILLING_DATEV_FISCAL_YEAR_START_MONTH', 1, 1, 12),

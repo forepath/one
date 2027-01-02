@@ -1,9 +1,13 @@
+import {
+  assertDeclaredMeterCollectionInterval,
+  type DeclaredMeterDefinition,
+  resolveServiceTypeAllowedProviders,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import { CatalogPriceTargetType, CUSTOMER_CLOUD_CATALOG_TARGET } from '../constants/catalog-price.constants';
 import type { MeterAttachmentSource } from '../constants/meter-attachment.constants';
 import type { CatalogPriceInputDto } from '../dto/catalog-price.dto';
-import { assertDeclaredMeterCollectionInterval, type DeclaredMeterDefinition } from '../dto/declared-meter.dto';
 import type { AttachedMeterResponseDto, MeterResponseDto } from '../dto/meter-response.dto';
 import type { CreateMeterDto, UpdateMeterDto } from '../dto/meter.dto';
 import type { AddonMeterEntity } from '../entities/addon-meter.entity';
@@ -21,7 +25,6 @@ import { UsageRecordsRepository } from '../repositories/usage-records.repository
 import { mapMeterToSearchDocument } from '../search/billing-search-document.mapper';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
 import { resolveEffectiveIncludedUsage, resolveEffectiveUnitPriceNet } from '../utils/meter-aggregation.util';
-import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { CatalogPricesService } from './catalog-prices.service';

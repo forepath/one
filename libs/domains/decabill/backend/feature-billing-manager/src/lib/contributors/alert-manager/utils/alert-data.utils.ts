@@ -1,5 +1,10 @@
-import type { AlertSignal } from '../../../metrics/alert-rules.types';
-import type { MetricChart, MetricUnit, ServiceMetricsSource } from '../../../metrics/service-metrics.types';
+import type {
+  AlertSignal,
+  MetricChart,
+  MetricUnit,
+  ServiceMetricsSource,
+} from '@forepath/decabill/backend/util-contributor-host';
+
 import { ALERT_ADDON_KEY } from '../constants/alert-manager.constants';
 
 export type Points = Array<[number, number]>;

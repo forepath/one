@@ -86,7 +86,7 @@ import {
   contributorAreaRows,
   type ContributorAreaRow,
 } from '../contributors/contributor-ui.registry';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
 import { dbServerPaging } from '../shared/server-paging';
 import { ServiceNameComponent } from '../shared/service-name/service-name.component';
 import {
@@ -377,7 +377,7 @@ export class OverviewComponent implements OnInit {
   // --- Tabs: services and the add-on areas with their own page (e.g. Interconnect's networks) ---------------------
   private readonly route = inject(ActivatedRoute);
   private readonly contributorNavigationFacade = inject(ContributorNavigationFacade);
-  private readonly contributorPages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).customer;
+  private readonly contributorPages = collectContributorPages(inject(CONTRIBUTOR_UI_MODULES)).customer;
 
   /** Add-on areas the backend lists for the user that have a console page. */
   readonly addonAreas = toSignal(

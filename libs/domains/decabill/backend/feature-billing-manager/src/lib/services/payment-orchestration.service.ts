@@ -1,5 +1,6 @@
 import { createHash } from 'crypto';
 
+import type { PaymentStatusUpdate, SetupStatusUpdate } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
 import { currencyMinorUnits } from '@forepath/shared/shared/util-currency';
@@ -15,7 +16,6 @@ import type { InvoiceEntity } from '../entities/invoice.entity';
 import { PaymentAttemptStatus } from '../entities/payment-attempt.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
-import type { PaymentStatusUpdate, SetupStatusUpdate } from '../payment-processors/payment-processor.interface';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { PaymentAttemptsRepository } from '../repositories/payment-attempts.repository';
@@ -173,6 +173,13 @@ export class PaymentOrchestrationService {
     recordPaymentEvent('initiated', processorType, 'checkout');
 
     return { checkoutUrl: session.checkoutUrl };
+  }
+
+  /** Header in which the processor signs its webhooks, or `null` when there is no such processor. */
+  findWebhookSignatureHeader(type: string): string | null {
+    if (!this.paymentProcessorFactory.getRegisteredTypes().includes(type)) return null;
+
+    return this.paymentProcessorFactory.getProcessor(type).getWebhookSignatureHeader?.() ?? `${type}-signature`;
   }
 
   async handleWebhook(processorType: string, rawBody: Buffer | string, signature: string | undefined): Promise<void> {

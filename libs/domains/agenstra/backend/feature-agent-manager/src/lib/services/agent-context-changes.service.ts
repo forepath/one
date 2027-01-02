@@ -1,5 +1,6 @@
 import { randomBytes } from 'crypto';
 
+import { isTicketAutomationResumeSessionSuffix } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   AGENT_CONTENT_LIMITS,
   AGENT_CONTENT_TICKET_PRIORITIES,
@@ -21,7 +22,6 @@ import {
   AGENT_CONTEXT_CHANGE_PREVIEW_LENGTH,
   AGENT_CONTEXT_CHANGE_REQUEST_ID_PREFIX,
 } from '../constants/agent-context.constants';
-import { isTicketAutomationResumeSessionSuffix } from '../constants/chat-session.constants';
 import type { AgentContextTicketRecord } from '../types/agent-context.types';
 
 import type { AgentContextAccessReply } from './agent-context-access.service';

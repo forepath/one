@@ -1,3 +1,4 @@
+import { AccountingAccountRole as R, AccountingAccountType } from '@forepath/decabill/backend/util-contributor-host';
 import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
 import { addDays } from '@forepath/shared/shared/util-iso-dates';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
@@ -5,8 +6,6 @@ import { DataSource, type EntityManager } from 'typeorm';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import {
-  AccountingAccountRole as R,
-  AccountingAccountType,
   FiscalYearStatus,
   JournalEntryKind,
   JournalLinkRole,

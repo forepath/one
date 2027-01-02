@@ -44,6 +44,10 @@
     "onlyDependOnLibsWithTags": ["type:api", "type:util", "type:ui"]
   },
   {
+    "sourceTag": "type:list",
+    "onlyDependOnLibsWithTags": ["type:contributor", "type:util"]
+  },
+  {
     "sourceTag": "type:api",
     "onlyDependOnLibsWithTags": ["type:api", "type:util"]
   },

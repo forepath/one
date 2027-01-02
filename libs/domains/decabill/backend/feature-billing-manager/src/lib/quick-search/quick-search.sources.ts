@@ -1,3 +1,16 @@
+import {
+  companyOrPerson,
+  CUSTOMER_NAME,
+  customerRecords,
+  from,
+  LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES,
+  ofTenant,
+  ownedBy,
+  personName,
+  type QuickSearchArea,
+  type QuickSearchEntity,
+  SHOWS_CUSTOMER,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UserEntity } from '@forepath/identity/backend';
 import type { ObjectLiteral, SelectQueryBuilder } from 'typeorm';
@@ -38,29 +51,16 @@ import { ProjectEntity } from '../projects/entities/project.entity';
 import { DISPATCHED_SHIPMENT_STATUSES } from '../shipments/constants/shipment.constants';
 import { ShipmentEntity } from '../shipments/entities/shipment.entity';
 import { ArticleOrderEntity } from '../shop/entities/article-order.entity';
-import { LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES } from '../utils/subscription-live-access.utils';
 import { VehicleEntity } from '../vehicles/entities/vehicle.entity';
 
-import {
-  companyOrPerson,
-  CUSTOMER_NAME,
-  customerRecords,
-  from,
-  ofTenant,
-  ownedBy,
-  personName,
-  type QuickSearchEntity,
-  type QuickSearchSource,
-  SHOWS_CUSTOMER,
-} from './quick-search.source';
-import type { QuickSearchArea } from './quick-search.types';
+import type { CoreQuickSearchSource } from './core-quick-search.types';
 
 const SERVICE_NAME = "COALESCE(NULLIF(TRIM(item.display_name), ''), plan.name)";
 const SERVICE_FQDN = "NULLIF(item.hostname, '') || '.' || COALESCE(zone.name, :legacyBaseDomain)";
 const SERVICE_NAMES =
   "(SELECT string_agg(si.display_name, ' ') FROM billing_subscription_items si WHERE si.subscription_id = sub.id)";
 
-function services(area: QuickSearchArea): QuickSearchSource {
+function services(area: QuickSearchArea): CoreQuickSearchSource {
   return {
     type: 'services',
     area,
@@ -94,7 +94,7 @@ function services(area: QuickSearchArea): QuickSearchSource {
   };
 }
 
-function subscriptions(area: QuickSearchArea): QuickSearchSource {
+function subscriptions(area: QuickSearchArea): CoreQuickSearchSource {
   return {
     type: 'subscriptions',
     area,
@@ -127,7 +127,7 @@ function subscriptions(area: QuickSearchArea): QuickSearchSource {
   };
 }
 
-function invoices(area: QuickSearchArea): QuickSearchSource {
+function invoices(area: QuickSearchArea): CoreQuickSearchSource {
   return {
     type: 'invoices',
     area,
@@ -170,7 +170,7 @@ function invoices(area: QuickSearchArea): QuickSearchSource {
   };
 }
 
-function offers(area: QuickSearchArea): QuickSearchSource {
+function offers(area: QuickSearchArea): CoreQuickSearchSource {
   return {
     type: 'offers',
     area,
@@ -210,7 +210,7 @@ function offers(area: QuickSearchArea): QuickSearchSource {
   };
 }
 
-function projects(area: QuickSearchArea): QuickSearchSource {
+function projects(area: QuickSearchArea): CoreQuickSearchSource {
   return {
     type: 'projects',
     area,
@@ -242,7 +242,7 @@ function projectChildren(
   entity: QuickSearchEntity,
   titleColumn: string,
   indexFields: string[],
-): QuickSearchSource {
+): CoreQuickSearchSource {
   return {
     type,
     area,
@@ -262,7 +262,7 @@ function projectChildren(
   };
 }
 
-function articleOrders(area: QuickSearchArea): QuickSearchSource {
+function articleOrders(area: QuickSearchArea): CoreQuickSearchSource {
   return {
     type: 'article-orders',
     area,
@@ -292,7 +292,7 @@ function articleOrders(area: QuickSearchArea): QuickSearchSource {
   };
 }
 
-function backorders(area: QuickSearchArea): QuickSearchSource {
+function backorders(area: QuickSearchArea): CoreQuickSearchSource {
   return {
     type: 'backorders',
     area,
@@ -322,7 +322,7 @@ function backorders(area: QuickSearchArea): QuickSearchSource {
 function catalog(
   type: 'service-plans' | 'service-types' | 'addons' | 'scripts' | 'meters',
   entity: QuickSearchEntity,
-): QuickSearchSource {
+): CoreQuickSearchSource {
   const hasKey = type !== 'service-plans';
 
   return {
@@ -340,7 +340,7 @@ function catalog(
 function documentMasters(
   type: 'document-templates' | 'document-building-blocks',
   entity: QuickSearchEntity,
-): QuickSearchSource {
+): CoreQuickSearchSource {
   return {
     type,
     area: 'admin',
@@ -353,7 +353,7 @@ function documentMasters(
   };
 }
 
-function shipments(area: QuickSearchArea): QuickSearchSource {
+function shipments(area: QuickSearchArea): CoreQuickSearchSource {
   return {
     type: 'shipments',
     area,
@@ -385,7 +385,7 @@ function providerAccounts(
   type: 'cloud-accounts' | 'dns-accounts',
   entity: QuickSearchEntity,
   providerColumn: string,
-): QuickSearchSource[] {
+): CoreQuickSearchSource[] {
   return customerRecords({
     type,
     scope: 'cloud_accounts',
@@ -409,7 +409,7 @@ function providerAccounts(
  * Everything the core finds; add-on modules add their kinds (`BillingAddonModule.quickSearch`). Customer sources ask the database directly: they only cover the rows of one
  * account, and the index does not know the owner of tickets, milestones and shared documents.
  */
-export const QUICK_SEARCH_SOURCES: readonly QuickSearchSource[] = [
+export const QUICK_SEARCH_SOURCES: readonly CoreQuickSearchSource[] = [
   services('customer'),
   subscriptions('customer'),
   invoices('customer'),

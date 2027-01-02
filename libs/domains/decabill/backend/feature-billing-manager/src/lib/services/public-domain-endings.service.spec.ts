@@ -24,7 +24,8 @@ const OFFERS = [
   { name: 'dev', prices: { register: { regular: 20, first: 20 } } },
 ];
 
-jest.mock('../utils/service-kind.utils', () => ({
+jest.mock('@forepath/decabill/backend/util-contributor-host', () => ({
+  ...jest.requireActual('@forepath/decabill/backend/util-contributor-host'),
   serviceKindOf: (type: { allowedProviders: string[] }) =>
     type.allowedProviders.includes('hetzner') ? 'server' : 'domain',
 }));

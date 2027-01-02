@@ -1,9 +1,7 @@
+import type { IntegratedStackModule } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException } from '@nestjs/common';
 
-import type {
-  IntegratedStackModule,
-  IntegratedStackRegistryService,
-} from '../services/integrated-stack-registry.service';
+import type { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 
 import { ProvisioningServiceType, canonicalizeProvisioningService } from './scripts/integrated-provisioning-service';
 

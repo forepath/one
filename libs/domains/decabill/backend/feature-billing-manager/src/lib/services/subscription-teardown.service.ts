@@ -1,7 +1,11 @@
+import {
+  CUSTOMER_CLOUD_TEARDOWN_MAX_ATTEMPTS,
+  isDomainProvider,
+  resolveItemProvider as resolveSubscriptionItemProvider,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { openPositionCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
-import { CUSTOMER_CLOUD_TEARDOWN_MAX_ATTEMPTS } from '../cloud-accounts/constants/customer-cloud.constants';
 import { CustomerCloudAccountNoticesService } from '../cloud-accounts/services/customer-cloud-account-notices.service';
 import {
   CustomerCloudCredentialsService,
@@ -22,8 +26,6 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { SubscriptionShippingService } from '../shipping/services/subscription-shipping.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { customerLineLanguage, lineText } from '../utils/line-text.util';
-import { resolveItemProvider as resolveSubscriptionItemProvider } from '../utils/provider-selection.utils';
-import { isDomainProvider } from '../utils/service-kind.utils';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
 import { BillingOutputLanguageService } from './billing-output-language.service';

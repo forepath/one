@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
+import type { NodeExecResult } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend';
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 
-import type { NodeExecResult } from '../../../services/node-execution.service';
 import {
   InterconnectModuleApi,
   type InterconnectMemberInfo,

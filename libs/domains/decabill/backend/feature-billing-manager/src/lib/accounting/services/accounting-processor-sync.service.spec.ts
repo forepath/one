@@ -1,7 +1,10 @@
+import {
+  AccountingAccountRole as R,
+  type ProcessorBalanceTransaction,
+} from '@forepath/decabill/backend/util-contributor-host';
+
 import { SettlementDocumentType } from '../../constants/settlement.constants';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
-import type { ProcessorBalanceTransaction } from '../../payment-processors/payment-processor.interface';
-import { AccountingAccountRole as R } from '../constants/accounting.constants';
 import { AccountingBankImportEntity } from '../entities/accounting-bank-import.entity';
 import { AccountingBankTransactionEntity } from '../entities/accounting-bank-transaction.entity';
 import { AccountingFinancialAccountEntity } from '../entities/accounting-financial-account.entity';

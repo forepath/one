@@ -1,6 +1,6 @@
+import { serviceDefaultName } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable } from '@nestjs/common';
 
-import { serviceDefaultName } from '../../../utils/service-name.utils';
 import type { SwarmVolumeKeptReason, SwarmVolumeReason } from '../constants/container-swarm-volumes.constants';
 import type { ContainerSwarmNodeEntity } from '../entities/container-swarm-node.entity';
 import type { ContainerSwarmVolumeEntity } from '../entities/container-swarm-volume.entity';

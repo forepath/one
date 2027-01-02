@@ -1,3 +1,4 @@
+import { isTicketAutomationResumeSessionSuffix } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   agentContextShaMatches,
   parseAgentContextRef,
@@ -22,7 +23,6 @@ import {
   AGENT_CONTEXT_MAX_REFS_PER_REQUEST,
   AGENT_CONTEXT_MAX_SEARCH_RESULTS,
 } from '../constants/agent-context.constants';
-import { isTicketAutomationResumeSessionSuffix } from '../constants/chat-session.constants';
 import type {
   AgentContextControllerContent,
   AgentContextControllerMetadata,

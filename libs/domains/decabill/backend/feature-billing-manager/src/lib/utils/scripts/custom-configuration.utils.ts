@@ -1,12 +1,14 @@
-import { ScriptEntity } from '../../entities/script.entity';
-
-import { formatEnvLines, quoteComposeValue } from './env.utils';
 import {
   buildHostDockerInstallScript,
   buildHostFirewallOpenScript,
   buildHostPackageManagerScript,
   buildHostSshAccessScript,
-} from './host-bootstrap.utils';
+  formatEnvLines,
+  quoteComposeValue,
+} from '@forepath/decabill/backend/util-contributor-host';
+
+import { ScriptEntity } from '../../entities/script.entity';
+
 import {
   DEFAULT_COMPOSE_TEMPLATE,
   interpolateScriptTemplate,

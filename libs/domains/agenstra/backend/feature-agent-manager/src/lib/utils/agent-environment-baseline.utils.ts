@@ -2,7 +2,7 @@
  * Baseline bookkeeping for agent-level environment variables.
  *
  * Agent-level variables are layered over the environment an agent container was provisioned with
- * (creation values, workspace configuration overrides, OpenCode config sync). The baseline records,
+ * (creation values, workspace configuration overrides, config sync of the assistant). The baseline records,
  * for every key currently controlled by an agent-level variable, the value it replaced (`null` when the
  * key did not exist). Removing or renaming a variable restores that value instead of leaving the stale
  * agent-level value behind, and other environment sources update the baseline instead of overwriting
@@ -105,7 +105,7 @@ export function planAgentEnvironmentVariables(input: {
 
 /**
  * Keeps agent-level variables authoritative when another source (workspace configuration overrides,
- * OpenCode config sync) changes the environment: changes to keys controlled by an agent-level variable
+ * config sync of the assistant) changes the environment: changes to keys controlled by an agent-level variable
  * only update their baseline, everything else passes through.
  * @param onlyExistingKeys - Only update baselines of keys that existed before the agent-level variable
  *   (workspace overrides apply only to containers that already carry a key)

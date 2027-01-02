@@ -1,5 +1,7 @@
 import { GVISOR_RUNTIMES, type GvisorPlatform } from '@forepath/shared/backend/util-container-runtime';
 
+import { ASSISTANT_IMAGE_VARIABLE } from './assistant-names.constants';
+
 /**
  * Container isolation levels for agent (environment) workers.
  *
@@ -310,7 +312,7 @@ export function resolveIsolationFailureThreshold(env: NodeJS.ProcessEnv = proces
 export function resolveIsolationProbeImage(env: NodeJS.ProcessEnv = process.env): string {
   return (
     readEnv(env, 'AGENT_ISOLATION_PROBE_IMAGE') ??
-    readEnv(env, 'OPENCODE_AGENT_DOCKER_IMAGE') ??
+    readEnv(env, ASSISTANT_IMAGE_VARIABLE) ??
     readEnv(env, 'AGENT_DEFAULT_IMAGE') ??
     'ghcr.io/forepath/agenstra-manager-worker:latest'
   );

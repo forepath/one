@@ -1,3 +1,15 @@
+import {
+  CustomerCloudAccountMode,
+  type DnsGrantAccess,
+  type DnsLabelMode,
+  type DnsProvider,
+  type DnsProviderRecord,
+  isLiveAccessibleSubscriptionStatus,
+  isWithinRoot,
+  SUSPENDED_SERVICE_MESSAGE,
+  toDnsHttpException,
+  validateCustomSubdomainLabel,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { generateHostnameCandidate } from '@forepath/shared/backend/util-hostnames';
 import {
@@ -10,11 +22,8 @@ import {
   Optional,
 } from '@nestjs/common';
 
-import { CustomerCloudAccountMode } from '../../../cloud-accounts/constants/customer-cloud.constants';
-import type { DnsGrantAccess, DnsLabelMode } from '../../../dns/constants/dns.constants';
 import type { DnsZoneGrantEntity } from '../../../dns/entities/dns-zone-grant.entity';
 import type { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
-import type { DnsProvider, DnsProviderRecord } from '../../../dns/providers/dns-provider.interface';
 import { DnsZoneGrantsRepository } from '../../../dns/repositories/dns-zone-grants.repository';
 import { DnsZonesRepository } from '../../../dns/repositories/dns-zones.repository';
 import { ServicePlanDnsZonesRepository } from '../../../dns/repositories/service-plan-dns-zones.repository';
@@ -23,8 +32,6 @@ import {
   DNS_ACCOUNT_ERROR_CODES,
 } from '../../../dns/services/customer-dns-accounts.service';
 import { DnsZonesService } from '../../../dns/services/dns-zones.service';
-import { toDnsHttpException } from '../../../dns/utils/dns-errors.utils';
-import { isWithinRoot, validateCustomSubdomainLabel } from '../../../dns/utils/dns-name.utils';
 import type { SubscriptionAddonEntity } from '../../../entities/subscription-addon.entity';
 import type { SubscriptionEntity } from '../../../entities/subscription.entity';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
@@ -33,8 +40,6 @@ import { SubscriptionAddonsRepository } from '../../../repositories/subscription
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
 import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
-import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
-import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
   DNS_DOMAIN_ERROR_CODES,
   DNS_MANAGER_MODULE_KEY,

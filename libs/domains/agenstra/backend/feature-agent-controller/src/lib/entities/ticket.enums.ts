@@ -1,18 +1,4 @@
-export enum TicketPriority {
-  LOW = 'low',
-  MEDIUM = 'medium',
-  HIGH = 'high',
-  CRITICAL = 'critical',
-}
-
-export enum TicketStatus {
-  DRAFT = 'draft',
-  TODO = 'todo',
-  IN_PROGRESS = 'in_progress',
-  PROTOTYPE = 'prototype',
-  DONE = 'done',
-  CLOSED = 'closed',
-}
+export { TicketPriority, TicketStatus } from '@forepath/agenstra/backend/util-contributor-host';
 
 export enum TicketActorType {
   HUMAN = 'human',

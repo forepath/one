@@ -28,6 +28,7 @@
 /opencode-config: open -> /agent-config
 /overview/:clientId: authGuard + adminGuard
 /overview: authGuard + adminGuard
+/packages: authGuard + adminOnlyGuard
 /pipelines/:clientId: authGuard + ticketsRequireActiveClientGuard
 /pipelines: authGuard + ticketsRequireActiveClientGuard
 /plans/:clientId: authGuard + ticketsRequireActiveClientGuard

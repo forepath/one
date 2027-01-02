@@ -27537,764 +27537,11 @@
       <trans-unit id="identityPatScope-network-description" datatype="html">
         <source>Firewall rules, interfaces, addresses and routes of services (Network add-on)</source>
       </trans-unit>
-      <trans-unit id="featureAntivirus-cancelScan" datatype="html">
-        <source>Stop scan</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-cancelScanText" datatype="html">
-        <source>The scan stops right away; files scanned so far are not reported.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-checksError" datatype="html">
-        <source>Enter a whole number from 1 to 50.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-checksHint" datatype="html">
-        <source>1 to 50. The official mirror allows up to 24.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-checksLabel" datatype="html">
-        <source>Signature checks per day</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-closeSidebar" datatype="html">
-        <source>Close overview panel</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-databaseMeta" datatype="html">
-        <source>Version <x id="INTERPOLATION" equiv-text="{{ db.version ?? '-' }}"/>, built <x id="INTERPOLATION_1" equiv-text="{{ db.buildTime ?? '-' }}"/></source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-databasesTitle" datatype="html">
-        <source>Signature databases</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-deleteFile" datatype="html">
-        <source>Delete file</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-deleteFileText" datatype="html">
-        <source><x id="path" equiv-text="${finding.path}"/> is deleted from the server. This cannot be undone.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-deleteQuarantinedText" datatype="html">
-        <source><x id="path" equiv-text="${entry.path}"/> is deleted from the quarantine. This cannot be undone.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-factEngine" datatype="html">
-        <source>ClamAV version</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-factFinishedAt" datatype="html">
-        <source>Finished</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-factInfectedFiles" datatype="html">
-        <source>Infected files</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-factKind" datatype="html">
-        <source>Trigger</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-factMemory" datatype="html">
-        <source>Server memory</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-factScannedFiles" datatype="html">
-        <source>Scanned files</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-factScanner" datatype="html">
-        <source>Scanner</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-factSignatures" datatype="html">
-        <source>Signatures</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-factStartedAt" datatype="html">
-        <source>Started</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-factTarget" datatype="html">
-        <source>Target</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-factUpdated" datatype="html">
-        <source>Last signature update</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-factUpdater" datatype="html">
-        <source>Automatic updates</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-findingActionsAria" datatype="html">
-        <source>Finding actions</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-findingDeleted" datatype="html">
-        <source>Deleted</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-findingDetected" datatype="html">
-        <source>Detected</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-findingMissing" datatype="html">
-        <source>File gone</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-findingQuarantined" datatype="html">
-        <source>Quarantined</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-findingsPending" datatype="html">
-        <source>Findings appear once the scan is finished.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-findingsTitle" datatype="html">
-        <source>Findings</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-findingsTruncated" datatype="html">
-        <source>Only the first 500 findings are listed.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-frequencyDaily" datatype="html">
-        <source>Daily</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-frequencyLabel" datatype="html">
-        <source>Frequency</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-frequencyWeekly" datatype="html">
-        <source>Weekly</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-fullScanHint" datatype="html">
-        <source>Scans every file except /proc, /sys, /dev and /run. Large servers can take hours; the scan runs on the server and continues when you leave this page.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-groupQuarantine" datatype="html">
-        <source>Quarantine</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-groupScans" datatype="html">
-        <source>Scans</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-groupSchedule" datatype="html">
-        <source>Schedule</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-groupStatus" datatype="html">
-        <source>Status</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-headerActionsAria" datatype="html">
-        <source>Antivirus actions</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-install" datatype="html">
-        <source>Install ClamAV</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-installing" datatype="html">
-        <source>Installing ClamAV. This can take a few minutes; the status refreshes on its own.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-kindManual" datatype="html">
-        <source>Manually</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-kindScheduled" datatype="html">
-        <source>Scheduled</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-memoryHint" datatype="html">
-        <source>The resident scanner keeps about 1.2 GB of signatures in memory: on servers with less than 3 GB, scan on demand.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-newScan" datatype="html">
-        <source>Start scan</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-noDatabases" datatype="html">
-        <source>No signatures were downloaded yet. Update the signatures to start scanning.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-noFindings" datatype="html">
-        <source>No infected files found.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-noMatches" datatype="html">
-        <source>Nothing matches the search.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-noOutput" datatype="html">
-        <source>No output yet.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-noScans" datatype="html">
-        <source>No scans yet.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-notInstalled" datatype="html">
-        <source>ClamAV is not installed on this server.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-outputTitle" datatype="html">
-        <source>Scanner output</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-pathsInvalid" datatype="html">
-        <source>Absolute paths only (starting with /), without spaces, . or .. segments.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-pathsLabel" datatype="html">
-        <source>Folders (one per line)</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-pathsTooMany" datatype="html">
-        <source>At most 16 paths.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-quarantine" datatype="html">
-        <source>Move to quarantine</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-quarantineEmpty" datatype="html">
-        <source>The quarantine is empty.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-quarantineHint" datatype="html">
-        <source>Files here cannot run; restore only what you are sure is safe.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-quarantineRow" datatype="html">
-        <source>Quarantined files</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-quarantineText" datatype="html">
-        <source><x id="path" equiv-text="${finding.path}"/> is moved into the quarantine on the server, where nothing can run it. It can be restored later.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-refresh" datatype="html">
-        <source>Refresh</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-restore" datatype="html">
-        <source>Restore</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-restoreText" datatype="html">
-        <source><x id="path" equiv-text="${entry.path}"/> is put back in its original place. Only restore files you are sure are safe.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-save" datatype="html">
-        <source>Save</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scanCanceled" datatype="html">
-        <source>Stopped</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scanClean" datatype="html">
-        <source>Clean</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scanDialogTitle" datatype="html">
-        <source>Start scan</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scanFailed" datatype="html">
-        <source>Failed</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scanInProgress" datatype="html">
-        <source>Scan in progress</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scanInfected" datatype="html">
-        <source><x id="count" equiv-text="${scan.infectedFiles}"/> infected</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scanRunning" datatype="html">
-        <source>Running</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scanWarnings" datatype="html">
-        <source>Some files could not be read during the scan (permissions or files that changed). The result covers the rest.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scannerDaemonActive" datatype="html">
-        <source>Resident scanner (running)</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scannerDaemonStopped" datatype="html">
-        <source>Resident scanner (not running, scans load the signatures)</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scannerModeDaemon" datatype="html">
-        <source>Resident scanner (faster scans)</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scannerModeLabel" datatype="html">
-        <source>Scanner</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scannerModeOnDemand" datatype="html">
-        <source>On demand (less memory)</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scannerOnDemand" datatype="html">
-        <source>On demand (each scan loads the signatures)</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scheduleDaily" datatype="html">
-        <source>Daily at <x id="time" equiv-text="${schedule.time}"/></source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scheduleOff" datatype="html">
-        <source>Off</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scheduleRow" datatype="html">
-        <source>Scheduled scans</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scheduleSaved" datatype="html">
-        <source>Schedule saved.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scheduleText" datatype="html">
-        <source>The server runs scheduled scans on its own (server time). Results appear here, and infected files are reported by email.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scheduleWeekly" datatype="html">
-        <source>Weekly on <x id="weekday" equiv-text="${weekday}"/> at <x id="time" equiv-text="${schedule.time}"/></source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-search" datatype="html">
-        <source>Search</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-settingsSaved" datatype="html">
-        <source>Settings saved.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-settingsTitle" datatype="html">
-        <source>Settings</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-showSections" datatype="html">
-        <source>Overview</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-signatureUpdateFailed" datatype="html">
-        <source>The signature update failed. Output: <x id="output" equiv-text="${response.output.trim().split('\n').slice(-3).join(' ')}"/></source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-signaturesCurrent" datatype="html">
-        <source>Up to date</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-signaturesMissing" datatype="html">
-        <source>No signatures</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-signaturesOutdated" datatype="html">
-        <source>Outdated</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-signaturesUnit" datatype="html">
-        <source>signatures</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-signaturesUpdated" datatype="html">
-        <source>Signatures are up to date.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-statusRowMeta" datatype="html">
-        <source>Signatures <x id="version" equiv-text="${daily.version}"/></source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-targetFull" datatype="html">
-        <source>Whole system</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-targetLabel" datatype="html">
-        <source>Scan</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-targetPaths" datatype="html">
-        <source>Selected folders</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-timeLabel" datatype="html">
-        <source>Time</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-title" datatype="html">
-        <source>Antivirus</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-unexpectedError" datatype="html">
-        <source>An unexpected error occurred</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-updateSignatures" datatype="html">
-        <source>Update signatures</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-updaterActive" datatype="html">
-        <source>Active</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-updaterActiveChecks" datatype="html">
-        <source>Active, <x id="checks" equiv-text="${status.updater.checksPerDay}"/> checks per day</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-updaterInactive" datatype="html">
-        <source>Not running</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-weekdayFri" datatype="html">
-        <source>Friday</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-weekdayLabel" datatype="html">
-        <source>Day</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-weekdayMon" datatype="html">
-        <source>Monday</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-weekdaySat" datatype="html">
-        <source>Saturday</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-weekdaySun" datatype="html">
-        <source>Sunday</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-weekdayThu" datatype="html">
-        <source>Thursday</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-weekdayTue" datatype="html">
-        <source>Tuesday</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-weekdayWed" datatype="html">
-        <source>Wednesday</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ANTIVIRUS_COLLECT_CONCURRENCY" datatype="html">
-        <source>Parallel status requests.</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ANTIVIRUS_COLLECT_INTERVAL" datatype="html">
-        <source>How often signature status and scan results are collected from the servers.</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ANTIVIRUS_DATABASE_MIRROR" datatype="html">
-        <source>HTTPS URL of a private ClamAV database mirror. Empty: the official ClamAV mirror. Applies to new installs.</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS" datatype="html">
-        <source>Scans (with their findings) older than this are deleted, on the servers as well.</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ANTIVIRUS_COLLECT_CONCURRENCY" datatype="html">
-        <source>Antivirus status concurrency</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ANTIVIRUS_COLLECT_INTERVAL" datatype="html">
-        <source>Antivirus status interval (ms)</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ANTIVIRUS_DATABASE_MIRROR" datatype="html">
-        <source>Signature mirror (optional)</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS" datatype="html">
-        <source>Scan history: retention (days)</source>
-      </trans-unit>
       <trans-unit id="featureNodeAgent-purposeAntivirus" datatype="html">
         <source>Antivirus</source>
       </trans-unit>
       <trans-unit id="featureNodeAgent-purposeAntivirusSetup" datatype="html">
         <source>Antivirus setup</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY" datatype="html">
-        <source>Servers checked in parallel.</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_UPDATE_MANAGER_CHECK_INTERVAL" datatype="html">
-        <source>How often pending updates, held packages and reboot needs are read from the servers.</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS" datatype="html">
-        <source>Finished update tasks (and their output on the servers) older than this are deleted.</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY" datatype="html">
-        <source>Update check concurrency</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_UPDATE_MANAGER_CHECK_INTERVAL" datatype="html">
-        <source>Update check interval (ms)</source>
-      </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS" datatype="html">
-        <source>Update task history: retention (days)</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-actionAutomatic" datatype="html">
-        <source>Automatic updates</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-actionHold" datatype="html">
-        <source>Hold packages</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-actionInstall" datatype="html">
-        <source>Install packages</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-actionInstallTooling" datatype="html">
-        <source>Install tooling</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-actionReboot" datatype="html">
-        <source>Reboot</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-actionRefresh" datatype="html">
-        <source>Refresh package lists</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-actionRemove" datatype="html">
-        <source>Remove packages</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-actionUnhold" datatype="html">
-        <source>Release packages</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-actionUninstallTooling" datatype="html">
-        <source>Remove tooling</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-actionUpgrade" datatype="html">
-        <source>Upgrade</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-automaticAll" datatype="html">
-        <source>All updates</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-automaticHint" datatype="html">
-        <source>Runs daily through unattended-upgrades (apt) or dnf-automatic (dnf).</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-automaticMode" datatype="html">
-        <source>Install automatically</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-automaticOff" datatype="html">
-        <source>Off</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-automaticSecurity" datatype="html">
-        <source>Security updates</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-automaticTitle" datatype="html">
-        <source>Automatic updates</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-automaticUnavailable" datatype="html">
-        <source>Install the update tooling to configure automatic updates.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-changesInstalled" datatype="html">
-        <source><x id="count" equiv-text="count"/> installed</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-changesRemoved" datatype="html">
-        <source><x id="count" equiv-text="count"/> removed</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-changesUpgraded" datatype="html">
-        <source><x id="count" equiv-text="count"/> upgraded</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-checkUpdates" datatype="html">
-        <source>Check for updates</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-closeSidebar" datatype="html">
-        <source>Close list</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-colChanges" datatype="html">
-        <source>Changes</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-colCommand" datatype="html">
-        <source>Command</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-colCurrent" datatype="html">
-        <source>Installed</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-colDate" datatype="html">
-        <source>Date</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-colFlags" datatype="html">
-        <source>Notes</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-colNew" datatype="html">
-        <source>Available</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-colPackage" datatype="html">
-        <source>Package</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-colSource" datatype="html">
-        <source>Source</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-confirmHold" datatype="html">
-        <source>Held packages get no updates (also no security updates) until they are released: <x id="packages" equiv-text="packages"/>.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-confirmReboot" datatype="html">
-        <source>The server restarts in 15 seconds and is unavailable for a short time.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-confirmUpgradeAll" datatype="html">
-        <source>Installs all <x id="count" equiv-text="count"/> pending <x id="manager" equiv-text="manager"/> updates. Services may restart during the upgrade.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-confirmUpgradeSecurity" datatype="html">
-        <source>Installs the <x id="count" equiv-text="count"/> pending security updates. Services may restart during the upgrade.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-confirmUpgradeSelected" datatype="html">
-        <source>Upgrades <x id="count" equiv-text="count"/> selected packages: <x id="packages" equiv-text="packages"/>.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factChecked" datatype="html">
-        <source>Checked</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factExitCode" datatype="html">
-        <source>Exit code</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factFinished" datatype="html">
-        <source>Finished</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factHeld" datatype="html">
-        <source>Held packages</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factInitiator" datatype="html">
-        <source>Started by</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factManager" datatype="html">
-        <source>Package manager</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factOption" datatype="html">
-        <source>Option</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factOs" datatype="html">
-        <source>Operating system</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factOwner" datatype="html">
-        <source>Runs as</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factPackages" datatype="html">
-        <source>Packages</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factPending" datatype="html">
-        <source>Pending updates</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factReboot" datatype="html">
-        <source>Reboot</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factSecurity" datatype="html">
-        <source>Security updates</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factStarted" datatype="html">
-        <source>Started</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factStatus" datatype="html">
-        <source>Status</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-factTooling" datatype="html">
-        <source>Update tooling</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-fieldManager" datatype="html">
-        <source>Package manager</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-fieldPackages" datatype="html">
-        <source>Packages</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-fieldPackagesHint" datatype="html">
-        <source>Package names separated by spaces, commas or line breaks (up to 200).</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-groupManagers" datatype="html">
-        <source>Package managers</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-groupRuns" datatype="html">
-        <source>Update tasks</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-heldBadge" datatype="html">
-        <source>Held</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-heldTitle" datatype="html">
-        <source>Held packages</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-history" datatype="html">
-        <source>Recent package transactions</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-holdSelected" datatype="html">
-        <source>Hold selected</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-initiatorAdmin" datatype="html">
-        <source>Administrator</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-initiatorCustomer" datatype="html">
-        <source>Customer</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-initiatorSystem" datatype="html">
-        <source>Decabill</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-installPackages" datatype="html">
-        <source>Install packages</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-installTooling" datatype="html">
-        <source>Install tooling</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-installToolingShort" datatype="html">
-        <source>Install</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-listTitle" datatype="html">
-        <source>System updates</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-listingFailed" datatype="html">
-        <source>Not checked</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-listingFailedText" datatype="html">
-        <source>The update list is not available yet. Check for updates to load it.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-managerActionsAria" datatype="html">
-        <source>Package manager actions</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-managerApk" datatype="html">
-        <source>APK</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-managerApt" datatype="html">
-        <source>APT (Debian packages)</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-managerBrew" datatype="html">
-        <source>Homebrew</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-managerDnf" datatype="html">
-        <source>DNF (RPM packages)</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-managerFlatpak" datatype="html">
-        <source>Flatpak</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-managerPacman" datatype="html">
-        <source>Pacman</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-managerSnap" datatype="html">
-        <source>Snap</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-managerZypper" datatype="html">
-        <source>Zypper</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-noHeld" datatype="html">
-        <source>No packages are held.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-noHistory" datatype="html">
-        <source>No package transactions recorded.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-noManagers" datatype="html">
-        <source>No supported package manager was found.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-noMatches" datatype="html">
-        <source>Nothing matches the search.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-noOutput" datatype="html">
-        <source>No output yet.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-noUpdates" datatype="html">
-        <source>No pending updates.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-outputTitle" datatype="html">
-        <source>Output</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-pendingUpdates" datatype="html">
-        <source>Pending updates</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-readOnly" datatype="html">
-        <source>Read only</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-reboot" datatype="html">
-        <source>Reboot server</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-rebootNotRequired" datatype="html">
-        <source>Not required</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-rebootNow" datatype="html">
-        <source>Reboot now</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-rebootRequired" datatype="html">
-        <source>Required</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-rebootRequiredText" datatype="html">
-        <source>A reboot is required to finish installed updates.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-rebootScheduled" datatype="html">
-        <source>The server restarts at <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. The list refreshes once it is back.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-refresh" datatype="html">
-        <source>Refresh</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-release" datatype="html">
-        <source>Release</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-removeHint" datatype="html">
-        <source>Packages that other packages need are removed together with them. Removals that would touch protected system packages are refused.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-removePackages" datatype="html">
-        <source>Remove packages</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-rowMetaSecurity" datatype="html">
-        <source><x id="count" equiv-text="count"/> updates, <x id="security" equiv-text="security"/> security</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-rowMetaUnsupported" datatype="html">
-        <source>Detected, not managed</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-rowMetaUpdates" datatype="html">
-        <source><x id="count" equiv-text="count"/> updates</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-save" datatype="html">
-        <source>Save</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-scopeAll" datatype="html">
-        <source>all updates</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-scopePackages" datatype="html">
-        <source>selected packages</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-scopeSecurity" datatype="html">
-        <source>security updates</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-search" datatype="html">
-        <source>Search</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-securityBadge" datatype="html">
-        <source>Security</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-showList" datatype="html">
-        <source>Packages and tasks</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-statusCompleted" datatype="html">
-        <source>Completed</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-statusFailed" datatype="html">
-        <source>Failed</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-statusRunning" datatype="html">
-        <source>Running</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-systemActionsAria" datatype="html">
-        <source>Server actions</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-toolingInstalled" datatype="html">
-        <source>Installed</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-toolingInstalling" datatype="html">
-        <source>Installing the update tooling. This can take a few minutes.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-toolingMissing" datatype="html">
-        <source>Not installed</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-toolingMissingText" datatype="html">
-        <source>The tooling for automatic updates is not installed on this server.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-truncated" datatype="html">
-        <source>Only the first entries are listed.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-unexpectedError" datatype="html">
-        <source>An unexpected error occurred</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-unsupportedText" datatype="html">
-        <source>This package manager was found on the server. The Updates add-on lists it but does not manage it.</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-upToDate" datatype="html">
-        <source>Up to date</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-updatesActionsAria" datatype="html">
-        <source>Update actions</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-upgradeAll" datatype="html">
-        <source>Upgrade all</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-upgradeSecurity" datatype="html">
-        <source>Security updates only</source>
-      </trans-unit>
-      <trans-unit id="featureUpdateManager-upgradeSelected" datatype="html">
-        <source>Upgrade selected</source>
       </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_NETWORK_MANAGER_COLLECT_INTERVAL" datatype="html">
         <source>Network state interval (ms)</source>
@@ -28779,12 +28026,6 @@
       <trans-unit id="featureNodeAgent-purposeNetworkManagerSetup" datatype="html">
         <source>Network setup</source>
       </trans-unit>
-      <trans-unit id="featureAntivirus-rejectedRecords" datatype="html">
-        <source><x id="count" equiv-text="${count}"/> scanner record(s) could not be read safely (for example a file name with a line break) and are not listed. Check those files on the server directly.</source>
-      </trans-unit>
-      <trans-unit id="featureAntivirus-scannedFilesUnknown" datatype="html">
-        <source>Not reported by the resident scanner</source>
-      </trans-unit>
       <trans-unit id="featureNetworkManager-rulesStaged" datatype="html">
         <source>The firewall is disabled. Rules take effect when it is enabled.</source>
       </trans-unit>
@@ -28826,36 +28067,6 @@
         </trans-unit>
       <trans-unit id="decabillNotifications-addonTeardownFailedTitle" datatype="html">
         <source>Add-on removal failed</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusDaemonInactiveMessage" datatype="html">
-        <source>The resident virus scanner (clamd) is no longer running.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusDaemonInactiveTitle" datatype="html">
-        <source>Virus scanner stopped</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusScanCompletedMessage" datatype="html">
-        <source>The antivirus scan checked <x id="count" equiv-text="notificationNumberParam(event, &#x27;scannedFiles&#x27;)"/> files.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusScanCompletedTitle" datatype="html">
-        <source>Scan completed</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusScanFailedMessage" datatype="html">
-        <source>An antivirus scan could not be completed.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusScanFailedTitle" datatype="html">
-        <source>Scan failed</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusSignaturesOutdatedMessage" datatype="html">
-        <source>The virus signatures are older than three days.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusSignaturesOutdatedTitle" datatype="html">
-        <source>Virus signatures outdated</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusThreatMessage" datatype="html">
-        <source>The antivirus scan found <x id="count" equiv-text="notificationNumberParam(event, &#x27;infectedFiles&#x27;)"/> infected files.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusThreatTitle" datatype="html">
-        <source>Threat detected</source>
         </trans-unit>
       <trans-unit id="decabillNotifications-bankImportFailedMessage" datatype="html">
         <source>A bank statement could not be imported.</source>
@@ -29001,12 +28212,6 @@
       <trans-unit id="decabillNotifications-paymentSucceededTitle" datatype="html">
         <source>Payment received</source>
         </trans-unit>
-      <trans-unit id="decabillNotifications-rebootRequiredMessage" datatype="html">
-        <source>The server needs a reboot to finish installing updates.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-rebootRequiredTitle" datatype="html">
-        <source>Reboot required</source>
-        </trans-unit>
       <trans-unit id="decabillNotifications-searchReindexCompletedMessage" datatype="html">
         <source>The search index was rebuilt.</source>
         </trans-unit>
@@ -29018,12 +28223,6 @@
         </trans-unit>
       <trans-unit id="decabillNotifications-searchReindexFailedTitle" datatype="html">
         <source>Search index rebuild failed</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-securityUpdatesPendingMessage" datatype="html">
-        <source><x id="count" equiv-text="notificationNumberParam(event, &#x27;count&#x27;)"/> security updates are pending.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-securityUpdatesPendingTitle" datatype="html">
-        <source>Security updates available</source>
         </trans-unit>
       <trans-unit id="decabillNotifications-serviceSuspendedMessage" datatype="html">
         <source>A service was suspended. Customer actions are blocked until it is reactivated.</source>
@@ -29043,9 +28242,6 @@
       <trans-unit id="decabillNotifications-signatureRequestedTitle" datatype="html">
         <source>Signature requested</source>
         </trans-unit>
-      <trans-unit id="decabillNotifications-sourceAntivirus" datatype="html">
-        <source>Antivirus</source>
-        </trans-unit>
       <trans-unit id="decabillNotifications-sourceContainerManager" datatype="html">
         <source>Containers</source>
         </trans-unit>
@@ -29054,9 +28250,6 @@
         </trans-unit>
       <trans-unit id="decabillNotifications-sourceNetworkManager" datatype="html">
         <source>Network</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-sourceUpdateManager" datatype="html">
-        <source>Updates</source>
         </trans-unit>
       <trans-unit id="decabillNotifications-spoolJobFailedMessage" datatype="html">
         <source>A spooler job (<x id="kind" equiv-text="notificationParam(event, &#x27;kind&#x27;)"/>) failed after <x id="attempts" equiv-text="notificationNumberParam(event, &#x27;attempts&#x27;)"/> attempts.</source>
@@ -29078,21 +28271,6 @@
         </trans-unit>
       <trans-unit id="decabillNotifications-subscriptionProvisionedTitle" datatype="html">
         <source>Service ready</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-systemUpdateCompletedMessage" datatype="html">
-        <source>The update task (<x id="manager" equiv-text="notificationParam(event, &#x27;manager&#x27;)"/>) finished.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-systemUpdateCompletedPackagesMessage" datatype="html">
-        <source>The update task (<x id="manager" equiv-text="notificationParam(event, &#x27;manager&#x27;)"/>) finished for <x id="count" equiv-text="notificationNumberParam(event, &#x27;packageCount&#x27;)"/> packages.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-systemUpdateCompletedTitle" datatype="html">
-        <source>Updates installed</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-systemUpdateFailedMessage" datatype="html">
-        <source>The update task (<x id="manager" equiv-text="notificationParam(event, &#x27;manager&#x27;)"/>) failed.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-systemUpdateFailedTitle" datatype="html">
-        <source>Update task failed</source>
         </trans-unit>
       <trans-unit id="featureAddons-createdToast" datatype="html">
         <source>Add-on created.</source>
@@ -29694,36 +28872,6 @@
       <trans-unit id="identityPatScope-notifications-label" datatype="html">
         <source>Notifications</source>
         </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusDaemonResolvedMessage" datatype="html">
-        <source>The resident virus scanner (clamd) is running again.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusDaemonResolvedTitle" datatype="html">
-        <source>Virus scanner running again</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusSignaturesResolvedMessage" datatype="html">
-        <source>The virus signatures are up to date again.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusSignaturesResolvedTitle" datatype="html">
-        <source>Virus signatures up to date</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusThreatsResolvedMessage" datatype="html">
-        <source>No open threats remain on this server.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-antivirusThreatsResolvedTitle" datatype="html">
-        <source>Threats handled</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-rebootResolvedMessage" datatype="html">
-        <source>The server no longer needs a reboot.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-rebootResolvedTitle" datatype="html">
-        <source>Reboot completed</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-securityUpdatesResolvedMessage" datatype="html">
-        <source>No security updates are pending anymore.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-securityUpdatesResolvedTitle" datatype="html">
-        <source>Security updates installed</source>
-        </trans-unit>
       <trans-unit id="featureBillingActionCenter-servicesAntivirusScannerDownDescription" datatype="html">
         <source>The resident virus scanner (clamd) of these services is not running although they use the daemon mode. Check the Antivirus tab of the service.</source>
         </trans-unit>
@@ -29774,15 +28922,6 @@
         </trans-unit>
       <trans-unit id="webhookEvent-provider-notice_resolved-label" datatype="html">
         <source>Provider notice resolved</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-systemUpdateCompletedPlainMessage" datatype="html">
-        <source>The update task finished.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-systemUpdateCompletedPlainPackagesMessage" datatype="html">
-        <source>The update task finished for <x id="count" equiv-text="count"/> packages.</source>
-        </trans-unit>
-      <trans-unit id="decabillNotifications-systemUpdateFailedPlainMessage" datatype="html">
-        <source>The update task failed.</source>
         </trans-unit>
       <trans-unit id="featureChildAddonsPicker-requiredModule" datatype="html">
         <source>Required by the module (installed first, kept when this add-on is removed)</source>
@@ -32591,6 +31730,12 @@
       </trans-unit>
       <trans-unit id="featureServiceDetail-customerCloudLeftMessage" datatype="html">
         <source>The server could not be deleted in your cloud account and was left there. Delete it with your provider to avoid further costs.</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-tabFailed" datatype="html">
+        <source>This tab could not be loaded.</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-tabRetry" datatype="html">
+        <source>Try again</source>
       </trans-unit>
       <trans-unit id="featureAdminOffers-customerCloudLine" datatype="html">
         <source>Runs in the customer's cloud account</source>
@@ -39176,6 +38321,111 @@
       </trans-unit>
       <trans-unit id="addressForm-postalCodeHint" datatype="html">
         <source>This does not look like a postal code of this country, for example <x id="example" equiv-text="example"/>.</source>
+      </trans-unit>
+      <trans-unit id="packages-title" datatype="html">
+        <source>Packages</source>
+      </trans-unit>
+      <trans-unit id="packages-search" datatype="html">
+        <source>Search packages</source>
+      </trans-unit>
+      <trans-unit id="packages-colState" datatype="html">
+        <source>State</source>
+      </trans-unit>
+      <trans-unit id="packages-colName" datatype="html">
+        <source>Package</source>
+      </trans-unit>
+      <trans-unit id="packages-colVersion" datatype="html">
+        <source>Version</source>
+      </trans-unit>
+      <trans-unit id="packages-colPublisher" datatype="html">
+        <source>Publisher</source>
+      </trans-unit>
+      <trans-unit id="packages-colSignature" datatype="html">
+        <source>Signature</source>
+      </trans-unit>
+      <trans-unit id="packages-colId" datatype="html">
+        <source>Package name</source>
+      </trans-unit>
+      <trans-unit id="packages-confirm" datatype="html">
+        <source>Confirm</source>
+      </trans-unit>
+      <trans-unit id="packages-confirmTitle" datatype="html">
+        <source>Allow this package?</source>
+      </trans-unit>
+      <trans-unit id="packages-allow" datatype="html">
+        <source>Allow package</source>
+      </trans-unit>
+      <trans-unit id="packages-reload" datatype="html">
+        <source>Reload</source>
+      </trans-unit>
+      <trans-unit id="packages-confirmed" datatype="html">
+        <source>The package is confirmed.</source>
+      </trans-unit>
+      <trans-unit id="packages-restart" datatype="html">
+        <source>Starts with the next restart</source>
+      </trans-unit>
+      <trans-unit id="packages-failed" datatype="html">
+        <source>Could not be loaded</source>
+      </trans-unit>
+      <trans-unit id="packages-waiting" datatype="html">
+        <source>Waits for a confirmation</source>
+      </trans-unit>
+      <trans-unit id="packages-unconfirmed" datatype="html">
+        <source>Runs unconfirmed</source>
+      </trans-unit>
+      <trans-unit id="packages-active" datatype="html">
+        <source>Active</source>
+      </trans-unit>
+      <trans-unit id="packages-signedOfficial" datatype="html">
+        <source>Signed by the makers of this application</source>
+      </trans-unit>
+      <trans-unit id="packages-signedTrusted" datatype="html">
+        <source>Signed by a publisher you trust</source>
+      </trans-unit>
+      <trans-unit id="packages-signedUnknown" datatype="html">
+        <source>Signed with an unknown key</source>
+      </trans-unit>
+      <trans-unit id="packages-signedChanged" datatype="html">
+        <source>The files do not match the signature. Someone may have changed the package.</source>
+      </trans-unit>
+      <trans-unit id="packages-unsigned" datatype="html">
+        <source>Not signed</source>
+      </trans-unit>
+      <trans-unit id="packages-none" datatype="html">
+        <source>No additional packages are installed</source>
+      </trans-unit>
+      <trans-unit id="packages-official" datatype="html">
+        <source>Official</source>
+      </trans-unit>
+      <trans-unit id="packages-loading" datatype="html">
+        <source>Loading packages...</source>
+      </trans-unit>
+      <trans-unit id="packages-warning" datatype="html">
+        <source> This package runs inside the application. It can read and change all data of all tenants, and our access checks do not limit it. Only allow it if you trust the publisher. </source>
+      </trans-unit>
+      <trans-unit id="packages-publicRoutes" datatype="html">
+        <source>Everybody can call these addresses without signing in:</source>
+      </trans-unit>
+      <trans-unit id="packages-checksum" datatype="html">
+        <source> Your confirmation is valid for exactly these files, with this checksum (SHA-256): </source>
+      </trans-unit>
+      <trans-unit id="packages-unconfirmedHint" datatype="html">
+        <source>Some packages have no trusted signature. Check where they come from before you allow them.</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-packages" datatype="html">
+        <source>Packages</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-packagesTitle" datatype="html">
+        <source>Packages: additional software inside the application</source>
+      </trans-unit>
+      <trans-unit id="featureQuickSearch-kwPackages" datatype="html">
+        <source>plugin, extension, module, signature</source>
+      </trans-unit>
+      <trans-unit id="packages-pagesFailed" datatype="html">
+        <source>Its pages could not be loaded</source>
+      </trans-unit>
+      <trans-unit id="packages-pagesOutdated" datatype="html">
+        <source>Its pages do not fit this version of the console. Install a newer version of the package.</source>
       </trans-unit>
     </body>
   </file>

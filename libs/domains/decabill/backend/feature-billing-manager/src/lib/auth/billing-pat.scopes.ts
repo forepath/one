@@ -1,4 +1,5 @@
 import { IDENTITY_PAT_SCOPES } from '@forepath/identity/backend';
+import type { RegistrationSet } from '@forepath/shared/backend/util-contributors';
 
 /**
  * Decabill PAT capability scopes (allowlist for create + JWT).
@@ -44,15 +45,8 @@ export const BILLING_PAT_SCOPES = [
   // agent, script output, install / update / probe / revoke
   'nodes:read',
   'nodes:admin',
-  // Host management add-ons (Antivirus, Update Manager = system_updates, Network Manager): read = status, scans,
-  // pending updates and rules of the caller's services, write = their actions (scans, upgrades, firewall and network
-  // changes), admin = every service. Not `updates:*`: that is the platform software update scope.
-  'antivirus:read',
-  'antivirus:write',
-  'antivirus:admin',
-  'system_updates:read',
-  'system_updates:write',
-  'system_updates:admin',
+  // Host management add-ons (Network Manager): read = status and rules of the caller's services, write = their
+  // firewall and network changes, admin = every service.
   'network:read',
   'network:write',
   'network:admin',
@@ -180,5 +174,10 @@ export const BILLING_PAT_SCOPES = [
   'websocket:live:read',
   ...IDENTITY_PAT_SCOPES,
 ] as const;
+
+/** All permissions that access tokens can have: those of Decabill itself and those of its contributors. */
+export function billingPatScopes(registrations?: RegistrationSet): readonly string[] {
+  return [...BILLING_PAT_SCOPES, ...(registrations?.scopes ?? [])];
+}
 
 export type BillingPatScope = (typeof BILLING_PAT_SCOPES)[number];

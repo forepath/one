@@ -14,8 +14,8 @@ import {
 } from '@forepath/shared/frontend/feature-notification-center';
 
 import { collectContributorNotificationPresenters } from '../contributors/contributor-ui.registry';
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
 import type { ContributorUiModule } from '../contributors/contributor-ui.types';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 
 import type { DecabillNotificationContext } from './decabill-notification.types';
 
@@ -78,7 +78,7 @@ export function createDecabillNotificationContext(isStaff: () => boolean): Decab
  */
 export function decabillNotificationPresenters(
   context: DecabillNotificationContext,
-  modules: readonly ContributorUiModule[] = FIRST_PARTY_CONTRIBUTOR_UI_MODULES,
+  modules: readonly ContributorUiModule[],
 ): NotificationPresenterSet {
   const staff = () => context.isStaff();
   const contributed = collectContributorNotificationPresenters(modules, context);
@@ -441,11 +441,15 @@ function textOf(
  */
 export function provideDecabillNotificationPresenters(): EnvironmentProviders {
   return provideRouteNotificationPresenters(() => {
+    const modules = inject(CONTRIBUTOR_UI_MODULES);
     let staff = false;
 
     // App-lifetime subscription (the console routes are never destroyed while signed in).
     inject(AuthenticationFacade).canAccessBillingAdministration$.subscribe((value) => (staff = value));
 
-    return decabillNotificationPresenters(createDecabillNotificationContext(() => staff));
+    return decabillNotificationPresenters(
+      createDecabillNotificationContext(() => staff),
+      modules,
+    );
   });
 }

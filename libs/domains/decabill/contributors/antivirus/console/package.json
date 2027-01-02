@@ -1,0 +1,18 @@
+{
+  "name": "@decabill/antivirus-console",
+  "version": "0.0.1",
+  "private": true,
+  "license": "BUSL-1.1",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@angular/common": "22.2.7",
+    "@angular/core": "22.2.7",
+    "@angular/forms": "22.2.7",
+    "@forepath/decabill/frontend/util-contributor-host": "*",
+    "@forepath/shared/frontend/ui-components": "*",
+    "@forepath/shared/frontend/util-contributor-ui": "*",
+    "@ngrx/effects": "22.0.1",
+    "@ngrx/store": "22.0.1",
+    "rxjs": "7.8.2"
+  }
+}

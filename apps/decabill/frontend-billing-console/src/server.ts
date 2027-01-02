@@ -16,11 +16,13 @@ import {
   registerRuntimeConfigEndpoint,
   resolveLocaleFromRequest,
   resolveRequestPathWithinRoot,
+  resolveRuntimeConfigJsonForHtml,
   sendCachedStaticFile,
   sendIndexHtmlWithRuntimeConfig,
   warmRuntimeConfigCache,
   warmStaticMemoryCache,
 } from '@forepath/shared/frontend/util-express-server';
+import { registerConsoleParts } from '@forepath/shared/frontend/util-express-server/console-parts';
 import express from 'express';
 
 const app = express();
@@ -35,6 +37,15 @@ app.disable('x-powered-by');
 registerOtelMetrics(app, { applicationId: 'decabill-billing-console' });
 app.use(createSecurityHeadersMiddleware());
 registerRuntimeConfigEndpoint(app);
+
+// Pages of installed packages: fetched from the backend, checked, and served from this address.
+const consoleParts = registerConsoleParts(app, {
+  apiUrl: async () => {
+    const config = (await resolveRuntimeConfigJsonForHtml()) as { billing?: { urls?: { restApi?: string } } };
+
+    return process.env['CONSOLE_PARTS_API_URL']?.trim() || (config.billing?.urls?.restApi ?? null);
+  },
+});
 
 function getBaseDistPath(): string {
   // Method 1: Use require.main.filename (CommonJS - most reliable)
@@ -343,6 +354,7 @@ app.use(createPlainTextErrorHandler());
 warmStaticMemoryCache([baseDistPath])
   .then(async () => {
     await warmRuntimeConfigCache();
+    void consoleParts.refresh();
     app.listen(port, host, () => {
       console.log(`🚀 Express server running on http://${host}:${port}`);
       console.log(`📦 Serving files from: ${baseDistPath}`);

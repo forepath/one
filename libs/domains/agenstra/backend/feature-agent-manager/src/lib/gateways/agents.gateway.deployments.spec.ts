@@ -3,7 +3,6 @@ import type { Socket } from 'socket.io';
 
 import type { AgentProviderFactory } from '../providers/agent-provider.factory';
 import type { ChatFilterFactory } from '../providers/chat-filter.factory';
-import type { OpenCodePtyService } from '../providers/opencode/opencode-pty.service';
 import type { AgentsRepository } from '../repositories/agents.repository';
 import type { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
 import { AgentDeploymentsApiService } from '../services/agent-deployments-api.service';
@@ -11,6 +10,7 @@ import type { AgentGitStateBroadcastService } from '../services/agent-git-state-
 import type { AgentMessageEventsService } from '../services/agent-message-events.service';
 import type { AgentMessagesService } from '../services/agent-messages.service';
 import type { AgentSessionHydrationService } from '../services/agent-session-hydration.service';
+import type { AgentTerminalsService } from '../services/agent-terminals.service';
 import type { AgentsService } from '../services/agents.service';
 import type { DockerService } from '../services/docker.service';
 import { PromptContextComposerService } from '../services/prompt-context-composer.service';
@@ -55,7 +55,7 @@ describe('AgentsGateway agent deployments bridge', () => {
       { findOne: jest.fn().mockResolvedValue(agent) } as unknown as AgentsService,
       { findById: jest.fn().mockResolvedValue(agent) } as unknown as AgentsRepository,
       {} as DockerService,
-      { closeAll: jest.fn() } as unknown as OpenCodePtyService,
+      { closeAll: jest.fn() } as unknown as AgentTerminalsService,
       {
         getChatHistory: jest.fn().mockResolvedValue([{ id: 'existing' }]),
         createUserMessage: jest.fn().mockResolvedValue({ id: 'u1' }),

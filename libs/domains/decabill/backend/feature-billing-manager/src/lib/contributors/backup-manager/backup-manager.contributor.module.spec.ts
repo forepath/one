@@ -1,7 +1,7 @@
+import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '@forepath/decabill/backend/util-contributor-host';
 import { IS_PUBLIC_KEY, REQUIRE_SCOPES_KEY } from '@forepath/identity/backend';
 
 import { listNestModuleControllers, validateContributorNestModule } from '../../utils/contributor-nest.types';
-import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '../../utils/os-image.utils';
 
 import { BACKUP_MANAGER_NEST_REGISTRATION } from './backup-manager.contributor.module';
 import { createBuiltinAddonModules } from './builtin-addon-modules';

@@ -106,6 +106,25 @@ describe('ScriptDispatchService', () => {
     expect(createService(registry).buildUserData({ ...baseParams, service: 'acme-stack' })).toBe('acme:host1');
   });
 
+  it('hands the contact for certificates over', () => {
+    const registry = new IntegratedStackRegistryService();
+    const before = process.env.LETS_ENCRYPT_EMAIL;
+
+    registry.register({
+      key: 'acme-stack',
+      displayName: 'Acme',
+      buildUserData: ({ letsEncryptEmail }) => `contact:${letsEncryptEmail}`,
+    });
+    process.env.LETS_ENCRYPT_EMAIL = 'ops@example.com';
+
+    expect(createService(registry).buildUserData({ ...baseParams, service: 'acme-stack' })).toBe(
+      'contact:ops@example.com',
+    );
+
+    if (before === undefined) delete process.env.LETS_ENCRYPT_EMAIL;
+    else process.env.LETS_ENCRYPT_EMAIL = before;
+  });
+
   it('throws for unknown integrated keys instead of falling back to controller', () => {
     const registry = new IntegratedStackRegistryService();
 

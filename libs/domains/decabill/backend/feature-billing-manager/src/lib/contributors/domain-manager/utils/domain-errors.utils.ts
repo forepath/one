@@ -1,6 +1,6 @@
+import { RegistrarError } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ConflictException, HttpStatus, ServiceUnavailableException } from '@nestjs/common';
 
-import { RegistrarError } from '../../shared/domain-registrar.types';
 import { DOMAIN_ERROR_CODES } from '../constants/domain-manager.constants';
 
 type DomainErrorKey = keyof typeof DOMAIN_ERROR_CODES;

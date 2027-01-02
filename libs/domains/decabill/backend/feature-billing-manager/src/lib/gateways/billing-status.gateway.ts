@@ -1,3 +1,4 @@
+import { isLiveAccessibleSubscriptionStatus } from '@forepath/decabill/backend/util-contributor-host';
 import {
   attachMachineSocketSession,
   getMissingPatScopes,
@@ -6,8 +7,8 @@ import {
   SocketAuthService,
   socketRoomsForUser,
   type SocketUserInfo,
+  UsersRepository,
 } from '@forepath/identity/backend';
-import { UsersRepository } from '@forepath/identity/backend';
 import { getOrInitSocketTenantId, readIncomingTenantIdFromHandshake, runWithTenantId } from '@forepath/shared/backend';
 import { LiveConnection } from '@forepath/shared/backend/util-access';
 import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network-address';
@@ -39,7 +40,6 @@ import {
   canonicalizeProvisioningService,
   type ProvisioningService,
 } from '../utils/scripts/integrated-provisioning-service';
-import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
 import { BillingMeterRealtimeService } from './billing-meter-realtime.service';
 

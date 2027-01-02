@@ -1,5 +1,6 @@
 import { Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
+import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
 import { AgentEnvironmentVariableEntity } from '../entities/agent-environment-variable.entity';
 import { AgentProviderFactory } from '../providers/agent-provider.factory';
 import { AgentEnvironmentVariablesRepository } from '../repositories/agent-environment-variables.repository';
@@ -71,7 +72,7 @@ export class AgentEnvironmentVariablesService {
   /**
    * Apply env changes to an agent container and track progress.
    * - `restart`: the env file is rewritten and the container restarted in place (writable layer and
-   *   OpenCode sessions survive, so no conversation summary is needed).
+   *   sessions of the assistant survive, so no conversation summary is needed).
    * - `recreate`: legacy container; summarize the conversation for rehydration, then recreate it
    *   once (migrating it to the mounted environment when the image supports it).
    * Git credential files are re-provisioned when Git credentials changed, and always after a recreate
@@ -166,7 +167,7 @@ export class AgentEnvironmentVariablesService {
     ].join('\n');
 
     try {
-      const provider = this.agentProviderFactory.getProvider(agentType || 'opencode');
+      const provider = this.agentProviderFactory.getProvider(agentType || DEFAULT_ASSISTANT_TYPE);
       const raw = await provider.sendMessage(agentId, containerId, summarizePrompt, model ? { model } : {});
       const parseable = provider.toParseableStrings(raw);
 

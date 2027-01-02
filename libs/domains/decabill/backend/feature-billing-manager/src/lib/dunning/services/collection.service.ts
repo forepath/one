@@ -1,3 +1,8 @@
+import {
+  CollectionCaseOutcome,
+  CollectionProviderError,
+  type CollectionProviderEvent,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { incrementCounter } from '@forepath/shared/backend/util-otel/metrics';
 import {
@@ -26,13 +31,8 @@ import { CustomerTrustScoreService } from '../../trust-score/customer-trust-scor
 import { roundMoney } from '../../utils/settlement-state.util';
 import { CollectionProviderFactory } from '../collection-providers/collection-provider.factory';
 import {
-  CollectionProviderError,
-  type CollectionProviderEvent,
-} from '../collection-providers/collection-provider.interface';
-import {
   COLLECTION_NOTE_MAX_LENGTH,
   CollectionCaseEventType,
-  CollectionCaseOutcome,
   CollectionCaseStatus,
 } from '../constants/collection.constants';
 import { DunningStatus } from '../constants/dunning.constants';

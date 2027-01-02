@@ -10,6 +10,7 @@ import {
   AdminActionCenterController,
   resolveBillingActionCenterViewer,
 } from '../controllers/admin-action-center.controller';
+import { ACME_REGISTRATIONS } from '../testing/acme-registrations.testing';
 
 import { BillingActionCenterGateway } from './billing-action-center.gateway';
 import { BillingActionCenterRegistrar } from './billing-action-center.registrar';
@@ -131,11 +132,12 @@ describe('Decabill action center sources', () => {
       new BillingDomainsActionSource(runner as never),
       setupSource(runner),
     ].flatMap((source) => source.types);
+    const services = new BillingServicesActionSource({} as never).types;
 
-    expect([...declared].sort()).toEqual([...Object.values(DECABILL_ACTION_TYPES)].sort());
+    expect([...declared].sort()).toEqual([...Object.values(DECABILL_ACTION_TYPES), ...services].sort());
   });
 
-  it('lists services with open threats, a stopped scanner, old signatures, a pending reboot or security updates', async () => {
+  it('lists services with problems that their add-ons report', async () => {
     const row = (id: string, count: number | null) => ({
       id,
       subscription_id: 'sub-1',
@@ -147,20 +149,22 @@ describe('Decabill action center sources', () => {
       total: '1',
     });
     const { runner, captured } = recordingRunner((sql) =>
-      sql.includes('jsonb_array_elements')
+      sql.includes('FROM acme_checks')
         ? [row('item-1', 3)]
-        : sql.includes('security_count > 0')
+        : sql.includes('p.overdue_notified_at IS NOT NULL')
           ? [row('item-2', 4)]
-          : sql.includes('reboot_required')
+          : sql.includes('billing_backup_targets')
             ? [row('item-3', null)]
             : [],
     );
-    const groups = await new BillingServicesActionSource(runner as never).collect(context);
+    const source = new BillingServicesActionSource(runner as never, ACME_REGISTRATIONS);
+    const groups = await source.collect(context);
 
+    expect(source.types).toContain('decabill.services.acme_broken');
     expect(groups.map((group) => [group.type, group.severity, group.category, group.total])).toEqual([
-      ['decabill.services.antivirus_threats', 'danger', 'subscriptions', 1],
-      ['decabill.services.reboot_required', 'warning', 'subscriptions', 1],
-      ['decabill.services.security_updates_pending', 'warning', 'subscriptions', 1],
+      ['decabill.services.acme_broken', 'danger', 'subscriptions', 1],
+      ['decabill.services.backups_overdue', 'warning', 'subscriptions', 1],
+      ['decabill.services.backups_no_target', 'warning', 'subscriptions', 1],
     ]);
     expect(groups[0].items[0]).toEqual({
       id: 'item-1',
@@ -174,16 +178,12 @@ describe('Decabill action center sources', () => {
         count: 3,
       },
     });
-    expect(groups[1].items[0].params).not.toHaveProperty('count');
+    expect(groups[2].items[0].params).not.toHaveProperty('count');
 
-    // Only services of live subscriptions with the active add-on count; superseded findings never do.
-    const threats = captured.find(({ sql }) => sql.includes('jsonb_array_elements'))?.sql ?? '';
-
-    expect(threats).toContain("ad.module_key = 'antivirus'");
-    expect(threats).toContain("later.paths = '[]'::jsonb");
-    expect(captured.find(({ sql }) => sql.includes('daemon_expected = true'))?.sql).toContain('daemon_active = false');
-    expect(captured.find(({ sql }) => sql.includes('reboot_required'))?.sql).toContain(
-      "ad.module_key = 'update-manager'",
+    // Only services of live subscriptions with the active add-on count.
+    expect(captured.find(({ sql }) => sql.includes('FROM acme_checks'))?.sql).toContain("ad.module_key = 'acme'");
+    expect(captured.find(({ sql }) => sql.includes('billing_backup_targets'))?.sql).toContain(
+      "ad.module_key = 'backup-manager'",
     );
   });
 

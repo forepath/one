@@ -1,8 +1,8 @@
 import { normalizeConsoleUserRole, type UserRole } from '@forepath/identity/backend';
+import { RequireInteractiveSession } from '@forepath/shared/backend/util-access';
 import { Controller, Get, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { Request } from 'express';
 
-import { RequireInteractiveSession } from '../decorators/require-scopes.decorator';
 import { UsersAuthGuard, type AuthenticatedUsersRequestUser } from '../guards/users-auth.guard';
 import { UsersRepository } from '../repositories/users.repository';
 

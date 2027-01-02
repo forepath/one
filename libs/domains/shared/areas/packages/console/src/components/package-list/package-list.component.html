@@ -1,0 +1,32 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="title"
+  [columns]="columns"
+  [rows]="packages()"
+  [rowId]="rowId"
+  [rowMenu]="rowMenu"
+  (rowAction)="confirmRequested.emit($event.row)"
+  paging="client"
+  persistKey="shared-packages"
+  [searchPlaceholder]="searchPlaceholder"
+  emptyIcon="box-seam"
+  data-testid="packages-table"
+>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="box-seam"
+      message="No additional packages are installed"
+      i18n-message="@@packages-none"
+    />
+  </span>
+  <ng-template fpcTableCell="name" let-row>
+    {{ row.displayName }}
+    @if (row.isOfficial) {
+      <fpc-badge size="sm" tone="primary" class="ms-1" i18n="@@packages-official">Official</fpc-badge>
+    }
+  </ng-template>
+  <ng-template fpcTableCell="signature" let-row>
+    <span class="text-truncate d-block" [attr.title]="row.problem ?? signatureOf(row)">{{ signatureOf(row) }}</span>
+  </ng-template>
+</fpc-data-table>

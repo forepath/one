@@ -1,10 +1,10 @@
+import type { MetricChart, MetricQuery } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ConflictException, HttpException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { SubscriptionAddonEntity } from '../../../entities/subscription-addon.entity';
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { AddonMetricSamplesRepository } from '../../../metrics/addon-metric-samples.repository';
 import { chartsFromSamples } from '../../../metrics/service-metrics.service';
-import type { MetricChart, MetricQuery } from '../../../metrics/service-metrics.types';
 import { BillingNotificationSinkService } from '../../../notifications/billing-notification-sink.service';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';

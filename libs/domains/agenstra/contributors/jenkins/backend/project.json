@@ -1,0 +1,28 @@
+{
+  "name": "agenstra-contributor-jenkins-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/contributors/jenkins/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:backend",
+    "type:contributor",
+    "contributor:jenkins",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/agenstra/contributors/jenkins/backend",
+        "main": "libs/domains/agenstra/contributors/jenkins/backend/src/index.ts",
+        "tsConfig": "libs/domains/agenstra/contributors/jenkins/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/agenstra/contributors/jenkins/backend/*.md",
+          "libs/domains/agenstra/contributors/jenkins/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

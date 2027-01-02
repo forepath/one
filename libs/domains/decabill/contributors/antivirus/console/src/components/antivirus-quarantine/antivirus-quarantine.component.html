@@ -1,0 +1,67 @@
+<fpc-panel-grid stretchLast [columns]="2">
+  <fpc-panel
+    title="Quarantine"
+    i18n-title="@@antivirus-groupQuarantine"
+    [span]="2"
+    flush
+    data-testid="antivirus-quarantine"
+  >
+    <span fpcPanelActions class="small text-body-secondary fw-normal" i18n="@@antivirus-quarantineHint"
+      >Files here cannot run; restore only what you are sure is safe.</span
+    >
+    @if (loading() && entries() === null) {
+      <fpc-empty-state size="sm" loading />
+    } @else if ((entries() ?? []).length === 0) {
+      <fpc-empty-state
+        size="sm"
+        icon="shield-check"
+        message="The quarantine is empty."
+        i18n-message="@@antivirus-quarantineEmpty"
+        data-testid="antivirus-quarantine-empty"
+      />
+    } @else {
+      <fpc-list [flush]="true">
+        @for (entry of entries() ?? []; track entry.id) {
+          <fpc-list-item data-testid="antivirus-quarantine-entry">
+            <span fpcListItemTitle class="antivirus-quarantine__path font-monospace">{{ entry.path || entry.id }}</span>
+            <span fpcListItemMeta class="d-block text-truncate min-w-0"
+              >{{ entry.signature ?? '-' }}, {{ entry.quarantinedAt | fpcDate: 'datetime' : '-' }},
+              {{ formatBytes(entry.sizeBytes) }}</span
+            >
+            <span
+              fpcListItemActions
+              class="fpc-row-actions d-inline-flex gap-1"
+              role="group"
+              [attr.aria-label]="labels.findingActions"
+            >
+              <fpc-button
+                variant="dark"
+                size="sm"
+                iconOnly
+                [title]="labels.restore"
+                [ariaLabel]="labels.restore"
+                [disabled]="!entry.path || pendingKey() === 'quarantine:' + entry.id"
+                (clicked)="askFor(entry, 'restore')"
+                data-testid="antivirus-quarantine-restore"
+              >
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+              </fpc-button>
+              <fpc-button
+                variant="outline-danger"
+                size="sm"
+                iconOnly
+                [title]="labels.deleteFile"
+                [ariaLabel]="labels.deleteFile"
+                [disabled]="pendingKey() === 'quarantine:' + entry.id"
+                (clicked)="askFor(entry, 'delete')"
+                data-testid="antivirus-quarantine-delete"
+              >
+                <i class="bi bi-trash" aria-hidden="true"></i>
+              </fpc-button>
+            </span>
+          </fpc-list-item>
+        }
+      </fpc-list>
+    }
+  </fpc-panel>
+</fpc-panel-grid>

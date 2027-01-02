@@ -1,3 +1,9 @@
+import {
+  DEFAULT_DNS_PROVIDER,
+  type DnsProvider,
+  type DnsProviderRecord,
+  normalizeZoneName,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { isValidSubdomainHostname } from '@forepath/shared/backend/util-hostnames';
 import { Injectable, Logger, type OnApplicationBootstrap, Optional } from '@nestjs/common';
@@ -5,12 +11,9 @@ import { Injectable, Logger, type OnApplicationBootstrap, Optional } from '@nest
 import type { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
 import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
 import { BillingTenantService } from '../../services/billing-tenant.service';
-import { DEFAULT_DNS_PROVIDER } from '../constants/dns.constants';
 import type { DnsZoneEntity } from '../entities/dns-zone.entity';
 import { DnsProviderFactory } from '../providers/dns-provider.factory';
-import type { DnsProvider, DnsProviderRecord } from '../providers/dns-provider.interface';
 import { DnsZonesRepository } from '../repositories/dns-zones.repository';
-import { normalizeZoneName } from '../utils/dns-name.utils';
 
 /** Fallback base domain when neither a hostname zone nor `DNS_BASE_DOMAIN` is configured (historic default). */
 export const LEGACY_DEFAULT_BASE_DOMAIN = 'spirde.com';

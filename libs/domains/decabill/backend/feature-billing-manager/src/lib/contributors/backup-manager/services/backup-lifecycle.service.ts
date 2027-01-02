@@ -1,10 +1,14 @@
+import type {
+  AddonGuardContext,
+  AddonGuardResult,
+  MetricChart,
+  MetricQuery,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
-import type { MetricChart, MetricQuery } from '../../../metrics/service-metrics.types';
 import { AddonsRepository } from '../../../repositories/addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
-import type { AddonGuardContext, AddonGuardResult } from '../../../services/addon-module-registry.service';
 import { BACKUP_CONFIG_UNINSTALL } from '../constants/backup-manager.constants';
 import { BackupPlansRepository } from '../repositories/backup-plans.repository';
 import { BackupRestoresRepository } from '../repositories/backup-restores.repository';

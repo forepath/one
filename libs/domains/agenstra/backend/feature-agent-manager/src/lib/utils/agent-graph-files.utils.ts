@@ -1,5 +1,11 @@
 import { posix } from 'node:path';
 
+import {
+  ASSISTANT_COMMAND_FILE_PATTERN,
+  ASSISTANT_RULE_FILE_PATTERN,
+  ASSISTANT_SKILL_FILE_PATTERN,
+} from '../constants/assistant-names.constants';
+
 /**
  * File classification for environment graphs: which directories are walked, which files are parsed, and which
  * languages they are written in. Pure (no I/O) so the same rules apply to listings and archive entries.
@@ -229,18 +235,15 @@ export function agentGraphInstructionKindOf(relativePath: string): string | unde
     return 'instructions';
   }
 
-  if (
-    /(^|\/)\.(cursor|agenstra|opencode|claude|windsurf|clinerules|github)\/rules?\//.test(lower) ||
-    name.endsWith('.mdc')
-  ) {
+  if (ASSISTANT_RULE_FILE_PATTERN.test(lower) || name.endsWith('.mdc')) {
     return 'rule';
   }
 
-  if (/(^|\/)(\.opencode|\.claude|\.agenstra|\.cursor)\/skills?\//.test(lower) || name === 'skill.md') {
+  if (ASSISTANT_SKILL_FILE_PATTERN.test(lower) || name === 'skill.md') {
     return 'skill';
   }
 
-  if (/(^|\/)(\.opencode|\.claude|\.agenstra)\/(commands?|agents?|prompts?)\//.test(lower)) {
+  if (ASSISTANT_COMMAND_FILE_PATTERN.test(lower)) {
     return 'command';
   }
 

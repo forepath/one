@@ -1,8 +1,5 @@
 import { PasswordService } from '@forepath/identity/backend';
-import {
-  DynamicProviderLoaderService,
-  registerDynamicProviders,
-} from '@forepath/shared/backend/util-dynamic-provider-registry';
+import { DynamicProviderLoaderService } from '@forepath/shared/backend/util-dynamic-provider-registry';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -17,8 +14,6 @@ import { AgentsGraphContextController } from '../controllers/agents-graph-contex
 import { AgentGraphsComposeController, AgentsGraphController } from '../controllers/agents-graph.controller';
 import { AgentsHandoffsController } from '../controllers/agents-handoffs.controller';
 import { AgentsMessagesController } from '../controllers/agents-messages.controller';
-import { AgentsOpencodeConfigController } from '../controllers/agents-opencode-config.controller';
-import { AgentsOpencodeMcpController } from '../controllers/agents-opencode-mcp.controller';
 import { AgentsPermissionsController } from '../controllers/agents-permissions.controller';
 import { AgentsSystemFilesController } from '../controllers/agents-system-files.controller';
 import { AgentsTasksController } from '../controllers/agents-tasks.controller';
@@ -44,22 +39,7 @@ import { WorkspaceConfigurationOverrideEntity } from '../entities/workspace-conf
 import { AgentsGateway } from '../gateways/agents.gateway';
 import { VncGateway } from '../gateways/vnc.gateway';
 import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { OpenCodeAgentProvider } from '../providers/agents/opencode-agent.provider';
 import { ChatFilterFactory } from '../providers/chat-filter.factory';
-import type { ChatFilter } from '../providers/chat-filter.interface';
-import { BidirectionalChatFilter } from '../providers/filters/bidirectional-chat-filter';
-import { IncomingChatFilter } from '../providers/filters/incoming-chat-filter';
-import { MessageFiltersIncomingChatFilter } from '../providers/filters/message-filters-incoming-chat-filter';
-import { MessageFiltersOutgoingChatFilter } from '../providers/filters/message-filters-outgoing-chat-filter';
-import { NoopChatFilter } from '../providers/filters/noop-chat-filter';
-import { OutgoingChatFilter } from '../providers/filters/outgoing-chat-filter';
-import { OpenCodeClientFactory } from '../providers/opencode/opencode-client.factory';
-import { OpenCodeConfigSyncService } from '../providers/opencode/opencode-config-sync.service';
-import { OpenCodeEventBridge } from '../providers/opencode/opencode-event-bridge';
-import { OpenCodeEventMapper } from '../providers/opencode/opencode-event-mapper';
-import { OpenCodePtyService } from '../providers/opencode/opencode-pty.service';
-import { OpenCodeRuntimeService } from '../providers/opencode/opencode-runtime.service';
-import { OpenCodeSessionService } from '../providers/opencode/opencode-session.service';
 import {
   NoopOutboundAgentEventPublisher,
   OutboundAgentEventPublisher,
@@ -75,8 +55,10 @@ import { AgentsRepository } from '../repositories/agents.repository';
 import { WorkspaceConfigurationOverridesRepository } from '../repositories/workspace-configuration-overrides.repository';
 import { AgenstraManagerMetricsCollectorService } from '../services/agenstra-manager-metrics-collector.service';
 import { AgentActiveTurnsService } from '../services/agent-active-turns.service';
+import { AgentAssistantsService } from '../services/agent-assistants.service';
 import { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
 import { AgentClientToolsApiService } from '../services/agent-client-tools-api.service';
+import { AgentConfigurationChangesService } from '../services/agent-configuration-changes.service';
 import { AgentContextAccessService } from '../services/agent-context-access.service';
 import { AgentContextApiService } from '../services/agent-context-api.service';
 import { AgentContextChangesService } from '../services/agent-context-changes.service';
@@ -102,6 +84,7 @@ import { AgentMessagesService } from '../services/agent-messages.service';
 import { AgentRuntimeRefreshService } from '../services/agent-runtime-refresh.service';
 import { AgentSessionHydrationService } from '../services/agent-session-hydration.service';
 import { AgentTasksApiService } from '../services/agent-tasks-api.service';
+import { AgentTerminalsService } from '../services/agent-terminals.service';
 import { AgentToolCallsService } from '../services/agent-tool-calls.service';
 import { AgentWorkspaceMountsService } from '../services/agent-workspace-mounts.service';
 import { AgentsVcsService } from '../services/agents-vcs.service';
@@ -109,6 +92,7 @@ import { AgentsVerificationService } from '../services/agents-verification.servi
 import { AgentsService } from '../services/agents.service';
 import { ConfigService } from '../services/config.service';
 import { DockerService } from '../services/docker.service';
+import { DynamicChatFiltersService } from '../services/dynamic-chat-filters.service';
 import { EnvironmentProgressService } from '../services/environment-progress.service';
 import { InstanceStatusService } from '../services/instance-status.service';
 import { IsolationCapabilitiesService } from '../services/isolation-capabilities.service';
@@ -142,8 +126,6 @@ import { WorkspaceInotifySupervisor } from '../services/workspace-inotify-superv
   ],
   controllers: [
     AgentsController,
-    AgentsOpencodeConfigController,
-    AgentsOpencodeMcpController,
     AgentsPermissionsController,
     AgentsMessagesController,
     AgentsFilesController,
@@ -175,6 +157,9 @@ import { WorkspaceInotifySupervisor } from '../services/workspace-inotify-superv
     VncTicketService,
     VncBridgeService,
     VncSessionsService,
+    AgentAssistantsService,
+    AgentTerminalsService,
+    AgentConfigurationChangesService,
     AgentsService,
     AgentMessagesService,
     PromptContextComposerService,
@@ -222,82 +207,30 @@ import { WorkspaceInotifySupervisor } from '../services/workspace-inotify-superv
     AgentChatSessionsRepository,
     AgentEnvironmentVariablesRepository,
     DockerService,
-    OpenCodeClientFactory,
-    OpenCodeSessionService,
-    OpenCodeEventBridge,
-    OpenCodeEventMapper,
-    OpenCodeRuntimeService,
-    OpenCodePtyService,
-    OpenCodeConfigSyncService,
     { provide: OutboundAgentEventPublisher, useClass: NoopOutboundAgentEventPublisher },
     AgentProviderFactory,
-    OpenCodeAgentProvider,
     ChatFilterFactory,
-    NoopChatFilter,
-    IncomingChatFilter,
-    OutgoingChatFilter,
-    BidirectionalChatFilter,
     AgentMessageFiltersService,
     AgentEgressService,
     AgentEgressEventsRepository,
     AgentEgressEventsCollectorService,
     WorkspaceConfigurationOverridesRepository,
     WorkspaceConfigurationOverridesService,
-    MessageFiltersIncomingChatFilter,
-    MessageFiltersOutgoingChatFilter,
     DynamicProviderLoaderService,
-    {
-      provide: 'AGENT_PROVIDER_INIT',
-      useFactory: (factory: AgentProviderFactory, opencodeProvider: OpenCodeAgentProvider) => {
-        // OpenCode is the only supported harness; do not load DYNAMIC_AGENT_PROVIDERS.
-        factory.registerProvider(opencodeProvider);
-
-        return true;
-      },
-      inject: [AgentProviderFactory, OpenCodeAgentProvider],
-    },
-    {
-      provide: 'CHAT_FILTER_INIT',
-      useFactory: async (
-        factory: ChatFilterFactory,
-        noopFilter: NoopChatFilter,
-        incomingFilter: IncomingChatFilter,
-        outgoingFilter: OutgoingChatFilter,
-        bidirectionalFilter: BidirectionalChatFilter,
-        messageFiltersIncoming: MessageFiltersIncomingChatFilter,
-        messageFiltersOutgoing: MessageFiltersOutgoingChatFilter,
-        dynamicLoader: DynamicProviderLoaderService,
-      ) => {
-        factory.registerFilter(noopFilter);
-        factory.registerFilter(incomingFilter);
-        factory.registerFilter(outgoingFilter);
-        factory.registerFilter(bidirectionalFilter);
-        factory.registerFilter(messageFiltersIncoming);
-        factory.registerFilter(messageFiltersOutgoing);
-
-        await registerDynamicProviders<ChatFilter>({
-          envKey: 'DYNAMIC_CHAT_FILTERS',
-          criticality: 'optional',
-          register: (filter) => factory.registerFilter(filter),
-          dynamicLoader,
-          loggerContext: 'ChatFilterFactory',
-        });
-
-        return true;
-      },
-      inject: [
-        ChatFilterFactory,
-        NoopChatFilter,
-        IncomingChatFilter,
-        OutgoingChatFilter,
-        BidirectionalChatFilter,
-        MessageFiltersIncomingChatFilter,
-        MessageFiltersOutgoingChatFilter,
-        DynamicProviderLoaderService,
-      ],
-    },
+    DynamicChatFiltersService,
   ],
   exports: [
+    AgentProviderFactory,
+    ChatFilterFactory,
+    OutboundAgentEventPublisher,
+    AgentActiveTurnsService,
+    AgentConfigurationChangesService,
+    AgentContextMcpService,
+    AgentEgressService,
+    AgentMessageFiltersService,
+    AgentToolCallsService,
+    DockerService,
+    WaitingLinesService,
     AgentsService,
     EnvironmentProgressService,
     AgentChatSessionsService,

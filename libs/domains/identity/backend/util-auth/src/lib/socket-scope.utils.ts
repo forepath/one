@@ -1,4 +1,4 @@
-import { getMissingPatScopes, type PatScopeLevel } from './identity-pat.scopes';
+import { getMissingPatScopes, type PatScopeLevel } from '@forepath/shared/backend/util-access';
 
 /**
  * Scope rules for Socket.IO gateways, shared by every product.

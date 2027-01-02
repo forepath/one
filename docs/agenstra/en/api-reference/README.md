@@ -15,7 +15,7 @@ The Agent Controller provides a centralized control plane for managing multiple 
 - **View in Swagger Editor**: [Open in Swagger Editor](https://editor.swagger.io/?url=https://docs.agenstra.com/spec/agent-controller/openapi.yaml)
 - **Download**: [openapi.yaml](/spec/agent-controller/openapi.yaml)
 
-Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml`
+Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml`. Areas and contributors add their own `src/spec/` files, which the build merges.
 
 The Agent Controller HTTP API provides:
 
@@ -69,7 +69,7 @@ OpenAPI also documents composite surfaces without controllers in `feature-agent-
 - **View in AsyncAPI Studio**: [Open in AsyncAPI Studio](https://studio.asyncapi.com/?url=https://docs.agenstra.com/spec/agent-controller/asyncapi.yaml)
 - **Download**: [asyncapi.yaml](/spec/agent-controller/asyncapi.yaml)
 
-Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml`
+Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml`. Areas and contributors add their own `src/spec/` files, which the build merges.
 
 The Agent Controller WebSocket gateway provides:
 
@@ -89,7 +89,7 @@ The Agent Manager provides agent lifecycle management and container execution.
 - **View in Swagger Editor**: [Open in Swagger Editor](https://editor.swagger.io/?url=https://docs.agenstra.com/spec/agent-manager/openapi.yaml)
 - **Download**: [openapi.yaml](/spec/agent-manager/openapi.yaml)
 
-Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml`
+Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml`. Areas and contributors add their own `src/spec/` files, which the build merges.
 
 The Agent Manager HTTP API provides:
 
@@ -114,7 +114,7 @@ The Agent Manager HTTP API provides:
 - **View in AsyncAPI Studio**: [Open in AsyncAPI Studio](https://studio.asyncapi.com/?url=https://docs.agenstra.com/spec/agent-manager/asyncapi.yaml)
 - **Download**: [asyncapi.yaml](/spec/agent-manager/asyncapi.yaml)
 
-Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/asyncapi.yaml`
+Canonical source in the monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/asyncapi.yaml`. Areas and contributors add their own `src/spec/` files, which the build merges.
 
 The Agent Manager WebSocket gateway provides:
 

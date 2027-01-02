@@ -30,7 +30,13 @@
     },
     "build": {
       "executor": "@angular/build:application",
-      "dependsOn": ["generate-docs"],
+      "dependsOn": [
+        "generate-docs",
+        {
+          "projects": ["decabill-backend-billing-manager"],
+          "target": "api-description"
+        }
+      ],
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
@@ -57,7 +63,7 @@
           },
           {
             "glob": "**/*.yaml",
-            "input": "libs/domains/decabill/backend/feature-billing-manager/spec",
+            "input": "dist/api-description/billing-manager",
             "output": "spec/billing-manager"
           },
           {
@@ -173,7 +179,13 @@
         "development": {
           "buildTarget": "decabill-frontend-docs:build:development,en"
         }
-      }
+      },
+      "dependsOn": [
+        {
+          "projects": ["decabill-backend-billing-manager"],
+          "target": "api-description"
+        }
+      ]
     },
     "extract-i18n-angular": {
       "executor": "@angular/build:extract-i18n",

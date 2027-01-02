@@ -1,0 +1,64 @@
+// The panels fill the scroll area of the tab: the grid stretches its last panel to the bottom of this element.
+:host {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+fpc-panel-grid {
+  flex: 1 0 auto;
+}
+
+// Task output: one block per line.
+.update-manager-run__logs {
+  max-height: 32rem;
+  overflow: auto;
+  padding: var(--bs-card-spacer-y, 1rem) var(--bs-card-spacer-x, 1rem);
+  background-color: var(--bs-card-bg, var(--bs-body-bg));
+  font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.update-manager-run__log-line {
+  display: block;
+  min-height: 1lh;
+}
+
+// The same colours as in the other logs of the console.
+.update-manager-run__log--timestamp,
+.update-manager-run__log--debug {
+  color: var(--bs-secondary-color);
+}
+
+.update-manager-run__log--error,
+.update-manager-run__log--status-server {
+  color: var(--bs-danger-text-emphasis);
+  font-weight: 600;
+}
+
+.update-manager-run__log--warn,
+.update-manager-run__log--status-client {
+  color: var(--bs-warning-text-emphasis);
+  font-weight: 600;
+}
+
+.update-manager-run__log--info,
+.update-manager-run__log--method {
+  color: var(--bs-info-text-emphasis);
+}
+
+.update-manager-run__log--status-ok {
+  color: var(--bs-success-text-emphasis);
+}
+
+.update-manager-run__log--status-redirect,
+.update-manager-run__log--ip {
+  color: var(--bs-primary-text-emphasis);
+}
+
+.update-manager-run__log--string {
+  color: var(--bs-emphasis-color);
+}

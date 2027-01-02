@@ -1,3 +1,4 @@
+import { type AddonLifecycleContext, resolvePlainTextUserData } from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
@@ -23,9 +24,8 @@ import {
 } from '../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import { moduleKeyOfAddon } from '../utils/addon-runtime-guard.utils';
-import { resolvePlainTextUserData } from '../utils/scripts/user-data.utils';
 
-import { AddonModuleRegistryService, type AddonLifecycleContext } from './addon-module-registry.service';
+import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { NodeExecutionService } from './node-execution.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';

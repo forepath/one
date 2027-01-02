@@ -17,7 +17,6 @@ export * from './lib/rate-limit.config';
 // Phase 2a: New exports
 export * from './lib/client-access.utils';
 export * from './lib/access';
-export * from './lib/decorators/users-roles.decorator';
 export * from './lib/entities/authentication-type.enum';
 export * from './lib/entities/client-user.entity';
 export * from './lib/entities/client.entity.types';
@@ -35,7 +34,6 @@ export * from './lib/entities/user-webauthn-credential.entity';
 export * from './lib/entities/user-backup-code.entity';
 export * from './lib/entities/mcp-settings.entity';
 export * from './lib/entities/mcp-activity.entity';
-export * from './lib/user-role.utils';
 export * from './lib/password.service';
 export * from './lib/statistics.interface';
 export * from './lib/notification.interface';

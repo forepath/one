@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -19,7 +20,8 @@ const ENVIRONMENT = {
 /** These check in the code that the user is an administrator. */
 const ADMIN_IN_CODE =
   /^(AdminActionCenter|AdminOverview|AdminControllerSettings|AdminOpencodeConfig|AdminOpencodeLayerFiles|ContextImport|DeploymentConnections)Controller$|^(Updates|WebhookEndpoints)Controller_/;
-const SPEC_DIRECTORY = join(__dirname, '../../../../../libs/domains/agenstra/backend/feature-agent-controller/spec');
+const ROOT = join(__dirname, '../../../../..');
+const SPEC_DIRECTORY = join(ROOT, 'dist/api-description/agent-controller');
 
 describe('access to the application', () => {
   const before = { ...process.env };
@@ -29,7 +31,7 @@ describe('access to the application', () => {
     Object.assign(process.env, ENVIRONMENT);
     const { AppModule } = await import('./app.module');
 
-    access = await collectAccess(AppModule);
+    access = await collectAccess(AppModule.register());
   }, 180_000);
 
   afterAll(() => {
@@ -81,6 +83,8 @@ describe('access to the application', () => {
   });
 
   describe('MCP operations', () => {
+    execFileSync('node', [join(ROOT, 'tools/api-description/merge.mjs'), 'agent-controller']);
+
     const spec = (name: string) => parse(readFileSync(join(SPEC_DIRECTORY, name), 'utf8')) as unknown;
     const openApi = spec('openapi.yaml');
     const asyncApi = spec('asyncapi.yaml') as { channels: Record<string, unknown> };

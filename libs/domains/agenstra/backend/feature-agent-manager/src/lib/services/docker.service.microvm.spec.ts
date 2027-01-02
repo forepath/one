@@ -7,8 +7,8 @@ import {
   buildSingleFileTar,
   extractFirstFileFromTar,
   parseEnvironmentFile,
+  serializeEnvironmentFile,
 } from '../utils/agent-environment-file.utils';
-import { serializeEnvironmentFile } from '../utils/agent-environment-file.utils';
 
 import { DockerService } from './docker.service';
 

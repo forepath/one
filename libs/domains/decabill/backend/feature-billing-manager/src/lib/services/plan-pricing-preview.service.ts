@@ -1,12 +1,16 @@
+import {
+  type AddonInfrastructurePrice,
+  CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
+  CustomerCloudAccountMode,
+  normalizeCustomerCloudAccountMode,
+  normalizeStoredProviderDefaults,
+  resolvePlanAllowedProviders,
+  resolveServiceTypeAllowedProviders,
+  type SubscriptionPriceVariant,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
-import {
-  CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY,
-  CustomerCloudAccountMode,
-  type SubscriptionPriceVariant,
-  normalizeCustomerCloudAccountMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
 import { CustomerCloudCredentialsService } from '../cloud-accounts/services/customer-cloud-credentials.service';
 import {
   addonPricingViewFor,
@@ -26,13 +30,10 @@ import { mergeOrderAddonIds } from '../utils/plan-addons.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../utils/pricing-tax.utils';
 import { resolveOrderProvider } from '../utils/provider-availability.utils';
-import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { readRequestedGeography } from '../utils/provider-location.utils';
-import { resolvePlanAllowedProviders, resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 import { resolveDefaultServerTypeForProvider } from '../utils/provider-server-type.utils';
 
 import { AddonChildrenService } from './addon-children.service';
-import type { AddonInfrastructurePrice } from './addon-module-registry.service';
 import { AddonOrderingService } from './addon-ordering.service';
 import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { AddonService } from './addon.service';

@@ -1,10 +1,11 @@
 import { getUserFromRequest, type RequestWithUser } from '@forepath/decabill/backend/util-billing-access';
+import { QUICK_SEARCH_AREAS, type QuickSearchArea } from '@forepath/decabill/backend/util-contributor-host';
 import { getInternalMcpBlockedAreas, RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Controller, Get, Query, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
 import { QuickSearchService } from './quick-search.service';
-import { QUICK_SEARCH_AREAS, type QuickSearchArea, type QuickSearchResponseDto } from './quick-search.types';
+import { type QuickSearchResponseDto } from './quick-search.types';
 
 /** Typing sends a request per pause; one search asks many lists. */
 const SEARCH_THROTTLE = { default: { limit: 120, ttl: 60_000 } };

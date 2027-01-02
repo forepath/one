@@ -173,11 +173,6 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
     (ctx) => `Addon deactivated: ${asString(ctx.addonName)}`,
     addonParams,
   ),
-  'antivirus-threat-detected': subject(
-    'email.antivirusThreatDetected.subject',
-    (ctx) => `Threats detected on ${asString(ctx.serviceName)}`,
-    (ctx) => ({ serviceName: asString(ctx.serviceName) }),
-  ),
   'interconnect-peering-accepted': subject(
     'email.interconnectPeeringAccepted.subject',
     (ctx) => `Network peering accepted: ${asString(ctx.networkName)}`,
@@ -353,7 +348,6 @@ export const BILLING_EMAIL_EVENTS = [
   'addon.deactivated',
   'addon.provision_failed',
   'addon.teardown_failed',
-  'antivirus_threat.detected',
   'customer_cloud_account.verification_failed',
   'customer_cloud_account.locked',
   'customer_cloud_account.unlocked',

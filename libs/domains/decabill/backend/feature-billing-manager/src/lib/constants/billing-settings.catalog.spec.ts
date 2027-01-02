@@ -39,12 +39,7 @@ describe('BILLING_SETTINGS', () => {
   it('keeps scheduler registration and process-wide clients deployment-wide', () => {
     const byKey = new Map(BILLING_SETTINGS.map((setting) => [setting.key, setting]));
 
-    for (const key of [
-      'STRIPE_SECRET_KEY',
-      'STRIPE_WEBHOOK_SECRET',
-      'BILLING_ACCOUNTING_ENABLED',
-      'BILLING_SCHEDULER_INTERVAL',
-    ]) {
+    for (const key of ['BILLING_ACCOUNTING_ENABLED', 'BILLING_SCHEDULER_INTERVAL']) {
       expect(byKey.get(key)?.scope).toBe('global');
     }
 

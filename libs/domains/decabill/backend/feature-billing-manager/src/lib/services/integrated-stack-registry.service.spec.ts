@@ -1,6 +1,8 @@
+import { type IntegratedStackModule } from '@forepath/decabill/backend/util-contributor-host';
+
 import { resetIntegratedStackKeyAliases } from '../utils/scripts/integrated-provisioning-service';
 
-import { IntegratedStackRegistryService, type IntegratedStackModule } from './integrated-stack-registry.service';
+import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 
 describe('IntegratedStackRegistryService', () => {
   afterEach(() => {

@@ -14488,6 +14488,111 @@
       <trans-unit id="sharedDownload-failed" datatype="html">
         <source>The file could not be downloaded. Please try again.</source>
       </trans-unit>
+      <trans-unit id="packages-title" datatype="html">
+        <source>Packages</source>
+      </trans-unit>
+      <trans-unit id="packages-search" datatype="html">
+        <source>Search packages</source>
+      </trans-unit>
+      <trans-unit id="packages-colState" datatype="html">
+        <source>State</source>
+      </trans-unit>
+      <trans-unit id="packages-colName" datatype="html">
+        <source>Package</source>
+      </trans-unit>
+      <trans-unit id="packages-colVersion" datatype="html">
+        <source>Version</source>
+      </trans-unit>
+      <trans-unit id="packages-colPublisher" datatype="html">
+        <source>Publisher</source>
+      </trans-unit>
+      <trans-unit id="packages-colSignature" datatype="html">
+        <source>Signature</source>
+      </trans-unit>
+      <trans-unit id="packages-colId" datatype="html">
+        <source>Package name</source>
+      </trans-unit>
+      <trans-unit id="packages-confirm" datatype="html">
+        <source>Confirm</source>
+      </trans-unit>
+      <trans-unit id="packages-confirmTitle" datatype="html">
+        <source>Allow this package?</source>
+      </trans-unit>
+      <trans-unit id="packages-allow" datatype="html">
+        <source>Allow package</source>
+      </trans-unit>
+      <trans-unit id="packages-reload" datatype="html">
+        <source>Reload</source>
+      </trans-unit>
+      <trans-unit id="packages-confirmed" datatype="html">
+        <source>The package is confirmed.</source>
+      </trans-unit>
+      <trans-unit id="packages-restart" datatype="html">
+        <source>Starts with the next restart</source>
+      </trans-unit>
+      <trans-unit id="packages-failed" datatype="html">
+        <source>Could not be loaded</source>
+      </trans-unit>
+      <trans-unit id="packages-waiting" datatype="html">
+        <source>Waits for a confirmation</source>
+      </trans-unit>
+      <trans-unit id="packages-unconfirmed" datatype="html">
+        <source>Runs unconfirmed</source>
+      </trans-unit>
+      <trans-unit id="packages-active" datatype="html">
+        <source>Active</source>
+      </trans-unit>
+      <trans-unit id="packages-signedOfficial" datatype="html">
+        <source>Signed by the makers of this application</source>
+      </trans-unit>
+      <trans-unit id="packages-signedTrusted" datatype="html">
+        <source>Signed by a publisher you trust</source>
+      </trans-unit>
+      <trans-unit id="packages-signedUnknown" datatype="html">
+        <source>Signed with an unknown key</source>
+      </trans-unit>
+      <trans-unit id="packages-signedChanged" datatype="html">
+        <source>The files do not match the signature. Someone may have changed the package.</source>
+      </trans-unit>
+      <trans-unit id="packages-unsigned" datatype="html">
+        <source>Not signed</source>
+      </trans-unit>
+      <trans-unit id="packages-none" datatype="html">
+        <source>No additional packages are installed</source>
+      </trans-unit>
+      <trans-unit id="packages-official" datatype="html">
+        <source>Official</source>
+      </trans-unit>
+      <trans-unit id="packages-loading" datatype="html">
+        <source>Loading packages...</source>
+      </trans-unit>
+      <trans-unit id="packages-warning" datatype="html">
+        <source> This package runs inside the application. It can read and change all data of all tenants, and our access checks do not limit it. Only allow it if you trust the publisher. </source>
+      </trans-unit>
+      <trans-unit id="packages-publicRoutes" datatype="html">
+        <source>Everybody can call these addresses without signing in:</source>
+      </trans-unit>
+      <trans-unit id="packages-checksum" datatype="html">
+        <source> Your confirmation is valid for exactly these files, with this checksum (SHA-256): </source>
+      </trans-unit>
+      <trans-unit id="packages-unconfirmedHint" datatype="html">
+        <source>Some packages have no trusted signature. Check where they come from before you allow them.</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-packages" datatype="html">
+        <source>Packages</source>
+      </trans-unit>
+      <trans-unit id="featureContainer-packagesTitle" datatype="html">
+        <source>Packages: additional software inside the application</source>
+      </trans-unit>
+      <trans-unit id="packages-pagesFailed" datatype="html">
+        <source>Its pages could not be loaded</source>
+      </trans-unit>
+      <trans-unit id="packages-pagesOutdated" datatype="html">
+        <source>Its pages do not fit this version of the console. Install a newer version of the package.</source>
+      </trans-unit>
+      <trans-unit id="featureDeploymentConnections-authAppOther" datatype="html">
+        <source>App</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

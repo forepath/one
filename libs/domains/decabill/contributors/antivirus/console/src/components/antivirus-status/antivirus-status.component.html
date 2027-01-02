@@ -1,0 +1,118 @@
+<fpc-panel-grid stretchLast [columns]="2">
+  @if (status(); as st) {
+    <fpc-panel title="ClamAV" [span]="2" data-testid="antivirus-status">
+      <div fpcPanelActions class="d-flex align-items-center gap-2">
+        <fpc-badge size="sm" [tone]="signatures().tone">{{ signatures().label }}</fpc-badge>
+        <fpc-button
+          variant="secondary"
+          size="sm"
+          iconOnly
+          [title]="updateSignaturesLabel"
+          [ariaLabel]="updateSignaturesLabel"
+          [loading]="pendingKey() === 'signatures'"
+          [disabled]="pendingKey() === 'signatures'"
+          (clicked)="updateSignatures()"
+          data-testid="antivirus-update-signatures"
+        >
+          <i class="bi bi-cloud-download" aria-hidden="true"></i>
+        </fpc-button>
+      </div>
+      <fpc-key-value-list [items]="facts()" [columns]="2">
+        <ng-template fpcKeyValue="signatures">
+          <span
+            >{{ st.signatureCount !== null ? (st.signatureCount | number) : '-' }}
+            @if (st.signatureCount !== null) {
+              <span class="text-body-secondary" i18n="@@antivirus-signaturesUnit">signatures</span>
+            }
+          </span>
+        </ng-template>
+      </fpc-key-value-list>
+    </fpc-panel>
+
+    <fpc-panel
+      title="Signature databases"
+      i18n-title="@@antivirus-databasesTitle"
+      [span]="2"
+      flush
+      data-testid="antivirus-databases"
+    >
+      @if (st.databases.length === 0) {
+        <fpc-empty-state
+          size="sm"
+          icon="shield-exclamation"
+          message="No signatures were downloaded yet. Update the signatures to start scanning."
+          i18n-message="@@antivirus-noDatabases"
+        />
+      } @else {
+        <fpc-list [flush]="true">
+          @for (db of st.databases; track db.name) {
+            <fpc-list-item>
+              <span fpcListItemTitle class="font-monospace">{{ db.name }}</span>
+              <span fpcListItemMeta class="d-block text-truncate min-w-0">
+                <ng-container i18n="@@antivirus-databaseMeta"
+                  >Version {{ db.version ?? '-' }}, built {{ db.buildTime ?? '-' }}</ng-container
+                >
+              </span>
+              <span fpcListItemActions class="small text-body-secondary text-end">
+                {{ db.signatures !== null ? (db.signatures | number) : '-' }}
+                <span class="d-block">{{ db.updatedAt | fpcDate: 'datetime' : '-' }}</span>
+              </span>
+            </fpc-list-item>
+          }
+        </fpc-list>
+      }
+    </fpc-panel>
+
+    <fpc-panel title="Settings" i18n-title="@@antivirus-settingsTitle" [span]="2" data-testid="antivirus-settings">
+      <div class="antivirus-status__form">
+        <fpc-form-field
+          forId="avScannerMode"
+          i18n-label="@@antivirus-scannerModeLabel"
+          label="Scanner"
+          [hint]="st.daemonRecommended ? null : memoryHint"
+        >
+          <fpc-form-control
+            controlType="select"
+            controlId="avScannerMode"
+            name="avScannerMode"
+            [(ngModel)]="form.scannerMode"
+            data-testid="antivirus-scanner-mode"
+          >
+            <option value="daemon" i18n="@@antivirus-scannerModeDaemon">Resident scanner (faster scans)</option>
+            <option value="on-demand" i18n="@@antivirus-scannerModeOnDemand">On demand (less memory)</option>
+          </fpc-form-control>
+        </fpc-form-field>
+        <fpc-form-field
+          forId="avChecks"
+          i18n-label="@@antivirus-checksLabel"
+          label="Signature checks per day"
+          i18n-hint="@@antivirus-checksHint"
+          hint="1 to 50. The official mirror allows up to 24."
+          [error]="isChecksPerDayValid() ? null : checksError"
+        >
+          <fpc-form-control
+            controlId="avChecks"
+            name="avChecks"
+            inputType="number"
+            min="1"
+            max="50"
+            [invalid]="!isChecksPerDayValid()"
+            [(ngModel)]="form.checksPerDay"
+            data-testid="antivirus-checks"
+          />
+        </fpc-form-field>
+      </div>
+      <div fpcPanelFooter class="d-flex justify-content-end gap-2 w-100">
+        <fpc-button
+          variant="primary"
+          [disabled]="!isChecksPerDayValid() || pendingKey() === 'settings'"
+          [loading]="pendingKey() === 'settings'"
+          (clicked)="saveSettings()"
+          data-testid="antivirus-settings-save"
+        >
+          <span i18n="@@antivirus-save">Save</span>
+        </fpc-button>
+      </div>
+    </fpc-panel>
+  }
+</fpc-panel-grid>

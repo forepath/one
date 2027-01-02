@@ -398,6 +398,10 @@
     <div class="service-detail-page__body flex-grow-1 min-h-0 d-flex flex-column">
       <framework-node-agent-section [subscriptionId]="subscriptionId" [itemId]="itemId" [adminMode]="isAdminView()" />
     </div>
+  } @else if (lazyTab(); as tab) {
+    <div class="service-detail-page__body flex-grow-1 min-h-0 d-flex flex-column">
+      <framework-contributor-tab [tab]="tab" [tabInputs]="addonTabInputs()" />
+    </div>
   } @else if (addonTabComponent(); as addonCmp) {
     <div class="service-detail-page__body flex-grow-1 min-h-0 d-flex flex-column">
       <ng-container *ngComponentOutlet="addonCmp; inputs: addonTabInputs()"></ng-container>

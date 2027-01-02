@@ -1,6 +1,5 @@
+import { MAX_CHILD_ADDONS } from '@forepath/decabill/backend/util-contributor-host';
 import { ArrayMaxSize, ArrayUnique, IsArray, IsOptional, IsUUID } from 'class-validator';
-
-import { MAX_CHILD_ADDONS } from '../utils/addon-children.utils';
 
 /** Child addon link as returned to clients. */
 export class ChildAddonLinkDto {

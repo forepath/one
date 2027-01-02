@@ -1,11 +1,11 @@
 import { resolveAccountingTimezone } from '@forepath/decabill/backend/util-booking-date';
+import { AccountingAccountRole as R } from '@forepath/decabill/backend/util-contributor-host';
 import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
 import { addDays } from '@forepath/shared/shared/util-iso-dates';
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
 import {
-  AccountingAccountRole as R,
   CounterpartyType,
   JournalEntryKind,
   JournalLinkRole,

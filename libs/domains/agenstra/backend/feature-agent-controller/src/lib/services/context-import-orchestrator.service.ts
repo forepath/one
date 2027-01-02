@@ -1,9 +1,9 @@
+import type { ExternalContextImportProvider } from '@forepath/agenstra/backend/util-contributor-host';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ExternalImportProviderFactory } from '../providers/external-import-provider.factory';
-import type { ExternalContextImportProvider } from '../providers/external-import-provider.interface';
 import { CONTEXT_IMPORT_PROVIDERS } from '../providers/external-import-provider.tokens';
 import { createProviderNotifySink } from '../providers/provider-notice';
 

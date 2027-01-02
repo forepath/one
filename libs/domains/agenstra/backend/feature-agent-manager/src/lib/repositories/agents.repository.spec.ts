@@ -188,101 +188,99 @@ describe('AgentsRepository', () => {
   });
 
   describe('ACP session persistence', () => {
-    it('findPersistedOpencodeSessionId returns primary id when container matches', async () => {
+    it('findAssistantSessionId returns primary id when container matches', async () => {
       mockTypeOrmRepository.findOne.mockResolvedValue({
         ...mockAgent,
-        opencodeSessions: { '': 'sess-abc' },
-        opencodeSessionContainerId: 'container-id-123',
+        assistantSessions: { '': 'sess-abc' },
+        assistantSessionContainerId: 'container-id-123',
       });
 
-      await expect(repository.findPersistedOpencodeSessionId('test-uuid', 'container-id-123')).resolves.toBe(
-        'sess-abc',
-      );
+      await expect(repository.findAssistantSessionId('test-uuid', 'container-id-123')).resolves.toBe('sess-abc');
     });
 
-    it('findPersistedOpencodeSessionId returns suffix id', async () => {
+    it('findAssistantSessionId returns suffix id', async () => {
       mockTypeOrmRepository.findOne.mockResolvedValue({
         ...mockAgent,
-        opencodeSessions: { '': 'sess-main', '-ticket-auto-loop': 'sess-loop' },
-        opencodeSessionContainerId: 'container-id-123',
+        assistantSessions: { '': 'sess-main', '-ticket-auto-loop': 'sess-loop' },
+        assistantSessionContainerId: 'container-id-123',
       });
 
       await expect(
-        repository.findPersistedOpencodeSessionId('test-uuid', 'container-id-123', '-ticket-auto-loop'),
+        repository.findAssistantSessionId('test-uuid', 'container-id-123', '-ticket-auto-loop'),
       ).resolves.toBe('sess-loop');
     });
 
-    it('findPersistedOpencodeSessionId returns null when container changed', async () => {
+    it('findAssistantSessionId returns null when container changed', async () => {
       mockTypeOrmRepository.findOne.mockResolvedValue({
         ...mockAgent,
-        opencodeSessions: { '': 'sess-abc' },
-        opencodeSessionContainerId: 'old-container',
+        assistantSessions: { '': 'sess-abc' },
+        assistantSessionContainerId: 'old-container',
       });
 
-      await expect(repository.findPersistedOpencodeSessionId('test-uuid', 'container-id-123')).resolves.toBeNull();
+      await expect(repository.findAssistantSessionId('test-uuid', 'container-id-123')).resolves.toBeNull();
     });
 
-    it('saveOpencodeSession merges a suffix without dropping others', async () => {
+    it('saveAssistantSession merges a suffix without dropping others', async () => {
       mockTypeOrmRepository.findOne.mockResolvedValue({
         ...mockAgent,
-        opencodeSessions: { '': 'sess-main' },
-        opencodeSessionContainerId: 'container-id-123',
+        assistantSessions: { '': 'sess-main' },
+        assistantSessionContainerId: 'container-id-123',
       });
       mockTypeOrmRepository.update.mockResolvedValue({ affected: 1 });
 
-      await repository.saveOpencodeSession('test-uuid', 'container-id-123', 'sess-loop', '-ticket-auto-loop');
+      await repository.saveAssistantSession('test-uuid', 'container-id-123', 'sess-loop', '-ticket-auto-loop');
 
       expect(mockTypeOrmRepository.update).toHaveBeenCalledWith('test-uuid', {
-        opencodeSessions: { '': 'sess-main', '-ticket-auto-loop': 'sess-loop' },
-        opencodeSessionContainerId: 'container-id-123',
+        assistantSessions: { '': 'sess-main', '-ticket-auto-loop': 'sess-loop' },
+        assistantSessionContainerId: 'container-id-123',
       });
     });
 
-    it('saveOpencodeSession resets map when container changed', async () => {
+    it('saveAssistantSession resets map when container changed', async () => {
       mockTypeOrmRepository.findOne.mockResolvedValue({
         ...mockAgent,
-        opencodeSessions: { '': 'sess-old' },
-        opencodeSessionContainerId: 'old-container',
+        assistantSessions: { '': 'sess-old' },
+        assistantSessionContainerId: 'old-container',
       });
       mockTypeOrmRepository.update.mockResolvedValue({ affected: 1 });
 
-      await repository.saveOpencodeSession('test-uuid', 'container-id-123', 'sess-new', '-ticket-auto-loop');
+      await repository.saveAssistantSession('test-uuid', 'container-id-123', 'sess-new', '-ticket-auto-loop');
 
       expect(mockTypeOrmRepository.update).toHaveBeenCalledWith('test-uuid', {
-        opencodeSessions: { '-ticket-auto-loop': 'sess-new' },
-        opencodeSessionContainerId: 'container-id-123',
+        assistantSessions: { '-ticket-auto-loop': 'sess-new' },
+        assistantSessionContainerId: 'container-id-123',
       });
     });
 
-    it('clearOpencodeSession removes one suffix and keeps others', async () => {
+    it('clearAssistantSession removes one suffix and keeps others', async () => {
       mockTypeOrmRepository.findOne.mockResolvedValue({
         ...mockAgent,
-        opencodeSessions: { '': 'sess-main', '-ticket-auto-loop': 'sess-loop' },
-        opencodeSessionContainerId: 'container-id-123',
+        assistantSessions: { '': 'sess-main', '-ticket-auto-loop': 'sess-loop' },
+        assistantSessionContainerId: 'container-id-123',
       });
       mockTypeOrmRepository.update.mockResolvedValue({ affected: 1 });
 
-      await repository.clearOpencodeSession('test-uuid', '-ticket-auto-loop');
+      await repository.clearAssistantSession('test-uuid', '-ticket-auto-loop');
 
       expect(mockTypeOrmRepository.update).toHaveBeenCalledWith('test-uuid', {
-        opencodeSessions: { '': 'sess-main' },
-        opencodeSessionContainerId: 'container-id-123',
+        assistantSessions: { '': 'sess-main' },
+        assistantSessionContainerId: 'container-id-123',
       });
     });
 
-    it('clearOpencodeSession nulls map and container when last entry removed', async () => {
+    it('clearAssistantSession nulls map and container when last entry removed', async () => {
       mockTypeOrmRepository.findOne.mockResolvedValue({
         ...mockAgent,
-        opencodeSessions: { '': 'sess-main' },
-        opencodeSessionContainerId: 'container-id-123',
+        assistantSessions: { '': 'sess-main' },
+        assistantSessionContainerId: 'container-id-123',
       });
       mockTypeOrmRepository.update.mockResolvedValue({ affected: 1 });
 
-      await repository.clearOpencodeSession('test-uuid');
+      await repository.clearAssistantSession('test-uuid');
 
       expect(mockTypeOrmRepository.update).toHaveBeenCalledWith('test-uuid', {
-        opencodeSessions: null,
-        opencodeSessionContainerId: null,
+        assistantSessions: null,
+        assistantSessionContainerId: null,
       });
     });
   });

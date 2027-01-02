@@ -1,6 +1,7 @@
-import { ANTIVIRUS_SETTINGS } from '../contributors/antivirus/constants/antivirus.settings';
+import { addonSettingsCategory } from '@forepath/decabill/backend/util-contributor-host';
+
+import { BACKUP_SETTINGS } from '../contributors/backup-manager/constants/backup-manager.settings';
 import { NETWORK_MANAGER_SETTINGS } from '../contributors/network-manager/constants/network-manager.settings';
-import { addonSettingsCategory } from '../utils/provider-settings.types';
 
 import { buildProviderSettingDefinitions } from './provider-settings.service';
 
@@ -40,7 +41,7 @@ describe('buildProviderSettingDefinitions', () => {
             { key: 'DYNAMIC_DNS_PROVIDERS', type: 'string' },
             { key: 'lower_case', type: 'string' },
             { key: 'PAY_IMAGE', type: 'image' },
-            { key: 'STRIPE_SECRET_KEY', type: 'secret' },
+            { key: 'LETS_ENCRYPT_EMAIL', type: 'string' },
             { key: 'PAY_TOKEN', type: 'secret' },
           ],
         },
@@ -56,16 +57,16 @@ describe('buildProviderSettingDefinitions', () => {
   it('files each add-on module under its own category (one tab per module)', () => {
     const definitions = buildProviderSettingDefinitions([
       { kind: 'addon', group: 'Network', moduleKey: 'network-manager', settings: NETWORK_MANAGER_SETTINGS },
-      { kind: 'addon', group: 'Antivirus', moduleKey: 'antivirus', settings: ANTIVIRUS_SETTINGS },
+      { kind: 'addon', group: 'Backups', moduleKey: 'backup-manager', settings: BACKUP_SETTINGS },
     ]);
     const categoryOf = (key: string) => definitions.find((definition) => definition.key === key)?.category;
 
     expect(categoryOf('BILLING_NETWORK_MANAGER_COLLECT_INTERVAL')).toBe('addons_network-manager');
-    expect(categoryOf('BILLING_ANTIVIRUS_COLLECT_INTERVAL')).toBe('addons_antivirus');
+    expect(categoryOf('BILLING_BACKUPS_INTERVAL')).toBe('addons_backup-manager');
     expect(new Set(definitions.map((definition) => definition.category))).toEqual(
-      new Set(['addons_network-manager', 'addons_antivirus']),
+      new Set(['addons_network-manager', 'addons_backup-manager']),
     );
-    expect(definitions.find((definition) => definition.category === 'addons_antivirus')?.group).toBe('Antivirus');
+    expect(definitions.find((definition) => definition.category === 'addons_backup-manager')?.group).toBe('Backups');
   });
 });
 

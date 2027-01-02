@@ -2,7 +2,11 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type { Environment } from '@forepath/agenstra/frontend/util-configuration';
 import { ENVIRONMENT } from '@forepath/agenstra/frontend/util-configuration';
-import type { ConnectionTestResult, DeploymentConnectionSummary } from '@forepath/agenstra/shared/util-opencode-config';
+import type {
+  ConnectionTestResult,
+  DeploymentConnectionSummary,
+  DeploymentProviderSummary,
+} from '@forepath/agenstra/shared/util-opencode-config';
 import { Observable } from 'rxjs';
 
 import type {
@@ -43,6 +47,11 @@ export class DeploymentConnectionsService {
     }
 
     return this.http.get<DeploymentConnectionSummary[]>(this.baseUrl, { params });
+  }
+
+  /** The pipelines that are installed. */
+  listProviders(): Observable<DeploymentProviderSummary[]> {
+    return this.http.get<DeploymentProviderSummary[]>(`${this.baseUrl}/providers`);
   }
 
   get(id: string): Observable<DeploymentConnectionSummary> {

@@ -1,3 +1,5 @@
+import { AccountingAccountRole as R, TaxCodeKind } from '@forepath/decabill/backend/util-contributor-host';
+
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../../constants/settlement.constants';
 import { TaxMode } from '../../constants/tax-mode.constants';
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
@@ -7,7 +9,7 @@ import { InvoiceEntity } from '../../entities/invoice.entity';
 import { SupplierInvoiceLineItemEntity } from '../../entities/supplier-invoice-line-item.entity';
 import { SupplierInvoiceEntity } from '../../entities/supplier-invoice.entity';
 import { SupplierProfileEntity } from '../../entities/supplier-profile.entity';
-import { AccountingAccountRole as R, JournalSourceType, TaxCodeKind } from '../constants/accounting.constants';
+import { JournalSourceType } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
 
 import type { PostEntryInput } from './accounting-journal.service';

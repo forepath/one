@@ -7,7 +7,11 @@
   "i18n": {
     "sourceLocale": "en",
     "locales": {
-      "de": "apps/decabill/frontend-billing-console/src/i18n/messages.de.xlf"
+      "de": [
+        "apps/decabill/frontend-billing-console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/antivirus/console/src/i18n/messages.de.xlf",
+        "libs/domains/decabill/contributors/update-manager/console/src/i18n/messages.de.xlf"
+      ]
     }
   },
   "tags": [

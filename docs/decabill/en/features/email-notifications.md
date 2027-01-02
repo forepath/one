@@ -30,6 +30,7 @@ If no company name is resolved, header and footer are omitted. On Decabill, leav
 
 - Bodies: Handlebars `{name}.template.html` + `{name}.template.txt` under `feature-billing-manager/src/lib/templates/` (and identity templates from `feature-notifications`)
 - Subjects: TypeScript registry in `billing-email-subject.constants.ts`
+- Emails of add-ons that are contributors (so far Antivirus) bring their template, subject and texts themselves, as part of the event in `events/`
 - Visual style: neutral invoice-aligned palette (same CSS tokens as `invoice-pdf.template.html`); no sign-offs
 - Language: every email is rendered in one language (`en` or `de`) with the `{{t}}` helper and per-language subjects; the language travels in the job payload. Customer emails use the language of the record they belong to (invoice, offer, notice, document) or the customer profile language, else the tenant default `BILLING_DEFAULT_LANGUAGE`. See [Document languages](./document-languages.md)
 - Subjects of the dunning emails: `dunning-notice` uses the level name and invoice number (`Payment reminder for invoice INV-2026-00042`), `collection-case-file` the case number (`Collection case COL-2026-00003`). The notice and case file PDFs themselves are rendered from `dunning-notice-pdf.template.html` and `collection-case-file-pdf.template.html`.

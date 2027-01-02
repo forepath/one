@@ -29,7 +29,7 @@ import {
 import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 
 import type { ConsoleMode } from '../container/console-mode';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
 import { adminDocumentsLegacyTabRedirect } from '../documents/admin/admin-documents-routing';
 import { accountingEnabledGuard, accountingGlobalAccessGuard } from '../guards/accounting-enabled.guard';
 import { billingAdminGuard } from '../guards/billing-admin.guard';
@@ -99,7 +99,7 @@ export class QuickSearchComponent {
   };
   private readonly moduleKinds: ModuleQuickSearchKinds = Object.assign(
     {},
-    ...FIRST_PARTY_CONTRIBUTOR_UI_MODULES.map((module) => module.quickSearchKinds?.() ?? {}),
+    ...inject(CONTRIBUTOR_UI_MODULES).map((module) => module.quickSearchKinds?.() ?? {}),
   );
   /** Groups in the order they are shown; records of an unknown kind (newer API) are left out. */
   private readonly kinds: [string, QuickSearchKind][] = Object.entries({

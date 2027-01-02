@@ -1,9 +1,9 @@
+import { AccountingAccountRole as R } from '@forepath/decabill/backend/util-contributor-host';
 import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 
 import {
-  AccountingAccountRole as R,
   JournalEntryKind,
   JournalLinkRole,
   JournalLinkType,

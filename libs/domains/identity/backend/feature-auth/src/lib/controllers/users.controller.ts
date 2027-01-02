@@ -1,4 +1,5 @@
 import { getUserFromRequest, UserRole, UsersRoles, type RequestWithUser } from '@forepath/identity/backend';
+import { RequireScopes } from '@forepath/shared/backend/util-access';
 import {
   Body,
   Controller,
@@ -15,7 +16,6 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { RequireScopes } from '../decorators/require-scopes.decorator';
 import { CreateUserDto } from '../dto/auth/create-user.dto';
 import { UpdateUserDto } from '../dto/auth/update-user.dto';
 import { UsersAuthGuard } from '../guards/users-auth.guard';

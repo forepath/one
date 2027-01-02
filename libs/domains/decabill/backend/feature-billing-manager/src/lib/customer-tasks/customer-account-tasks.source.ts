@@ -1,10 +1,10 @@
+import type { CustomerTask, CustomerTaskContext } from '@forepath/decabill/backend/util-contributor-host';
 import { toDateString, toIsoString } from '@forepath/shared/backend';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
 import { CUSTOMER_TASK_TYPES as T, EXPIRES_SOON_DAYS, INVOICE_DUE_SOON_DAYS } from './customer-tasks.constants';
-import type { CustomerTask, CustomerTaskContext } from './customer-tasks.types';
 
 const DAY_MS = 86_400_000;
 

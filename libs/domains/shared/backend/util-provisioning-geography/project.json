@@ -4,5 +4,19 @@
   "sourceRoot": "libs/domains/shared/backend/util-provisioning-geography/src",
   "projectType": "library",
   "tags": ["domain:shared", "scope:backend", "type:util", "license:agpl"],
-  "targets": {}
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/backend/util-provisioning-geography",
+        "main": "libs/domains/shared/backend/util-provisioning-geography/src/index.ts",
+        "tsConfig": "libs/domains/shared/backend/util-provisioning-geography/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/backend/util-provisioning-geography/*.md",
+          "libs/domains/shared/backend/util-provisioning-geography/LICENSE"
+        ]
+      }
+    }
+  }
 }

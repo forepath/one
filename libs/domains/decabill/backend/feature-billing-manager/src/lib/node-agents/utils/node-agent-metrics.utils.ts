@@ -1,7 +1,6 @@
+import type { MetricChart, MetricSeries } from '@forepath/decabill/backend/util-contributor-host';
 import type { HostMetricsSnapshot } from '@forepath/decabill/shared/util-node-agent-protocol';
 import { chartsWithSamples } from '@forepath/shared/backend/util-cloud-providers';
-
-import type { MetricChart, MetricSeries } from '../../metrics/service-metrics.types';
 
 interface Sample {
   collectedAt: Date;

@@ -1,3 +1,4 @@
+import { AgentProvider, AgentProviderModels } from '@forepath/agenstra/backend/util-contributor-host';
 import { PasswordService } from '@forepath/identity/backend';
 import { BadRequestException, Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -9,10 +10,9 @@ import type { EnvironmentProgressDto } from '../dto/environment-progress.dto';
 import { UpdateAgentDto } from '../dto/update-agent.dto';
 import { AgentEntity } from '../entities/agent.entity';
 import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { AgentProvider, AgentProviderModels } from '../providers/agent-provider.interface';
-import { OpenCodeClientFactory } from '../providers/opencode/opencode-client.factory';
 import { AgentsRepository } from '../repositories/agents.repository';
 
+import { AgentAssistantsService } from './agent-assistants.service';
 import { AgentChatSessionsService } from './agent-chat-sessions.service';
 import { AgentGitCredentialsService } from './agent-git-credentials.service';
 import { AgentsService } from './agents.service';
@@ -82,6 +82,18 @@ describe('AgentsService', () => {
     removeContainersByImageNameSubstring: jest.fn().mockResolvedValue(0),
   };
   const mockAgentProvider: jest.Mocked<AgentProvider> = {
+    server: {
+      port: 4096,
+      getServerEnvironmentVariables: (password: string) => ({
+        OPENCODE_SERVER_PASSWORD: password,
+        OPENCODE_SERVER_PORT: '4096',
+      }),
+      waitForHealthy: jest.fn(),
+      getAuthorization: jest.fn(),
+      invalidateConnections: jest.fn(),
+      isToolServerConnected: jest.fn(),
+    },
+    listModels: jest.fn(),
     getType: jest.fn().mockReturnValue('opencode'),
     getDisplayName: jest.fn().mockReturnValue('Cursor'),
     getCapabilities: jest.fn().mockReturnValue({
@@ -111,11 +123,8 @@ describe('AgentsService', () => {
     getSummariesByAgentIds: jest.fn(),
     mapToSummaryDto: jest.fn(),
   };
-  const mockOpenCodeClientFactory = {
+  const mockAssistants = {
     waitForHealthy: jest.fn().mockResolvedValue(undefined),
-    getClient: jest.fn(),
-    resolveBaseUrl: jest.fn(),
-    invalidate: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -162,8 +171,8 @@ describe('AgentsService', () => {
           useValue: mockAgentChatSessionsService,
         },
         {
-          provide: OpenCodeClientFactory,
-          useValue: mockOpenCodeClientFactory,
+          provide: AgentAssistantsService,
+          useValue: mockAssistants,
         },
         {
           provide: WorkspaceInotifySupervisor,
@@ -223,7 +232,7 @@ describe('AgentsService', () => {
           mockPasswordService as unknown as PasswordService,
           mockAgentProviderFactory as unknown as AgentProviderFactory,
           mockAgentChatSessionsService as unknown as AgentChatSessionsService,
-          mockOpenCodeClientFactory as unknown as OpenCodeClientFactory,
+          mockAssistants as unknown as AgentAssistantsService,
           new AgentGitCredentialsService(mockDockerService as unknown as DockerService),
           undefined,
           progressService,
@@ -269,7 +278,7 @@ describe('AgentsService', () => {
       });
 
       it('should report failure when provisioning fails', async () => {
-        mockOpenCodeClientFactory.waitForHealthy.mockRejectedValueOnce(new Error('unhealthy'));
+        mockAssistants.waitForHealthy.mockRejectedValueOnce(new Error('unhealthy'));
         const { serviceWithProgress, progressService, emitted } = buildServiceWithProgress();
 
         await expect(serviceWithProgress.create({ name: 'Progress Agent' })).rejects.toThrow('unhealthy');
@@ -414,13 +423,13 @@ describe('AgentsService', () => {
         containerId,
         volumePath: expect.stringMatching(/^\/opt\/agents\/[a-f0-9-]+$/),
         agentType: 'opencode',
-        opencodeServerPassword: expect.any(String),
+        assistantServerPassword: expect.any(String),
         gitRepositoryUrl: undefined,
         environmentVariableBaseline: '{}',
         isolationLevel: 'standard',
         isolationSelection: null,
       });
-      expect(mockOpenCodeClientFactory.waitForHealthy).toHaveBeenCalledWith(mockAgent.id, containerId, {
+      expect(mockAssistants.waitForHealthy).toHaveBeenCalledWith(mockAgent.id, containerId, {
         password: expect.any(String),
       });
     });
@@ -500,7 +509,7 @@ describe('AgentsService', () => {
         hashedPassword,
         containerId,
         volumePath: expect.stringMatching(/^\/opt\/agents\/[a-f0-9-]+$/),
-        opencodeServerPassword: expect.any(String),
+        assistantServerPassword: expect.any(String),
         gitRepositoryUrl: undefined,
         environmentVariableBaseline: '{}',
         isolationLevel: 'standard',
@@ -767,7 +776,7 @@ describe('AgentsService', () => {
       dockerService.sendCommandToContainer.mockResolvedValue(undefined);
       repository.create.mockResolvedValue(mockAgent);
       dockerService.deleteContainer.mockResolvedValue(undefined);
-      mockOpenCodeClientFactory.waitForHealthy.mockRejectedValueOnce(new Error('unhealthy'));
+      mockAssistants.waitForHealthy.mockRejectedValueOnce(new Error('unhealthy'));
 
       await expect(service.create({ name: 'New Agent' })).rejects.toThrow('unhealthy');
 
@@ -783,7 +792,7 @@ describe('AgentsService', () => {
       repository.create.mockResolvedValue(mockAgent);
       dockerService.deleteContainer.mockResolvedValue(undefined);
       repository.delete.mockRejectedValueOnce(new Error('db down'));
-      mockOpenCodeClientFactory.waitForHealthy.mockRejectedValueOnce(new Error('unhealthy'));
+      mockAssistants.waitForHealthy.mockRejectedValueOnce(new Error('unhealthy'));
 
       await expect(service.create({ name: 'New Agent' })).rejects.toThrow('unhealthy');
     });
@@ -1884,33 +1893,27 @@ describe('AgentsService', () => {
     const modelsPayload: AgentProviderModels = { 'model-1': 'First Model', 'model-2': 'Second Model' };
 
     beforeEach(() => {
-      mockOpenCodeClientFactory.getClient.mockRejectedValue(new Error('http unavailable'));
+      mockAgentProvider.listModels.mockRejectedValue(new Error('http unavailable'));
     });
 
-    it('should return models from OpenCode HTTP provider list when available', async () => {
+    it('should return models from the running assistant when available', async () => {
       mockRepository.findByIdOrThrow.mockResolvedValue(mockAgent);
-      mockOpenCodeClientFactory.getClient.mockResolvedValue({
-        config: {
-          providers: jest.fn().mockResolvedValue({
-            data: {
-              providers: [
-                {
-                  id: 'opencode',
-                  name: 'OpenCode',
-                  models: {
-                    'big-pickle': { id: 'big-pickle', name: 'Big Pickle' },
-                  },
-                },
-              ],
-            },
-          }),
-        },
-      });
+      mockAgentProvider.listModels.mockResolvedValue({ 'opencode/big-pickle': 'Big Pickle' });
 
       const result = await service.listModels('test-uuid');
 
       expect(result).toEqual({ 'opencode/big-pickle': 'Big Pickle' });
       expect(dockerService.sendCommandToContainer).not.toHaveBeenCalled();
+    });
+
+    it('should not ask another assistant than the one of the agent', async () => {
+      mockRepository.findByIdOrThrow.mockResolvedValue({ ...mockAgent, agentType: 'legacy' });
+      mockAgentProvider.listModels.mockClear();
+      mockAgentProvider.toModelsList.mockReturnValue(modelsPayload);
+      dockerService.sendCommandToContainer.mockResolvedValue('raw-output');
+
+      await expect(service.listModels('test-uuid')).resolves.toEqual(modelsPayload);
+      expect(mockAgentProvider.listModels).not.toHaveBeenCalled();
     });
 
     it('should return parsed models when container command succeeds', async () => {
@@ -2550,7 +2553,7 @@ describe('AgentsService', () => {
         mockPasswordService as unknown as PasswordService,
         mockAgentProviderFactory as unknown as AgentProviderFactory,
         mockAgentChatSessionsService as unknown as AgentChatSessionsService,
-        mockOpenCodeClientFactory as unknown as OpenCodeClientFactory,
+        mockAssistants as unknown as AgentAssistantsService,
         new AgentGitCredentialsService(mockDockerService as unknown as DockerService),
         undefined,
         undefined,

@@ -1,0 +1,23 @@
+{
+  "name": "@forepath/aws",
+  "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudwatch": "3.1173.0",
+    "@aws-sdk/client-ec2": "3.1173.0",
+    "@aws-sdk/client-pricing": "3.1173.0",
+    "@forepath/shared/backend/util-cloud-providers": "*",
+    "@forepath/shared/backend/util-contributors": "*",
+    "tslib": "2.8.1"
+  }
+}

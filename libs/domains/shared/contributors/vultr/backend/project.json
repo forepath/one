@@ -1,0 +1,28 @@
+{
+  "name": "shared-contributor-vultr-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/contributors/vultr/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:shared",
+    "scope:backend",
+    "type:contributor",
+    "contributor:vultr",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/contributors/vultr/backend",
+        "main": "libs/domains/shared/contributors/vultr/backend/src/index.ts",
+        "tsConfig": "libs/domains/shared/contributors/vultr/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/contributors/vultr/backend/*.md",
+          "libs/domains/shared/contributors/vultr/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

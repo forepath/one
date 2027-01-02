@@ -1,14 +1,18 @@
 import { createPrivateKey } from 'crypto';
 
 import {
-  defaultDeploymentProviderAuthType,
-  deploymentProviderSupportsAuthType,
-  isDeploymentProvider,
-  type ConnectionAuthType,
-  type ConnectionTestResult,
-  type DeploymentConnectionOption,
-  type DeploymentConnectionSummary,
-  type DeploymentProvider,
+  type DeploymentConnectionSecrets,
+  type DeploymentPipelineProvider,
+  type DeploymentProviderConnection,
+  normalizeDeploymentBaseUrl,
+  sanitizeDeploymentProviderMessage,
+} from '@forepath/agenstra/backend/util-contributor-host';
+import type {
+  ConnectionAuthType,
+  ConnectionTestResult,
+  DeploymentConnectionOption,
+  DeploymentConnectionSummary,
+  DeploymentProviderSummary,
 } from '@forepath/agenstra/shared/util-opencode-config';
 import { ClientEntity } from '@forepath/identity/backend';
 import {
@@ -28,17 +32,9 @@ import {
   CreateDeploymentConnectionDto,
   UpdateDeploymentConnectionDto,
 } from '../dto/deployments/deployment-connection.dto';
-import { DeploymentConnectionEntity, type DeploymentConnectionSecrets } from '../entities/deployment-connection.entity';
+import { DeploymentConnectionEntity } from '../entities/deployment-connection.entity';
 import { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import {
-  normalizeDeploymentBaseUrl,
-  sanitizeDeploymentProviderMessage,
-} from '../providers/deployment/deployment-http.util';
-import type {
-  DeploymentPipelineProvider,
-  DeploymentProviderConnection,
-} from '../providers/deployment/deployment-provider.interface';
 import { DeploymentProviderRegistry } from '../providers/deployment/deployment-provider.registry';
 import { mapDeploymentConnectionToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
@@ -71,6 +67,8 @@ function nonEmpty(value: string | null | undefined): string | undefined {
  * `credentials` column and are never returned, logged or indexed. Also the access gate workspaces go through before
  * they may build workflows on / trigger runs with a connection.
  */
+const DEFAULT_PROVIDER_ICON = 'gear-wide-connected';
+
 @Injectable()
 export class DeploymentConnectionsService {
   private readonly logger = new Logger(DeploymentConnectionsService.name);
@@ -87,11 +85,29 @@ export class DeploymentConnectionsService {
     @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
+  /** The pipelines that are installed. */
+  listProviders(): DeploymentProviderSummary[] {
+    return this.providers.list().map((pipeline) => ({
+      key: pipeline.provider,
+      displayName: pipeline.displayName,
+      icon: pipeline.icon ?? DEFAULT_PROVIDER_ICON,
+      authTypes: [...pipeline.authTypes],
+      requiresBaseUrl: pipeline.requiresBaseUrl ?? false,
+      requiresUsername: pipeline.requiresUsername ?? false,
+    }));
+  }
+
+  /** Name for people. A pipeline that is no longer installed has only its key. */
+  providerNameOf(provider: string): string {
+    return this.providers.find(provider)?.displayName ?? provider;
+  }
+
   toSummary(row: DeploymentConnectionEntity): DeploymentConnectionSummary {
     return {
       id: row.id,
       label: row.label,
       provider: row.provider,
+      providerName: this.providerNameOf(row.provider),
       baseUrl: row.baseUrl ?? null,
       authType: row.authType,
       appId: row.appId ?? null,
@@ -112,7 +128,7 @@ export class DeploymentConnectionsService {
     const skip = Math.max(0, Math.floor(offset) || 0);
     const providerFilter = nonEmpty(provider);
 
-    if (providerFilter !== undefined && !isDeploymentProvider(providerFilter)) {
+    if (providerFilter !== undefined && !this.providers.find(providerFilter)) {
       throw new BadRequestException('Unknown provider');
     }
 
@@ -149,7 +165,7 @@ export class DeploymentConnectionsService {
       }
     } else {
       rows = await this.repo.find({
-        where: providerFilter ? { provider: providerFilter as DeploymentProvider } : {},
+        where: providerFilter ? { provider: providerFilter } : {},
         order: { createdAt: 'DESC' },
         take,
         skip,
@@ -181,15 +197,20 @@ export class DeploymentConnectionsService {
     dto: CreateDeploymentConnectionDto,
     createdByUserId?: string | null,
   ): Promise<DeploymentConnectionSummary> {
-    if (!isDeploymentProvider(dto.provider)) {
-      throw new BadRequestException('Unknown provider');
+    const pipeline = this.providers.find(dto.provider);
+
+    if (!pipeline) {
+      const known = this.providers.list().map(({ provider }) => provider);
+
+      // Same answer as from the checks of the other fields.
+      throw new BadRequestException([`provider must be one of the following values: ${known.join(', ')}`]);
     }
 
     const row = this.repo.create({
       label: this.requireLabel(dto.label),
-      provider: dto.provider,
+      provider: pipeline.provider,
       baseUrl: null,
-      authType: defaultDeploymentProviderAuthType(dto.provider),
+      authType: pipeline.authTypes[0],
       appId: null,
       installationId: null,
       username: null,
@@ -202,8 +223,8 @@ export class DeploymentConnectionsService {
       createdByUserId: createdByUserId ?? null,
     });
 
-    row.baseUrl = this.resolveBaseUrl(dto.provider, dto.baseUrl, null);
-    this.applyAuth(row, dto, true);
+    row.baseUrl = this.resolveBaseUrl(pipeline, dto.baseUrl);
+    this.applyAuth(row, pipeline, dto, true);
     await this.applyWorkspaceAccess(row, dto);
 
     const saved = await this.repo.save(row);
@@ -225,17 +246,19 @@ export class DeploymentConnectionsService {
       throw new BadRequestException('Provider cannot be changed');
     }
 
+    const pipeline = this.providers.get(row.provider);
+
     if (dto.label !== undefined) {
       row.label = this.requireLabel(dto.label);
     }
 
     if (dto.baseUrl !== undefined) {
-      row.baseUrl = this.resolveBaseUrl(row.provider, dto.baseUrl, null);
-    } else if (row.provider === 'jenkins' && !row.baseUrl) {
-      throw new BadRequestException('Jenkins connections require a base URL');
+      row.baseUrl = this.resolveBaseUrl(pipeline, dto.baseUrl);
+    } else {
+      this.assertBaseUrl(pipeline, row.baseUrl);
     }
 
-    this.applyAuth(row, dto, false);
+    this.applyAuth(row, pipeline, dto, false);
     await this.applyWorkspaceAccess(row, dto);
 
     if (this.credentialFingerprint(row) !== before) {
@@ -349,6 +372,11 @@ export class DeploymentConnectionsService {
     return { provider: this.providers.get(entity.provider), connection: this.resolveProviderConnection(entity) };
   }
 
+  /** Why a deployment without a workflow is refused; null when the pipeline does not need one. */
+  findMissingWorkflowMessage(entity: DeploymentConnectionEntity): string | null {
+    return this.providers.find(entity.provider)?.missingWorkflowMessage ?? null;
+  }
+
   isUsableByClient(entity: DeploymentConnectionEntity, clientId: string): boolean {
     if (entity.workspaceAccess === 'all') {
       return true;
@@ -385,7 +413,13 @@ export class DeploymentConnectionsService {
 
     return rows
       .filter((r) => this.isUsableByClient(r, clientId))
-      .map((r) => ({ id: r.id, label: r.label, provider: r.provider, lastTestStatus: r.lastTestStatus ?? 'untested' }));
+      .map((r) => ({
+        id: r.id,
+        label: r.label,
+        provider: r.provider,
+        providerName: this.providerNameOf(r.provider),
+        lastTestStatus: r.lastTestStatus ?? 'untested',
+      }));
   }
 
   private readSecrets(entity: DeploymentConnectionEntity): DeploymentConnectionSecrets {
@@ -419,30 +453,35 @@ export class DeploymentConnectionsService {
     return value;
   }
 
-  private resolveBaseUrl(
-    provider: DeploymentProvider,
-    raw: string | null | undefined,
-    fallback: string | null,
-  ): string | null {
-    const value = nonEmpty(raw ?? undefined);
-    const normalized = value ? normalizeDeploymentBaseUrl(value) : fallback;
+  private resolveBaseUrl(pipeline: DeploymentPipelineProvider, raw: string | null | undefined): string | null {
+    const value = nonEmpty(raw);
+    const normalized = value ? normalizeDeploymentBaseUrl(value) : null;
 
-    if (provider === 'jenkins' && !normalized) {
-      throw new BadRequestException('Jenkins connections require a base URL');
-    }
+    this.assertBaseUrl(pipeline, normalized);
 
     return normalized;
+  }
+
+  private assertBaseUrl(pipeline: DeploymentPipelineProvider, baseUrl: string | null | undefined): void {
+    if (pipeline.requiresBaseUrl && !baseUrl) {
+      throw new BadRequestException(`${pipeline.displayName} connections require a base URL`);
+    }
   }
 
   /**
    * Applies auth type, non-secret identifiers and secrets. Omitted secrets keep the stored ones unless the auth type
    * changes (then the new type's secrets are required).
    */
-  private applyAuth(row: DeploymentConnectionEntity, dto: ConnectionInput, isCreate: boolean): void {
-    const provider = row.provider;
-    const authType: ConnectionAuthType = dto.authType ?? row.authType ?? defaultDeploymentProviderAuthType(provider);
+  private applyAuth(
+    row: DeploymentConnectionEntity,
+    pipeline: DeploymentPipelineProvider,
+    dto: ConnectionInput,
+    isCreate: boolean,
+  ): void {
+    const { provider, displayName, authTypes } = pipeline;
+    const authType: ConnectionAuthType = dto.authType ?? row.authType ?? authTypes[0];
 
-    if (!deploymentProviderSupportsAuthType(provider, authType)) {
+    if (!authTypes.includes(authType)) {
       throw new BadRequestException(`Auth type '${authType}' is not supported for ${provider} connections`);
     }
 
@@ -458,11 +497,11 @@ export class DeploymentConnectionsService {
       const key = privateKey ?? stored.privateKey;
 
       if (!appId || !installationId) {
-        throw new BadRequestException('GitHub App connections require appId and installationId');
+        throw new BadRequestException(`${displayName} App connections require appId and installationId`);
       }
 
       if (!key) {
-        throw new BadRequestException('GitHub App connections require a privateKey');
+        throw new BadRequestException(`${displayName} App connections require a privateKey`);
       }
 
       if (privateKey) {
@@ -480,11 +519,11 @@ export class DeploymentConnectionsService {
         throw new BadRequestException('Token connections require a token');
       }
 
-      if (provider === 'jenkins') {
+      if (pipeline.requiresUsername) {
         const username = nonEmpty(dto.username) ?? (switching ? undefined : (row.username ?? undefined));
 
         if (!username) {
-          throw new BadRequestException('Jenkins connections require a username');
+          throw new BadRequestException(`${displayName} connections require a username`);
         }
 
         row.username = username;

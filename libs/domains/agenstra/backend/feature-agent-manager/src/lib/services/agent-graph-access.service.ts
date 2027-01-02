@@ -12,8 +12,7 @@ import type { AgentEntity } from '../entities/agent.entity';
 import { AgentsRepository } from '../repositories/agents.repository';
 
 import { AgentGraphCollectorService } from './agent-graph-collector.service';
-import type { AgentGraphPathBase } from './agent-graph.service';
-import { AgentGraphService } from './agent-graph.service';
+import { type AgentGraphPathBase, AgentGraphService } from './agent-graph.service';
 import { AgentHandoffsApiService } from './agent-handoffs-api.service';
 import { workspaceMountIdOf } from './agent-workspace-mounts.service';
 import { DockerService } from './docker.service';

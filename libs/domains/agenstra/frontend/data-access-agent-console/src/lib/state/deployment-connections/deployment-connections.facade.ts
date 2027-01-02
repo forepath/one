@@ -1,5 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import type { ConnectionTestResult, DeploymentConnectionSummary } from '@forepath/agenstra/shared/util-opencode-config';
+import type {
+  ConnectionTestResult,
+  DeploymentConnectionSummary,
+  DeploymentProviderSummary,
+} from '@forepath/agenstra/shared/util-opencode-config';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 
@@ -9,6 +13,7 @@ import {
   createDeploymentConnection,
   deleteDeploymentConnection,
   loadDeploymentConnections,
+  loadDeploymentProviders,
   testDeploymentConnection,
   updateDeploymentConnection,
 } from './deployment-connections.actions';
@@ -21,6 +26,7 @@ import {
   selectDeploymentConnectionsLoading,
   selectDeploymentConnectionsSaving,
   selectDeploymentConnectionsTestingIds,
+  selectDeploymentProviders,
 } from './deployment-connections.selectors';
 import type {
   CreateDeploymentConnectionDto,
@@ -36,6 +42,7 @@ export class DeploymentConnectionsFacade {
   private readonly store = inject(Store);
 
   readonly connections$: Observable<DeploymentConnectionSummary[]> = this.store.select(selectDeploymentConnections);
+  readonly providers$: Observable<DeploymentProviderSummary[]> = this.store.select(selectDeploymentProviders);
   readonly hasNext$: Observable<boolean> = this.store.select(selectDeploymentConnectionsHasNext);
   readonly loading$: Observable<boolean> = this.store.select(selectDeploymentConnectionsLoading);
   readonly saving$: Observable<boolean> = this.store.select(selectDeploymentConnectionsSaving);
@@ -50,6 +57,10 @@ export class DeploymentConnectionsFacade {
 
   load(query: DeploymentConnectionsQuery = {}): void {
     this.store.dispatch(loadDeploymentConnections({ query }));
+  }
+
+  loadProviders(): void {
+    this.store.dispatch(loadDeploymentProviders());
   }
 
   create(dto: CreateDeploymentConnectionDto): void {

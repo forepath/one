@@ -120,9 +120,11 @@ describe('DeploymentWorkflowsService', () => {
       createQueryBuilder: jest.fn().mockReturnValue(queryBuilder()),
     };
     connections = {
+      providerNameOf: jest.fn((provider: string) => provider),
       findUsableOrThrow: jest.fn().mockResolvedValue(connection()),
       listOptionsForClient: jest.fn().mockResolvedValue([{ id: CONNECTION_ID }]),
       providerFor: jest.fn(),
+      findMissingWorkflowMessage: jest.fn(({ provider }) => (provider === 'github' ? 'workflow is required' : null)),
     };
     credentials = { findByClientAndAgent: jest.fn().mockResolvedValue({ agentId: AGENT_ID }) };
     realtime = { emitWorkflowUpsert: jest.fn(), emitWorkflowRemoved: jest.fn(), emitRunUpsert: jest.fn() };

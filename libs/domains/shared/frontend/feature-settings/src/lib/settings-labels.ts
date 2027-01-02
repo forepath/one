@@ -1,4 +1,7 @@
 import { InjectionToken } from '@angular/core';
+import type { SettingLabel } from '@forepath/shared/frontend/util-contributor-ui';
+
+export type { SettingLabel };
 
 export interface SettingsCategoryLabel {
   label: string;
@@ -7,13 +10,6 @@ export interface SettingsCategoryLabel {
   icon?: string;
   /** Hides the group sub-headings inside the category (e.g. one add-on module per category). */
   hideGroupHeadings?: boolean;
-}
-
-export interface SettingLabel {
-  title: string;
-  description?: string;
-  /** Display text of an `enum` option (e.g. `USD US Dollar`); defaults to the option value. */
-  optionLabel?: (option: string) => string;
 }
 
 /**

@@ -1,3 +1,4 @@
+import { DNS_ZONE_KINDS, type DnsZoneKind } from '@forepath/decabill/backend/util-contributor-host';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -15,7 +16,6 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { DNS_ZONE_KINDS, type DnsZoneKind } from '../constants/dns.constants';
 import { CreateDnsZoneDto, SetDnsPlanZoneOffersDto, SetDnsZonePlanOffersDto, UpdateDnsZoneDto } from '../dto/dns.dto';
 import type { DnsZoneEntity } from '../entities/dns-zone.entity';
 import { DnsZonesService, type DnsProviderSummary } from '../services/dns-zones.service';

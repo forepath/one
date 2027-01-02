@@ -1,11 +1,10 @@
 import { isoToday } from '@forepath/decabill/backend/util-booking-date';
+import { type ServerTypeCatalogOptions, ServerTypeDto } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, HttpException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
-import { ServerTypeDto } from '../dto/server-type.dto';
 
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
-import type { ServerTypeCatalogOptions } from './provider-module-registry.service';
 
 /** Currency of plans, subscriptions and every price derived from provider catalogs. */
 export const PROVIDER_PRICE_TARGET_CURRENCY = 'EUR';

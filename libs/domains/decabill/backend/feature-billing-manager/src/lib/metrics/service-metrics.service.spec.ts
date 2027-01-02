@@ -1,9 +1,9 @@
+import { METRICS_SOURCE_UNAVAILABLE } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
 import { SubscriptionStatus } from '../entities/subscription.entity';
 
 import { ServiceMetricsService } from './service-metrics.service';
-import { METRICS_SOURCE_UNAVAILABLE } from './service-metrics.utils';
 
 describe('ServiceMetricsService', () => {
   const now = Date.now();

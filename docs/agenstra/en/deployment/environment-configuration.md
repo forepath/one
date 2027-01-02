@@ -216,6 +216,9 @@ Optional runtime extensions for provisioning and context import. See [Dynamic pr
 - `DYNAMIC_PROVIDERS_FAIL_FAST` - When `true`, abort startup if a **critical** dynamic provider fails to load.
 - `DYNAMIC_PROVIDER_PLUGIN_PATH` - Absolute plugin root for post-build loading (unset by default; use `/var/lib/forepath/provider-plugins` with the compose volume when enabling plugins).
 - `DYNAMIC_PROVIDER_PLUGIN_INSTALL` - Comma-separated `npm install` targets into the plugin path at container startup.
+- `AGENSTRA_CONTRIBUTORS` - Packages to load next to the application, separated by commas (optional, see [Packages](../features/packages.md)).
+- `AGENSTRA_CONTRIBUTORS_CONFIRMED` - Checksums of packages without a trusted signature that may run.
+- `CONTRIBUTOR_TRUSTED_KEYS` - Public keys (PEM) of publishers whose packages run without a question.
 
 ## Backend Agent Manager
 
@@ -367,7 +370,9 @@ When building `Dockerfile.api` images that mount `/var/run/docker.sock`:
 
 Optional runtime extensions for agents and chat filters. See [Dynamic provider plugins](../features/dynamic-provider-plugins.md).
 
-- `DYNAMIC_AGENT_PROVIDERS` - Comma-separated extra agent backend packages.
+- `AGENSTRA_CONTRIBUTORS` - Packages with AI assistants or chat filters, separated by commas (optional, see [Packages](../features/packages.md)).
+- `AGENSTRA_CONTRIBUTORS_CONFIRMED` - Checksums of packages without a trusted signature that may run.
+- `CONTRIBUTOR_TRUSTED_KEYS` - Public keys (PEM) of publishers whose packages run without a question.
 - `DYNAMIC_CHAT_FILTERS` - Comma-separated extra chat filter packages.
 - `DYNAMIC_PROVIDERS_FAIL_FAST` - When `true`, abort startup if a **critical** dynamic provider fails to load (manager registries are optional; this mainly affects shared loader policy when combined with critical env on other services).
 - `DYNAMIC_PROVIDER_PLUGIN_PATH` - Absolute plugin root for post-build loading (unset by default; use `/var/lib/forepath/provider-plugins` with the compose volume when enabling plugins).

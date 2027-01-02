@@ -1,9 +1,9 @@
+import type { CustomerTask } from '@forepath/decabill/backend/util-contributor-host';
 import { ActionCenterSilenceEntity } from '@forepath/shared/backend';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, LessThanOrEqual, MoreThan, type Repository } from 'typeorm';
 
-import type { CustomerTask } from './customer-tasks.types';
 import { customerTaskKey, customerTaskScopeKey } from './customer-tasks.utils';
 
 type TaskRef = Pick<CustomerTask, 'type' | 'itemId'>;

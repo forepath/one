@@ -1,6 +1,5 @@
+import type { RegisteredContributorJob } from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend';
-
-import type { RegisteredContributorJob } from '../utils/contributor-job.types';
 
 import { ContributorCollectJobHandler } from './contributor-collect.job-handler';
 
@@ -107,5 +106,34 @@ describe('ContributorCollectJobHandler', () => {
 
     expect(run).not.toHaveBeenCalled();
     expect(jobRegistry.list).not.toHaveBeenCalled();
+  });
+
+  describe('with a cron expression', () => {
+    const at = (time: string) => new Date(`2026-08-17T${time}:00.000Z`);
+    const processAt = (now: Date) => runWithTenantId('default', () => handler.process('default', OWNER, now));
+
+    beforeEach(() => jobRegistry.list.mockReturnValue([registered({ cron: '0 3 * * *' })]));
+
+    it('waits for the next time when the job never ran', async () => {
+      await processAt(at('12:00'));
+
+      expect(run).not.toHaveBeenCalled();
+      expect(jobRunsRepository.upsertRun).toHaveBeenCalledWith(
+        expect.objectContaining({ jobKey: 'collect-stats', lastFinishedAt: at('12:00') }),
+      );
+    });
+
+    it('runs once after each time', async () => {
+      jobRunsRepository.findByIdentity.mockResolvedValue({ lastFinishedAt: at('02:00') });
+      await processAt(at('02:59'));
+      expect(run).not.toHaveBeenCalled();
+
+      await processAt(at('03:00'));
+      expect(run).toHaveBeenCalledTimes(1);
+
+      jobRunsRepository.findByIdentity.mockResolvedValue({ lastFinishedAt: at('03:01') });
+      await processAt(at('12:00'));
+      expect(run).toHaveBeenCalledTimes(1);
+    });
   });
 });

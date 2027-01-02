@@ -19,10 +19,6 @@ export const METRIC_LABEL_OTHER = 'other';
 export const KNOWN_CHAT_FILTER_TYPES: readonly string[] = [
   'message-filters-incoming',
   'message-filters-outgoing',
-  'incoming-example',
-  'outgoing-example',
-  'bidirectional-example',
-  'noop',
   'unknown',
 ];
 

@@ -1,7 +1,6 @@
 import { agenstraControllerContributorUi } from './agenstra-controller/agenstra-controller.contributor-ui';
 import { agenstraManagerContributorUi } from './agenstra-manager/agenstra-manager.contributor-ui';
 import { alertManagerContributorUi } from './alert-manager/alert-manager.contributor-ui';
-import { antivirusContributorUi } from './antivirus/antivirus.contributor-ui';
 import { applicationStoreContributorUi } from './application-store/application-store.contributor-ui';
 import { awsContributorUi } from './aws.contributor-ui';
 import { azureContributorUi } from './azure.contributor-ui';
@@ -21,10 +20,9 @@ import { linodeContributorUi } from './linode.contributor-ui';
 import { networkManagerContributorUi } from './network-manager/network-manager.contributor-ui';
 import { opensrsContributorUi } from './opensrs.contributor-ui';
 import { resellerInterfaceContributorUi } from './resellerinterface.contributor-ui';
-import { updateManagerContributorUi } from './update-manager/update-manager.contributor-ui';
 import { vultrContributorUi } from './vultr.contributor-ui';
 
-/** Compile-time first-party contributor UI. Unknown Angular bundles cannot be loaded at runtime. */
+/** Contributors that are still part of this library. Those with a library of their own are listed by the application. */
 export const FIRST_PARTY_CONTRIBUTOR_UI_MODULES: readonly ContributorUiModule[] = [
   hetznerContributorUi,
   digitalOceanContributorUi,
@@ -40,8 +38,6 @@ export const FIRST_PARTY_CONTRIBUTOR_UI_MODULES: readonly ContributorUiModule[] 
   containerManagerContributorUi,
   dnsManagerContributorUi,
   domainManagerContributorUi,
-  antivirusContributorUi,
-  updateManagerContributorUi,
   networkManagerContributorUi,
   interconnectContributorUi,
   applicationStoreContributorUi,

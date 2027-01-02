@@ -1,3 +1,17 @@
+import {
+  CUSTOMER_CLOUD_ACCOUNTS_MAX_PER_CUSTOMER,
+  CUSTOMER_CLOUD_CREDENTIAL_MAX_LENGTH,
+  CustomerCloudAccountMode,
+  CustomerCloudAccountStatus,
+  CustomerCloudVerificationError,
+  type DnsAccountCheck,
+  type DnsAccountProvider,
+  type DnsProviderAccounts,
+  DnsProviderError,
+  normalizeCustomerCloudAccountMode,
+  type ProviderEnvDefaultField,
+  toDnsHttpException,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
@@ -12,16 +26,7 @@ import {
 import { isUUID } from 'class-validator';
 import { DataSource, In, IsNull, Not } from 'typeorm';
 
-import {
-  CUSTOMER_CLOUD_ACCOUNTS_MAX_PER_CUSTOMER,
-  CUSTOMER_CLOUD_CREDENTIAL_MAX_LENGTH,
-  CustomerCloudAccountMode,
-  CustomerCloudAccountStatus,
-  CustomerCloudVerificationError,
-  normalizeCustomerCloudAccountMode,
-} from '../../cloud-accounts/constants/customer-cloud.constants';
 import { customerAccountLocked } from '../../cloud-accounts/utils/customer-account-lock.utils';
-import type { ProviderEnvDefaultField } from '../../dto/provider-detail.dto';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { ServicePlanEntity } from '../../entities/service-plan.entity';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
@@ -38,13 +43,6 @@ import type {
 import { CustomerDnsAccountEntity } from '../entities/customer-dns-account.entity';
 import { DnsZoneEntity } from '../entities/dns-zone.entity';
 import { DnsProviderFactory } from '../providers/dns-provider.factory';
-import {
-  DnsProviderError,
-  type DnsAccountCheck,
-  type DnsAccountProvider,
-  type DnsProviderAccounts,
-} from '../providers/dns-provider.interface';
-import { toDnsHttpException } from '../utils/dns-errors.utils';
 
 /** Who changes an account: the customer or an admin / manager acting for them. */
 export interface CustomerDnsAccountActor {

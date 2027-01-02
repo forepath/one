@@ -1,3 +1,4 @@
+import type { FilterResult } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   describeMessageFilterRule,
   evaluateMessageFilters,
@@ -6,7 +7,6 @@ import {
 } from '@forepath/agenstra/shared/util-opencode-config';
 import { Injectable, Logger } from '@nestjs/common';
 
-import type { FilterResult } from '../providers/chat-filter.interface';
 import { AgentsRepository } from '../repositories/agents.repository';
 
 /**

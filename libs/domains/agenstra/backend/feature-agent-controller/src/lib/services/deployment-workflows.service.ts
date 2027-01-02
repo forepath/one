@@ -700,7 +700,8 @@ export class DeploymentWorkflowsService {
       id: entity.id,
       clientId: entity.clientId,
       connectionId: entity.connectionId,
-      provider: entity.connection?.provider ?? 'github',
+      provider: entity.connection?.provider ?? '',
+      ...(entity.connection ? { providerName: this.connections.providerNameOf(entity.connection.provider) } : {}),
       connectionLabel: entity.connection?.label ?? '',
       name: entity.name,
       description: entity.description ?? null,
@@ -888,10 +889,12 @@ export class DeploymentWorkflowsService {
     });
   }
 
-  /** GitHub dispatches a workflow file; GitLab pipelines and Jenkins jobs have no separate workflow. */
+  /** Some pipelines start a workflow of the repository, others have no separate workflows. */
   private assertProviderWorkflow(connection: DeploymentConnectionEntity, workflow: string | null): void {
-    if (connection.provider === 'github' && !workflow) {
-      throw new BadRequestException('workflow is required for GitHub Actions (workflow file name or id)');
+    const refusal = workflow ? null : this.connections.findMissingWorkflowMessage(connection);
+
+    if (refusal) {
+      throw new BadRequestException(refusal);
     }
   }
 

@@ -1,4 +1,4 @@
-import { customerRecords, itemOf, type QuickSearchSource } from '../../quick-search/quick-search.source';
+import { customerRecords, itemOf, type QuickSearchSource } from '@forepath/decabill/backend/util-contributor-host';
 
 import { APP_STORE_INSTALLATIONS_ENTRY_ID, APP_STORE_MODULE_KEY } from './constants/application-store.constants';
 import { AppStoreInstallationEntity } from './entities/app-store-installation.entity';

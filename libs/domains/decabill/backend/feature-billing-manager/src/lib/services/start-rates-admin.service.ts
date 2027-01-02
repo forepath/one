@@ -1,7 +1,7 @@
+import { CustomerCloudPricingMode } from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
-import { CustomerCloudPricingMode } from '../cloud-accounts/constants/customer-cloud.constants';
 import { customerCloudPlanPricingView } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import { CatalogPriceTargetType, catalogPriceDecimals, roundToDecimals } from '../constants/catalog-price.constants';
 import type { CatalogPriceDto } from '../dto/catalog-price.dto';

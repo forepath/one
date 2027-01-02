@@ -70,7 +70,7 @@ in **`INTEGRATION_ALLOWED_INTERNAL_HOSTS`** aufgeführt (kommagetrennt oder `*`)
 „erst auflösen, dann verbinden“ (nicht wie bei den Proxys des Agent-Managers an die Verbindung gebunden). Ein Hostname, dessen DNS-Antwort
 sich zwischen Prüfung und Verbindungsaufbau ändert, wird daher erst beim nächsten Request erkannt.
 
-Code: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/outbound-integration-url.util.ts`.
+Code: `libs/domains/agenstra/backend/util-contributor-host/src/lib/network/outbound-integration-url.utils.ts`.
 
 ## Agent Controller (Request-Grenzen)
 

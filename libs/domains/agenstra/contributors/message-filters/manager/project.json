@@ -1,0 +1,28 @@
+{
+  "name": "agenstra-contributor-message-filters-manager",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/contributors/message-filters/manager/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:backend",
+    "type:contributor",
+    "contributor:message-filters",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/agenstra/contributors/message-filters/manager",
+        "main": "libs/domains/agenstra/contributors/message-filters/manager/src/index.ts",
+        "tsConfig": "libs/domains/agenstra/contributors/message-filters/manager/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/agenstra/contributors/message-filters/manager/*.md",
+          "libs/domains/agenstra/contributors/message-filters/manager/LICENSE"
+        ]
+      }
+    }
+  }
+}

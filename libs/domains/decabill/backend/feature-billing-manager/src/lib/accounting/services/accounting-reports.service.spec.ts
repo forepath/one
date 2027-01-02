@@ -1,7 +1,7 @@
+import { AccountingAccountType as T, type StatementLayout } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException } from '@nestjs/common';
 
-import { AccountingAccountType as T, CounterpartyType } from '../constants/accounting.constants';
-import type { StatementLayout } from '../profiles/accounting-profile.types';
+import { CounterpartyType } from '../constants/accounting.constants';
 
 import { AccountingReportsService } from './accounting-reports.service';
 

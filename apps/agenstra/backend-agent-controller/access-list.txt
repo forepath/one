@@ -48,6 +48,7 @@ GET /admin/opencode/config/files/*path: signedIn, scopes clients:admin
 GET /admin/opencode/config/files: signedIn, scopes clients:admin
 GET /admin/opencode/config: signedIn, scopes clients:admin
 GET /admin/overview: signedIn, scopes statistics:admin
+GET /admin/packages: admin (admin, no tokens), guards PackagesGuard
 GET /admin/queues/:queue/jobs/:id: admin (admin), scopes queues:read, guards QueuesGuard
 GET /admin/queues/:queue/jobs: admin (admin), scopes queues:read, guards QueuesGuard
 GET /admin/queues/schedules: admin (admin), scopes queues:read, guards QueuesGuard
@@ -151,7 +152,10 @@ GET /connections/atlassian/configs: signedIn, scopes connections:admin
 GET /connections/atlassian/connections/:id: signedIn, scopes connections:admin
 GET /connections/atlassian/connections: signedIn, scopes connections:admin
 GET /connections/deployments/:id: signedIn, scopes connections:admin
+GET /connections/deployments/providers: signedIn, scopes connections:admin
 GET /connections/deployments: signedIn, scopes connections:admin
+GET /console-parts/:checksum/*path: public, protected by only files for the browser from the list
+GET /console-parts: public, protected by only files for the browser from the list
 GET /graph/global/status: signedIn, scopes graph:read
 GET /graph/global: signedIn, scopes graph:read
 GET /health: public, protected by only returns the state and the time
@@ -276,6 +280,7 @@ PATCH /tickets/:ticketId/automation: signedIn, scopes tickets:write
 POST /admin/action-center/silences: signedIn, scopes action_center:admin
 POST /admin/opencode/config/files/ensure: signedIn, scopes clients:admin
 POST /admin/opencode/config/files: signedIn, scopes clients:admin
+POST /admin/packages/confirmations: admin (admin, no tokens), guards PackagesGuard
 POST /admin/queues/:queue/jobs/:id/retry: admin (admin), scopes queues:admin, guards QueuesGuard
 POST /admin/queues/schedules/:name/run: admin (admin), scopes queues:admin, guards QueuesGuard
 POST /admin/updates/check: signedIn, scopes updates:admin

@@ -1,4 +1,9 @@
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
+import {
+  AccountingAccountRole as R,
+  CanonicalTaxCode as C,
+  TaxCodeKind,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { FALLBACK_OUTPUT_LANGUAGE } from '@forepath/shared/backend';
 import { publishAfterCommit } from '@forepath/shared/backend/util-database';
 import { allocateCents, fromCents, toCents } from '@forepath/shared/shared/util-currency';
@@ -20,19 +25,16 @@ import { BillingNotificationPublisher } from '../../notifications/billing-notifi
 import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { SHIPPING_LINE_KIND } from '../../shipping/constants/shipping.constants';
 import {
-  AccountingAccountRole as R,
   CounterpartyType,
   JournalEntryKind,
   JournalLinkRole,
   JournalLinkType,
   JournalSourceType,
-  TaxCodeKind,
 } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
 import { AccountingJournalEntryEntity } from '../entities/accounting-journal-entry.entity';
 import { AccountingTaxCodeEntity } from '../entities/accounting-tax-code.entity';
 import type { AccountingPostingPort } from '../ports/accounting-posting.port';
-import { CanonicalTaxCode as C } from '../profiles/accounting-profile.types';
 
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';

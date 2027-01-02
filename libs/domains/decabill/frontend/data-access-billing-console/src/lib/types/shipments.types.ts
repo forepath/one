@@ -5,7 +5,13 @@ import type { DeliveryAddressSnapshot } from './shop.types';
 
 export type ShipmentStatus = 'open' | 'shipped' | 'delivered';
 
-export type ShipmentCarrier = 'dhl' | 'dpd' | 'gls' | 'ups' | 'hermes' | 'fedex' | 'deutsche_post' | 'other';
+/** Delivery service that can be chosen. `other` is always possible and never listed. */
+export interface ShipmentCarrier {
+  /** Stored with the shipment. */
+  code: string;
+  /** Name of the brand, the same in every language. */
+  label: string;
+}
 
 /** One withdrawal request in a shipment. */
 export interface ShipmentItem {
@@ -29,7 +35,8 @@ export interface Shipment {
   /** Admin responses only (null for customers). */
   customerEmail: string | null;
   deliveryAddress: DeliveryAddressSnapshot;
-  carrier: ShipmentCarrier | null;
+  /** Code of the delivery service, or `other`. */
+  carrier: string | null;
   /** Free carrier name (`other` only). */
   carrierName: string | null;
   /** Display name computed by the backend ('DHL', 'Deutsche Post', or the carrier name). */
@@ -84,7 +91,7 @@ export interface ShipmentsListParams {
 }
 
 export interface ShipmentCarrierDataDto {
-  carrier?: ShipmentCarrier | null;
+  carrier?: string | null;
   carrierName?: string | null;
   trackingNumber?: string | null;
   trackingUrl?: string | null;

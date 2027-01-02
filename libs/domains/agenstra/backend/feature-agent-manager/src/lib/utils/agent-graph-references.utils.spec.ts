@@ -7,7 +7,6 @@ import {
   countAgentGraphReferences,
   mergeAgentGraphReferences,
   referencedAgentGraphMountIds,
-  summarizeAgentGraphImplicitContext,
   toolCallAgentGraphReferences,
 } from './agent-graph-references.utils';
 
@@ -43,18 +42,8 @@ describe('agent graph references', () => {
     expect(JSON.stringify(refs)).not.toContain('secrets');
   });
 
-  it('summarizes implicit configuration by names only', () => {
-    const implicit = summarizeAgentGraphImplicitContext(
-      {
-        instructions: ['AGENTS.md', { path: 'docs/rules.md' }],
-        skills: [{ name: 'deploy', content: 'secret steps' }],
-        mcp: { github: { command: ['x'], environment: { TOKEN: 'secret' } }, off: { disabled: true } },
-        commands: { ship: { template: 'x' } },
-      },
-      new Date('2026-01-01T00:00:00Z'),
-    );
-
-    expect(implicit).toEqual({
+  it('lists implicitly available context by names', () => {
+    const implicit = {
       instructions: ['AGENTS.md', 'docs/rules.md'],
       skills: ['deploy'],
       mcpServers: ['github'],
@@ -62,8 +51,7 @@ describe('agent graph references', () => {
       agents: [],
       plugins: [],
       capturedAt: '2026-01-01T00:00:00.000Z',
-    });
-
+    };
     const available = availableAgentGraphReferences(implicit, [{ path: 'AGENTS.md', label: 'AGENTS.md' }]);
 
     expect(available.map((entry) => entry.ref)).toEqual([

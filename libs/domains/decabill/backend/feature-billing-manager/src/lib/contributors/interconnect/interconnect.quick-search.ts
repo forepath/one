@@ -1,4 +1,4 @@
-import { customerRecords, type QuickSearchSource } from '../../quick-search/quick-search.source';
+import { customerRecords, type QuickSearchSource } from '@forepath/decabill/backend/util-contributor-host';
 
 import { INTERCONNECT_MODULE_KEY, INTERCONNECT_NAVIGATION_ENTRY_ID } from './constants/interconnect.constants';
 import { InterconnectNetworkEntity } from './entities/interconnect-network.entity';

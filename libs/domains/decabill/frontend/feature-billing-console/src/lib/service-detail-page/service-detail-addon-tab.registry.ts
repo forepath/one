@@ -1,28 +1,19 @@
-import { collectContributorTabComponents } from '../contributors/contributor-ui.registry';
-import type { ServiceDetailTabComponent } from '../contributors/contributor-ui.types';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
+import { inject } from '@angular/core';
 
-export type { ServiceDetailTabComponent } from '../contributors/contributor-ui.types';
+import { collectContributorLazyTabs, collectContributorTabComponents } from '../contributors/contributor-ui.registry';
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
+import type { LazyServiceTab, ServiceDetailTabComponent } from '../contributors/contributor-ui.types';
 
-/** @deprecated Prefer ServiceDetailTabComponent */
-export type ServiceDetailAddonTabComponent = ServiceDetailTabComponent;
-
-/**
- * Frontend registry: tab id -> component.
- * Merged from compile-time first-party contributor UI modules.
- */
-export const SERVICE_DETAIL_TAB_REGISTRY: Record<string, ServiceDetailTabComponent> = collectContributorTabComponents(
-  FIRST_PARTY_CONTRIBUTOR_UI_MODULES,
-);
-
-/** @deprecated Prefer SERVICE_DETAIL_TAB_REGISTRY */
-export const SERVICE_DETAIL_ADDON_TAB_REGISTRY = SERVICE_DETAIL_TAB_REGISTRY;
-
-export function resolveServiceDetailTabComponent(tabId: string): ServiceDetailTabComponent | null {
-  return SERVICE_DETAIL_TAB_REGISTRY[tabId] ?? null;
+export interface ServiceTabRegistry {
+  /** Tabs of contributors in this library, by tab id. */
+  components: Readonly<Record<string, ServiceDetailTabComponent>>;
+  /** Tabs of contributor libraries. They load when somebody opens them. */
+  lazy: Readonly<Record<string, LazyServiceTab>>;
 }
 
-/** @deprecated Prefer resolveServiceDetailTabComponent */
-export function resolveServiceDetailAddonTabComponent(tabId: string): ServiceDetailTabComponent | null {
-  return resolveServiceDetailTabComponent(tabId);
+/** All service tabs of the contributors. Needs an injection context. */
+export function injectServiceTabs(): ServiceTabRegistry {
+  const modules = inject(CONTRIBUTOR_UI_MODULES);
+
+  return { components: collectContributorTabComponents(modules), lazy: collectContributorLazyTabs(modules) };
 }

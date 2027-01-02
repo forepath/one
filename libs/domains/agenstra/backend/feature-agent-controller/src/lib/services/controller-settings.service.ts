@@ -1,3 +1,4 @@
+import { RegistrationSet } from '@forepath/shared/backend/util-contributors';
 import {
   SettingsOverridesManager,
   SettingsOverviewResponse,
@@ -20,8 +21,12 @@ export class ControllerSettingsService implements OnModuleInit, OnModuleDestroy 
   constructor(
     repository: ControllerSettingsOverridesRepository,
     @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
+    @Optional() registrations?: RegistrationSet,
   ) {
-    this.manager = new SettingsOverridesManager(repository, CONTROLLER_SETTINGS);
+    this.manager = new SettingsOverridesManager(repository, [
+      ...CONTROLLER_SETTINGS,
+      ...(registrations?.settings ?? []),
+    ]);
   }
 
   async onModuleInit(): Promise<void> {

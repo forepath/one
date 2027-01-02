@@ -1,4 +1,4 @@
-import type { MeterAggregator } from '../entities/meter.entity';
+import type { MeterAggregator } from '@forepath/decabill/backend/util-contributor-host';
 
 export class MeterHistorySeriesPointDto {
   period!: string;

@@ -326,6 +326,14 @@ Toasts für Ergebnisse und Live-Ereignisse, aufbewahrt in einer Benachrichtigung
 
 Schreibgeschützter virtueller Verzeichnisbaum für Admins mit Rechnungs-, Lieferanten- und DATEV-Dateien, mit Ansichten pro Mandant und mandantenübergreifend, gesteuert über `TENANTS_ALLOW_GLOBAL_VIEWS`.
 
+### [Pakete](./packages.md)
+
+Prüfen Sie zusätzliche Pakete, bevor sie innerhalb der Anwendung laufen, und bestätigen Sie solche ohne vertrauenswürdige Signatur.
+
+### [Pakete entwickeln](./building-packages.md)
+
+Wie Entwickler ein Paket schreiben: eine Beschreibung, die Regeln und wie das Paket erstellt wird.
+
 ### [Warteschlangen](./queues.md)
 
 Zustand von Hintergrundjobs, Zeitplänen und Diensten (Administratoren)

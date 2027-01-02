@@ -1,12 +1,11 @@
-import { AGENSTRA_CONTROLLER_PRODUCT_CONFIG_FIELDS } from '../contributors/agenstra-controller/agenstra-controller.stack';
-import { AGENSTRA_MANAGER_PRODUCT_CONFIG_FIELDS } from '../contributors/agenstra-manager/agenstra-manager.stack';
-
 import {
   applyProviderConfigFieldScopes,
   getProductProviderConfigKeys,
   getProviderConfigFieldScope,
   getServerProviderConfigKeys,
-} from './provider-config-schema.utils';
+} from '@forepath/decabill/backend/util-contributor-host';
+
+import { CONSOLE_STACK, HEADLESS_STACK } from '../testing/integrated-stacks.testing';
 
 describe('providerConfigSchemaUtils', () => {
   describe('applyProviderConfigFieldScopes', () => {
@@ -57,11 +56,11 @@ describe('providerConfigSchemaUtils', () => {
       );
 
       expect(
-        getProductProviderConfigKeys(schema, Object.keys(schema), AGENSTRA_CONTROLLER_PRODUCT_CONFIG_FIELDS),
+        getProductProviderConfigKeys(schema, Object.keys(schema), CONSOLE_STACK.productConfigFields ?? []),
       ).toEqual(['authenticationMethod', 'disableSignup']);
-      expect(getProductProviderConfigKeys(schema, Object.keys(schema), AGENSTRA_MANAGER_PRODUCT_CONFIG_FIELDS)).toEqual(
-        ['authenticationMethod', 'git'],
-      );
+      expect(
+        getProductProviderConfigKeys(schema, Object.keys(schema), HEADLESS_STACK.productConfigFields ?? []),
+      ).toEqual(['authenticationMethod', 'git']);
       expect(getProductProviderConfigKeys(schema, Object.keys(schema), ['serverType'])).toEqual([]);
       expect(getProductProviderConfigKeys(schema, Object.keys(schema), [])).toEqual([]);
     });

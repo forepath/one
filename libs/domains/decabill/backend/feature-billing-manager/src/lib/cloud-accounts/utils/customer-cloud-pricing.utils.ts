@@ -1,12 +1,13 @@
-import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
-import type { AddonEntity } from '../../entities/addon.entity';
-import type { ServicePlanEntity } from '../../entities/service-plan.entity';
 import {
   CustomerCloudPricingMode,
   SubscriptionPriceVariant,
   isCustomerCloudVariant,
   normalizeCustomerCloudPricingMode,
-} from '../constants/customer-cloud.constants';
+} from '@forepath/decabill/backend/util-contributor-host';
+
+import { CatalogPriceTargetType } from '../../constants/catalog-price.constants';
+import type { AddonEntity } from '../../entities/addon.entity';
+import type { ServicePlanEntity } from '../../entities/service-plan.entity';
 
 /**
  * Pricing views of the customer cloud price set. A view is a copy of the plan / addon with the price fields of the

@@ -19,14 +19,7 @@ import { AgentEntity } from '../entities/agent.entity';
 import { WorkspaceConfigurationOverrideEntity } from '../entities/workspace-configuration-override.entity';
 import { AgentsGateway } from '../gateways/agents.gateway';
 import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { OpenCodeAgentProvider } from '../providers/agents/opencode-agent.provider';
 import { ChatFilterFactory } from '../providers/chat-filter.factory';
-import { BidirectionalChatFilter } from '../providers/filters/bidirectional-chat-filter';
-import { IncomingChatFilter } from '../providers/filters/incoming-chat-filter';
-import { MessageFiltersIncomingChatFilter } from '../providers/filters/message-filters-incoming-chat-filter';
-import { MessageFiltersOutgoingChatFilter } from '../providers/filters/message-filters-outgoing-chat-filter';
-import { NoopChatFilter } from '../providers/filters/noop-chat-filter';
-import { OutgoingChatFilter } from '../providers/filters/outgoing-chat-filter';
 import { AgentEnvironmentVariablesRepository } from '../repositories/agent-environment-variables.repository';
 import { AgentMessagesRepository } from '../repositories/agent-messages.repository';
 import { AgentsRepository } from '../repositories/agents.repository';
@@ -213,29 +206,9 @@ describe('AgentsModule', () => {
     expect(factory).toBeInstanceOf(AgentProviderFactory);
   });
 
-  it('should provide OpenCodeAgentProvider', () => {
-    const provider = module.get<OpenCodeAgentProvider>(OpenCodeAgentProvider);
-
-    expect(provider).toBeDefined();
-    expect(provider).toBeInstanceOf(OpenCodeAgentProvider);
-  });
-
-  it('should register OpenCodeAgentProvider via AGENT_PROVIDER_INIT factory', () => {
-    const factory = module.get<AgentProviderFactory>(AgentProviderFactory);
-    const opencodeProvider = module.get<OpenCodeAgentProvider>(OpenCodeAgentProvider);
-
-    // Legacy agent types resolve through the OpenCode harness fallback.
-    expect(factory.hasProvider('cursor')).toBe(true);
-
-    expect(factory.hasProvider('opencode')).toBe(true);
-    expect(factory.getProvider('opencode')).toBe(opencodeProvider);
-    expect(opencodeProvider.getType()).toBe('opencode');
-  });
-
-  it('should initialize AGENT_PROVIDER_INIT factory', () => {
-    const initValue = module.get<boolean>('AGENT_PROVIDER_INIT');
-
-    expect(initValue).toBe(true);
+  it('should know no assistant and no filter itself: contributors add them', () => {
+    expect(module.get(AgentProviderFactory).getRegisteredTypes()).toEqual([]);
+    expect(module.get(ChatFilterFactory).hasFilter('message-filters-incoming')).toBe(false);
   });
 
   it('should provide ChatFilterFactory', () => {
@@ -243,74 +216,6 @@ describe('AgentsModule', () => {
 
     expect(factory).toBeDefined();
     expect(factory).toBeInstanceOf(ChatFilterFactory);
-  });
-
-  it('should provide NoopChatFilter', () => {
-    const filter = module.get<NoopChatFilter>(NoopChatFilter);
-
-    expect(filter).toBeDefined();
-    expect(filter).toBeInstanceOf(NoopChatFilter);
-  });
-
-  it('should provide IncomingChatFilter', () => {
-    const filter = module.get<IncomingChatFilter>(IncomingChatFilter);
-
-    expect(filter).toBeDefined();
-    expect(filter).toBeInstanceOf(IncomingChatFilter);
-  });
-
-  it('should provide OutgoingChatFilter', () => {
-    const filter = module.get<OutgoingChatFilter>(OutgoingChatFilter);
-
-    expect(filter).toBeDefined();
-    expect(filter).toBeInstanceOf(OutgoingChatFilter);
-  });
-
-  it('should provide BidirectionalChatFilter', () => {
-    const filter = module.get<BidirectionalChatFilter>(BidirectionalChatFilter);
-
-    expect(filter).toBeDefined();
-    expect(filter).toBeInstanceOf(BidirectionalChatFilter);
-  });
-
-  it('should register all filters via CHAT_FILTER_INIT factory', () => {
-    const factory = module.get<ChatFilterFactory>(ChatFilterFactory);
-    const noopFilter = module.get<NoopChatFilter>(NoopChatFilter);
-    const incomingFilter = module.get<IncomingChatFilter>(IncomingChatFilter);
-    const outgoingFilter = module.get<OutgoingChatFilter>(OutgoingChatFilter);
-    const bidirectionalFilter = module.get<BidirectionalChatFilter>(BidirectionalChatFilter);
-
-    // Verify all filters are registered
-    expect(factory.hasFilter('noop')).toBe(true);
-    expect(factory.getFilter('noop')).toBe(noopFilter);
-    expect(noopFilter.getType()).toBe('noop');
-
-    expect(factory.hasFilter('incoming-example')).toBe(true);
-    expect(factory.getFilter('incoming-example')).toBe(incomingFilter);
-    expect(incomingFilter.getType()).toBe('incoming-example');
-
-    expect(factory.hasFilter('outgoing-example')).toBe(true);
-    expect(factory.getFilter('outgoing-example')).toBe(outgoingFilter);
-    expect(outgoingFilter.getType()).toBe('outgoing-example');
-
-    expect(factory.hasFilter('bidirectional-example')).toBe(true);
-    expect(factory.getFilter('bidirectional-example')).toBe(bidirectionalFilter);
-    expect(bidirectionalFilter.getType()).toBe('bidirectional-example');
-
-    const messageFiltersIn = module.get(MessageFiltersIncomingChatFilter);
-    const messageFiltersOut = module.get(MessageFiltersOutgoingChatFilter);
-
-    expect(factory.hasFilter('message-filters-incoming')).toBe(true);
-    expect(factory.getFilter('message-filters-incoming')).toBe(messageFiltersIn);
-    expect(factory.hasFilter('message-filters-outgoing')).toBe(true);
-    expect(factory.getFilter('message-filters-outgoing')).toBe(messageFiltersOut);
-    expect(factory.hasFilter('database-regex-incoming')).toBe(false);
-  });
-
-  it('should initialize CHAT_FILTER_INIT factory', () => {
-    const initValue = module.get<boolean>('CHAT_FILTER_INIT');
-
-    expect(initValue).toBe(true);
   });
 
   it('should provide AgentEnvironmentVariablesService', () => {

@@ -2,6 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 
 import {
+  type AddonReadiness,
+  isLiveAccessibleSubscriptionStatus,
+  SUSPENDED_SERVICE_MESSAGE,
+} from '@forepath/decabill/backend/util-contributor-host';
+import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
@@ -18,10 +23,8 @@ import { ServicePlansRepository } from '../../../repositories/service-plans.repo
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
-import { AddonModuleRegistryService, type AddonReadiness } from '../../../services/addon-module-registry.service';
+import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
 import { BillingAuditLogService } from '../../../services/billing-audit-log.service';
-import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
-import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
   DEFAULT_NETWORK_ROLLBACK_SECONDS,
   MAX_NETWORK_ENTRIES_PER_ITEM,

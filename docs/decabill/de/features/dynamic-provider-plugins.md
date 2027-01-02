@@ -2,6 +2,8 @@
 
 # Dynamische Provider-Plugins
 
+> Neue Pakete gehören in `DECABILL_CONTRIBUTORS`. Sie werden geprüft, bevor sie laufen, siehe [Pakete](./packages.md). Die Variablen auf dieser Seite funktionieren weiterhin.
+
 Erweitern Sie den Billing Manager zur Laufzeit um zusätzliche Zahlungsanbieter, Postdienstleister, Inkasso- und DNS-Provider, Bereitstellungs-Provider und Provider-Metadaten für die Billing-Oberfläche, ohne das Anwendungs-Image forken zu müssen.
 
 ## Übersicht
@@ -83,7 +85,7 @@ Hauseigene integrierte Stacks deklarieren keine Unter-Add-ons; Admins pflegen si
 
 **Code-Pakete** für Addons, integrierte Stacks, Skripte und **Provider** können außerdem eine Nest-`@Module`-Klasse als **`nestModule`** exportieren, dazu **`contributorKey`** (oder einen Umgebungsalias wie `acme-ops=@pkg`). API und Worker laden diese Klassen **vor** `NestFactory.create` (`AppModule.register` / `BillingModule.withContributors`), sodass sich Controller und `@WebSocketGateway()`-Provider wie eigener Code registrieren.
 
-Die eigenen **Bereitstellungs-Provider** (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) und **integrierten Stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) sind Contributor-Nest-Module. Provider registrieren Metadaten und Laufzeit-Hooks in `onModuleInit`; Stacks registrieren `IntegratedStackModule` mit **`buildUserData`**. `ProvisioningDispatchService` und `ScriptDispatchService` lösen registrierte Module zur Laufzeit über ID bzw. Schlüssel auf; fehlende Hooks führen zur Ablehnung. Pakete der Betreiber in `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` können auf dieselbe Weise vollständige Produkte ausliefern (`createProvider` mit Hooks, optional `nestModule`).
+Die eingebauten Clouds, Registrare, Zahlungs- und Zustelldienste, Länder und Produkte sind Contributors im neuen Format, siehe [Pakete entwickeln](./building-packages.md). `ProvisioningDispatchService` und `ScriptDispatchService` lösen registrierte Module zur Laufzeit über ID bzw. Schlüssel auf; fehlende Hooks führen zur Ablehnung. Pakete der Betreiber in `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` können auf dieselbe Weise vollständige Produkte ausliefern (`createProvider` mit Hooks, optional `nestModule`).
 
 **Hooks für Sperren.** Provider-Module können `suspendServer(serverId, credentials)` implementieren, das einen JSON-serialisierbaren `ProviderSuspensionState` ohne Secrets zurückgibt (bei Servern `{ wasRunning, previousStatus }`), sowie `unsuspendServer(serverId, state, credentials)`, das diesen Zustand wiederherstellt. Beide sind erforderlich: Provider ohne diese Hooks erhalten reine Decabill-Sperren (Kundenaktionen werden blockiert, beim Provider ändert sich nichts). `createPowerStateSuspensionHooks({ getServerInfo, stopServer, startServer })` aus `@forepath/decabill/backend` erzeugt das Paar aus Ausschalten und Wiederherstellen, das die Module der eingebauten Provider verwenden. Siehe [Servicedetails](./service-details.md#sperrung).
 
@@ -96,7 +98,7 @@ Die eigenen **Bereitstellungs-Provider** (Hetzner, DigitalOcean, Vultr, Akamai (
 
 Doppelte Kombinationen `(source, sourceKey)` oder doppelte Controller-Pfade werden bei der Registrierung abgelehnt. Plugin-Routen werden **nicht** automatisch in die eigene `openapi.yaml` übernommen. Im [MCP-Server](./mcp-server.md) erscheinen sie automatisch; exportieren Sie neben `nestModule` ein OpenAPI-Dokument als **`openapi`**, um ihnen dort Namen, Beschreibungen und Parameter zu geben. `x-mcp-access: read` oder `delete` an einer Operation überschreibt die aus der Methode abgeleitete Zugriffsart (`GET` liest, `DELETE` löscht, alles andere schreibt). Der globale `TenantUserGuard` gilt weiterhin; Plugin-Controller müssen `@RequireScopes` deklarieren und für jede Route angeben, wer sie aufrufen darf: `@UsersRoles` für Administratoren, `@SignedIn` für alle angemeldeten Benutzer, `@RequireInteractiveSession` nur für Browser-Sitzungen oder `@Public({ reason, protectedBy })`. Pakete ohne diese Angabe funktionieren weiter (alle angemeldeten Benutzer dürfen die Route aufrufen, wie bisher), und das Protokoll nennt ihre Routen beim Start.
 
-Die Angular-Oberfläche kann zur Laufzeit keine unbekannten Bundles laden (keine Module Federation). Contributor-Tabs, Seiten (`pages`), zusätzliche Routen, NgRx und Navigationseinträge werden **zur Build-Zeit** eingebunden (`FIRST_PARTY_CONTRIBUTOR_UI_MODULES` in der Billing Console). Ein `DYNAMIC_FRONTEND_*` gibt es nicht.
+Pakete in diesen Variablen können keine Seiten für die Konsole mitbringen. Pakete im neuen Format können das, siehe [Pakete entwickeln](./building-packages.md#seiten-in-der-konsole).
 
 Siehe [Servicedetails](./service-details.md) und [Container](./container-manager.md).
 

@@ -142,74 +142,76 @@ export class AgentsRepository {
     await this.repository.remove(agent);
   }
 
-  private opencodeSessionMapKey(resumeSessionSuffix?: string): string {
+  private assistantSessionMapKey(resumeSessionSuffix?: string): string {
     return resumeSessionSuffix ?? '';
   }
 
   /**
-   * Return a persisted OpenCode session id for the given suffix when the container still matches.
+   * Return a stored session id of the assistant for the given suffix when the container still matches.
    * Empty / omitted suffix is the primary chat session.
    */
-  async findPersistedOpencodeSessionId(
+  async findAssistantSessionId(
     agentId: string,
     containerId: string,
     resumeSessionSuffix?: string,
   ): Promise<string | null> {
     const agent = await this.findById(agentId);
 
-    if (!agent?.opencodeSessionContainerId || agent.opencodeSessionContainerId !== containerId) {
+    if (!agent?.assistantSessionContainerId || agent.assistantSessionContainerId !== containerId) {
       return null;
     }
 
-    const sessionId = agent.opencodeSessions?.[this.opencodeSessionMapKey(resumeSessionSuffix)];
+    const sessionId = agent.assistantSessions?.[this.assistantSessionMapKey(resumeSessionSuffix)];
 
     return typeof sessionId === 'string' && sessionId.length > 0 ? sessionId : null;
   }
 
   /**
-   * Persist an OpenCode session id for a suffix (overwrites that key only).
+   * Store a session id of the assistant for a suffix (overwrites that key only).
    * When the container id changes, previous suffix entries are discarded.
    */
-  async saveOpencodeSession(
+  async saveAssistantSession(
     agentId: string,
     containerId: string,
-    opencodeSessionId: string,
+    sessionId: string,
     resumeSessionSuffix?: string,
   ): Promise<void> {
     const agent = await this.findById(agentId);
-    const mapKey = this.opencodeSessionMapKey(resumeSessionSuffix);
+    const mapKey = this.assistantSessionMapKey(resumeSessionSuffix);
     const sessions =
-      agent?.opencodeSessionContainerId === containerId && agent.opencodeSessions ? { ...agent.opencodeSessions } : {};
+      agent?.assistantSessionContainerId === containerId && agent.assistantSessions
+        ? { ...agent.assistantSessions }
+        : {};
 
-    sessions[mapKey] = opencodeSessionId;
+    sessions[mapKey] = sessionId;
 
     await this.repository.update(agentId, {
-      opencodeSessions: sessions,
-      opencodeSessionContainerId: containerId,
+      assistantSessions: sessions,
+      assistantSessionContainerId: containerId,
     });
   }
 
   /**
-   * Clear a persisted OpenCode session for one suffix (e.g. after prompt/transport failure).
+   * Clear a stored session of the assistant for one suffix (e.g. after prompt/transport failure).
    * When the map becomes empty, also clear the container binding.
    */
-  async clearOpencodeSession(agentId: string, resumeSessionSuffix?: string): Promise<void> {
+  async clearAssistantSession(agentId: string, resumeSessionSuffix?: string): Promise<void> {
     const agent = await this.findById(agentId);
 
     if (!agent) {
       return;
     }
 
-    const mapKey = this.opencodeSessionMapKey(resumeSessionSuffix);
-    const sessions = { ...(agent.opencodeSessions ?? {}) };
+    const mapKey = this.assistantSessionMapKey(resumeSessionSuffix);
+    const sessions = { ...(agent.assistantSessions ?? {}) };
 
     delete sessions[mapKey];
 
     const remainingKeys = Object.keys(sessions);
 
     await this.repository.update(agentId, {
-      opencodeSessions: remainingKeys.length > 0 ? sessions : null,
-      opencodeSessionContainerId: remainingKeys.length > 0 ? agent.opencodeSessionContainerId : null,
+      assistantSessions: remainingKeys.length > 0 ? sessions : null,
+      assistantSessionContainerId: remainingKeys.length > 0 ? agent.assistantSessionContainerId : null,
     });
   }
 }

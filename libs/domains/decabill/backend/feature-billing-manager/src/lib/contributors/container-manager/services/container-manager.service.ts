@@ -1,6 +1,13 @@
 import { isIP } from 'node:net';
 
 import {
+  buildMetricQuery,
+  isLiveAccessibleSubscriptionStatus,
+  type MetricRange,
+  type NodeExecResult,
+  SUSPENDED_SERVICE_MESSAGE,
+} from '@forepath/decabill/backend/util-contributor-host';
+import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
@@ -11,8 +18,6 @@ import {
 } from '@nestjs/common';
 
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
-import type { MetricRange } from '../../../metrics/service-metrics.types';
-import { buildMetricQuery } from '../../../metrics/service-metrics.utils';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
 import { ServicePlansRepository } from '../../../repositories/service-plans.repository';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
@@ -20,9 +25,7 @@ import { SubscriptionItemsRepository } from '../../../repositories/subscription-
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
 import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
 import { BillingAuditLogService } from '../../../services/billing-audit-log.service';
-import { NodeExecutionService, type NodeExecResult } from '../../../services/node-execution.service';
-import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
-import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
+import { NodeExecutionService } from '../../../services/node-execution.service';
 import {
   CONTAINER_COMPOSE_EXIT_CODE,
   CONTAINER_MANAGER_COMPOSE_CONTAINER_CODE,

@@ -64,7 +64,7 @@ export class AgentGraphEntity {
   @Column({ name: 'referenced_mount_ids', type: 'jsonb', default: () => "'[]'::jsonb" })
   referencedMountIds!: string[];
 
-  /** Names of the implicitly loaded OpenCode configuration (captured on config sync). */
+  /** Names of the implicitly loaded configuration (captured on config sync). */
   @Column({ name: 'implicit_context', type: 'jsonb', nullable: true })
   implicitContext!: AgentGraphImplicitContext | null;
 

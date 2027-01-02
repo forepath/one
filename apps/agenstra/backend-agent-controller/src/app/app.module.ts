@@ -1,7 +1,10 @@
 import {
+  AGENSTRA_CONTROLLER_APPLICATION,
   AGENSTRA_MCP_OPTIONS,
   AgenstraOtelModule,
   ClientsModule,
+  ContextImportModule,
+  ContributorPlatformModule,
   ControllerSettingsModule,
   IdentityEmailBridgeModule,
   IdentityNotificationBridgeModule,
@@ -22,13 +25,16 @@ import { McpModule } from '@forepath/identity/backend/feature-mcp';
 import { MonitoringModule } from '@forepath/shared/backend';
 import { getTypeOrmOptionsForQueueRole } from '@forepath/shared/backend';
 import { AccessCheckModule } from '@forepath/shared/backend/util-access';
+import { type RegistrationSet, RegistrationsModule } from '@forepath/shared/backend/util-contributors';
+import { RedisCacheModule } from '@forepath/shared/backend/util-redis-cache';
 import { VersionsModule } from '@forepath/shared/backend/util-versions';
-import { Module } from '@nestjs/common';
+import { type DynamicModule, Module, type Type } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { ControllerQueueModule } from '../queue/controller-queue.module';
+import { createRegistrations } from '../registrations';
 import { typeormConfig } from '../typeorm.config';
 
 const authMethod = getAuthenticationMethod();
@@ -42,7 +48,6 @@ const patAuthOptions = {
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot(getTypeOrmOptionsForQueueRole(typeormConfig)),
     ControllerQueueModule,
     AccessCheckModule,
     VersionsModule,
@@ -67,4 +72,24 @@ const patAuthOptions = {
     },
   ],
 })
-export class AppModule {}
+export class AppModule {
+  /** `registrations` are the checked areas and contributors of the application. */
+  static register(registrations: RegistrationSet = createRegistrations()): DynamicModule {
+    const options = getTypeOrmOptionsForQueueRole(typeormConfig);
+    // Tables of packages are only known after the packages were loaded
+    const entities = [...new Set([...(options.entities as Type<unknown>[]), ...registrations.entities])];
+
+    return {
+      module: AppModule,
+      imports: [
+        TypeOrmModule.forRoot({ ...options, entities }),
+        RegistrationsModule.forRoot(AGENSTRA_CONTROLLER_APPLICATION, registrations, [
+          ClientsModule,
+          ContextImportModule,
+          ContributorPlatformModule,
+          RedisCacheModule,
+        ]),
+      ],
+    };
+  }
+}

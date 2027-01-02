@@ -1,3 +1,4 @@
+import { HANDOFF_PROFILE_RESUME_SESSION_SUFFIX } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   AGENT_HANDOFF_LIMITS,
   parseAgentTaskIdFromResumeSessionSuffix,
@@ -22,7 +23,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 
-import { HANDOFF_PROFILE_RESUME_SESSION_SUFFIX } from '../constants/chat-session.constants';
+import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
 import { AgentProviderFactory } from '../providers/agent-provider.factory';
 import { AgentsRepository } from '../repositories/agents.repository';
 
@@ -198,7 +199,7 @@ export class AgentHandoffsApiService {
     let text = '';
 
     try {
-      const provider = this.providerFactory.getProvider(agent.agentType || 'opencode');
+      const provider = this.providerFactory.getProvider(agent.agentType || DEFAULT_ASSISTANT_TYPE);
       const raw = await provider.sendMessage(agent.id, agent.containerId, AGENT_HANDOFF_PROFILE_PROMPT, {
         ...(model ? { model } : {}),
         resumeSessionSuffix: HANDOFF_PROFILE_RESUME_SESSION_SUFFIX,

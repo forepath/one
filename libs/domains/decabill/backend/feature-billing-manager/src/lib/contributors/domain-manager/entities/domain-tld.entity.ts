@@ -1,6 +1,5 @@
+import type { RegistrarCapabilities, RegistrarContactField } from '@forepath/decabill/backend/util-contributor-host';
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
-
-import type { RegistrarCapabilities, RegistrarContactField } from '../../shared/domain-registrar.types';
 
 /** Price list and features of a registrar, read once a day from the operator's account. */
 @Entity('billing_domain_tlds')

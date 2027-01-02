@@ -52,6 +52,9 @@ A connection holds the provider, an optional base URL, the auth variant and the 
 | GitLab   | `gitlab`   | `token` (personal, group or project access token)                    | `https://gitlab.com` (API at `{base}/api/v4`)         |
 | Jenkins  | `jenkins`  | `token` (`username` + API token)                                     | none, `baseUrl` is required                           |
 
+Installed [packages](./packages.md) can add more providers. `GET /connections/deployments/providers` lists all of them with
+what a connection needs. A connection whose package is no longer installed stays in the list, but cannot be used.
+
 - Secrets (`token`, `privateKey`) are **write-only**: they are never returned, logged, indexed or put into error
   messages. Responses carry only non-secret identifiers (`appId`, `installationId`, `username`).
 - Updating a connection without secrets keeps the stored ones. Switching `authType` requires the secrets of the new

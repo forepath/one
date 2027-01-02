@@ -1,3 +1,13 @@
+import type {
+  BillingAddonModule,
+  BillingProviderModule,
+  CollectionProvider,
+  DnsProvider,
+  IntegratedStackModule,
+  PaymentProcessor,
+  PostalProvider,
+  ScriptModule,
+} from '@forepath/decabill/backend/util-contributor-host';
 import {
   LiveGateway,
   RevokedUserTokenEntity,
@@ -16,6 +26,7 @@ import {
   NOTIFICATIONS_MODULE_OPTIONS,
   type NotificationsModuleOptions,
 } from '@forepath/shared/backend';
+import { RegistrationsModule, type RegistrationSet } from '@forepath/shared/backend/util-contributors';
 import {
   DynamicProviderLoaderService,
   registerDynamicProviderMetadata,
@@ -56,6 +67,7 @@ import { AccountingDatevLedgerService } from './accounting/exports/accounting-da
 import { AccountingExportService } from './accounting/exports/accounting-export.service';
 import { AccountingEnabledGuard } from './accounting/guards/accounting-enabled.guard';
 import { ACCOUNTING_POSTING_PORT } from './accounting/ports/accounting-posting.port';
+import { AccountingCountriesService } from './accounting/profiles/accounting-countries.service';
 import { AccountingAdminService } from './accounting/services/accounting-admin.service';
 import { AccountingBankImportService } from './accounting/services/accounting-bank-import.service';
 import { AccountingBooksCurrencyService } from './accounting/services/accounting-books-currency.service';
@@ -107,24 +119,14 @@ import { CustomerCloudCatalogSettingsService } from './cloud-accounts/services/c
 import { CustomerCloudCredentialsService } from './cloud-accounts/services/customer-cloud-credentials.service';
 import { PAYMENT_PROCESSOR_INIT } from './constants/payment-processor-init.token';
 import { POSTAL_PROVIDER_INIT } from './constants/postal-provider-init.token';
-import { AgenstraControllerContributorModule } from './contributors/agenstra-controller/agenstra-controller.contributor.module';
-import { AgenstraManagerContributorModule } from './contributors/agenstra-manager/agenstra-manager.contributor.module';
+import { ContributorPlatformModule } from './contributor-host/contributor-platform.module';
+import { DECABILL_APPLICATION } from './contributor-host/decabill-application';
 import { AlertManagerContributorModule } from './contributors/alert-manager/alert-manager.contributor.module';
-import { AntivirusContributorModule } from './contributors/antivirus/antivirus.contributor.module';
-import { AwsContributorModule } from './contributors/aws/aws.contributor.module';
-import { AzureContributorModule } from './contributors/azure/azure.contributor.module';
 import { BillingContributorHostModule } from './contributors/billing-contributor-host.module';
 import { ContainerManagerContributorModule } from './contributors/container-manager/container-manager.contributor.module';
-import { DataforestContributorModule } from './contributors/dataforest/dataforest.contributor.module';
-import { DecabillBillingContributorModule } from './contributors/decabill-billing/decabill-billing.contributor.module';
-import { DigitalOceanContributorModule } from './contributors/digital-ocean/digital-ocean.contributor.module';
 import { DnsManagerContributorModule } from './contributors/dns-manager/dns-manager.contributor.module';
-import { HetznerContributorModule } from './contributors/hetzner/hetzner.contributor.module';
 import { InterconnectContributorModule } from './contributors/interconnect/interconnect.contributor.module';
-import { LinodeContributorModule } from './contributors/linode/linode.contributor.module';
 import { NetworkManagerContributorModule } from './contributors/network-manager/network-manager.contributor.module';
-import { UpdateManagerContributorModule } from './contributors/update-manager/update-manager.contributor.module';
-import { VultrContributorModule } from './contributors/vultr/vultr.contributor.module';
 import { AddonsController } from './controllers/addons.controller';
 import { AdminActionCenterController } from './controllers/admin-action-center.controller';
 import { AdminBackordersController } from './controllers/admin-backorders.controller';
@@ -199,10 +201,8 @@ import { CustomerDnsAccountEntity } from './dns/entities/customer-dns-account.en
 import { DnsZoneGrantEntity } from './dns/entities/dns-zone-grant.entity';
 import { DnsZoneEntity } from './dns/entities/dns-zone.entity';
 import { ServicePlanDnsZoneEntity } from './dns/entities/service-plan-dns-zone.entity';
-import { CloudflareDnsProvider } from './dns/providers/cloudflare-dns.provider';
 import { DNS_PROVIDER_INIT } from './dns/providers/dns-provider-init.token';
 import { DnsProviderFactory } from './dns/providers/dns-provider.factory';
-import type { DnsProvider } from './dns/providers/dns-provider.interface';
 import { DnsZoneGrantsRepository } from './dns/repositories/dns-zone-grants.repository';
 import { DnsZonesRepository } from './dns/repositories/dns-zones.repository';
 import { ServicePlanDnsZonesRepository } from './dns/repositories/service-plan-dns-zones.repository';
@@ -228,8 +228,6 @@ import { DocumentExpirationJobHandler } from './documents/services/document-expi
 import { DocumentRemindersJobHandler } from './documents/services/document-reminders.job-handler';
 import { COLLECTION_PROVIDER_INIT } from './dunning/collection-providers/collection-provider-init.token';
 import { CollectionProviderFactory } from './dunning/collection-providers/collection-provider.factory';
-import type { CollectionProvider } from './dunning/collection-providers/collection-provider.interface';
-import { ManualCollectionProvider } from './dunning/collection-providers/providers/manual-collection.provider';
 import { AdminCollectionController } from './dunning/controllers/admin-collection.controller';
 import { AdminDunningController } from './dunning/controllers/admin-dunning.controller';
 import { CollectionWebhookController } from './dunning/controllers/collection-webhook.controller';
@@ -354,8 +352,7 @@ import { InventoryLabelsService } from './inventory/services/inventory-labels.se
 import { InventoryLendingsService } from './inventory/services/inventory-lendings.service';
 import { InventoryLocationsService } from './inventory/services/inventory-locations.service';
 import { InventoryMovementPdfService } from './inventory/services/inventory-movement-pdf.service';
-import { InventoryMovementsService } from './inventory/services/inventory-movements.service';
-import { INVENTORY_VALUATION_HOOK } from './inventory/services/inventory-movements.service';
+import { INVENTORY_VALUATION_HOOK, InventoryMovementsService } from './inventory/services/inventory-movements.service';
 import { InventoryRealtimeNotifier } from './inventory/services/inventory-realtime-notifier.service';
 import { InventoryRealtimeService } from './inventory/services/inventory-realtime.service';
 import { InventorySerialUnitsService } from './inventory/services/inventory-serial-units.service';
@@ -427,13 +424,9 @@ import { OffersAdminService } from './offers/services/offers-admin.service';
 import { OffersCustomerService } from './offers/services/offers-customer.service';
 import { SubscriptionOrderPreparationService } from './offers/services/subscription-order-preparation.service';
 import { PaymentProcessorFactory } from './payment-processors/payment-processor.factory';
-import type { PaymentProcessor } from './payment-processors/payment-processor.interface';
-import { StripePaymentProcessor } from './payment-processors/processors/stripe-payment.processor';
 import { PostalLetterDocumentService } from './postal-providers/postal-letter-document.service';
 import { PostalLetterService } from './postal-providers/postal-letter.service';
 import { PostalProviderFactory } from './postal-providers/postal-provider.factory';
-import type { PostalProvider } from './postal-providers/postal-provider.interface';
-import { PingenPostalProvider } from './postal-providers/providers/pingen-postal.provider';
 import { AdminProjectsController } from './projects/controllers/admin-projects.controller';
 import { ProjectMilestonesController } from './projects/controllers/project-milestones.controller';
 import { ProjectTicketAttachmentsController } from './projects/controllers/project-ticket-attachments.controller';
@@ -543,7 +536,6 @@ import { BillingSearchModule } from './search/billing-search.module';
 import { SearchReindexJobHandler } from './search/search-reindex.job-handler';
 import { AddonChildrenService } from './services/addon-children.service';
 import { AddonLifecycleService } from './services/addon-lifecycle.service';
-import type { BillingAddonModule } from './services/addon-module-registry.service';
 import { AddonModuleRegistryService } from './services/addon-module-registry.service';
 import { AddonNavigationService } from './services/addon-navigation.service';
 import { AddonService } from './services/addon.service';
@@ -605,7 +597,6 @@ import { HostnameReservationService } from './services/hostname-reservation.serv
 import { IntegratedAddonCatalogService } from './services/integrated-addon-catalog.service';
 import { IntegratedScriptCatalogService } from './services/integrated-script-catalog.service';
 import { IntegratedStackRegistryService } from './services/integrated-stack-registry.service';
-import type { IntegratedStackModule } from './services/integrated-stack-registry.service';
 import { InvoiceAdminService } from './services/invoice-admin.service';
 import { InvoiceAutoPaymentJobHandler } from './services/invoice-auto-payment.job-handler';
 import { InvoiceCreationService } from './services/invoice-creation.service';
@@ -638,7 +629,6 @@ import { PromotionRedemptionService } from './services/promotion-redemption.serv
 import { PromotionValidationService } from './services/promotion-validation.service';
 import { ProviderCatalogDispatchService } from './services/provider-catalog-dispatch.service';
 import { ProviderLocationsService } from './services/provider-locations.service';
-import type { BillingProviderModule } from './services/provider-module-registry.service';
 import { ProviderModuleRegistryService } from './services/provider-module-registry.service';
 import { ProviderPricingService } from './services/provider-pricing.service';
 import { ProviderRegistryService } from './services/provider-registry.service';
@@ -651,7 +641,6 @@ import { PublicWithdrawalService } from './services/public-withdrawal.service';
 import { ReferenceDocumentsService } from './services/reference-documents.service';
 import { ScriptDeliveryService } from './services/script-delivery.service';
 import { ScriptDispatchService } from './services/script-dispatch.service';
-import type { ScriptModule } from './services/script-module-registry.service';
 import { ScriptModuleRegistryService } from './services/script-module-registry.service';
 import { ScriptService } from './services/script.service';
 import { ServerTeardownService } from './services/server-teardown.service';
@@ -699,6 +688,7 @@ import { WithdrawalPolicyService } from './services/withdrawal-policy.service';
 import { WithdrawalRefundService } from './services/withdrawal-refund.service';
 import { AdminShipmentsController, ShipmentsController } from './shipments/controllers/shipments.controllers';
 import { ShipmentsRepository } from './shipments/repositories/shipments.repository';
+import { ShipmentCarriersService } from './shipments/services/shipment-carriers.service';
 import { ShipmentsService } from './shipments/services/shipments.service';
 import { AdminShippingZonesController } from './shipping/controllers/admin-shipping.controller';
 import { SHIPPING_ENTITIES } from './shipping/entities';
@@ -794,22 +784,10 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
   imports: [
     BillingContributorHostModule,
     AddonOfferingModule,
-    HetznerContributorModule,
-    DigitalOceanContributorModule,
-    VultrContributorModule,
-    LinodeContributorModule,
-    AwsContributorModule,
-    AzureContributorModule,
-    DataforestContributorModule,
     ContainerManagerContributorModule,
     DnsManagerContributorModule,
-    AntivirusContributorModule,
-    UpdateManagerContributorModule,
     NetworkManagerContributorModule,
     InterconnectContributorModule,
-    AgenstraControllerContributorModule,
-    AgenstraManagerContributorModule,
-    DecabillBillingContributorModule,
     BillingIdentityEmailBridgeModule,
     BillingIdentityNotificationBridgeModule,
     BillingUpdatesModule,
@@ -1126,16 +1104,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     DnsZonesRepository,
     DnsZoneGrantsRepository,
     ServicePlanDnsZonesRepository,
-    CloudflareDnsProvider,
     {
       provide: DNS_PROVIDER_INIT,
-      useFactory: async (
-        factory: DnsProviderFactory,
-        cloudflare: CloudflareDnsProvider,
-        dynamicLoader: DynamicProviderLoaderService,
-      ) => {
-        factory.registerProvider(cloudflare);
-
+      useFactory: async (factory: DnsProviderFactory, dynamicLoader: DynamicProviderLoaderService) => {
         await registerDynamicProviders<DnsProvider>({
           envKey: 'DYNAMIC_DNS_PROVIDERS',
           criticality: 'optional',
@@ -1146,7 +1117,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
 
         return true;
       },
-      inject: [DnsProviderFactory, CloudflareDnsProvider, DynamicProviderLoaderService],
+      inject: [DnsProviderFactory, DynamicProviderLoaderService],
     },
     CustomerDnsAccountsService,
     DnsZonesService,
@@ -1243,6 +1214,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingStatisticsQueryService,
     InvoiceAdminService,
     DocumentSettlementService,
+    AccountingCountriesService,
     AccountingConfigService,
     AccountingBooksCurrencyService,
     AccountingFxClearingService,
@@ -1309,7 +1281,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     PromotionAdminService,
     SubscriptionChargePeriodService,
     PaymentProcessorFactory,
-    StripePaymentProcessor,
     DynamicProviderLoaderService,
     PaymentOrchestrationService,
     AutoBillingService,
@@ -1329,13 +1300,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     InvoiceAutoPaymentJobHandler,
     {
       provide: PAYMENT_PROCESSOR_INIT,
-      useFactory: async (
-        factory: PaymentProcessorFactory,
-        stripe: StripePaymentProcessor,
-        dynamicLoader: DynamicProviderLoaderService,
-      ) => {
-        factory.registerProcessor(stripe);
-
+      useFactory: async (factory: PaymentProcessorFactory, dynamicLoader: DynamicProviderLoaderService) => {
         await registerDynamicProviders<PaymentProcessor>({
           envKey: 'DYNAMIC_PAYMENT_PROCESSORS',
           criticality: 'critical',
@@ -1346,22 +1311,15 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
 
         return true;
       },
-      inject: [PaymentProcessorFactory, StripePaymentProcessor, DynamicProviderLoaderService],
+      inject: [PaymentProcessorFactory, DynamicProviderLoaderService],
     },
     PostalLettersRepository,
     PostalProviderFactory,
-    PingenPostalProvider,
     PostalLetterDocumentService,
     PostalLetterService,
     {
       provide: POSTAL_PROVIDER_INIT,
-      useFactory: async (
-        factory: PostalProviderFactory,
-        pingen: PingenPostalProvider,
-        dynamicLoader: DynamicProviderLoaderService,
-      ) => {
-        factory.registerProvider(pingen);
-
+      useFactory: async (factory: PostalProviderFactory, dynamicLoader: DynamicProviderLoaderService) => {
         await registerDynamicProviders<PostalProvider>({
           envKey: 'DYNAMIC_POSTAL_PROVIDERS',
           criticality: 'optional',
@@ -1372,7 +1330,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
 
         return true;
       },
-      inject: [PostalProviderFactory, PingenPostalProvider, DynamicProviderLoaderService],
+      inject: [PostalProviderFactory, DynamicProviderLoaderService],
     },
     SpoolJobsRepository,
     SpoolerService,
@@ -1410,17 +1368,10 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     },
     ServiceSuspensionService,
     CollectionProviderFactory,
-    ManualCollectionProvider,
     CollectionService,
     {
       provide: COLLECTION_PROVIDER_INIT,
-      useFactory: async (
-        factory: CollectionProviderFactory,
-        manual: ManualCollectionProvider,
-        dynamicLoader: DynamicProviderLoaderService,
-      ) => {
-        factory.registerProvider(manual);
-
+      useFactory: async (factory: CollectionProviderFactory, dynamicLoader: DynamicProviderLoaderService) => {
         await registerDynamicProviders<CollectionProvider>({
           envKey: 'DYNAMIC_COLLECTION_PROVIDERS',
           criticality: 'optional',
@@ -1431,7 +1382,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
 
         return true;
       },
-      inject: [CollectionProviderFactory, ManualCollectionProvider, DynamicProviderLoaderService],
+      inject: [CollectionProviderFactory, DynamicProviderLoaderService],
     },
     {
       provide: SPOOLER_ENQUEUE,
@@ -1548,6 +1499,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ShopCatalogService,
     ArticleOrdersService,
     ArticleOrderWithdrawalService,
+    ShipmentCarriersService,
     ShipmentsService,
     ShippingZonesRepository,
     ShippingQuoteService,
@@ -1741,6 +1693,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CustomerCatalogPricingService,
     SubscriptionCurrencyPricingService,
     AccountingProcessorSyncService,
+    AccountingCountriesService,
     AccountingConfigService,
     AdminBillNowService,
     AvailabilityService,
@@ -1831,31 +1784,39 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingUpdatesModule,
     ContainerManagerContributorModule,
     DnsManagerContributorModule,
-    AntivirusContributorModule,
-    UpdateManagerContributorModule,
     NetworkManagerContributorModule,
     InterconnectContributorModule,
   ],
 })
 export class BillingModule implements OnModuleInit {
   private static extraContributorModules: RegisteredContributorNestModule[] = [];
+  private static registrationsModule: DynamicModule | undefined;
 
-  static withContributors(extra?: RegisteredContributorNestModule[]): DynamicModule {
+  /** `registrations` are the areas and contributors with a root file, `extra` comes from the older `DYNAMIC_*` variables. */
+  static withContributors(extra?: RegisteredContributorNestModule[], registrations?: RegistrationSet): DynamicModule {
     if (extra !== undefined) {
       BillingModule.extraContributorModules = extra;
     }
 
+    if (registrations) {
+      BillingModule.registrationsModule = RegistrationsModule.forRoot(DECABILL_APPLICATION, registrations, [
+        BillingContributorHostModule,
+        ContributorPlatformModule,
+        RedisCacheModule,
+      ]);
+    }
+
+    const { registrationsModule } = BillingModule;
     const nestModules = resolveContributorNestImports(BillingModule.extraContributorModules);
 
     return {
       module: BillingModule,
-      imports: nestModules,
+      imports: [...nestModules, ...(registrationsModule ? [registrationsModule] : [])],
       exports: [
+        ...(registrationsModule ? [registrationsModule] : []),
         ContainerManagerContributorModule,
         AlertManagerContributorModule,
         DnsManagerContributorModule,
-        AntivirusContributorModule,
-        UpdateManagerContributorModule,
         NetworkManagerContributorModule,
         InterconnectContributorModule,
       ],

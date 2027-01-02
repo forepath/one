@@ -349,6 +349,7 @@ GET /admin/billing/offers/:id: admin (admin, manager), scopes offers:admin
 GET /admin/billing/offers/statistics: admin (admin, manager), scopes offers:admin
 GET /admin/billing/offers: admin (admin, manager), scopes offers:admin
 GET /admin/billing/overview: admin (admin, manager), scopes billing:admin
+GET /admin/billing/packages: admin (admin, no tokens), guards PackagesGuard
 GET /admin/billing/projects/:id/statistics: admin (admin, manager), scopes projects:admin
 GET /admin/billing/projects/:id/summary: admin (admin, manager), scopes projects:admin
 GET /admin/billing/projects/:id/unbilled-effort-bounds: admin (admin, manager), scopes projects:admin
@@ -366,6 +367,7 @@ GET /admin/billing/queues: admin (admin), scopes queues:read, guards QueuesGuard
 GET /admin/billing/settings: admin (admin), scopes settings:admin
 GET /admin/billing/shipments/:id/candidates: admin (admin, manager), scopes inventory:admin
 GET /admin/billing/shipments/:id: admin (admin, manager), scopes inventory:admin
+GET /admin/billing/shipments/carriers: admin (admin, manager), scopes inventory:admin
 GET /admin/billing/shipments/for-request/:requestId: admin (admin, manager), scopes inventory:admin
 GET /admin/billing/shipments/summary: admin (admin, manager), scopes inventory:admin
 GET /admin/billing/shipments: admin (admin, manager), scopes inventory:admin
@@ -479,6 +481,8 @@ GET /auth/tokens: interactive (no tokens), guards UsersAuthGuard
 GET /backorders: signedIn, scopes subscriptions:read
 GET /cart/summary: signedIn, scopes cart:read
 GET /cart: signedIn, scopes cart:read
+GET /console-parts/:checksum/*path: public, protected by only files for the browser from the list
+GET /console-parts: public, protected by only files for the browser from the list
 GET /contributor/addon/alert-manager/channels: signedIn, scopes alerts:read
 GET /contributor/addon/alert-manager/incidents: signedIn, scopes alerts:read
 GET /contributor/addon/alert-manager/presets/:id: signedIn, scopes alerts:read
@@ -1005,6 +1009,7 @@ POST /admin/billing/offers/:id/revoke: admin (admin, manager), scopes offers:adm
 POST /admin/billing/offers/:id/send-letter: admin (admin, manager), scopes offers:admin + letters:admin
 POST /admin/billing/offers/:id/send: admin (admin, manager), scopes offers:admin
 POST /admin/billing/offers: admin (admin, manager), scopes offers:admin
+POST /admin/billing/packages/confirmations: admin (admin, no tokens), guards PackagesGuard
 POST /admin/billing/projects/:id/bill-effort: admin (admin, manager), scopes projects:admin
 POST /admin/billing/projects/:id/bill-time: admin (admin, manager), scopes projects:admin
 POST /admin/billing/projects/:id/effort-report/spool: admin (admin, manager), scopes projects:admin + spooler:admin
@@ -1357,7 +1362,7 @@ POST /users/:id/unlock: admin (admin, manager), scopes users:admin, guards Users
 POST /users/:id: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
 POST /users: admin (admin, manager), scopes users:admin, guards UsersAuthGuard
 POST /webhooks/collection/:provider: public, protected by signature of the sender
-POST /webhooks/payments/stripe: public, protected by signature of the sender
+POST /webhooks/payments/:processor: public, protected by signature of the sender
 POST /webhooks/postal/:provider: public, protected by signature of the sender
 PUT /admin/billing/contributor/addon/alert-manager/channels/:id: admin (admin, manager), scopes alerts:admin, limit 6 per 60 s
 PUT /admin/billing/contributor/addon/alert-manager/presets/:id: admin (admin, manager), scopes alerts:admin, limit 30 per 60 s

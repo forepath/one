@@ -1,3 +1,8 @@
+import {
+  normalizeOsImagePatterns,
+  sameOsImagePatterns,
+  validateOsImagePatterns,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -25,7 +30,6 @@ import { AddonChildrenService } from '../services/addon-children.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { ScriptService } from '../services/script.service';
-import { normalizeOsImagePatterns, sameOsImagePatterns, validateOsImagePatterns } from '../utils/os-image.utils';
 import { collectCustomScriptIdsFromPlanDefaults } from '../utils/scripts/plan-provisioning-options.utils';
 
 /** Fields of an integrated script that come from its integrated stack (code) and cannot be changed. */

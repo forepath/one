@@ -1,6 +1,9 @@
-import type { AddonNavigationEntryDefinition } from '../utils/addon-navigation.utils';
+import {
+  type AddonNavigationEntryDefinition,
+  type BillingAddonModule,
+} from '@forepath/decabill/backend/util-contributor-host';
 
-import { AddonModuleRegistryService, type BillingAddonModule } from './addon-module-registry.service';
+import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { ADDON_NAVIGATION_VISIBILITY_TIMEOUT_MS, AddonNavigationService } from './addon-navigation.service';
 
 function moduleWith(key: string, navigationEntries: AddonNavigationEntryDefinition[]): BillingAddonModule {

@@ -1,4 +1,8 @@
-import type { AlertMetricCondition, AlertSignal, DeclaredAlertRule } from '../../../metrics/alert-rules.types';
+import type {
+  AlertMetricCondition,
+  AlertSignal,
+  DeclaredAlertRule,
+} from '@forepath/decabill/backend/util-contributor-host';
 
 function above(
   signal: AlertSignal,

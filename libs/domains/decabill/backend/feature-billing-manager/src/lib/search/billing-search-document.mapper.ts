@@ -1,3 +1,4 @@
+import { resolveServiceTypeAllowedProviders } from '@forepath/decabill/backend/util-contributor-host';
 import type { UserEntity } from '@forepath/identity/backend';
 
 import type { DocumentBuildingBlockEntity } from '../documents/entities/document-building-block.entity';
@@ -20,7 +21,6 @@ import type { ProjectMilestoneEntity } from '../projects/entities/project-milest
 import type { ProjectTicketEntity } from '../projects/entities/project-ticket.entity';
 import type { ProjectTimeEntryEntity } from '../projects/entities/project-time-entry.entity';
 import type { ProjectEntity } from '../projects/entities/project.entity';
-import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 
 import type { BillingSearchDocument, BillingSearchEntityType } from './billing-search.types';
 

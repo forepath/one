@@ -1,3 +1,8 @@
+import {
+  isLiveAccessibleSubscriptionStatus,
+  type RegistrarDomain,
+  RegistrarError,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { SubscriptionStatus } from '../../../entities/subscription.entity';
@@ -5,8 +10,6 @@ import { ServiceLifecycleEventsService } from '../../../lifecycle/services/servi
 import { ServicePlansRepository } from '../../../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
-import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
-import { RegistrarError, type RegistrarDomain } from '../../shared/domain-registrar.types';
 import { DOMAIN_MODULE_KEY, type DomainOperationKind, type DomainStatus } from '../constants/domain-manager.constants';
 import { domainRenewalLeadDays } from '../constants/domain-manager.settings';
 import type { DomainOperationEntity } from '../entities/domain-operation.entity';

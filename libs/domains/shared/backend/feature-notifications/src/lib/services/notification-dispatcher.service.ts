@@ -1,9 +1,10 @@
 import { randomUUID } from 'crypto';
 
+import { EventListeners } from '@forepath/shared/backend/util-contributors';
 import { recordSharedCounter } from '@forepath/shared/backend/util-otel';
 import { JobEnqueuer } from '@forepath/shared/backend/util-queue';
 import { isWebhookSensitiveEventType } from '@forepath/shared/backend/util-webhook';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
 import {
   NOTIFICATIONS_API_VERSION,
@@ -28,10 +29,12 @@ export class NotificationDispatcherService {
     private readonly endpointsRepository: WebhookEndpointsRepository,
     @Inject(NOTIFICATIONS_MODULE_OPTIONS) private readonly options: NotificationsModuleOptions,
     private readonly jobs: JobEnqueuer,
+    @Optional() private readonly listeners?: EventListeners,
   ) {}
 
   async publish(context: NotificationPublishContext): Promise<void> {
     this.recordEventEmitted(context);
+    void this.listeners?.deliver(context);
 
     const endpoints = await this.endpointsRepository.findMatchingForDispatch(context.scopeKey, context.type);
     // Defence in depth: sensitive payloads never go out as GET query strings, even if a stored subscription predates

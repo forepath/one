@@ -1,13 +1,13 @@
 import { randomUUID } from 'crypto';
 
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { QueryFailedError } from 'typeorm';
-
 import {
   PRIMARY_CHAT_RESUME_SESSION_SUFFIX,
   buildUserChatResumeSessionSuffix,
-  type CreatableAgentChatSessionKind,
-} from '../constants/chat-session.constants';
+} from '@forepath/agenstra/backend/util-contributor-host';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { QueryFailedError } from 'typeorm';
+
+import { type CreatableAgentChatSessionKind } from '../constants/chat-session.constants';
 import { AgentChatSessionSummaryDto, ChatSessionResponseDto } from '../dto/chat-session-response.dto';
 import { AgentChatSessionEntity } from '../entities/agent-chat-session.entity';
 import { AgentChatSessionsRepository } from '../repositories/agent-chat-sessions.repository';
@@ -143,7 +143,7 @@ export class AgentChatSessionsService {
     }
 
     await this.agentChatSessionsRepository.delete(session.id);
-    await this.agentsRepository.clearOpencodeSession(agentId, session.resumeSessionSuffix);
+    await this.agentsRepository.clearAssistantSession(agentId, session.resumeSessionSuffix);
 
     this.logger.log(`Deleted chat session ${chatId} for agent ${agentId}`);
   }

@@ -1,3 +1,10 @@
+import type {
+  RegistrarAvailability,
+  RegistrarCapabilities,
+  RegistrarContactField,
+  RegistrarContactType,
+  RegistrarDsRecord,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { LOGIN_2FA_METHODS, WebAuthnAssertionDto } from '@forepath/identity/backend';
 import { Type } from 'class-transformer';
 import {
@@ -20,13 +27,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import type {
-  RegistrarAvailability,
-  RegistrarCapabilities,
-  RegistrarContactField,
-  RegistrarContactType,
-  RegistrarDsRecord,
-} from '../../shared/domain-registrar.types';
 import {
   DOMAIN_STATUSES,
   MAX_DOMAIN_CHECKS,

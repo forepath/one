@@ -1,8 +1,8 @@
+import { registerProviderKind } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
-import { registerProviderKind } from '../utils/service-kind.utils';
 
 import { SubscriptionItemServerService } from './subscription-item-server.service';
 

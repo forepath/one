@@ -1,0 +1,28 @@
+{
+  "name": "shared-contributor-azure-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/contributors/azure/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:shared",
+    "scope:backend",
+    "type:contributor",
+    "contributor:azure",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/contributors/azure/backend",
+        "main": "libs/domains/shared/contributors/azure/backend/src/index.ts",
+        "tsConfig": "libs/domains/shared/contributors/azure/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/contributors/azure/backend/*.md",
+          "libs/domains/shared/contributors/azure/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

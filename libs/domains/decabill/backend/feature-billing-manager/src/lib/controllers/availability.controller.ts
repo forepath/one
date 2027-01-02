@@ -1,3 +1,7 @@
+import {
+  normalizeStoredProviderDefaults,
+  resolveServiceTypeAllowedProviders,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { RequireScopes, SignedIn } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Post } from '@nestjs/common';
 
@@ -6,8 +10,6 @@ import { AvailabilityResponseDto } from '../dto/availability-response.dto';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { AvailabilityService } from '../services/availability.service';
 import { isProviderUsable, resolveOrderProvider } from '../utils/provider-availability.utils';
-import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
-import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 
 @SignedIn()
 @Controller('availability')

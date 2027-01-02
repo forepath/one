@@ -37,7 +37,7 @@ export interface BillingInAppNotificationRule {
 
 /** The resolved live notification of one published billing event. */
 export interface BillingInAppNotificationDraft {
-  type: BillingNotificationEventType;
+  type: string;
   audience: BillingInAppAudienceKind;
   severity: InAppNotificationSeverity;
   params: Record<string, string | number | boolean | null>;
@@ -67,7 +67,6 @@ function keyed(prefix: string, ...keys: string[]): (data: Readonly<Record<string
  * invoice id as `id`.
  */
 export const BILLING_RESOLVE_KEYS = {
-  antivirusThreat: keyed('antivirus_threat', 'itemId'),
   serviceSuspended: keyed('subscription.service.suspended', 'itemId'),
   provisionFailed: keyed('subscription.provision_failed', 'id'),
   configChangeFailed: keyed('subscription.config_change_failed', 'id'),
@@ -75,7 +74,6 @@ export const BILLING_RESOLVE_KEYS = {
   paymentFailed: keyed('payment.failed', 'id'),
   serverDeletionFailed: keyed('subscription.service.deletion_failed', 'itemId'),
   nodeAgentOffline: keyed('node_agent.offline', 'nodeAgentId'),
-  systemUpdateFailed: keyed('system_update.failed', 'itemId', 'action'),
   appInstallationFailed: keyed('app_installation.failed', 'installationId'),
   backupProblem: keyed('backup.problem', 'planId'),
   alert: keyed('alert', 'alertId'),
@@ -86,11 +84,6 @@ export const BILLING_RESOLVE_KEYS = {
   customerDnsAccountLocked: keyed('customer_dns_account.locked', 'customerDnsAccountId'),
   customerCloudAccountLocked: keyed('customer_cloud_account.locked', 'customerCloudAccountId'),
 } as const;
-
-/** Resolve key of open Antivirus threats of a service (resolved by the Antivirus service, not by an event). */
-export function antivirusThreatResolveKey(itemId: string): string {
-  return `antivirus_threat:${itemId}`;
-}
 
 const SERVICE_ITEM: readonly BillingInAppParamSpec[] = ['subscriptionId', 'itemId'];
 const SERVER_DELETION: readonly BillingInAppParamSpec[] = [
@@ -185,39 +178,6 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   Record<BillingNotificationEventType, BillingInAppNotificationRule>
 > = {
   // Host management add-ons.
-  'antivirus_threat.detected': {
-    audience: 'customer',
-    severity: 'danger',
-    params: [...SERVICE_ITEM, 'scanId', 'kind', 'infectedFiles'],
-    // Resolved by the Antivirus service once no open findings remain on the server.
-    resolveKey: BILLING_RESOLVE_KEYS.antivirusThreat,
-  },
-  'antivirus_scan.completed': {
-    audience: 'customer',
-    // Findings are announced by `antivirus_threat.detected` (danger) right after.
-    severity: 'success',
-    params: [...SERVICE_ITEM, 'scanId', 'kind', 'scannedFiles', 'infectedFiles'],
-  },
-  'antivirus_scan.failed': {
-    audience: 'customer',
-    severity: 'warning',
-    params: [...SERVICE_ITEM, 'scanId', 'kind'],
-  },
-  'system_update.completed': {
-    audience: 'customer',
-    // A refresh only reloads the package lists (the console shows its result): no "updates installed" notification.
-    severity: (data) => (data['action'] === 'refresh' ? null : 'success'),
-    params: [...SERVICE_ITEM, 'runId', 'action', 'manager', 'packageCount'],
-    // A later finished task of the same action and service ends a failed one (an install does not end a failed
-    // upgrade); a package list refresh ends nothing.
-    resolves: (data) => (data['action'] === 'refresh' ? null : BILLING_RESOLVE_KEYS.systemUpdateFailed(data)),
-  },
-  'system_update.failed': {
-    audience: 'customer',
-    severity: 'danger',
-    params: [...SERVICE_ITEM, 'runId', 'action', 'manager', 'packageCount', 'exitCode'],
-    resolveKey: BILLING_RESOLVE_KEYS.systemUpdateFailed,
-  },
   'network_change.applied': {
     audience: 'customer',
     // IDS / IPS put back by itself, for example after a restart of the server: nobody has changed anything.
@@ -563,27 +523,27 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
   },
 };
 
-function ruleOf(type: BillingNotificationEventType): BillingInAppNotificationRule | undefined {
+function ruleOf(type: string): BillingInAppNotificationRule | undefined {
   return Object.prototype.hasOwnProperty.call(BILLING_IN_APP_NOTIFICATION_RULES, type)
-    ? BILLING_IN_APP_NOTIFICATION_RULES[type]
+    ? BILLING_IN_APP_NOTIFICATION_RULES[type as BillingNotificationEventType]
     : undefined;
 }
 
 /** Condition key a "back to normal" event ends, or `null` (also for events whose live notification is suppressed). */
 export function resolvedBillingConditionKey(
-  type: BillingNotificationEventType,
+  type: string,
   data: Readonly<Record<string, unknown>>,
+  rule = ruleOf(type),
 ): string | null {
-  return ruleOf(type)?.resolves?.(data ?? {}) ?? null;
+  return rule?.resolves?.(data ?? {}) ?? null;
 }
 
 /** Live notification of a published billing event, or `null` when the event is webhook-only. */
 export function resolveBillingInAppNotification(
-  type: BillingNotificationEventType,
+  type: string,
   data: Readonly<Record<string, unknown>>,
+  rule = ruleOf(type),
 ): BillingInAppNotificationDraft | null {
-  const rule = ruleOf(type);
-
   if (!rule) {
     return null;
   }

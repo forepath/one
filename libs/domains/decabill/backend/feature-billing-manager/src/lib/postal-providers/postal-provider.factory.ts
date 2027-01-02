@@ -1,14 +1,18 @@
+import type { PostalProvider } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { DEFAULT_POSTAL_PROVIDER } from '../constants/postal-letter.constants';
 
-import type { PostalProvider } from './postal-provider.interface';
-
-/** Registry of postal providers (built-in Pingen plus `DYNAMIC_POSTAL_PROVIDERS`), like `PaymentProcessorFactory`. */
+/** Registry of postal providers (contributors and `DYNAMIC_POSTAL_PROVIDERS`), like `PaymentProcessorFactory`. */
 @Injectable()
 export class PostalProviderFactory {
   private readonly logger = new Logger(PostalProviderFactory.name);
   private readonly providers = new Map<string, PostalProvider>();
+
+  /** From a contributor. A package from the older `DYNAMIC_*` variable with the same type keeps replacing it. */
+  contribute(provider: PostalProvider): void {
+    if (!this.providers.has(provider.getType())) this.registerProvider(provider);
+  }
 
   registerProvider(provider: PostalProvider): void {
     const type = provider.getType();

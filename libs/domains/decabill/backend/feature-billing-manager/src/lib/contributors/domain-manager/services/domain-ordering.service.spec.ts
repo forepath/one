@@ -1,4 +1,5 @@
-import type { DomainRegistrarApi } from '../../shared/domain-registrar.types';
+import type { DomainRegistrarApi } from '@forepath/decabill/backend/util-contributor-host';
+
 import type { DomainEntity } from '../entities/domain.entity';
 
 import { DomainOrderingService } from './domain-ordering.service';

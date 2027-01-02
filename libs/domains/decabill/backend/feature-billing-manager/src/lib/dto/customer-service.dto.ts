@@ -1,4 +1,4 @@
-import type { ServiceKind } from '../utils/service-kind.utils';
+import type { ServiceKind } from '@forepath/decabill/backend/util-contributor-host';
 
 /** One service in the customer's sidebar: names and the last known state, no live provider call. */
 export interface CustomerServiceListItemDto {

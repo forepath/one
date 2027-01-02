@@ -1,4 +1,5 @@
-import { type DetachedRunState, parseDetachedRunStatus } from '../../../utils/scripts/host-detached-run.utils';
+import { type DetachedRunState, parseDetachedRunStatus } from '@forepath/decabill/backend/util-contributor-host';
+
 import { BACKUP_EXIT_CODES, type BackupErrorCode } from '../constants/backup-manager.constants';
 import type { BackupManifest, BackupSnapshotRef, BackupVolumeRef } from '../entities/backup-run.entity';
 

@@ -1,8 +1,8 @@
+import { AgentProvider } from '@forepath/agenstra/backend/util-contributor-host';
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { AgentProviderFactory } from './agent-provider.factory';
-import { AgentProvider } from './agent-provider.interface';
 
 describe('AgentProviderFactory', () => {
   let factory: AgentProviderFactory;

@@ -1,5 +1,9 @@
-import { shellSingleQuote } from '../../../utils/scripts/env.utils';
-import { buildHostPackageLockScript, buildHostPackageManagerScript } from '../../../utils/scripts/host-bootstrap.utils';
+import {
+  buildHostPackageLockScript,
+  buildHostPackageManagerScript,
+  shellSingleQuote,
+} from '@forepath/decabill/backend/util-contributor-host';
+
 import {
   NETWORK_MANAGER_APPLY_BIN,
   NETWORK_MANAGER_CHANGE_LOCK,

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 
+import { isLiveAccessibleSubscriptionStatus } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault, runWithTenantId } from '@forepath/shared/backend';
 import { ConflictException, Injectable, Logger, Optional, type OnModuleDestroy } from '@nestjs/common';
 
@@ -9,7 +10,6 @@ import { SubscriptionAddonsRepository } from '../../../repositories/subscription
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
 import { AddonRuntimeGuardService } from '../../../services/addon-runtime-guard.service';
-import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
   NetworkManagerModuleApi,
   type NetworkManagerTarget,

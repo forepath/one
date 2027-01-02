@@ -1,19 +1,18 @@
 import {
+  type AccountingCountry,
   AccountingAccountRole as R,
   AccountingAccountType as T,
-  TaxCodeKind as K,
-} from '../../constants/accounting.constants';
-import {
   type AccountingCountryProfile,
+  buildAccounts,
   CanonicalTaxCode as C,
   type ChartTemplate,
   type ChartTemplateAccount,
   type ChartTemplateTaxCode,
   type StatementLayout,
+  TaxCodeKind as K,
+  type TemplateRow,
   type VatReturnDefinition,
-} from '../accounting-profile.types';
-
-import { buildAccounts, type TemplateRow } from './template-rows';
+} from '@forepath/decabill/backend/util-contributor-host';
 
 /**
  * Generic fallback for countries without a national profile: IFRS for SMEs oriented chart (Sections 4/5), a
@@ -447,3 +446,5 @@ export const GENERIC_PROFILE: AccountingCountryProfile = {
   complianceNotice: 'Generic bookkeeping aid; not certified for statutory filing in this country.',
   mandatoryChart: false,
 };
+
+export const GENERIC_COUNTRY: AccountingCountry = { profile: GENERIC_PROFILE, templates: [GENERIC_IFRS_TEMPLATE] };

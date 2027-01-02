@@ -3,10 +3,16 @@ import {
   getShipmentStatusBadgeTone,
   isShipmentCarrierFormValid,
   shipmentCarrierDto,
+  shipmentCarrierOptions,
   shipmentCarrierText,
   validateShipmentCarrierForm,
   type ShipmentCarrierForm,
 } from './shipment-labels';
+
+const CARRIERS = [
+  { code: 'dhl', label: 'DHL' },
+  { code: 'deutsche_post', label: 'Deutsche Post' },
+];
 
 describe('shipment labels', () => {
   const form = (patch: Partial<ShipmentCarrierForm>): ShipmentCarrierForm => ({
@@ -19,13 +25,20 @@ describe('shipment labels', () => {
   });
 
   it('names the carriers', () => {
-    expect(getShipmentCarrierLabel('dhl')).toBe('DHL');
-    expect(getShipmentCarrierLabel('deutsche_post')).toBe('Deutsche Post');
-    expect(getShipmentCarrierLabel('fedex')).toBe('FedEx');
+    expect(getShipmentCarrierLabel('dhl', CARRIERS)).toBe('DHL');
+    expect(getShipmentCarrierLabel('former', CARRIERS)).toBe('former');
     expect(getShipmentCarrierLabel('other')).toBe('Other');
     expect(getShipmentCarrierLabel(null)).toBe('');
     expect(shipmentCarrierText({ carrier: 'other', carrierName: 'Courier', carrierLabel: null })).toBe('Courier');
     expect(shipmentCarrierText({ carrier: 'ups', carrierName: null, carrierLabel: 'UPS' })).toBe('UPS');
+  });
+
+  it('offers the services of the server, the current one and "Other"', () => {
+    const codes = (current: string) => shipmentCarrierOptions(CARRIERS, current).map(({ code }) => code);
+
+    expect(codes('')).toEqual(['dhl', 'deutsche_post', 'other']);
+    expect(codes('dhl')).toEqual(['dhl', 'deutsche_post', 'other']);
+    expect(codes('former')).toEqual(['dhl', 'deutsche_post', 'former', 'other']);
   });
 
   it('maps statuses to badge tones', () => {

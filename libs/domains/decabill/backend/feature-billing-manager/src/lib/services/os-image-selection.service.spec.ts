@@ -1,6 +1,5 @@
+import type { OsImageDto } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException } from '@nestjs/common';
-
-import type { OsImageDto } from '../dto/os-image.dto';
 
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { OsImageSelectionService, type ResolveOrderOsImageParams } from './os-image-selection.service';

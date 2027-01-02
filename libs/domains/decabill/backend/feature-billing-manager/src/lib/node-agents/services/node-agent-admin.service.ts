@@ -1,3 +1,4 @@
+import { isLiveAccessibleSubscriptionStatus } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
@@ -6,7 +7,6 @@ import { SubscriptionItemsRepository } from '../../repositories/subscription-ite
 import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
 import { snapshotPublicIp } from '../../services/node-execution.service';
 import { SshExecutorService } from '../../services/ssh-executor.service';
-import { isLiveAccessibleSubscriptionStatus } from '../../utils/subscription-live-access.utils';
 import type {
   NodeActionDto,
   NodeActionPageDto,

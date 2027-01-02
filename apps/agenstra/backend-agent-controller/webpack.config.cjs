@@ -30,7 +30,7 @@ module.exports = {
         './src/migrations',
         {
           glob: '{openapi,asyncapi}.yaml',
-          input: 'libs/domains/agenstra/backend/feature-agent-controller/spec',
+          input: 'dist/api-description/agent-controller',
           output: 'spec',
         },
         {

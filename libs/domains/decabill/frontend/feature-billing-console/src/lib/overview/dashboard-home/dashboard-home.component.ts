@@ -35,7 +35,7 @@ import {
   switchMap,
 } from 'rxjs';
 
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../../contributors/first-party-contributor-ui.modules';
+import { CONTRIBUTOR_UI_MODULES } from '../../contributors/contributor-ui.tokens';
 
 import { accountStandingView, type AccountStandingView } from './account-standing';
 import { customerTaskPresenters, customerTaskRows, type CustomerTaskRow } from './customer-task.presenters';
@@ -67,7 +67,7 @@ export class DashboardHomeComponent implements OnInit {
   private readonly notify = inject(NotifyService);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly presenters = customerTaskPresenters(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+  private readonly presenters = customerTaskPresenters(inject(CONTRIBUTOR_UI_MODULES));
   /** null until the first answer. */
   protected readonly tasks = signal<CustomerTaskRow[] | null>(null);
   protected readonly tasksLoading = signal(false);

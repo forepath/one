@@ -1,0 +1,69 @@
+import { defineDecabillContributor } from '@forepath/decabill/backend/util-contributor-host';
+import { event, RegistrationSet } from '@forepath/shared/backend/util-contributors';
+import { Logger } from '@nestjs/common';
+import { IsString } from 'class-validator';
+
+import { ContributorEventsService } from './contributor-events.service';
+
+class FoundPayload {
+  @IsString()
+  itemId!: string;
+}
+
+const FOUND = event('acme_scan.found', { payload: FoundPayload, scope: 'acme:read', webhook: true });
+const ACME = defineDecabillContributor({
+  key: 'acme',
+  family: 'addon',
+  displayName: 'Acme',
+  apiVersion: 1,
+  events: [FOUND],
+});
+
+describe('ContributorEventsService', () => {
+  const publisher = { publish: jest.fn() };
+  const emails = { publishDeclaredEvent: jest.fn() };
+  const service = new ContributorEventsService(
+    new RegistrationSet([ACME], { accepts: [] }),
+    publisher as never,
+    emails as never,
+  );
+  const email = { subscription: { userId: 'u1', number: 'S-1' }, planName: 'Plan', context: {} };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    emails.publishDeclaredEvent.mockResolvedValue(undefined);
+  });
+
+  it('sends only the fields that the event declares', () => {
+    service.publish('acme_scan.found', { itemId: 'i1', path: '/secret' }, 'u1');
+    expect(publisher.publish).toHaveBeenCalledWith('acme_scan.found', { itemId: 'i1' }, 'u1');
+    expect(emails.publishDeclaredEvent).not.toHaveBeenCalled();
+  });
+
+  it('sends the email with the event', () => {
+    service.publish('acme_scan.found', { itemId: 'i1' }, 'u1', email);
+    expect(emails.publishDeclaredEvent).toHaveBeenCalledWith(FOUND, email);
+  });
+
+  it('reports a wrong field, and sends the event anyway', () => {
+    const error = jest.spyOn(Logger.prototype, 'error').mockImplementation();
+
+    service.publish('acme_scan.found', { itemId: 5 });
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('itemId'));
+    expect(publisher.publish).toHaveBeenCalledWith('acme_scan.found', { itemId: 5 }, undefined);
+  });
+
+  it('goes on when the email fails', async () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+
+    emails.publishDeclaredEvent.mockRejectedValue(new Error('no queue'));
+    service.publish('acme_scan.found', { itemId: 'i1' }, 'u1', email);
+    await new Promise(process.nextTick);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('no queue'));
+  });
+
+  it('passes events of Decabill on as they are', () => {
+    service.publish('offer.archived', { id: 'o1' });
+    expect(publisher.publish).toHaveBeenCalledWith('offer.archived', { id: 'o1' }, undefined);
+  });
+});

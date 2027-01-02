@@ -1,12 +1,11 @@
+import { type DnsZoneDnssec, toDnsHttpException } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 
 import type { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
-import type { DnsZoneDnssec } from '../../../dns/providers/dns-provider.interface';
 import { DnsZoneGrantsRepository } from '../../../dns/repositories/dns-zone-grants.repository';
 import { DnsZonesRepository } from '../../../dns/repositories/dns-zones.repository';
 import { CustomerDnsAccountsService } from '../../../dns/services/customer-dns-accounts.service';
 import { DnsZonesService } from '../../../dns/services/dns-zones.service';
-import { toDnsHttpException } from '../../../dns/utils/dns-errors.utils';
 import type { DnsOwnedRecordEntity } from '../entities/dns-owned-record.entity';
 
 import {

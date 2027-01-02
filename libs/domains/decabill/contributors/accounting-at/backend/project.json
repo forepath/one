@@ -1,0 +1,28 @@
+{
+  "name": "decabill-contributor-accounting-at-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/accounting-at/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:contributor",
+    "contributor:accounting-at",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/accounting-at/backend",
+        "main": "libs/domains/decabill/contributors/accounting-at/backend/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/accounting-at/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/accounting-at/backend/*.md",
+          "libs/domains/decabill/contributors/accounting-at/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

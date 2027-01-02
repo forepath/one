@@ -2,6 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 
 import { AtlassianSiteConnectionEntity } from '../entities/atlassian-site-connection.entity';
+import { ExternalImportProviderFactory } from '../providers/external-import-provider.factory';
 
 import { AtlassianSiteConnectionService } from './atlassian-site-connection.service';
 
@@ -21,19 +22,42 @@ describe('AtlassianSiteConnectionService', () => {
     upsertSafe: jest.fn().mockResolvedValue(undefined),
     deleteSafe: jest.fn().mockResolvedValue(undefined),
   };
-  const atlassianAuth = { invalidate: jest.fn() };
+  const provider = {
+    getType: () => 'atlassian',
+    runImport: jest.fn(),
+    testConnection: jest.fn(),
+    forgetConnection: jest.fn(),
+  };
+  const importProviders = new ExternalImportProviderFactory();
   const createdAt = new Date('2026-01-01T00:00:00Z');
   let service: AtlassianSiteConnectionService;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    importProviders.registerProvider(provider);
     service = new AtlassianSiteConnectionService(
       mockRepo as unknown as Repository<AtlassianSiteConnectionEntity>,
       searchIndex as never,
-      atlassianAuth as never,
+      importProviders,
     );
     mockRepo.create.mockImplementation((v: object) => ({ ...v }));
     mockRepo.save.mockImplementation(async (v: object) => ({ id: 'conn-1', createdAt, updatedAt: createdAt, ...v }));
+  });
+
+  it('tests a connection with the registered import', async () => {
+    provider.testConnection.mockResolvedValueOnce({ ok: true });
+
+    await expect(service.test('conn-1')).resolves.toEqual({ ok: true });
+    expect(provider.testConnection).toHaveBeenCalledWith('conn-1');
+
+    importProviders.registerProvider({ getType: () => 'atlassian', runImport: jest.fn() });
+    await expect(service.test('conn-1')).resolves.toMatchObject({ ok: false });
+  });
+
+  it('stores the cloud id without changing the time of the last change', async () => {
+    await service.storeCloudId({ id: 'conn-1', updatedAt: createdAt }, 'cloud-1');
+
+    expect(mockRepo.update).toHaveBeenCalledWith({ id: 'conn-1' }, { cloudId: 'cloud-1', updatedAt: createdAt });
   });
 
   describe('create', () => {
@@ -111,7 +135,7 @@ describe('AtlassianSiteConnectionService', () => {
       expect(mockRepo.save).toHaveBeenLastCalledWith(
         expect.objectContaining({ label: 'L', apiToken: 'tok', lastTestStatus: 'ok' }),
       );
-      expect(atlassianAuth.invalidate).toHaveBeenCalledWith('conn-1');
+      expect(provider.forgetConnection).toHaveBeenCalledWith('conn-1');
     });
 
     it('requires the new credentials when switching auth type and resets the test status', async () => {

@@ -14,6 +14,8 @@ import {
   loadDeploymentConnections,
   loadDeploymentConnectionsFailure,
   loadDeploymentConnectionsSuccess,
+  loadDeploymentProviders,
+  loadDeploymentProvidersSuccess,
   saveDeploymentConnectionFailure,
   testDeploymentConnection,
   testDeploymentConnectionFailure,
@@ -58,6 +60,20 @@ export const loadDeploymentConnections$ = createEffect(
           catchError((error) => of(loadDeploymentConnectionsFailure({ error: normalizeError(error) }))),
         );
       }),
+    ),
+  { functional: true },
+);
+
+export const loadDeploymentProviders$ = createEffect(
+  (actions$ = inject(Actions), service = inject(DeploymentConnectionsService)) =>
+    actions$.pipe(
+      ofType(loadDeploymentProviders),
+      switchMap(() =>
+        service.listProviders().pipe(
+          map((providers) => loadDeploymentProvidersSuccess({ providers })),
+          catchError((error) => of(loadDeploymentConnectionsFailure({ error: normalizeError(error) }))),
+        ),
+      ),
     ),
   { functional: true },
 );

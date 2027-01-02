@@ -1,9 +1,3 @@
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
-
-import type { OsImageDto } from '../dto/os-image.dto';
-import type { AddonEntity } from '../entities/addon.entity';
-import type { ServicePlanEntity } from '../entities/service-plan.entity';
-import { ScriptsRepository } from '../repositories/scripts.repository';
 import {
   BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
   DEFAULT_OS_IMAGE_ID,
@@ -15,10 +9,16 @@ import {
   normalizeOsImagePatterns,
   OS_IMAGE_BY_PROVIDER_KEY,
   OS_IMAGE_CONFIG_KEY,
+  type OsImageDto,
   pickPreferredOsImage,
   resolveDefaultOsImageForProvider,
   resolveSelectableOsImages,
-} from '../utils/os-image.utils';
+} from '@forepath/decabill/backend/util-contributor-host';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+
+import type { AddonEntity } from '../entities/addon.entity';
+import type { ServicePlanEntity } from '../entities/service-plan.entity';
+import { ScriptsRepository } from '../repositories/scripts.repository';
 import {
   NO_PROVISIONING_OPTION_KEY,
   type PlanProvisioningOption,

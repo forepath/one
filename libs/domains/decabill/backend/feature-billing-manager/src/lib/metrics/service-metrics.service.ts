@@ -1,3 +1,17 @@
+import {
+  buildMetricQuery,
+  isLiveAccessibleSubscriptionStatus,
+  type MetricChart,
+  type MetricQuery,
+  type MetricRange,
+  METRICS_SOURCE_UNAVAILABLE,
+  type MetricSourceType,
+  resolveItemProvider,
+  sanitizeMetricCharts,
+  type ServiceMetricsResponse,
+  type ServiceMetricsSource,
+  SUSPENDED_SERVICE_MESSAGE,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { ForbiddenException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
 import {
@@ -16,21 +30,9 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { ProviderModuleRegistryService } from '../services/provider-module-registry.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
-import { SUSPENDED_SERVICE_MESSAGE } from '../services/service-suspension.service';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
-import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
 import type { AddonMetricSampleEntity } from './addon-metric-sample.entity';
 import { AddonMetricSamplesRepository } from './addon-metric-samples.repository';
-import type {
-  MetricChart,
-  MetricQuery,
-  MetricRange,
-  MetricSourceType,
-  ServiceMetricsResponse,
-  ServiceMetricsSource,
-} from './service-metrics.types';
-import { buildMetricQuery, METRICS_SOURCE_UNAVAILABLE, sanitizeMetricCharts } from './service-metrics.utils';
 
 const SOURCE_TIMEOUT_MS = 20_000;
 const CACHE_TTL_MS = 60_000;

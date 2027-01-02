@@ -216,6 +216,9 @@ Optionale Laufzeiterweiterungen für Bereitstellung und Kontextimport. Auflösun
 - `DYNAMIC_PROVIDERS_FAIL_FAST` - Bei `true` bricht der Start ab, wenn ein **kritischer** dynamischer Provider nicht geladen werden kann.
 - `DYNAMIC_PROVIDER_PLUGIN_PATH` - Absolutes Plugin-Stammverzeichnis für das Laden nach dem Build (standardmäßig nicht gesetzt; verwenden Sie beim Aktivieren von Plugins `/var/lib/forepath/provider-plugins` mit dem Compose-Volume).
 - `DYNAMIC_PROVIDER_PLUGIN_INSTALL` - Kommagetrennte `npm install`-Ziele, die beim Container-Start in den Plugin-Pfad installiert werden.
+- `AGENSTRA_CONTRIBUTORS` - Pakete, die neben der Anwendung geladen werden, durch Kommas getrennt (optional, siehe [Pakete](../features/packages.md)).
+- `AGENSTRA_CONTRIBUTORS_CONFIRMED` - Prüfsummen von Paketen ohne vertrauenswürdige Signatur, die laufen dürfen.
+- `CONTRIBUTOR_TRUSTED_KEYS` - Öffentliche Schlüssel (PEM) von Herausgebern, deren Pakete ohne Rückfrage laufen.
 
 ## Backend Agent Manager
 
@@ -367,7 +370,9 @@ Beim Bauen von `Dockerfile.api`-Images, die `/var/run/docker.sock` einbinden:
 
 Optionale Laufzeiterweiterungen für Agenten und Chat-Filter. Siehe [Dynamische Provider-Plugins](../features/dynamic-provider-plugins.md).
 
-- `DYNAMIC_AGENT_PROVIDERS` - Kommagetrennte zusätzliche Pakete für Agent-Backends.
+- `AGENSTRA_CONTRIBUTORS` - Pakete mit KI-Assistenten oder Chat-Filtern, durch Kommas getrennt (optional, siehe [Pakete](../features/packages.md)).
+- `AGENSTRA_CONTRIBUTORS_CONFIRMED` - Prüfsummen von Paketen ohne vertrauenswürdige Signatur, die laufen dürfen.
+- `CONTRIBUTOR_TRUSTED_KEYS` - Öffentliche Schlüssel (PEM) von Herausgebern, deren Pakete ohne Rückfrage laufen.
 - `DYNAMIC_CHAT_FILTERS` - Kommagetrennte zusätzliche Pakete für Chat-Filter.
 - `DYNAMIC_PROVIDERS_FAIL_FAST` - Bei `true` bricht der Start ab, wenn ein **kritischer** dynamischer Provider nicht geladen werden kann (die Register des Managers sind optional; dies betrifft vor allem die gemeinsame Loader-Richtlinie in Kombination mit kritischen Umgebungsvariablen anderer Services).
 - `DYNAMIC_PROVIDER_PLUGIN_PATH` - Absolutes Plugin-Stammverzeichnis für das Laden nach dem Build (standardmäßig nicht gesetzt; verwenden Sie beim Aktivieren von Plugins `/var/lib/forepath/provider-plugins` mit dem Compose-Volume).

@@ -1,6 +1,6 @@
+import { CustomerCloudAccountStatus } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
-import { CustomerCloudAccountStatus } from '../../../cloud-accounts/constants/customer-cloud.constants';
 import type { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
 import { DnsZoneGrantsRepository } from '../../../dns/repositories/dns-zone-grants.repository';
 import { DnsZonesRepository } from '../../../dns/repositories/dns-zones.repository';

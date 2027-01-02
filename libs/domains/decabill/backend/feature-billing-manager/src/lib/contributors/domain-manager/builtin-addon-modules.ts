@@ -1,6 +1,8 @@
-import type { BillingAddonModule } from '../../services/addon-module-registry.service';
-import type { AddonNavigationVisibilityContext } from '../../utils/addon-navigation.utils';
-import { clampContributorJobIntervalMs } from '../../utils/contributor-job.types';
+import {
+  type AddonNavigationVisibilityContext,
+  type BillingAddonModule,
+  clampContributorJobIntervalMs,
+} from '@forepath/decabill/backend/util-contributor-host';
 
 import {
   DOMAIN_CONTACTS_ENTRY_ID,

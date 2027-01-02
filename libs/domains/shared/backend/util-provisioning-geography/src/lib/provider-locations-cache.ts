@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import type { ProviderLocationDto, ProvisioningGeographyProviderId } from './provider-location.types';
+import type { ProviderLocationDto } from './provider-location.types';
 
 /** Default TTL for provider location catalogs (24 hours). */
 export const DEFAULT_PROVIDER_LOCATIONS_CACHE_TTL_SECONDS = 24 * 60 * 60;
@@ -19,11 +19,7 @@ export function readProviderLocationsCacheTtlSeconds(env: NodeJS.ProcessEnv = pr
   return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_PROVIDER_LOCATIONS_CACHE_TTL_SECONDS;
 }
 
-export function buildProviderLocationsCacheKey(
-  keyPrefix: string,
-  providerId: ProvisioningGeographyProviderId | string,
-  apiToken: string,
-): string {
+export function buildProviderLocationsCacheKey(keyPrefix: string, providerId: string, apiToken: string): string {
   const credentialsScope = createHash('sha256').update(apiToken).digest('hex').slice(0, 16);
   const prefix = keyPrefix.trim() || 'agenstra';
 
@@ -34,7 +30,7 @@ export async function getOrSetProviderLocationsCatalog(
   cache: ProviderLocationsCacheClient | null | undefined,
   params: {
     keyPrefix: string;
-    providerId: ProvisioningGeographyProviderId | string;
+    providerId: string;
     apiToken: string;
     ttlSeconds?: number;
   },

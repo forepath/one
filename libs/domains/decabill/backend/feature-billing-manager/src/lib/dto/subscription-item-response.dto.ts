@@ -1,5 +1,6 @@
+import type { ServiceKind } from '@forepath/decabill/backend/util-contributor-host';
+
 import type { NodeAgentSummaryDto } from '../node-agents/dto/node-agent.dto';
-import type { ServiceKind } from '../utils/service-kind.utils';
 
 import type { ServerInfoResponseDto } from './server-info-response.dto';
 

@@ -1,7 +1,7 @@
+import type { DnsLabelMode } from '@forepath/decabill/backend/util-contributor-host';
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { ServicePlanEntity } from '../../entities/service-plan.entity';
-import type { DnsLabelMode } from '../constants/dns.constants';
 
 import { DnsZoneEntity } from './dns-zone.entity';
 

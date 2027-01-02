@@ -1,0 +1,268 @@
+<fpc-panel-grid stretchLast class="update-manager-packages" [columns]="2">
+  @if (selectedManager(); as manager) {
+    <fpc-panel [title]="managerLabels[manager.manager]" [span]="2" data-testid="update-manager-manager">
+      <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="managerActionsLabel">
+        <fpc-button
+          variant="secondary"
+          iconOnly
+          [title]="labels.check"
+          [ariaLabel]="labels.check"
+          [disabled]="taskRunning()"
+          [loading]="isPending('refresh:' + manager.manager)"
+          (clicked)="checkForUpdates(manager.manager)"
+          data-testid="update-manager-check"
+        >
+          <i class="bi bi-cloud-arrow-down" aria-hidden="true"></i>
+        </fpc-button>
+        @if (manager.capabilities.install) {
+          <fpc-button
+            variant="secondary"
+            iconOnly
+            [title]="labels.installPackages"
+            [ariaLabel]="labels.installPackages"
+            [disabled]="taskRunning()"
+            (clicked)="packagesRequested.emit({ mode: 'install', manager: manager.manager })"
+            data-testid="update-manager-open-install"
+          >
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </fpc-button>
+        }
+        @if (manager.capabilities.remove) {
+          <fpc-button
+            variant="danger"
+            iconOnly
+            [title]="labels.removePackages"
+            [ariaLabel]="labels.removePackages"
+            [disabled]="taskRunning()"
+            (clicked)="packagesRequested.emit({ mode: 'remove', manager: manager.manager })"
+            data-testid="update-manager-open-remove"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </fpc-button>
+        }
+        @if (isSystemManager()) {
+          <fpc-button
+            variant="danger"
+            iconOnly
+            [title]="labels.reboot"
+            [ariaLabel]="labels.reboot"
+            [disabled]="taskRunning()"
+            [loading]="isPending('reboot')"
+            (clicked)="askForReboot()"
+            data-testid="update-manager-reboot"
+          >
+            <i class="bi bi-bootstrap-reboot" aria-hidden="true"></i>
+          </fpc-button>
+        }
+      </fpc-button-group>
+      <fpc-key-value-list [items]="facts()" [columns]="2" />
+    </fpc-panel>
+
+    <fpc-panel [title]="pendingUpdatesLabel" [span]="2" flush data-testid="update-manager-updates">
+      <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="updatesActionsLabel">
+        @if (manager.capabilities.securityUpgrade && manager.securityCount > 0) {
+          <fpc-button
+            variant="secondary"
+            iconOnly
+            [title]="upgradeSecurityLabel"
+            [ariaLabel]="upgradeSecurityLabel"
+            [disabled]="taskRunning()"
+            [loading]="isPending('upgrade:' + manager.manager + ':security')"
+            (clicked)="askForSecurityUpgrade(manager)"
+            data-testid="update-manager-upgrade-security"
+          >
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
+          </fpc-button>
+        }
+        <fpc-button
+          variant="primary"
+          iconOnly
+          [title]="upgradeAllLabel"
+          [ariaLabel]="upgradeAllLabel"
+          [disabled]="taskRunning() || manager.pendingCount === 0"
+          [loading]="isPending('upgrade:' + manager.manager + ':all')"
+          (clicked)="askForFullUpgrade(manager)"
+          data-testid="update-manager-upgrade-all"
+        >
+          <i class="bi bi-arrow-up-circle" aria-hidden="true"></i>
+        </fpc-button>
+      </fpc-button-group>
+      @if (manager.listingFailed) {
+        <fpc-alert [flush]="true" variant="info" data-testid="update-manager-listing-failed">
+          <span i18n="@@update-manager-listingFailedText"
+            >The update list is not available yet. Check for updates to load it.</span
+          >
+        </fpc-alert>
+      }
+      @if (manager.truncated) {
+        <p class="small text-body-secondary mb-0 px-3 pt-3" i18n="@@update-manager-truncated">
+          Only the first entries are listed.
+        </p>
+      }
+      <fpc-data-table
+        class="d-block"
+        nested
+        [ariaLabel]="pendingUpdatesLabel"
+        [columns]="updateColumns"
+        [rows]="manager.updates"
+        [rowId]="updateRowId"
+        paging="client"
+        [showColumnChooser]="false"
+        selectable
+        [(selected)]="selectedUpdates"
+        emptyIcon="check2-circle"
+        [labels]="{ empty: noUpdatesText }"
+        data-testid="update-manager-updates-table"
+      >
+        <fpc-button
+          fpcDataTableBatch
+          size="sm"
+          variant="dark"
+          iconOnly
+          [title]="upgradeSelectedLabel"
+          [ariaLabel]="upgradeSelectedLabel"
+          [disabled]="taskRunning()"
+          [loading]="isPending('upgrade:' + manager.manager + ':packages')"
+          (clicked)="askForSelectedUpgrade(manager)"
+          data-testid="update-manager-upgrade-selected"
+        >
+          <i class="bi bi-arrow-up-circle" aria-hidden="true"></i>
+        </fpc-button>
+        @if (manager.capabilities.hold) {
+          <fpc-button
+            fpcDataTableBatch
+            size="sm"
+            variant="dark"
+            iconOnly
+            [title]="holdSelectedLabel"
+            [ariaLabel]="holdSelectedLabel"
+            [disabled]="taskRunning()"
+            [loading]="isPending('hold:' + manager.manager)"
+            (clicked)="askForHold(manager)"
+            data-testid="update-manager-hold-selected"
+          >
+            <i class="bi bi-pause-circle" aria-hidden="true"></i>
+          </fpc-button>
+        }
+        <ng-template fpcTableCell="flags" let-row>
+          <span class="d-inline-flex gap-1 justify-content-end">
+            @if (row.security) {
+              <fpc-badge size="sm" tone="warning">{{ securityBadge }}</fpc-badge>
+            }
+            @if (row.held) {
+              <fpc-badge size="sm" tone="neutral">{{ heldBadge }}</fpc-badge>
+            }
+          </span>
+        </ng-template>
+      </fpc-data-table>
+    </fpc-panel>
+
+    @if (manager.capabilities.hold) {
+      <fpc-panel
+        title="Held packages"
+        i18n-title="@@update-manager-heldTitle"
+        [span]="isSystemManager() ? 1 : 2"
+        flush
+        data-testid="update-manager-held"
+      >
+        @if (manager.held.length === 0) {
+          <p class="small text-body-secondary mb-0 px-3 py-3" i18n="@@update-manager-noHeld">No packages are held.</p>
+        } @else {
+          <fpc-list [flush]="true">
+            @for (name of manager.held; track name) {
+              <fpc-list-item>
+                <span fpcListItemTitle class="font-monospace update-manager-packages__name">{{ name }}</span>
+                <span fpcListItemActions>
+                  <fpc-button
+                    size="sm"
+                    variant="dark"
+                    iconOnly
+                    [title]="releaseLabel"
+                    [ariaLabel]="releaseLabel"
+                    [disabled]="taskRunning()"
+                    [loading]="isPending('unhold:' + manager.manager + ':' + name)"
+                    (clicked)="releasePackage(manager, name)"
+                    data-testid="update-manager-release"
+                  >
+                    <i class="bi bi-play-circle" aria-hidden="true"></i>
+                  </fpc-button>
+                </span>
+              </fpc-list-item>
+            }
+          </fpc-list>
+        }
+      </fpc-panel>
+    }
+
+    @if (isSystemManager() && overview(); as overview) {
+      <fpc-panel
+        title="Automatic updates"
+        i18n-title="@@update-manager-automaticTitle"
+        [span]="manager.capabilities.hold ? 1 : 2"
+        data-testid="update-manager-automatic"
+      >
+        @if (overview.automaticUpdates === null) {
+          <p class="small text-body-secondary mb-0" i18n="@@update-manager-automaticUnavailable">
+            Install the update tooling to configure automatic updates.
+          </p>
+        } @else {
+          <fpc-form-field
+            forId="umAutomaticMode"
+            i18n-label="@@update-manager-automaticMode"
+            label="Install automatically"
+            i18n-hint="@@update-manager-automaticHint"
+            hint="Runs daily through unattended-upgrades (apt) or dnf-automatic (dnf)."
+          >
+            <fpc-form-control
+              controlType="select"
+              controlId="umAutomaticMode"
+              name="umAutomaticMode"
+              [(ngModel)]="store.automaticMode"
+              data-testid="update-manager-automatic-mode"
+            >
+              @for (mode of automaticModes; track mode) {
+                <option [value]="mode">{{ automaticLabels[mode] }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        }
+        @if (overview.automaticUpdates !== null) {
+          <div fpcPanelFooter class="update-manager-packages__actions">
+            <fpc-button
+              variant="primary"
+              [disabled]="taskRunning() || store.automaticMode() === overview.automaticUpdates"
+              [loading]="isPending('automatic-updates')"
+              (clicked)="saveAutomaticUpdates()"
+              data-testid="update-manager-automatic-save"
+            >
+              <span i18n="@@update-manager-save">Save</span>
+            </fpc-button>
+          </div>
+        }
+      </fpc-panel>
+
+      <fpc-panel [title]="historyLabel" [span]="2" flush data-testid="update-manager-history">
+        @if (loadingHistory() && history() === null) {
+          <fpc-empty-state size="sm" loading />
+        } @else if (historyError(); as err) {
+          <p class="small text-body-secondary mb-0 px-3 py-3">{{ err }}</p>
+        } @else {
+          <fpc-data-table
+            class="d-block"
+            nested
+            [ariaLabel]="historyLabel"
+            [columns]="historyColumns"
+            [rows]="history() ?? []"
+            [rowId]="historyRowId"
+            paging="client"
+            [searchable]="false"
+            [showColumnChooser]="false"
+            emptyIcon="clock-history"
+            [labels]="{ empty: noHistoryText }"
+            data-testid="update-manager-history-table"
+          />
+        }
+      </fpc-panel>
+    }
+  }
+</fpc-panel-grid>

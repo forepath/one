@@ -1,3 +1,10 @@
+import type {
+  AddonGuardContext,
+  AddonGuardResult,
+  AddonLifecycleContext,
+  AddonReadiness,
+  AddonWhenReadyOptions,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
 import { CONFIG_CHANGE_ERROR_CODES } from '../constants/config-change-error.constants';
@@ -9,13 +16,7 @@ import {
   sortByModuleDependencies,
 } from '../utils/addon-runtime-guard.utils';
 
-import {
-  AddonModuleRegistryService,
-  type AddonGuardContext,
-  type AddonGuardResult,
-  type AddonLifecycleContext,
-  type AddonReadiness,
-} from './addon-module-registry.service';
+import { AddonModuleRegistryService } from './addon-module-registry.service';
 
 /** Stable code of a refused activation / removal (module guard or a missing required module). */
 export const ADDON_GUARD_REFUSED_CODE = CONFIG_CHANGE_ERROR_CODES.ADDON_GUARD_REFUSED;
@@ -40,16 +41,6 @@ export interface AddonGuardRefusal {
   code: typeof ADDON_GUARD_REFUSED_CODE | typeof ADDON_REQUIRED_CODE;
   message: string;
   guardCode?: string;
-}
-
-export interface AddonWhenReadyOptions {
-  /** Give up after this long and return the last state (default 30 min). */
-  timeoutMs?: number;
-  /** Poll interval (default 15 s). */
-  intervalMs?: number;
-  /** Extra lifecycle context passed to `readiness` (addon id/key, provider, …). */
-  context?: Partial<AddonLifecycleContext>;
-  signal?: AbortSignal;
 }
 
 /**

@@ -1,3 +1,7 @@
+import {
+  SUSPENDED_SERVICE_MESSAGE,
+  isLiveAccessibleSubscriptionStatus,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
 import type { SubscriptionAddonEntity } from '../../../entities/subscription-addon.entity';
@@ -8,8 +12,6 @@ import { SubscriptionAddonsRepository } from '../../../repositories/subscription
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
 import { AddonOfferingService } from '../../../services/addon-offering.service';
-import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
-import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import { INTERCONNECT_MODULE_KEY, INTERCONNECT_READ_ONLY_CODE } from '../constants/interconnect.constants';
 import type { InterconnectMemberEntity } from '../entities/interconnect-member.entity';
 import type { InterconnectNetworkEntity } from '../entities/interconnect-network.entity';

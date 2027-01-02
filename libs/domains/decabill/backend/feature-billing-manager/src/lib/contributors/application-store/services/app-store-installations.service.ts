@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { isOsImageCompatible } from '@forepath/decabill/backend/util-contributor-host';
 import {
   compareSemVer,
   entryEditability,
@@ -13,7 +14,6 @@ import { generateNameCandidate } from '@forepath/shared/backend/util-hostnames';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import { isOsImageCompatible } from '../../../utils/os-image.utils';
 import {
   ContainerSwarmModuleApi,
   type OwnedStackInfo,

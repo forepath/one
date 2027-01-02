@@ -1,0 +1,79 @@
+<fpc-lane-header class="update-manager-sidebar__header" flush>
+  <span fpcLaneHeaderTitle i18n="@@update-manager-listTitle">System updates</span>
+  <fpc-button-group fpcLaneHeaderActions size="sm" [ariaLabel]="systemActionsLabel">
+    <fpc-button
+      variant="primary"
+      iconOnly
+      [title]="labels.check"
+      [ariaLabel]="labels.check"
+      [disabled]="taskRunning() || !overview()"
+      [loading]="isPending('refresh:all')"
+      (clicked)="checkForUpdates()"
+      data-testid="update-manager-check-all"
+    >
+      <i class="bi bi-cloud-arrow-down" aria-hidden="true"></i>
+    </fpc-button>
+    <fpc-button
+      variant="secondary"
+      iconOnly
+      [title]="refreshLabel"
+      [ariaLabel]="refreshLabel"
+      [loading]="loading()"
+      (clicked)="refresh()"
+      data-testid="update-manager-refresh"
+    >
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-button-group>
+</fpc-lane-header>
+<fpc-list-search
+  class="update-manager-sidebar__list"
+  [(query)]="searchQuery"
+  [placeholder]="searchPlaceholder"
+  [ariaLabel]="searchPlaceholder"
+  data-testid="update-manager-search"
+>
+  @if (loading() && !overview()) {
+    <fpc-empty-state size="sm" loading data-testid="update-manager-loading" />
+  } @else if (overview() && groups().length === 0) {
+    <fpc-empty-state
+      size="sm"
+      icon="search"
+      message="Nothing matches the search."
+      i18n-message="@@update-manager-noMatches"
+    />
+  } @else if (overview()) {
+    @for (group of groups(); track group.type) {
+      <fpc-list-header [title]="group.title" [attr.data-testid]="'update-manager-group-' + group.type" />
+      @if (group.rows.length === 0) {
+        <p class="small text-body-secondary mb-0 px-3 py-2 border-bottom" i18n="@@update-manager-noManagers">
+          No supported package manager was found.
+        </p>
+      } @else {
+        <fpc-list [flush]="true">
+          @for (row of group.rows; track row.ref.type + ':' + row.ref.id) {
+            <fpc-list-item
+              nowrap
+              [clickable]="true"
+              [active]="isActive(row.ref)"
+              (selected)="opened.emit(row.ref)"
+              [count]="row.counter?.label ?? null"
+              [countTone]="row.counter?.tone ?? null"
+              [attr.data-testid]="'update-manager-row-' + row.ref.type"
+            >
+              <span fpcListItemTitle fpcTruncateTitle class="update-manager-sidebar__row-title">{{ row.title }}</span>
+              @if (row.meta) {
+                <span fpcListItemMeta fpcTruncateTitle class="update-manager-sidebar__row-meta">{{ row.meta }}</span>
+              }
+              <span fpcListItemActions class="d-flex align-items-center gap-2 small text-body-secondary">
+                @if (row.state; as state) {
+                  <fpc-badge [tone]="state.tone" [icon]="state.icon ?? null" iconOnly [label]="state.label" />
+                }
+              </span>
+            </fpc-list-item>
+          }
+        </fpc-list>
+      }
+    }
+  }
+</fpc-list-search>

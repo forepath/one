@@ -1,6 +1,6 @@
+import type { NodeExecResult } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable } from '@nestjs/common';
 
-import type { NodeExecResult } from '../../../services/node-execution.service';
 import type {
   ContainerManagerActionResponseDto,
   ContainerManagerContainerDto,

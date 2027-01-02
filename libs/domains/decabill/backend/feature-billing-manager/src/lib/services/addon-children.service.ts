@@ -1,3 +1,19 @@
+import {
+  type AddonSelectionRoot,
+  type ChildAddonLink,
+  childAddonLinksFromLists,
+  type ChildAddonLists,
+  type DeclaredChildAddon,
+  describeChildAddonGraphError,
+  expandAddonSelection,
+  type ExpandedAddonSelection,
+  findChildAddonGraphError,
+  MAX_CHILD_ADDON_DEPTH,
+  mergeChildAddonLinks,
+  normalizeChildAddonLists,
+  normalizeDeclaredChildAddons,
+  normalizeOsImagePatterns,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
 import { AddonEntity } from '../entities/addon.entity';
@@ -5,23 +21,7 @@ import { ScriptEntity } from '../entities/script.entity';
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { ScriptsRepository } from '../repositories/scripts.repository';
-import {
-  childAddonLinksFromLists,
-  describeChildAddonGraphError,
-  expandAddonSelection,
-  findChildAddonGraphError,
-  MAX_CHILD_ADDON_DEPTH,
-  mergeChildAddonLinks,
-  normalizeChildAddonLists,
-  normalizeDeclaredChildAddons,
-  type AddonSelectionRoot,
-  type ChildAddonLink,
-  type ChildAddonLists,
-  type DeclaredChildAddon,
-  type ExpandedAddonSelection,
-} from '../utils/addon-children.utils';
 import { normalizeRequiredModuleKeys } from '../utils/addon-runtime-guard.utils';
-import { normalizeOsImagePatterns } from '../utils/os-image.utils';
 import {
   parsePlanAllowedAddonIds,
   parsePlanMandatoryAddonIds,

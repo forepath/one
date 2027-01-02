@@ -1,4 +1,4 @@
-import type { DnsGrantAccess } from '../../../dns/constants/dns.constants';
+import type { DnsGrantAccess } from '@forepath/decabill/backend/util-contributor-host';
 
 /** Module key of the DNS Manager add-on (catalog add-ons with `implementationType: module` reference it). */
 export const DNS_MANAGER_MODULE_KEY = 'dns-manager';

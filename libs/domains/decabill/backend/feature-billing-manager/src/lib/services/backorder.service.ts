@@ -1,10 +1,23 @@
+import {
+  assertProviderAllowed,
+  CustomerCloudAccountMode,
+  fallbackServerTypeOf,
+  getProvisioningCredentials,
+  normalizeCustomerCloudAccountMode,
+  normalizeStoredProviderDefaults,
+  OS_IMAGE_CONFIG_KEY,
+  OS_IMAGE_PROVIDER_REF_CONFIG_KEY,
+  readRequestedOsImage,
+  resolvePlanAllowedProviders,
+  resolveProvisioningOsImageConfig,
+  resolveServiceTypeAllowedProviders,
+  stripOsImageFromRequestedConfig,
+  stripOsImageInternalKeysFromConfig,
+  stripProviderFromRequestedConfig,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
-import {
-  CustomerCloudAccountMode,
-  normalizeCustomerCloudAccountMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import type { BackorderResponseDto } from '../dto/backorder-response.dto';
 import { BackorderEntity, BackorderStatus } from '../entities/backorder.entity';
@@ -25,17 +38,7 @@ import {
   canonicalizeOrderServiceInConfig,
   provisioningServiceAllowlist,
 } from '../utils/integrated-stack-order.utils';
-import {
-  OS_IMAGE_CONFIG_KEY,
-  OS_IMAGE_PROVIDER_REF_CONFIG_KEY,
-  readRequestedOsImage,
-  resolveProvisioningOsImageConfig,
-  stripOsImageFromRequestedConfig,
-  stripOsImageInternalKeysFromConfig,
-} from '../utils/os-image.utils';
 import { isProviderUsable, resolveOrderProvider } from '../utils/provider-availability.utils';
-import { fallbackServerTypeOf } from '../utils/provider-defaults.utils';
-import { getProvisioningCredentials, normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveProviderInfrastructureConfig } from '../utils/provider-infrastructure-config.utils';
 import {
   mirrorGeographyInConfig,
@@ -45,12 +48,6 @@ import {
   stripGeographyByProviderFromConfig,
   stripGeographyFromRequestedConfig,
 } from '../utils/provider-location.utils';
-import {
-  assertProviderAllowed,
-  resolvePlanAllowedProviders,
-  resolveServiceTypeAllowedProviders,
-  stripProviderFromRequestedConfig,
-} from '../utils/provider-selection.utils';
 import {
   assertServerTypeAllowed,
   normalizeAllowedServerTypes,

@@ -1,9 +1,9 @@
+import type { DnsLabelMode } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import type { DnsLabelMode } from '../constants/dns.constants';
 import { ServicePlanDnsZoneEntity } from '../entities/service-plan-dns-zone.entity';
 
 /** Platform zones offered per plan (every query is tenant-filtered). */

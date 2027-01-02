@@ -1,4 +1,4 @@
-import { fallbackRegionOf, isRegionOfProvider } from './provider-defaults.utils';
+import { fallbackRegionOf, isRegionOfProvider } from '@forepath/decabill/backend/util-contributor-host';
 
 /**
  * Geography is modeled as `region` or (Hetzner only) `location` in config schemas.

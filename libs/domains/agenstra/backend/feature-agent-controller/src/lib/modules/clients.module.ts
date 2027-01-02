@@ -20,7 +20,7 @@ import {
   registerDynamicProviders,
 } from '@forepath/shared/backend/util-dynamic-provider-registry';
 import { FileStorageModule } from '@forepath/shared/backend/util-file-storage';
-import { RedisCacheModule, RedisCacheService } from '@forepath/shared/backend/util-redis-cache';
+import { RedisCacheModule } from '@forepath/shared/backend/util-redis-cache';
 import { forwardRef, Module } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -104,12 +104,6 @@ import { VncGateway } from '../gateways/vnc.gateway';
 import { ClientAgentMembershipInterceptor } from '../interceptors/client-agent-membership.interceptor';
 import { AgenstraInAppNotificationRegistrar } from '../notifications/agenstra-in-app-notification.registrar';
 import { DeploymentProviderRegistry } from '../providers/deployment/deployment-provider.registry';
-import { GitHubDeploymentProvider } from '../providers/deployment/github-deployment.provider';
-import { GitLabDeploymentProvider } from '../providers/deployment/gitlab-deployment.provider';
-import { JenkinsDeploymentProvider } from '../providers/deployment/jenkins-deployment.provider';
-import { CLOUD_SERVER_PROVIDERS, CloudServerProvider } from '../providers/provisioning/cloud-server.provider';
-import { DigitalOceanProvider } from '../providers/provisioning/digital-ocean.provider';
-import { HetznerProvider } from '../providers/provisioning/hetzner.provider';
 import { ProvisioningProviderFactory } from '../providers/provisioning-provider.factory';
 import { ProvisioningProvider } from '../providers/provisioning-provider.interface';
 import { AdminOverviewRepository } from '../repositories/admin-overview.repository';
@@ -296,9 +290,6 @@ import { StatisticsModule } from './statistics.module';
     AgenstraMetricsCollectorService,
     AdminOverviewRepository,
     AdminOverviewService,
-    GitHubDeploymentProvider,
-    GitLabDeploymentProvider,
-    JenkinsDeploymentProvider,
     DeploymentProviderRegistry,
     DeploymentConnectionsService,
     DeploymentWorkflowsService,
@@ -398,25 +389,11 @@ import { StatisticsModule } from './statistics.module';
     ProvisioningService,
     ProvisioningProviderFactory,
     ProvisioningReferencesRepository,
-    HetznerProvider,
-    DigitalOceanProvider,
     DynamicProviderLoaderService,
     StatisticsAgentSyncService,
     {
       provide: 'PROVISIONING_PROVIDERS',
-      useFactory: async (
-        factory: ProvisioningProviderFactory,
-        hetzner: HetznerProvider,
-        digitalOcean: DigitalOceanProvider,
-        redisCache: RedisCacheService,
-        dynamicLoader: DynamicProviderLoaderService,
-      ) => {
-        factory.registerProvider(hetzner);
-        factory.registerProvider(digitalOcean);
-        CLOUD_SERVER_PROVIDERS.forEach((definition) =>
-          factory.registerProvider(new CloudServerProvider(definition, redisCache)),
-        );
-
+      useFactory: async (factory: ProvisioningProviderFactory, dynamicLoader: DynamicProviderLoaderService) => {
         await registerDynamicProviders<ProvisioningProvider>({
           envKey: 'DYNAMIC_PROVISIONING_PROVIDERS',
           criticality: 'critical',
@@ -427,13 +404,7 @@ import { StatisticsModule } from './statistics.module';
 
         return factory;
       },
-      inject: [
-        ProvisioningProviderFactory,
-        HetznerProvider,
-        DigitalOceanProvider,
-        RedisCacheService,
-        DynamicProviderLoaderService,
-      ],
+      inject: [ProvisioningProviderFactory, DynamicProviderLoaderService],
     },
   ],
   exports: [

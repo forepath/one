@@ -1,6 +1,7 @@
 import { AGENT_GRAPH_LIMITS } from '@forepath/agenstra/shared/util-opencode-config';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 
+import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
 import type { AgentEntity } from '../entities/agent.entity';
 import { AgentProviderFactory } from '../providers/agent-provider.factory';
 import { DEFAULT_AGENT_WORKSPACE_ROOT, normalizeWorkspaceRoot } from '../utils/agent-file-path.utils';
@@ -58,7 +59,7 @@ export class AgentGraphCollectorService {
 
   workingDirectoryOf(agent: Pick<AgentEntity, 'agentType'>): string {
     try {
-      const basePath = this.providerFactory.getProvider(agent.agentType || 'opencode').getBasePath?.();
+      const basePath = this.providerFactory.getProvider(agent.agentType || DEFAULT_ASSISTANT_TYPE).getBasePath?.();
 
       return normalizeWorkspaceRoot(basePath || DEFAULT_AGENT_WORKSPACE_ROOT);
     } catch {

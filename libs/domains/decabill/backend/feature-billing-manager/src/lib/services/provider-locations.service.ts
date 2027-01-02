@@ -1,6 +1,5 @@
+import { ProviderLocationDto } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable } from '@nestjs/common';
-
-import { ProviderLocationDto } from '../dto/provider-location.dto';
 
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
 

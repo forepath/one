@@ -1,3 +1,8 @@
+import {
+  AccountingAccountRole as R,
+  TaxCodeKind,
+  type VatReturnDefinition,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { neutralizeCsvCell } from '@forepath/shared/backend/util-security';
 import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
 import { addDays, addMonths, endOfMonth } from '@forepath/shared/shared/util-iso-dates';
@@ -6,16 +11,13 @@ import { DataSource } from 'typeorm';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import {
-  AccountingAccountRole as R,
   JournalEntryKind,
   JournalLinkRole,
   JournalLinkType,
   JournalSourceType,
-  TaxCodeKind,
   VatBasis,
 } from '../constants/accounting.constants';
 import { AccountingVatReturnEntity } from '../entities/accounting-vat-return.entity';
-import type { VatReturnDefinition } from '../profiles/accounting-profile.types';
 
 import { AccountingChartService } from './accounting-chart.service';
 import { AccountingConfigService } from './accounting-config.service';

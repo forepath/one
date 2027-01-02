@@ -13,7 +13,7 @@ How the files look is in `patterns-backend`, where they belong in `areas` and `c
 2. **Table:** change the entity and add a migration to `src/migrations/` of the application.
 3. **Repository, service, controller**, each with its unit test.
 4. **Access:** name who may call the route, and check in the service whom the record belongs to (`access-and-saving`).
-5. **API description:** add paths and schemas to `openapi.yaml`, live messages to `asyncapi.yaml`. The MCP server builds its tools from it, so routes that must not be called by an AI are marked there with `x-mcp-access: none`.
+5. **API description:** add paths and schemas to `openapi.yaml`, live messages to `asyncapi.yaml`. An area or contributor has its own in `src/spec/`, the build merges them. The MCP server builds its tools from it, so routes that must not be called by an AI are marked there with `x-mcp-access: none`.
 6. **Settings, jobs, events:** see `constants-and-settings` and `queues-and-jobs`.
 7. **Documentation** in both languages.
 

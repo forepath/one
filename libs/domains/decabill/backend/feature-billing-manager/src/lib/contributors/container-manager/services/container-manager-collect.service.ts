@@ -1,8 +1,8 @@
+import type { ContributorJobContext } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { NodeExecutionService } from '../../../services/node-execution.service';
-import type { ContributorJobContext } from '../../../utils/contributor-job.types';
 import { DOCKER_CONTAINER_ID_PATTERN } from '../constants/container-manager.constants';
 import type { ContainerManagerContainersResponseDto } from '../dto/container-manager.dto';
 import { ContainerServicesRepository } from '../repositories/container-services.repository';

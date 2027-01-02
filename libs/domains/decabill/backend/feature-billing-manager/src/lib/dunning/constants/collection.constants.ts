@@ -1,3 +1,5 @@
+import { CollectionCaseOutcome } from '@forepath/decabill/backend/util-contributor-host';
+
 /** Built-in collection provider: case file for any agency, outcomes recorded by admins. */
 export const MANUAL_COLLECTION_PROVIDER = 'manual';
 export const DEFAULT_COLLECTION_PROVIDER = MANUAL_COLLECTION_PROVIDER;
@@ -14,17 +16,6 @@ export enum CollectionCaseStatus {
 }
 
 export const COLLECTION_CASE_STATUSES = Object.values(CollectionCaseStatus);
-
-export enum CollectionCaseOutcome {
-  /** The claim was collected in full. */
-  RECOVERED = 'recovered',
-  /** Part was collected; the rest was written off. */
-  PARTIALLY_RECOVERED = 'partially_recovered',
-  /** Nothing (more) could be collected; the open balance was written off. */
-  UNCOLLECTIBLE = 'uncollectible',
-  /** Withdrawn from the agency (e.g. settled directly, disputed, handed over by mistake). */
-  WITHDRAWN = 'withdrawn',
-}
 
 export const COLLECTION_CASE_OUTCOMES = Object.values(CollectionCaseOutcome);
 

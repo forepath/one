@@ -21,6 +21,9 @@
       "@forepath/shared/frontend/util-express-server": [
         "libs/domains/shared/frontend/util-express-server/src/index.ts"
       ],
+      "@forepath/shared/frontend/util-express-server/console-parts": [
+        "libs/domains/shared/frontend/util-express-server/src/console-parts.ts"
+      ],
       "@forepath/shared/frontend/util-express-server/docs-server": [
         "libs/domains/shared/frontend/util-express-server/src/lib/docs-server.ts"
       ],
@@ -168,6 +171,9 @@
       ],
       "@forepath/shared/backend/util-cloud-providers": [
         "libs/domains/shared/backend/util-cloud-providers/src/index.ts"
+      ],
+      "@forepath/shared/backend/util-cloud-providers/testing": [
+        "libs/domains/shared/backend/util-cloud-providers/src/testing.ts"
       ],
       "@forepath/shared/backend/util-provisioning-geography": [
         "libs/domains/shared/backend/util-provisioning-geography/src/index.ts"
@@ -329,6 +335,9 @@
       "@forepath/shared/shared/util-otel-core": [
         "libs/domains/shared/shared/util-otel-core/src/index.ts"
       ],
+      "@forepath/agenstra/backend/util-contributor-host": [
+        "libs/domains/agenstra/backend/util-contributor-host/src/index.ts"
+      ],
       "@forepath/agenstra/backend/util-microvm-bridge": [
         "libs/domains/agenstra/backend/util-microvm-bridge/src/index.ts"
       ],
@@ -392,6 +401,9 @@
       "@forepath/shared/shared/util-checkbox-tasks": [
         "libs/domains/shared/shared/util-checkbox-tasks/src/index.ts"
       ],
+      "@forepath/decabill/backend/list-included-addons": [
+        "libs/domains/decabill/backend/list-included-addons/src/index.ts"
+      ],
       "@forepath/decabill/backend/util-billing-access": [
         "libs/domains/decabill/backend/util-billing-access/src/index.ts"
       ],
@@ -436,6 +448,171 @@
       ],
       "@forepath/decabill/frontend/ui-line-items": [
         "libs/domains/decabill/frontend/ui-line-items/src/index.ts"
+      ],
+      "@forepath/shared/shared/util-contributor-contract": [
+        "libs/domains/shared/shared/util-contributor-contract/src/index.ts"
+      ],
+      "@forepath/shared/backend/util-contributors": [
+        "libs/domains/shared/backend/util-contributors/src/index.ts"
+      ],
+      "@forepath/shared/backend/util-contributor-packages": [
+        "libs/domains/shared/backend/util-contributor-packages/src/index.ts"
+      ],
+      "@forepath/decabill/backend/util-contributor-host": [
+        "libs/domains/decabill/backend/util-contributor-host/src/index.ts"
+      ],
+      "@forepath/aws": [
+        "libs/domains/shared/contributors/aws/backend/src/index.ts"
+      ],
+      "@forepath/azure": [
+        "libs/domains/shared/contributors/azure/backend/src/index.ts"
+      ],
+      "@forepath/vultr": [
+        "libs/domains/shared/contributors/vultr/backend/src/index.ts"
+      ],
+      "@forepath/linode": [
+        "libs/domains/shared/contributors/linode/backend/src/index.ts"
+      ],
+      "@forepath/dataforest": [
+        "libs/domains/shared/contributors/dataforest/backend/src/index.ts"
+      ],
+      "@decabill/dynadot": [
+        "libs/domains/decabill/contributors/dynadot/backend/src/index.ts"
+      ],
+      "@decabill/antivirus": [
+        "libs/domains/decabill/contributors/antivirus/backend/src/index.ts"
+      ],
+      "@decabill/antivirus-console": [
+        "libs/domains/decabill/contributors/antivirus/console/src/index.ts"
+      ],
+      "@forepath/shared/frontend/util-contributor-loader": [
+        "libs/domains/shared/frontend/util-contributor-loader/src/index.ts"
+      ],
+      "@forepath/shared/frontend/util-contributor-ui": [
+        "libs/domains/shared/frontend/util-contributor-ui/src/index.ts"
+      ],
+      "@forepath/decabill/frontend/util-contributor-host": [
+        "libs/domains/decabill/frontend/util-contributor-host/src/index.ts"
+      ],
+      "@forepath/packages-api": [
+        "libs/domains/shared/areas/packages/api/src/index.ts"
+      ],
+      "@forepath/packages": [
+        "libs/domains/shared/areas/packages/backend/src/index.ts"
+      ],
+      "@forepath/packages-console": [
+        "libs/domains/shared/areas/packages/console/src/index.ts"
+      ],
+      "@forepath/hetzner": [
+        "libs/domains/shared/contributors/hetzner/backend/src/index.ts"
+      ],
+      "@forepath/digital-ocean": [
+        "libs/domains/shared/contributors/digital-ocean/backend/src/index.ts"
+      ],
+      "@decabill/update-manager": [
+        "libs/domains/decabill/contributors/update-manager/backend/src/index.ts"
+      ],
+      "@decabill/update-manager-console": [
+        "libs/domains/decabill/contributors/update-manager/console/src/index.ts"
+      ],
+      "@decabill/accounting-de": [
+        "libs/domains/decabill/contributors/accounting-de/backend/src/index.ts"
+      ],
+      "@decabill/accounting-at": [
+        "libs/domains/decabill/contributors/accounting-at/backend/src/index.ts"
+      ],
+      "@decabill/accounting-fr": [
+        "libs/domains/decabill/contributors/accounting-fr/backend/src/index.ts"
+      ],
+      "@decabill/accounting-nl": [
+        "libs/domains/decabill/contributors/accounting-nl/backend/src/index.ts"
+      ],
+      "@decabill/accounting-be": [
+        "libs/domains/decabill/contributors/accounting-be/backend/src/index.ts"
+      ],
+      "@decabill/accounting-lu": [
+        "libs/domains/decabill/contributors/accounting-lu/backend/src/index.ts"
+      ],
+      "@decabill/accounting-es": [
+        "libs/domains/decabill/contributors/accounting-es/backend/src/index.ts"
+      ],
+      "@decabill/accounting-it": [
+        "libs/domains/decabill/contributors/accounting-it/backend/src/index.ts"
+      ],
+      "@decabill/accounting-ch": [
+        "libs/domains/decabill/contributors/accounting-ch/backend/src/index.ts"
+      ],
+      "@decabill/accounting-gb": [
+        "libs/domains/decabill/contributors/accounting-gb/backend/src/index.ts"
+      ],
+      "@decabill/dhl": [
+        "libs/domains/decabill/contributors/dhl/backend/src/index.ts"
+      ],
+      "@decabill/dpd": [
+        "libs/domains/decabill/contributors/dpd/backend/src/index.ts"
+      ],
+      "@decabill/gls": [
+        "libs/domains/decabill/contributors/gls/backend/src/index.ts"
+      ],
+      "@decabill/ups": [
+        "libs/domains/decabill/contributors/ups/backend/src/index.ts"
+      ],
+      "@decabill/hermes": [
+        "libs/domains/decabill/contributors/hermes/backend/src/index.ts"
+      ],
+      "@decabill/fedex": [
+        "libs/domains/decabill/contributors/fedex/backend/src/index.ts"
+      ],
+      "@decabill/deutsche-post": [
+        "libs/domains/decabill/contributors/deutsche-post/backend/src/index.ts"
+      ],
+      "@decabill/cloudflare": [
+        "libs/domains/decabill/contributors/cloudflare/backend/src/index.ts"
+      ],
+      "@decabill/cloudflare-registrar": [
+        "libs/domains/decabill/contributors/cloudflare-registrar/backend/src/index.ts"
+      ],
+      "@decabill/opensrs": [
+        "libs/domains/decabill/contributors/opensrs/backend/src/index.ts"
+      ],
+      "@decabill/resellerinterface": [
+        "libs/domains/decabill/contributors/resellerinterface/backend/src/index.ts"
+      ],
+      "@decabill/stripe": [
+        "libs/domains/decabill/contributors/stripe/backend/src/index.ts"
+      ],
+      "@decabill/pingen": [
+        "libs/domains/decabill/contributors/pingen/backend/src/index.ts"
+      ],
+      "@decabill/manual-collection": [
+        "libs/domains/decabill/contributors/manual-collection/backend/src/index.ts"
+      ],
+      "@decabill/agenstra-controller": [
+        "libs/domains/decabill/contributors/agenstra-controller/backend/src/index.ts"
+      ],
+      "@decabill/agenstra-manager": [
+        "libs/domains/decabill/contributors/agenstra-manager/backend/src/index.ts"
+      ],
+      "@decabill/decabill-billing": [
+        "libs/domains/decabill/contributors/decabill-billing/backend/src/index.ts"
+      ],
+      "@agenstra/github": [
+        "libs/domains/agenstra/contributors/github/backend/src/index.ts"
+      ],
+      "@agenstra/gitlab": [
+        "libs/domains/agenstra/contributors/gitlab/backend/src/index.ts"
+      ],
+      "@agenstra/jenkins": [
+        "libs/domains/agenstra/contributors/jenkins/backend/src/index.ts"
+      ],
+      "@agenstra/atlassian": [
+        "libs/domains/agenstra/contributors/atlassian/backend/src/index.ts"
+      ],
+      "@agenstra/opencode-manager": [
+        "libs/domains/agenstra/contributors/opencode/manager/src/index.ts"
+      ],
+      "@agenstra/message-filters-manager": [
+        "libs/domains/agenstra/contributors/message-filters/manager/src/index.ts"
       ]
     },
     "strict": false,

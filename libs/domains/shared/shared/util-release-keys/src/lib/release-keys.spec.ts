@@ -1,5 +1,6 @@
 import { releaseKeyId } from '@forepath/shared/shared/util-release-signing';
 
+import { CONTRIBUTOR_SIGNING_KEY_SECRET, CONTRIBUTOR_SIGNING_KEYS } from './constants/contributor-keys.constants';
 import {
   isReleaseProduct,
   RELEASE_PRODUCTS,
@@ -27,5 +28,13 @@ describe('release keys', () => {
 
       expect(new Set(ids).size).toBe(ids.length);
     }
+  });
+
+  it('never uses the key of a release for contributors', () => {
+    const releases = Object.values(RELEASE_SIGNING_KEYS).flat().map(releaseKeyId);
+
+    for (const pem of CONTRIBUTOR_SIGNING_KEYS) expect(releases).not.toContain(releaseKeyId(pem));
+
+    expect(Object.values(RELEASE_SIGNING_KEY_SECRETS)).not.toContain(CONTRIBUTOR_SIGNING_KEY_SECRET);
   });
 });

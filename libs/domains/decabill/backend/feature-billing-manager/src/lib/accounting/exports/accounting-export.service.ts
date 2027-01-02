@@ -1,5 +1,6 @@
 import { PassThrough } from 'stream';
 
+import type { AccountingExportKind } from '@forepath/decabill/backend/util-contributor-host';
 import { neutralizeCsvCell } from '@forepath/shared/backend/util-security';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ZipArchive } from 'archiver';
@@ -8,7 +9,6 @@ import { DataSource } from 'typeorm';
 import { create } from 'xmlbuilder2';
 
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import type { AccountingExportKind } from '../profiles/accounting-profile.types';
 import { AccountingConfigService } from '../services/accounting-config.service';
 import { AccountingReportsService, type TenantFilter } from '../services/accounting-reports.service';
 

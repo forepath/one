@@ -15,7 +15,7 @@ Der Billing Manager stellt alle Vorgänge zu Abrechnung, Abonnements, Rechnungen
 - **Im Swagger Editor ansehen**: [Im Swagger Editor öffnen](https://editor.swagger.io/?url=https://docs.decabill.com/spec/billing-manager/openapi.yaml)
 - **Herunterladen**: [openapi.yaml](/spec/billing-manager/openapi.yaml)
 
-Maßgebliche Quelle im Monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml`
+Maßgebliche Quelle im Monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml`. Bereiche und Contributors ergänzen eigene Dateien in `src/spec/`, der Build führt sie zusammen.
 
 Die HTTP-API umfasst:
 
@@ -121,7 +121,7 @@ Eine Authentifizierung mit statischem API-Schlüssel reicht für die Streams von
 - **In AsyncAPI Studio ansehen**: [In AsyncAPI Studio öffnen](https://studio.asyncapi.com/?url=https://docs.decabill.com/spec/billing-manager/asyncapi.yaml)
 - **Herunterladen**: [asyncapi.yaml](/spec/billing-manager/asyncapi.yaml)
 
-Maßgebliche Quelle im Monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml`
+Maßgebliche Quelle im Monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml`. Bereiche und Contributors ergänzen eigene Dateien in `src/spec/`, der Build führt sie zusammen.
 
 ### Dashboard-Status (`billing`)
 

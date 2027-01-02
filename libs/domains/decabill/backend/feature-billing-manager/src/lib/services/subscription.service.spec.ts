@@ -8,6 +8,7 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { registerTestClouds } from '../testing/clouds.testing';
 import { validateConfigSchema } from '../utils/config-validation.utils';
 import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
 
@@ -63,6 +64,8 @@ afterAll(() => {
 });
 
 describe('SubscriptionService', () => {
+  beforeAll(() => registerTestClouds());
+
   const controllerProvisioningDefaults = {
     provisioningOptions: [{ type: 'integrated', service: 'agenstra-controller' }],
   };

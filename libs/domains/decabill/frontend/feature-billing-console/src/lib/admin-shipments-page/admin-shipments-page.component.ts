@@ -18,6 +18,7 @@ import {
   type InventoryWithdrawalRequest,
   normalizeInventoryError,
   type Shipment,
+  type ShipmentCarrier,
   type ShipmentItem,
   type ShipmentStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
@@ -145,6 +146,7 @@ export class AdminShipmentsPageComponent implements OnInit {
   readonly loading = toSignal(this.facade.loading$, { initialValue: false });
   readonly error = toSignal(this.facade.error$, { initialValue: null as string | null });
   readonly summary = toSignal(this.facade.summary$, { initialValue: null });
+  readonly carriers = toSignal(this.facade.carriers$, { initialValue: [] as ShipmentCarrier[] });
   readonly mutating = toSignal(this.facade.mutating$, { initialValue: false });
   readonly mutationError = toSignal(this.facade.mutationError$, { initialValue: null as string | null });
 
@@ -491,6 +493,7 @@ export class AdminShipmentsPageComponent implements OnInit {
 
   private openCarrierDialog(shipment: Shipment, open: WritableSignal<boolean>): void {
     this.facade.clearError();
+    this.facade.loadCarriers();
     this.target.set(shipment);
     this.carrierForm.set(shipmentCarrierFormFrom(shipment));
     showModal(open);

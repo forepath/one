@@ -1,12 +1,12 @@
-import { ConflictException } from '@nestjs/common';
-
-import { SubscriptionStatus } from '../../../entities/subscription.entity';
 import {
   RegistrarError,
   type DomainRegistrarApi,
   type RegistrarContact,
   type RegistrarDomain,
-} from '../../shared/domain-registrar.types';
+} from '@forepath/decabill/backend/util-contributor-host';
+import { ConflictException } from '@nestjs/common';
+
+import { SubscriptionStatus } from '../../../entities/subscription.entity';
 import type { DomainOperationEntity } from '../entities/domain-operation.entity';
 import type { DomainEntity } from '../entities/domain.entity';
 

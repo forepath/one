@@ -1,4 +1,4 @@
-import { METER_COLLECT_USAGE_SOURCE } from '../dto/meter-collect.types';
+import { METER_COLLECT_USAGE_SOURCE } from '@forepath/decabill/backend/util-contributor-host';
 
 import { MeterCollectJobHandler } from './meter-collect.job-handler';
 

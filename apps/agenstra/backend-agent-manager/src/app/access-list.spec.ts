@@ -13,7 +13,7 @@ describe('access to the application', () => {
     Object.assign(process.env, ENVIRONMENT);
     const { AppModule } = await import('./app.module');
 
-    access = await collectAccess(AppModule);
+    access = await collectAccess(AppModule.register());
   }, 180_000);
 
   afterAll(() => {

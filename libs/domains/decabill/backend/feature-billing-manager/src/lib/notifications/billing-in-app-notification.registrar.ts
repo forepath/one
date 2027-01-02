@@ -1,9 +1,14 @@
 import { InAppNotificationRelayService, inAppUserRoom, runWithTenantId } from '@forepath/shared/backend';
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { RegistrationSet } from '@forepath/shared/backend/util-contributors';
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 
 import { BillingInAppAudienceService } from './billing-in-app-audience.service';
 import { BILLING_STAFF_ADMINS_ROOM } from './billing-in-app-notification.rooms';
-import { resolveBillingInAppNotification, resolvedBillingConditionKey } from './billing-in-app-notification.rules';
+import {
+  type BillingInAppNotificationRule,
+  resolveBillingInAppNotification,
+  resolvedBillingConditionKey,
+} from './billing-in-app-notification.rules';
 import type { BillingNotificationEventType } from './billing-notification.events';
 import { BillingNotificationPublisher } from './billing-notification.publisher';
 
@@ -34,6 +39,7 @@ export class BillingInAppNotificationRegistrar implements OnModuleInit, OnModule
     private readonly publisher: BillingNotificationPublisher,
     private readonly relay: InAppNotificationRelayService,
     private readonly audience: BillingInAppAudienceService,
+    @Optional() private readonly registrations?: RegistrationSet,
   ) {}
 
   onModuleInit(): void {
@@ -78,13 +84,14 @@ export class BillingInAppNotificationRegistrar implements OnModuleInit, OnModule
 
     // "Back to normal" events end their condition first: the stored problem notifications turn resolved (and read) for
     // all recipients, then the event itself is published as usual.
-    const resolvedKey = resolvedBillingConditionKey(type, data);
+    const declared = this.registrations?.event(type)?.notice as BillingInAppNotificationRule | undefined;
+    const resolvedKey = resolvedBillingConditionKey(type, data, declared);
 
     if (resolvedKey) {
       await this.relay.resolve(scopeKey, resolvedKey);
     }
 
-    const draft = resolveBillingInAppNotification(type, data);
+    const draft = resolveBillingInAppNotification(type, data, declared);
 
     if (!draft) {
       return;

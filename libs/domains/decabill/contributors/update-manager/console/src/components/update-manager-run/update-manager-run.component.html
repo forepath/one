@@ -1,0 +1,41 @@
+<fpc-panel-grid stretchLast [columns]="2">
+  @if (selectedRun(); as run) {
+    <fpc-panel [title]="title()" [span]="2" data-testid="update-manager-run">
+      <fpc-key-value-list [items]="facts()" [columns]="2">
+        <ng-template fpcKeyValue="status">
+          <span class="d-inline-flex align-items-center gap-2">
+            <fpc-badge size="sm" [tone]="state().tone">{{ state().label }}</fpc-badge>
+            @if (run.status === 'running') {
+              <fpc-spinner size="sm" />
+            }
+          </span>
+        </ng-template>
+      </fpc-key-value-list>
+    </fpc-panel>
+    <fpc-panel title="Output" i18n-title="@@update-manager-outputTitle" [span]="2" flush>
+      @if (loading() && !log()) {
+        <fpc-empty-state size="sm" loading />
+      } @else if (!log()) {
+        <fpc-empty-state
+          size="sm"
+          icon="terminal"
+          message="No output yet."
+          i18n-message="@@update-manager-noOutput"
+          data-testid="update-manager-no-output"
+        />
+      } @else {
+        <pre
+          #outputViewport
+          class="update-manager-run__logs mb-0"
+          tabindex="0"
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+          [attr.aria-label]="title()"
+          (scroll)="rememberScrollPosition($event)"
+          data-testid="update-manager-output"
+        >@for (line of lines(); track $index) {<span class="update-manager-run__log-line">@for (token of line; track $index) {<span [class]="'update-manager-run__log--' + token.kind">{{ token.text }}</span>}</span>}</pre>
+      }
+    </fpc-panel>
+  }
+</fpc-panel-grid>

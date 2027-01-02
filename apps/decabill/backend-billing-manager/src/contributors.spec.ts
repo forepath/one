@@ -1,0 +1,173 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { checkDecabillRegistrations } from '@forepath/decabill/backend';
+import {
+  integratedStack,
+  navigationEntry,
+  serviceConditions,
+  serviceTab,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { findWebhookEventCatalogViolations } from '@forepath/shared/backend';
+import { cloudProvider, type CloudProvider } from '@forepath/shared/backend/util-cloud-providers';
+
+import { CONTRIBUTORS } from './contributors';
+
+const CONSOLE_ENTRIES = join(__dirname, '../console-entries.txt');
+
+describe('CONTRIBUTORS', () => {
+  const set = checkDecabillRegistrations(CONTRIBUTORS);
+  const clouds = CONTRIBUTORS.flatMap(({ key, contributes = [] }) =>
+    contributes
+      .filter(({ type }) => type === cloudProvider.id)
+      .map(({ value }) => [key, value as CloudProvider] as const),
+  );
+
+  it('fit together', () => {
+    expect(set.leftOut).toEqual([]);
+    expect(set.contributors.map(({ key }) => key)).toEqual(CONTRIBUTORS.map(({ key }) => key));
+  });
+
+  // The console checks that it has a tab or page for each of them, see `contributor-uis.spec.ts` there.
+  it('announce the tabs and pages in console-entries.txt', () => {
+    const entries = [
+      ...set.contributions(serviceTab).map(({ registration, value }) => `tab ${registration.key} ${value.id}`),
+      ...set.contributions(navigationEntry).map(({ registration, value: { area, id } }) => {
+        return `page ${registration.key} ${area === 'admin' ? '/administration/extensions' : '/addons'}/${id}`;
+      }),
+    ].sort();
+
+    if (process.env.UPDATE_CONSOLE_ENTRIES === 'true' && !process.env.CI) {
+      writeFileSync(CONSOLE_ENTRIES, `${entries.join('\n')}\n`);
+    }
+
+    expect(entries).toEqual(
+      existsSync(CONSOLE_ENTRIES) ? readFileSync(CONSOLE_ENTRIES, 'utf8').trim().split('\n') : [],
+    );
+  });
+
+  it('keep the keys of the products, which plans store', () => {
+    expect(
+      set.contributions(integratedStack).map(({ value: { key, legacyKeys, legacyDefault } }) => ({
+        key,
+        legacyKeys,
+        legacyDefault,
+      })),
+    ).toEqual([
+      { key: 'agenstra-controller', legacyKeys: ['controller'], legacyDefault: true },
+      { key: 'agenstra-manager', legacyKeys: ['manager'] },
+      { key: 'decabill-billing' },
+    ]);
+  });
+
+  it('keep the names of their settings, which are stored at customers', () => {
+    expect(
+      set.settings.map(
+        ({ key, type, group, maxLength, defaultValue }) =>
+          `${group}: ${key} (${type})${maxLength ? ` up to ${maxLength}` : ''}${defaultValue ? ` default ${defaultValue}` : ''}`,
+      ),
+    ).toEqual([
+      'Hetzner: HETZNER_API_TOKEN (secret)',
+      'DigitalOcean: DIGITALOCEAN_API_TOKEN (secret)',
+      'Vultr: VULTR_API_KEY (secret)',
+      'Akamai (Linode): LINODE_API_TOKEN (secret)',
+      'AWS: AWS_PROVISIONING_ACCESS_KEY_ID (secret)',
+      'AWS: AWS_PROVISIONING_SECRET_ACCESS_KEY (secret)',
+      'Azure: AZURE_PROVISIONING_TENANT_ID (string) up to 64',
+      'Azure: AZURE_PROVISIONING_CLIENT_ID (string) up to 64',
+      'Azure: AZURE_PROVISIONING_CLIENT_SECRET (secret)',
+      'Azure: AZURE_PROVISIONING_SUBSCRIPTION_ID (string) up to 64',
+      'dataforest: DATAFOREST_API_TOKEN (secret)',
+      'dataforest: DATAFOREST_PROJECT_ID (string) up to 64',
+      'Cloudflare: CLOUDFLARE_API_TOKEN (secret)',
+      'Cloudflare: CLOUDFLARE_ACCOUNT_ID (string) up to 32',
+      'OpenSRS: OPENSRS_USERNAME (string) up to 128',
+      'OpenSRS: OPENSRS_API_KEY (secret)',
+      'OpenSRS: OPENSRS_SANDBOX (boolean) default false',
+      'Dynadot: DYNADOT_API_KEY (secret)',
+      'Dynadot: DYNADOT_API_SECRET (secret)',
+      'Dynadot: DYNADOT_SANDBOX (boolean) default false',
+      'ResellerInterface: RESELLERINTERFACE_USERNAME (string) up to 128',
+      'ResellerInterface: RESELLERINTERFACE_PASSWORD (secret)',
+      'ResellerInterface: RESELLERINTERFACE_SANDBOX (boolean) default false',
+      'Cloudflare Registrar: CLOUDFLARE_REGISTRAR_API_TOKEN (secret)',
+      'Cloudflare Registrar: CLOUDFLARE_REGISTRAR_ACCOUNT_ID (string) up to 32',
+      'Stripe: STRIPE_SECRET_KEY (secret)',
+      'Stripe: STRIPE_WEBHOOK_SECRET (secret)',
+      'Stripe: STRIPE_CHECKOUT_FRAUD_PROTECTION_ENABLED (boolean) default true',
+      'Pingen: PINGEN_ENVIRONMENT (enum) default production',
+      'Pingen: PINGEN_CLIENT_ID (string) up to 255',
+      'Pingen: PINGEN_CLIENT_SECRET (secret) up to 255',
+      'Pingen: PINGEN_ORGANISATION_ID (string) up to 36',
+      'Pingen: PINGEN_WEBHOOK_SIGNING_KEY (secret) up to 32',
+      'Pingen: PINGEN_DELIVERY_PRODUCT (enum) default cheap',
+      'Pingen: PINGEN_PRINT_MODE (enum) default simplex',
+      'Pingen: PINGEN_PRINT_SPECTRUM (enum) default grayscale',
+      'Antivirus: BILLING_ANTIVIRUS_COLLECT_INTERVAL (integer) default 300000',
+      'Antivirus: BILLING_ANTIVIRUS_COLLECT_CONCURRENCY (integer) default 3',
+      'Antivirus: BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS (integer) default 90',
+      'Antivirus: BILLING_ANTIVIRUS_DATABASE_MIRROR (url) up to 512',
+      'Updates: BILLING_UPDATE_MANAGER_CHECK_INTERVAL (integer) default 21600000',
+      'Updates: BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY (integer) default 3',
+      'Updates: BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS (integer) default 90',
+    ]);
+    expect([...new Set(set.settings.map(({ category, scope }) => `${category} (${scope})`))]).toEqual([
+      'providers_provisioning (global)',
+      'providers_dns (tenant)',
+      'providers_payment (global)',
+      'providers_postal (tenant)',
+      'addons_antivirus (tenant)',
+      'addons_update-manager (tenant)',
+    ]);
+  });
+
+  it('name the settings that need a restart', () => {
+    expect(set.settings.filter(({ restartRequired }) => restartRequired).map(({ key }) => key)).toEqual([
+      'STRIPE_SECRET_KEY',
+      'STRIPE_WEBHOOK_SECRET',
+      'BILLING_ANTIVIRUS_COLLECT_INTERVAL',
+      'BILLING_UPDATE_MANAGER_CHECK_INTERVAL',
+    ]);
+  });
+
+  it('keep the location and server type that orders without a choice get', () => {
+    expect(
+      clouds.map(([key, { defaults, currency }]) => `${key}: ${defaults.location} ${defaults.serverType} ${currency}`),
+    ).toEqual([
+      'hetzner: fsn1 cx11 EUR',
+      'digital-ocean: fra1 s-1vcpu-1gb USD',
+      'vultr: fra vc2-1c-1gb USD',
+      'linode: eu-central g6-nanode-1 USD',
+      'aws: eu-central-1 t3.micro USD',
+      'azure: germanywestcentral Standard_B2ats_v2 EUR',
+      'dataforest: fra01 entry-c1-m2-s20 EUR',
+    ]);
+  });
+
+  it('name their webhook events in the API description', () => {
+    const spec = readFileSync(
+      join(__dirname, '../../../../libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml'),
+      'utf8',
+    );
+    const [, documented] = /\n {4}DecabillWebhookEventType:\n([\s\S]*?)\n {4}\w+:/.exec(spec) ?? [];
+    const events = set.events.filter(({ webhook }) => webhook).map(({ type }) => type);
+
+    expect(events.length).toBeGreaterThan(0);
+    expect(events.filter((type) => !documented?.includes(`- ${type}\n`))).toEqual([]);
+    expect(findWebhookEventCatalogViolations(events)).toEqual({ invalid: [], duplicates: [] });
+  });
+
+  it('keep the names of their tasks, which hidden tasks refer to', () => {
+    expect(
+      set
+        .contributions(serviceConditions)
+        .flatMap(({ value }) => value.map(({ name, severity }) => `${name} ${severity}`)),
+    ).toEqual([
+      'antivirus_threats danger',
+      'antivirus_scanner_down danger',
+      'antivirus_signatures_outdated warning',
+      'reboot_required warning',
+      'security_updates_pending warning',
+    ]);
+  });
+});

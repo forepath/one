@@ -1,7 +1,10 @@
+import type {
+  AddonMetricsContext,
+  AlertDatasetDescriptor,
+  AlertDatasetProvider,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable } from '@nestjs/common';
 
-import type { AlertDatasetDescriptor, AlertDatasetProvider } from '../../../metrics/alert-rules.types';
-import type { AddonMetricsContext } from '../../../services/addon-module-registry.service';
 import { ContainerStatsSamplesRepository } from '../repositories/container-stats-samples.repository';
 import { stableContainerName } from '../utils/container-swarm-state.utils';
 

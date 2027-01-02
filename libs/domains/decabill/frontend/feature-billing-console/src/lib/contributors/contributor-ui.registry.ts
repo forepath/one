@@ -17,6 +17,7 @@ import type {
   ContributorPage,
   ContributorPageTab,
   ContributorUiModule,
+  LazyServiceTab,
   OfferPlanFieldsComponent,
   OrderPlanFields,
   ServiceDetailTabComponent,
@@ -38,6 +39,11 @@ export function collectContributorTabComponents(
   }
 
   return registry;
+}
+
+/** Tabs of contributor libraries by tab id (first module wins). They are loaded when they are opened. */
+export function collectContributorLazyTabs(modules: readonly ContributorUiModule[]): Record<string, LazyServiceTab> {
+  return Object.assign({}, ...[...modules].reverse().map((module) => module.lazyTabs ?? {}));
 }
 
 /** Localized service tab names by tab id (first module wins). Call after the locale is loaded. */

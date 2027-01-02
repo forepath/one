@@ -17,7 +17,7 @@ jest.mock('@forepath/decabill/frontend/util-configuration', () => {
 
 const mockFeatureRoutes = [{ path: 'feature-billing-console-marker' }];
 
-jest.mock('./app.routes', () => ({ appRoutes: mockFeatureRoutes }));
+jest.mock('./app.routes', () => ({ loadAppRoutes: async () => mockFeatureRoutes }));
 
 describe('appConfig (billing console, production build)', () => {
   beforeEach(() => {
@@ -30,7 +30,9 @@ describe('appConfig (billing console, production build)', () => {
     expect(routes.map((route) => route.path)).toEqual(['', 'de', 'en']);
 
     for (const route of routes) {
-      await expect((route.loadChildren as () => Promise<Route[]>)()).resolves.toBe(mockFeatureRoutes);
+      await expect(TestBed.runInInjectionContext(route.loadChildren as () => Promise<Route[]>)).resolves.toBe(
+        mockFeatureRoutes,
+      );
     }
   });
 

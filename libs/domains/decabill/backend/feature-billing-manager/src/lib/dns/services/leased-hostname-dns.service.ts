@@ -1,12 +1,14 @@
+import {
+  DEFAULT_DNS_PROVIDER,
+  type DnsProvider,
+  normalizeZoneName,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { isValidSubdomainHostname } from '@forepath/shared/backend/util-hostnames';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { DEFAULT_DNS_PROVIDER } from '../constants/dns.constants';
 import type { DnsZoneEntity } from '../entities/dns-zone.entity';
 import { DnsProviderFactory } from '../providers/dns-provider.factory';
-import type { DnsProvider } from '../providers/dns-provider.interface';
 import { DnsZonesRepository } from '../repositories/dns-zones.repository';
-import { normalizeZoneName } from '../utils/dns-name.utils';
 
 import { LEGACY_DEFAULT_BASE_DOMAIN } from './service-hostname-dns.service';
 

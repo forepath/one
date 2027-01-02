@@ -1,5 +1,6 @@
 import { randomBytes } from 'crypto';
 
+import { isTicketAutomationResumeSessionSuffix } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   parseAgentTaskIdFromResumeSessionSuffix,
   type AgentDeploymentActionResponse,
@@ -18,7 +19,6 @@ import {
   AGENT_CONTEXT_DEPLOYMENT_REQUEST_ID_PREFIX,
   AGENT_CONTEXT_MAX_DEPLOYMENT_ACTIONS_PER_TICKET,
 } from '../constants/agent-context.constants';
-import { isTicketAutomationResumeSessionSuffix } from '../constants/chat-session.constants';
 import type { AgentContextTicketRecord } from '../types/agent-context.types';
 
 import type { AgentContextAccessReply } from './agent-context-access.service';

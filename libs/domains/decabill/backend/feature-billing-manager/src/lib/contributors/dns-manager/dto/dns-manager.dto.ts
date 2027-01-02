@@ -1,11 +1,10 @@
-import { IsBoolean, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
-
 import {
   DNS_GRANT_ACCESS_MODES,
   DNS_RECORD_CONTENT_MAX_LENGTH,
   DNS_RECORD_TTL_MAX,
   type DnsGrantAccess,
-} from '../../../dns/constants/dns.constants';
+} from '@forepath/decabill/backend/util-contributor-host';
+import { IsBoolean, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 /** Customer: claim a subdomain of a plan-offered zone (`label` omitted or `generate`: generated). */
 export class ClaimDnsSubdomainDto {

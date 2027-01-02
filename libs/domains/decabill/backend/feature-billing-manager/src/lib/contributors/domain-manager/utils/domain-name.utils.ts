@@ -1,6 +1,6 @@
 import { domainToUnicode } from 'node:url';
 
-import { normalizeZoneName } from '../../../dns/utils/dns-name.utils';
+import { normalizeZoneName } from '@forepath/decabill/backend/util-contributor-host';
 
 export { normalizeZoneName as normalizeDomainName };
 

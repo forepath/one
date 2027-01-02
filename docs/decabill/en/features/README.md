@@ -326,6 +326,14 @@ Toasts for results and live events, kept in a notification center behind the bel
 
 Admin read-only virtual tree of invoice, supplier, and DATEV files with per-tenant and unified views gated by `TENANTS_ALLOW_GLOBAL_VIEWS`.
 
+### [Packages](./packages.md)
+
+Check additional packages before they run inside the application, and confirm those without a trusted signature.
+
+### [Building packages](./building-packages.md)
+
+How developers write a package: one description, the rules, and how the package is created.
+
 ### [Queues](./queues.md)
 
 State of background jobs, schedules and services (administrators)

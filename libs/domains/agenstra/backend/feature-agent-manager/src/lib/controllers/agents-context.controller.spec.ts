@@ -1,3 +1,4 @@
+import type { AgentObservedEvent } from '@forepath/agenstra/backend/util-contributor-host';
 import { IS_PUBLIC_KEY } from '@forepath/identity/backend';
 import { BadRequestException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 
@@ -203,32 +204,18 @@ describe('AgentsContextController', () => {
     let toolCalls: AgentToolCallsService;
     let guarded: AgentsContextController;
     let autoTicket: string;
-    const event = (type: string, payload: Record<string, unknown>) => ({ type, properties: payload });
     const platformTurn = () => {
-      toolCalls.observe(agentId, event('message.updated', { info: { id: 'm-root', sessionID: 's', role: 'user' } }));
-      toolCalls.observe(
-        agentId,
-        event('message.part.updated', {
-          part: { id: 't', messageID: 'm-root', sessionID: 's', type: 'text', text: `Context ticket: ${autoTicket}` },
-        }),
-      );
-      toolCalls.observe(
-        agentId,
-        event('message.updated', { info: { id: 'm-answer', sessionID: 's', role: 'assistant', parentID: 'm-root' } }),
-      );
-    };
-    const toolCall = (callID: string, tool: string, input: Record<string, unknown>) =>
-      event('message.part.updated', {
-        part: {
-          id: callID,
-          messageID: 'm-answer',
-          callID,
-          sessionID: 's',
-          type: 'tool',
-          tool,
-          state: { status: 'running', input },
-        },
+      toolCalls.observe(agentId, { type: 'message', message: { id: 'm-root', sessionId: 's', role: 'user' } });
+      toolCalls.observe(agentId, { type: 'text', messageId: 'm-root', text: `Context ticket: ${autoTicket}` });
+      toolCalls.observe(agentId, {
+        type: 'message',
+        message: { id: 'm-answer', sessionId: 's', role: 'assistant', parentId: 'm-root' },
       });
+    };
+    const toolCall = (callId: string, tool: string, input: Record<string, unknown>): AgentObservedEvent => ({
+      type: 'toolCall',
+      call: { callId, messageId: 'm-answer', sessionId: 's', tool, running: true, input },
+    });
 
     beforeEach(() => {
       toolCalls = new AgentToolCallsService();

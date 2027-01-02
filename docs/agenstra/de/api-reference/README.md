@@ -15,7 +15,7 @@ Der Agent Controller ist die zentrale Steuerungsebene für mehrere verteilte Age
 - **Im Swagger Editor ansehen**: [Im Swagger Editor öffnen](https://editor.swagger.io/?url=https://docs.agenstra.com/spec/agent-controller/openapi.yaml)
 - **Herunterladen**: [openapi.yaml](/spec/agent-controller/openapi.yaml)
 
-Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml`
+Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml`. Bereiche und Contributors ergänzen eigene Dateien in `src/spec/`, der Build führt sie zusammen.
 
 Die HTTP-API des Agent Controllers bietet:
 
@@ -69,7 +69,7 @@ OpenAPI dokumentiert auch zusammengesetzte Schnittstellen ohne Controller in `fe
 - **In AsyncAPI Studio ansehen**: [In AsyncAPI Studio öffnen](https://studio.asyncapi.com/?url=https://docs.agenstra.com/spec/agent-controller/asyncapi.yaml)
 - **Herunterladen**: [asyncapi.yaml](/spec/agent-controller/asyncapi.yaml)
 
-Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml`
+Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml`. Bereiche und Contributors ergänzen eigene Dateien in `src/spec/`, der Build führt sie zusammen.
 
 Das WebSocket-Gateway des Agent Controllers bietet:
 
@@ -89,7 +89,7 @@ Der Agent Manager verwaltet den Lebenszyklus der Agenten und die Ausführung in 
 - **Im Swagger Editor ansehen**: [Im Swagger Editor öffnen](https://editor.swagger.io/?url=https://docs.agenstra.com/spec/agent-manager/openapi.yaml)
 - **Herunterladen**: [openapi.yaml](/spec/agent-manager/openapi.yaml)
 
-Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml`
+Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/openapi.yaml`. Bereiche und Contributors ergänzen eigene Dateien in `src/spec/`, der Build führt sie zusammen.
 
 Die HTTP-API des Agent Managers bietet:
 
@@ -114,7 +114,7 @@ Die HTTP-API des Agent Managers bietet:
 - **In AsyncAPI Studio ansehen**: [In AsyncAPI Studio öffnen](https://studio.asyncapi.com/?url=https://docs.agenstra.com/spec/agent-manager/asyncapi.yaml)
 - **Herunterladen**: [asyncapi.yaml](/spec/agent-manager/asyncapi.yaml)
 
-Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/asyncapi.yaml`
+Maßgebliche Quelle im Monorepo: `libs/domains/agenstra/backend/feature-agent-manager/spec/asyncapi.yaml`. Bereiche und Contributors ergänzen eigene Dateien in `src/spec/`, der Build führt sie zusammen.
 
 Das WebSocket-Gateway des Agent Managers bietet:
 

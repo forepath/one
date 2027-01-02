@@ -681,4 +681,9 @@ export class AgentEgressService {
       },
     };
   }
+
+  /** The same for callers that only know the environment. */
+  async describeAgent(agentId: string): Promise<AgentEgressStatusDto> {
+    return await this.describe(await this.agentsRepository.findByIdOrThrow(agentId));
+  }
 }

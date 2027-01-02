@@ -1,9 +1,10 @@
+import type { AgentProvider } from '@forepath/agenstra/backend/util-contributor-host';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
-import { AgentProvider } from './agent-provider.interface';
+import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
 
 /**
- * Factory for the OpenCode agent provider (sole supported harness).
+ * The assistants that environments can use. Contributors add them.
  */
 @Injectable()
 export class AgentProviderFactory {
@@ -11,7 +12,7 @@ export class AgentProviderFactory {
   private readonly providers = new Map<string, AgentProvider>();
 
   /**
-   * Register an agent provider (OpenCode only in production).
+   * Register an agent provider.
    * @param provider - The agent provider implementation to register
    */
   registerProvider(provider: AgentProvider): void {
@@ -26,14 +27,14 @@ export class AgentProviderFactory {
   }
 
   /**
-   * Get an agent provider by type (defaults / resolves OpenCode).
+   * Get an agent provider by type (unknown types get the default one).
    * @param type - The agent type identifier
    * @returns The agent provider instance
    * @throws BadRequestException if provider is not found
    */
   getProvider(type: string): AgentProvider {
-    const resolvedType = type || 'opencode';
-    const provider = this.providers.get(resolvedType) ?? this.providers.get('opencode');
+    const resolvedType = type || DEFAULT_ASSISTANT_TYPE;
+    const provider = this.providers.get(resolvedType) ?? this.providers.get(DEFAULT_ASSISTANT_TYPE);
 
     if (!provider) {
       const availableTypes = Array.from(this.providers.keys()).join(', ');
@@ -52,7 +53,7 @@ export class AgentProviderFactory {
    * @returns True if provider is registered, false otherwise
    */
   hasProvider(type: string): boolean {
-    return this.providers.has(type) || (type !== 'opencode' && this.providers.has('opencode'));
+    return this.providers.has(type) || (type !== DEFAULT_ASSISTANT_TYPE && this.providers.has(DEFAULT_ASSISTANT_TYPE));
   }
 
   /**

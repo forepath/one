@@ -1,3 +1,9 @@
+import {
+  CUSTOMER_CLOUD_ACCOUNT_MODES,
+  CUSTOMER_CLOUD_PRICING_MODES,
+  CustomerCloudAccountMode,
+  CustomerCloudPricingMode,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Type } from 'class-transformer';
 import {
@@ -20,12 +26,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import {
-  CUSTOMER_CLOUD_ACCOUNT_MODES,
-  CUSTOMER_CLOUD_PRICING_MODES,
-  CustomerCloudAccountMode,
-  CustomerCloudPricingMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { ORDER_HANDLINGS, OrderHandling } from '../shop/constants/shop.constants';

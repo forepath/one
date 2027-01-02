@@ -1,7 +1,6 @@
 import { Public, UserRole, UsersRoles } from '@forepath/identity/backend';
+import { RequireInteractiveSession, RequireScopes } from '@forepath/shared/backend/util-access';
 import { Controller, Get, Post } from '@nestjs/common';
-
-import { RequireInteractiveSession, RequireScopes } from '../decorators/require-scopes.decorator';
 
 import { auditPatRouteScopes, collectControllerClasses } from './audit-pat-route-scopes';
 

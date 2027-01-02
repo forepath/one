@@ -1,0 +1,571 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template" target-language="de">
+    <body>
+      <trans-unit id="antivirus-cancelScan" datatype="html">
+        <source>Stop scan</source>
+        <target>Scan stoppen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-cancelScanText" datatype="html">
+        <source>The scan stops right away; files scanned so far are not reported.</source>
+        <target>Der Scan endet sofort; bisher gescannte Dateien werden nicht gemeldet.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-checksError" datatype="html">
+        <source>Enter a whole number from 1 to 50.</source>
+        <target>Geben Sie eine ganze Zahl von 1 bis 50 ein.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-checksHint" datatype="html">
+        <source>1 to 50. The official mirror allows up to 24.</source>
+        <target>1 bis 50. Der offizielle Mirror erlaubt bis zu 24.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-checksLabel" datatype="html">
+        <source>Signature checks per day</source>
+        <target>Signaturprüfungen pro Tag</target>
+      </trans-unit>
+      <trans-unit id="antivirus-closeSidebar" datatype="html">
+        <source>Close overview panel</source>
+        <target>Übersicht schließen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-databaseMeta" datatype="html">
+        <source>Version <x id="INTERPOLATION" equiv-text="{{ db.version ?? '-' }}"/>, built <x id="INTERPOLATION_1" equiv-text="{{ db.buildTime ?? '-' }}"/></source>
+        <target>Version <x id="INTERPOLATION" equiv-text="{{ db.version ?? '-' }}"/>, erstellt <x id="INTERPOLATION_1" equiv-text="{{ db.buildTime ?? '-' }}"/></target>
+      </trans-unit>
+      <trans-unit id="antivirus-databasesTitle" datatype="html">
+        <source>Signature databases</source>
+        <target>Signaturdatenbanken</target>
+      </trans-unit>
+      <trans-unit id="antivirus-deleteFile" datatype="html">
+        <source>Delete file</source>
+        <target>Datei löschen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-deleteFileText" datatype="html">
+        <source><x id="path" equiv-text="${finding.path}"/> is deleted from the server. This cannot be undone.</source>
+        <target><x id="path" equiv-text="${finding.path}"/> wird vom Server gelöscht. Das lässt sich nicht rückgängig machen.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-deleteQuarantinedText" datatype="html">
+        <source><x id="path" equiv-text="${entry.path}"/> is deleted from the quarantine. This cannot be undone.</source>
+        <target><x id="path" equiv-text="${entry.path}"/> wird aus der Quarantäne gelöscht. Das lässt sich nicht rückgängig machen.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-factEngine" datatype="html">
+        <source>ClamAV version</source>
+        <target>ClamAV-Version</target>
+      </trans-unit>
+      <trans-unit id="antivirus-factFinishedAt" datatype="html">
+        <source>Finished</source>
+        <target>Beendet</target>
+      </trans-unit>
+      <trans-unit id="antivirus-factInfectedFiles" datatype="html">
+        <source>Infected files</source>
+        <target>Infizierte Dateien</target>
+      </trans-unit>
+      <trans-unit id="antivirus-factKind" datatype="html">
+        <source>Trigger</source>
+        <target>Auslöser</target>
+      </trans-unit>
+      <trans-unit id="antivirus-factMemory" datatype="html">
+        <source>Server memory</source>
+        <target>Arbeitsspeicher des Servers</target>
+      </trans-unit>
+      <trans-unit id="antivirus-factScannedFiles" datatype="html">
+        <source>Scanned files</source>
+        <target>Gescannte Dateien</target>
+      </trans-unit>
+      <trans-unit id="antivirus-factScanner" datatype="html">
+        <source>Scanner</source>
+        <target>Scanner</target>
+      </trans-unit>
+      <trans-unit id="antivirus-factSignatures" datatype="html">
+        <source>Signatures</source>
+        <target>Signaturen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-factStartedAt" datatype="html">
+        <source>Started</source>
+        <target>Gestartet</target>
+      </trans-unit>
+      <trans-unit id="antivirus-factTarget" datatype="html">
+        <source>Target</source>
+        <target>Ziel</target>
+      </trans-unit>
+      <trans-unit id="antivirus-factUpdated" datatype="html">
+        <source>Last signature update</source>
+        <target>Letzte Signaturaktualisierung</target>
+      </trans-unit>
+      <trans-unit id="antivirus-factUpdater" datatype="html">
+        <source>Automatic updates</source>
+        <target>Automatische Aktualisierung</target>
+      </trans-unit>
+      <trans-unit id="antivirus-findingActionsAria" datatype="html">
+        <source>Finding actions</source>
+        <target>Aktionen für den Fund</target>
+      </trans-unit>
+      <trans-unit id="antivirus-findingDeleted" datatype="html">
+        <source>Deleted</source>
+        <target>Gelöscht</target>
+      </trans-unit>
+      <trans-unit id="antivirus-findingDetected" datatype="html">
+        <source>Detected</source>
+        <target>Gefunden</target>
+      </trans-unit>
+      <trans-unit id="antivirus-findingMissing" datatype="html">
+        <source>File gone</source>
+        <target>Datei weg</target>
+      </trans-unit>
+      <trans-unit id="antivirus-findingQuarantined" datatype="html">
+        <source>Quarantined</source>
+        <target>In Quarantäne</target>
+      </trans-unit>
+      <trans-unit id="antivirus-findingsPending" datatype="html">
+        <source>Findings appear once the scan is finished.</source>
+        <target>Funde erscheinen, sobald der Scan beendet ist.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-findingsTitle" datatype="html">
+        <source>Findings</source>
+        <target>Funde</target>
+      </trans-unit>
+      <trans-unit id="antivirus-findingsTruncated" datatype="html">
+        <source>Only the first 500 findings are listed.</source>
+        <target>Nur die ersten 500 Funde werden aufgelistet.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-frequencyDaily" datatype="html">
+        <source>Daily</source>
+        <target>Täglich</target>
+      </trans-unit>
+      <trans-unit id="antivirus-frequencyLabel" datatype="html">
+        <source>Frequency</source>
+        <target>Häufigkeit</target>
+      </trans-unit>
+      <trans-unit id="antivirus-frequencyWeekly" datatype="html">
+        <source>Weekly</source>
+        <target>Wöchentlich</target>
+      </trans-unit>
+      <trans-unit id="antivirus-fullScanHint" datatype="html">
+        <source>Scans every file except /proc, /sys, /dev and /run. Large servers can take hours; the scan runs on the server and continues when you leave this page.</source>
+        <target>Scannt alle Dateien außer /proc, /sys, /dev und /run. Große Server können Stunden brauchen; der Scan läuft auf dem Server und läuft weiter, wenn Sie diese Seite verlassen.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-groupQuarantine" datatype="html">
+        <source>Quarantine</source>
+        <target>Quarantäne</target>
+      </trans-unit>
+      <trans-unit id="antivirus-groupScans" datatype="html">
+        <source>Scans</source>
+        <target>Scans</target>
+      </trans-unit>
+      <trans-unit id="antivirus-groupSchedule" datatype="html">
+        <source>Schedule</source>
+        <target>Zeitplan</target>
+      </trans-unit>
+      <trans-unit id="antivirus-groupStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="antivirus-headerActionsAria" datatype="html">
+        <source>Antivirus actions</source>
+        <target>Antivirus-Aktionen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-install" datatype="html">
+        <source>Install ClamAV</source>
+        <target>ClamAV installieren</target>
+      </trans-unit>
+      <trans-unit id="antivirus-installing" datatype="html">
+        <source>Installing ClamAV. This can take a few minutes; the status refreshes on its own.</source>
+        <target>ClamAV wird installiert. Das kann einige Minuten dauern; der Status aktualisiert sich von selbst.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-kindManual" datatype="html">
+        <source>Manually</source>
+        <target>Manuell</target>
+      </trans-unit>
+      <trans-unit id="antivirus-kindScheduled" datatype="html">
+        <source>Scheduled</source>
+        <target>Geplant</target>
+      </trans-unit>
+      <trans-unit id="antivirus-memoryHint" datatype="html">
+        <source>The resident scanner keeps about 1.2 GB of signatures in memory: on servers with less than 3 GB, scan on demand.</source>
+        <target>Der residente Scanner hält etwa 1,2 GB Signaturen im Speicher: Auf Servern mit weniger als 3 GB scannen Sie besser auf Abruf.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-name" datatype="html">
+        <source>Antivirus</source>
+        <target>Antivirus</target>
+      </trans-unit>
+      <trans-unit id="antivirus-newScan" datatype="html">
+        <source>Start scan</source>
+        <target>Scan starten</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noDatabases" datatype="html">
+        <source>No signatures were downloaded yet. Update the signatures to start scanning.</source>
+        <target>Es wurden noch keine Signaturen geladen. Aktualisieren Sie die Signaturen, um scannen zu können.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noFindings" datatype="html">
+        <source>No infected files found.</source>
+        <target>Keine infizierten Dateien gefunden.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noMatches" datatype="html">
+        <source>Nothing matches the search.</source>
+        <target>Nichts passt zur Suche.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noOutput" datatype="html">
+        <source>No output yet.</source>
+        <target>Noch keine Ausgabe.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noScans" datatype="html">
+        <source>No scans yet.</source>
+        <target>Noch keine Scans.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-notInstalled" datatype="html">
+        <source>ClamAV is not installed on this server.</source>
+        <target>ClamAV ist auf diesem Server nicht installiert.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeDaemonInactiveMessage" datatype="html">
+        <source>The resident virus scanner (clamd) is no longer running.</source>
+        <target>Der residente Virenscanner (clamd) läuft nicht mehr.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeDaemonInactiveTitle" datatype="html">
+        <source>Virus scanner stopped</source>
+        <target>Virenscanner gestoppt</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeDaemonResolvedMessage" datatype="html">
+        <source>The resident virus scanner (clamd) is running again.</source>
+        <target>Der residente Virenscanner (clamd) läuft wieder.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeDaemonResolvedTitle" datatype="html">
+        <source>Virus scanner running again</source>
+        <target>Virenscanner läuft wieder</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeScanCompletedMessage" datatype="html">
+        <source>The antivirus scan checked <x id="count" equiv-text="notificationNumberParam(event, &#x27;scannedFiles&#x27;)"/> files.</source>
+        <target>Der Virenscan hat <x id="count" equiv-text="notificationNumberParam(event, &#x27;scannedFiles&#x27;)"/> Dateien geprüft.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeScanCompletedTitle" datatype="html">
+        <source>Scan completed</source>
+        <target>Scan abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeScanFailedMessage" datatype="html">
+        <source>An antivirus scan could not be completed.</source>
+        <target>Ein Virenscan konnte nicht abgeschlossen werden.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeScanFailedTitle" datatype="html">
+        <source>Scan failed</source>
+        <target>Scan fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeSignaturesOutdatedMessage" datatype="html">
+        <source>The virus signatures are older than three days.</source>
+        <target>Die Virensignaturen sind älter als drei Tage.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeSignaturesOutdatedTitle" datatype="html">
+        <source>Virus signatures outdated</source>
+        <target>Virensignaturen veraltet</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeSignaturesResolvedMessage" datatype="html">
+        <source>The virus signatures are up to date again.</source>
+        <target>Die Virensignaturen sind wieder aktuell.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeSignaturesResolvedTitle" datatype="html">
+        <source>Virus signatures up to date</source>
+        <target>Virensignaturen aktuell</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeThreatMessage" datatype="html">
+        <source>The antivirus scan found <x id="count" equiv-text="notificationNumberParam(event, &#x27;infectedFiles&#x27;)"/> infected files.</source>
+        <target>Der Virenscan hat <x id="count" equiv-text="notificationNumberParam(event, &#x27;infectedFiles&#x27;)"/> infizierte Dateien gefunden.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeThreatTitle" datatype="html">
+        <source>Threat detected</source>
+        <target>Bedrohung erkannt</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeThreatsResolvedMessage" datatype="html">
+        <source>No open threats remain on this server.</source>
+        <target>Auf diesem Server sind keine offenen Bedrohungen mehr vorhanden.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-noticeThreatsResolvedTitle" datatype="html">
+        <source>Threats handled</source>
+        <target>Bedrohungen behandelt</target>
+      </trans-unit>
+      <trans-unit id="antivirus-outputTitle" datatype="html">
+        <source>Scanner output</source>
+        <target>Scanner-Ausgabe</target>
+      </trans-unit>
+      <trans-unit id="antivirus-pathsInvalid" datatype="html">
+        <source>Absolute paths only (starting with /), without spaces, . or .. segments.</source>
+        <target>Nur absolute Pfade (beginnend mit /), ohne Leerzeichen, .- oder ..-Segmente.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-pathsLabel" datatype="html">
+        <source>Folders (one per line)</source>
+        <target>Ordner (einer pro Zeile)</target>
+      </trans-unit>
+      <trans-unit id="antivirus-pathsTooMany" datatype="html">
+        <source>At most 16 paths.</source>
+        <target>Höchstens 16 Pfade.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-quarantine" datatype="html">
+        <source>Move to quarantine</source>
+        <target>In Quarantäne verschieben</target>
+      </trans-unit>
+      <trans-unit id="antivirus-quarantineEmpty" datatype="html">
+        <source>The quarantine is empty.</source>
+        <target>Die Quarantäne ist leer.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-quarantineHint" datatype="html">
+        <source>Files here cannot run; restore only what you are sure is safe.</source>
+        <target>Dateien hier können nicht ausgeführt werden; stellen Sie nur wieder her, was sicher unbedenklich ist.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-quarantineRow" datatype="html">
+        <source>Quarantined files</source>
+        <target>Dateien in Quarantäne</target>
+      </trans-unit>
+      <trans-unit id="antivirus-quarantineText" datatype="html">
+        <source><x id="path" equiv-text="${finding.path}"/> is moved into the quarantine on the server, where nothing can run it. It can be restored later.</source>
+        <target><x id="path" equiv-text="${finding.path}"/> wird auf dem Server in die Quarantäne verschoben, wo nichts sie ausführen kann. Sie lässt sich später wiederherstellen.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-refresh" datatype="html">
+        <source>Refresh</source>
+        <target>Aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="antivirus-rejectedRecords" datatype="html">
+        <source><x id="count" equiv-text="${count}"/> scanner record(s) could not be read safely (for example a file name with a line break) and are not listed. Check those files on the server directly.</source>
+        <target><x id="count" equiv-text="${count}"/> Scanner-Einträge konnten nicht sicher gelesen werden (zum Beispiel ein Dateiname mit Zeilenumbruch) und werden nicht aufgelistet. Prüfen Sie diese Dateien direkt auf dem Server.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-restore" datatype="html">
+        <source>Restore</source>
+        <target>Wiederherstellen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-restoreText" datatype="html">
+        <source><x id="path" equiv-text="${entry.path}"/> is put back in its original place. Only restore files you are sure are safe.</source>
+        <target><x id="path" equiv-text="${entry.path}"/> wird an den ursprünglichen Ort zurückgelegt. Stellen Sie nur Dateien wieder her, die sicher unbedenklich sind.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-save" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scanCanceled" datatype="html">
+        <source>Stopped</source>
+        <target>Gestoppt</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scanClean" datatype="html">
+        <source>Clean</source>
+        <target>Sauber</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scanDialogTitle" datatype="html">
+        <source>Start scan</source>
+        <target>Scan starten</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scanFailed" datatype="html">
+        <source>Failed</source>
+        <target>Fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scanInProgress" datatype="html">
+        <source>Scan in progress</source>
+        <target>Scan läuft</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scanInfected" datatype="html">
+        <source><x id="count" equiv-text="${scan.infectedFiles}"/> infected</source>
+        <target><x id="count" equiv-text="${scan.infectedFiles}"/> infiziert</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scanRunning" datatype="html">
+        <source>Running</source>
+        <target>Läuft</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scanWarnings" datatype="html">
+        <source>Some files could not be read during the scan (permissions or files that changed). The result covers the rest.</source>
+        <target>Einige Dateien konnten beim Scan nicht gelesen werden (Berechtigungen oder geänderte Dateien). Das Ergebnis gilt für den Rest.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scannedFilesUnknown" datatype="html">
+        <source>Not reported by the resident scanner</source>
+        <target>Vom residenten Scanner nicht gemeldet</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scannerDaemonActive" datatype="html">
+        <source>Resident scanner (running)</source>
+        <target>Residenter Scanner (läuft)</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scannerDaemonStopped" datatype="html">
+        <source>Resident scanner (not running, scans load the signatures)</source>
+        <target>Residenter Scanner (läuft nicht, Scans laden die Signaturen)</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scannerModeDaemon" datatype="html">
+        <source>Resident scanner (faster scans)</source>
+        <target>Residenter Scanner (schnellere Scans)</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scannerModeLabel" datatype="html">
+        <source>Scanner</source>
+        <target>Scanner</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scannerModeOnDemand" datatype="html">
+        <source>On demand (less memory)</source>
+        <target>Auf Abruf (weniger Speicher)</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scannerOnDemand" datatype="html">
+        <source>On demand (each scan loads the signatures)</source>
+        <target>Auf Abruf (jeder Scan lädt die Signaturen)</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scheduleDaily" datatype="html">
+        <source>Daily at <x id="time" equiv-text="${schedule.time}"/></source>
+        <target>Täglich um <x id="time" equiv-text="${schedule.time}"/></target>
+      </trans-unit>
+      <trans-unit id="antivirus-scheduleOff" datatype="html">
+        <source>Off</source>
+        <target>Aus</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scheduleRow" datatype="html">
+        <source>Scheduled scans</source>
+        <target>Geplante Scans</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scheduleSaved" datatype="html">
+        <source>Schedule saved.</source>
+        <target>Zeitplan gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scheduleText" datatype="html">
+        <source>The server runs scheduled scans on its own (server time). Results appear here, and infected files are reported by email.</source>
+        <target>Der Server führt geplante Scans selbst aus (Serverzeit). Die Ergebnisse erscheinen hier, infizierte Dateien werden per E-Mail gemeldet.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-scheduleWeekly" datatype="html">
+        <source>Weekly on <x id="weekday" equiv-text="${weekday}"/> at <x id="time" equiv-text="${schedule.time}"/></source>
+        <target>Wöchentlich am <x id="weekday" equiv-text="${weekday}"/> um <x id="time" equiv-text="${schedule.time}"/></target>
+      </trans-unit>
+      <trans-unit id="antivirus-search" datatype="html">
+        <source>Search</source>
+        <target>Suchen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-setting-description-BILLING_ANTIVIRUS_COLLECT_CONCURRENCY" datatype="html">
+        <source>Parallel status requests.</source>
+        <target>Parallele Statusabfragen.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-setting-description-BILLING_ANTIVIRUS_COLLECT_INTERVAL" datatype="html">
+        <source>How often signature status and scan results are collected from the servers.</source>
+        <target>Wie oft Signaturstatus und Scan-Ergebnisse von den Servern erfasst werden.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-setting-description-BILLING_ANTIVIRUS_DATABASE_MIRROR" datatype="html">
+        <source>HTTPS URL of a private ClamAV database mirror. Empty: the official ClamAV mirror. Applies to new installs.</source>
+        <target>HTTPS-URL eines eigenen ClamAV-Datenbank-Mirrors. Leer: der offizielle ClamAV-Mirror. Gilt für neue Installationen.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-setting-description-BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS" datatype="html">
+        <source>Scans (with their findings) older than this are deleted, on the servers as well.</source>
+        <target>Ältere Scans (mit ihren Funden) werden gelöscht, auch auf den Servern.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-setting-title-BILLING_ANTIVIRUS_COLLECT_CONCURRENCY" datatype="html">
+        <source>Antivirus status concurrency</source>
+        <target>Antivirus-Status: Parallelität</target>
+      </trans-unit>
+      <trans-unit id="antivirus-setting-title-BILLING_ANTIVIRUS_COLLECT_INTERVAL" datatype="html">
+        <source>Antivirus status interval (ms)</source>
+        <target>Antivirus-Status: Intervall (ms)</target>
+      </trans-unit>
+      <trans-unit id="antivirus-setting-title-BILLING_ANTIVIRUS_DATABASE_MIRROR" datatype="html">
+        <source>Signature mirror (optional)</source>
+        <target>Signatur-Mirror (optional)</target>
+      </trans-unit>
+      <trans-unit id="antivirus-setting-title-BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS" datatype="html">
+        <source>Scan history: retention (days)</source>
+        <target>Scan-Verlauf: Aufbewahrung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="antivirus-settingsSaved" datatype="html">
+        <source>Settings saved.</source>
+        <target>Einstellungen gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-settingsTitle" datatype="html">
+        <source>Settings</source>
+        <target>Einstellungen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-showSections" datatype="html">
+        <source>Overview</source>
+        <target>Übersicht</target>
+      </trans-unit>
+      <trans-unit id="antivirus-signatureUpdateFailed" datatype="html">
+        <source>The signature update failed. Output: <x id="output" equiv-text="${response.output.trim().split('\n').slice(-3).join(' ')}"/></source>
+        <target>Die Signaturaktualisierung ist fehlgeschlagen. Ausgabe: <x id="output" equiv-text="${response.output.trim().split('\n').slice(-3).join(' ')}"/></target>
+      </trans-unit>
+      <trans-unit id="antivirus-signaturesCurrent" datatype="html">
+        <source>Up to date</source>
+        <target>Aktuell</target>
+      </trans-unit>
+      <trans-unit id="antivirus-signaturesMissing" datatype="html">
+        <source>No signatures</source>
+        <target>Keine Signaturen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-signaturesOutdated" datatype="html">
+        <source>Outdated</source>
+        <target>Veraltet</target>
+      </trans-unit>
+      <trans-unit id="antivirus-signaturesUnit" datatype="html">
+        <source>signatures</source>
+        <target>Signaturen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-signaturesUpdated" datatype="html">
+        <source>Signatures are up to date.</source>
+        <target>Die Signaturen sind aktuell.</target>
+      </trans-unit>
+      <trans-unit id="antivirus-statusRowMeta" datatype="html">
+        <source>Signatures <x id="version" equiv-text="${daily.version}"/></source>
+        <target>Signaturen <x id="version" equiv-text="${daily.version}"/></target>
+      </trans-unit>
+      <trans-unit id="antivirus-targetFull" datatype="html">
+        <source>Whole system</source>
+        <target>Ganzes System</target>
+      </trans-unit>
+      <trans-unit id="antivirus-targetLabel" datatype="html">
+        <source>Scan</source>
+        <target>Scannen</target>
+      </trans-unit>
+      <trans-unit id="antivirus-targetPaths" datatype="html">
+        <source>Selected folders</source>
+        <target>Ausgewählte Ordner</target>
+      </trans-unit>
+      <trans-unit id="antivirus-timeLabel" datatype="html">
+        <source>Time</source>
+        <target>Uhrzeit</target>
+      </trans-unit>
+      <trans-unit id="antivirus-title" datatype="html">
+        <source>Antivirus</source>
+        <target>Antivirus</target>
+      </trans-unit>
+      <trans-unit id="antivirus-unexpectedError" datatype="html">
+        <source>An unexpected error occurred</source>
+        <target>Ein unerwarteter Fehler ist aufgetreten</target>
+      </trans-unit>
+      <trans-unit id="antivirus-updateSignatures" datatype="html">
+        <source>Update signatures</source>
+        <target>Signaturen aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="antivirus-updaterActive" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="antivirus-updaterActiveChecks" datatype="html">
+        <source>Active, <x id="checks" equiv-text="${status.updater.checksPerDay}"/> checks per day</source>
+        <target>Aktiv, <x id="checks" equiv-text="${status.updater.checksPerDay}"/> Prüfungen pro Tag</target>
+      </trans-unit>
+      <trans-unit id="antivirus-updaterInactive" datatype="html">
+        <source>Not running</source>
+        <target>Läuft nicht</target>
+      </trans-unit>
+      <trans-unit id="antivirus-weekdayFri" datatype="html">
+        <source>Friday</source>
+        <target>Freitag</target>
+      </trans-unit>
+      <trans-unit id="antivirus-weekdayLabel" datatype="html">
+        <source>Day</source>
+        <target>Tag</target>
+      </trans-unit>
+      <trans-unit id="antivirus-weekdayMon" datatype="html">
+        <source>Monday</source>
+        <target>Montag</target>
+      </trans-unit>
+      <trans-unit id="antivirus-weekdaySat" datatype="html">
+        <source>Saturday</source>
+        <target>Samstag</target>
+      </trans-unit>
+      <trans-unit id="antivirus-weekdaySun" datatype="html">
+        <source>Sunday</source>
+        <target>Sonntag</target>
+      </trans-unit>
+      <trans-unit id="antivirus-weekdayThu" datatype="html">
+        <source>Thursday</source>
+        <target>Donnerstag</target>
+      </trans-unit>
+      <trans-unit id="antivirus-weekdayTue" datatype="html">
+        <source>Tuesday</source>
+        <target>Dienstag</target>
+      </trans-unit>
+      <trans-unit id="antivirus-weekdayWed" datatype="html">
+        <source>Wednesday</source>
+        <target>Mittwoch</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

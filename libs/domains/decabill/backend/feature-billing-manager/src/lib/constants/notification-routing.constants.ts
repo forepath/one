@@ -95,7 +95,6 @@ export const NOTIFICATION_ROUTING_GROUP_BY_EVENT: Readonly<Record<RoutableEmailE
   'customer_cloud_account.unlocked': NotificationRoutingGroup.SERVICE,
   'subscription.service.left_in_customer_cloud': NotificationRoutingGroup.SERVICE,
   'addon.teardown_failed': NotificationRoutingGroup.SERVICE,
-  'antivirus_threat.detected': NotificationRoutingGroup.SERVICE,
   'interconnect_peering.accepted': NotificationRoutingGroup.SERVICE,
   'app_installation.failed': NotificationRoutingGroup.SERVICE,
   'backup.failed': NotificationRoutingGroup.SERVICE,

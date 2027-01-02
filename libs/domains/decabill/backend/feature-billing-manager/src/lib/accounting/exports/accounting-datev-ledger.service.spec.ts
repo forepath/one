@@ -1,9 +1,6 @@
-import {
-  AccountingPeriodStatus,
-  CounterpartyType,
-  JournalLinkType,
-  TaxCodeKind,
-} from '../constants/accounting.constants';
+import { TaxCodeKind } from '@forepath/decabill/backend/util-contributor-host';
+
+import { AccountingPeriodStatus, CounterpartyType, JournalLinkType } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
 import { AccountingEntryLinkEntity } from '../entities/accounting-entry-link.entity';
 import { AccountingPeriodEntity } from '../entities/accounting-period.entity';

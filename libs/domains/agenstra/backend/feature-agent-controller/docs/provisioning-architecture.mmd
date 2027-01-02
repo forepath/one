@@ -15,25 +15,13 @@ graph TB
     end
 
     subgraph "Provider Factory"
-        PPF --> |Manages| HP[HetznerProvider]
-        PPF --> |Manages| DOP[DigitalOceanProvider]
-        PPF --> |Manages| CSP["CloudServerProvider<br/>(Vultr, Akamai (Linode), AWS, Azure, dataforest)"]
+        PPF --> |Manages| CSP["CloudServerProvider<br/>(Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest)"]
         PPF --> |Manages| FP[Provider plugins]
     end
 
-    subgraph "Hetzner Provider"
-        HP --> |Calls| HCA[Hetzner API]
-        HCA --> |Returns| SI[Server Info]
-    end
-
-    subgraph "DigitalOcean Provider"
-        DOP --> |Calls| DOA[DigitalOcean API]
-        DOA --> |Returns| SI
-    end
-
     subgraph "Shared cloud provider clients"
-        CSP --> |Calls| CPA["Vultr, Linode, AWS, Azure and dataforest APIs"]
-        CPA --> |Returns| SI
+        CSP --> |Calls| CPA["Hetzner, DigitalOcean, Vultr, Linode, AWS, Azure and dataforest APIs"]
+        CPA --> |Returns| SI[Server Info]
     end
 
     subgraph "Database"
@@ -53,7 +41,5 @@ graph TB
     style CC fill:#e1f5ff
     style PS fill:#fff9c4
     style PPF fill:#f3e5f5
-    style HP fill:#e8f5e9
-    style DOP fill:#e8f5e9
     style CSP fill:#e8f5e9
     style AM fill:#c8e6c9

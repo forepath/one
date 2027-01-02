@@ -11,6 +11,7 @@ import {
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { AGENT_VOLUME_HOST_ROOT } from '../constants/agent-context.constants';
+import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
 import type { AgentEntity } from '../entities/agent.entity';
 import { AgentProviderFactory } from '../providers/agent-provider.factory';
 import { AgentsRepository } from '../repositories/agents.repository';
@@ -224,7 +225,8 @@ export class AgentWorkspaceMountsService {
   private workingDirectoryOf(agent: AgentEntity): string {
     try {
       return (
-        this.providerFactory.getProvider(agent.agentType || 'opencode').getBasePath?.() || DEFAULT_WORKING_DIRECTORY
+        this.providerFactory.getProvider(agent.agentType || DEFAULT_ASSISTANT_TYPE).getBasePath?.() ||
+        DEFAULT_WORKING_DIRECTORY
       );
     } catch {
       return DEFAULT_WORKING_DIRECTORY;

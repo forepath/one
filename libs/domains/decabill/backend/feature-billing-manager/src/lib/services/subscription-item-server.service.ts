@@ -1,4 +1,18 @@
 import {
+  appendServiceTabs,
+  createDetailsTab,
+  domainNameOfItem,
+  isDomainProvider,
+  isLiveAccessibleSubscriptionStatus,
+  normalizeServiceAlias,
+  type ResolvedServiceDetailTab,
+  resolveItemProvider,
+  sanitizeScriptServiceTabs,
+  ServerInfo,
+  sortResolvedServiceTabs,
+  SUSPENDED_SERVICE_MESSAGE,
+} from '@forepath/decabill/backend/util-contributor-host';
+import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
@@ -32,19 +46,8 @@ import { SubscriptionAddonsRepository } from '../repositories/subscription-addon
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
-import { ServerInfo } from '../utils/provisioning.utils';
 import { ProvisioningServiceType } from '../utils/scripts/integrated-provisioning-service';
 import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
-import {
-  appendServiceTabs,
-  createDetailsTab,
-  sanitizeScriptServiceTabs,
-  sortResolvedServiceTabs,
-  type ResolvedServiceDetailTab,
-} from '../utils/service-detail-tabs.utils';
-import { isDomainProvider } from '../utils/service-kind.utils';
-import { domainNameOfItem, normalizeServiceAlias } from '../utils/service-name.utils';
 import {
   mapServerInfoSnapshotToResponse,
   mapServerInfoToResponse,
@@ -52,7 +55,6 @@ import {
   enrichServerInfoWithConfigGeography,
   serverInfoHasGeography,
 } from '../utils/subscription-item-response.utils';
-import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { BillingAuditLogService } from './billing-audit-log.service';
@@ -61,7 +63,7 @@ import { IntegratedStackRegistryService } from './integrated-stack-registry.serv
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { ScriptDeliveryService } from './script-delivery.service';
 import { ScriptModuleRegistryService } from './script-module-registry.service';
-import { SUSPENDED_SERVICE_MESSAGE, ServiceSuspensionService } from './service-suspension.service';
+import { ServiceSuspensionService } from './service-suspension.service';
 import { SubscriptionService } from './subscription.service';
 
 const SCRIPT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

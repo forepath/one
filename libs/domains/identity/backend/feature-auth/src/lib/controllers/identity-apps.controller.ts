@@ -1,4 +1,5 @@
 import { UserRole, UsersRoles } from '@forepath/identity/backend';
+import { RequireInteractiveSession } from '@forepath/shared/backend/util-access';
 import {
   Body,
   Controller,
@@ -15,7 +16,6 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 
-import { RequireInteractiveSession } from '../decorators/require-scopes.decorator';
 import { CreateIdentityAppDto, UpdateIdentityAppDto } from '../dto/auth/identity-app.dto';
 import { UsersAuthGuard, type AuthenticatedUsersRequestUser } from '../guards/users-auth.guard';
 import { IdentityAppsService } from '../services/identity-apps.service';

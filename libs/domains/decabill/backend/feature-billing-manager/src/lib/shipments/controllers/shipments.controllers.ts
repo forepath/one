@@ -12,10 +12,12 @@ import {
   ListShipmentsQueryDto,
   ShipmentCarrierCostDto,
   ShipmentCarrierDataDto,
+  ShipmentCarrierDto,
   type ShipmentResponseDto,
   type ShipmentsPageDto,
   type ShipmentsSummaryDto,
 } from '../dto/shipment.dto';
+import { ShipmentCarriersService } from '../services/shipment-carriers.service';
 import { ShipmentsService } from '../services/shipments.service';
 
 const UUID = new ParseUUIDPipe({ version: '4' });
@@ -51,6 +53,7 @@ export class ShipmentsController {
 export class AdminShipmentsController {
   constructor(
     private readonly shipments: ShipmentsService,
+    private readonly carriers: ShipmentCarriersService,
     private readonly requests: InventoryWithdrawalRequestsService,
   ) {}
 
@@ -64,6 +67,13 @@ export class AdminShipmentsController {
   @Get('summary')
   async summary(): Promise<ShipmentsSummaryDto> {
     return await this.shipments.summary();
+  }
+
+  /** Delivery services to choose from. `other` is always possible and not in the list. */
+  @RequireScopes('inventory:admin')
+  @Get('carriers')
+  listCarriers(): ShipmentCarrierDto[] {
+    return this.carriers.list().map(({ code, label }) => ({ code, label }));
   }
 
   @RequireScopes('inventory:admin')

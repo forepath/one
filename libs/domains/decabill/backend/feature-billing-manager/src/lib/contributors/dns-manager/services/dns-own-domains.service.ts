@@ -1,4 +1,11 @@
 import {
+  type DnsGrantAccess,
+  type DnsZoneCreator,
+  isWithinRoot,
+  normalizeZoneName,
+  toDnsHttpException,
+} from '@forepath/decabill/backend/util-contributor-host';
+import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
@@ -7,15 +14,12 @@ import {
   Logger,
 } from '@nestjs/common';
 
-import type { DnsGrantAccess, DnsZoneCreator } from '../../../dns/constants/dns.constants';
 import type { CustomerDnsAccountEntity } from '../../../dns/entities/customer-dns-account.entity';
 import type { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
 import { DnsZonesRepository } from '../../../dns/repositories/dns-zones.repository';
 import { ServicePlanDnsZonesRepository } from '../../../dns/repositories/service-plan-dns-zones.repository';
 import { CustomerDnsAccountsService } from '../../../dns/services/customer-dns-accounts.service';
 import { DnsZonesService } from '../../../dns/services/dns-zones.service';
-import { toDnsHttpException } from '../../../dns/utils/dns-errors.utils';
-import { isWithinRoot, normalizeZoneName } from '../../../dns/utils/dns-name.utils';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
 import { AddonsRepository } from '../../../repositories/addons.repository';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';

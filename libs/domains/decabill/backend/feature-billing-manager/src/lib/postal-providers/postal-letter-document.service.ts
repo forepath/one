@@ -1,3 +1,4 @@
+import type { PostalAddressPosition, PostalLetterRecipient } from '@forepath/decabill/backend/util-contributor-host';
 import {
   FALLBACK_OUTPUT_LANGUAGE,
   outputFormatter,
@@ -8,7 +9,6 @@ import { Injectable, Optional } from '@nestjs/common';
 import { PDFDocument, PageSizes } from 'pdf-lib';
 
 import type { DeliverableDocumentType } from '../constants/document-delivery.constants';
-import type { PostalAddressPosition } from '../constants/postal-provider.constants';
 import { BILLING_MESSAGES, billingPdfHandlebars } from '../i18n/billing-messages';
 import {
   BillingDocumentBrandingConfigService,
@@ -17,8 +17,6 @@ import {
 import type { BillingIssuerConfig } from '../services/billing-issuer-config.service';
 import { InvoicePdfHtmlRendererService } from '../services/invoice-pdf-html-renderer.service';
 import { loadPostalCoverPageTemplate } from '../templates/postal-cover-page-template.loader';
-
-import type { PostalLetterRecipient } from './postal-provider.interface';
 
 export interface BuildPostalLetterParams {
   /** The document first, then attachments printed with it (e.g. the effort report of a project invoice). */

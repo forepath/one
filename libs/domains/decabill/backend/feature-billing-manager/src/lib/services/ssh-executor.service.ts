@@ -1,14 +1,9 @@
 import { createHash } from 'crypto';
 
+import type { SshExecResult } from '@forepath/decabill/backend/util-contributor-host';
 import { waitForTcpPort } from '@forepath/shared/backend/util-tcp-port';
 import { Injectable, Logger } from '@nestjs/common';
 import { Client } from 'ssh2';
-
-export interface SshExecResult {
-  stdout: string;
-  stderr: string;
-  code: number | null;
-}
 
 export interface SshExecOptions {
   /** Hard stop for the remote command (ms). Connection readyTimeout stays separate. */

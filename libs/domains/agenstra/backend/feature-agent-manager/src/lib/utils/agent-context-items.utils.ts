@@ -1,9 +1,9 @@
+import { isUnattendedAutomationResumeSessionSuffix } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   AGENSTRA_CONTEXT_MCP_SERVER_KEY,
   AGENSTRA_WORKSPACE_MOUNT_ROOT,
 } from '@forepath/agenstra/shared/util-opencode-config';
 
-import { isUnattendedAutomationResumeSessionSuffix } from '../constants/chat-session.constants';
 import type { AgentContextStoredItem, AgentContextTicketRecord } from '../types/agent-context.types';
 import type { ContextInjectionPayload } from '../types/context-injection.types';
 

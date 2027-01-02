@@ -1,13 +1,13 @@
 import {
-  CLOUD_PROVIDER_CREDENTIAL_KEYS,
+  type CloudProvider,
+  type CloudProviderClient,
   CloudProviderError,
   createCloudProviderClient,
-  type CloudProviderClient,
-  type CloudProviderId,
   type CloudServer,
 } from '@forepath/shared/backend/util-cloud-providers';
 import {
   buildProviderLocationCatalog,
+  countLocationRequest,
   getOrSetProviderLocationsCatalog,
   resolveProviderLocationLabel,
 } from '@forepath/shared/backend/util-provisioning-geography';
@@ -28,27 +28,16 @@ import type {
 import { buildAgentManagerUserData } from './provisioning-user-data';
 
 export interface CloudServerProviderDefinition {
-  type: CloudProviderId;
+  key: string;
   displayName: string;
-  defaultLocation: string;
-  /** Image of new servers; {@link SERVER_IMAGE} without one. */
-  image?: string;
+  provider: CloudProvider;
 }
-
-export const CLOUD_SERVER_PROVIDERS: readonly CloudServerProviderDefinition[] = [
-  { type: 'vultr', displayName: 'Vultr', defaultLocation: 'fra' },
-  { type: 'linode', displayName: 'Akamai (Linode)', defaultLocation: 'eu-central' },
-  { type: 'aws', displayName: 'AWS', defaultLocation: 'eu-central-1' },
-  { type: 'azure', displayName: 'Azure', defaultLocation: 'germanywestcentral' },
-  // Debian 13 is the image dataforest names in its documentation.
-  { type: 'dataforest', displayName: 'dataforest', defaultLocation: 'fra01', image: 'debian-13' },
-];
 
 const SERVER_IMAGE = 'ubuntu-24.04';
 const READY_TIMEOUT_MS = 10 * 60_000;
 const READY_POLL_MS = 5_000;
 
-/** Provisioning provider on top of the shared cloud provider clients (all but Hetzner and DigitalOcean). */
+/** Provisioning provider on top of the shared cloud provider clients. */
 export class CloudServerProvider implements ProvisioningProvider {
   private readonly logger: Logger;
 
@@ -65,7 +54,7 @@ export class CloudServerProvider implements ProvisioningProvider {
   }
 
   getType(): string {
-    return this.definition.type;
+    return this.definition.key;
   }
 
   getDisplayName(): string {
@@ -78,33 +67,33 @@ export class CloudServerProvider implements ProvisioningProvider {
 
   async getServerTypes(query?: ServerTypeQuery): Promise<ServerType[]> {
     return await this.run('fetch server types', (client) =>
-      client.listServerTypes({ region: query?.location || this.definition.defaultLocation }),
+      client.listServerTypes({ region: query?.location || this.definition.provider.defaults.location }),
     );
   }
 
   async getLocations(): Promise<ProviderLocation[]> {
     const client = this.client();
-    const { type } = this.definition;
+    const { key } = this.definition;
 
     return await getOrSetProviderLocationsCatalog(
       this.redisCache,
       {
         keyPrefix: readRedisConnectionConfig().keyPrefix,
-        providerId: type,
+        providerId: key,
         apiToken: JSON.stringify(this.credentials()),
       },
       async () => {
         try {
-          return (await client.listLocations())
+          return (await countLocationRequest(key, () => client.listLocations()))
             .map((location) => ({
               ...location,
-              name: location.name === location.id ? resolveProviderLocationLabel(type, location.id) : location.name,
+              name: location.name === location.id ? resolveProviderLocationLabel(key, location.id) : location.name,
             }))
             .sort((a, b) => a.name.localeCompare(b.name));
         } catch (error) {
           this.logger.warn(`Using the built-in region list: ${(error as Error).message}`);
 
-          return buildProviderLocationCatalog(type, null);
+          return buildProviderLocationCatalog(key, null);
         }
       },
     );
@@ -116,11 +105,12 @@ export class CloudServerProvider implements ProvisioningProvider {
     return await this.run('provision server', async (client) => {
       const { serverId } = await client.createServer({
         name: options.name,
-        region: options.location || this.definition.defaultLocation,
+        region: options.location || this.definition.provider.defaults.location,
         serverType: options.serverType,
-        image: options.image || this.definition.image || SERVER_IMAGE,
+        image: options.image || this.definition.provider.defaults.image || SERVER_IMAGE,
         userData,
         sshPublicKey: options.sshKey,
+        labels: { 'managed-by': 'agent-controller', 'provisioned-at': String(Math.floor(Date.now() / 1000)) },
       });
 
       this.logger.log(`Created ${this.definition.displayName} server ${serverId}`);
@@ -160,9 +150,11 @@ export class CloudServerProvider implements ProvisioningProvider {
       publicIp: server.publicIp,
       privateIp: server.privateIp,
       status: server.status,
-      metadata: server.region
-        ? { region: server.region, regionName: resolveProviderLocationLabel(this.definition.type, server.region) }
-        : {},
+      metadata:
+        server.metadata ??
+        (server.region
+          ? { region: server.region, regionName: resolveProviderLocationLabel(this.definition.key, server.region) }
+          : {}),
     };
   }
 
@@ -189,7 +181,7 @@ export class CloudServerProvider implements ProvisioningProvider {
   /** Read per call: credentials can be changed in the settings while the controller runs. */
   private credentials(): Record<string, string> {
     return Object.fromEntries(
-      CLOUD_PROVIDER_CREDENTIAL_KEYS[this.definition.type].map((key) => [key, process.env[key]?.trim() ?? '']),
+      this.definition.provider.credentials.map(({ key }) => [key, process.env[key]?.trim() ?? '']),
     );
   }
 
@@ -198,7 +190,9 @@ export class CloudServerProvider implements ProvisioningProvider {
       throw new BadRequestException(`The ${this.definition.displayName} credentials are not configured`);
     }
 
-    return (this.options.createClient ?? createCloudProviderClient)(this.definition.type, this.credentials());
+    return (this.options.createClient ?? createCloudProviderClient)(this.definition.provider, this.credentials(), {
+      warn: (message) => this.logger.warn(message),
+    });
   }
 
   private async run<T>(action: string, call: (client: CloudProviderClient) => Promise<T>): Promise<T> {

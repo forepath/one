@@ -1,55 +1,16 @@
+import type {
+  NodeExecOptions,
+  NodeExecResult,
+  NodeExecutionTarget,
+  NodeTransport,
+  SshExecResult,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { SshExecutorService, type SshExecResult } from './ssh-executor.service';
+import { SshExecutorService } from './ssh-executor.service';
 
 const SSH_PORT = 22;
 const SSH_USER = 'root';
-
-/** Item fields the execution layer needs (any subscription item entity satisfies it). */
-export interface NodeExecutionTarget {
-  id: string;
-  sshPrivateKey?: string | null;
-  serverInfoSnapshot?: Record<string, unknown> | null;
-}
-
-export interface NodeExecOptions {
-  /** What the command is for (node action history), e.g. `container-manager`, `addon-provision`. */
-  purpose: string;
-  /** Hard stop for the command (ms). */
-  timeoutMs?: number;
-  /**
-   * `interactive` (default): a caller waits for diagnostics. `durable`: scripts that change the node (kept as history,
-   * redelivered after reconnects).
-   */
-  mode?: 'interactive' | 'durable';
-  /** Whole script with shebang (run from a private file) instead of a single command line. */
-  script?: boolean;
-  /**
-   * Data for the command's stdin (not with `script`). SSH writes it to stdin; the agent protocol has no stdin, so it is
-   * bound with a quoted heredoc ({@link withHeredocStdin}): pass only text that cannot contain the delimiter line, such
-   * as base64 lines.
-   */
-  input?: string;
-  /**
-   * SSH fallback: host to use (default: public IP of the server info snapshot) and how long to wait for sshd.
-   * Omitted `waitForSshMs` means no reachability wait (like a plain `SshExecutorService.exec`).
-   */
-  sshHost?: string;
-  waitForSshMs?: number;
-  /**
-   * The command carries secrets (e.g. pre-shared keys relayed once): the node agent path runs it interactively (never
-   * redelivered) and the stored action payload is purged as soon as the wait ends. SSH stores nothing.
-   */
-  sensitive?: boolean;
-}
-
-export type NodeTransport = 'agent' | 'ssh';
-
-export interface NodeExecResult extends SshExecResult {
-  transport: NodeTransport;
-  /** Agent only: output was capped (4 MiB per stream); SSH output is never capped. */
-  truncated?: boolean;
-}
 
 /** Node agent side of the execution layer, registered by the node agent module. */
 export interface NodeAgentExecutionTransport {

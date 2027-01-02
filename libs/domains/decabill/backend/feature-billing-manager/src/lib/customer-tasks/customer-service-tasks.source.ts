@@ -1,13 +1,19 @@
+import {
+  type BillingAddonModule,
+  type CustomerTask,
+  type CustomerTaskContext,
+  type CustomerTaskService,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { limitActionCenterSql, toCount, toIsoString, type ActionCenterSqlRunner } from '@forepath/shared/backend';
-import { Injectable, Logger } from '@nestjs/common';
+import { RegistrationSet } from '@forepath/shared/backend/util-contributors';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
-import { AddonModuleRegistryService, type BillingAddonModule } from '../services/addon-module-registry.service';
+import { type AddonServiceCondition, listServiceConditions } from '../service-conditions/service-conditions';
+import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 
 import { ADDON_TASKS_TIMEOUT_MS, CUSTOMER_TASK_TYPE_PATTERN } from './customer-tasks.constants';
-import type { CustomerTask, CustomerTaskContext, CustomerTaskService } from './customer-tasks.types';
-import { SERVICE_TASK_CONDITIONS, type ServiceTaskCondition } from './service-task-conditions';
 
 /** Bounds the work for customers with very many services. */
 const MAX_SERVICES = 1_000;
@@ -33,12 +39,15 @@ interface ConditionRow {
 export class CustomerServiceTasksSource {
   private readonly logger = new Logger(CustomerServiceTasksSource.name);
   private readonly sql: ActionCenterSqlRunner;
+  private readonly conditions: readonly AddonServiceCondition[];
 
   constructor(
     @InjectDataSource() dataSource: DataSource,
     private readonly modules: AddonModuleRegistryService,
+    @Optional() registrations?: RegistrationSet,
   ) {
     this.sql = limitActionCenterSql(dataSource);
+    this.conditions = listServiceConditions(registrations).filter(({ staffOnly }) => !staffOnly);
   }
 
   async collect(context: CustomerTaskContext): Promise<CustomerTask[]> {
@@ -47,9 +56,9 @@ export class CustomerServiceTasksSource {
     const byModule = await this.servicesByModule(context);
     const reporting = this.modules.list().filter((module) => module.getCustomerTasks && byModule.has(module.key));
     const tasks = await Promise.all([
-      ...SERVICE_TASK_CONDITIONS.filter((condition) => context.mayRead(condition.scope)).map((condition) =>
-        this.fromCondition(condition, byModule.get(condition.moduleKey) ?? [], context),
-      ),
+      ...this.conditions
+        .filter((condition) => context.mayRead(condition.scope))
+        .map((condition) => this.fromCondition(condition, byModule.get(condition.moduleKey) ?? [], context)),
       ...reporting.map((module) => this.fromAddon(module, byModule.get(module.key) ?? [], context)),
     ]);
 
@@ -88,7 +97,7 @@ export class CustomerServiceTasksSource {
   }
 
   private async fromCondition(
-    condition: ServiceTaskCondition,
+    condition: AddonServiceCondition,
     services: readonly CustomerTaskService[],
     { tenantId, limit }: CustomerTaskContext,
   ): Promise<CustomerTask[]> {
@@ -96,7 +105,9 @@ export class CustomerServiceTasksSource {
 
     const byId = new Map(services.map((service) => [service.itemId, service]));
     const rows: ConditionRow[] = await this.sql.query(
-      `SELECT x.* FROM (${condition.select}) x ORDER BY x.at ASC NULLS LAST LIMIT $3`,
+      `SELECT x.* FROM (${condition.select}) x
+        WHERE x.item_id = ANY($2::uuid[])
+        ORDER BY x.at ASC NULLS LAST LIMIT $3`,
       [tenantId, [...byId.keys()], limit],
     );
 
@@ -105,7 +116,7 @@ export class CustomerServiceTasksSource {
 
       return service
         ? {
-            type: condition.type,
+            type: `service.${condition.name}`,
             itemId: row.item_id,
             severity: condition.severity,
             occurredAt: toIsoString(row.at),

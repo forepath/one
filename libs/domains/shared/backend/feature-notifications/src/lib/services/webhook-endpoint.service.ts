@@ -95,7 +95,8 @@ export class WebhookEndpointService {
     const entity = await this.requireInScope(id);
 
     if (dto.subscribedEvents) {
-      this.validateSubscribedEvents(dto.subscribedEvents);
+      // Events of contributors that were removed stay, they have no effect
+      this.validateSubscribedEvents(dto.subscribedEvents, entity.subscribedEvents);
       entity.subscribedEvents = [...dto.subscribedEvents];
     }
 
@@ -225,8 +226,8 @@ export class WebhookEndpointService {
     return entity;
   }
 
-  private validateSubscribedEvents(events: string[]): void {
-    const allowed = new Set(this.options.eventCatalog);
+  private validateSubscribedEvents(events: string[], stored: readonly string[] = []): void {
+    const allowed = new Set([...this.options.eventCatalog, ...stored]);
     const invalid = events.filter((event) => !allowed.has(event));
 
     if (invalid.length > 0) {

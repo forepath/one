@@ -1,5 +1,3 @@
-export type CloudProviderId = 'vultr' | 'linode' | 'aws' | 'azure' | 'dataforest';
-
 export type CloudArchitecture = 'x86' | 'arm';
 
 /** Server status in the vocabulary both products use for every provider. */
@@ -51,6 +49,10 @@ export interface CloudOsImage {
   ref: string;
   label: string;
   architectures: CloudArchitecture[];
+  /** Regions with this image, without them every region has it. */
+  regions?: string[];
+  /** The provider will remove it. */
+  deprecated?: boolean;
 }
 
 export interface CloudAvailability {
@@ -67,14 +69,16 @@ export interface CreateCloudServerInput {
   image: string;
   /** Plain-text cloud-init user data. */
   userData: string;
-  /** OpenSSH public key that gets root access. */
+  /** OpenSSH public key that gets root access, for some providers also the name or id of a key in the account. */
   sshPublicKey?: string;
   /** System disk size in GB (AWS and Azure only). */
   diskSizeGb?: number;
-  /** Existing security group of the account (AWS: `sg-…`, Azure: resource id of a network security group). */
+  /** Existing security group (AWS: `sg-…`, Azure: resource id) or firewall (Hetzner: number) of the account. */
   securityGroupId?: string;
   /** Existing subnet of the account (AWS only; the default VPC is used otherwise). */
   subnetId?: string;
+  /** Marks of the server in the account, where the provider has them. */
+  labels?: Readonly<Record<string, string>>;
   /**
    * Called as soon as the id is known, which can be minutes before the server is ready: store it, so an interrupted
    * creation leaves a server that can still be found and removed.
@@ -94,9 +98,17 @@ export interface CloudServer {
   region?: string;
   serverType?: string;
   imageRef?: string;
+  /** More about the server to show with it, for example the names of its location and image. */
+  metadata?: Readonly<Record<string, string>>;
 }
 
-export type CloudMetricUnit = 'percent' | 'bytes' | 'bytes_per_second' | 'ops_per_second';
+export type CloudMetricUnit =
+  | 'percent'
+  | 'bytes'
+  | 'bytes_per_second'
+  | 'ops_per_second'
+  | 'packets_per_second'
+  | 'load';
 
 export interface CloudMetricChart {
   key: string;
@@ -114,9 +126,13 @@ export interface CloudMetricQuery {
 
 export type CloudCredentialCheck = 'valid' | 'missing' | 'rejected' | 'read_only' | 'unreachable';
 
+export interface ChangeCloudServerTypeOptions {
+  /** Switches the server off from inside. For providers whose own way to do it can get stuck. */
+  haltGuest?: (publicIp: string) => Promise<void>;
+}
+
 /** One account at one provider. Credentials are fixed for the lifetime of the client. */
 export interface CloudProviderClient {
-  readonly providerId: CloudProviderId;
   listLocations(): Promise<CloudLocation[]>;
   listServerTypes(query?: CloudServerTypeQuery): Promise<CloudServerType[]>;
   listOsImages(): Promise<CloudOsImage[]>;
@@ -130,13 +146,15 @@ export interface CloudProviderClient {
   stopServer(serverId: string): Promise<void>;
   restartServer(serverId: string): Promise<void>;
   /** Changes the server type in place, keeps the IP address and restores the power state. */
-  changeServerType(serverId: string, serverType: string): Promise<void>;
+  changeServerType(serverId: string, serverType: string, options?: ChangeCloudServerTypeOptions): Promise<void>;
   getMetrics(serverId: string, query: CloudMetricQuery): Promise<CloudMetricChart[]>;
   /** Checks that the credentials are accepted and may create servers, without side effects. */
   verifyCredentials(): Promise<CloudCredentialCheck>;
 }
 
-/** Timing of polling loops; shortened in tests. */
 export interface CloudClientOptions {
+  /** Time between two looks at a server; shortened in tests. */
   pollIntervalMs?: number;
+  /** Hears about problems that do not stop the work. */
+  warn?: (message: string) => void;
 }

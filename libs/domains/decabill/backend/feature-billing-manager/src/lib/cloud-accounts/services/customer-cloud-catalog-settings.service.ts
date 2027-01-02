@@ -1,3 +1,9 @@
+import {
+  CustomerCloudAccountMode,
+  CustomerCloudPricingMode,
+  normalizeCustomerCloudAccountMode,
+  normalizeCustomerCloudPricingMode,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
@@ -9,12 +15,6 @@ import { CatalogPriceViewsService } from '../../services/catalog-price-views.ser
 import { CatalogPricesService } from '../../services/catalog-prices.service';
 import { CurrencyPricingService } from '../../services/currency-pricing.service';
 import { PricingService } from '../../services/pricing.service';
-import {
-  CustomerCloudAccountMode,
-  CustomerCloudPricingMode,
-  normalizeCustomerCloudAccountMode,
-  normalizeCustomerCloudPricingMode,
-} from '../constants/customer-cloud.constants';
 import { customerCloudAddonPricingView, customerCloudPlanPricingView } from '../utils/customer-cloud-pricing.utils';
 
 import { CustomerCloudAccountsService } from './customer-cloud-accounts.service';

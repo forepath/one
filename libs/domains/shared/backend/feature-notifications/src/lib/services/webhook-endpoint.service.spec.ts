@@ -86,6 +86,21 @@ describe('WebhookEndpointService', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
+  it('keeps events of removed contributors that are subscribed already', async () => {
+    const entity = { id: 'endpoint-1', subscribedEvents: ['acme_scan.found'] };
+
+    endpointsRepository.findByIdAndScope.mockResolvedValue(entity);
+    endpointsRepository.save.mockImplementation(async (saved) => saved);
+
+    await service.update('endpoint-1', { subscribedEvents: ['acme_scan.found', 'invoice.issued'] });
+    expect(endpointsRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({ subscribedEvents: ['acme_scan.found', 'invoice.issued'] }),
+    );
+    await expect(service.update('endpoint-1', { subscribedEvents: ['acme_scan.failed'] })).rejects.toThrow(
+      BadRequestException,
+    );
+  });
+
   it('allows localhost webhook URLs in development', async () => {
     const previousNodeEnv = process.env.NODE_ENV;
 

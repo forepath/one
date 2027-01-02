@@ -1,3 +1,8 @@
+import {
+  AccountingAccountRole,
+  AccountingAccountType,
+  TaxCodeKind,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { IsKnownCurrency } from '@forepath/shared/backend/util-currency-input';
 import { Transform, Type } from 'class-transformer';
 import {
@@ -20,14 +25,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import {
-  AccountingAccountRole,
-  AccountingAccountType,
-  JOURNAL_LINK_TYPES,
-  JournalLinkRole,
-  JournalLinkType,
-  TaxCodeKind,
-} from '../constants/accounting.constants';
+import { JOURNAL_LINK_TYPES, JournalLinkRole, JournalLinkType } from '../constants/accounting.constants';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);

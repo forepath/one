@@ -1,3 +1,4 @@
+import { CustomerCloudAccountStatus } from '@forepath/decabill/backend/util-contributor-host';
 import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import {
   Column,
@@ -12,7 +13,6 @@ import {
 } from 'typeorm';
 
 import { ServiceTypeEntity } from '../../entities/service-type.entity';
-import { CustomerCloudAccountStatus } from '../constants/customer-cloud.constants';
 
 /**
  * A customer's own cloud provider account (e.g. one Hetzner Cloud project). Services of plans that allow customer

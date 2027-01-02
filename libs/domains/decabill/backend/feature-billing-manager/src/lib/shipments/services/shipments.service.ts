@@ -17,10 +17,8 @@ import { ArticleOrdersService } from '../../shop/services/article-orders.service
 import {
   DISPATCHED_SHIPMENT_STATUSES,
   SHIPMENT_NUMBER_PREFIX,
-  ShipmentCarrier,
-  shipmentCarrierLabel,
+  OTHER_CARRIER,
   ShipmentStatus,
-  shipmentTrackingUrl,
 } from '../constants/shipment.constants';
 import type {
   ShipmentCarrierCostDto,
@@ -36,6 +34,8 @@ import type {
 import type { ShipmentEntity } from '../entities/shipment.entity';
 import { ShipmentsRepository } from '../repositories/shipments.repository';
 import { sameDestination } from '../utils/shipment-address.utils';
+
+import { ShipmentCarriersService } from './shipment-carriers.service';
 
 const DEFAULT_PAGE_SIZE = 25;
 
@@ -56,6 +56,7 @@ export class ShipmentsService {
     private readonly notifications: BillingNotificationPublisher,
     private readonly auditLog: BillingAuditLogService,
     private readonly articleOrders: ArticleOrdersService,
+    private readonly carriers: ShipmentCarriersService,
     @Optional() private readonly emails?: BillingEmailPublisher,
     @Optional() private readonly costCenters?: CostCenterResolverService,
   ) {}
@@ -241,13 +242,13 @@ export class ShipmentsService {
 
   /** Carrier, tracking and note of an open shipment. */
   async update(id: string, dto: ShipmentCarrierDataDto): Promise<ShipmentResponseDto> {
-    const patch = this.carrierPatch(dto);
-
     // Locked: a concurrent "ship" waits, so a shipped (customer-notified) shipment never changes afterwards.
     await this.dataSource.transaction(async (manager) => {
       const locked = await this.shipments.findByIdOrThrow(id, undefined, manager);
 
       this.assertOpen(locked);
+
+      const patch = this.carrierPatch(dto, locked.carrier);
 
       if (Object.keys(patch).length > 0) {
         await this.shipments.update(id, patch, manager);
@@ -311,7 +312,7 @@ export class ShipmentsService {
 
       this.assertOpen(locked);
 
-      const merged = { ...locked, ...this.carrierPatch(dto) } as ShipmentEntity;
+      const merged = { ...locked, ...this.carrierPatch(dto, locked.carrier) } as ShipmentEntity;
 
       assertDispatchable(merged);
 
@@ -325,9 +326,9 @@ export class ShipmentsService {
         {
           status: ShipmentStatus.SHIPPED,
           carrier: merged.carrier ?? null,
-          carrierName: merged.carrier === ShipmentCarrier.OTHER ? (merged.carrierName ?? null) : null,
+          carrierName: merged.carrier === OTHER_CARRIER ? (merged.carrierName ?? null) : null,
           trackingNumber: merged.trackingNumber ?? null,
-          trackingUrl: merged.carrier === ShipmentCarrier.OTHER ? (merged.trackingUrl ?? null) : null,
+          trackingUrl: merged.carrier === OTHER_CARRIER ? (merged.trackingUrl ?? null) : null,
           note: merged.note ?? null,
           shippedAt: new Date(),
         },
@@ -464,19 +465,24 @@ export class ShipmentsService {
   }
 
   /** Only the fields present in the body; `other`-only fields are cleared for known carriers. */
-  private carrierPatch(dto: ShipmentCarrierDataDto): Partial<ShipmentEntity> {
+  private carrierPatch(dto: ShipmentCarrierDataDto, stored?: string | null): Partial<ShipmentEntity> {
     const patch: Partial<ShipmentEntity> = {};
+
+    // A stored service stays valid when its contributor was removed
+    if (dto.carrier && dto.carrier !== stored && !this.carriers.isKnown(dto.carrier)) {
+      throw new BadRequestException('This delivery service is not available');
+    }
 
     if (dto.carrier !== undefined) {
       patch.carrier = dto.carrier;
 
-      if (dto.carrier !== ShipmentCarrier.OTHER) {
+      if (dto.carrier !== OTHER_CARRIER) {
         patch.carrierName = null;
         patch.trackingUrl = null;
       }
     }
 
-    if (dto.carrierName !== undefined && (dto.carrier ?? ShipmentCarrier.OTHER) === ShipmentCarrier.OTHER) {
+    if (dto.carrierName !== undefined && (dto.carrier ?? OTHER_CARRIER) === OTHER_CARRIER) {
       patch.carrierName = dto.carrierName;
     }
 
@@ -484,7 +490,7 @@ export class ShipmentsService {
       patch.trackingNumber = dto.trackingNumber;
     }
 
-    if (dto.trackingUrl !== undefined && (dto.carrier ?? ShipmentCarrier.OTHER) === ShipmentCarrier.OTHER) {
+    if (dto.trackingUrl !== undefined && (dto.carrier ?? OTHER_CARRIER) === OTHER_CARRIER) {
       patch.trackingUrl = dto.trackingUrl;
     }
 
@@ -537,10 +543,10 @@ export class ShipmentsService {
       customerEmail: admin ? (emails.get(shipment.userId) ?? null) : null,
       deliveryAddress: shipment.deliveryAddress,
       carrier: shipment.carrier ?? null,
-      carrierName: shipment.carrier === ShipmentCarrier.OTHER ? (shipment.carrierName ?? null) : null,
-      carrierLabel: shipmentCarrierLabel(shipment.carrier, shipment.carrierName),
+      carrierName: shipment.carrier === OTHER_CARRIER ? (shipment.carrierName ?? null) : null,
+      carrierLabel: this.carriers.labelOf(shipment),
       trackingNumber: shipment.trackingNumber ?? null,
-      trackingUrl: shipmentTrackingUrl(shipment.carrier, shipment.trackingNumber, shipment.trackingUrl),
+      trackingUrl: this.carriers.trackingUrlOf(shipment),
       note: admin ? (shipment.note ?? null) : null,
       shippedAt: shipment.shippedAt?.toISOString() ?? null,
       deliveredAt: shipment.deliveredAt?.toISOString() ?? null,
@@ -562,11 +568,11 @@ export function assertDispatchable(shipment: Pick<ShipmentEntity, 'carrier' | 'c
     throw new BadRequestException('Choose the delivery service before shipping');
   }
 
-  if (shipment.carrier === ShipmentCarrier.OTHER && !shipment.carrierName?.trim()) {
+  if (shipment.carrier === OTHER_CARRIER && !shipment.carrierName?.trim()) {
     throw new BadRequestException('Enter the name of the delivery service');
   }
 
-  if (shipment.carrier !== ShipmentCarrier.OTHER && !shipment.trackingNumber?.trim()) {
+  if (shipment.carrier !== OTHER_CARRIER && !shipment.trackingNumber?.trim()) {
     throw new BadRequestException('Enter the tracking number before shipping');
   }
 }

@@ -1,15 +1,14 @@
+import type { ContributorJobContext, MetricChart, MetricQuery } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { AddonMetricSamplesRepository } from '../../../metrics/addon-metric-samples.repository';
 import { chartsFromSamples } from '../../../metrics/service-metrics.service';
-import type { MetricChart, MetricQuery } from '../../../metrics/service-metrics.types';
 import { BillingNotificationSinkService } from '../../../notifications/billing-notification-sink.service';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
 import { NodeExecutionService } from '../../../services/node-execution.service';
-import type { ContributorJobContext } from '../../../utils/contributor-job.types';
 import {
   INTERCONNECT_MODULE_KEY,
   INTERCONNECT_NOTICE_LINK_DOWN,

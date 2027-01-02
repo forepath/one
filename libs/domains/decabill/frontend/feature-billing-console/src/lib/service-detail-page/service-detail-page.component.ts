@@ -82,12 +82,13 @@ import {
 
 import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../billing-status-labels';
 import { collectContributorTabLabels } from '../contributors/contributor-ui.registry';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
 import { canSuspendManually } from '../plan-order-configurator/customer-cloud-order.util';
 import { suspendedServiceMessage } from '../shared/service-suspension';
 
+import { ContributorTabComponent } from './contributor-tab/contributor-tab.component';
 import { NodeAgentSectionComponent } from './node-agent-section/node-agent-section.component';
-import { resolveServiceDetailAddonTabComponent } from './service-detail-addon-tab.registry';
+import { injectServiceTabs } from './service-detail-addon-tab.registry';
 import {
   DETAILS_TAB_ID,
   isDetailsTab,
@@ -135,6 +136,7 @@ function isDashboardUrl(url: string | null | undefined): boolean {
   selector: 'framework-service-detail-page',
   standalone: true,
   imports: [
+    ContributorTabComponent,
     ServiceMetricsSectionComponent,
     UsageMetersSectionComponent,
     NodeAgentSectionComponent,
@@ -232,8 +234,11 @@ export class ServiceDetailPageComponent implements OnInit {
       return null;
     }
 
-    return resolveServiceDetailAddonTabComponent(tabId);
+    return this.serviceTabs.components[tabId] ?? null;
   });
+  private readonly serviceTabs = injectServiceTabs();
+  /** Tab of a contributor library, loaded when it is opened. */
+  readonly lazyTab = computed(() => this.serviceTabs.lazy[this.activeTabId() ?? ''] ?? null);
   readonly addonTabInputs = computed(() => ({
     subscriptionId: this.subscriptionId,
     itemId: this.itemId,
@@ -471,7 +476,7 @@ export class ServiceDetailPageComponent implements OnInit {
     this.setTab(tabId);
   }
 
-  private readonly contributorTabLabels = collectContributorTabLabels(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+  private readonly contributorTabLabels = collectContributorTabLabels(inject(CONTRIBUTOR_UI_MODULES));
 
   tabLabel(tab: ServiceDetailTabDto): string {
     return resolveServiceDetailTabLabel(

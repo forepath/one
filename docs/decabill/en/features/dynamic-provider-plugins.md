@@ -2,6 +2,8 @@
 
 # Dynamic Provider Plugins
 
+> New packages should be listed in `DECABILL_CONTRIBUTORS`. They are checked before they run, see [Packages](./packages.md). The variables on this page keep working.
+
 Extend the billing manager with extra payment processors, postal, collection and DNS providers, provisioning providers and billing UI provider metadata at runtime without forking the application image.
 
 ## Overview
@@ -83,7 +85,7 @@ Plugin **entity classes** are not injected into TypeORM `forRoot` (frozen before
 
 Addon, integrated-stack, script, and **provider** **code** packages may also export a Nest `@Module` class as **`nestModule`**, plus **`contributorKey`** (or an env alias such as `acme-ops=@pkg`). The API and worker load those classes **before** `NestFactory.create` (`AppModule.register` / `BillingModule.withContributors`) so controllers and `@WebSocketGateway()` providers register like first-party code.
 
-First-party **provisioning providers** (Hetzner, DigitalOcean, Vultr, Akamai (Linode), AWS, Azure, dataforest) and **integrated stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) are contributor Nest modules. Providers register metadata and runtime hooks at `onModuleInit`; stacks register `IntegratedStackModule` with **`buildUserData`**. `ProvisioningDispatchService` and `ScriptDispatchService` resolve registered modules by id/key at runtime; missing hooks fail closed. Operator `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` packages can ship full products the same way (`createProvider` with hooks, optional `nestModule`).
+The built-in clouds, registrars, payment and delivery services, countries and products are contributors in the new format, see [Building packages](./building-packages.md). `ProvisioningDispatchService` and `ScriptDispatchService` resolve registered modules by id/key at runtime; missing hooks fail closed. Operator `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` packages can ship full products the same way (`createProvider` with hooks, optional `nestModule`).
 
 **Suspension hooks.** Provider modules may implement `suspendServer(serverId, credentials)`, which returns a JSON-serializable, secret-free `ProviderSuspensionState` (for servers `{ wasRunning, previousStatus }`), and `unsuspendServer(serverId, state, credentials)`, which restores it. Both are needed: providers without them get Decabill-only suspensions (customer actions blocked, nothing changes at the provider). `createPowerStateSuspensionHooks({ getServerInfo, stopServer, startServer })` from `@forepath/decabill/backend` builds the power-off / restore pair the modules of the built-in providers use. See [Service details](./service-details.md#suspension).
 
@@ -96,7 +98,7 @@ First-party **provisioning providers** (Hetzner, DigitalOcean, Vultr, Akamai (Li
 
 Duplicate `(source, sourceKey)` or duplicate controller paths are rejected at register time. Plugin routes are **not** auto-merged into first-party `openapi.yaml`. They appear in the [MCP server](./mcp-server.md) automatically; export an OpenAPI document as **`openapi`** next to `nestModule` to give them names, descriptions and parameters there. `x-mcp-access: read` or `delete` on an operation overrides the access type derived from the method (`GET` reads, `DELETE` deletes, everything else writes). Global `TenantUserGuard` still applies; plugin controllers must declare `@RequireScopes` and say who may call each route: `@UsersRoles` for administrators, `@SignedIn` for every signed-in user, `@RequireInteractiveSession` for browser sessions only, or `@Public({ reason, protectedBy })`. Packages without this marking keep working (every signed-in user may call the route, as before), and the log names their routes at the start.
 
-Angular UI cannot load unknown bundles at runtime (no Module Federation). Contributor tabs, pages (`pages`), extra routes, NgRx, and nav entries are **compile-time** (`FIRST_PARTY_CONTRIBUTOR_UI_MODULES` in the billing console). There is no `DYNAMIC_FRONTEND_*`.
+Packages in these variables cannot bring pages for the console. Packages in the new format can, see [Building packages](./building-packages.md#pages-in-the-console).
 
 See [Service details](./service-details.md) and [Containers](./container-manager.md).
 

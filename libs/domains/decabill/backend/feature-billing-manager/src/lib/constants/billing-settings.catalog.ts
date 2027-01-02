@@ -1,8 +1,8 @@
+import { DEFAULT_DNS_PROVIDER, POSTAL_ADDRESS_POSITIONS } from '@forepath/decabill/backend/util-contributor-host';
 import { OUTPUT_LANGUAGES } from '@forepath/shared/backend/util-i18n';
 import { SettingDefinition } from '@forepath/shared/backend/util-settings-overrides';
 import { DEFAULT_CURRENCY, KNOWN_CURRENCY_CODES } from '@forepath/shared/shared/util-currency';
 
-import { DEFAULT_DNS_PROVIDER } from '../dns/constants/dns.constants';
 import { DEFAULT_COLLECTION_PROVIDER } from '../dunning/constants/collection.constants';
 import {
   COLLECTION_MODES,
@@ -21,13 +21,6 @@ import {
 import { DEFAULT_DOCUMENT_BRAND_COLOR } from './document-branding.constants';
 import { EINVOICE_FORMAT_VALUES } from './e-invoice-format.constants';
 import { DEFAULT_POSTAL_PROVIDER } from './postal-letter.constants';
-import {
-  PINGEN_DELIVERY_PRODUCTS,
-  PINGEN_ENVIRONMENTS,
-  PINGEN_PRINT_MODES,
-  PINGEN_PRINT_SPECTRUMS,
-  POSTAL_ADDRESS_POSITIONS,
-} from './postal-provider.constants';
 
 /**
  * Billing manager settings overridable from the console (Administration → Settings).
@@ -101,7 +94,6 @@ export function localizedSettingKey(key: string, language: string): string {
 const COUNTRY = { maxLength: 2, pattern: '^[A-Za-z]{2}$' } as const;
 /** Known ISO 4217 codes only (case-insensitive input, stored upper-case); EUR when not set. */
 const CURRENCY = { options: KNOWN_CURRENCY_CODES, defaultValue: DEFAULT_CURRENCY } as const;
-const UUID_PATTERN = '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
 const interval = (key: string, defaultValue: string): SettingDefinition =>
   g('background_jobs', key, 'duration', { defaultValue, ...restart });
 const batch = (key: string, defaultValue = '100'): SettingDefinition =>
@@ -365,86 +357,16 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
 
   // Providers (credentials and provider-specific options; grouped per provider). Plugin providers add their own
   // settings to these categories at startup (ProviderSettingsService).
-  g('providers_provisioning', 'HETZNER_API_TOKEN', 'secret', { group: 'Hetzner' }),
-  g('providers_provisioning', 'DIGITALOCEAN_API_TOKEN', 'secret', { group: 'DigitalOcean' }),
-  g('providers_provisioning', 'VULTR_API_KEY', 'secret', { group: 'Vultr' }),
-  g('providers_provisioning', 'LINODE_API_TOKEN', 'secret', { group: 'Akamai (Linode)' }),
-  g('providers_provisioning', 'AWS_PROVISIONING_ACCESS_KEY_ID', 'secret', { group: 'AWS' }),
-  g('providers_provisioning', 'AWS_PROVISIONING_SECRET_ACCESS_KEY', 'secret', { group: 'AWS' }),
-  g('providers_provisioning', 'AZURE_PROVISIONING_TENANT_ID', 'string', { group: 'Azure', maxLength: 64 }),
-  g('providers_provisioning', 'AZURE_PROVISIONING_CLIENT_ID', 'string', { group: 'Azure', maxLength: 64 }),
-  g('providers_provisioning', 'AZURE_PROVISIONING_CLIENT_SECRET', 'secret', { group: 'Azure' }),
-  g('providers_provisioning', 'AZURE_PROVISIONING_SUBSCRIPTION_ID', 'string', { group: 'Azure', maxLength: 64 }),
-  g('providers_provisioning', 'DATAFOREST_API_TOKEN', 'secret', { group: 'dataforest' }),
-  g('providers_provisioning', 'DATAFOREST_PROJECT_ID', 'string', { group: 'dataforest', maxLength: 64 }),
-  g('providers_provisioning', 'OPENSRS_USERNAME', 'string', { group: 'OpenSRS', maxLength: 128 }),
-  g('providers_provisioning', 'OPENSRS_API_KEY', 'secret', { group: 'OpenSRS' }),
-  g('providers_provisioning', 'OPENSRS_SANDBOX', 'boolean', { group: 'OpenSRS', defaultValue: 'false' }),
-  g('providers_provisioning', 'DYNADOT_API_KEY', 'secret', { group: 'Dynadot' }),
-  g('providers_provisioning', 'DYNADOT_API_SECRET', 'secret', { group: 'Dynadot' }),
-  g('providers_provisioning', 'DYNADOT_SANDBOX', 'boolean', { group: 'Dynadot', defaultValue: 'false' }),
-  g('providers_provisioning', 'RESELLERINTERFACE_USERNAME', 'string', { group: 'ResellerInterface', maxLength: 128 }),
-  g('providers_provisioning', 'RESELLERINTERFACE_PASSWORD', 'secret', { group: 'ResellerInterface' }),
-  g('providers_provisioning', 'RESELLERINTERFACE_SANDBOX', 'boolean', {
-    group: 'ResellerInterface',
-    defaultValue: 'false',
-  }),
-  g('providers_provisioning', 'CLOUDFLARE_REGISTRAR_API_TOKEN', 'secret', { group: 'Cloudflare Registrar' }),
-  g('providers_provisioning', 'CLOUDFLARE_REGISTRAR_ACCOUNT_ID', 'string', {
-    group: 'Cloudflare Registrar',
-    maxLength: 32,
-    pattern: '^[0-9a-fA-F]{32}$',
-  }),
   t('providers_dns', 'BILLING_DEFAULT_DNS_PROVIDER', 'string', {
     maxLength: 64,
     pattern: '^[a-z0-9][a-z0-9-]{0,62}$',
     defaultValue: DEFAULT_DNS_PROVIDER,
   }),
-  t('providers_dns', 'CLOUDFLARE_API_TOKEN', 'secret', { group: 'Cloudflare' }),
-  t('providers_dns', 'CLOUDFLARE_ACCOUNT_ID', 'string', {
-    group: 'Cloudflare',
-    maxLength: 32,
-    pattern: '^[0-9a-fA-F]{32}$',
-  }),
   // Legacy service hostname zone (adopted as a platform zone at startup; DNS zones replace these).
   t('providers_dns', 'CLOUDFLARE_ZONE_ID', 'string', { group: 'Legacy', maxLength: 64 }),
   t('providers_dns', 'DNS_BASE_DOMAIN', 'string', { group: 'Legacy', maxLength: 253 }),
-  g('providers_payment', 'STRIPE_SECRET_KEY', 'secret', { group: 'Stripe', ...restart }),
-  g('providers_payment', 'STRIPE_WEBHOOK_SECRET', 'secret', { group: 'Stripe', ...restart }),
   g('providers_payment', 'STRIPE_CHECKOUT_SUCCESS_URL', 'url', { group: 'Stripe' }),
   g('providers_payment', 'STRIPE_CHECKOUT_CANCEL_URL', 'url', { group: 'Stripe' }),
-  g('providers_payment', 'STRIPE_CHECKOUT_FRAUD_PROTECTION_ENABLED', 'boolean', {
-    group: 'Stripe',
-    defaultValue: 'true',
-  }),
-  t('providers_postal', 'PINGEN_ENVIRONMENT', 'enum', {
-    group: 'Pingen',
-    options: PINGEN_ENVIRONMENTS,
-    defaultValue: 'production',
-  }),
-  t('providers_postal', 'PINGEN_CLIENT_ID', 'string', { group: 'Pingen', maxLength: 255 }),
-  t('providers_postal', 'PINGEN_CLIENT_SECRET', 'secret', { group: 'Pingen', maxLength: 255 }),
-  t('providers_postal', 'PINGEN_ORGANISATION_ID', 'string', { group: 'Pingen', maxLength: 36, pattern: UUID_PATTERN }),
-  t('providers_postal', 'PINGEN_WEBHOOK_SIGNING_KEY', 'secret', {
-    group: 'Pingen',
-    maxLength: 32,
-    pattern: '^[A-Za-z0-9]{20,32}$',
-  }),
-  t('providers_postal', 'PINGEN_DELIVERY_PRODUCT', 'enum', {
-    group: 'Pingen',
-    options: PINGEN_DELIVERY_PRODUCTS,
-    defaultValue: 'cheap',
-  }),
-  t('providers_postal', 'PINGEN_PRINT_MODE', 'enum', {
-    group: 'Pingen',
-    options: PINGEN_PRINT_MODES,
-    defaultValue: 'simplex',
-  }),
-  t('providers_postal', 'PINGEN_PRINT_SPECTRUM', 'enum', {
-    group: 'Pingen',
-    options: PINGEN_PRINT_SPECTRUMS,
-    defaultValue: 'grayscale',
-  }),
 
   // Files
   g('files', 'BILLING_SKIP_FILE_CACHE', 'boolean', { defaultValue: 'false' }),

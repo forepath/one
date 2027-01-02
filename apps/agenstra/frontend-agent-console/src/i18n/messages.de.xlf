@@ -19052,6 +19052,146 @@
         <source>The file could not be downloaded. Please try again.</source>
         <target>Die Datei konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.</target>
       </trans-unit>
+      <trans-unit id="packages-title" datatype="html">
+        <source>Packages</source>
+        <target>Pakete</target>
+      </trans-unit>
+      <trans-unit id="packages-search" datatype="html">
+        <source>Search packages</source>
+        <target>Pakete suchen</target>
+      </trans-unit>
+      <trans-unit id="packages-colState" datatype="html">
+        <source>State</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="packages-colName" datatype="html">
+        <source>Package</source>
+        <target>Paket</target>
+      </trans-unit>
+      <trans-unit id="packages-colVersion" datatype="html">
+        <source>Version</source>
+        <target>Version</target>
+      </trans-unit>
+      <trans-unit id="packages-colPublisher" datatype="html">
+        <source>Publisher</source>
+        <target>Herausgeber</target>
+      </trans-unit>
+      <trans-unit id="packages-colSignature" datatype="html">
+        <source>Signature</source>
+        <target>Signatur</target>
+      </trans-unit>
+      <trans-unit id="packages-colId" datatype="html">
+        <source>Package name</source>
+        <target>Paketname</target>
+      </trans-unit>
+      <trans-unit id="packages-confirm" datatype="html">
+        <source>Confirm</source>
+        <target>Bestätigen</target>
+      </trans-unit>
+      <trans-unit id="packages-confirmTitle" datatype="html">
+        <source>Allow this package?</source>
+        <target>Dieses Paket zulassen?</target>
+      </trans-unit>
+      <trans-unit id="packages-allow" datatype="html">
+        <source>Allow package</source>
+        <target>Paket zulassen</target>
+      </trans-unit>
+      <trans-unit id="packages-reload" datatype="html">
+        <source>Reload</source>
+        <target>Neu laden</target>
+      </trans-unit>
+      <trans-unit id="packages-confirmed" datatype="html">
+        <source>The package is confirmed.</source>
+        <target>Das Paket ist bestätigt.</target>
+      </trans-unit>
+      <trans-unit id="packages-restart" datatype="html">
+        <source>Starts with the next restart</source>
+        <target>Startet mit dem nächsten Neustart</target>
+      </trans-unit>
+      <trans-unit id="packages-failed" datatype="html">
+        <source>Could not be loaded</source>
+        <target>Konnte nicht geladen werden</target>
+      </trans-unit>
+      <trans-unit id="packages-waiting" datatype="html">
+        <source>Waits for a confirmation</source>
+        <target>Wartet auf eine Bestätigung</target>
+      </trans-unit>
+      <trans-unit id="packages-unconfirmed" datatype="html">
+        <source>Runs unconfirmed</source>
+        <target>Läuft unbestätigt</target>
+      </trans-unit>
+      <trans-unit id="packages-active" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="packages-signedOfficial" datatype="html">
+        <source>Signed by the makers of this application</source>
+        <target>Vom Hersteller dieser Anwendung signiert</target>
+      </trans-unit>
+      <trans-unit id="packages-signedTrusted" datatype="html">
+        <source>Signed by a publisher you trust</source>
+        <target>Von einem Herausgeber signiert, dem Sie vertrauen</target>
+      </trans-unit>
+      <trans-unit id="packages-signedUnknown" datatype="html">
+        <source>Signed with an unknown key</source>
+        <target>Mit einem unbekannten Schlüssel signiert</target>
+      </trans-unit>
+      <trans-unit id="packages-signedChanged" datatype="html">
+        <source>The files do not match the signature. Someone may have changed the package.</source>
+        <target>Die Dateien passen nicht zur Signatur. Möglicherweise hat jemand das Paket verändert.</target>
+      </trans-unit>
+      <trans-unit id="packages-unsigned" datatype="html">
+        <source>Not signed</source>
+        <target>Nicht signiert</target>
+      </trans-unit>
+      <trans-unit id="packages-none" datatype="html">
+        <source>No additional packages are installed</source>
+        <target>Es sind keine zusätzlichen Pakete installiert</target>
+      </trans-unit>
+      <trans-unit id="packages-official" datatype="html">
+        <source>Official</source>
+        <target>Offiziell</target>
+      </trans-unit>
+      <trans-unit id="packages-loading" datatype="html">
+        <source>Loading packages...</source>
+        <target>Pakete werden geladen...</target>
+      </trans-unit>
+      <trans-unit id="packages-warning" datatype="html">
+        <source> This package runs inside the application. It can read and change all data of all tenants, and our access checks do not limit it. Only allow it if you trust the publisher. </source>
+        <target> Dieses Paket läuft innerhalb der Anwendung. Es kann alle Daten aller Mandanten lesen und ändern, und unsere Zugriffsprüfungen schränken es nicht ein. Lassen Sie es nur zu, wenn Sie dem Herausgeber vertrauen. </target>
+      </trans-unit>
+      <trans-unit id="packages-publicRoutes" datatype="html">
+        <source>Everybody can call these addresses without signing in:</source>
+        <target>Diese Adressen kann jeder ohne Anmeldung aufrufen:</target>
+      </trans-unit>
+      <trans-unit id="packages-checksum" datatype="html">
+        <source> Your confirmation is valid for exactly these files, with this checksum (SHA-256): </source>
+        <target> Ihre Bestätigung gilt für genau diese Dateien mit dieser Prüfsumme (SHA-256): </target>
+      </trans-unit>
+      <trans-unit id="packages-unconfirmedHint" datatype="html">
+        <source>Some packages have no trusted signature. Check where they come from before you allow them.</source>
+        <target>Einige Pakete haben keine vertrauenswürdige Signatur. Prüfen Sie, woher sie stammen, bevor Sie sie zulassen.</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-packages" datatype="html">
+        <source>Packages</source>
+        <target>Pakete</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-packagesTitle" datatype="html">
+        <source>Packages: additional software inside the application</source>
+        <target>Pakete: zusätzliche Software innerhalb der Anwendung</target>
+      </trans-unit>
+      <trans-unit id="packages-pagesFailed" datatype="html">
+        <source>Its pages could not be loaded</source>
+        <target>Seine Seiten konnten nicht geladen werden</target>
+      </trans-unit>
+      <trans-unit id="packages-pagesOutdated" datatype="html">
+        <source>Its pages do not fit this version of the console. Install a newer version of the package.</source>
+        <target>Seine Seiten passen nicht zu dieser Version der Konsole. Installieren Sie eine neuere Version des Pakets.</target>
+      </trans-unit>
+      <trans-unit id="featureDeploymentConnections-authAppOther" datatype="html">
+        <source>App</source>
+        <target>App</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

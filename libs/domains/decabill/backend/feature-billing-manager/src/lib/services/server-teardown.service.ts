@@ -1,3 +1,4 @@
+import { resolveItemProvider } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
 import {
@@ -16,7 +17,6 @@ import { SubscriptionStatus, type SubscriptionEntity } from '../entities/subscri
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';

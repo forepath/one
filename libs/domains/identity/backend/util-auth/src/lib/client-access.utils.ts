@@ -1,13 +1,15 @@
+import {
+  isAdministrativeRole,
+  resolveUserRoleFromRoles,
+  type UserInfoFromRequest,
+  type UserRole,
+} from '@forepath/shared/backend/util-access';
 import { ForbiddenException } from '@nestjs/common';
 import { Request } from 'express';
 
-import type { ClientUserEntity } from './entities/client-user.entity';
-import { ClientUserRole } from './entities/client-user.entity';
+import { type ClientUserEntity, ClientUserRole } from './entities/client-user.entity';
 import type { ClientEntityLike } from './entities/client.entity.types';
-import { UserRole } from './entities/user.entity';
-import { getMissingPatScopes } from './identity-pat.scopes';
 import type { MtlsClientPrincipal } from './mtls/mtls-certificate';
-import { isAdministrativeRole, resolveUserRoleFromRoles } from './user-role.utils';
 
 /** Minimal interface for client access check - findById */
 export interface ClientAccessClientsRepository {
@@ -74,14 +76,6 @@ export function buildRequestFromSocketUser(socketUser: SocketUserInfo): RequestW
       : undefined,
     apiKeyAuthenticated: socketUser.isApiKeyAuth,
   } as RequestWithUser;
-}
-
-export interface UserInfoFromRequest {
-  userId?: string;
-  userRole?: UserRole;
-  isApiKeyAuth: boolean;
-  amr?: string[];
-  scopes?: string[];
 }
 
 export interface ClientAccessResult {
@@ -213,22 +207,6 @@ export function getUserFromRequest(req: RequestWithUser): UserInfoFromRequest {
     amr: user.amr,
     scopes: user.scopes,
   };
-}
-
-/**
- * When the caller authenticated via PAT, require all listed scopes (no-op for password/API-key).
- * Higher levels on the same resource satisfy lower ones (`admin` ⊇ `write` ⊇ `read`).
- */
-export function assertPatScopes(userInfo: UserInfoFromRequest, ...requiredScopes: string[]): void {
-  if (userInfo.isApiKeyAuth || !(userInfo.amr ?? []).includes('pat')) {
-    return;
-  }
-
-  const missing = getMissingPatScopes(userInfo.scopes ?? [], requiredScopes);
-
-  if (missing.length > 0) {
-    throw new ForbiddenException(`Insufficient token scope. Missing: ${missing.join(', ')}`);
-  }
 }
 
 /**

@@ -210,7 +210,7 @@ export class DockerService {
     }
 
     // Prefer a local image when present. An unconditional pull of a mutable tag (e.g. :latest)
-    // would overwrite a locally rebuilt worker with a stale registry image and break OpenCode serve.
+    // would overwrite a locally rebuilt worker with a stale registry image and break the assistant.
     await this.ensureImageExists(resolvedImage);
 
     if (microvm) {

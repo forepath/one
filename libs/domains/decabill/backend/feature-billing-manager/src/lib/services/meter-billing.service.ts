@@ -1,3 +1,4 @@
+import { isCustomerCloudVariant, type MeterAggregator } from '@forepath/decabill/backend/util-contributor-host';
 import type { OutputLanguage } from '@forepath/shared/backend';
 import {
   DEFAULT_CURRENCY,
@@ -7,11 +8,9 @@ import {
 } from '@forepath/shared/shared/util-currency';
 import { Injectable, Optional } from '@nestjs/common';
 
-import { isCustomerCloudVariant } from '../cloud-accounts/constants/customer-cloud.constants';
 import { CatalogPriceTargetType, CUSTOMER_CLOUD_CATALOG_TARGET } from '../constants/catalog-price.constants';
 import type { MeterHistorySeriesDto, SubscriptionMeterHistoryDto } from '../dto/meter-history.dto';
 import type { SubscriptionMeterSummaryDto } from '../dto/meter-response.dto';
-import type { MeterAggregator } from '../entities/meter.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
 import type { UsageAttachmentType } from '../entities/usage-record.entity';
@@ -66,7 +65,7 @@ type EffectivePlanMeterLink = {
     key: string;
     name: string;
     unitLabel?: string | null;
-    aggregator: import('../entities/meter.entity').MeterAggregator;
+    aggregator: MeterAggregator;
     defaultUnitPriceNet: string;
     defaultIncludedUsage?: string;
     isActive: boolean;

@@ -1,8 +1,8 @@
-import { createAgenstraControllerStackModule } from '../../contributors/agenstra-controller/agenstra-controller.stack';
-import { createAgenstraManagerStackModule } from '../../contributors/agenstra-manager/agenstra-manager.stack';
 import { IntegratedStackRegistryService } from '../../services/integrated-stack-registry.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { TaxRateConfigService } from '../../services/tax-rate-config.service';
+import { registerTestClouds } from '../../testing/clouds.testing';
+import { CONSOLE_STACK, HEADLESS_STACK } from '../../testing/integrated-stacks.testing';
 import { resetIntegratedStackKeyAliases } from '../../utils/scripts/integrated-provisioning-service';
 
 import {
@@ -215,8 +215,8 @@ describe('SubscriptionOrderPreparationService.prepareForUser identity provider s
   const saml = { idpSsoUrl: 'https://idp.example.com/sso', idpCert: 'QUJD' };
   const stacks = new IntegratedStackRegistryService();
 
-  stacks.register(createAgenstraControllerStackModule());
-  stacks.register(createAgenstraManagerStackModule());
+  stacks.register(CONSOLE_STACK);
+  stacks.register(HEADLESS_STACK);
 
   afterAll(() => {
     resetIntegratedStackKeyAliases();
@@ -285,6 +285,8 @@ describe('SubscriptionOrderPreparationService.prepareForUser identity provider s
 });
 
 describe('SubscriptionOrderPreparationService.prepareForUser OS image selection', () => {
+  beforeAll(() => registerTestClouds());
+
   const customerProfilesService = {
     getByUserId: jest.fn().mockResolvedValue({ id: 'profile-1' }),
     isProfileComplete: jest.fn().mockReturnValue(true),

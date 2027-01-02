@@ -69,8 +69,8 @@ import {
   collectContributorPages,
   contributorPageNavItems,
 } from '../contributors/contributor-ui.registry';
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
 import type { ContributorNavItem } from '../contributors/contributor-ui.types';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 import { CustomerEventsPreferenceComponent } from '../notifications/customer-events-preference/customer-events-preference.component';
 import type { QuickSearchNavEntry } from '../quick-search/quick-search-pages';
 import { QuickSearchComponent } from '../quick-search/quick-search.component';
@@ -79,6 +79,7 @@ import {
   CONSOLE_MODE_HOME,
   isAppsAdminUrl,
   isMcpAdminUrl,
+  isPackagesUrl,
   isQueuesUrl,
   nextConsoleMode,
   type ConsoleMode,
@@ -176,10 +177,12 @@ export class BillingConsoleContainerComponent implements OnInit {
   /** True when Personal Access Tokens UI is available (users, oidc or saml; not api-key / mtls). */
   readonly isPatUiEnabled = !usesStaticCredential(this.authEnvironment.authentication.type);
 
-  /** @deprecated Static contributor items (`navItems`); customer add-on areas are listed in the dashboard's "Modules" tab. */
-  readonly contributorCustomerNavItems = collectContributorNavItems(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).customer;
+  private readonly contributorUis = inject(CONTRIBUTOR_UI_MODULES);
 
-  private readonly contributorPages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+  /** @deprecated Static contributor items (`navItems`); customer add-on areas are listed in the dashboard's "Modules" tab. */
+  readonly contributorCustomerNavItems = collectContributorNavItems(this.contributorUis).customer;
+
+  private readonly contributorPages = collectContributorPages(this.contributorUis);
 
   /** Fixed pages of the customer sidebar. */
   readonly customerNavItems = customerNavItems();
@@ -226,6 +229,7 @@ export class BillingConsoleContainerComponent implements OnInit {
             url.includes('/users') ||
             url.includes('/webhooks') ||
             url.includes('/updates') ||
+            isPackagesUrl(url) ||
             isQueuesUrl(url) ||
             url.includes('/settings/tokens') ||
             url.includes('/settings/apps') ||
@@ -250,6 +254,7 @@ export class BillingConsoleContainerComponent implements OnInit {
         this.router.url.includes('/users') ||
         this.router.url.includes('/webhooks') ||
         this.router.url.includes('/updates') ||
+        isPackagesUrl(this.router.url) ||
         isQueuesUrl(this.router.url) ||
         this.router.url.includes('/settings/tokens') ||
         this.router.url.includes('/settings/apps') ||
@@ -961,8 +966,15 @@ export class BillingConsoleContainerComponent implements OnInit {
         : []),
     ];
 
-    // A queue holds the jobs of all tenants
+    // A queue holds the jobs of all tenants, and a package can read all of their data
     if (isFullAdmin && this.globalViewsAllowed()) {
+      items.push({
+        routerLink: ['/packages'],
+        activePaths: ['/packages'],
+        icon: 'bi-box-seam',
+        title: $localize`:@@featureContainer-packagesTitle:Packages: additional software inside the application`,
+        label: $localize`:@@featureContainer-packages:Packages`,
+      });
       items.push({
         routerLink: ['/queues'],
         activePaths: ['/queues'],
@@ -1102,17 +1114,23 @@ export class BillingConsoleContainerComponent implements OnInit {
         icon: 'bi-plugin',
         title: $localize`:@@featureContainer-navGroupExtensionsTitle:Extensions`,
         label: $localize`:@@featureContainer-navGroupExtensions:Extensions`,
-        items: extensionsNavItems(
-          collectContributorNavItems(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).admin,
-          this.addonAdminNavItems(),
-        ),
+        items: extensionsNavItems(collectContributorNavItems(this.contributorUis).admin, this.addonAdminNavItems()),
       },
       {
         key: 'system',
         icon: 'bi-gear',
         title: $localize`:@@featureContainer-navGroupSystemTitle:System: users, apps, webhooks, queues, updates and settings`,
         label: $localize`:@@featureContainer-navGroupSystem:System`,
-        items: pick('/users', '/apps', '/mcp', '/webhooks', '/queues', '/updates', '/administration/settings'),
+        items: pick(
+          '/users',
+          '/apps',
+          '/mcp',
+          '/webhooks',
+          '/queues',
+          '/packages',
+          '/updates',
+          '/administration/settings',
+        ),
       },
     ];
 

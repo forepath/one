@@ -1,0 +1,587 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" datatype="plaintext" original="ng2.template" target-language="de">
+    <body>
+      <trans-unit id="update-manager-actionAutomatic" datatype="html">
+        <source>Automatic updates</source>
+        <target>Automatische Updates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-actionHold" datatype="html">
+        <source>Hold packages</source>
+        <target>Pakete zurückhalten</target>
+      </trans-unit>
+      <trans-unit id="update-manager-actionInstall" datatype="html">
+        <source>Install packages</source>
+        <target>Pakete installieren</target>
+      </trans-unit>
+      <trans-unit id="update-manager-actionInstallTooling" datatype="html">
+        <source>Install tooling</source>
+        <target>Werkzeuge installieren</target>
+      </trans-unit>
+      <trans-unit id="update-manager-actionReboot" datatype="html">
+        <source>Reboot</source>
+        <target>Neustart</target>
+      </trans-unit>
+      <trans-unit id="update-manager-actionRefresh" datatype="html">
+        <source>Refresh package lists</source>
+        <target>Paketlisten aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="update-manager-actionRemove" datatype="html">
+        <source>Remove packages</source>
+        <target>Pakete entfernen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-actionUnhold" datatype="html">
+        <source>Release packages</source>
+        <target>Pakete freigeben</target>
+      </trans-unit>
+      <trans-unit id="update-manager-actionUninstallTooling" datatype="html">
+        <source>Remove tooling</source>
+        <target>Werkzeuge entfernen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-actionUpgrade" datatype="html">
+        <source>Upgrade</source>
+        <target>Upgrade</target>
+      </trans-unit>
+      <trans-unit id="update-manager-automaticAll" datatype="html">
+        <source>All updates</source>
+        <target>Alle Updates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-automaticHint" datatype="html">
+        <source>Runs daily through unattended-upgrades (apt) or dnf-automatic (dnf).</source>
+        <target>Läuft täglich über unattended-upgrades (apt) oder dnf-automatic (dnf).</target>
+      </trans-unit>
+      <trans-unit id="update-manager-automaticMode" datatype="html">
+        <source>Install automatically</source>
+        <target>Automatisch installieren</target>
+      </trans-unit>
+      <trans-unit id="update-manager-automaticOff" datatype="html">
+        <source>Off</source>
+        <target>Aus</target>
+      </trans-unit>
+      <trans-unit id="update-manager-automaticSecurity" datatype="html">
+        <source>Security updates</source>
+        <target>Sicherheitsupdates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-automaticTitle" datatype="html">
+        <source>Automatic updates</source>
+        <target>Automatische Updates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-automaticUnavailable" datatype="html">
+        <source>Install the update tooling to configure automatic updates.</source>
+        <target>Installieren Sie die Werkzeuge des Add-ons Updates, um automatische Updates einzurichten.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-changesInstalled" datatype="html">
+        <source><x id="count" equiv-text="count"/> installed</source>
+        <target><x id="count" equiv-text="count"/> installiert</target>
+      </trans-unit>
+      <trans-unit id="update-manager-changesRemoved" datatype="html">
+        <source><x id="count" equiv-text="count"/> removed</source>
+        <target><x id="count" equiv-text="count"/> entfernt</target>
+      </trans-unit>
+      <trans-unit id="update-manager-changesUpgraded" datatype="html">
+        <source><x id="count" equiv-text="count"/> upgraded</source>
+        <target><x id="count" equiv-text="count"/> aktualisiert</target>
+      </trans-unit>
+      <trans-unit id="update-manager-checkUpdates" datatype="html">
+        <source>Check for updates</source>
+        <target>Nach Updates suchen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-closeSidebar" datatype="html">
+        <source>Close list</source>
+        <target>Liste schließen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-colChanges" datatype="html">
+        <source>Changes</source>
+        <target>Änderungen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-colCommand" datatype="html">
+        <source>Command</source>
+        <target>Befehl</target>
+      </trans-unit>
+      <trans-unit id="update-manager-colCurrent" datatype="html">
+        <source>Installed</source>
+        <target>Installiert</target>
+      </trans-unit>
+      <trans-unit id="update-manager-colDate" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="update-manager-colFlags" datatype="html">
+        <source>Notes</source>
+        <target>Hinweise</target>
+      </trans-unit>
+      <trans-unit id="update-manager-colNew" datatype="html">
+        <source>Available</source>
+        <target>Verfügbar</target>
+      </trans-unit>
+      <trans-unit id="update-manager-colPackage" datatype="html">
+        <source>Package</source>
+        <target>Paket</target>
+      </trans-unit>
+      <trans-unit id="update-manager-colSource" datatype="html">
+        <source>Source</source>
+        <target>Quelle</target>
+      </trans-unit>
+      <trans-unit id="update-manager-confirmHold" datatype="html">
+        <source>Held packages get no updates (also no security updates) until they are released: <x id="packages" equiv-text="packages"/>.</source>
+        <target>Zurückgehaltene Pakete erhalten keine Updates (auch keine Sicherheitsupdates), bis sie freigegeben werden: <x id="packages" equiv-text="packages"/>.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-confirmReboot" datatype="html">
+        <source>The server restarts in 15 seconds and is unavailable for a short time.</source>
+        <target>Der Server startet in 15 Sekunden neu und ist kurz nicht erreichbar.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-confirmUpgradeAll" datatype="html">
+        <source>Installs all <x id="count" equiv-text="count"/> pending <x id="manager" equiv-text="manager"/> updates. Services may restart during the upgrade.</source>
+        <target>Installiert alle <x id="count" equiv-text="count"/> ausstehenden Updates von <x id="manager" equiv-text="manager"/>. Dienste können während des Upgrades neu starten.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-confirmUpgradeSecurity" datatype="html">
+        <source>Installs the <x id="count" equiv-text="count"/> pending security updates. Services may restart during the upgrade.</source>
+        <target>Installiert die <x id="count" equiv-text="count"/> ausstehenden Sicherheitsupdates. Dienste können während des Upgrades neu starten.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-confirmUpgradeSelected" datatype="html">
+        <source>Upgrades <x id="count" equiv-text="count"/> selected packages: <x id="packages" equiv-text="packages"/>.</source>
+        <target>Aktualisiert <x id="count" equiv-text="count"/> ausgewählte Pakete: <x id="packages" equiv-text="packages"/>.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factChecked" datatype="html">
+        <source>Checked</source>
+        <target>Geprüft</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factExitCode" datatype="html">
+        <source>Exit code</source>
+        <target>Exit-Code</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factFinished" datatype="html">
+        <source>Finished</source>
+        <target>Beendet</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factHeld" datatype="html">
+        <source>Held packages</source>
+        <target>Zurückgehaltene Pakete</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factInitiator" datatype="html">
+        <source>Started by</source>
+        <target>Gestartet von</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factManager" datatype="html">
+        <source>Package manager</source>
+        <target>Paketmanager</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factOption" datatype="html">
+        <source>Option</source>
+        <target>Option</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factOs" datatype="html">
+        <source>Operating system</source>
+        <target>Betriebssystem</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factOwner" datatype="html">
+        <source>Runs as</source>
+        <target>Läuft als</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factPackages" datatype="html">
+        <source>Packages</source>
+        <target>Pakete</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factPending" datatype="html">
+        <source>Pending updates</source>
+        <target>Ausstehende Updates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factReboot" datatype="html">
+        <source>Reboot</source>
+        <target>Neustart</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factSecurity" datatype="html">
+        <source>Security updates</source>
+        <target>Sicherheitsupdates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factStarted" datatype="html">
+        <source>Started</source>
+        <target>Gestartet</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="update-manager-factTooling" datatype="html">
+        <source>Update tooling</source>
+        <target>Werkzeuge des Add-ons Updates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-fieldManager" datatype="html">
+        <source>Package manager</source>
+        <target>Paketmanager</target>
+      </trans-unit>
+      <trans-unit id="update-manager-fieldPackages" datatype="html">
+        <source>Packages</source>
+        <target>Pakete</target>
+      </trans-unit>
+      <trans-unit id="update-manager-fieldPackagesHint" datatype="html">
+        <source>Package names separated by spaces, commas or line breaks (up to 200).</source>
+        <target>Paketnamen, getrennt durch Leerzeichen, Kommas oder Zeilenumbrüche (bis zu 200).</target>
+      </trans-unit>
+      <trans-unit id="update-manager-groupManagers" datatype="html">
+        <source>Package managers</source>
+        <target>Paketmanager</target>
+      </trans-unit>
+      <trans-unit id="update-manager-groupRuns" datatype="html">
+        <source>Update tasks</source>
+        <target>Update-Aufgaben</target>
+      </trans-unit>
+      <trans-unit id="update-manager-heldBadge" datatype="html">
+        <source>Held</source>
+        <target>Zurückgehalten</target>
+      </trans-unit>
+      <trans-unit id="update-manager-heldTitle" datatype="html">
+        <source>Held packages</source>
+        <target>Zurückgehaltene Pakete</target>
+      </trans-unit>
+      <trans-unit id="update-manager-history" datatype="html">
+        <source>Recent package transactions</source>
+        <target>Letzte Paketvorgänge</target>
+      </trans-unit>
+      <trans-unit id="update-manager-holdSelected" datatype="html">
+        <source>Hold selected</source>
+        <target>Auswahl zurückhalten</target>
+      </trans-unit>
+      <trans-unit id="update-manager-initiatorAdmin" datatype="html">
+        <source>Administrator</source>
+        <target>Administration</target>
+      </trans-unit>
+      <trans-unit id="update-manager-initiatorCustomer" datatype="html">
+        <source>Customer</source>
+        <target>Kundschaft</target>
+      </trans-unit>
+      <trans-unit id="update-manager-initiatorSystem" datatype="html">
+        <source>Decabill</source>
+        <target>Decabill</target>
+      </trans-unit>
+      <trans-unit id="update-manager-installPackages" datatype="html">
+        <source>Install packages</source>
+        <target>Pakete installieren</target>
+      </trans-unit>
+      <trans-unit id="update-manager-installToolingShort" datatype="html">
+        <source>Install</source>
+        <target>Installieren</target>
+      </trans-unit>
+      <trans-unit id="update-manager-listTitle" datatype="html">
+        <source>System updates</source>
+        <target>Systemupdates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-listingFailed" datatype="html">
+        <source>Not checked</source>
+        <target>Nicht geprüft</target>
+      </trans-unit>
+      <trans-unit id="update-manager-listingFailedText" datatype="html">
+        <source>The update list is not available yet. Check for updates to load it.</source>
+        <target>Die Update-Liste ist noch nicht verfügbar. Suchen Sie nach Updates, um sie zu laden.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-managerActionsAria" datatype="html">
+        <source>Package manager actions</source>
+        <target>Aktionen des Paketmanagers</target>
+      </trans-unit>
+      <trans-unit id="update-manager-managerApk" datatype="html">
+        <source>APK</source>
+        <target>APK</target>
+      </trans-unit>
+      <trans-unit id="update-manager-managerApt" datatype="html">
+        <source>APT (Debian packages)</source>
+        <target>APT (Debian-Pakete)</target>
+      </trans-unit>
+      <trans-unit id="update-manager-managerBrew" datatype="html">
+        <source>Homebrew</source>
+        <target>Homebrew</target>
+      </trans-unit>
+      <trans-unit id="update-manager-managerDnf" datatype="html">
+        <source>DNF (RPM packages)</source>
+        <target>DNF (RPM-Pakete)</target>
+      </trans-unit>
+      <trans-unit id="update-manager-managerFlatpak" datatype="html">
+        <source>Flatpak</source>
+        <target>Flatpak</target>
+      </trans-unit>
+      <trans-unit id="update-manager-managerPacman" datatype="html">
+        <source>Pacman</source>
+        <target>Pacman</target>
+      </trans-unit>
+      <trans-unit id="update-manager-managerSnap" datatype="html">
+        <source>Snap</source>
+        <target>Snap</target>
+      </trans-unit>
+      <trans-unit id="update-manager-managerZypper" datatype="html">
+        <source>Zypper</source>
+        <target>Zypper</target>
+      </trans-unit>
+      <trans-unit id="update-manager-name" datatype="html">
+        <source>Updates</source>
+        <target>Updates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-noHeld" datatype="html">
+        <source>No packages are held.</source>
+        <target>Es werden keine Pakete zurückgehalten.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-noHistory" datatype="html">
+        <source>No package transactions recorded.</source>
+        <target>Keine Paketvorgänge aufgezeichnet.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-noManagers" datatype="html">
+        <source>No supported package manager was found.</source>
+        <target>Es wurde kein unterstützter Paketmanager gefunden.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-noMatches" datatype="html">
+        <source>Nothing matches the search.</source>
+        <target>Nichts passt zur Suche.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-noOutput" datatype="html">
+        <source>No output yet.</source>
+        <target>Noch keine Ausgabe.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-noUpdates" datatype="html">
+        <source>No pending updates.</source>
+        <target>Keine ausstehenden Updates.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-rebootRequiredMessage" datatype="html">
+        <source>The server needs a reboot to finish installing updates.</source>
+        <target>Der Server muss neu gestartet werden, um die Installation von Updates abzuschließen.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-rebootRequiredTitle" datatype="html">
+        <source>Reboot required</source>
+        <target>Neustart erforderlich</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-rebootResolvedMessage" datatype="html">
+        <source>The server no longer needs a reboot.</source>
+        <target>Der Server muss nicht mehr neu gestartet werden.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-rebootResolvedTitle" datatype="html">
+        <source>Reboot completed</source>
+        <target>Neustart abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-securityUpdatesPendingMessage" datatype="html">
+        <source><x id="count" equiv-text="notificationNumberParam(event, &#x27;count&#x27;)"/> security updates are pending.</source>
+        <target><x id="count" equiv-text="notificationNumberParam(event, &#x27;count&#x27;)"/> Sicherheitsupdates stehen aus.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-securityUpdatesPendingTitle" datatype="html">
+        <source>Security updates available</source>
+        <target>Sicherheitsupdates verfügbar</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-securityUpdatesResolvedMessage" datatype="html">
+        <source>No security updates are pending anymore.</source>
+        <target>Es stehen keine Sicherheitsupdates mehr aus.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-securityUpdatesResolvedTitle" datatype="html">
+        <source>Security updates installed</source>
+        <target>Sicherheitsupdates installiert</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-systemUpdateCompletedMessage" datatype="html">
+        <source>The update task (<x id="manager" equiv-text="notificationParam(event, &#x27;manager&#x27;)"/>) finished.</source>
+        <target>Die Update-Aufgabe (<x id="manager" equiv-text="notificationParam(event, &#x27;manager&#x27;)"/>) ist abgeschlossen.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-systemUpdateCompletedPackagesMessage" datatype="html">
+        <source>The update task (<x id="manager" equiv-text="notificationParam(event, &#x27;manager&#x27;)"/>) finished for <x id="count" equiv-text="notificationNumberParam(event, &#x27;packageCount&#x27;)"/> packages.</source>
+        <target>Die Update-Aufgabe (<x id="manager" equiv-text="notificationParam(event, &#x27;manager&#x27;)"/>) ist für <x id="count" equiv-text="notificationNumberParam(event, &#x27;packageCount&#x27;)"/> Pakete abgeschlossen.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-systemUpdateCompletedPlainMessage" datatype="html">
+        <source>The update task finished.</source>
+        <target>Die Update-Aufgabe wurde abgeschlossen.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-systemUpdateCompletedPlainPackagesMessage" datatype="html">
+        <source>The update task finished for <x id="count" equiv-text="count"/> packages.</source>
+        <target>Die Update-Aufgabe wurde für <x id="count" equiv-text="count"/> Pakete abgeschlossen.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-systemUpdateCompletedTitle" datatype="html">
+        <source>Updates installed</source>
+        <target>Updates installiert</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-systemUpdateFailedMessage" datatype="html">
+        <source>The update task (<x id="manager" equiv-text="notificationParam(event, &#x27;manager&#x27;)"/>) failed.</source>
+        <target>Die Update-Aufgabe (<x id="manager" equiv-text="notificationParam(event, &#x27;manager&#x27;)"/>) ist fehlgeschlagen.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-systemUpdateFailedPlainMessage" datatype="html">
+        <source>The update task failed.</source>
+        <target>Die Update-Aufgabe ist fehlgeschlagen.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-notice-systemUpdateFailedTitle" datatype="html">
+        <source>Update task failed</source>
+        <target>Update-Aufgabe fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-outputTitle" datatype="html">
+        <source>Output</source>
+        <target>Ausgabe</target>
+      </trans-unit>
+      <trans-unit id="update-manager-pendingUpdates" datatype="html">
+        <source>Pending updates</source>
+        <target>Ausstehende Updates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-readOnly" datatype="html">
+        <source>Read only</source>
+        <target>Nur lesend</target>
+      </trans-unit>
+      <trans-unit id="update-manager-reboot" datatype="html">
+        <source>Reboot server</source>
+        <target>Server neu starten</target>
+      </trans-unit>
+      <trans-unit id="update-manager-rebootNotRequired" datatype="html">
+        <source>Not required</source>
+        <target>Nicht erforderlich</target>
+      </trans-unit>
+      <trans-unit id="update-manager-rebootNow" datatype="html">
+        <source>Reboot now</source>
+        <target>Jetzt neu starten</target>
+      </trans-unit>
+      <trans-unit id="update-manager-rebootRequired" datatype="html">
+        <source>Required</source>
+        <target>Erforderlich</target>
+      </trans-unit>
+      <trans-unit id="update-manager-rebootRequiredText" datatype="html">
+        <source>A reboot is required to finish installed updates.</source>
+        <target>Ein Neustart ist nötig, um installierte Updates abzuschließen.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-rebootScheduled" datatype="html">
+        <source>The server restarts at <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. The list refreshes once it is back.</source>
+        <target>Der Server startet um <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> neu. Die Liste wird aktualisiert, sobald er wieder erreichbar ist.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-refresh" datatype="html">
+        <source>Refresh</source>
+        <target>Aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="update-manager-release" datatype="html">
+        <source>Release</source>
+        <target>Freigeben</target>
+      </trans-unit>
+      <trans-unit id="update-manager-removeHint" datatype="html">
+        <source>Packages that other packages need are removed together with them. Removals that would touch protected system packages are refused.</source>
+        <target>Pakete, die andere Pakete benötigen, werden mit diesen entfernt. Entfernungen, die geschützte Systempakete betreffen würden, werden abgelehnt.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-removePackages" datatype="html">
+        <source>Remove packages</source>
+        <target>Pakete entfernen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-rowMetaSecurity" datatype="html">
+        <source><x id="count" equiv-text="count"/> updates, <x id="security" equiv-text="security"/> security</source>
+        <target><x id="count" equiv-text="count"/> Updates, davon <x id="security" equiv-text="security"/> Sicherheit</target>
+      </trans-unit>
+      <trans-unit id="update-manager-rowMetaUnsupported" datatype="html">
+        <source>Detected, not managed</source>
+        <target>Gefunden, nicht verwaltet</target>
+      </trans-unit>
+      <trans-unit id="update-manager-rowMetaUpdates" datatype="html">
+        <source><x id="count" equiv-text="count"/> updates</source>
+        <target><x id="count" equiv-text="count"/> Updates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-save" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="update-manager-scopeAll" datatype="html">
+        <source>all updates</source>
+        <target>alle Updates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-scopePackages" datatype="html">
+        <source>selected packages</source>
+        <target>ausgewählte Pakete</target>
+      </trans-unit>
+      <trans-unit id="update-manager-scopeSecurity" datatype="html">
+        <source>security updates</source>
+        <target>Sicherheitsupdates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-search" datatype="html">
+        <source>Search</source>
+        <target>Suchen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-securityBadge" datatype="html">
+        <source>Security</source>
+        <target>Sicherheit</target>
+      </trans-unit>
+      <trans-unit id="update-manager-setting-description-BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY" datatype="html">
+        <source>Servers checked in parallel.</source>
+        <target>Parallel geprüfte Server.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-setting-description-BILLING_UPDATE_MANAGER_CHECK_INTERVAL" datatype="html">
+        <source>How often pending updates, held packages and reboot needs are read from the servers.</source>
+        <target>Wie oft ausstehende Updates, zurückgehaltene Pakete und Neustartbedarf von den Servern gelesen werden.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-setting-description-BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS" datatype="html">
+        <source>Finished update tasks (and their output on the servers) older than this are deleted.</source>
+        <target>Abgeschlossene Update-Aufgaben (und ihre Ausgabe auf den Servern), die älter sind, werden gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-setting-title-BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY" datatype="html">
+        <source>Update check concurrency</source>
+        <target>Update-Prüfung: Parallelität</target>
+      </trans-unit>
+      <trans-unit id="update-manager-setting-title-BILLING_UPDATE_MANAGER_CHECK_INTERVAL" datatype="html">
+        <source>Update check interval (ms)</source>
+        <target>Intervall der Update-Prüfung (ms)</target>
+      </trans-unit>
+      <trans-unit id="update-manager-setting-title-BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS" datatype="html">
+        <source>Update task history: retention (days)</source>
+        <target>Verlauf der Update-Aufgaben: Aufbewahrung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="update-manager-showList" datatype="html">
+        <source>Packages and tasks</source>
+        <target>Pakete und Aufgaben</target>
+      </trans-unit>
+      <trans-unit id="update-manager-statusCompleted" datatype="html">
+        <source>Completed</source>
+        <target>Abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-statusFailed" datatype="html">
+        <source>Failed</source>
+        <target>Fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-statusRunning" datatype="html">
+        <source>Running</source>
+        <target>Läuft</target>
+      </trans-unit>
+      <trans-unit id="update-manager-systemActionsAria" datatype="html">
+        <source>Server actions</source>
+        <target>Serveraktionen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-toolingInstalled" datatype="html">
+        <source>Installed</source>
+        <target>Installiert</target>
+      </trans-unit>
+      <trans-unit id="update-manager-toolingInstalling" datatype="html">
+        <source>Installing the update tooling. This can take a few minutes.</source>
+        <target>Die Werkzeuge des Add-ons Updates werden installiert. Das kann einige Minuten dauern.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-toolingMissing" datatype="html">
+        <source>Not installed</source>
+        <target>Nicht installiert</target>
+      </trans-unit>
+      <trans-unit id="update-manager-toolingMissingText" datatype="html">
+        <source>The tooling for automatic updates is not installed on this server.</source>
+        <target>Die Werkzeuge für automatische Updates sind auf diesem Server nicht installiert.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-truncated" datatype="html">
+        <source>Only the first entries are listed.</source>
+        <target>Es werden nur die ersten Einträge angezeigt.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-unexpectedError" datatype="html">
+        <source>An unexpected error occurred</source>
+        <target>Ein unerwarteter Fehler ist aufgetreten</target>
+      </trans-unit>
+      <trans-unit id="update-manager-unsupportedText" datatype="html">
+        <source>This package manager was found on the server. The Updates add-on lists it but does not manage it.</source>
+        <target>Dieser Paketmanager wurde auf dem Server gefunden. Das Add-on Updates listet ihn, verwaltet ihn aber nicht.</target>
+      </trans-unit>
+      <trans-unit id="update-manager-upToDate" datatype="html">
+        <source>Up to date</source>
+        <target>Aktuell</target>
+      </trans-unit>
+      <trans-unit id="update-manager-updatesActionsAria" datatype="html">
+        <source>Update actions</source>
+        <target>Update-Aktionen</target>
+      </trans-unit>
+      <trans-unit id="update-manager-upgradeAll" datatype="html">
+        <source>Upgrade all</source>
+        <target>Alle aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="update-manager-upgradeSecurity" datatype="html">
+        <source>Security updates only</source>
+        <target>Nur Sicherheitsupdates</target>
+      </trans-unit>
+      <trans-unit id="update-manager-upgradeSelected" datatype="html">
+        <source>Upgrade selected</source>
+        <target>Auswahl aktualisieren</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

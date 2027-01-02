@@ -35,8 +35,8 @@ describe('container nav urls', () => {
     expect(isAdminNavUrl('/audit')).toBe(false);
   });
 
-  it('knows the queues and their jobs, but not pages with a similar name', () => {
-    for (const url of ['/queues', '/queues/chats', '/queues?tab=services']) {
+  it('knows the packages, the queues and their jobs, but not pages with a similar name', () => {
+    for (const url of ['/packages', '/queues', '/queues/chats', '/queues?tab=services']) {
       expect(isMainSidebarUrl(url)).toBe(true);
       expect(isAdminNavUrl(url)).toBe(true);
     }

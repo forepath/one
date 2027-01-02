@@ -1,3 +1,4 @@
+import { resolveItemProvider, serviceKindOf } from '@forepath/decabill/backend/util-contributor-host';
 import { outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import {
   DEFAULT_CURRENCY,
@@ -36,13 +37,11 @@ import {
   priceRecalcCarrySourceRef,
   priceRecalcPrimarySourceRef,
 } from '../utils/price-recalc-billing-source-ref.util';
-import { resolveItemProvider } from '../utils/provider-selection.utils';
 import {
   BILLING_BASE_PRICE_CONFIG_KEY,
   extractBillingBasePriceOverride,
   resolveSubscriptionBillingBaseOverride,
 } from '../utils/server-type-billing.utils';
-import { serviceKindOf } from '../utils/service-kind.utils';
 import {
   BILLING_CURRENCY_PRICING_CONFIG_KEY,
   type SubscriptionCurrencyPricingSnapshot,

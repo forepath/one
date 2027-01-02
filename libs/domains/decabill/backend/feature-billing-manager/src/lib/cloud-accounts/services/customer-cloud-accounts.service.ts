@@ -1,3 +1,15 @@
+import {
+  CUSTOMER_CLOUD_ACCOUNTS_MAX_PER_CUSTOMER,
+  CUSTOMER_CLOUD_CREDENTIAL_MAX_LENGTH,
+  CustomerCloudAccountMode,
+  CustomerCloudAccountStatus,
+  CustomerCloudVerificationError,
+  getProviderEnvDefaultFields,
+  getProvisioningCredentials,
+  type ProviderEnvDefaultField,
+  providerKindOf,
+  resolveServiceTypeAllowedProviders,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { UsersRepository } from '@forepath/identity/backend';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
@@ -11,7 +23,6 @@ import {
 } from '@nestjs/common';
 import { DataSource, In, IsNull, Not, type EntityManager } from 'typeorm';
 
-import type { ProviderEnvDefaultField } from '../../dto/provider-detail.dto';
 import { ServicePlanEntity } from '../../entities/service-plan.entity';
 import { ServiceTypeEntity } from '../../entities/service-type.entity';
 import { SubscriptionItemEntity } from '../../entities/subscription-item.entity';
@@ -21,16 +32,6 @@ import { BillingAuditLogService } from '../../services/billing-audit-log.service
 import { ProviderModuleRegistryService } from '../../services/provider-module-registry.service';
 import { ProviderRegistryService } from '../../services/provider-registry.service';
 import { ProvisioningDispatchService } from '../../services/provisioning-dispatch.service';
-import { getProviderEnvDefaultFields, getProvisioningCredentials } from '../../utils/provider-env-defaults.utils';
-import { resolveServiceTypeAllowedProviders } from '../../utils/provider-selection.utils';
-import { providerKindOf } from '../../utils/service-kind.utils';
-import {
-  CUSTOMER_CLOUD_ACCOUNTS_MAX_PER_CUSTOMER,
-  CUSTOMER_CLOUD_CREDENTIAL_MAX_LENGTH,
-  CustomerCloudAccountMode,
-  CustomerCloudAccountStatus,
-  CustomerCloudVerificationError,
-} from '../constants/customer-cloud.constants';
 import type {
   CreateCustomerCloudAccountDto,
   CustomerCloudAccountChoiceDto,

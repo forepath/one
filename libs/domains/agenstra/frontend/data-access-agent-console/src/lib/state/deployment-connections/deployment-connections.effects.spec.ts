@@ -14,7 +14,10 @@ import {
   deleteDeploymentConnection,
   deleteDeploymentConnectionSuccess,
   loadDeploymentConnections,
+  loadDeploymentConnectionsFailure,
   loadDeploymentConnectionsSuccess,
+  loadDeploymentProviders,
+  loadDeploymentProvidersSuccess,
   saveDeploymentConnectionFailure,
   testDeploymentConnection,
   testDeploymentConnectionSuccess,
@@ -23,6 +26,7 @@ import {
   createDeploymentConnection$,
   deleteDeploymentConnection$,
   loadDeploymentConnections$,
+  loadDeploymentProviders$,
   reloadDeploymentConnectionsAfterWrite$,
   testDeploymentConnection$,
 } from './deployment-connections.effects';
@@ -30,10 +34,10 @@ import { initialDeploymentConnectionsState } from './deployment-connections.redu
 
 describe('deployment connections effects', () => {
   let actions$: Observable<Action>;
-  let service: jest.Mocked<Pick<DeploymentConnectionsService, 'list' | 'create' | 'delete' | 'test'>>;
+  let service: jest.Mocked<Pick<DeploymentConnectionsService, 'list' | 'listProviders' | 'create' | 'delete' | 'test'>>;
 
   beforeEach(() => {
-    service = { list: jest.fn(), create: jest.fn(), delete: jest.fn(), test: jest.fn() };
+    service = { list: jest.fn(), listProviders: jest.fn(), create: jest.fn(), delete: jest.fn(), test: jest.fn() };
     TestBed.configureTestingModule({
       providers: [
         provideMockActions(() => actions$),
@@ -56,6 +60,15 @@ describe('deployment connections effects', () => {
 
     expect(service.list).toHaveBeenCalledWith({ limit: 10 });
     expect(action.hasNext).toBe(true);
+  });
+
+  it('loads the installed pipelines and reports a failure like one of the list', async () => {
+    service.listProviders.mockReturnValueOnce(of([]));
+    actions$ = of(loadDeploymentProviders());
+    expect(await first(loadDeploymentProviders$)).toEqual(loadDeploymentProvidersSuccess({ providers: [] }));
+
+    service.listProviders.mockReturnValueOnce(throwError(() => new Error('offline')));
+    expect(await first(loadDeploymentProviders$)).toEqual(loadDeploymentConnectionsFailure({ error: 'offline' }));
   });
 
   it('creates a connection', async () => {

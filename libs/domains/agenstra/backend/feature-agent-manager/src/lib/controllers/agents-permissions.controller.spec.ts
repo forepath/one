@@ -1,8 +1,8 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 import { AgentsGateway } from '../gateways/agents.gateway';
-import { OpenCodeRuntimeService } from '../providers/opencode/opencode-runtime.service';
 import { AgentsRepository } from '../repositories/agents.repository';
+import type { AgentAssistantsService } from '../services/agent-assistants.service';
 import { AgentContextApiService } from '../services/agent-context-api.service';
 import { AgentContextChangesService } from '../services/agent-context-changes.service';
 import { AgentDeploymentActionsService } from '../services/agent-deployment-actions.service';
@@ -31,7 +31,7 @@ describe('AgentsPermissionsController', () => {
     deploymentActions = { decide: jest.fn().mockResolvedValue(['ctx_dep_1']) };
     controller = new AgentsPermissionsController(
       agentsRepository as unknown as AgentsRepository,
-      runtime as unknown as OpenCodeRuntimeService,
+      runtime as unknown as AgentAssistantsService,
       gateway as unknown as AgentsGateway,
       contextApi as unknown as AgentContextApiService,
       contextChanges as unknown as AgentContextChangesService,
@@ -85,7 +85,7 @@ describe('AgentsPermissionsController', () => {
   it('reports deployment action replies as unknown when the service is not available', async () => {
     const bare = new AgentsPermissionsController(
       agentsRepository as unknown as AgentsRepository,
-      runtime as unknown as OpenCodeRuntimeService,
+      runtime as unknown as AgentAssistantsService,
       gateway as unknown as AgentsGateway,
       contextApi as unknown as AgentContextApiService,
       contextChanges as unknown as AgentContextChangesService,

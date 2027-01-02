@@ -1,8 +1,9 @@
 import { domainToASCII } from 'node:url';
 
+import type { QuickSearchAccessRule } from '@forepath/decabill/backend/util-contributor-host';
 import { assertPatScopes, isAdministrativeRole, UserRole } from '@forepath/identity/backend';
 
-import type { QuickSearchArea, QuickSearchUser } from './quick-search.types';
+import type { QuickSearchUser } from './quick-search.types';
 
 export const QUICK_SEARCH_MIN_LENGTH = 2;
 export const QUICK_SEARCH_MAX_LENGTH = 100;
@@ -41,14 +42,6 @@ export function wordForms(word: string, domainNames = false): string[] {
 }
 
 export const isAddressLike = (word: string): boolean => /[.:]/.test(word);
-
-export interface QuickSearchAccessRule {
-  area: QuickSearchArea;
-  /** PAT scopes of the list route of the same records; a token needs all of them. */
-  scopes: readonly string[];
-  /** Records whose list route is closed to managers. */
-  adminOnly?: boolean;
-}
 
 /** Same roles and scopes as the list route of the records. Customer records always need an account to belong to. */
 export function maySearch(user: QuickSearchUser, rule: QuickSearchAccessRule): boolean {

@@ -1,16 +1,19 @@
+import {
+  AccountingAccountType,
+  type StatementLayout,
+  type StatementLayoutLine,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { fromCents, toCents } from '@forepath/shared/shared/util-currency';
 import { addDays } from '@forepath/shared/shared/util-iso-dates';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import {
-  AccountingAccountType,
   BALANCE_SHEET_ACCOUNT_TYPES,
   CounterpartyType,
   PROFIT_AND_LOSS_ACCOUNT_TYPES,
 } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
-import type { StatementLayout, StatementLayoutLine } from '../profiles/accounting-profile.types';
 
 import { AccountingConfigService } from './accounting-config.service';
 import { AccountingFiscalYearService } from './accounting-fiscal-year.service';
@@ -519,7 +522,7 @@ export class AccountingReportsService {
         continue;
       }
 
-      const sign = [AccountingAccountType.ASSET].includes(b.account.type) ? 1 : -1;
+      const sign = b.account.type === AccountingAccountType.ASSET ? 1 : -1;
 
       byPosition.set(
         b.statementPosition,

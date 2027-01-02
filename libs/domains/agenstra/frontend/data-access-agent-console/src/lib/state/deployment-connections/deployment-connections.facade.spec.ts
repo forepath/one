@@ -8,6 +8,7 @@ import {
   createDeploymentConnection,
   deleteDeploymentConnection,
   loadDeploymentConnections,
+  loadDeploymentProviders,
   testDeploymentConnection,
   updateDeploymentConnection,
 } from './deployment-connections.actions';
@@ -23,6 +24,7 @@ describe('DeploymentConnectionsFacade', () => {
     const dto = { label: 'GitLab', provider: 'gitlab' as const, token: 'secret' };
 
     facade.load({ limit: 10 });
+    facade.loadProviders();
     facade.create(dto);
     facade.update('k1', { label: 'x' });
     facade.delete('k1');
@@ -32,6 +34,7 @@ describe('DeploymentConnectionsFacade', () => {
 
     expect(store.dispatch.mock.calls.map(([action]) => action)).toEqual([
       loadDeploymentConnections({ query: { limit: 10 } }),
+      loadDeploymentProviders(),
       createDeploymentConnection({ dto }),
       updateDeploymentConnection({ id: 'k1', dto: { label: 'x' } }),
       deleteDeploymentConnection({ id: 'k1' }),

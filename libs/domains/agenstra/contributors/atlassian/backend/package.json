@@ -1,0 +1,24 @@
+{
+  "name": "@agenstra/atlassian",
+  "version": "0.0.1",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "dependencies": {
+    "@forepath/agenstra/backend/util-contributor-host": "*",
+    "@forepath/shared/backend/util-security": "*",
+    "@forepath/shared/backend/util-settings-overrides": "*",
+    "@nestjs/common": "11.2.11",
+    "tslib": "2.8.1",
+    "turndown": "7.2.5",
+    "turndown-plugin-gfm": "1.0.2"
+  }
+}

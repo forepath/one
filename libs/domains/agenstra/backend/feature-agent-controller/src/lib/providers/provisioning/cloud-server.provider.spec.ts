@@ -1,14 +1,21 @@
 import { gzipSync } from 'node:zlib';
 
-import { CloudProviderError } from '@forepath/shared/backend/util-cloud-providers';
+import { type CloudProvider, CloudProviderError } from '@forepath/shared/backend/util-cloud-providers';
 
 import { ProvisioningProviderFactory } from '../provisioning-provider.factory';
 
-import { CLOUD_SERVER_PROVIDERS, CloudServerProvider } from './cloud-server.provider';
-import { HetznerProvider } from './hetzner.provider';
+import { CloudServerProvider } from './cloud-server.provider';
 import { buildAgentManagerUserData } from './provisioning-user-data';
 
 const AWS_KEYS = ['AWS_PROVISIONING_ACCESS_KEY_ID', 'AWS_PROVISIONING_SECRET_ACCESS_KEY'];
+const definitionOf = (key: string, credentials: string[], image?: string) => ({
+  key,
+  displayName: key.toUpperCase(),
+  provider: {
+    credentials: credentials.map((name) => ({ key: name, name, label: name, secret: true })),
+    defaults: { location: 'default-location', serverType: 't', image },
+  } as unknown as CloudProvider,
+});
 
 describe('CloudServerProvider', () => {
   const saved = { ...process.env };
@@ -19,7 +26,7 @@ describe('CloudServerProvider', () => {
     listServerTypes: jest.fn(),
   };
   const createClient = jest.fn((..._args: unknown[]) => client);
-  const aws = CLOUD_SERVER_PROVIDERS.find(({ type }) => type === 'aws')!;
+  const aws = definitionOf('aws', AWS_KEYS);
   // Only the test of the time limit runs into it: on a busy machine even a few steps take longer than a short limit.
   const provider = (readyMs = 60_000) =>
     new CloudServerProvider(aws, {} as never, { createClient: createClient as never, pollMs: 1, readyMs });
@@ -39,7 +46,7 @@ describe('CloudServerProvider', () => {
 
     delete process.env['HETZNER_API_TOKEN'];
     factory.registerProvider(provider());
-    factory.registerProvider(new HetznerProvider({} as never));
+    factory.registerProvider(new CloudServerProvider(definitionOf('hetzner', ['HETZNER_API_TOKEN']), {} as never));
 
     expect(factory.getConfiguredProviders().map((entry) => entry.getType())).toEqual(['aws']);
     delete process.env['AWS_PROVISIONING_SECRET_ACCESS_KEY'];
@@ -89,7 +96,7 @@ describe('CloudServerProvider', () => {
   });
 
   it('offers dataforest with a token and a project', () => {
-    const dataforest = CLOUD_SERVER_PROVIDERS.find(({ type }) => type === 'dataforest')!;
+    const dataforest = definitionOf('dataforest', ['DATAFOREST_API_TOKEN', 'DATAFOREST_PROJECT_ID']);
     const factory = new ProvisioningProviderFactory();
 
     delete process.env['DATAFOREST_PROJECT_ID'];
@@ -101,15 +108,15 @@ describe('CloudServerProvider', () => {
     expect(factory.isProviderConfigured('dataforest')).toBe(true);
   });
 
-  it('creates dataforest servers from the image its documentation names, the others from Ubuntu', async () => {
+  it('uses the image and the location of the provider, and Ubuntu without an image', async () => {
     client.createServer.mockRejectedValue(new CloudProviderError('capacity', 'no capacity'));
-    ['DATAFOREST_API_TOKEN', 'DATAFOREST_PROJECT_ID', 'VULTR_API_KEY'].forEach((key) => (process.env[key] = 'value'));
+    process.env['DATAFOREST_API_TOKEN'] = 'value';
 
-    for (const [type, image] of [
-      ['dataforest', 'debian-13'],
-      ['vultr', 'ubuntu-24.04'],
+    for (const [named, image] of [
+      ['debian-13', 'debian-13'],
+      [undefined, 'ubuntu-24.04'],
     ]) {
-      const definition = CLOUD_SERVER_PROVIDERS.find((entry) => entry.type === type)!;
+      const definition = definitionOf('dataforest', ['DATAFOREST_API_TOKEN'], named);
       const options = { createClient: createClient as never, pollMs: 1 };
 
       await expect(
@@ -119,7 +126,14 @@ describe('CloudServerProvider', () => {
           userData: 'ZWNobw==',
         }),
       ).rejects.toThrow('no capacity');
-      expect(client.createServer).toHaveBeenLastCalledWith(expect.objectContaining({ image }));
+      expect(createClient).toHaveBeenLastCalledWith(
+        definition.provider,
+        { DATAFOREST_API_TOKEN: 'value' },
+        { warn: expect.any(Function) },
+      );
+      expect(client.createServer).toHaveBeenLastCalledWith(
+        expect.objectContaining({ image, region: 'default-location' }),
+      );
     }
   });
 

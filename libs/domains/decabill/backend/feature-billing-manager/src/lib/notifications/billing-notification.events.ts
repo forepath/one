@@ -114,11 +114,6 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'dns_zone.record.updated',
   'dns_zone.record.deleted',
   // Host management add-ons (ids, counts and names only, never scan output, package logs or rule details beyond ids).
-  'antivirus_scan.completed',
-  'antivirus_scan.failed',
-  'antivirus_threat.detected',
-  'system_update.completed',
-  'system_update.failed',
   'firewall_rule.created',
   'firewall_rule.deleted',
   'network_change.applied',

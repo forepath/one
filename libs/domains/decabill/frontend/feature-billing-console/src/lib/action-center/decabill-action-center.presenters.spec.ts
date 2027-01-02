@@ -1,18 +1,31 @@
 import '@angular/localize/init';
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { DECABILL_PLATFORM_ACTION_LINKS, decabillActionCenterPresenters } from './decabill-action-center.presenters';
 
-/** Item types declared by the billing manager (the backend catalog is the source of truth). */
-function backendTypes(): string[] {
-  const file = join(
-    __dirname,
-    '../../../../../backend/feature-billing-manager/src/lib/action-center/decabill-action-center.types.ts',
-  );
+const DECABILL_DIR = join(__dirname, '../../../../..');
+const BILLING_MANAGER_DIR = join(DECABILL_DIR, 'backend/feature-billing-manager/src/lib');
 
-  return [...readFileSync(file, 'utf-8').matchAll(/'(decabill\.[a-z_.]+)'/g)].map((match) => match[1]);
+/** Item types declared by the billing manager and its add-ons (the backend is the source of truth). */
+function backendTypes(): string[] {
+  const types = readFileSync(join(BILLING_MANAGER_DIR, 'action-center/decabill-action-center.types.ts'), 'utf-8');
+  const conditions = [
+    join(BILLING_MANAGER_DIR, 'service-conditions/constants/service-conditions.constants.ts'),
+    ...readdirSync(join(DECABILL_DIR, 'contributors')).map((key) =>
+      join(DECABILL_DIR, 'contributors', key, `backend/src/constants/${key}-conditions.constants.ts`),
+    ),
+  ].filter((file) => existsSync(file));
+
+  return [
+    ...[...types.matchAll(/'(decabill\.[a-z_.]+)'/g)].map((match) => match[1]),
+    ...conditions.flatMap((file) =>
+      [...readFileSync(file, 'utf-8').matchAll(/^ +name: '([a-z_]+)'/gm)].map(
+        (match) => `decabill.services.${match[1]}`,
+      ),
+    ),
+  ];
 }
 
 describe('decabillActionCenterPresenters', () => {

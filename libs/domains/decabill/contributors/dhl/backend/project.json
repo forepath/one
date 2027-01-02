@@ -1,0 +1,28 @@
+{
+  "name": "decabill-contributor-dhl-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/dhl/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:contributor",
+    "contributor:dhl",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/dhl/backend",
+        "main": "libs/domains/decabill/contributors/dhl/backend/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/dhl/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/dhl/backend/*.md",
+          "libs/domains/decabill/contributors/dhl/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

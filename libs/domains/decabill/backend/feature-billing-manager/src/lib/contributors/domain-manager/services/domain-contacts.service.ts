@@ -1,6 +1,10 @@
+import type {
+  RegistrarContact,
+  RegistrarContactField,
+  RegistrarContacts,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import type { RegistrarContact, RegistrarContactField, RegistrarContacts } from '../../shared/domain-registrar.types';
 import { MAX_DOMAIN_CONTACTS_PER_CUSTOMER } from '../constants/domain-manager.constants';
 import type { DomainContactInputDto, DomainContactView } from '../dto/domain-manager.dto';
 import type { DomainContactEntity } from '../entities/domain-contact.entity';

@@ -1,4 +1,4 @@
-import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '../../utils/os-image.utils';
+import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '@forepath/decabill/backend/util-contributor-host';
 
 import { createBuiltinAddonModules } from './builtin-addon-modules';
 

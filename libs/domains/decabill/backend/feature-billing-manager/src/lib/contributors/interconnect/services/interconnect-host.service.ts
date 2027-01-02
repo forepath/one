@@ -1,7 +1,8 @@
+import type { NodeExecResult } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
-import { NodeExecutionService, type NodeExecResult } from '../../../services/node-execution.service';
+import { NodeExecutionService } from '../../../services/node-execution.service';
 import { resolvePublicIp } from '../../network-manager/services/network-manager-host.service';
 import { INTERCONNECT_PURPOSE, INTERCONNECT_SETUP_PURPOSE } from '../constants/interconnect.constants';
 import {

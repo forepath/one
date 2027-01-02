@@ -1,0 +1,34 @@
+import { areaToken } from '@forepath/shared/shared/util-contributor-contract';
+
+import type { NodeExecutionApi } from './node-execution.types';
+import type {
+  AddonCatalogApi,
+  AddonModulesApi,
+  AddonOffersApi,
+  AddonReadinessApi,
+  AuditLogApi,
+  CollectionEmailsApi,
+  CollectionSettingsApi,
+  EventsApi,
+  NoticesApi,
+  PlansApi,
+  ServicesApi,
+  SubscriptionAddonsApi,
+  SubscriptionsApi,
+} from './platform-api.types';
+
+/** What contributors can inject from Decabill: `@Inject(SERVICES) private readonly services: ServicesApi`. */
+export const SERVICES = areaToken<ServicesApi>('decabill', 'services');
+export const SUBSCRIPTIONS = areaToken<SubscriptionsApi>('decabill', 'subscriptions');
+export const SUBSCRIPTION_ADDONS = areaToken<SubscriptionAddonsApi>('decabill', 'subscription-addons');
+export const PLANS = areaToken<PlansApi>('decabill', 'plans');
+export const ADDON_CATALOG = areaToken<AddonCatalogApi>('decabill', 'addon-catalog');
+export const ADDON_MODULES = areaToken<AddonModulesApi>('decabill', 'addon-modules');
+export const ADDON_OFFERS = areaToken<AddonOffersApi>('decabill', 'addon-offers');
+export const ADDON_READINESS = areaToken<AddonReadinessApi>('decabill', 'addon-readiness');
+export const NODE_EXECUTION = areaToken<NodeExecutionApi>('decabill', 'node-execution');
+export const AUDIT_LOG = areaToken<AuditLogApi>('decabill', 'audit-log');
+export const EVENTS = areaToken<EventsApi>('decabill', 'events');
+export const NOTICES = areaToken<NoticesApi>('decabill', 'notices');
+export const COLLECTION_EMAILS = areaToken<CollectionEmailsApi>('decabill', 'collection-emails');
+export const COLLECTION_SETTINGS = areaToken<CollectionSettingsApi>('decabill', 'collection-settings');

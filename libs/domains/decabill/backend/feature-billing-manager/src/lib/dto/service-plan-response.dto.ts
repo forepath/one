@@ -1,8 +1,9 @@
+import type { ServiceKind } from '@forepath/decabill/backend/util-contributor-host';
+
 import { TaxCategory } from '../constants/tax-category.constants';
 import { BillingIntervalType, ServicePlanOrderingHighlight } from '../entities/service-plan.entity';
 import type { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
 import type { ServicePlanImageRefDto } from '../shop/services/service-plan-images.service';
-import type { ServiceKind } from '../utils/service-kind.utils';
 
 import type { CatalogCurrencyPriceDto, CatalogPriceDto } from './catalog-price.dto';
 import type { CustomerPricedAttachedMeterDto } from './customer-pricing.dto';

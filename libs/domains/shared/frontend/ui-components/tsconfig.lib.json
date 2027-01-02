@@ -5,7 +5,8 @@
     "declaration": true,
     "declarationMap": true,
     "inlineSources": true,
-    "types": []
+    "types": ["@angular/localize"],
+    "strict": true
   },
   "include": ["src/**/*.ts"],
   "exclude": [
@@ -18,6 +19,6 @@
     "**/*.stories.js"
   ],
   "angularCompilerOptions": {
-    "strictTemplates": false
+    "strictTemplates": true
   }
 }

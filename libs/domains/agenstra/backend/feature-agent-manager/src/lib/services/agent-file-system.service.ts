@@ -66,7 +66,7 @@ interface AgentFileTarget {
  * - Public (user-reachable) operations are confined to the agent workspace (`/app`): paths are resolved
  *   lexically, then canonically inside the container (`realpath`, so parent/target symlinks cannot escape),
  *   and every command runs as the unprivileged runtime user that owns the workspace.
- * - `*System*` operations serve trusted internal writers only (OpenCode layer files, context attachments)
+ * - `*System*` operations serve trusted internal writers only (layer files of the assistant, context attachments)
  *   via the dedicated `system-files` API. Paths outside the workspace are written as root and hardened
  *   (root-owned, read-only for the runtime user) and must not contain symlinks.
  */
@@ -78,11 +78,11 @@ export class AgentFileSystemService {
   /** Maximum assembled size for chunked uploads (100MB). */
   private readonly MAX_ASSEMBLED_FILE_SIZE = 100 * 1024 * 1024;
   private readonly DEFAULT_BASE_PATH = DEFAULT_AGENT_WORKSPACE_ROOT;
-  /** Docker exec User for workspace FS ops — the OpenCode runtime user that owns the workspace. */
+  /** Docker exec User for workspace FS ops — the user of the assistant that owns the workspace. */
   private static readonly WORKSPACE_EXEC_USER = 'agenstra';
   /** Docker exec User for privileged FS ops outside the workspace (worker has no sudo mkdir/tee). */
   private static readonly ROOT_EXEC_USER = '0';
-  /** Fixed system PATH for root execs (the image PATH starts with agent-writable dirs such as `~/.opencode/bin`). */
+  /** Fixed system PATH for root execs (the image PATH starts with agent-writable dirs). */
   private static readonly ROOT_EXEC_PATH = 'PATH=/usr/sbin:/usr/bin:/sbin:/bin';
   /**
    * Exec environment overrides for root execs. Root commands run via `/usr/bin/env -i` (see {@link commandFor}),
@@ -304,7 +304,7 @@ export class AgentFileSystemService {
 
   /**
    * Run a privileged system file operation as root via {@link AGENT_SYSTEM_FS_SCRIPT}.
-   * Injected paths stay root-owned and world-readable but not writable by the OpenCode runtime user
+   * Injected paths stay root-owned and world-readable but not writable by the user of the assistant
    * (prevents agent manipulation of VFS context).
    * @throws BadRequestException when the path traverses a symlink or leaves the expected directory chain
    */
@@ -1065,7 +1065,7 @@ export class AgentFileSystemService {
   }
 
   /**
-   * Write a file for trusted system writers (OpenCode layer files, context attachments).
+   * Write a file for trusted system writers (layer files of the assistant, context attachments).
    * Workspace paths behave like {@link writeFile}; absolute paths outside the workspace are written as root,
    * hardened read-only for the runtime user, and must not traverse symlinks.
    * Never expose this through user-facing routes.

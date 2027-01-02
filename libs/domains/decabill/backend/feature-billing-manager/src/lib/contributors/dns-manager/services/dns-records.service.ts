@@ -1,22 +1,21 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
-
 import {
   DNS_RECORD_TTL_AUTO,
   DNS_SUBDOMAIN_FORBIDDEN_RECORD_TYPES,
   type DnsGrantScope,
+  type DnsProvider,
+  type DnsProviderRecord,
   type DnsRecordType,
-} from '../../../dns/constants/dns.constants';
-import type { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
-import type { DnsProvider, DnsProviderRecord } from '../../../dns/providers/dns-provider.interface';
-import { toDnsHttpException } from '../../../dns/utils/dns-errors.utils';
-import {
   isDnsRecordType,
   isValidDnsTtl,
   isWithinRoot,
   normalizeDnsRecordContent,
   resolveRecordName,
+  toDnsHttpException,
   toRelativeRecordName,
-} from '../../../dns/utils/dns-name.utils';
+} from '@forepath/decabill/backend/util-contributor-host';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+
+import type { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
 import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
 import type { DnsOwnedRecordEntity } from '../entities/dns-owned-record.entity';

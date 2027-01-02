@@ -1,20 +1,20 @@
+import {
+  type AddonInfrastructurePrice,
+  CustomerCloudAccountMode,
+  normalizeCustomerCloudAccountMode,
+  serviceKindOf,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { isKnownCurrency, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
-import {
-  CustomerCloudAccountMode,
-  normalizeCustomerCloudAccountMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
 import type { PublicDomainEndingDto, PublicDomainPriceDto } from '../dto/public-domain-endings.dto';
 import type { AddonEntity } from '../entities/addon.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { usablePlanProviders } from '../utils/provider-availability.utils';
-import { serviceKindOf } from '../utils/service-kind.utils';
 
 import { AddonChildrenService } from './addon-children.service';
-import type { AddonInfrastructurePrice } from './addon-module-registry.service';
 import { AddonOrderingService } from './addon-ordering.service';
 import { AddonService } from './addon.service';
 import { CustomerCatalogPricingService } from './customer-catalog-pricing.service';

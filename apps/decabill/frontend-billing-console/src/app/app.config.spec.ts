@@ -30,7 +30,7 @@ import { appConfig, withRuntimeEnvironment } from './app.config';
 // The real routes load the whole console; a marker proves that the lazy route imports the right file and export.
 const mockFeatureRoutes = [{ path: 'feature-billing-console-marker' }];
 
-jest.mock('./app.routes', () => ({ appRoutes: mockFeatureRoutes }));
+jest.mock('./app.routes', () => ({ loadAppRoutes: async () => mockFeatureRoutes }));
 
 describe('withRuntimeEnvironment', () => {
   function configure(cookieConsentEnabled: boolean) {
@@ -253,7 +253,9 @@ describe('appConfig (billing console)', () => {
       const routes = TestBed.inject(Router).config;
 
       expect(routes.map((route) => route.path)).toEqual(['']);
-      await expect((routes[0].loadChildren as () => Promise<Route[]>)()).resolves.toBe(mockFeatureRoutes);
+      await expect(TestBed.runInInjectionContext(routes[0].loadChildren as () => Promise<Route[]>)).resolves.toBe(
+        mockFeatureRoutes,
+      );
     });
 
     it('inherits route params into child routes', () => {

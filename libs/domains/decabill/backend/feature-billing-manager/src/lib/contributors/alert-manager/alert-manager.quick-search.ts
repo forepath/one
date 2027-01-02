@@ -1,4 +1,4 @@
-import { customerRecords, type QuickSearchSource } from '../../quick-search/quick-search.source';
+import { customerRecords, type QuickSearchSource } from '@forepath/decabill/backend/util-contributor-host';
 
 import { ALERT_CHANNELS_ENTRY_ID, ALERT_MODULE_KEY, ALERT_PRESETS_ENTRY_ID } from './constants/alert-manager.constants';
 import { AlertChannelEntity } from './entities/alert-channel.entity';

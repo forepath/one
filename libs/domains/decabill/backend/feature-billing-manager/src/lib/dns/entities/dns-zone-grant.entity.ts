@@ -1,3 +1,4 @@
+import type { DnsGrantAccess, DnsGrantScope } from '@forepath/decabill/backend/util-contributor-host';
 import {
   Column,
   CreateDateColumn,
@@ -10,7 +11,6 @@ import {
 } from 'typeorm';
 
 import { SubscriptionEntity } from '../../entities/subscription.entity';
-import type { DnsGrantAccess, DnsGrantScope } from '../constants/dns.constants';
 
 import { DnsZoneEntity } from './dns-zone.entity';
 

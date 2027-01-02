@@ -1,3 +1,4 @@
+import { serviceKindOf } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
@@ -39,7 +40,6 @@ import {
   estimateArticleDiscounts,
   estimatePlanFirstPeriodDiscount,
 } from '../../utils/promotion-advantage.util';
-import { serviceKindOf } from '../../utils/service-kind.utils';
 import { CartItemKind } from '../constants/cart.constants';
 import type { CartItemResponseDto, CartItemState, CartResponseDto, CartTotalsDto } from '../dto/cart.dto';
 import type { CartItemEntity } from '../entities/cart-item.entity';

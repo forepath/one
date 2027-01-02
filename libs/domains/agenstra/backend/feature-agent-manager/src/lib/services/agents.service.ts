@@ -1,5 +1,6 @@
 import { randomInt } from 'crypto';
 
+import { AgentProvider, AgentProviderModels } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   egressPolicyRequiresGuard,
   normalizeEffectiveEgressPolicy,
@@ -19,6 +20,7 @@ import {
 } from '@nestjs/common';
 import { v4 as uuidv4 } from 'uuid';
 
+import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
 import {
   type GvisorIsolationLevel,
   GVISOR_ISOLATION_LEVEL_DESCRIPTION,
@@ -40,10 +42,6 @@ import { CreateAgentDto } from '../dto/create-agent.dto';
 import { UpdateAgentDto } from '../dto/update-agent.dto';
 import { AgentEntity } from '../entities/agent.entity';
 import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { AgentProvider } from '../providers/agent-provider.interface';
-import { AgentProviderModels } from '../providers/agent-provider.interface';
-import { OpenCodeClientFactory } from '../providers/opencode/opencode-client.factory';
-import { OPENCODE_SERVER_PORT, OPENCODE_SERVER_USERNAME_DEFAULT } from '../providers/opencode/opencode-provider.config';
 import { AgentsRepository } from '../repositories/agents.repository';
 import { serializeAgentEnvironmentBaseline } from '../utils/agent-environment-baseline.utils';
 import {
@@ -60,6 +58,7 @@ import {
 import { isSameGitRepositoryOrigin, parseGitRepositoryOrigin } from '../utils/git-repository-url.utils';
 import { expandProviderPathTildeInContainer } from '../utils/provider-container-path.utils';
 
+import { AgentAssistantsService } from './agent-assistants.service';
 import { AgentChatSessionsService } from './agent-chat-sessions.service';
 import { AgentEgressService, EGRESS_GUARDED_AGENT_CAP_DROP } from './agent-egress.service';
 import { AgentGitCredentialsService } from './agent-git-credentials.service';
@@ -93,7 +92,7 @@ export class AgentsService implements OnApplicationBootstrap {
     private readonly passwordService: PasswordService,
     private readonly agentProviderFactory: AgentProviderFactory,
     private readonly agentChatSessionsService: AgentChatSessionsService,
-    private readonly openCodeClientFactory: OpenCodeClientFactory,
+    private readonly assistants: AgentAssistantsService,
     private readonly gitCredentials: AgentGitCredentialsService,
     @Inject(forwardRef(() => WorkspaceInotifySupervisor))
     private readonly workspaceInotifySupervisor?: WorkspaceInotifySupervisor,
@@ -172,7 +171,7 @@ export class AgentsService implements OnApplicationBootstrap {
 
   /**
    * Ensure the provider agent config directory exists inside the container when the provider defines one.
-   * Uses `mkdir -p` so nested paths (e.g. ~/.config/opencode) are created idempotently.
+   * Uses `mkdir -p` so nested paths (e.g. ~/.config/<assistant>) are created idempotently.
    */
   private async ensureProviderConfigBaseDirectoryExists(containerId: string, agentType: string): Promise<void> {
     const provider = this.agentProviderFactory.getProvider(agentType);
@@ -428,16 +427,15 @@ export class AgentsService implements OnApplicationBootstrap {
       );
     }
 
-    // Determine agent type (default to 'opencode')
-    const agentType = createAgentDto.agentType || 'opencode';
+    // Determine agent type (the default one if none is named)
+    const agentType = createAgentDto.agentType || DEFAULT_ASSISTANT_TYPE;
     // Get the provider for this agent type to retrieve the Docker image
     const provider = this.agentProviderFactory.getProvider(agentType);
     // MicroVM environments run the microVM worker image (the worker image below the launcher's guest root).
     const microvm = isMicrovmIsolationLevel(isolation.level);
     const dockerImage = microvm ? resolveMicrovmImage() : provider.getDockerImage();
     const basePath = provider.getBasePath?.() || '/app';
-    const opencodeServerPassword = this.generateRandomPassword();
-    const opencodeServerUsername = process.env.OPENCODE_SERVER_USERNAME || OPENCODE_SERVER_USERNAME_DEFAULT;
+    const assistantServerPassword = this.generateRandomPassword();
 
     // Ensure the Docker image exists
     progress?.advance('pullingImage');
@@ -484,10 +482,7 @@ export class AgentsService implements OnApplicationBootstrap {
         image: dockerImage,
         env: {
           AGENT_NAME: createAgentDto.name,
-          OPENCODE_SERVER_PASSWORD: opencodeServerPassword,
-          OPENCODE_SERVER_USERNAME: opencodeServerUsername,
-          OPENCODE_SERVER_HOSTNAME: '0.0.0.0',
-          OPENCODE_SERVER_PORT: String(OPENCODE_SERVER_PORT),
+          ...provider.server?.getServerEnvironmentVariables(assistantServerPassword),
           ...this.buildGitContainerEnv(gitRepositorySetupMode, repositoryUrl, useWorkspaceGitCredentials),
           ...(provider.getEnvironmentVariables ? provider.getEnvironmentVariables() : {}),
           ...egressProxyEnv,
@@ -514,16 +509,13 @@ export class AgentsService implements OnApplicationBootstrap {
             }
           : agentDockerNetwork
             ? {
-                // Reach OpenCode/VNC via container IP on the agent network — do not publish ports on the host.
+                // Reach the assistant and VNC via container IP on the agent network — do not publish ports on the host.
                 network: agentDockerNetwork,
               }
             : {
-                // Local/dev without AGENT_DOCKER_NETWORK: bind OpenCode + websockify to loopback only.
+                // Local/dev without AGENT_DOCKER_NETWORK: bind the assistant and websockify to loopback only.
                 ports: [
-                  {
-                    containerPort: OPENCODE_SERVER_PORT,
-                    hostIp: '127.0.0.1',
-                  },
+                  ...(provider.server ? [{ containerPort: provider.server.port, hostIp: '127.0.0.1' }] : []),
                   {
                     containerPort: VNC_WEBSOCKIFY_PORT,
                     hostIp: '127.0.0.1',
@@ -573,8 +565,8 @@ export class AgentsService implements OnApplicationBootstrap {
         hashedPassword,
         containerId: containerId,
         volumePath: agentVolumePath,
-        agentType: createAgentDto.agentType || 'opencode',
-        opencodeServerPassword,
+        agentType: createAgentDto.agentType || DEFAULT_ASSISTANT_TYPE,
+        assistantServerPassword,
         gitRepositoryUrl:
           gitRepositorySetupMode === GitRepositorySetupMode.CLONE ? createAgentDto.gitRepositoryUrl : undefined,
         gitRepositorySetupMode:
@@ -604,8 +596,8 @@ export class AgentsService implements OnApplicationBootstrap {
       progress?.advance('waitingForHealthy');
 
       try {
-        await this.openCodeClientFactory.waitForHealthy(agent.id, containerId, {
-          password: opencodeServerPassword,
+        await this.assistants.waitForHealthy(agent.id, containerId, {
+          password: assistantServerPassword,
         });
       } catch (error) {
         // Only a worker that never becomes healthy counts as a runtime failure (not e.g. Git or DB errors).
@@ -616,7 +608,7 @@ export class AgentsService implements OnApplicationBootstrap {
       progress?.advance('finalizing');
       this.isolationCapabilities?.recordRuntimeSuccess(isolation.level);
 
-      // Full three-layer OpenCode config + secrets are applied by the controller
+      // Full three-layer config of the assistant + secrets are applied by the controller
       // via durable sync targets after create/start/restart (not agent-only defaults).
 
       await this.agentChatSessionsService.ensurePrimarySession(agent.id);
@@ -797,11 +789,11 @@ export class AgentsService implements OnApplicationBootstrap {
 
     if (agent.containerId) {
       try {
-        await this.openCodeClientFactory.waitForHealthy(agent.id, agent.containerId);
+        await this.assistants.waitForHealthy(agent.id, agent.containerId);
       } catch (error: unknown) {
         const err = error as { message?: string };
 
-        this.logger.warn(`OpenCode health check failed after start for agent ${agent.id}: ${err.message}`);
+        this.logger.warn(`Health check of the assistant failed after start for agent ${agent.id}: ${err.message}`);
       }
     }
 
@@ -863,11 +855,11 @@ export class AgentsService implements OnApplicationBootstrap {
 
     if (agent.containerId) {
       try {
-        await this.openCodeClientFactory.waitForHealthy(agent.id, agent.containerId);
+        await this.assistants.waitForHealthy(agent.id, agent.containerId);
       } catch (error: unknown) {
         const err = error as { message?: string };
 
-        this.logger.warn(`OpenCode health check failed after restart for agent ${agent.id}: ${err.message}`);
+        this.logger.warn(`Health check of the assistant failed after restart for agent ${agent.id}: ${err.message}`);
       }
     }
 
@@ -972,7 +964,7 @@ export class AgentsService implements OnApplicationBootstrap {
     let capabilities: AgentResponseDto['capabilities'];
 
     try {
-      const provider = this.agentProviderFactory.getProvider(agent.agentType || 'opencode');
+      const provider = this.agentProviderFactory.getProvider(agent.agentType || DEFAULT_ASSISTANT_TYPE);
       const caps = provider.getCapabilities();
 
       capabilities = {
@@ -1074,7 +1066,7 @@ export class AgentsService implements OnApplicationBootstrap {
   }
 
   /**
-   * List models for an agent via the OpenCode HTTP API (preferred), with CLI fallback.
+   * List models for an agent from the running assistant (preferred), or with its command.
    * @param id - The UUID of the agent
    * @returns The list of models
    */
@@ -1086,14 +1078,14 @@ export class AgentsService implements OnApplicationBootstrap {
       return {};
     }
 
-    if (agent.agentType === 'opencode') {
+    if (provider.listModels && provider.getType() === agent.agentType) {
       try {
-        return await this.listOpenCodeModelsViaHttp(agent.id, agent.containerId);
+        return await provider.listModels(agent.id, agent.containerId);
       } catch (error: unknown) {
         const err = error as { message?: string; stack?: string };
 
         this.logger.warn(
-          `OpenCode HTTP model list failed for agent ${agent.name}, falling back to CLI: ${err.message}`,
+          `The assistant of agent ${agent.name} did not list its models, falling back to its command: ${err.message}`,
           err.stack,
         );
       }
@@ -1117,47 +1109,6 @@ export class AgentsService implements OnApplicationBootstrap {
     }
 
     return {};
-  }
-
-  /**
-   * Flatten OpenCode provider/model catalogs into `providerId/modelId` keys (CLI parity).
-   */
-  private async listOpenCodeModelsViaHttp(agentId: string, containerId: string): Promise<AgentProviderModels> {
-    const client = await this.openCodeClientFactory.getClient(agentId, containerId);
-    const models: AgentProviderModels = {};
-    const fromConfig = client.config?.providers ? await client.config.providers() : null;
-    const configProviders = fromConfig?.data?.providers;
-
-    if (configProviders?.length) {
-      for (const provider of configProviders) {
-        for (const [modelKey, model] of Object.entries(provider.models ?? {})) {
-          const modelId = model.id || modelKey;
-          const key = `${provider.id}/${modelId}`;
-
-          models[key] = model.name?.trim() || key;
-        }
-      }
-
-      if (Object.keys(models).length > 0) {
-        return models;
-      }
-    }
-
-    const fromProvider = client.provider?.list ? await client.provider.list() : null;
-    const providerRows = fromProvider?.data?.connected?.length ? fromProvider.data.connected : fromProvider?.data?.all;
-
-    if (providerRows?.length) {
-      for (const provider of providerRows) {
-        for (const [modelKey, model] of Object.entries(provider.models ?? {})) {
-          const modelId = model.id || modelKey;
-          const key = `${provider.id}/${modelId}`;
-
-          models[key] = model.name?.trim() || key;
-        }
-      }
-    }
-
-    return models;
   }
 
   /**

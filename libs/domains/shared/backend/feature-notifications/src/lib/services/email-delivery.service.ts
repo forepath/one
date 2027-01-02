@@ -62,6 +62,7 @@ export class EmailDeliveryService {
       const bodies = this.templateRenderer.render(emailOptions.templateRoots, payload.templateKey, renderContext, {
         messages,
         language,
+        templates: emailOptions.templates,
       });
       const attachments = await this.resolveAttachments(payload);
 

@@ -1,3 +1,4 @@
+import type { ExternalContextImportProvider } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   DynamicProviderLoaderService,
   registerDynamicProviders,
@@ -5,15 +6,12 @@ import {
 import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { AtlassianAuthService } from '../context-import/atlassian-auth.service';
 import { ContextImportController } from '../controllers/context-import.controller';
 import { AtlassianSiteConnectionEntity } from '../entities/atlassian-site-connection.entity';
 import { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
 import { ExternalImportSyncMarkerEntity } from '../entities/external-import-sync-marker.entity';
 import { ExternalImportProviderFactory } from '../providers/external-import-provider.factory';
-import type { ExternalContextImportProvider } from '../providers/external-import-provider.interface';
 import { CONTEXT_IMPORT_PROVIDERS } from '../providers/external-import-provider.tokens';
-import { AtlassianImportProvider } from '../providers/import/atlassian-external-import.provider';
 import { AgenstraSearchModule } from '../search/agenstra-search.module';
 import { AtlassianSiteConnectionService } from '../services/atlassian-site-connection.service';
 import { ContextImportOrchestratorService } from '../services/context-import-orchestrator.service';
@@ -41,18 +39,10 @@ import { ClientsModule } from './clients.module';
     AtlassianSiteConnectionService,
     ExternalImportConfigService,
     ContextImportOrchestratorService,
-    AtlassianAuthService,
-    AtlassianImportProvider,
     DynamicProviderLoaderService,
     {
       provide: CONTEXT_IMPORT_PROVIDERS,
-      useFactory: async (
-        factory: ExternalImportProviderFactory,
-        atlassian: AtlassianImportProvider,
-        dynamicLoader: DynamicProviderLoaderService,
-      ) => {
-        factory.registerProvider(atlassian);
-
+      useFactory: async (factory: ExternalImportProviderFactory, dynamicLoader: DynamicProviderLoaderService) => {
         await registerDynamicProviders<ExternalContextImportProvider>({
           envKey: 'DYNAMIC_CONTEXT_IMPORT_PROVIDERS',
           criticality: 'optional',
@@ -63,9 +53,14 @@ import { ClientsModule } from './clients.module';
 
         return factory;
       },
-      inject: [ExternalImportProviderFactory, AtlassianImportProvider, DynamicProviderLoaderService],
+      inject: [ExternalImportProviderFactory, DynamicProviderLoaderService],
     },
   ],
-  exports: [ExternalImportSyncMarkerService, ContextImportOrchestratorService, ExternalImportConfigService],
+  exports: [
+    AtlassianSiteConnectionService,
+    ExternalImportSyncMarkerService,
+    ContextImportOrchestratorService,
+    ExternalImportConfigService,
+  ],
 })
 export class ContextImportModule {}

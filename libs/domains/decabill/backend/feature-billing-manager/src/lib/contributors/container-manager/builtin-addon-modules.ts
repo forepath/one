@@ -1,7 +1,11 @@
-import type { AddonGuardContext, BillingAddonModule } from '../../services/addon-module-registry.service';
-import type { AddonNavigationVisibilityContext } from '../../utils/addon-navigation.utils';
-import { clampContributorJobIntervalMs, type ContributorJobContext } from '../../utils/contributor-job.types';
-import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '../../utils/os-image.utils';
+import {
+  type AddonGuardContext,
+  type AddonNavigationVisibilityContext,
+  type BillingAddonModule,
+  BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
+  clampContributorJobIntervalMs,
+  type ContributorJobContext,
+} from '@forepath/decabill/backend/util-contributor-host';
 
 import { CONTAINER_MANAGER_ADDON_KEY, CONTAINER_MANAGER_MODULE_KEY } from './constants/container-manager.constants';
 import { CONTAINER_MANAGER_SETTINGS } from './constants/container-manager.settings';

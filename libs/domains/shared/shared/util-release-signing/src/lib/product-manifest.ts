@@ -3,19 +3,9 @@ import { join } from 'node:path';
 import { z } from 'zod';
 
 import { canonicalJson } from './canonical-json';
+import { PRODUCT_RELEASE_MANIFEST_SCHEMA_VERSION } from './constants/product-manifest.constants';
 import { sha256File } from './file-digest';
 import { verifyManifestSignature } from './signature';
-
-/**
- * A product release manifest: one signed document per product and release that names what the release ships — the
- * container images by digest and the downloadable files by SHA-256 — and the commit it was built from. Published next
- * to the release (`<product>-release-manifest-<version>.json` + `.sig`), so operators and self-hosted installs can pin
- * images by a verified digest and check downloads against a signed checksum instead of a checksum stored next to the
- * file. Products, images and keys are supplied by the caller; nothing here knows one.
- *
- * The schema is forward compatible: unknown top-level fields are kept (the signature covers the bytes as received).
- */
-export const PRODUCT_RELEASE_MANIFEST_SCHEMA_VERSION = 1;
 
 export const productSlugSchema = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/, 'invalid product');
 /** A release version as tagged (`3.5.0`, `3.6.0-beta.1`), without a leading `v`. */

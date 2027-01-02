@@ -1,6 +1,5 @@
+import type { AlertCondition, AlertSeverity } from '@forepath/decabill/backend/util-contributor-host';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-
-import type { AlertCondition, AlertSeverity } from '../../../metrics/alert-rules.types';
 
 /** Rule of a preset. The id is stable, so services recognise a changed rule. */
 export interface AlertPresetRule {

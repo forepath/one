@@ -1,0 +1,14 @@
+{
+  "name": "@forepath/decabill/backend/list-included-addons",
+  "version": "0.0.1",
+  "license": "BUSL-1.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@decabill/antivirus": "*",
+    "@decabill/update-manager": "*",
+    "@forepath/shared/backend/util-contributors": "*"
+  }
+}

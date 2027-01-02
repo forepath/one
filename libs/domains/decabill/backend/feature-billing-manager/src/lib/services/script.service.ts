@@ -1,14 +1,20 @@
+import {
+  BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
+  normalizeOsImagePatterns,
+  resolveServiceTypeAllowedProviders,
+  sanitizeScriptServiceTabs,
+  ScriptEnvVariableDefinition,
+  type ScriptServiceTabDefinition,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { generateSecureRandomString, normalizeRandomDefaultLength } from '@shared/backend/util-crypto';
 
 import { OrderProvisioningOptionDto } from '../dto/order-provisioning-option.dto';
 import { ScriptOrderFieldDto } from '../dto/script-response.dto';
-import { ScriptEntity, ScriptEnvVariableDefinition, ScriptProvisioningMode } from '../entities/script.entity';
+import { ScriptEntity, ScriptProvisioningMode } from '../entities/script.entity';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
-import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES, normalizeOsImagePatterns } from '../utils/os-image.utils';
-import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 import {
   noProvisioningOptionDescription,
   noProvisioningOptionLabel,
@@ -22,7 +28,6 @@ import {
 } from '../utils/scripts/plan-provisioning-options.utils';
 import { ScriptTemplateContext, interpolateScriptTemplate } from '../utils/scripts/template-interpolation.utils';
 import { validateScriptWorkDir } from '../utils/scripts/work-dir.utils';
-import { sanitizeScriptServiceTabs, type ScriptServiceTabDefinition } from '../utils/service-detail-tabs.utils';
 
 import { AddonChildrenService } from './addon-children.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';

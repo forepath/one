@@ -1,7 +1,7 @@
+import type { AddonGuardContext, AddonGuardResult } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
-import type { AddonGuardContext, AddonGuardResult } from '../../../services/addon-module-registry.service';
 import { ContainerManagerModuleApi } from '../../container-manager/services/container-manager-module-api.service';
 import { inBackground, inParallel, JobRuns } from '../../container-manager/utils/background-work.utils';
 import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';

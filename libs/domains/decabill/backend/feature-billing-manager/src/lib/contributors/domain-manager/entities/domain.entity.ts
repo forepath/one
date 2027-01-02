@@ -1,7 +1,7 @@
+import type { RegistrarDsRecord } from '@forepath/decabill/backend/util-contributor-host';
 import { createAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
-import type { RegistrarDsRecord } from '../../shared/domain-registrar.types';
 import type {
   DomainAction,
   DomainNameserverMode,

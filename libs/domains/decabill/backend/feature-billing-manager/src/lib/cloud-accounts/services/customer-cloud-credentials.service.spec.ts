@@ -1,5 +1,9 @@
-import { CustomerCloudCredentialsMissingError } from '../../utils/provider-env-defaults.utils';
-import { STRICT_PROVIDER_CREDENTIALS_KEY } from '../constants/customer-cloud.constants';
+import {
+  CustomerCloudCredentialsMissingError,
+  STRICT_PROVIDER_CREDENTIALS_KEY,
+} from '@forepath/decabill/backend/util-contributor-host';
+
+import { registerTestClouds } from '../../testing/clouds.testing';
 
 import {
   CustomerCloudAccountUnavailableError,
@@ -9,6 +13,8 @@ import {
 } from './customer-cloud-credentials.service';
 
 describe('CustomerCloudCredentialsService', () => {
+  beforeAll(() => registerTestClouds());
+
   const originalEnv = process.env;
   let findOne: jest.Mock;
   let service: CustomerCloudCredentialsService;

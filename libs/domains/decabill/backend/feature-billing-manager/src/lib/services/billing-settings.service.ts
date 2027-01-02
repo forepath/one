@@ -1,4 +1,6 @@
+import { ADDON_SETTINGS_CATEGORY_PREFIX } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
+import { RegistrationSet } from '@forepath/shared/backend/util-contributors';
 import {
   SettingDefinition,
   SettingsLevel,
@@ -27,7 +29,6 @@ import {
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { BillingSettingsOverridesRepository } from '../repositories/billing-settings-overrides.repository';
 import { resolveAdminViewTenant } from '../utils/admin-view-tenant.util';
-import { ADDON_SETTINGS_CATEGORY_PREFIX } from '../utils/provider-settings.types';
 
 import { BillingTenantService } from './billing-tenant.service';
 import { TenantsGlobalViewsConfigService } from './tenants-global-views-config.service';
@@ -57,8 +58,12 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
     /** Cross-tenant check: tenants sharing the books keep one functional currency. */
     @Optional() private readonly booksCurrency?: AccountingBooksCurrencyService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() registrations?: RegistrationSet,
   ) {
-    this.manager = new SettingsOverridesManager(repository, BILLING_SETTINGS);
+    const declared = registrations?.settings ?? [];
+
+    this.manager = new SettingsOverridesManager(repository, [...BILLING_SETTINGS, ...declared]);
+    this.addAddonCategories(declared);
   }
 
   async onModuleInit(): Promise<void> {
@@ -76,16 +81,17 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
 
   /** Provider-declared settings (Providers and Add-ons categories); returns the keys that were added. */
   async addProviderDefinitions(definitions: readonly SettingDefinition[]): Promise<string[]> {
-    for (const definition of definitions) {
-      if (
-        definition.category.startsWith(ADDON_SETTINGS_CATEGORY_PREFIX) &&
-        !this.addonCategories.has(definition.category)
-      ) {
-        this.addonCategories.set(definition.category, definition.group ?? definition.category);
-      }
-    }
+    this.addAddonCategories(definitions);
 
     return await this.manager.addDefinitions(definitions);
+  }
+
+  private addAddonCategories(definitions: readonly SettingDefinition[]): void {
+    for (const { category, group } of definitions) {
+      if (category.startsWith(ADDON_SETTINGS_CATEGORY_PREFIX) && !this.addonCategories.has(category)) {
+        this.addonCategories.set(category, group ?? category);
+      }
+    }
   }
 
   /** Static categories with the per-module add-on categories (sorted by display name) after the provider ones. */

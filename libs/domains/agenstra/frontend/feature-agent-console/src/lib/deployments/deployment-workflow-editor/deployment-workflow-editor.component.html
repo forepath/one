@@ -44,11 +44,15 @@
             <option value="" disabled>—</option>
             @if (workflow(); as wf) {
               @if (!selectedConnection() && connectionId() === wf.connectionId) {
-                <option [value]="wf.connectionId">{{ wf.connectionLabel }} ({{ providerLabel(wf.provider) }})</option>
+                <option [value]="wf.connectionId">
+                  {{ wf.connectionLabel }} ({{ providerLabel(wf.provider, wf.providerName) }})
+                </option>
               }
             }
             @for (connection of connections(); track connection.id) {
-              <option [value]="connection.id">{{ connection.label }} ({{ providerLabel(connection.provider) }})</option>
+              <option [value]="connection.id">
+                {{ connection.label }} ({{ providerLabel(connection.provider, connection.providerName) }})
+              </option>
             }
           </fpc-form-control>
         </fpc-form-field>

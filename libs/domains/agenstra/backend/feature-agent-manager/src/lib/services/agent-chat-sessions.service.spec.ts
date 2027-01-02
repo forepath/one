@@ -1,11 +1,11 @@
+import {
+  PRIMARY_CHAT_RESUME_SESSION_SUFFIX,
+  buildUserChatResumeSessionSuffix,
+} from '@forepath/agenstra/backend/util-contributor-host';
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { QueryFailedError } from 'typeorm';
 
-import {
-  PRIMARY_CHAT_RESUME_SESSION_SUFFIX,
-  buildUserChatResumeSessionSuffix,
-} from '../constants/chat-session.constants';
 import { AgentChatSessionEntity } from '../entities/agent-chat-session.entity';
 import { AgentChatSessionsRepository } from '../repositories/agent-chat-sessions.repository';
 import { AgentMessagesRepository } from '../repositories/agent-messages.repository';
@@ -49,7 +49,7 @@ describe('AgentChatSessionsService', () => {
   };
   const mockAgentsRepository = {
     findByIdOrThrow: jest.fn(),
-    clearOpencodeSession: jest.fn(),
+    clearAssistantSession: jest.fn(),
   };
   const mockAgentMessagesRepository = {
     findByAgentIdAndChatSessionId: jest.fn(),
@@ -196,18 +196,18 @@ describe('AgentChatSessionsService', () => {
 
       await expect(service.deleteSession(agentId, mockPrimarySession.id)).rejects.toThrow(BadRequestException);
       expect(mockChatSessionsRepository.delete).not.toHaveBeenCalled();
-      expect(mockAgentsRepository.clearOpencodeSession).not.toHaveBeenCalled();
+      expect(mockAgentsRepository.clearAssistantSession).not.toHaveBeenCalled();
     });
 
     it('deletes user session and clears ACP session', async () => {
       mockChatSessionsRepository.findByAgentIdAndIdOrThrow.mockResolvedValue(mockUserSession);
       mockChatSessionsRepository.delete.mockResolvedValue(undefined);
-      mockAgentsRepository.clearOpencodeSession.mockResolvedValue(undefined);
+      mockAgentsRepository.clearAssistantSession.mockResolvedValue(undefined);
 
       await service.deleteSession(agentId, mockUserSession.id);
 
       expect(mockChatSessionsRepository.delete).toHaveBeenCalledWith(mockUserSession.id);
-      expect(mockAgentsRepository.clearOpencodeSession).toHaveBeenCalledWith(
+      expect(mockAgentsRepository.clearAssistantSession).toHaveBeenCalledWith(
         agentId,
         mockUserSession.resumeSessionSuffix,
       );

@@ -1,13 +1,12 @@
-import { Injectable } from '@nestjs/common';
-
 import {
   PRIMARY_CHAT_RESUME_SESSION_SUFFIX,
   USER_CHAT_RESUME_SESSION_SUFFIX_PREFIX,
-} from '../constants/chat-session.constants';
+} from '@forepath/agenstra/backend/util-contributor-host';
+import { Injectable } from '@nestjs/common';
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/** Context a running OpenCode turn belongs to, derived from its resume session suffix. */
+/** Context a running turn belongs to, derived from its resume session suffix. */
 export type AgentTurnContext =
   | { kind: 'primary' }
   | { kind: 'chat'; chatId: string }
@@ -57,7 +56,7 @@ function contextKey(context: AgentTurnContext): string {
 }
 
 /**
- * Running OpenCode turns per agent (registered by the OpenCode runtime for every prompt). Platform MCP calls carry
+ * Running turns per agent (registered by the assistant for every prompt). Platform MCP calls carry
  * no session, so this tells which chat a call belongs to — and when that cannot be told reliably.
  */
 @Injectable()

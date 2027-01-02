@@ -1,7 +1,9 @@
+import {
+  ScriptEnvVariableDefinition,
+  type ScriptServiceTabDefinition,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from 'typeorm';
-
-import type { ScriptServiceTabDefinition } from '../utils/service-detail-tabs.utils';
 
 /** Modes of admin-defined scripts (create / update through the API). */
 export type AdminScriptProvisioningMode = 'simple' | 'compose-template' | 'user-data-template';
@@ -11,26 +13,6 @@ export type AdminScriptProvisioningMode = 'simple' | 'compose-template' | 'user-
  * code. Only IntegratedScriptCatalogService creates such rows.
  */
 export type ScriptProvisioningMode = AdminScriptProvisioningMode | 'module';
-
-/** Ordered env var metadata for a script template (defaults stored separately, encrypted). */
-/** Fixed choice of a config field. */
-export interface ConfigFieldOption {
-  value: string;
-  label: string;
-}
-
-export interface ScriptEnvVariableDefinition {
-  key: string;
-  label: string;
-  description?: string;
-  showInOrderForm: boolean;
-  hasDefault: boolean;
-  useRandomDefault?: boolean;
-  randomDefaultLength?: number;
-  randomDefaultSpecialChars?: boolean;
-  /** Only these values are accepted from customers (select in the forms). Never use it for secrets. */
-  options?: ConfigFieldOption[];
-}
 
 export type { ScriptServiceTabDefinition };
 

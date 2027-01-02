@@ -1,6 +1,7 @@
 // Docs SSR factory: `@forepath/shared/frontend/util-express-server/docs-server`
 // SSR app factory: `@forepath/shared/frontend/util-express-server/ssr`
 // Delegating i18n front: `@forepath/shared/frontend/util-express-server/delegating-server`
+// Pages of installed packages: `@forepath/shared/frontend/util-express-server/console-parts`
 // (separate entries so esbuild console bundles do not pull in `@angular/ssr/node`).
 export {
   registerRuntimeConfigEndpoint,

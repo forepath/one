@@ -1,4 +1,5 @@
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
+import { AccountingAccountRole as R } from '@forepath/decabill/backend/util-contributor-host';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Inject, Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
@@ -9,7 +10,6 @@ import { InventoryArticleEntity } from '../../inventory/entities/inventory-artic
 import { InventoryMovementEntity } from '../../inventory/entities/inventory-movement.entity';
 import type { BookMovementParams, InventoryValuationHook } from '../../inventory/services/inventory-movements.service';
 import {
-  AccountingAccountRole as R,
   JournalEntryKind,
   JournalLinkRole,
   JournalLinkType,

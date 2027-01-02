@@ -18,6 +18,8 @@ Server provisioning enables you to automatically:
 
 A built-in provider is available once its credentials are complete, as environment variables or in the console settings (no restart needed). Providers without complete credentials are not listed, and requests for them are rejected. Additional cloud backends can be added at runtime via [Dynamic provider plugins](./dynamic-provider-plugins.md) (`DYNAMIC_PROVISIONING_PROVIDERS`).
 
+All built-in providers work the same way: Agenstra waits up to 10 minutes until a new server is ready. A server that does not get ready is removed again, so that it does not cost anything.
+
 #### Hetzner
 
 - **Provider Type**: `hetzner`

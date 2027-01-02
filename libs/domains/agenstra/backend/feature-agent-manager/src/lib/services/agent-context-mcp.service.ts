@@ -11,7 +11,6 @@ import {
   AGENT_CONTEXT_MCP_MANAGER_URL_ENV,
   AGENT_CONTEXT_MCP_STATUS_CACHE_TTL_MS,
 } from '../constants/agent-context.constants';
-import { OpenCodeClientFactory } from '../providers/opencode/opencode-client.factory';
 import { AgentsRepository } from '../repositories/agents.repository';
 import {
   agentContextTokensEqual,
@@ -20,6 +19,7 @@ import {
   resolveAgentContextTokenSecret,
 } from '../utils/agent-context-token.utils';
 
+import { AgentAssistantsService } from './agent-assistants.service';
 import { DockerService } from './docker.service';
 
 /** Worker image label advertising the bundled context MCP server (`Dockerfile.worker`). */
@@ -29,7 +29,7 @@ export const AGENT_CONTEXT_MCP_IMAGE_LABEL = 'io.agenstra.context-mcp';
  * Decides per agent whether prompt context is served through the worker `agenstra` MCP server
  * or (fallback, unchanged behaviour) inlined into the prompt. MCP mode requires all of:
  * manager URL + token secret configured, a worker image shipping the server, and the server
- * reported `connected` by OpenCode.
+ * reported `connected` by the assistant.
  */
 @Injectable()
 export class AgentContextMcpService {
@@ -41,7 +41,7 @@ export class AgentContextMcpService {
   constructor(
     private readonly agentsRepository: AgentsRepository,
     private readonly dockerService: DockerService,
-    private readonly clientFactory: OpenCodeClientFactory,
+    private readonly assistants: AgentAssistantsService,
   ) {
     // Fails startup on a weak production secret; warns when only the development fallback exists.
     const warning = assertAgentContextTokenSecretConfiguration();
@@ -123,7 +123,7 @@ export class AgentContextMcpService {
     return agentToken ? { apiUrl, agentId, agentToken } : null;
   }
 
-  /** True when OpenCode reports the platform server as connected (cached briefly). */
+  /** True when the assistant reports the platform server as connected (cached briefly). */
   /**
    * Remember the capabilities an authenticated MCP request of this agent announced (`x-agenstra-mcp-features`). The
    * MCP server calls the health route on startup, so a (re)started worker announces itself before it serves a turn.
@@ -158,22 +158,7 @@ export class AgentContextMcpService {
     let connected = false;
 
     try {
-      // The short probe must not be what bootstraps the directory instance: cut short mid-bootstrap, OpenCode keeps
-      // the instance broken (every prompt aborts). Wait for (or repair) the bootstrap first.
-      await this.clientFactory.ensureInstanceReady(agentId, containerId);
-
-      const { baseUrl, authorization } = await this.clientFactory.resolveConnection(agentId, containerId);
-      const response = await fetch(`${baseUrl.replace(/\/$/, '')}/mcp`, {
-        method: 'GET',
-        headers: { Authorization: authorization, Accept: 'application/json' },
-        signal: AbortSignal.timeout(5_000),
-      });
-
-      if (response.ok) {
-        const body = (await response.json()) as Record<string, { status?: unknown } | undefined>;
-
-        connected = body?.[AGENSTRA_CONTEXT_MCP_SERVER_KEY]?.status === 'connected';
-      }
+      connected = await this.assistants.isToolServerConnected(agentId, containerId, AGENSTRA_CONTEXT_MCP_SERVER_KEY);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 

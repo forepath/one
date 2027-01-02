@@ -198,12 +198,12 @@ import {
 } from '../billing-status-labels';
 import { CartArticleThumbnailComponent } from '../cart/cart-article-thumbnail/cart-article-thumbnail.component';
 import { collectOrderPlanFields } from '../contributors/contributor-ui.registry';
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
 import type {
   OrderPlanFields,
   OrderPlanFieldsContext,
   OrderPlanFieldsState,
 } from '../contributors/contributor-ui.types';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 import {
   formatCustomerMeterPrice,
   formatCustomerPrice,
@@ -1154,7 +1154,7 @@ export class SubscriptionsComponent implements OnInit {
    * server, configuration, summary) starts once a plan is clicked. Editing a cart line skips it (the plan is fixed).
    */
   readonly orderPlanCatalogOpen = signal(true);
-  private readonly contributedPlanFields = collectOrderPlanFields(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+  private readonly contributedPlanFields = collectOrderPlanFields(inject(CONTRIBUTOR_UI_MODULES));
   readonly orderPlanFieldsContext = signal<OrderPlanFieldsContext | null>(null);
   readonly orderPlanFieldsState = signal<OrderPlanFieldsState | null>(null);
   /** Shipping quote of the chosen plan's goods (a row of the totals, as in the cart). */

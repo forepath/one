@@ -68,8 +68,8 @@
         (ngModelChange)="onProviderFilterChange($event)"
       >
         <option value="" i18n="@@featureDeploymentConnections-allProviders">All providers</option>
-        @for (provider of providers; track provider) {
-          <option [value]="provider">{{ providerLabel(provider) }}</option>
+        @for (entry of providers(); track entry.key) {
+          <option [value]="entry.key">{{ providerLabel(entry.key, entry.displayName) }}</option>
         }
       </fpc-form-control>
     </fpc-form-field>
@@ -171,8 +171,15 @@
             (ngModelChange)="onProviderChange($event)"
             data-testid="deployment-connection-provider"
           >
-            @for (provider of providers; track provider) {
-              <option [value]="provider">{{ providerLabel(provider) }}</option>
+            @for (entry of providers(); track entry.key) {
+              <option [value]="entry.key">{{ providerLabel(entry.key, entry.displayName) }}</option>
+            }
+            @if (editing(); as connection) {
+              @if (!isInstalled(connection.provider)) {
+                <option [value]="connection.provider">
+                  {{ providerLabel(connection.provider, connection.providerName) }}
+                </option>
+              }
             }
           </fpc-form-control>
         </fpc-form-field>
@@ -194,7 +201,7 @@
       forId="deploymentConnectionBaseUrl"
       [label]="baseUrlLabel"
       [hint]="baseUrlHint()"
-      [required]="baseUrlRequired()"
+      [required]="provider().requiresBaseUrl"
       [error]="formError() === 'baseUrl' && !!f.baseUrl.trim() ? invalidBaseUrlLabel : null"
     >
       <fpc-form-control
@@ -216,9 +223,9 @@
     i18n-title="@@featureDeploymentConnections-credentialsCardTitle"
     data-testid="deployment-connection-card-credentials"
   >
-    @if (authTypes().length > 1) {
+    @if (provider().authTypes.length > 1) {
       <fpc-form-check-group class="d-block mb-3" legendId="deploymentConnectionAuthLegend" [label]="authTypeLabel">
-        @for (authType of authTypes(); track authType) {
+        @for (authType of provider().authTypes; track authType) {
           <fpc-form-check
             type="radio"
             [inline]="true"
@@ -288,7 +295,7 @@
       </fpc-form-field>
     } @else {
       <div class="row g-2">
-        @if (f.provider === 'jenkins') {
+        @if (provider().requiresUsername) {
           <div class="col-md-6">
             <fpc-form-field forId="deploymentConnectionUsername" [label]="usernameLabel" required>
               <fpc-form-control
@@ -302,7 +309,7 @@
             </fpc-form-field>
           </div>
         }
-        <div [class.col-md-6]="f.provider === 'jenkins'" [class.col-12]="f.provider !== 'jenkins'">
+        <div [class.col-md-6]="provider().requiresUsername" [class.col-12]="!provider().requiresUsername">
           <fpc-form-field
             forId="deploymentConnectionToken"
             [label]="authLabel(f.authType, f.provider)"

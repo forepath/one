@@ -70,7 +70,7 @@ message (JSON `message` / `error` fields); plain-text and HTML bodies are never 
 resolve-then-connect (not pinned to the connection like the agent-manager proxies), so a hostname that changes its DNS
 answer between check and connect is only caught on the next request.
 
-Code: `libs/domains/agenstra/backend/feature-agent-controller/src/lib/utils/outbound-integration-url.util.ts`.
+Code: `libs/domains/agenstra/backend/util-contributor-host/src/lib/network/outbound-integration-url.utils.ts`.
 
 ## Agent Controller (request limits)
 

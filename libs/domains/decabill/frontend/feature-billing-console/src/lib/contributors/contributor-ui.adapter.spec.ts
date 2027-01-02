@@ -1,0 +1,86 @@
+import { TestBed } from '@angular/core/testing';
+import type { LoadChildrenCallback, Routes } from '@angular/router';
+import {
+  customerTaskUi,
+  defineDecabillContributorUi,
+  serviceTabUi,
+} from '@forepath/decabill/frontend/util-contributor-host';
+import { ContributorInjectorsService } from '@forepath/shared/frontend/util-contributor-ui';
+
+import type { DecabillNotificationContext } from '../notifications/decabill-notification.types';
+
+import { toContributorUiModule } from './contributor-ui.adapter';
+import type { ContributorPage } from './contributor-ui.types';
+
+describe('toContributorUiModule', () => {
+  const loadTab = jest.fn();
+  const pageRoutes: Routes = [{ path: ':id' }];
+  const ui = defineDecabillContributorUi({
+    key: 'sample',
+    displayName: () => 'Sample',
+    labels: { settings: { SAMPLE_INTERVAL: { title: 'Interval', description: 'How often' } } },
+    routes: [
+      { id: 'samples', area: 'customer', label: () => 'Samples', load: async () => pageRoutes },
+      {
+        id: 'samples',
+        area: 'admin',
+        label: () => 'Samples',
+        title: () => 'All samples',
+        load: async () => pageRoutes,
+      },
+    ],
+    notices: () => ({ events: { 'sample.done': { title: 'Done' } }, codes: { 'sample.old': { title: 'Old' } } }),
+    contributes: [
+      serviceTabUi({ id: 'sample', label: () => 'Sample tab', load: loadTab }),
+      serviceTabUi({ id: 'plain', load: loadTab }),
+      customerTaskUi(() => ({ 'sample.open': { title: () => 'Open' } as never })),
+    ],
+  });
+  const module = toContributorUiModule(ui);
+  const pagesOf = (id: string): readonly ContributorPage[] => [module.pages?.[id] ?? []].flat();
+
+  it('keeps tabs unloaded and uses the label of the backend when there is none', () => {
+    expect(module.lazyTabs).toEqual({ sample: { ui, load: loadTab }, plain: { ui, load: loadTab } });
+    expect(module.tabLabels?.()).toEqual({ sample: 'Sample tab' });
+    expect(loadTab).not.toHaveBeenCalled();
+  });
+
+  it('offers one page per area', () => {
+    expect(pagesOf('samples').map(({ area, label, title }) => [area, label, title])).toEqual([
+      ['customer', 'Samples', 'Samples'],
+      ['admin', 'Samples', 'All samples'],
+    ]);
+  });
+
+  it('loads a page together with the state of the contributor', async () => {
+    const loadProviders = jest.fn().mockResolvedValue(['state']);
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: ContributorInjectorsService, useValue: { loadProviders } }],
+    });
+
+    const loadChildren = pagesOf('samples')[0].routes[0].loadChildren as LoadChildrenCallback;
+    const routes = await TestBed.runInInjectionContext(() => loadChildren());
+
+    expect(loadProviders).toHaveBeenCalledWith(ui);
+    expect(routes).toEqual([{ path: '', providers: ['state'], children: pageRoutes }]);
+  });
+
+  it('passes on the words', () => {
+    const context = {} as DecabillNotificationContext;
+
+    expect(Object.keys(module.settingLabels ?? {})).toEqual(['SAMPLE_INTERVAL']);
+    expect(Object.keys(module.notificationPresenters?.(context) ?? {})).toEqual(['sample.done']);
+    expect(Object.keys(module.noticePresenters?.(context) ?? {})).toEqual(['sample.old']);
+    expect(module.notificationSources?.()).toEqual({ sample: 'Sample' });
+    expect(Object.keys(module.customerTaskPresenters?.() ?? {})).toEqual(['sample.open']);
+  });
+
+  it('works for a contributor that only has a name', () => {
+    const bare = toContributorUiModule(defineDecabillContributorUi({ key: 'bare', displayName: () => 'Bare' }));
+
+    expect(bare.pages).toEqual({});
+    expect(bare.quickSearchKinds?.()).toEqual({});
+    expect(bare.notificationPresenters?.({} as DecabillNotificationContext)).toEqual({});
+  });
+});

@@ -1,6 +1,6 @@
+import type { AlertSeverity } from '@forepath/decabill/backend/util-contributor-host';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
-import type { AlertSeverity } from '../../../metrics/alert-rules.types';
 import type {
   AlertDeliveryError,
   AlertDeliveryStatus,

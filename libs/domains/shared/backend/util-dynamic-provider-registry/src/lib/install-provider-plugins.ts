@@ -89,10 +89,12 @@ function resolveInstallTarget(target: string, pluginPath: string): string {
 
 function runNpmInstall(pluginPath: string, packageSpec: string): Promise<void> {
   return new Promise((resolvePromise, reject) => {
-    const child = spawn('npm', ['install', packageSpec, '--prefix', pluginPath, '--no-save', '--omit=dev'], {
-      stdio: 'inherit',
-      env: process.env,
-    });
+    // No scripts: nothing of a package runs before its signature is checked.
+    const child = spawn(
+      'npm',
+      ['install', packageSpec, '--prefix', pluginPath, '--no-save', '--omit=dev', '--ignore-scripts'],
+      { stdio: 'inherit', env: process.env },
+    );
 
     child.on('error', (error) => {
       reject(new ProviderPluginInstallError(`Failed to spawn npm install: ${error.message}`));

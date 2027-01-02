@@ -1,3 +1,4 @@
+import type { SubscriptionAddonStatus } from '@forepath/decabill/backend/util-contributor-host';
 import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import {
   Column,
@@ -13,7 +14,7 @@ import { AddonEntity } from './addon.entity';
 import { BillingIntervalType } from './service-plan.entity';
 import { SubscriptionEntity } from './subscription.entity';
 
-export type SubscriptionAddonStatus = 'pending' | 'active' | 'failed' | 'tearing_down' | 'inactive';
+export type { SubscriptionAddonStatus };
 
 @Entity('billing_subscription_addons')
 export class SubscriptionAddonEntity {

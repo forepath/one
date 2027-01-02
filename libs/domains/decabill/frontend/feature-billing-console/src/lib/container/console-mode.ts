@@ -30,6 +30,11 @@ export function isQueuesUrl(url: string): boolean {
   return path === '/queues' || path.startsWith('/queues/');
 }
 
+/** What the operator has installed next to the application. */
+export function isPackagesUrl(url: string): boolean {
+  return pathOf(url) === '/packages';
+}
+
 /** Administration pages: `/administration/*` plus the shared admin pages (users, apps, MCP server, webhooks, updates). */
 export function isAdminConsoleUrl(url: string): boolean {
   const path = pathOf(url);
@@ -45,6 +50,7 @@ export function isAdminConsoleUrl(url: string): boolean {
     path.startsWith('/updates/') ||
     isAppsAdminUrl(url) ||
     isMcpAdminUrl(url) ||
+    isPackagesUrl(url) ||
     isQueuesUrl(url)
   );
 }

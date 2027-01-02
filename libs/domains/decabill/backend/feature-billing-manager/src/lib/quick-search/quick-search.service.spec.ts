@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+import type { QuickSearchArea, QuickSearchSource } from '@forepath/decabill/backend/util-contributor-host';
 import { REQUIRE_SCOPES_KEY, UserEntity, UserRole } from '@forepath/identity/backend';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { DataSource, SelectQueryBuilder, type EntityTarget, type ObjectLiteral } from 'typeorm';
@@ -16,11 +17,11 @@ import { NETWORK_QUICK_SEARCH } from '../contributors/network-manager/network-ma
 import { DocumentEntity } from '../documents/entities/document.entity';
 import { DocumentsRepository } from '../documents/repositories/documents.repository';
 
+import type { CoreQuickSearchSource } from './core-quick-search.types';
 import { QuickSearchController } from './quick-search.controller';
 import { QUICK_SEARCH_MAX_HITS, QuickSearchService } from './quick-search.service';
-import type { QuickSearchSource } from './quick-search.source';
 import { QUICK_SEARCH_SOURCES } from './quick-search.sources';
-import type { QuickSearchArea, QuickSearchType, QuickSearchUser } from './quick-search.types';
+import type { QuickSearchType, QuickSearchUser } from './quick-search.types';
 
 const libDir = join(__dirname, '..');
 
@@ -49,7 +50,7 @@ const MODULES: Record<string, readonly QuickSearchSource[]> = {
   'network-manager': NETWORK_QUICK_SEARCH,
 };
 const MODULE_SOURCES = Object.values(MODULES).flat();
-const ALL_SOURCES = [...QUICK_SEARCH_SOURCES, ...MODULE_SOURCES];
+const ALL_SOURCES: readonly CoreQuickSearchSource[] = [...QUICK_SEARCH_SOURCES, ...MODULE_SOURCES];
 const typesOf = (area: QuickSearchArea) => ALL_SOURCES.filter((s) => s.area === area).map((s) => s.type);
 
 interface Asked {
@@ -102,7 +103,7 @@ describe('QuickSearchService', () => {
       modules as never,
       navigation as never,
     );
-    const sourceOf = new Map<unknown, QuickSearchSource>();
+    const sourceOf = new Map<unknown, CoreQuickSearchSource>();
 
     for (const source of ALL_SOURCES) {
       const { scoped } = source;

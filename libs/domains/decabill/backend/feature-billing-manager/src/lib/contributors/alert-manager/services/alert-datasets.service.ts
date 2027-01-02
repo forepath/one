@@ -1,8 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { ModuleRef } from '@nestjs/core';
-
-import type { SubscriptionAddonEntity } from '../../../entities/subscription-addon.entity';
 import {
+  type AddonMetricsContext,
   ALERT_SIGNAL_UNITS,
   ALERT_SIGNALS,
   type AlertDatasetProvider,
@@ -10,14 +7,19 @@ import {
   type AlertMetricCondition,
   type AlertSignal,
   type DeclaredAlertRule,
-} from '../../../metrics/alert-rules.types';
+  type MetricRange,
+  resolveItemProvider,
+  type ServiceMetricsSource,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { Injectable, Logger } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
+
+import type { SubscriptionAddonEntity } from '../../../entities/subscription-addon.entity';
 import { ServiceMetricsService, type ServiceMetricsSourceFilter } from '../../../metrics/service-metrics.service';
-import type { MetricRange, ServiceMetricsSource } from '../../../metrics/service-metrics.types';
-import { AddonModuleRegistryService, type AddonMetricsContext } from '../../../services/addon-module-registry.service';
+import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
 import { MeterBillingService } from '../../../services/meter-billing.service';
 import { ProviderModuleRegistryService } from '../../../services/provider-module-registry.service';
 import { ProviderRegistryService } from '../../../services/provider-registry.service';
-import { resolveItemProvider } from '../../../utils/provider-selection.utils';
 import { ALERT_ADDON_KEY } from '../constants/alert-manager.constants';
 import type { AlertDatasetDto } from '../dto/alert-manager.dto';
 import { normalizeDeclaredRule, rangeForWindow } from '../utils/alert-condition.utils';

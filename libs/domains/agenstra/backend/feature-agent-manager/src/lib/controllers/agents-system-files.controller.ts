@@ -23,8 +23,8 @@ import { AgentFileSystemService } from '../services/agent-file-system.service';
 /**
  * Trusted system file channel for agent containers (agent-controller only).
  *
- * Used by the agent-controller to materialize OpenCode layer files and context attachments, which may
- * live outside the agent workspace (e.g. `~/.config/opencode`, `/opt/agenstra/context`). Paths outside
+ * Used by the agent-controller to materialize layer files of the assistant and context attachments, which may
+ * live outside the agent workspace (e.g. `~/.config/<assistant>`, `/opt/agenstra/context`). Paths outside
  * the workspace are written as root and hardened read-only for the agent runtime user.
  *
  * The agent-controller never forwards end-user file requests here — user file access goes through

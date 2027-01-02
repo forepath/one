@@ -277,6 +277,7 @@ REST endpoints for querying chat I/O, filter drops, filter flags, and entity lif
 Instance-wide CI/CD connections (`DeploymentConnectionsController`). Global admins only (in-code admin check; API key mode allowed); PATs additionally need `connections:admin`. Secrets (`token`, `privateKey`) are write-only, stored AES-256-GCM encrypted (`ENCRYPTION_KEY`) and never returned, logged or indexed.
 
 - `GET /api/connections/deployments` - List connections (`limit` default 10, `offset`, `search`, `provider`)
+- `GET /api/connections/deployments/providers` - List the installed pipelines with what a connection needs
 - `GET /api/connections/deployments/:id` - Get a connection
 - `POST /api/connections/deployments` - Create a connection (`provider` `github` | `gitlab` | `jenkins`; GitHub `authType` `app` (default: `appId`, `installationId`, `privateKey`) or `token`; GitLab `token`; Jenkins `username` + `token`, `baseUrl` required; `workspaceAccess` `all` | `selected` with `allowedClientIds`)
 - `PUT /api/connections/deployments/:id` - Update a connection (provider immutable; omitted secrets are kept, switching `authType` requires the new secrets)

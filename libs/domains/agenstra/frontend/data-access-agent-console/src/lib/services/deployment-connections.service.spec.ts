@@ -36,6 +36,11 @@ describe('DeploymentConnectionsService', () => {
     plain.flush([]);
   });
 
+  it('lists the installed pipelines', () => {
+    service.listProviders().subscribe();
+    httpMock.expectOne({ method: 'GET', url: `${baseUrl}/providers` }).flush([]);
+  });
+
   it('creates, updates, deletes and tests connections', () => {
     service.create({ label: 'GitHub', provider: 'github', authType: 'app', appId: '1' }).subscribe();
     service.update('c1', { label: 'Renamed' }).subscribe();

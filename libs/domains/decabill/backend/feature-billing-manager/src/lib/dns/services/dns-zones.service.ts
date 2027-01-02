@@ -1,19 +1,24 @@
+import {
+  DNS_LABEL_MODES,
+  type DnsLabelMode,
+  type DnsProvider,
+  type DnsZoneCreator,
+  type DnsZoneKind,
+  normalizeZoneName,
+  toDnsHttpException,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { UsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
-import { DNS_LABEL_MODES, type DnsLabelMode, type DnsZoneCreator, type DnsZoneKind } from '../constants/dns.constants';
 import type { CustomerDnsAccountEntity } from '../entities/customer-dns-account.entity';
 import type { DnsZoneEntity } from '../entities/dns-zone.entity';
 import { DnsProviderFactory } from '../providers/dns-provider.factory';
-import type { DnsProvider } from '../providers/dns-provider.interface';
 import { DnsZoneGrantsRepository } from '../repositories/dns-zone-grants.repository';
 import { DnsZonesRepository, type DnsZoneListFilter } from '../repositories/dns-zones.repository';
 import { ServicePlanDnsZonesRepository } from '../repositories/service-plan-dns-zones.repository';
-import { toDnsHttpException } from '../utils/dns-errors.utils';
-import { normalizeZoneName } from '../utils/dns-name.utils';
 
 import { CustomerDnsAccountsService } from './customer-dns-accounts.service';
 

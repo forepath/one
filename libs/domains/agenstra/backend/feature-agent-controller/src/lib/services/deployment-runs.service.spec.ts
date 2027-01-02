@@ -1,3 +1,4 @@
+import type { DeploymentProviderRunSnapshot } from '@forepath/agenstra/backend/util-contributor-host';
 import { DEPLOYMENT_LIMITS } from '@forepath/agenstra/shared/util-opencode-config';
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
@@ -5,7 +6,6 @@ import type { DeploymentConnectionEntity } from '../entities/deployment-connecti
 import type { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import type { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { StatisticsEntityType } from '../entities/statistics-entity-event.entity';
-import type { DeploymentProviderRunSnapshot } from '../providers/deployment/deployment-provider.interface';
 
 import { capDeploymentLogs, DeploymentRunsService, sortDeploymentJobsNewestFirst } from './deployment-runs.service';
 

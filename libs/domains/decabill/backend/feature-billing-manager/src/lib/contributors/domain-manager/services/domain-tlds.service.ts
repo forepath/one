@@ -1,22 +1,20 @@
-import { Injectable, Logger } from '@nestjs/common';
-
-import type { ServicePlanEntity } from '../../../entities/service-plan.entity';
-import { ServicePlansRepository } from '../../../repositories/service-plans.repository';
-import type { AddonInfrastructurePrice } from '../../../services/addon-module-registry.service';
 import {
+  type AddonInfrastructurePrice,
   getProvisioningCredentials,
   hasCompleteProviderCredentials,
   isStrictProviderDefaults,
   normalizeStoredProviderDefaults,
-} from '../../../utils/provider-env-defaults.utils';
-import { resolvePlanAllowedProviders } from '../../../utils/provider-selection.utils';
-import { serviceKindOf } from '../../../utils/service-kind.utils';
-import {
-  RegistrarError,
   type RegistrarCapabilities,
   type RegistrarContactField,
+  RegistrarError,
   type RegistrarTld,
-} from '../../shared/domain-registrar.types';
+  resolvePlanAllowedProviders,
+  serviceKindOf,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { Injectable, Logger } from '@nestjs/common';
+
+import type { ServicePlanEntity } from '../../../entities/service-plan.entity';
+import { ServicePlansRepository } from '../../../repositories/service-plans.repository';
 import {
   DOMAIN_TLD_MAX_AGE_MS,
   DOMAIN_TLD_MISSING_RETRY_MS,

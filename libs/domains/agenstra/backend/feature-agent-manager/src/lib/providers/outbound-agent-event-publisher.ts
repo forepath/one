@@ -1,10 +1,9 @@
+import type { AgentResponseObject } from '@forepath/agenstra/backend/util-contributor-host';
 import { Injectable } from '@nestjs/common';
-
-import type { AgentResponseObject } from './agent-provider.interface';
 
 /**
  * Seam for publishing mapped agent events to future external bus consumers.
- * OpenCode HTTP runtime publishes through this; default implementation is a no-op sink.
+ * Assistants publish through this; default implementation is a no-op sink.
  */
 export abstract class OutboundAgentEventPublisher {
   abstract publish(agentId: string, event: AgentResponseObject): void | Promise<void>;

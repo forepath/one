@@ -74,10 +74,16 @@ describe('installProviderPluginsFromEnv', () => {
 
     expect(spawnMock).toHaveBeenCalledTimes(2);
     expect(spawnMock.mock.calls[0]?.[1]).toEqual(
-      expect.arrayContaining(['install', expect.stringMatching(/^file:/), '--prefix', tempRoot]),
+      expect.arrayContaining(['install', expect.stringMatching(/^file:/), '--prefix', tempRoot, '--ignore-scripts']),
     );
     expect(spawnMock.mock.calls[1]?.[1]).toEqual(
-      expect.arrayContaining(['install', '@forepath/test/mounted-plugin-fixture@0.0.1', '--prefix', tempRoot]),
+      expect.arrayContaining([
+        'install',
+        '@forepath/test/mounted-plugin-fixture@0.0.1',
+        '--prefix',
+        tempRoot,
+        '--ignore-scripts',
+      ]),
     );
   });
 

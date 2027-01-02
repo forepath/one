@@ -1,8 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
-import { createAgenstraControllerStackModule } from '../contributors/agenstra-controller/agenstra-controller.stack';
-import { createAgenstraManagerStackModule } from '../contributors/agenstra-manager/agenstra-manager.stack';
 import { ScriptEntity } from '../entities/script.entity';
+import { CONSOLE_STACK, HEADLESS_STACK } from '../testing/integrated-stacks.testing';
 import { resetIntegratedStackKeyAliases } from '../utils/scripts/integrated-provisioning-service';
 
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
@@ -25,8 +24,8 @@ describe('ScriptService', () => {
   };
   const integratedStackRegistry = new IntegratedStackRegistryService();
 
-  integratedStackRegistry.register(createAgenstraControllerStackModule());
-  integratedStackRegistry.register(createAgenstraManagerStackModule());
+  integratedStackRegistry.register(CONSOLE_STACK);
+  integratedStackRegistry.register(HEADLESS_STACK);
   integratedStackRegistry.register({ key: 'tab-only-stack', displayName: 'Tabs only' }, { external: true });
 
   const service = new ScriptService(

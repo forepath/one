@@ -27,7 +27,7 @@ sequenceDiagram
             BillingAPI->>Database: INSERT subscription
             BillingAPI->>Database: INSERT subscription_item
             note over BillingAPI: Generate SSH keypair, store encrypted private key on subscription_item, set effectiveConfig.sshPublicKey
-            note over BillingAPI: Build userData: if service=manager use agent-manager.utils else agent-controller.utils
+            note over BillingAPI: Build userData: if service=manager use the stack agenstra-manager else agenstra-controller
             BillingAPI->>ProvisioningService: provision(provider, config with userData, osImage, osImageProviderRef)
             ProvisioningService->>HetznerAPI: POST /servers (image = osImageProviderRef)
             HetznerAPI-->>ProvisioningService: serverId

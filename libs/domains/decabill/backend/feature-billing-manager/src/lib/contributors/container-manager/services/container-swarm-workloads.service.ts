@@ -1,6 +1,6 @@
+import type { NodeExecResult } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
-import type { NodeExecResult } from '../../../services/node-execution.service';
 import { hostPortClaimsOfOthers } from '../../network-manager/utils/network-manager-port-claims.utils';
 import {
   CONTAINER_MANAGER_MODULE_KEY,

@@ -1,10 +1,13 @@
 import { randomUUID } from 'node:crypto';
 
+import type {
+  AlertMetricCondition,
+  DeclaredAlertRule,
+  ServiceMetricsSource,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { resolvePublicWebhookAddresses } from '@forepath/shared/backend';
 import { ForbiddenException } from '@nestjs/common';
 
-import type { AlertMetricCondition, DeclaredAlertRule } from '../../../metrics/alert-rules.types';
-import type { ServiceMetricsSource } from '../../../metrics/service-metrics.types';
 import type { AlertChannelEntity } from '../entities/alert-channel.entity';
 import type {
   AlertDeliveryEntity,

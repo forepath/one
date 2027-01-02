@@ -1,10 +1,13 @@
-import { registerProviderKind } from '../../../utils/service-kind.utils';
-import { RegistrarError, type RegistrarTld } from '../../shared/domain-registrar.types';
+import {
+  registerProviderKind,
+  RegistrarError,
+  type RegistrarTld,
+} from '@forepath/decabill/backend/util-contributor-host';
 
 import { DomainTldsService } from './domain-tlds.service';
 
-jest.mock('../../../utils/provider-env-defaults.utils', () => ({
-  ...jest.requireActual('../../../utils/provider-env-defaults.utils'),
+jest.mock('@forepath/decabill/backend/util-contributor-host', () => ({
+  ...jest.requireActual('@forepath/decabill/backend/util-contributor-host'),
   hasCompleteProviderCredentials: () => true,
 }));
 

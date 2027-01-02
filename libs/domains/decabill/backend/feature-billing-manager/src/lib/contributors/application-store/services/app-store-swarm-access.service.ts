@@ -1,8 +1,8 @@
+import { isLiveAccessibleSubscriptionStatus } from '@forepath/decabill/backend/util-contributor-host';
 import { ConflictException, Injectable } from '@nestjs/common';
 
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
   ContainerSwarmModuleApi,
   type SwarmInfo,

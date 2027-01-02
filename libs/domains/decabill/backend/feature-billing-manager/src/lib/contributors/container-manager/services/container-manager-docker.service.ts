@@ -1,9 +1,9 @@
 import { isIP } from 'node:net';
 
+import type { AddonLifecycleContext } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import type { AddonLifecycleContext } from '../../../services/addon-module-registry.service';
 import { NodeExecutionService } from '../../../services/node-execution.service';
 import { DOCKER_ENSURE_SCRIPT, isDockerReadyOutput } from '../utils/container-manager-docker.utils';
 

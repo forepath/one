@@ -1,9 +1,9 @@
+import type { DnsZoneKind } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Not, Repository } from 'typeorm';
 
-import type { DnsZoneKind } from '../constants/dns.constants';
 import { DnsZoneEntity } from '../entities/dns-zone.entity';
 
 export interface DnsZoneListFilter {

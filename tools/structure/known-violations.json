@@ -1,19 +1,19 @@
 {
   "libs/domains/agenstra/backend/feature-agent-controller": {
     "circle": 6,
-    "constant outside constants/": 91,
-    "enum": 30,
-    "environment variable": 85,
-    "file too long": 36,
-    "helper not named .utils.ts": 10,
+    "constant outside constants/": 84,
+    "enum": 24,
+    "environment variable": 80,
+    "file too long": 33,
+    "helper not named .utils.ts": 4,
     "missing test": 55
   },
   "libs/domains/agenstra/backend/feature-agent-manager": {
-    "constant outside constants/": 69,
-    "enum": 3,
-    "environment variable": 85,
-    "file too long": 18,
-    "missing test": 24
+    "constant outside constants/": 49,
+    "enum": 2,
+    "environment variable": 77,
+    "file too long": 14,
+    "missing test": 20
   },
   "libs/domains/agenstra/backend/feature-isolation-lab": {
     "constant outside constants/": 15,
@@ -55,7 +55,7 @@
     "old @Input or @Output": 3
   },
   "libs/domains/agenstra/shared/util-opencode-config": {
-    "constant outside constants/": 118,
+    "constant outside constants/": 116,
     "file too long": 4
   },
   "libs/domains/agenstra/shared/util-opencode-mcp-servers": {
@@ -64,17 +64,21 @@
   },
   "libs/domains/decabill/backend/feature-billing-manager": {
     "circle": 10,
-    "constant outside constants/": 655,
-    "enum": 130,
-    "environment variable": 246,
-    "file too long": 170,
+    "constant outside constants/": 502,
+    "enum": 116,
+    "environment variable": 216,
+    "file too long": 149,
     "helper not named .utils.ts": 83,
-    "missing test": 420
+    "missing test": 403
   },
   "libs/domains/decabill/backend/feature-node-agent": {
     "constant outside constants/": 5,
     "environment variable": 4,
     "missing test": 1
+  },
+  "libs/domains/decabill/backend/util-contributor-host": {
+    "enum": 7,
+    "environment variable": 4
   },
   "libs/domains/decabill/frontend/data-access-billing-console": {
     "constant outside constants/": 95,
@@ -86,11 +90,11 @@
     "constant outside constants/": 1
   },
   "libs/domains/decabill/frontend/feature-billing-console": {
-    "constant outside constants/": 209,
-    "file too long": 85,
+    "constant outside constants/": 196,
+    "file too long": 81,
     "helper not named .utils.ts": 47,
-    "missing test": 177,
-    "old @Input or @Output": 85
+    "missing test": 172,
+    "old @Input or @Output": 79
   },
   "libs/domains/decabill/frontend/feature-landingpage": {
     "constant outside constants/": 8,
@@ -136,8 +140,8 @@
     "missing test": 10
   },
   "libs/domains/identity/backend/util-auth": {
-    "constant outside constants/": 32,
-    "enum": 3,
+    "constant outside constants/": 29,
+    "enum": 2,
     "environment variable": 22,
     "helper not named .utils.ts": 1
   },
@@ -177,11 +181,12 @@
     "environment variable": 11,
     "missing test": 4
   },
+  "libs/domains/shared/backend/util-access": {
+    "enum": 1
+  },
   "libs/domains/shared/backend/util-cloud-providers": {
-    "constant outside constants/": 4,
-    "file too long": 4,
-    "helper not named .utils.ts": 1,
-    "missing test": 4
+    "constant outside constants/": 3,
+    "helper not named .utils.ts": 1
   },
   "libs/domains/shared/backend/util-container-runtime": {
     "constant outside constants/": 8,
@@ -219,7 +224,7 @@
     "helper not named .utils.ts": 1
   },
   "libs/domains/shared/backend/util-provisioning-geography": {
-    "constant outside constants/": 8,
+    "constant outside constants/": 1,
     "environment variable": 1
   },
   "libs/domains/shared/backend/util-queue": {
@@ -354,7 +359,6 @@
     "constant outside constants/": 4
   },
   "libs/domains/shared/shared/util-release-signing": {
-    "constant outside constants/": 4,
     "environment variable": 1
   },
   "libs/domains/shared/shared/util-security": {

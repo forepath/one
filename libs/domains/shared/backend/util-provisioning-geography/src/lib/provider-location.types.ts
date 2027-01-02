@@ -8,12 +8,3 @@ export interface ProviderLocationDto {
   city?: string;
   country?: string;
 }
-
-export type ProvisioningGeographyProviderId =
-  | 'hetzner'
-  | 'digital-ocean'
-  | 'vultr'
-  | 'linode'
-  | 'aws'
-  | 'azure'
-  | 'dataforest';

@@ -1,4 +1,9 @@
 import { isoToday } from '@forepath/decabill/backend/util-booking-date';
+import {
+  type DomainRegistrarApi,
+  isDomainProvider,
+  type ProvisioningCredentials,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 
@@ -7,9 +12,6 @@ import { CustomerCloudCredentialsService } from '../../../cloud-accounts/service
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { ProviderModuleRegistryService } from '../../../services/provider-module-registry.service';
 import { ProviderRegistryService } from '../../../services/provider-registry.service';
-import type { ProvisioningCredentials } from '../../../utils/provider-env-defaults.utils';
-import { isDomainProvider } from '../../../utils/service-kind.utils';
-import type { DomainRegistrarApi } from '../../shared/domain-registrar.types';
 import type { DomainEntity } from '../entities/domain.entity';
 
 export interface DomainRegistrarAccess {

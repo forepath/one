@@ -26,6 +26,7 @@ import {
   provideOidc,
   resolveAuthorizationHeader$,
 } from '@forepath/identity/frontend';
+import { PACKAGES_ENVIRONMENT } from '@forepath/packages-console';
 import { QUEUES_ENVIRONMENT } from '@forepath/queues-console';
 import {
   ACTION_CENTER_ENVIRONMENT,
@@ -168,6 +169,11 @@ export const appConfig: ApplicationConfig = {
         apiUrl: env.console.urls.restApi,
         settingsBasePath: 'admin/settings',
       }),
+      deps: [ENVIRONMENT],
+    },
+    {
+      provide: PACKAGES_ENVIRONMENT,
+      useFactory: (env: Environment) => ({ apiUrl: env.console.urls.restApi, basePath: 'admin/packages' }),
       deps: [ENVIRONMENT],
     },
     {

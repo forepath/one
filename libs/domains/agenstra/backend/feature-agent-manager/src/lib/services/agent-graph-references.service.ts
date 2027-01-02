@@ -1,3 +1,4 @@
+import type { AgentEventEnvelope, AgentImplicitContextNames } from '@forepath/agenstra/backend/util-contributor-host';
 import {
   AGENT_GRAPH_LIMITS,
   type AgentGraphPromptDetail,
@@ -7,7 +8,6 @@ import {
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 
 import type { AgentGraphPromptEntity } from '../entities/agent-graph-prompt.entity';
-import type { AgentEventEnvelope } from '../providers/agent-events.types';
 import { AgentGraphPromptsRepository } from '../repositories/agent-graph-prompts.repository';
 import { AgentGraphsRepository } from '../repositories/agent-graphs.repository';
 import type { ContextInjectionPayload } from '../types/context-injection.types';
@@ -19,7 +19,6 @@ import {
   countAgentGraphReferences,
   mergeAgentGraphReferences,
   referencedAgentGraphMountIds,
-  summarizeAgentGraphImplicitContext,
   toolCallAgentGraphReferences,
   type AgentGraphImplicitContext,
 } from '../utils/agent-graph-references.utils';
@@ -86,9 +85,11 @@ export class AgentGraphReferencesService implements OnModuleDestroy {
   }
 
   /** Remember the implicit configuration of an environment (names only), captured whenever its config syncs. */
-  async captureImplicitContext(agentId: string, effective: Record<string, unknown>): Promise<void> {
+  async captureImplicitContext(agentId: string, names: AgentImplicitContextNames): Promise<void> {
     try {
-      await this.graphsRepository.upsert(agentId, { implicitContext: summarizeAgentGraphImplicitContext(effective) });
+      await this.graphsRepository.upsert(agentId, {
+        implicitContext: { ...names, capturedAt: new Date().toISOString() },
+      });
     } catch (error) {
       this.logger.debug(`Implicit context of agent ${agentId} not stored: ${String(error)}`);
     }
@@ -150,7 +151,7 @@ export class AgentGraphReferencesService implements OnModuleDestroy {
   }
 
   /**
-   * Tool calls of the turn → used / modified references (once per tool call id). OpenCode often announces a call
+   * Tool calls of the turn → used / modified references (once per tool call id). Assistants often announce a call
    * before its input is known, so arguments are taken from the first call or result event that carries them.
    */
   recordEvent(agentId: string, event: AgentEventEnvelope): void {

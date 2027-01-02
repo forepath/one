@@ -1,4 +1,5 @@
-import type { ProviderSettingDefinition } from '../../../utils/provider-settings.types';
+import type { ProviderSettingDefinition } from '@forepath/decabill/backend/util-contributor-host';
+
 import { isValidationError, parseCidr } from '../../network-manager/utils/network-manager-validation.utils';
 
 import { INTERCONNECT_ASN_MAX, INTERCONNECT_ASN_MIN } from './interconnect.constants';

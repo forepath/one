@@ -1,3 +1,4 @@
+import { registerProviderKind } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
@@ -17,7 +18,7 @@ import { ProviderServerTypesService } from '../services/provider-server-types.se
 import { TaxCalculationService } from '../services/tax-calculation.service';
 import { TaxRateConfigService } from '../services/tax-rate-config.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
-import { registerProviderKind } from '../utils/service-kind.utils';
+import { registerTestClouds } from '../testing/clouds.testing';
 
 import { PublicServicePlanOfferingsController } from './public-service-plan-offerings.controller';
 
@@ -36,6 +37,8 @@ afterAll(() => {
 });
 
 describe('PublicServicePlanOfferingsController', () => {
+  beforeAll(() => registerTestClouds());
+
   const planRow = {
     id: '11111111-1111-4111-8111-111111111111',
     serviceTypeId: '22222222-2222-4222-8222-222222222222',

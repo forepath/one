@@ -39,6 +39,7 @@ describe('AdminShipmentsPageComponent (embedded mode)', () => {
       loading$: of(false),
       error$: of(null),
       summary$: of(null),
+      carriers$: of([{ code: 'dhl', label: 'DHL' }]),
       mutating$: of(false),
       mutationError$: of(null),
       load: jest.fn(),

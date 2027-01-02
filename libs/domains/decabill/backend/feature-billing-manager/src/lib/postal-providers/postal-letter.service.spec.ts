@@ -1,13 +1,13 @@
+import { PostalLetterStatus, PostalProviderError } from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import { BadRequestException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 
 import { DeliverableDocumentType } from '../constants/document-delivery.constants';
-import { canTransitionPostalLetter, PostalLetterStatus } from '../constants/postal-letter.constants';
+import { canTransitionPostalLetter } from '../constants/postal-letter.constants';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { PostalLetterEntity } from '../entities/postal-letter.entity';
 
 import { buildPostalRecipient, PostalLetterService, postalIdempotencyKey } from './postal-letter.service';
-import { PostalProviderError } from './postal-provider.interface';
 
 describe('canTransitionPostalLetter', () => {
   it('moves forward only and keeps terminal states', () => {

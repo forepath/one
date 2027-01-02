@@ -58,7 +58,7 @@ export const EGRESS_GUARD_PROXY_ENV_KEYS = [
   'no_proxy',
 ] as const;
 
-/** Agent ports published / reached through the guard (OpenCode serve, VNC websockify). */
+/** Agent ports published / reached through the guard (server of the assistant, VNC websockify). */
 export const EGRESS_GUARD_FORWARDED_AGENT_PORTS = [4096, 6080] as const;
 
 export const EGRESS_GUARD_READY_TIMEOUT_MS = 30_000;

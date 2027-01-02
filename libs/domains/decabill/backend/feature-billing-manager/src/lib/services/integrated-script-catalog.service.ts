@@ -1,3 +1,4 @@
+import { type IntegratedStackModule } from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { isUniqueConstraintViolation } from '@forepath/shared/backend/util-database';
 import { shouldRunMigrations } from '@forepath/shared/backend/util-queue';
@@ -8,7 +9,7 @@ import { BillingNotificationPublisher } from '../notifications/billing-notificat
 import { ScriptsRepository } from '../repositories/scripts.repository';
 
 import { BillingTenantService } from './billing-tenant.service';
-import { IntegratedStackRegistryService, type IntegratedStackModule } from './integrated-stack-registry.service';
+import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 
 /** Longest catalog key (billing_scripts.key is varchar(100)). */
 const MAX_SCRIPT_KEY_LENGTH = 100;

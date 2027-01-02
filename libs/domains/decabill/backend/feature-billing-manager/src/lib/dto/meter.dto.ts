@@ -1,3 +1,4 @@
+import { METER_AGGREGATORS, type MeterAggregator } from '@forepath/decabill/backend/util-contributor-host';
 import { Type } from 'class-transformer';
 import {
   IsArray,
@@ -12,8 +13,6 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-
-import { METER_AGGREGATORS, type MeterAggregator } from '../entities/meter.entity';
 
 import { CatalogPriceInputDto } from './catalog-price.dto';
 

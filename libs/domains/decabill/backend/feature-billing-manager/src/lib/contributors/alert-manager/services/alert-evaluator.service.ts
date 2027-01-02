@@ -1,10 +1,8 @@
+import type { BillingModuleConditionSignal } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
-import {
-  BillingNotificationSinkService,
-  type BillingModuleConditionSignal,
-} from '../../../notifications/billing-notification-sink.service';
+import { BillingNotificationSinkService } from '../../../notifications/billing-notification-sink.service';
 import {
   ALERT_MODULE_KEY,
   ALERT_OWN_ACCOUNT_CALLS,

@@ -2,6 +2,8 @@
 
 # Dynamic provider plugins
 
+> New packages should be listed in `AGENSTRA_CONTRIBUTORS`. They are checked before they run, see [Packages](./packages.md). The variables on this page keep working.
+
 Agenstra backends can register **extra provider implementations at runtime** from comma-separated `DYNAMIC_*` environment variables. The same mechanism supports **baked-in** packages (present in the app image deploy graph) and **post-build** plugins (mounted or installed into a container path without rebuilding the image).
 
 This page covers **Agenstra** backends only: **agent controller** and **agent manager**. Payment processor and billing UI plugins are documented in the Decabill product documentation site.
@@ -14,8 +16,9 @@ Several registries accept a static built-in set plus optional plugins:
 | ---------------- | ---------------------------------- | ----------- | --------------------------------- |
 | Agent controller | `DYNAMIC_PROVISIONING_PROVIDERS`   | critical    | Cloud provisioning providers      |
 | Agent controller | `DYNAMIC_CONTEXT_IMPORT_PROVIDERS` | optional    | External context import providers |
-| Agent manager    | `DYNAMIC_AGENT_PROVIDERS`          | optional    | Agent backend implementations     |
 | Agent manager    | `DYNAMIC_CHAT_FILTERS`             | optional    | Chat filter plugins               |
+
+`DYNAMIC_AGENT_PROVIDERS` is no longer read. Packages in `AGENSTRA_CONTRIBUTORS` of the agent manager can add AI assistants and chat filters, see [Building packages](./building-packages.md).
 
 Shared tuning:
 
@@ -58,7 +61,7 @@ flowchart TD
 DYNAMIC_PROVISIONING_PROVIDERS=acme=@forepath/agenstra/backend/provisioning-acme
 
 # PascalCase alias selects a named class export from the package
-DYNAMIC_AGENT_PROVIDERS=AcmeAgent=@forepath/agenstra/backend/agent-acme
+DYNAMIC_CHAT_FILTERS=AcmeFilter=@forepath/agenstra/backend/chat-filter-acme
 
 # bare specifier
 DYNAMIC_CHAT_FILTERS=@forepath/agenstra/backend/chat-filter-acme
@@ -120,7 +123,7 @@ DYNAMIC_PROVIDER_PLUGIN_INSTALL=@forepath/agenstra-provisioning-acme@1.2.0
 DYNAMIC_PROVIDER_PLUGIN_INSTALL=file:/var/lib/forepath/provider-plugins/acme.tgz,file:provisioning-acme
 
 # Mixed
-DYNAMIC_PROVIDER_PLUGIN_INSTALL=file:acme.tgz,@forepath/agenstra/backend/agent-acme@2.0.0
+DYNAMIC_PROVIDER_PLUGIN_INSTALL=file:acme.tgz,@forepath/agenstra/backend/chat-filter-acme@2.0.0
 ```
 
 Compose mounts `./provider-plugins` read-write when plugins are enabled. Use `:ro` only when plugins are pre-copied and `DYNAMIC_PROVIDER_PLUGIN_INSTALL` is unset.
@@ -154,12 +157,12 @@ Or inspect startup logs for `DynamicProviderRegistry` / loader errors.
 ### Agent controller
 
 - **Provisioning** [Server Provisioning](./server-provisioning.md) lists the built-in providers; `DYNAMIC_PROVISIONING_PROVIDERS` adds more for `GET /api/clients/provisioning/providers` and provision flows.
-- **Context import** [Atlassian import](./atlassian-import.md) registers Atlassian statically; `DYNAMIC_CONTEXT_IMPORT_PROVIDERS` can add other import backends to the same factory.
+- **Context import** [Atlassian import](./atlassian-import.md) is built in; `DYNAMIC_CONTEXT_IMPORT_PROVIDERS` can add other import backends or replace it.
 
 ### Agent manager
 
-- **Agents** [Agent Management](./agent-management.md); `DYNAMIC_AGENT_PROVIDERS` extends agent types beyond the built-in OpenCode provider.
-- **Chat filters** [Message Filters](./message-filters.md); `DYNAMIC_CHAT_FILTERS` adds filter implementations on the manager.
+- **AI assistants** [Agent Management](./agent-management.md); only packages in `AGENSTRA_CONTRIBUTORS` can add them.
+- **Chat filters** [Message Filters](./message-filters.md); `DYNAMIC_CHAT_FILTERS` adds filter implementations on the manager. New filters belong in `AGENSTRA_CONTRIBUTORS`.
 
 ## Docker Compose (optional plugins)
 
@@ -183,6 +186,6 @@ See [Docker Deployment](../deployment/docker-deployment.md) and [Applications](.
 - **[Server Provisioning](./server-provisioning.md)** Built-in provisioning providers
 - **[Agent Management](./agent-management.md)** Agent types and lifecycle
 - **[Atlassian import](./atlassian-import.md)** Built-in context import provider
-- **[Deployments](./deployment.md)** Built-in CI/CD providers (GitHub Actions, GitLab CI, Jenkins) on the controller; not extensible through plugins
+- **[Deployments](./deployment.md)** Built-in CI/CD providers (GitHub Actions, GitLab CI, Jenkins) on the controller. Others come with [packages](./packages.md)
 - **[Backend Agent Controller](../applications/backend-agent-controller.md)** Controller env and compose
 - **[Backend Agent Manager](../applications/backend-agent-manager.md)** Manager env and compose

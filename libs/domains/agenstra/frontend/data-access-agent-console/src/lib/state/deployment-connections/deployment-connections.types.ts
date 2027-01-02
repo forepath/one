@@ -28,7 +28,7 @@ export interface CreateDeploymentConnectionDto {
   provider: DeploymentProvider;
   /** Required for Jenkins; optional for GitHub Enterprise (`https://host/api/v3`) and GitLab self-managed. */
   baseUrl?: string | null;
-  /** Defaults to the provider default (`DEPLOYMENT_PROVIDER_AUTH_TYPES[provider][0]`). */
+  /** Defaults to the provider default (`first entry of its `authTypes``). */
   authType?: ConnectionAuthType;
   token?: string;
   username?: string;

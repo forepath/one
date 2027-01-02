@@ -1,7 +1,20 @@
 const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin');
+const { existsSync } = require('fs');
 const { join } = require('path');
+const { NormalModuleReplacementPlugin } = require('webpack');
 
 const isProduction = process.env.NODE_ENV === 'production';
+
+/**
+ * Our images contain the commercial add-ons. The application itself never imports them, so that it stays open source
+ * and also builds without that folder or with DECABILL_WITHOUT_ADDONS=true.
+ */
+const includedAddons = join(
+  __dirname,
+  '../../../libs/domains/decabill/backend/list-included-addons/src/index.ts',
+);
+const withAddons =
+  process.env.DECABILL_WITHOUT_ADDONS !== 'true' && existsSync(includedAddons);
 
 module.exports = {
   output: {
@@ -16,6 +29,17 @@ module.exports = {
     }),
   },
   plugins: [
+    ...(withAddons
+      ? [
+          new NormalModuleReplacementPlugin(
+            /^\.\/included-addons$/,
+            (resource) => {
+              if (resource.context.startsWith(join(__dirname, 'src')))
+                resource.request = includedAddons;
+            },
+          ),
+        ]
+      : []),
     new NxAppWebpackPlugin({
       target: 'node',
       compiler: 'tsc',
@@ -39,7 +63,7 @@ module.exports = {
         './src/migrations',
         {
           glob: '{openapi,asyncapi}.yaml',
-          input: 'libs/domains/decabill/backend/feature-billing-manager/spec',
+          input: 'dist/api-description/billing-manager',
           output: 'spec',
         },
         {

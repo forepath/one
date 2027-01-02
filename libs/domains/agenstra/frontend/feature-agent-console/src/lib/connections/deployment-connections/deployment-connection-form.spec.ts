@@ -7,6 +7,8 @@ import {
   deploymentConnectionUpdateDto,
   emptyDeploymentConnectionForm,
   isValidDeploymentBaseUrl,
+  type DeploymentConnectionFormProvider,
+  uninstalledDeploymentProvider,
 } from './deployment-connection-form';
 
 function summary(overrides: Partial<DeploymentConnectionSummary> = {}): DeploymentConnectionSummary {
@@ -30,11 +32,30 @@ function summary(overrides: Partial<DeploymentConnectionSummary> = {}): Deployme
   };
 }
 
+const GITHUB: DeploymentConnectionFormProvider = {
+  key: 'github',
+  authTypes: ['app', 'token'],
+  requiresBaseUrl: false,
+  requiresUsername: false,
+};
+const GITLAB: DeploymentConnectionFormProvider = {
+  key: 'gitlab',
+  authTypes: ['token'],
+  requiresBaseUrl: false,
+  requiresUsername: false,
+};
+const JENKINS: DeploymentConnectionFormProvider = {
+  key: 'jenkins',
+  authTypes: ['token'],
+  requiresBaseUrl: true,
+  requiresUsername: true,
+};
+
 describe('deployment connection form', () => {
   it('defaults the auth type per provider', () => {
-    expect(emptyDeploymentConnectionForm('github').authType).toBe('app');
-    expect(emptyDeploymentConnectionForm('gitlab').authType).toBe('token');
-    expect(emptyDeploymentConnectionForm('jenkins').authType).toBe('token');
+    expect(emptyDeploymentConnectionForm(GITHUB).authType).toBe('app');
+    expect(emptyDeploymentConnectionForm(GITLAB).authType).toBe('token');
+    expect(emptyDeploymentConnectionForm(JENKINS).authType).toBe('token');
   });
 
   it('validates base URLs like the controller', () => {
@@ -47,25 +68,30 @@ describe('deployment connection form', () => {
   });
 
   it('requires the credentials of the chosen auth type on create', () => {
-    const github = { ...emptyDeploymentConnectionForm('github'), label: 'GitHub' };
+    const github = { ...emptyDeploymentConnectionForm(GITHUB), label: 'GitHub' };
 
-    expect(deploymentConnectionFormError(github, null)).toBe('appId');
-    expect(deploymentConnectionFormError({ ...github, appId: '1', installationId: '2' }, null)).toBe('privateKey');
+    expect(deploymentConnectionFormError(github, null, GITHUB)).toBe('appId');
+    expect(deploymentConnectionFormError({ ...github, appId: '1', installationId: '2' }, null, GITHUB)).toBe(
+      'privateKey',
+    );
     expect(
-      deploymentConnectionFormError({ ...github, appId: '1', installationId: '2', privateKey: 'PEM' }, null),
+      deploymentConnectionFormError({ ...github, appId: '1', installationId: '2', privateKey: 'PEM' }, null, GITHUB),
     ).toBeNull();
 
-    const jenkins = { ...emptyDeploymentConnectionForm('jenkins'), label: 'CI', token: 't' };
+    const jenkins = { ...emptyDeploymentConnectionForm(JENKINS), label: 'CI', token: 't' };
 
-    expect(deploymentConnectionFormError(jenkins, null)).toBe('baseUrl');
-    expect(deploymentConnectionFormError({ ...jenkins, baseUrl: 'https://ci.example.com' }, null)).toBe('username');
+    expect(deploymentConnectionFormError(jenkins, null, JENKINS)).toBe('baseUrl');
+    expect(deploymentConnectionFormError({ ...jenkins, baseUrl: 'https://ci.example.com' }, null, JENKINS)).toBe(
+      'username',
+    );
     expect(
-      deploymentConnectionFormError({ ...jenkins, baseUrl: 'https://ci.example.com', username: 'bot' }, null),
+      deploymentConnectionFormError({ ...jenkins, baseUrl: 'https://ci.example.com', username: 'bot' }, null, JENKINS),
     ).toBeNull();
     expect(
       deploymentConnectionFormError(
-        { ...emptyDeploymentConnectionForm('gitlab'), label: 'GL', token: 't', workspaceAccess: 'selected' },
+        { ...emptyDeploymentConnectionForm(GITLAB), label: 'GL', token: 't', workspaceAccess: 'selected' },
         null,
+        GITLAB,
       ),
     ).toBe('workspaces');
   });
@@ -75,9 +101,9 @@ describe('deployment connection form', () => {
     const form = deploymentConnectionFormFrom(existing);
 
     expect(form.privateKey).toBe('');
-    expect(deploymentConnectionFormError(form, existing)).toBeNull();
-    expect(deploymentConnectionFormError({ ...form, authType: 'token' }, existing)).toBe('token');
-    expect(deploymentConnectionUpdateDto(form)).toEqual({
+    expect(deploymentConnectionFormError(form, existing, GITHUB)).toBeNull();
+    expect(deploymentConnectionFormError({ ...form, authType: 'token' }, existing, GITHUB)).toBe('token');
+    expect(deploymentConnectionUpdateDto(form, GITHUB)).toEqual({
       label: 'GitHub',
       baseUrl: null,
       authType: 'app',
@@ -90,16 +116,19 @@ describe('deployment connection form', () => {
 
   it('sends only the fields of the chosen auth type', () => {
     expect(
-      deploymentConnectionCreateDto({
-        ...emptyDeploymentConnectionForm('jenkins'),
-        label: ' CI ',
-        baseUrl: 'https://ci.example.com',
-        token: 'secret',
-        username: 'bot',
-        appId: 'ignored',
-        workspaceAccess: 'selected',
-        allowedClientIds: ['c1'],
-      }),
+      deploymentConnectionCreateDto(
+        {
+          ...emptyDeploymentConnectionForm(JENKINS),
+          label: ' CI ',
+          baseUrl: 'https://ci.example.com',
+          token: 'secret',
+          username: 'bot',
+          appId: 'ignored',
+          workspaceAccess: 'selected',
+          allowedClientIds: ['c1'],
+        },
+        JENKINS,
+      ),
     ).toEqual({
       label: 'CI',
       provider: 'jenkins',
@@ -110,5 +139,19 @@ describe('deployment connection form', () => {
       workspaceAccess: 'selected',
       allowedClientIds: ['c1'],
     });
+  });
+
+  it('keeps a stored connection as it is when its provider is no longer installed', () => {
+    const existing = summary({ provider: 'bitbucket', authType: 'token' });
+    const provider = uninstalledDeploymentProvider(existing);
+
+    expect(provider).toEqual({
+      key: 'bitbucket',
+      authTypes: ['token'],
+      requiresBaseUrl: false,
+      requiresUsername: false,
+    });
+    expect(deploymentConnectionFormError(deploymentConnectionFormFrom(existing), existing, provider)).toBeNull();
+    expect(uninstalledDeploymentProvider(null)).toMatchObject({ key: '', authTypes: ['token'] });
   });
 });

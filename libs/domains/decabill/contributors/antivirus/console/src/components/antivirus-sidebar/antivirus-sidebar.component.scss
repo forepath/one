@@ -1,0 +1,18 @@
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+// The same lane header (and height) as the sticky panel titles.
+.antivirus-sidebar__header {
+  flex-shrink: 0;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+// Search plus its scrolling body fill the rest of the sidebar.
+.antivirus-sidebar__list {
+  flex: 1 1 auto;
+  min-height: 0;
+}

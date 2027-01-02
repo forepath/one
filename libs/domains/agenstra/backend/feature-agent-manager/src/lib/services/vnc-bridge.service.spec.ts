@@ -59,20 +59,17 @@ describe('VncBridgeService', () => {
   const dockerService = {
     resolveContainerHttpBaseUrl: jest.fn(),
   };
-  const openCodeClientFactory = {
-    resolveConnection: jest.fn(),
+  const assistants = {
+    getAuthorization: jest.fn(),
   };
   let service: VncBridgeService;
   let latestSocket: MockWebSocket;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new VncBridgeService(dockerService as never, openCodeClientFactory as never);
+    service = new VncBridgeService(dockerService as never, assistants as never);
     dockerService.resolveContainerHttpBaseUrl.mockResolvedValue('http://172.28.0.3:6080');
-    openCodeClientFactory.resolveConnection.mockResolvedValue({
-      baseUrl: 'http://172.28.0.3:4096',
-      authorization: 'Basic dGVzdA==',
-    });
+    assistants.getAuthorization.mockResolvedValue('Basic dGVzdA==');
 
     (WebSocket as unknown as jest.Mock).mockImplementation(() => {
       latestSocket = new MockWebSocket();
@@ -98,7 +95,7 @@ describe('VncBridgeService', () => {
     await openPromise;
 
     expect(dockerService.resolveContainerHttpBaseUrl).toHaveBeenCalledWith('container-1', 6080);
-    expect(openCodeClientFactory.resolveConnection).toHaveBeenCalledWith('agent-1', 'container-1');
+    expect(assistants.getAuthorization).toHaveBeenCalledWith('agent-1', 'container-1');
     expect(service.hasSession('session-1')).toBe(true);
 
     const payload = Buffer.from([1, 2, 3]);

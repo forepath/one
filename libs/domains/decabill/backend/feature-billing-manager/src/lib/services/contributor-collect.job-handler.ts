@@ -1,9 +1,13 @@
+import type {
+  ContributorJobDefinition,
+  RegisteredContributorJob,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { runWithTenantId } from '@forepath/shared/backend';
 import { Injectable, Logger, Optional } from '@nestjs/common';
+import { parseExpression } from 'cron-parser';
 
 import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { ContributorJobRunsRepository } from '../repositories/contributor-job-runs.repository';
-import type { RegisteredContributorJob } from '../utils/contributor-job.types';
 
 import { ContributorJobRegistryService } from './contributor-job-registry.service';
 
@@ -63,12 +67,21 @@ export class ContributorCollectJobHandler {
             registered.definition.key,
           );
 
-          if (last?.lastFinishedAt) {
-            const elapsed = now.getTime() - new Date(last.lastFinishedAt).getTime();
+          if (!last && registered.definition.cron) {
+            // Nobody knows which times were missed, so it waits for the next one.
+            await this.jobRunsRepository.upsertRun({
+              source: registered.source,
+              sourceKey: registered.sourceKey,
+              jobKey: registered.definition.key,
+              lastStartedAt: now,
+              lastFinishedAt: now,
+              lastError: null,
+            });
+            continue;
+          }
 
-            if (elapsed < registered.definition.intervalMs) {
-              continue;
-            }
+          if (last?.lastFinishedAt && !isContributorJobDue(registered.definition, new Date(last.lastFinishedAt), now)) {
+            continue;
           }
 
           const startedAt = now;
@@ -121,6 +134,17 @@ export class ContributorCollectJobHandler {
       }
     });
   }
+}
+
+/** With a cron expression: one of its times has passed since the last run. Otherwise the period has passed. */
+export function isContributorJobDue(
+  { cron, intervalMs }: Pick<ContributorJobDefinition, 'cron' | 'intervalMs'>,
+  lastFinishedAt: Date,
+  now: Date,
+): boolean {
+  if (!cron) return now.getTime() - lastFinishedAt.getTime() >= intervalMs;
+
+  return parseExpression(cron, { currentDate: lastFinishedAt, utc: true }).next().getTime() <= now.getTime();
 }
 
 export function isContributorCollectEnabled(): boolean {

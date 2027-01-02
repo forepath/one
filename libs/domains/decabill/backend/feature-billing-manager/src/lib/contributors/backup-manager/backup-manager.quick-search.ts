@@ -1,4 +1,4 @@
-import { customerRecords, itemOf, type QuickSearchSource } from '../../quick-search/quick-search.source';
+import { customerRecords, itemOf, type QuickSearchSource } from '@forepath/decabill/backend/util-contributor-host';
 
 import {
   BACKUP_MODULE_KEY,

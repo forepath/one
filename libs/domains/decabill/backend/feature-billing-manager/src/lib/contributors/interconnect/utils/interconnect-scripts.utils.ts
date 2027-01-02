@@ -1,7 +1,11 @@
 import { createHash } from 'crypto';
 
-import { shellSingleQuote } from '../../../utils/scripts/env.utils';
-import { buildHostPackageLockScript, buildHostPackageManagerScript } from '../../../utils/scripts/host-bootstrap.utils';
+import {
+  buildHostPackageLockScript,
+  buildHostPackageManagerScript,
+  shellSingleQuote,
+} from '@forepath/decabill/backend/util-contributor-host';
+
 import {
   NETWORK_APPLY_LINKS_COMMAND,
   type NetworkChangeFile,

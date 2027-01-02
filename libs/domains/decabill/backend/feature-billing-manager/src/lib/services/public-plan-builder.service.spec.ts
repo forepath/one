@@ -1,7 +1,11 @@
+import {
+  hasCompleteProviderCredentials,
+  registerProviderProvisioningDefaults,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { registerProviderLocationLabels } from '@forepath/shared/backend/util-provisioning-geography';
 import { BadRequestException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 
 import { BillingIntervalType } from '../entities/service-plan.entity';
-import * as providerAvailability from '../utils/provider-env-defaults.utils';
 
 import { PricingService } from './pricing.service';
 import { ProviderCatalogUnavailableException } from './provider-server-types.service';
@@ -149,12 +153,20 @@ function setup(planOverrides: Record<string, unknown> = {}) {
   return { service, plan, ...mocks };
 }
 
+jest.mock('@forepath/decabill/backend/util-contributor-host', () => ({
+  ...jest.requireActual('@forepath/decabill/backend/util-contributor-host'),
+  hasCompleteProviderCredentials: jest.fn(),
+}));
+
 describe('PublicPlanBuilderService', () => {
+  beforeAll(() => {
+    registerProviderProvisioningDefaults('aws', { region: 'eu-central-1', regions: ['eu-central-1', 'us-east-1'] });
+    registerProviderLocationLabels('aws', { 'eu-central-1': 'Frankfurt', 'us-east-1': 'Virginia' });
+  });
+
   beforeEach(() => {
     // Only Hetzner and Vultr have platform credentials.
-    jest
-      .spyOn(providerAvailability, 'hasCompleteProviderCredentials')
-      .mockImplementation((id: string) => id === 'hetzner' || id === 'vultr');
+    jest.mocked(hasCompleteProviderCredentials).mockImplementation((id: string) => id === 'hetzner' || id === 'vultr');
   });
 
   afterEach(() => jest.restoreAllMocks());

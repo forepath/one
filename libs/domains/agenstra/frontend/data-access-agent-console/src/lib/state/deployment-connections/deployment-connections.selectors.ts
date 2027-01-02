@@ -7,6 +7,8 @@ export const selectDeploymentConnectionsState =
 
 export const selectDeploymentConnections = createSelector(selectDeploymentConnectionsState, (s) => s.connections);
 
+export const selectDeploymentProviders = createSelector(selectDeploymentConnectionsState, (s) => s.providers);
+
 export const selectDeploymentConnectionsQuery = createSelector(selectDeploymentConnectionsState, (s) => s.query);
 
 export const selectDeploymentConnectionsHasNext = createSelector(selectDeploymentConnectionsState, (s) => s.hasNext);

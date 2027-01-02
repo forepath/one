@@ -1,6 +1,8 @@
 import { AGENT_HANDOFF_LIMITS } from '@forepath/agenstra/shared/util-opencode-config';
 import { IsIn, IsOptional, MaxLength, IsString } from 'class-validator';
 
+import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
+
 /**
  * DTO for updating an existing agent.
  * All fields are optional to support partial updates.
@@ -25,6 +27,6 @@ export class UpdateAgentDto {
 
   @IsOptional()
   @IsString({ message: 'Agent type must be a string' })
-  @IsIn(['opencode'], { message: 'Agent type must be one of: opencode' })
+  @IsIn([DEFAULT_ASSISTANT_TYPE], { message: `Agent type must be one of: ${DEFAULT_ASSISTANT_TYPE}` })
   agentType?: string;
 }

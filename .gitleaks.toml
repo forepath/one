@@ -56,6 +56,7 @@ description = 'API path misread as generic-api-key (ResellerInterface DNS call n
 condition = 'AND'
 paths = [
   '''(^|/)contributors/resellerinterface/resellerinterface-dns\.provider\.ts$''',
+  '''(^|/)contributors/resellerinterface/backend/src/clients/resellerinterface-dns\.client\.ts$''',
 ]
 regexTarget = 'secret'
 regexes = [

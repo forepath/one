@@ -1,5 +1,7 @@
-import type { BillingAddonModule } from '../../services/addon-module-registry.service';
-import { clampContributorJobIntervalMs } from '../../utils/contributor-job.types';
+import {
+  type BillingAddonModule,
+  clampContributorJobIntervalMs,
+} from '@forepath/decabill/backend/util-contributor-host';
 
 import {
   DEFAULT_DNS_GRANT_ACCESS,

@@ -1,4 +1,4 @@
-import type { ProviderSettingDefinition } from '../../../utils/provider-settings.types';
+import type { ProviderSettingDefinition } from '@forepath/decabill/backend/util-contributor-host';
 
 /** Console settings of the Alerts add-on (Administration → Settings → Add-ons → Alerts). */
 export const ALERT_SETTINGS: readonly ProviderSettingDefinition[] = [

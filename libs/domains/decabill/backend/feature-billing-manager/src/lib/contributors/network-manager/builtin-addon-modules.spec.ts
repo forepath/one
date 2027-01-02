@@ -1,4 +1,4 @@
-import { ALERT_RULE_KEY_PATTERN } from '../../metrics/alert-rules.types';
+import { ALERT_RULE_KEY_PATTERN } from '@forepath/decabill/backend/util-contributor-host';
 
 import { createBuiltinAddonModules } from './builtin-addon-modules';
 

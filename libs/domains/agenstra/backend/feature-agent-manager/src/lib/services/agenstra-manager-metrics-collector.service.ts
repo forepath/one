@@ -3,6 +3,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
+import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
 import { AGENT_CHAT_SESSION_KINDS } from '../constants/chat-session.constants';
 import { ISOLATION_LEVELS } from '../constants/container-isolation.constants';
 import { AgentChatSessionEntity } from '../entities/agent-chat-session.entity';
@@ -70,7 +71,7 @@ export class AgenstraManagerMetricsCollectorService implements OnModuleInit, OnM
       .groupBy('agent.agentType')
       .getRawMany<{ agentType: string; count: string }>();
     const byAgentType = new Map(agentRows.map((row) => [row.agentType, parseInt(row.count, 10)]));
-    const agentTypes = new Set<string>([...agentRows.map((row) => row.agentType), 'opencode']);
+    const agentTypes = new Set<string>([...agentRows.map((row) => row.agentType), DEFAULT_ASSISTANT_TYPE]);
 
     for (const agentType of agentTypes) {
       setGauge(METER_NAME, 'agenstra.manager.agents', byAgentType.get(agentType) ?? 0, { agent_type: agentType });

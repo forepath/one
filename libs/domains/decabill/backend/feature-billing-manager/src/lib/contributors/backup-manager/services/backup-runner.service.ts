@@ -1,10 +1,10 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 
+import { isDetachedRunStarted } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { BillingNotificationSinkService } from '../../../notifications/billing-notification-sink.service';
-import { isDetachedRunStarted } from '../../../utils/scripts/host-detached-run.utils';
 import { AppStoreModuleApi } from '../../application-store/services/app-store-module-api.service';
 import {
   BACKUP_OPEN_RESTORE_STATUSES,

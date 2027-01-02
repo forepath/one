@@ -1,3 +1,5 @@
+import type { AgentTransport } from '@forepath/agenstra/backend/util-contributor-host';
+
 import { GitRepositorySetupMode } from '../constants/git-repository-setup-mode';
 
 import type { HostIsolationCapabilitiesDto } from './container-isolation.dto';
@@ -7,9 +9,9 @@ import type { HostIsolationCapabilitiesDto } from './container-isolation.dto';
  */
 export class AgentTypeCapabilities {
   /**
-   * Wire transport used for agent messaging (`opencode-http` = OpenCode serve HTTP API).
+   * Wire transport used for agent messaging (see `AGENT_TRANSPORTS` of the host API).
    */
-  transport?: 'opencode-http' | 'http';
+  transport?: AgentTransport;
 
   supportsChat!: boolean;
   supportsStreaming!: boolean;
@@ -22,12 +24,12 @@ export class AgentTypeCapabilities {
  */
 export class AgentTypeInfo {
   /**
-   * The unique type identifier (e.g., 'opencode')
+   * The unique type identifier (e.g., 'acme')
    */
   type!: string;
 
   /**
-   * Human-readable display name (e.g., 'Cursor', 'OpenCode')
+   * Human-readable display name (e.g., 'Acme')
    */
   displayName!: string;
 

@@ -62,8 +62,8 @@ import {
   getProviderDisplayName,
 } from '../billing-status-labels';
 import { collectOfferPlanFields } from '../contributors/contributor-ui.registry';
+import { CONTRIBUTOR_UI_MODULES } from '../contributors/contributor-ui.tokens';
 import type { OfferPlanFieldsComponent } from '../contributors/contributor-ui.types';
-import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 import { formatCustomerMeterPrice, formatCustomerPrice } from '../customer-price.util';
 import {
   buildPricingTotalsSummary,
@@ -157,7 +157,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   /** Customer of the offer (their contacts for domains). */
   @Input() customerUserId = '';
 
-  private readonly offerPlanFields = collectOfferPlanFields(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+  private readonly offerPlanFields = collectOfferPlanFields(inject(CONTRIBUTOR_UI_MODULES));
   /** Fields of plans that do not deliver a server (domains). */
   planFieldsComponent(): OfferPlanFieldsComponent | null {
     return this.offerPlanFields[this.selectedPlan()?.serviceKind ?? 'server'] ?? null;

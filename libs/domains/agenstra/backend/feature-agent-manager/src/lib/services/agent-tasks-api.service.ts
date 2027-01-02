@@ -16,6 +16,8 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 
+import { MODEL_REQUIRED_MESSAGE } from '../constants/assistant-names.constants';
+
 /**
  * Runtime hook provided by the agents gateway (registered on module init) so this service does not
  * depend on the gateway directly.
@@ -64,7 +66,7 @@ export class AgentTasksApiService {
     const model = input.model ?? this.lastChatModelByAgent.get(agentId);
 
     if (!model) {
-      throw new BadRequestException('model is required (OpenCode provider/model)');
+      throw new BadRequestException(MODEL_REQUIRED_MESSAGE);
     }
 
     return this.requireTask(await this.call({ op: 'create', agentId, input: { ...input, model } }));

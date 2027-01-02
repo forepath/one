@@ -1,12 +1,14 @@
 import { gzipSync } from 'node:zlib';
 
-import { buildHostPackageLockScript, buildHostPackageManagerScript } from '../../../utils/scripts/host-bootstrap.utils';
 import {
   buildDetachedRunStartScript,
   buildDetachedRunStatusScript,
   buildDetachedRunStopScript,
+  buildHostPackageLockScript,
+  buildHostPackageManagerScript,
   DETACHED_RUN_ID_PATTERN,
-} from '../../../utils/scripts/host-detached-run.utils';
+} from '@forepath/decabill/backend/util-contributor-host';
+
 import {
   BACKUP_COPY_DIR,
   BACKUP_LOCK_PATH,

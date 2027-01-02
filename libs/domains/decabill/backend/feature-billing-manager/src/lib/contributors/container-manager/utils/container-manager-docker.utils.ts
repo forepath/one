@@ -2,7 +2,7 @@ import {
   buildHostDockerInstallScript,
   buildHostPackageLockScript,
   buildHostPackageManagerScript,
-} from '../../../utils/scripts/host-bootstrap.utils';
+} from '@forepath/decabill/backend/util-contributor-host';
 
 /**
  * Makes sure Docker and the compose plugin run on a host (pure; exported for tests). Waits for cloud-init first, so it

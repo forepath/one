@@ -1,4 +1,4 @@
-import type { DeclaredAlertRule } from '../../../metrics/alert-rules.types';
+import type { DeclaredAlertRule } from '@forepath/decabill/backend/util-contributor-host';
 
 import {
   NETWORK_IPS_CHART_BLOCKED,

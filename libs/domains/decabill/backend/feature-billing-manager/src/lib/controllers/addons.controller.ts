@@ -1,3 +1,9 @@
+import {
+  normalizeCustomerCloudPricingMode,
+  normalizeOsImagePatterns,
+  sameOsImagePatterns,
+  validateOsImagePatterns,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import {
@@ -16,7 +22,6 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { normalizeCustomerCloudPricingMode } from '../cloud-accounts/constants/customer-cloud.constants';
 import { CustomerCloudCatalogSettingsService } from '../cloud-accounts/services/customer-cloud-catalog-settings.service';
 import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { AddonResponseDto } from '../dto/addon-response.dto';
@@ -37,7 +42,6 @@ import { PlanBaseCurrencyService } from '../services/plan-base-currency.service'
 import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { StartRatesAdminService } from '../services/start-rates-admin.service';
 import { interpolateAddonScriptTemplate, parseAddonConfigFields } from '../utils/addon-config.utils';
-import { normalizeOsImagePatterns, sameOsImagePatterns, validateOsImagePatterns } from '../utils/os-image.utils';
 
 @Controller('addons')
 @RequireScopes('catalog:admin')

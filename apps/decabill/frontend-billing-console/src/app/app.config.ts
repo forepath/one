@@ -1,6 +1,12 @@
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { PreloadAllModules, provideRouter, withPreloading, withRouterConfig } from '@angular/router';
+import {
+  ApplicationConfig,
+  EnvironmentInjector,
+  inject,
+  provideZoneChangeDetection,
+  runInInjectionContext,
+} from '@angular/core';
+import { PreloadAllModules, provideRouter, type Route, withPreloading, withRouterConfig } from '@angular/router';
 import {
   getBillingTenantInterceptor,
   resolveBillingTenantId,
@@ -20,6 +26,7 @@ import {
   resolveAuthorizationHeader$,
 } from '@forepath/identity/frontend';
 import { IDENTITY_AUTH_ENVIRONMENT, LOGIN_SUCCESS_REDIRECT_TARGET, provideOidc } from '@forepath/identity/frontend';
+import { PACKAGES_ENVIRONMENT } from '@forepath/packages-console';
 import { QUEUES_ENVIRONMENT } from '@forepath/queues-console';
 import {
   ACTION_CENTER_ENVIRONMENT,
@@ -54,6 +61,12 @@ import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { provideNgcCookieConsent } from 'ngx-cookieconsent';
 import { map } from 'rxjs';
+
+const loadRoutes = (): Promise<Route[]> => {
+  const injector = inject(EnvironmentInjector);
+
+  return import('./app.routes').then(({ loadAppRoutes }) => runInInjectionContext(injector, loadAppRoutes));
+};
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -173,6 +186,11 @@ export const appConfig: ApplicationConfig = {
       deps: [ENVIRONMENT],
     },
     {
+      provide: PACKAGES_ENVIRONMENT,
+      useFactory: (env: Environment) => ({ apiUrl: env.billing.urls.restApi, basePath: 'admin/billing/packages' }),
+      deps: [ENVIRONMENT],
+    },
+    {
       provide: QUEUES_ENVIRONMENT,
       useFactory: (env: Environment) => ({ apiUrl: env.billing.urls.restApi, basePath: 'admin/billing/queues' }),
       deps: [ENVIRONMENT],
@@ -272,17 +290,17 @@ export const appConfig: ApplicationConfig = {
       [
         {
           path: '',
-          loadChildren: () => import('./app.routes').then((routes) => routes.appRoutes),
+          loadChildren: () => loadRoutes(),
         },
         ...(environment.application.production
           ? [
               {
                 path: 'de',
-                loadChildren: () => import('./app.routes').then((routes) => routes.appRoutes),
+                loadChildren: () => loadRoutes(),
               },
               {
                 path: 'en',
-                loadChildren: () => import('./app.routes').then((routes) => routes.appRoutes),
+                loadChildren: () => loadRoutes(),
               },
             ]
           : []),

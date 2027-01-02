@@ -1,5 +1,12 @@
 import { createHash } from 'node:crypto';
 
+import {
+  type PostalAddressPosition,
+  type PostalLetterRecipient,
+  PostalLetterStatus,
+  type PostalProvider,
+  PostalProviderError,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import {
@@ -17,8 +24,7 @@ import {
 } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
-import { canTransitionPostalLetter, PostalLetterStatus } from '../constants/postal-letter.constants';
-import type { PostalAddressPosition } from '../constants/postal-provider.constants';
+import { canTransitionPostalLetter } from '../constants/postal-letter.constants';
 import { DocumentDeliveryClaimsService } from '../documents/services/document-delivery-claims.service';
 import { DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
@@ -38,7 +44,6 @@ import { formatCustomerDisplayName } from '../utils/customer-display-name.util';
 
 import { PostalLetterDocumentService } from './postal-letter-document.service';
 import { PostalProviderFactory } from './postal-provider.factory';
-import { PostalProviderError, type PostalLetterRecipient, type PostalProvider } from './postal-provider.interface';
 
 export interface DispatchPostalLetterParams {
   documentType: DeliverableDocumentType;

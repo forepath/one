@@ -44,17 +44,14 @@ The library follows Domain-Driven Design (DDD) principles with clear separation 
   - `DockerService` - Container log streaming, command execution, and environment variable updates
   - `AgentEnvironmentVariablesService` - Business logic for environment variable management with automatic Docker container synchronization
 - **Providers**: Plugin-based provider systems
-  - **Agent Providers**: Plugin-based agent provider system
-    - `AgentProvider` - Interface for agent implementations
+  - **Agent Providers**: AI assistants that contributors add
+    - `AgentProvider` - Interface for agent implementations, in `util-contributor-host`
     - `AgentProviderFactory` - Factory for getting the appropriate provider based on agent type
-    - `OpenCodeAgentProvider` - OpenCode HTTP (`opencode serve`) implementation
+    - `OpenCodeAssistant` - OpenCode HTTP (`opencode serve`) implementation, in the contributor `opencode`
   - **Chat Filters**: Plugin-based chat filter system
-    - `ChatFilter` - Interface for message filtering implementations
+    - `ChatFilter` - Interface for message filtering implementations, in `util-contributor-host`
     - `ChatFilterFactory` - Factory for managing and retrieving filters by direction
-    - `NoopChatFilter` - No-op filter (never filters messages)
-    - `IncomingChatFilter` - Example incoming-only filter
-    - `OutgoingChatFilter` - Example outgoing-only filter
-    - `BidirectionalChatFilter` - Example bidirectional filter
+    - `MessageFiltersIncomingFilter`, `MessageFiltersOutgoingFilter` - Apply the message filters of the workspace configuration, in the contributor `message-filters`
 - **DTOs**: Data transfer objects for API boundaries
   - `CreateAgentDto` - Input validation for creating agents (includes optional `agentType`)
   - `UpdateAgentDto` - Input validation for updating agents (includes optional `agentType`)
@@ -450,69 +447,15 @@ The library uses a plugin-based architecture to support multiple agent implement
 
 #### Adding New Providers
 
-To add a new agent provider:
+An assistant is a contributor. OpenCode is `libs/domains/agenstra/contributors/opencode/manager`.
 
-1. Implement the `AgentProvider` interface:
+1. Create the library: `npx nx g ./tools/code:contributor my-agent --domain=agenstra --parts=manager --family=provider --license=agpl`.
+2. Implement `AgentProvider` of `@forepath/agenstra/backend/util-contributor-host` in `src/contributions/my-agent.assistant.ts`. The type, the name, the image and the methods for messages are required. Other groups of methods (server, sessions, turns, permissions, questions, models, terminals, configuration) are optional, and the host leaves out what the assistant does not have.
+3. Describe it in `src/my-agent.contributor.ts` with `contributes: [aiAssistant(MyAgentAssistant)]`.
+4. Add it to `apps/agenstra/backend-agent-manager/src/contributors.ts`. Packages that are installed later are listed in `AGENSTRA_CONTRIBUTORS` instead.
+5. Allow the new type in `CreateAgentDto` and `UpdateAgentDto`.
 
-   ```typescript
-   import { AgentProvider, AgentProviderOptions } from './providers/agent-provider.interface';
-
-   @Injectable()
-   export class MyAgentProvider implements AgentProvider {
-     getType(): string {
-       return 'my-agent';
-     }
-
-     getDisplayName(): string {
-       return 'My Agent Provider';
-     }
-
-     getDockerImage(): string {
-       // Return the Docker image (including tag) for this provider
-       return process.env.MY_AGENT_DOCKER_IMAGE || 'my-registry/my-agent:latest';
-     }
-
-     getBasePath(): string {
-       // Return the base path for file system operations (defaults to '/app' if not implemented)
-       // This path is used by AgentFileSystemService for all file operations
-       return '/custom/path'; // or '/app' for default behavior
-     }
-
-     async sendMessage(agentId: string, containerId: string, message: string, options?: AgentProviderOptions): Promise<string> {
-       // Implementation
-     }
-
-     async sendInitialization(agentId: string, containerId: string, options?: AgentProviderOptions): Promise<void> {
-       // Implementation
-     }
-   }
-   ```
-
-2. Register the provider in `AgentsModule`:
-
-   ```typescript
-   providers: [
-     // ... existing providers
-     MyAgentProvider,
-     {
-       provide: 'AGENT_PROVIDER_INIT',
-       useFactory: (factory: AgentProviderFactory, myProvider: MyAgentProvider) => {
-         factory.registerProvider(myProvider);
-         return true;
-       },
-       inject: [AgentProviderFactory, MyAgentProvider],
-     },
-   ],
-   ```
-
-3. Update the DTO validation to include the new type:
-
-   ```typescript
-   @IsIn(['opencode', 'my-agent'], { message: 'Agent type must be one of: opencode, my-agent' })
-   agentType?: string;
-   ```
-
-4. Create a database migration if needed (the `agentType` field already exists in the schema)
+The `agentType` column exists already, a migration is not needed.
 
 ### Chat Filter Plugin System
 
@@ -533,10 +476,8 @@ When a filter matches a message, it can take one of two actions:
 
 #### Available Filters
 
-- **noop** - No-op filter that never filters messages (useful for testing)
-- **incoming-example** - Example incoming-only filter (filters messages containing "test-filter")
-- **outgoing-example** - Example outgoing-only filter (filters messages containing "test-filter")
-- **bidirectional-example** - Example bidirectional filter (filters messages containing "test-filter")
+- **message-filters-incoming** - Message filters of the workspace configuration for messages of people
+- **message-filters-outgoing** - Message filters of the workspace configuration for answers of agents
 
 #### Filter Result Messages
 
@@ -558,7 +499,7 @@ To add a new chat filter:
 1. Implement the `ChatFilter` interface:
 
    ```typescript
-   import { ChatFilter, FilterContext, FilterDirection, FilterResult } from './providers/chat-filter.interface';
+   import { ChatFilter, FilterContext, FilterDirection, FilterResult } from '@forepath/agenstra/backend/util-contributor-host';
 
    @Injectable()
    export class MyChatFilter implements ChatFilter {
@@ -593,45 +534,7 @@ To add a new chat filter:
    }
    ```
 
-2. Register the filter in `AgentsModule`:
-
-   ```typescript
-   providers: [
-     // ... existing providers
-     MyChatFilter,
-     {
-       provide: 'CHAT_FILTER_INIT',
-       useFactory: (
-         factory: ChatFilterFactory,
-         noopFilter: NoopChatFilter,
-         incomingFilter: IncomingChatFilter,
-         outgoingFilter: OutgoingChatFilter,
-         bidirectionalFilter: BidirectionalChatFilter,
-         myFilter: MyChatFilter, // Add your new filter here
-       ) => {
-         factory.registerFilter(noopFilter);
-         factory.registerFilter(incomingFilter);
-         factory.registerFilter(outgoingFilter);
-         factory.registerFilter(bidirectionalFilter);
-         factory.registerFilter(myFilter); // Register your new filter
-         return true;
-       },
-       inject: [
-         ChatFilterFactory,
-         NoopChatFilter,
-         IncomingChatFilter,
-         OutgoingChatFilter,
-         BidirectionalChatFilter,
-         MyChatFilter, // Add your new filter to inject array
-       ],
-     },
-   ],
-   ```
-
-   **Note**: The `CHAT_FILTER_INIT` factory registers all filters at module initialization. When adding a new filter, you must:
-   - Add the filter class to the `providers` array
-   - Add the filter instance to the factory's `inject` array
-   - Call `factory.registerFilter()` for your new filter in the factory function
+2. Add it to a contributor with `contributes: [chatFilter(MyChatFilter)]`, as `libs/domains/agenstra/contributors/message-filters/manager` does. The type starts with the key of the contributor.
 
 3. The filter will automatically be applied to messages based on its direction:
    - Incoming filters are applied before broadcasting and persisting user messages

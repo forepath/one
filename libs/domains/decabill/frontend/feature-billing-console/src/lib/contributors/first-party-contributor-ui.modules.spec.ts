@@ -27,15 +27,13 @@ describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {
     expect(tabs[DNS_MANAGER_TAB_ID]).toBeDefined();
     expect(ngrx.facades).toContain(ContainerManagerFacade);
     expect(ngrx.states.map((state) => state.name)).toContain('containerManager');
-    expect(ngrx.states.map((state) => state.name)).toEqual(
-      expect.arrayContaining(['antivirus', 'updateManager', 'networkManager', 'interconnect']),
-    );
+    expect(ngrx.states.map((state) => state.name)).toEqual(expect.arrayContaining(['networkManager', 'interconnect']));
     expect(routes.customer).toEqual([]);
     expect(routes.admin).toEqual([]);
   });
 
   it('includes empty first-party stack UI modules without extra routes', () => {
-    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(24);
+    expect(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).toHaveLength(22);
     const routes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 
     expect(routes.customer).toEqual([]);

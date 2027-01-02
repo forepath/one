@@ -1,7 +1,7 @@
+import type { PostalLetterStatus } from '@forepath/decabill/backend/util-contributor-host';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 import type { DeliverableDocumentType } from '../constants/document-delivery.constants';
-import type { PostalLetterStatus } from '../constants/postal-letter.constants';
 
 /**
  * One physical letter handed to a postal provider for a customer document. Carries its tenant explicitly: provider

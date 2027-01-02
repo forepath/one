@@ -1,11 +1,11 @@
-import { Injectable, Logger, Optional } from '@nestjs/common';
-
-import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import type {
   AddonGuardContext,
   AddonGuardResult,
   AddonReadiness,
-} from '../../../services/addon-module-registry.service';
+} from '@forepath/decabill/backend/util-contributor-host';
+import { Injectable, Logger, Optional } from '@nestjs/common';
+
+import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { NetworkManagerModuleApi } from '../../network-manager/services/network-manager-module-api.service';
 import { INTERCONNECT_IN_USE_CODE, INTERCONNECT_NM_OWNER_MODULE } from '../constants/interconnect.constants';
 import { InterconnectLinksRepository } from '../repositories/interconnect-links.repository';

@@ -312,6 +312,9 @@ The `STRIPE_*` settings are listed in the console under **Providers → Payment*
 | `DYNAMIC_PROVIDERS_FAIL_FAST`                  | Abort startup if critical dynamic provider fails                                                                                                                                               |
 | `DYNAMIC_PROVIDER_PLUGIN_PATH`                 | Plugin root (e.g. `/var/lib/forepath/provider-plugins`)                                                                                                                                        |
 | `DYNAMIC_PROVIDER_PLUGIN_INSTALL`              | `npm install` targets at container startup                                                                                                                                                     |
+| `DECABILL_CONTRIBUTORS`                        | Packages to load next to the application, separated by commas (optional, see [Packages](../features/packages.md))                                                                              |
+| `DECABILL_CONTRIBUTORS_CONFIRMED`              | Checksums of packages without a trusted signature that may run                                                                                                                                 |
+| `CONTRIBUTOR_TRUSTED_KEYS`                     | Public keys (PEM) of publishers whose packages run without a question                                                                                                                          |
 
 ### Email (SMTP)
 
@@ -563,17 +566,18 @@ See **[Background Jobs](./background-jobs.md)** for queue roles and job names.
 
 ### Runtime Configuration (`CONFIG`)
 
-| Variable                     | Description                                                                                                                                |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `CONFIG`                     | URL to remote JSON merged at runtime via `/config` (repo examples: `configs/<domain>/billing.json`, `landingpage.json`)                    |
-| `CONFIG_ALLOWED_HOSTS`       | Hostname allowlist for `CONFIG`. **Required in production** when `CONFIG` is set                                                           |
-| `CONFIG_ALLOW_INSECURE_HTTP` | Allow `http://` CONFIG URLs in production when `true` (default `false`)                                                                    |
-| `CONFIG_ALLOW_INTERNAL_HOST` | Allow private/loopback CONFIG targets when `true` (default `false`)                                                                        |
-| `CONFIG_FETCH_TIMEOUT_MS`    | Fetch timeout (default `10000`)                                                                                                            |
-| `CONFIG_FETCH_MAX_BYTES`     | Max response size (default `262144`)                                                                                                       |
-| `CONFIG_JSON_MAX_DEPTH`      | Max JSON depth (default `12`)                                                                                                              |
-| `CONFIG_JSON_MAX_KEYS`       | Max JSON keys (default `512`)                                                                                                              |
-| `CONFIG_CACHE_TTL_MS`        | In-process CONFIG success-cache TTL in ms (default `60000`; `0` disables). Also used when injecting warm config into console `index.html`. |
+| Variable                     | Description                                                                                                                                                                            |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CONFIG`                     | URL to remote JSON merged at runtime via `/config` (repo examples: `configs/<domain>/billing.json`, `landingpage.json`)                                                                |
+| `CONFIG_ALLOWED_HOSTS`       | Hostname allowlist for `CONFIG`. **Required in production** when `CONFIG` is set                                                                                                       |
+| `CONSOLE_PARTS_API_URL`      | Billing console only: address of the billing manager API from which the server fetches the [pages of packages](../features/packages.md). Default: `billing.urls.restApi` from `CONFIG` |
+| `CONFIG_ALLOW_INSECURE_HTTP` | Allow `http://` CONFIG URLs in production when `true` (default `false`)                                                                                                                |
+| `CONFIG_ALLOW_INTERNAL_HOST` | Allow private/loopback CONFIG targets when `true` (default `false`)                                                                                                                    |
+| `CONFIG_FETCH_TIMEOUT_MS`    | Fetch timeout (default `10000`)                                                                                                                                                        |
+| `CONFIG_FETCH_MAX_BYTES`     | Max response size (default `262144`)                                                                                                                                                   |
+| `CONFIG_JSON_MAX_DEPTH`      | Max JSON depth (default `12`)                                                                                                                                                          |
+| `CONFIG_JSON_MAX_KEYS`       | Max JSON keys (default `512`)                                                                                                                                                          |
+| `CONFIG_CACHE_TTL_MS`        | In-process CONFIG success-cache TTL in ms (default `60000`; `0` disables). Also used when injecting warm config into console `index.html`.                                             |
 
 The links to the legal disclosure, terms of service, privacy policy and status page (sign-in pages, bottom of the console pages, end of the docs pages) come from `cookieConsent.urls` (`legalDisclosure`, `terms`, `privacyPolicy`, `status`). Installations with their own legal pages set their URLs there; an empty string hides a link. In apps with a cookie prompt, a "Cookie Settings" link follows, which reopens the prompt; it does not appear when `cookieConsent.enabled` is `false`. The status link also appears in the landing page footer.
 

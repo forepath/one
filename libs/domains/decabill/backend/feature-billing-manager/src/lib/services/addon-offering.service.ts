@@ -1,10 +1,10 @@
+import { collectRequiredAddonIds } from '@forepath/decabill/backend/util-contributor-host';
 import { ForbiddenException, Injectable } from '@nestjs/common';
 
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
-import { collectRequiredAddonIds } from '../utils/addon-children.utils';
 import { parsePlanAllowedAddonIds } from '../utils/plan-addons.utils';
 import { isPlanOrderable } from '../utils/provider-availability.utils';
 import {

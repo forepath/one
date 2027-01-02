@@ -1,4 +1,4 @@
-import { customerRecords, type QuickSearchSource } from '../../quick-search/quick-search.source';
+import { customerRecords, type QuickSearchSource } from '@forepath/decabill/backend/util-contributor-host';
 
 import { CONTAINER_MANAGER_MODULE_KEY } from './constants/container-manager.constants';
 import { SWARM_NAVIGATION_ENTRY_ID } from './constants/container-swarm.constants';

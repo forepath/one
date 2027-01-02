@@ -1,21 +1,4 @@
-/**
- * Lifecycle of a letter handed to a postal provider, normalized across providers:
- *
- * - `submitted`       — accepted by the provider (validated, printed and posted asynchronously)
- * - `action_required` — the provider could not process it (e.g. address not recognized); the document counts as unsent
- * - `sent`            — handed over to the postal service
- * - `delivered`       — delivery confirmed (only some delivery products report it)
- * - `undeliverable`   — returned / could not be delivered
- * - `cancelled`       — cancelled at the provider
- */
-export enum PostalLetterStatus {
-  SUBMITTED = 'submitted',
-  ACTION_REQUIRED = 'action_required',
-  SENT = 'sent',
-  DELIVERED = 'delivered',
-  UNDELIVERABLE = 'undeliverable',
-  CANCELLED = 'cancelled',
-}
+import { PostalLetterStatus } from '@forepath/decabill/backend/util-contributor-host';
 
 export const POSTAL_LETTER_STATUSES = Object.values(PostalLetterStatus);
 
@@ -53,6 +36,3 @@ export const POSTAL_LETTER_ATTENTION_STATUSES: readonly PostalLetterStatus[] = [
 
 /** Default postal provider when `BILLING_DEFAULT_POSTAL_PROVIDER` is not set. */
 export const DEFAULT_POSTAL_PROVIDER = 'pingen';
-
-/** Upper bound for a provider's reason text stored on a letter (provider messages are short; never trusted as HTML). */
-export const POSTAL_LETTER_REASON_MAX_LENGTH = 500;

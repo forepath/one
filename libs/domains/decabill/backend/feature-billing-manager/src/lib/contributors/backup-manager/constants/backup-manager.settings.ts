@@ -1,4 +1,5 @@
-import type { ProviderSettingDefinition } from '../../../utils/provider-settings.types';
+import type { ProviderSettingDefinition } from '@forepath/decabill/backend/util-contributor-host';
+
 import { isValidTimezone } from '../utils/backup-schedule.utils';
 
 const DEFAULT_TIMEZONE = 'Europe/Berlin';

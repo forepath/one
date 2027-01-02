@@ -1,6 +1,7 @@
 import { AGENT_HANDOFF_LIMITS } from '@forepath/agenstra/shared/util-opencode-config';
 import { IsEnum, IsIn, IsNotEmpty, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
 
+import { DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
 import { ISOLATION_LEVELS, type IsolationLevel } from '../constants/container-isolation.constants';
 import { GitRepositorySetupMode } from '../constants/git-repository-setup-mode';
 
@@ -27,7 +28,7 @@ export class CreateAgentDto {
 
   @IsOptional()
   @IsString({ message: 'Agent type must be a string' })
-  @IsIn(['opencode'], { message: 'Agent type must be one of: opencode' })
+  @IsIn([DEFAULT_ASSISTANT_TYPE], { message: `Agent type must be one of: ${DEFAULT_ASSISTANT_TYPE}` })
   agentType?: string;
 
   @IsOptional()

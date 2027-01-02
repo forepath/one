@@ -1,3 +1,10 @@
+import {
+  isLiveAccessibleSubscriptionStatus,
+  type NodeExecResult,
+  resolveItemProvider,
+  serviceDefaultName,
+  serviceKindOf,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable } from '@nestjs/common';
 
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
@@ -5,11 +12,6 @@ import { SubscriptionStatus, type SubscriptionEntity } from '../../../entities/s
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
-import type { NodeExecResult } from '../../../services/node-execution.service';
-import { resolveItemProvider } from '../../../utils/provider-selection.utils';
-import { serviceKindOf } from '../../../utils/service-kind.utils';
-import { serviceDefaultName } from '../../../utils/service-name.utils';
-import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import { CONTAINER_MANAGER_MODULE_KEY } from '../constants/container-manager.constants';
 import { SWARM_INTERCONNECT_MODULE_KEY } from '../constants/container-swarm.constants';
 import type { SwarmServerOptionDto } from '../dto/container-swarm.dto';

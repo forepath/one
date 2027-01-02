@@ -22,7 +22,7 @@ This application provides:
 - **Auto Migrations** Automatic database schema migrations on startup
 - **Rate Limiting** Configurable rate limiting on all API endpoints
 - **CORS Configuration** Production-safe CORS defaults
-- **Plugin-based Agent Providers** Support for agent implementations (OpenCode over its HTTP server API; additional types via plugins)
+- **AI assistants as contributors** OpenCode over its HTTP server API is built in; packages can add other assistants
 
 ## Architecture
 
@@ -285,12 +285,16 @@ The workspace credentials are only used (and only passed to workers) for reposit
 - `AGENT_ISOLATION_PROBE_IMAGE` - Probe image (default: the worker image)
 - `AGENT_ISOLATION_FAILURE_THRESHOLD` - Consecutive runtime failures of a gVisor level that trigger a re-probe (default: `3`)
 
-**Dynamic provider plugins (optional):** `DYNAMIC_AGENT_PROVIDERS` - Extra agent backend packages
+**Packages (optional):** `AGENSTRA_CONTRIBUTORS` - Packages with AI assistants or chat filters, separated by commas
 
-- `DYNAMIC_CHAT_FILTERS` - Extra chat filter packages
+- `AGENSTRA_CONTRIBUTORS_CONFIRMED` - Checksums of packages without a trusted signature that may run
+- `CONTRIBUTOR_TRUSTED_KEYS` - Public keys of publishers whose packages run without a question
+- `DYNAMIC_CHAT_FILTERS` - Extra chat filter packages (older variable, keeps working)
 - `DYNAMIC_PROVIDER_PLUGIN_PATH` / `DYNAMIC_PROVIDER_PLUGIN_INSTALL` - Post-build plugin mount and startup install
 
-See [Dynamic provider plugins](../features/dynamic-provider-plugins.md).
+The agent manager has no page for packages. It leaves out every package that has neither a trusted signature nor a confirmed checksum, and its log names the package and the checksum.
+
+See [Packages](../features/packages.md) and [Dynamic provider plugins](../features/dynamic-provider-plugins.md).
 
 ## Database Setup
 

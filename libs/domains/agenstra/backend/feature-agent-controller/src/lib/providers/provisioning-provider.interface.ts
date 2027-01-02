@@ -1,4 +1,4 @@
-import type { ProviderNotifySink } from './provider-notice';
+import type { ProviderNotifySink } from '@forepath/agenstra/backend/util-contributor-host';
 
 /**
  * Provisioning provider interface for implementing different cloud provider solutions.

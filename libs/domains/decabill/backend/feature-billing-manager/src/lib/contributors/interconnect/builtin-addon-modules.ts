@@ -1,6 +1,9 @@
-import type { AddonGuardContext, BillingAddonModule } from '../../services/addon-module-registry.service';
-import { clampContributorJobIntervalMs } from '../../utils/contributor-job.types';
-import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '../../utils/os-image.utils';
+import {
+  type AddonGuardContext,
+  type BillingAddonModule,
+  BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
+  clampContributorJobIntervalMs,
+} from '@forepath/decabill/backend/util-contributor-host';
 
 import {
   DEFAULT_INTERCONNECT_CUSTOMER_ACCESS,

@@ -15,10 +15,13 @@ import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
+import { registerTestClouds } from '../testing/clouds.testing';
 
 import { ServiceTypesController } from './service-types.controller';
 
 describe('ServiceTypesController', () => {
+  beforeAll(() => registerTestClouds());
+
   const mockProviderServerTypes = {
     getServerTypes: jest.fn().mockResolvedValue([]),
   };

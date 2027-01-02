@@ -2,7 +2,11 @@
  * Security: instance admins only (or API key) via {@link DeploymentConnectionsController.assertAdmin}, on top of the
  * `connections:admin` PAT scope. Connection secrets (`token`, `privateKey`) are write-only and never returned.
  */
-import type { ConnectionTestResult, DeploymentConnectionSummary } from '@forepath/agenstra/shared/util-opencode-config';
+import type {
+  ConnectionTestResult,
+  DeploymentConnectionSummary,
+  DeploymentProviderSummary,
+} from '@forepath/agenstra/shared/util-opencode-config';
 import {
   getUserFromRequest,
   isAdministrativeRole,
@@ -62,6 +66,14 @@ export class DeploymentConnectionsController {
     this.assertAdmin(req);
 
     return await this.connections.findAll(limit ?? 10, offset ?? 0, search, provider);
+  }
+
+  /** The pipelines that are installed, for the form of a connection. */
+  @Get('providers')
+  listProviders(@Req() req: RequestWithUser): DeploymentProviderSummary[] {
+    this.assertAdmin(req);
+
+    return this.connections.listProviders();
   }
 
   @Get(':id')

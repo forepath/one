@@ -93,7 +93,7 @@ Fachliche Gauges (Meter `forepath.agenstra`, alle 60 Sekunden abgefragt, wenn OT
 | `agenstra.chat_plans`      | `status`                                     | Chat-Pläne (instanzweit)                                                                                                   |
 | `agenstra.entity_events`   | `entity_type`, `event_type`                  | Erfasste Lebenszyklusereignisse von Entitäten (Statistiken, instanzweit)                                                   |
 
-`filter_type` ist einer der Werte `message-filters-incoming`, `message-filters-outgoing`, `incoming-example`, `outgoing-example`, `bidirectional-example`, `noop`, `unknown` (der Manager hat keinen gemeldet) oder `other`.
+`filter_type` ist einer der Werte `message-filters-incoming`, `message-filters-outgoing`, `unknown` (der Manager hat keinen gemeldet) oder `other`.
 
 Ereigniszähler (Meter `forepath.agenstra`, erfasst von jedem Prozess, der das Ereignis verarbeitet; aggregieren Sie mit `sum by`):
 

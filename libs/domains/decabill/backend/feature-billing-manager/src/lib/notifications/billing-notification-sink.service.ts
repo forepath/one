@@ -1,3 +1,9 @@
+import type {
+  BillingModuleConditionSignal,
+  BillingModuleNotice,
+  BillingModuleNoticeResolution,
+  BillingNotificationSink,
+} from '@forepath/decabill/backend/util-contributor-host';
 import {
   IN_APP_NOTIFICATION_SEVERITIES,
   IN_APP_NOTIFICATION_TYPE_PATTERN,
@@ -11,11 +17,6 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import type {
-  BillingModuleNotice,
-  BillingModuleNoticeResolution,
-  BillingNotificationSink,
-} from '../utils/billing-notification-sink.types';
 
 import { BillingInAppAudienceService } from './billing-in-app-audience.service';
 import { BILLING_STAFF_ADMINS_ROOM } from './billing-in-app-notification.rooms';
@@ -27,17 +28,6 @@ const RESERVED_PARAM_KEYS = ['moduleKey', 'code', 'subscriptionId', 'itemId'] as
 /** Code namespace of a module key (`update-manager` → `update_manager`): codes are `<namespace>.<code>`. */
 export function billingModuleNoticeNamespace(moduleKey: string): string {
   return moduleKey.trim().toLowerCase().replace(/-/g, '_');
-}
-
-/** A module reported a condition of a service (`raised`) or ended it (`resolved`). */
-export interface BillingModuleConditionSignal {
-  state: 'raised' | 'resolved';
-  moduleKey: string;
-  code: string;
-  subscriptionId: string;
-  itemId: string;
-  /** What the module says about it (only `raised`). */
-  message?: BillingModuleNotice['defaultMessage'];
 }
 
 /** Severities of notices that report a problem (stored with a resolve key until the module resolves them). */

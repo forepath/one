@@ -1,4 +1,8 @@
 import {
+  SUSPENDED_SERVICE_MESSAGE,
+  isLiveAccessibleSubscriptionStatus,
+} from '@forepath/decabill/backend/util-contributor-host';
+import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
@@ -12,8 +16,6 @@ import { SubscriptionAddonsRepository } from '../../../repositories/subscription
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
 import { AddonOfferingService } from '../../../services/addon-offering.service';
-import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
-import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
   BACKUP_APP_STORE_MODULE_KEY,
   BACKUP_CONTAINER_MODULE_KEY,

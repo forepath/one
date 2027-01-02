@@ -1,0 +1,28 @@
+{
+  "name": "agenstra-contributor-opencode-manager",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/agenstra/contributors/opencode/manager/src",
+  "projectType": "library",
+  "tags": [
+    "domain:agenstra",
+    "scope:backend",
+    "type:contributor",
+    "contributor:opencode",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/agenstra/contributors/opencode/manager",
+        "main": "libs/domains/agenstra/contributors/opencode/manager/src/index.ts",
+        "tsConfig": "libs/domains/agenstra/contributors/opencode/manager/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/agenstra/contributors/opencode/manager/*.md",
+          "libs/domains/agenstra/contributors/opencode/manager/LICENSE"
+        ]
+      }
+    }
+  }
+}

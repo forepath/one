@@ -1,6 +1,6 @@
 import '@angular/localize/init';
 
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { ServerNotificationEvent } from '@forepath/shared/frontend/data-access-notification-center';
@@ -8,6 +8,7 @@ import type { NotificationFormat, NotificationPresenter } from '@forepath/shared
 
 import { collectContributorNotificationPresenters } from '../contributors/contributor-ui.registry';
 import type { ContributorUiModule } from '../contributors/contributor-ui.types';
+import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 
 import { createDecabillNotificationContext, decabillNotificationPresenters } from './decabill-notification.presenters';
 
@@ -27,6 +28,21 @@ function backendRuleTypes(): string[] {
   );
 
   return [...file.matchAll(/^ {2}'([a-z_]+(?:\.[a-z_]+)+)': \{/gm)].map((match) => match[1]);
+}
+
+/** Types that contributors with a library of their own describe themselves. */
+function libraryTypes(): string[] {
+  const files = globSync('*/console/src/labels/*.notices.ts', {
+    cwd: join(__dirname, '../../../../../contributors'),
+  });
+
+  return files.flatMap((file) =>
+    [
+      ...readFileSync(join(__dirname, '../../../../../contributors', file), 'utf-8').matchAll(
+        /^ {6}'([a-z_.]+)': \{/gm,
+      ),
+    ].map((match) => match[1]),
+  );
 }
 
 const format: NotificationFormat = {
@@ -51,15 +67,19 @@ function text(value: NotificationPresenter['title'], evt: ServerNotificationEven
 
 describe('decabillNotificationPresenters', () => {
   let staff = false;
-  const set = decabillNotificationPresenters(createDecabillNotificationContext(() => staff));
+  const set = decabillNotificationPresenters(
+    createDecabillNotificationContext(() => staff),
+    FIRST_PARTY_CONTRIBUTOR_UI_MODULES,
+  );
 
   afterEach(() => (staff = false));
 
   it('presents every live notification type of the billing manager plus module notices', () => {
     const types = backendRuleTypes();
+    const described = new Set([...Object.keys(set.types), ...libraryTypes()]);
 
     expect(types.length).toBeGreaterThanOrEqual(40);
-    expect(types.filter((type) => !set.types[type])).toEqual([]);
+    expect(types.filter((type) => !described.has(type))).toEqual([]);
     expect(set.types['addon.notice']).toBeDefined();
   });
 
@@ -82,36 +102,16 @@ describe('decabillNotificationPresenters', () => {
     }
   });
 
-  it('names the package manager of update tasks only when the task has one', () => {
-    const completed = set.types['system_update.completed'];
-    const failed = set.types['system_update.failed'];
-
-    expect(
-      text(completed.message, event('system_update.completed', { action: 'install-tooling', manager: null })),
-    ).toBe('The update task finished.');
-    expect(text(completed.message, event('system_update.completed', { manager: null, packageCount: 3 }))).toBe(
-      'The update task finished for 3 packages.',
-    );
-    expect(text(completed.message, event('system_update.completed', { manager: 'apt', packageCount: 3 }))).toBe(
-      'The update task (apt) finished for 3 packages.',
-    );
-    expect(text(failed.message, event('system_update.failed', { manager: null }))).toBe('The update task failed.');
-    expect(text(failed.message, event('system_update.failed', { manager: 'snap' }))).toBe(
-      'The update task (snap) failed.',
-    );
-  });
-
   it('links service events to the viewer console', () => {
-    const evt = event('antivirus_threat.detected', { subscriptionId: 's-1', itemId: 'i-1', infectedFiles: 2 });
+    const evt = event('network_change.rolled_back', { subscriptionId: 's-1', itemId: 'i-1' });
 
-    expect(set.types['antivirus_threat.detected'].link?.(evt)).toEqual({
-      commands: ['/subscriptions', 's-1', 'services', 'i-1', 'antivirus'],
+    expect(set.types['network_change.rolled_back'].link?.(evt)).toEqual({
+      commands: ['/subscriptions', 's-1', 'services', 'i-1', 'network-manager'],
     });
     staff = true;
-    expect(set.types['antivirus_threat.detected'].link?.(evt)).toEqual({
-      commands: ['/administration/subscriptions', 's-1', 'services', 'i-1', 'antivirus'],
+    expect(set.types['network_change.rolled_back'].link?.(evt)).toEqual({
+      commands: ['/administration/subscriptions', 's-1', 'services', 'i-1', 'network-manager'],
     });
-    expect(text(set.types['antivirus_threat.detected'].message, evt)).toContain('2');
   });
 
   it('links invoices, documents and operations', () => {
@@ -143,18 +143,20 @@ describe('decabillNotificationPresenters', () => {
     const known = event(
       'addon.notice',
       {
-        moduleKey: 'update-manager',
-        code: 'update_manager.security_updates_pending',
-        count: 3,
+        moduleKey: 'network-manager',
+        code: 'network_manager.preset_failed',
+        preset: 'Web',
         subscriptionId: 's',
         itemId: 'i',
       },
-      { source: 'update-manager' },
+      { source: 'network-manager' },
     );
 
-    expect(text(presenter.title, known)).toBe('Security updates available');
-    expect(text(presenter.message, known)).toBe('3 security updates are pending.');
-    expect(presenter.link?.(known)).toEqual({ commands: ['/subscriptions', 's', 'services', 'i', 'update-manager'] });
+    expect(text(presenter.title, known)).toBe('Preset not applied');
+    expect(text(presenter.message, known)).toBe(
+      'The preset Web could not be applied to this server. The rollout stopped here.',
+    );
+    expect(presenter.link?.(known)).toEqual({ commands: ['/subscriptions', 's', 'services', 'i', 'network-manager'] });
 
     const external = event(
       'addon.notice',
@@ -166,7 +168,7 @@ describe('decabillNotificationPresenters', () => {
     expect(text(presenter.message, external)).toBe('Backup failed');
     expect(presenter.link?.(external)).toEqual({ commands: ['/subscriptions', 's', 'services', 'i', 'details'] });
     expect(text(presenter.message, event('addon.notice', { moduleKey: 'x', code: 'x.y' }))).toContain('x.y');
-    expect(set.sources?.['antivirus']).toBe('Antivirus');
+    expect(set.sources?.['network-manager']).toBe('Network');
   });
 
   it('presents the recovery notices of the built-in add-ons', () => {
@@ -178,20 +180,11 @@ describe('decabillNotificationPresenters', () => {
         { severity: 'success', source: moduleKey },
       );
 
-    expect(text(presenter.message, recovery('antivirus', 'antivirus.threats.resolved'))).toBe(
-      'No open threats remain on this server.',
+    expect(text(presenter.message, recovery('network-manager', 'network_manager.ips_inactive.resolved'))).toBe(
+      'Attacks on this server are detected again.',
     );
-    expect(text(presenter.title, recovery('antivirus', 'antivirus.daemon_inactive.resolved'))).toBe(
-      'Virus scanner running again',
-    );
-    expect(text(presenter.message, recovery('antivirus', 'antivirus.signatures_outdated.resolved'))).toBe(
-      'The virus signatures are up to date again.',
-    );
-    expect(text(presenter.message, recovery('update-manager', 'update_manager.reboot_required.resolved'))).toBe(
-      'The server no longer needs a reboot.',
-    );
-    expect(presenter.link?.(recovery('update-manager', 'update_manager.security_updates_pending.resolved'))).toEqual({
-      commands: ['/subscriptions', 's', 'services', 'i', 'update-manager'],
+    expect(presenter.link?.(recovery('network-manager', 'network_manager.preset_failed.resolved'))).toEqual({
+      commands: ['/subscriptions', 's', 'services', 'i', 'network-manager'],
     });
   });
 });

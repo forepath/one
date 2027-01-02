@@ -29,7 +29,6 @@ export * from './lib/constants/app.constants';
 export * from './lib/constants/oidc.constants';
 export * from './lib/constants/saml.constants';
 export * from './lib/constants/auth-error.constants';
-export * from './lib/decorators/require-scopes.decorator';
 
 // Repositories
 export * from './lib/repositories/revoked-user-tokens.repository';

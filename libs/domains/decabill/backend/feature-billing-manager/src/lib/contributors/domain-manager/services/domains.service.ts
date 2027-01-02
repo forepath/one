@@ -1,3 +1,13 @@
+import {
+  getProvisioningCredentials,
+  hasCompleteProviderCredentials,
+  isStrictProviderDefaults,
+  normalizeStoredProviderDefaults,
+  type RegistrarCapabilities,
+  type RegistrarDsRecord,
+  resolvePlanAllowedProviders,
+  SUSPENDED_SERVICE_MESSAGE,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { AuthService, getAuthenticationMethod, toSecondFactorProof, UsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
@@ -6,16 +16,7 @@ import { CustomerCloudCredentialsService } from '../../../cloud-accounts/service
 import type { ServicePlanEntity } from '../../../entities/service-plan.entity';
 import { ServiceLifecycleEventsService } from '../../../lifecycle/services/service-lifecycle-events.service';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
-import {
-  getProvisioningCredentials,
-  hasCompleteProviderCredentials,
-  isStrictProviderDefaults,
-  normalizeStoredProviderDefaults,
-} from '../../../utils/provider-env-defaults.utils';
-import { resolvePlanAllowedProviders } from '../../../utils/provider-selection.utils';
 import { DnsManagerModuleApi } from '../../dns-manager/services/dns-manager-module-api.service';
-import type { RegistrarCapabilities, RegistrarDsRecord } from '../../shared/domain-registrar.types';
 import { DOMAIN_MODULE_KEY, MAX_DOMAIN_NAMESERVERS } from '../constants/domain-manager.constants';
 import { domainRenewalLeadDays } from '../constants/domain-manager.settings';
 import type {

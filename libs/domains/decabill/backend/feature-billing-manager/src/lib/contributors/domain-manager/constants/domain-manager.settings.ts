@@ -1,4 +1,4 @@
-import type { ProviderSettingDefinition } from '../../../utils/provider-settings.types';
+import type { ProviderSettingDefinition } from '@forepath/decabill/backend/util-contributor-host';
 
 const DEFAULT_RENEWAL_LEAD_DAYS = 14;
 const MIN_RENEWAL_LEAD_DAYS = 2;

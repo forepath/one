@@ -1,6 +1,5 @@
+import { TaxCodeKind } from '@forepath/decabill/backend/util-contributor-host';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-
-import { TaxCodeKind } from '../constants/accounting.constants';
 
 /**
  * VAT treatment of a posting line: rate, VAT account(s), the VAT return boxes for base and tax, and the DATEV

@@ -136,6 +136,7 @@
 /orders/shipments: authGuard
 /orders/subscriptions: authGuard
 /orders: authGuard -> /subscriptions
+/packages: authGuard + adminOnlyGuard
 /projects/:projectId/:tab: authGuard
 /projects/:projectId: authGuard -> /board
 /projects: authGuard

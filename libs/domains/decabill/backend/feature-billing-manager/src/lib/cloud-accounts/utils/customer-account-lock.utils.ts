@@ -1,6 +1,5 @@
+import { CUSTOMER_ACCOUNT_LOCKED_CODE } from '@forepath/decabill/backend/util-contributor-host';
 import { ForbiddenException, HttpStatus } from '@nestjs/common';
-
-import { CUSTOMER_ACCOUNT_LOCKED_CODE } from '../constants/customer-cloud.constants';
 
 /** A customer may not undo a lock of the staff (cloud and DNS accounts), like any action on a suspended service. */
 export function customerAccountLocked(): ForbiddenException {

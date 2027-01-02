@@ -1,11 +1,7 @@
+import type { NodeExecOptions, SshExecResult } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 
-import {
-  NodeExecutionService,
-  type NodeAgentExecutionTransport,
-  type NodeExecOptions,
-} from '../../services/node-execution.service';
-import type { SshExecResult } from '../../services/ssh-executor.service';
+import { NodeExecutionService, type NodeAgentExecutionTransport } from '../../services/node-execution.service';
 import { nodeAgentOfflineAfterSeconds } from '../node-agent.settings';
 import { NodeAgentsRepository } from '../repositories/node-agents.repository';
 

@@ -29,7 +29,7 @@ async function main(): Promise<void> {
     throw new Error('Missing required argument --client-id <uuid>');
   }
 
-  const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn', 'log'] });
+  const app = await NestFactory.createApplicationContext(AppModule.register(), { logger: ['error', 'warn', 'log'] });
 
   try {
     const knowledgeEmbeddingIndexService = app.get(KnowledgeEmbeddingIndexService);

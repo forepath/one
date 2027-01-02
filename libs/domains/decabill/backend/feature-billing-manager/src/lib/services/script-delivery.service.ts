@@ -1,3 +1,4 @@
+import { resolvePlainTextUserData } from '@forepath/decabill/backend/util-contributor-host';
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { isUUID } from 'class-validator';
@@ -21,7 +22,6 @@ import {
   resolvePublicApiBaseUrl,
   sha256Hex,
 } from '../utils/scripts/remote-user-data.utils';
-import { resolvePlainTextUserData } from '../utils/scripts/user-data.utils';
 
 import { ProviderRegistryService } from './provider-registry.service';
 

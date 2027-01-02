@@ -4,5 +4,19 @@
   "sourceRoot": "libs/domains/decabill/backend/util-billing-access/src",
   "projectType": "library",
   "tags": ["domain:decabill", "scope:backend", "type:util", "license:agpl"],
-  "targets": {}
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/backend/util-billing-access",
+        "main": "libs/domains/decabill/backend/util-billing-access/src/index.ts",
+        "tsConfig": "libs/domains/decabill/backend/util-billing-access/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/backend/util-billing-access/*.md",
+          "libs/domains/decabill/backend/util-billing-access/LICENSE"
+        ]
+      }
+    }
+  }
 }

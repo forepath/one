@@ -1,6 +1,6 @@
+import type { AlertCondition, AlertSeverity } from '@forepath/decabill/backend/util-contributor-host';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
-import type { AlertCondition, AlertSeverity } from '../../../metrics/alert-rules.types';
 import type { AlertRuleOrigin, AlertRuleState } from '../constants/alert-manager.constants';
 
 /**

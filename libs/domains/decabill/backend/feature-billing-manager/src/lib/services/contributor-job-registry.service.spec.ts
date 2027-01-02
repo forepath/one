@@ -1,7 +1,9 @@
-import { AddonModuleRegistryService, type BillingAddonModule } from './addon-module-registry.service';
+import { type BillingAddonModule, type BillingProviderModule } from '@forepath/decabill/backend/util-contributor-host';
+
+import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { ContributorJobRegistryService } from './contributor-job-registry.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
-import { ProviderModuleRegistryService, type BillingProviderModule } from './provider-module-registry.service';
+import { ProviderModuleRegistryService } from './provider-module-registry.service';
 import { ScriptModuleRegistryService } from './script-module-registry.service';
 
 describe('ContributorJobRegistryService', () => {
@@ -99,5 +101,39 @@ describe('ContributorJobRegistryService', () => {
     registry.rebuild();
 
     expect(registry.list()).toHaveLength(2);
+  });
+
+  it('adds the jobs of root files and runs their handler', async () => {
+    class SyncJob {
+      run = run;
+    }
+    const registration = {
+      key: 'acme',
+      family: 'addon',
+      jobs: [
+        { key: 'sync', run: SyncJob, intervalMs: () => 60_000 },
+        { key: 'clean-up', run: SyncJob, cron: '0 3 * * *' },
+      ],
+    };
+    const registrations = { set: { contributors: [registration] }, instanceOf: jest.fn(() => new SyncJob()) };
+    const registry = new ContributorJobRegistryService(
+      new AddonModuleRegistryService(),
+      new IntegratedStackRegistryService(),
+      new ScriptModuleRegistryService(),
+      new ProviderModuleRegistryService(),
+      registrations as never,
+    );
+
+    registry.rebuild();
+
+    const [sync, cleanUp] = registry.list();
+
+    expect(sync).toMatchObject({ source: 'addon', sourceKey: 'acme', definition: { key: 'sync', intervalMs: 60_000 } });
+    expect(cleanUp).toMatchObject({ sourceKey: 'acme', definition: { key: 'clean-up', cron: '0 3 * * *' } });
+
+    await sync.definition.run({ tenantId: 'default' } as never);
+
+    expect(registrations.instanceOf).toHaveBeenCalledWith(registration, SyncJob);
+    expect(run).toHaveBeenCalledWith({ tenantId: 'default' });
   });
 });

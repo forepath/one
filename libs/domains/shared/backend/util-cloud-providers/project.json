@@ -4,5 +4,19 @@
   "sourceRoot": "libs/domains/shared/backend/util-cloud-providers/src",
   "projectType": "library",
   "tags": ["domain:shared", "scope:backend", "type:util", "license:agpl"],
-  "targets": {}
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/backend/util-cloud-providers",
+        "main": "libs/domains/shared/backend/util-cloud-providers/src/index.ts",
+        "tsConfig": "libs/domains/shared/backend/util-cloud-providers/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/backend/util-cloud-providers/*.md",
+          "libs/domains/shared/backend/util-cloud-providers/LICENSE"
+        ]
+      }
+    }
+  }
 }

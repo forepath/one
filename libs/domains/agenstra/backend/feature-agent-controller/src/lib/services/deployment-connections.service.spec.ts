@@ -1,10 +1,10 @@
 import { generateKeyPairSync } from 'crypto';
 
+import type { DeploymentPipelineProvider } from '@forepath/agenstra/backend/util-contributor-host';
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
 import type { DeploymentConnectionEntity } from '../entities/deployment-connection.entity';
-import type { DeploymentPipelineProvider } from '../providers/deployment/deployment-provider.interface';
-import type { DeploymentProviderRegistry } from '../providers/deployment/deployment-provider.registry';
+import { DeploymentProviderRegistry } from '../providers/deployment/deployment-provider.registry';
 import type { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 
 import { DeploymentConnectionsService } from './deployment-connections.service';
@@ -12,6 +12,16 @@ import { DeploymentConnectionsService } from './deployment-connections.service';
 const pem = generateKeyPairSync('rsa', { modulusLength: 2048 })
   .privateKey.export({ type: 'pkcs1', format: 'pem' })
   .toString();
+const PIPELINES = [
+  {
+    provider: 'github',
+    displayName: 'GitHub',
+    authTypes: ['app', 'token'],
+    missingWorkflowMessage: 'Choose a workflow',
+  },
+  { provider: 'gitlab', displayName: 'GitLab', authTypes: ['token'] },
+  { provider: 'jenkins', displayName: 'Jenkins', authTypes: ['token'], requiresBaseUrl: true, requiresUsername: true },
+] as const;
 const CLIENT_A = '11111111-1111-4111-8111-111111111111';
 const CLIENT_B = '22222222-2222-4222-8222-222222222222';
 
@@ -43,8 +53,8 @@ describe('DeploymentConnectionsService', () => {
   let workflowsRepo: { count: jest.Mock };
   let clientsRepo: { count: jest.Mock };
   let searchIndex: { upsertSafe: jest.Mock; deleteSafe: jest.Mock; isEnabled: jest.Mock; searchIds: jest.Mock };
-  let adapter: jest.Mocked<Pick<DeploymentPipelineProvider, 'testConnection'>> & { provider: 'github' };
-  let registry: { get: jest.Mock };
+  let adapter: jest.Mocked<Pick<DeploymentPipelineProvider, 'testConnection'>>;
+  let registry: DeploymentProviderRegistry;
   let qb: Record<string, jest.Mock>;
   let service: DeploymentConnectionsService;
 
@@ -75,15 +85,38 @@ describe('DeploymentConnectionsService', () => {
       isEnabled: jest.fn().mockReturnValue(false),
       searchIds: jest.fn(),
     };
-    adapter = { provider: 'github', testConnection: jest.fn() };
-    registry = { get: jest.fn().mockReturnValue(adapter) };
+    adapter = { testConnection: jest.fn() };
+    registry = new DeploymentProviderRegistry();
+    PIPELINES.forEach((pipeline) =>
+      registry.registerProvider({ ...pipeline, ...adapter } as unknown as DeploymentPipelineProvider),
+    );
     service = new DeploymentConnectionsService(
       repo as never,
       workflowsRepo as never,
       clientsRepo as never,
-      registry as unknown as DeploymentProviderRegistry,
+      registry,
       searchIndex as unknown as AgenstraSearchIndexService,
     );
+  });
+
+  it('lists the installed pipelines with what the form of a connection needs', () => {
+    expect(service.listProviders()).toEqual([
+      expect.objectContaining({ key: 'github', displayName: 'GitHub', authTypes: ['app', 'token'] }),
+      expect.objectContaining({ key: 'gitlab', requiresBaseUrl: false, requiresUsername: false }),
+      {
+        key: 'jenkins',
+        displayName: 'Jenkins',
+        icon: 'gear-wide-connected',
+        authTypes: ['token'],
+        requiresBaseUrl: true,
+        requiresUsername: true,
+      },
+    ]);
+  });
+
+  it('names the provider of a connection, and shows the key when it is no longer installed', () => {
+    expect(service.toSummary(entity())).toMatchObject({ provider: 'github', providerName: 'GitHub' });
+    expect(service.toSummary(entity({ provider: 'bitbucket' }))).toMatchObject({ providerName: 'bitbucket' });
   });
 
   describe('create', () => {
@@ -106,6 +139,33 @@ describe('DeploymentConnectionsService', () => {
       expect(JSON.stringify(searchIndex.upsertSafe.mock.calls[0][1])).not.toContain('PRIVATE KEY');
     });
 
+    it('refuses pipelines that are not installed like every other invalid field', async () => {
+      const error = await service.create({ label: 'x', provider: 'bitbucket', token: 't' }).catch((e: unknown) => e);
+
+      expect((error as BadRequestException).getResponse()).toEqual({
+        statusCode: 400,
+        error: 'Bad Request',
+        message: ['provider must be one of the following values: github, gitlab, jenkins'],
+      });
+      expect(repo.save).not.toHaveBeenCalled();
+    });
+
+    it('works with pipelines of other contributors', async () => {
+      registry.registerProvider({
+        provider: 'acme',
+        displayName: 'Acme',
+        authTypes: ['token'],
+        requiresBaseUrl: true,
+      } as unknown as DeploymentPipelineProvider);
+
+      await expect(service.create({ label: 'x', provider: 'acme', token: 't' })).rejects.toThrow(
+        'Acme connections require a base URL',
+      );
+      await expect(
+        service.create({ label: 'x', provider: 'acme', token: 't', baseUrl: 'https://ci.acme.example' }),
+      ).resolves.toMatchObject({ provider: 'acme', authType: 'token' });
+    });
+
     it('validates required fields per auth type and provider', async () => {
       await expect(
         service.create({ label: 'x', provider: 'github', appId: '1', installationId: '2' }),
@@ -118,11 +178,11 @@ describe('DeploymentConnectionsService', () => {
       );
       await expect(service.create({ label: 'x', provider: 'gitlab' })).rejects.toThrow(/token/);
       await expect(service.create({ label: 'x', provider: 'jenkins', username: 'u', token: 't' })).rejects.toThrow(
-        /base URL/,
+        'Jenkins connections require a base URL',
       );
       await expect(
         service.create({ label: 'x', provider: 'jenkins', baseUrl: 'https://ci', token: 't' }),
-      ).rejects.toThrow(/username/);
+      ).rejects.toThrow('Jenkins connections require a username');
       await expect(
         service.create({ label: 'x', provider: 'gitlab', token: 't', baseUrl: 'https://u:p@gitlab.local' }),
       ).rejects.toBeInstanceOf(BadRequestException);
@@ -247,11 +307,17 @@ describe('DeploymentConnectionsService', () => {
     });
   });
 
+  it('knows which pipelines cannot start without a workflow', () => {
+    expect(service.findMissingWorkflowMessage(entity())).toBe('Choose a workflow');
+    expect(service.findMissingWorkflowMessage(entity({ provider: 'gitlab' }))).toBeNull();
+    expect(service.findMissingWorkflowMessage(entity({ provider: 'gone' }))).toBeNull();
+  });
+
   describe('workspace access', () => {
     it('resolves provider connections with decrypted secrets', () => {
       const { provider, connection } = service.providerFor(entity({ baseUrl: 'https://ghe/api/v3' }));
 
-      expect(provider).toBe(adapter);
+      expect(provider).toBe(registry.get('github'));
       expect(connection).toEqual({
         id: entity().id,
         provider: 'github',
@@ -285,7 +351,7 @@ describe('DeploymentConnectionsService', () => {
       ]);
 
       await expect(service.listOptionsForClient(CLIENT_A)).resolves.toEqual([
-        { id: entity().id, label: 'GH', provider: 'github', lastTestStatus: 'untested' },
+        { id: entity().id, label: 'GH', provider: 'github', providerName: 'GitHub', lastTestStatus: 'untested' },
       ]);
       expect(qb.where).toHaveBeenCalledWith(expect.stringContaining('allowed_client_ids'), {
         clientIds: JSON.stringify([CLIENT_A]),

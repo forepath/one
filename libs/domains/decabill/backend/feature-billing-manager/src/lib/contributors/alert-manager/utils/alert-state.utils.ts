@@ -1,4 +1,9 @@
-import type { AlertAggregation, AlertComparator, AlertMetricCondition } from '../../../metrics/alert-rules.types';
+import type {
+  AlertAggregation,
+  AlertComparator,
+  AlertMetricCondition,
+} from '@forepath/decabill/backend/util-contributor-host';
+
 import type { AlertRuleState } from '../constants/alert-manager.constants';
 
 export interface AlertStateInput {

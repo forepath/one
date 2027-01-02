@@ -1,3 +1,8 @@
+import type {
+  DeploymentPipelineProvider,
+  DeploymentProviderConnection,
+  DeploymentProviderRunSnapshot,
+} from '@forepath/agenstra/backend/util-contributor-host';
 import {
   DEPLOYMENT_LIMITS,
   DEPLOYMENT_RUN_STATUSES,
@@ -29,11 +34,6 @@ import { DeploymentRunEntity } from '../entities/deployment-run.entity';
 import type { DeploymentWorkflowEntity } from '../entities/deployment-workflow.entity';
 import { StatisticsEntityType } from '../entities/statistics-entity-event.entity';
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
-import type {
-  DeploymentPipelineProvider,
-  DeploymentProviderConnection,
-  DeploymentProviderRunSnapshot,
-} from '../providers/deployment/deployment-provider.interface';
 import { mapDeploymentRunToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
@@ -731,16 +731,15 @@ export class DeploymentRunsService {
       return 0;
     }
 
-    const dispatchResolver = dispatchedRunResolver(resolved.provider);
     let recent: DeploymentProviderRunSnapshot[] = [];
 
-    if (dispatchResolver) {
+    if (resolved.provider.resolveDispatchedRun) {
       for (const run of pending) {
         if (!run.ref || !workflow.workflow) {
           continue;
         }
 
-        const found = await dispatchResolver(resolved.connection, {
+        const found = await resolved.provider.resolveDispatchedRun(resolved.connection, {
           repository: workflow.repository,
           workflow: workflow.workflow,
           ref: run.ref,
@@ -1100,18 +1099,6 @@ export function sortDeploymentJobsNewestFirst(jobs: readonly DeploymentRunJobSum
       return a.index - b.index;
     })
     .map(({ job }) => job);
-}
-
-type DispatchedRunResolver = (
-  connection: DeploymentProviderConnection,
-  request: { repository: string; workflow: string; ref: string; dispatchedAt: Date },
-) => Promise<DeploymentProviderRunSnapshot | null>;
-
-/** Providers that can look up the run created by a dispatch (GitHub `resolveDispatchedRun`). */
-function dispatchedRunResolver(provider: DeploymentPipelineProvider): DispatchedRunResolver | null {
-  const candidate = (provider as { resolveDispatchedRun?: unknown }).resolveDispatchedRun;
-
-  return typeof candidate === 'function' ? (candidate as DispatchedRunResolver).bind(provider) : null;
 }
 
 function hasControlCharacters(value: string): boolean {

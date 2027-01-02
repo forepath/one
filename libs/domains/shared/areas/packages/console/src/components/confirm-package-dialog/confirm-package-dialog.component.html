@@ -1,0 +1,36 @@
+<fpc-confirm-dialog
+  warning
+  size="lg"
+  [open]="selected() !== null"
+  (openChange)="$event || closed.emit()"
+  [title]="title"
+  [confirmLabel]="confirmLabel"
+  [busy]="isBusy()"
+  (confirmed)="confirm()"
+>
+  @if (selected(); as entry) {
+    <p class="fw-semibold mb-1">{{ entry.displayName }} {{ entry.version }}</p>
+    <p class="font-monospace small text-muted text-break">{{ entry.name }}</p>
+    <fpc-alert
+      [variant]="entry.signature === 'changed' ? 'danger' : 'warning'"
+      [message]="signatureOf(entry)"
+      data-testid="package-signature"
+    />
+    <p i18n="@@packages-warning">
+      This package runs inside the application. It can read and change all data of all tenants, and our access checks do
+      not limit it. Only allow it if you trust the publisher.
+    </p>
+    @if (entry.publicRoutes.length > 0) {
+      <p class="mb-1" i18n="@@packages-publicRoutes">Everybody can call these addresses without signing in:</p>
+      <ul class="font-monospace small" data-testid="package-public-routes">
+        @for (route of entry.publicRoutes; track route) {
+          <li>{{ route }}</li>
+        }
+      </ul>
+    }
+    <p class="mb-1" i18n="@@packages-checksum">
+      Your confirmation is valid for exactly these files, with this checksum (SHA-256):
+    </p>
+    <p class="font-monospace small text-break mb-0">{{ entry.checksum }}</p>
+  }
+</fpc-confirm-dialog>

@@ -1,3 +1,8 @@
+import {
+  addonSettingsCategory,
+  type ProviderSettingDefinition,
+  type ProviderSettingsKind,
+} from '@forepath/decabill/backend/util-contributor-host';
 import type { SettingDefinition } from '@forepath/shared/backend/util-settings-overrides';
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 
@@ -6,11 +11,6 @@ import { DnsProviderFactory } from '../dns/providers/dns-provider.factory';
 import { CollectionProviderFactory } from '../dunning/collection-providers/collection-provider.factory';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 import { PostalProviderFactory } from '../postal-providers/postal-provider.factory';
-import {
-  addonSettingsCategory,
-  type ProviderSettingDefinition,
-  type ProviderSettingsKind,
-} from '../utils/provider-settings.types';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { BillingSettingsService } from './billing-settings.service';

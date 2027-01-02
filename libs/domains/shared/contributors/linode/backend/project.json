@@ -1,0 +1,28 @@
+{
+  "name": "shared-contributor-linode-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/contributors/linode/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:shared",
+    "scope:backend",
+    "type:contributor",
+    "contributor:linode",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/contributors/linode/backend",
+        "main": "libs/domains/shared/contributors/linode/backend/src/index.ts",
+        "tsConfig": "libs/domains/shared/contributors/linode/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/contributors/linode/backend/*.md",
+          "libs/domains/shared/contributors/linode/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

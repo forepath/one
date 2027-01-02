@@ -1,3 +1,4 @@
+import { RegistrationSet } from '@forepath/shared/backend/util-contributors';
 import { EmailService, EmailTemplateRendererService } from '@forepath/shared/backend/util-email';
 import { JobEnqueuer } from '@forepath/shared/backend/util-queue';
 import {
@@ -23,6 +24,7 @@ import { NotificationDispatcherService } from './services/notification-dispatche
 import { WebhookDeliveryRetentionService } from './services/webhook-delivery-retention.service';
 import { WebhookDeliveryService } from './services/webhook-delivery.service';
 import { WebhookEndpointService } from './services/webhook-endpoint.service';
+import { withDeclaredEvents } from './utils/declared-events.utils';
 
 @Module({})
 export class NotificationsModule {
@@ -32,7 +34,8 @@ export class NotificationsModule {
 
     const optionsProvider: Provider = {
       provide: NOTIFICATIONS_MODULE_OPTIONS,
-      useValue: options,
+      useFactory: (registrations?: RegistrationSet) => withDeclaredEvents(options, registrations?.events ?? []),
+      inject: [{ token: RegistrationSet, optional: true }],
     };
     const emailProviders: Provider[] = options.email
       ? [

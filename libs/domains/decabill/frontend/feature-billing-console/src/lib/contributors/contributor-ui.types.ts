@@ -1,6 +1,7 @@
 import { InjectionToken, type InputSignal, type Type, type ViewContainerRef } from '@angular/core';
 import type { Route } from '@angular/router';
 import type { ServiceKind, ServicePlanResponse } from '@forepath/decabill/frontend/data-access-billing-console';
+import type { DecabillUi, ServiceTabComponent } from '@forepath/decabill/frontend/util-contributor-host';
 import type { SettingLabel } from '@forepath/shared/frontend/feature-settings';
 import type { ActionReducer } from '@ngrx/store';
 
@@ -12,11 +13,13 @@ import type { CustomerTaskPresenters } from '../overview/dashboard-home/customer
 import type { ModuleQuickSearchKinds } from '../quick-search/quick-search-kinds.types';
 
 /** Component contract for any contributor-registered service-detail tab. */
-export type ServiceDetailTabComponent = Type<{
-  subscriptionId: string;
-  itemId: string;
-  adminMode: boolean;
-}>;
+export type ServiceDetailTabComponent = ServiceTabComponent;
+
+/** Service tab that is loaded, with the state of its contributor, when somebody opens it. */
+export interface LazyServiceTab {
+  ui: Pick<DecabillUi, 'key' | 'state'>;
+  load: () => Promise<ServiceTabComponent>;
+}
 
 export interface ContributorNavItem {
   activePaths: string[];
@@ -107,6 +110,8 @@ export interface ContributorUiModule {
   /** Offer fields of plans that do not deliver a server, by service kind. */
   offerPlanFields?: Partial<Record<ServiceKind, OfferPlanFieldsComponent>>;
   tabComponents?: Record<string, ServiceDetailTabComponent>;
+  /** Tabs of contributors that are libraries of their own. */
+  lazyTabs?: Record<string, LazyServiceTab>;
   /** Localized service tab names, keyed by tab id (without one the backend's label is shown). */
   tabLabels?: () => Record<string, string>;
   ngrx?: ContributorNgrxRegistration;

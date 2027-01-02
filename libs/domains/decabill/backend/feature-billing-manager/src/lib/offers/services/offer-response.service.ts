@@ -1,7 +1,7 @@
+import { CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
-import { CUSTOMER_CLOUD_ACCOUNT_CONFIG_KEY } from '../../cloud-accounts/constants/customer-cloud.constants';
 import { shouldNotify } from '../../dto/document-delivery.dto';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';

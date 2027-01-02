@@ -110,6 +110,7 @@ export function quickSearchPageTexts(): Record<string, QuickSearchPageText> {
     '/mcp': { keywords: $localize`:@@featureQuickSearch-kwMcp:AI, Claude, assistant, tools` },
     '/webhooks': { keywords: $localize`:@@featureQuickSearch-kwWebhooks:events, notification, integration, API` },
     '/queues': { keywords: $localize`:@@featureQuickSearch-kwQueues:jobs, background, worker, scheduler, schedule` },
+    '/packages': { keywords: $localize`:@@featureQuickSearch-kwPackages:plugin, extension, module, signature` },
     '/updates': { keywords: $localize`:@@featureQuickSearch-kwUpdates:version, release, upgrade` },
     '/administration/settings': {
       keywords: $localize`:@@featureQuickSearch-kwSettings:configuration, issuer, tax, email, numbering, branding, terms`,

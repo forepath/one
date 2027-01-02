@@ -1,7 +1,11 @@
 import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
 
-import { buildHostPackageLockScript, buildHostPackageManagerScript } from '../../../utils/scripts/host-bootstrap.utils';
+import {
+  buildHostPackageLockScript,
+  buildHostPackageManagerScript,
+} from '@forepath/decabill/backend/util-contributor-host';
+
 import {
   MAX_NETWORK_IPS_BLOCKED_ROWS,
   NETWORK_IPS_ACTION_FILE,

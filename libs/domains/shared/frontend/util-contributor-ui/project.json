@@ -1,0 +1,19 @@
+{
+  "name": "shared-frontend-util-contributor-ui",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/frontend/util-contributor-ui/src",
+  "prefix": "shared",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:frontend", "type:util", "license:agpl"],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "dependsOn": ["^build"],
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "options": {
+        "project": "libs/domains/shared/frontend/util-contributor-ui/ng-package.json",
+        "tsConfig": "libs/domains/shared/frontend/util-contributor-ui/tsconfig.lib.json"
+      }
+    }
+  }
+}

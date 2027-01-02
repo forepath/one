@@ -1,8 +1,10 @@
-import { BadRequestException } from '@nestjs/common';
-
 import {
   AccountingAccountRole as R,
   AccountingAccountType as T,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { BadRequestException } from '@nestjs/common';
+
+import {
   CounterpartyType,
   FiscalYearStatus,
   JournalEntryKind,

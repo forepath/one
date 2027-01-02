@@ -1,4 +1,4 @@
-import { UserRole } from '@forepath/identity/backend/util-auth';
+import { UserRole } from '@forepath/shared/backend/util-access';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 
 import {

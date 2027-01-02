@@ -93,7 +93,7 @@ Domain gauges (meter `forepath.agenstra`, polled every 60 seconds when OTEL is e
 | `agenstra.chat_plans`      | `status`                                     | Chat plans (instance-wide)                                                                                             |
 | `agenstra.entity_events`   | `entity_type`, `event_type`                  | Recorded entity lifecycle events (statistics, instance-wide)                                                           |
 
-`filter_type` is one of `message-filters-incoming`, `message-filters-outgoing`, `incoming-example`, `outgoing-example`, `bidirectional-example`, `noop`, `unknown` (the manager reported none) or `other`.
+`filter_type` is one of `message-filters-incoming`, `message-filters-outgoing`, `unknown` (the manager reported none) or `other`.
 
 Event counters (meter `forepath.agenstra`, recorded by every process that handles the event; aggregate with `sum by`):
 

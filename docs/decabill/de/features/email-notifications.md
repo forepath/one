@@ -30,6 +30,7 @@ Lässt sich kein Firmenname ermitteln, entfallen Kopf- und Fußzeile. Bei Decabi
 
 - Inhalte: Handlebars-Dateien `{name}.template.html` + `{name}.template.txt` unter `feature-billing-manager/src/lib/templates/` (dazu Identity-Vorlagen aus `feature-notifications`)
 - Betreffzeilen: TypeScript-Registry in `billing-email-subject.constants.ts`
+- E-Mails von Add-ons, die als Contributor gebaut sind (bisher Antivirus), bringen Vorlage, Betreff und Texte selbst mit, als Teil des Events in `events/`
 - Gestaltung: neutrale, an die Rechnung angelehnte Farbpalette (dieselben CSS-Tokens wie in `invoice-pdf.template.html`); keine Grußformeln
 - Sprache: Jede E-Mail wird in einer Sprache (`en` oder `de`) mit dem Helper `{{t}}` und sprachabhängigen Betreffzeilen gerendert; die Sprache wird im Job-Payload mitgegeben. Kunden-E-Mails verwenden die Sprache des zugehörigen Datensatzes (Rechnung, Angebot, Mahnung, Dokument) oder die Sprache des Kundenprofils, sonst die Standardsprache des Mandanten `BILLING_DEFAULT_LANGUAGE`. Siehe [Dokumentsprachen](./document-languages.md)
 - Betreffzeilen der Mahn-E-Mails: `dunning-notice` verwendet den Namen der Mahnstufe und die Rechnungsnummer (`Payment reminder for invoice INV-2026-00042`), `collection-case-file` die Fallnummer (`Collection case COL-2026-00003`). Die PDFs der Mahnung und der Fallakte selbst werden aus `dunning-notice-pdf.template.html` und `collection-case-file-pdf.template.html` gerendert.

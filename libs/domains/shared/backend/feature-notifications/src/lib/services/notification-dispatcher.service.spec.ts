@@ -57,6 +57,22 @@ describe('NotificationDispatcherService', () => {
     );
   });
 
+  it('tells contributors about every event, also without a webhook', async () => {
+    const listeners = { deliver: jest.fn().mockResolvedValue(undefined) };
+    const event = { type: 'invoice.issued', scopeKey: 'tenant-a', data: { invoiceId: 'inv-1' } };
+
+    endpointsRepository.findMatchingForDispatch.mockResolvedValue([]);
+    await new NotificationDispatcherService(
+      endpointsRepository as never,
+      options,
+      jobs as never,
+      listeners as never,
+    ).publish(event);
+
+    expect(listeners.deliver).toHaveBeenCalledWith(event);
+    expect(enqueue).not.toHaveBeenCalled();
+  });
+
   it('never enqueues sensitive events for GET endpoints, even with a stored subscription', async () => {
     endpointsRepository.findMatchingForDispatch.mockResolvedValue([
       { id: 'endpoint-get', clientId: null, enabled: true, httpMethod: 'GET' },

@@ -1,8 +1,10 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
 import { InventoryWithdrawalRequestStatus } from '../../inventory/constants/inventory.constants';
-import { DISPATCHED_SHIPMENT_STATUSES, ShipmentCarrier, ShipmentStatus } from '../constants/shipment.constants';
+import { DISPATCHED_SHIPMENT_STATUSES, OTHER_CARRIER, ShipmentStatus } from '../constants/shipment.constants';
+import { CARRIER_REGISTRATIONS } from '../testing/shipment-carriers.testing';
 
+import { ShipmentCarriersService } from './shipment-carriers.service';
 import { ShipmentsService } from './shipments.service';
 
 jest.mock('@forepath/decabill/backend/util-tenant-query', () => ({ getRequiredTenantId: () => 't1' }));
@@ -119,6 +121,7 @@ describe('ShipmentsService', () => {
     notifications as never,
     auditLog as never,
     articleOrders as never,
+    new ShipmentCarriersService(CARRIER_REGISTRATIONS),
     emails as never,
   );
 
@@ -186,10 +189,10 @@ describe('ShipmentsService', () => {
     await service.create({ requestIds: ['r1'] });
 
     await expect(service.ship('s1', {})).rejects.toThrow('delivery service');
-    await expect(service.ship('s1', { carrier: ShipmentCarrier.DHL })).rejects.toThrow('tracking number');
-    await expect(service.ship('s1', { carrier: ShipmentCarrier.OTHER })).rejects.toThrow('name of the delivery');
+    await expect(service.ship('s1', { carrier: 'dhl' })).rejects.toThrow('tracking number');
+    await expect(service.ship('s1', { carrier: OTHER_CARRIER })).rejects.toThrow('name of the delivery');
 
-    const shipped = await service.ship('s1', { carrier: ShipmentCarrier.DHL, trackingNumber: '00340434' }, 'admin1');
+    const shipped = await service.ship('s1', { carrier: 'dhl', trackingNumber: '00340434' }, 'admin1');
 
     expect(shipped).toEqual(
       expect.objectContaining({
@@ -208,11 +211,22 @@ describe('ShipmentsService', () => {
     await expect(service.delete('s1')).rejects.toBeInstanceOf(ConflictException);
   });
 
+  it('refuses delivery services that no contributor brings, but keeps a stored one', async () => {
+    await service.create({ requestIds: ['r1'] });
+
+    await expect(service.update('s1', { carrier: 'pigeon' })).rejects.toBeInstanceOf(BadRequestException);
+
+    shipment = { ...shipment, carrier: 'pigeon' };
+    await expect(service.update('s1', { carrier: 'pigeon', note: 'x' })).resolves.toEqual(
+      expect.objectContaining({ carrier: 'pigeon', carrierLabel: 'pigeon', note: 'x' }),
+    );
+  });
+
   it('ships an other carrier without tracking number and keeps its own https link', async () => {
     await service.create({ requestIds: ['r1'] });
 
     const shipped = await service.ship('s1', {
-      carrier: ShipmentCarrier.OTHER,
+      carrier: OTHER_CARRIER,
       carrierName: 'Own delivery',
       trackingUrl: 'https://courier.example/s1',
     });
@@ -226,13 +240,11 @@ describe('ShipmentsService', () => {
     await service.create({ requestIds: ['r1'] });
     await service.removeRequest('s1', 'r1');
 
-    await expect(service.ship('s1', { carrier: ShipmentCarrier.UPS, trackingNumber: '1Z' })).rejects.toThrow(
-      'empty shipment',
-    );
+    await expect(service.ship('s1', { carrier: 'dhl', trackingNumber: '1Z' })).rejects.toThrow('empty shipment');
     await expect(service.deliver('s1')).rejects.toBeInstanceOf(ConflictException);
 
     await service.addRequests('s1', { requestIds: ['r1'] });
-    await service.ship('s1', { carrier: ShipmentCarrier.UPS, trackingNumber: '1Z' });
+    await service.ship('s1', { carrier: 'dhl', trackingNumber: '1Z' });
     expect((await service.deliver('s1')).status).toBe(ShipmentStatus.DELIVERED);
     expect(notifications.publish).toHaveBeenLastCalledWith('shipment.delivered', expect.anything(), 'u1');
   });
@@ -241,11 +253,11 @@ describe('ShipmentsService', () => {
     await service.create({ requestIds: ['r1'], note: 'Fragile' });
 
     await expect(service.getOwn('s1', 'u1')).rejects.toThrow('not found');
-    await service.ship('s1', { carrier: ShipmentCarrier.GLS, trackingNumber: '123' });
+    await service.ship('s1', { carrier: 'deutsche_post', trackingNumber: '123' });
 
     const own = await service.getOwn('s1', 'u1');
 
-    expect(own).toEqual(expect.objectContaining({ note: null, customerEmail: null, carrierLabel: 'GLS' }));
+    expect(own).toEqual(expect.objectContaining({ note: null, customerEmail: null, carrierLabel: 'Deutsche Post' }));
     await expect(service.getOwn('s1', 'u2')).rejects.toThrow('not found');
     expect(repository.findAll).not.toHaveBeenCalled();
     await service.listOwn('u1', {});

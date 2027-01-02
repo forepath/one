@@ -42,7 +42,6 @@ import { CreateExternalImportConfigDto } from '../dto/context-import/create-exte
 import { ExternalImportConfigResponseDto } from '../dto/context-import/external-import-config-response.dto';
 import { UpdateAtlassianSiteConnectionDto } from '../dto/context-import/update-atlassian-site-connection.dto';
 import { UpdateExternalImportConfigDto } from '../dto/context-import/update-external-import-config.dto';
-import { AtlassianImportProvider } from '../providers/import/atlassian-external-import.provider';
 import { AtlassianSiteConnectionService } from '../services/atlassian-site-connection.service';
 import { ContextImportOrchestratorService } from '../services/context-import-orchestrator.service';
 import { ExternalImportConfigService } from '../services/external-import-config.service';
@@ -57,7 +56,6 @@ export class ContextImportController {
     private readonly configs: ExternalImportConfigService,
     private readonly orchestrator: ContextImportOrchestratorService,
     private readonly markers: ExternalImportSyncMarkerService,
-    private readonly atlassianProvider: AtlassianImportProvider,
   ) {}
 
   private assertAdmin(req?: RequestWithUser): void {
@@ -136,7 +134,7 @@ export class ContextImportController {
     this.assertAdmin(req);
     await this.connections.findOne(id);
 
-    const result = await this.atlassianProvider.testConnection(id);
+    const result = await this.connections.test(id);
 
     return await this.connections.recordTestResult(id, result);
   }

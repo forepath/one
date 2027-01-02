@@ -1,4 +1,4 @@
-import { customerRecords, type QuickSearchSource } from '../../quick-search/quick-search.source';
+import { customerRecords, type QuickSearchSource } from '@forepath/decabill/backend/util-contributor-host';
 
 import { DOMAIN_MODULE_KEY, DOMAIN_NAVIGATION_ENTRY_ID } from './constants/domain-manager.constants';
 import { DomainEntity } from './entities/domain.entity';

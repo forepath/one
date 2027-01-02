@@ -34,7 +34,7 @@ export const RECONCILE_ENVIRONMENT_PROGRESS_STEPS: readonly EnvironmentProgressS
   { step: 'finalizing', weight: 10 },
 ];
 
-/** Step plan for recreating a container while syncing OpenCode secrets/config. */
+/** Step plan for recreating a container while syncing secrets/config. */
 export const CONFIG_SYNC_ENVIRONMENT_PROGRESS_STEPS: readonly EnvironmentProgressStepPlan[] = [
   { step: 'recreatingContainer', weight: 55 },
   { step: 'waitingForHealthy', weight: 30 },
@@ -55,7 +55,7 @@ export const RESTART_ENVIRONMENT_PROGRESS_STEPS: readonly EnvironmentProgressSte
   { step: 'finalizing', weight: 10 },
 ];
 
-/** Step plan for restarting a container in place while syncing OpenCode secrets/config. */
+/** Step plan for restarting a container in place while syncing secrets/config. */
 export const CONFIG_SYNC_RESTART_ENVIRONMENT_PROGRESS_STEPS: readonly EnvironmentProgressStepPlan[] = [
   { step: 'restartingContainer', weight: 60 },
   { step: 'waitingForHealthy', weight: 30 },

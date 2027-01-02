@@ -1,6 +1,9 @@
-import type { BillingAddonModule } from '../../services/addon-module-registry.service';
-import { clampContributorJobIntervalMs, type ContributorJobContext } from '../../utils/contributor-job.types';
-import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '../../utils/os-image.utils';
+import {
+  type BillingAddonModule,
+  BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
+  clampContributorJobIntervalMs,
+  type ContributorJobContext,
+} from '@forepath/decabill/backend/util-contributor-host';
 
 import { NETWORK_MANAGER_ALERT_RULES } from './constants/network-manager.alert-rules';
 import {

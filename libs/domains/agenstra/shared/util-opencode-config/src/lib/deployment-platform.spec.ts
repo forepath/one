@@ -8,11 +8,7 @@ import {
   AGENT_DEPLOYMENT_RUNS_DEFAULT_LIMIT,
   AGENT_DEPLOYMENT_RUNS_MAX_LIMIT,
   DEPLOYMENT_LIMITS,
-  DEPLOYMENT_PROVIDERS,
-  defaultDeploymentProviderAuthType,
-  deploymentProviderSupportsAuthType,
   isConnectionAuthType,
-  isDeploymentProvider,
   isAgentDeploymentOperation,
   isDeploymentRunActive,
   normalizeAgentDeploymentOperations,
@@ -24,20 +20,7 @@ import {
 } from './plan-platform';
 
 describe('deployment-platform', () => {
-  it('defaults GitHub to app auth and the token-only providers to token auth', () => {
-    expect(DEPLOYMENT_PROVIDERS).toEqual(['github', 'gitlab', 'jenkins']);
-    expect(defaultDeploymentProviderAuthType('github')).toBe('app');
-    expect(defaultDeploymentProviderAuthType('gitlab')).toBe('token');
-    expect(defaultDeploymentProviderAuthType('jenkins')).toBe('token');
-    expect(deploymentProviderSupportsAuthType('github', 'token')).toBe(true);
-    expect(deploymentProviderSupportsAuthType('gitlab', 'app')).toBe(false);
-    expect(deploymentProviderSupportsAuthType('jenkins', 'app')).toBe(false);
-  });
-
-  it('recognizes providers and auth types only', () => {
-    expect(isDeploymentProvider('gitlab')).toBe(true);
-    expect(isDeploymentProvider('bitbucket')).toBe(false);
-    expect(isDeploymentProvider(undefined)).toBe(false);
+  it('recognizes auth types only', () => {
     expect(isConnectionAuthType('app')).toBe(true);
     expect(isConnectionAuthType('oauth')).toBe(false);
   });

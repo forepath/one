@@ -1,7 +1,6 @@
+import type { RegistrarContact } from '@forepath/decabill/backend/util-contributor-host';
 import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-
-import type { RegistrarContact } from '../../shared/domain-registrar.types';
 
 /** Owner or other contact of domains. The personal data is encrypted; `label` is what lists show. */
 @Entity('billing_domain_contacts')

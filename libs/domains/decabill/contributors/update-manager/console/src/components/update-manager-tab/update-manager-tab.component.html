@@ -1,0 +1,139 @@
+<div class="update-manager-tab d-flex flex-column h-100 min-h-0" data-testid="update-manager-tab">
+  @if (error(); as err) {
+    <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="update-manager-error" />
+  }
+
+  <div class="update-manager-tab__layout flex-grow-1 min-h-0">
+    @if (isDetailsVisible()) {
+      <div class="update-manager-tab__main min-h-0">
+        <div class="update-manager-tab__main-toolbar">
+          <fpc-button
+            variant="dark"
+            (clicked)="sidebarOpen.set(!sidebarOpen())"
+            [attr.aria-expanded]="sidebarOpen()"
+            aria-controls="updateManagerSidebar"
+            class="d-lg-none"
+          >
+            <i class="bi bi-layout-sidebar me-1" aria-hidden="true"></i>
+            <span i18n="@@update-manager-showList">Packages and tasks</span>
+          </fpc-button>
+        </div>
+
+        @if (runDetailError(); as err) {
+          <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="update-manager-run-error" />
+        }
+        @if (rebootScheduledAt(); as at) {
+          <fpc-alert [flush]="true" variant="info" data-testid="update-manager-reboot-scheduled">
+            <span i18n="@@update-manager-rebootScheduled"
+              >The server restarts at {{ rebootTime() }}. The list refreshes once it is back.</span
+            >
+          </fpc-alert>
+        }
+
+        <!-- Server notices of the system package manager (reboot needed, tooling missing). -->
+        @if (systemManagerOpen() && overview(); as overview) {
+          @if (overview.reboot.required && !rebootScheduledAt()) {
+            <fpc-alert [flush]="true" variant="warning" data-testid="update-manager-reboot-required">
+              <span i18n="@@update-manager-rebootRequiredText">A reboot is required to finish installed updates.</span>
+              @if (overview.reboot.packages.length > 0) {
+                <span class="d-block small font-monospace text-break">{{ overview.reboot.packages.join(', ') }}</span>
+              }
+              <fpc-button
+                fpcAlertActions
+                size="sm"
+                variant="warning"
+                [disabled]="taskRunning()"
+                [loading]="isPending('reboot')"
+                (clicked)="askForReboot()"
+                data-testid="update-manager-reboot-now"
+              >
+                <span i18n="@@update-manager-rebootNow">Reboot now</span>
+              </fpc-button>
+            </fpc-alert>
+          }
+          @if (!overview.tooling.installed) {
+            <fpc-alert [flush]="true" variant="info" data-testid="update-manager-no-tooling">
+              @if (overview.tooling.installing) {
+                <span i18n="@@update-manager-toolingInstalling"
+                  >Installing the update tooling. This can take a few minutes.</span
+                >
+              } @else {
+                <span i18n="@@update-manager-toolingMissingText"
+                  >The tooling for automatic updates is not installed on this server.</span
+                >
+              }
+              @if (!overview.tooling.installing) {
+                <fpc-button
+                  fpcAlertActions
+                  size="sm"
+                  variant="primary"
+                  [disabled]="taskRunning()"
+                  [loading]="isPending('install-tooling')"
+                  (clicked)="installTooling()"
+                  data-testid="update-manager-install-tooling"
+                >
+                  <span i18n="@@update-manager-installToolingShort">Install</span>
+                </fpc-button>
+              }
+            </fpc-alert>
+          }
+        }
+
+        <div class="update-manager-tab__main-body overflow-auto" data-testid="update-manager-panels">
+          @if (selectedManager()) {
+            <decabill-update-manager-packages
+              (confirmationRequested)="ask($event)"
+              (packagesRequested)="openPackages($event)"
+            />
+          } @else if (selectedUnsupported(); as unsupported) {
+            <!-- Detected on the server, but not managed. -->
+            <fpc-panel-grid stretchLast [columns]="2">
+              <fpc-panel [title]="managerLabels[unsupported]" [span]="2" data-testid="update-manager-unsupported">
+                <p class="mb-0" i18n="@@update-manager-unsupportedText">
+                  This package manager was found on the server. The Updates add-on lists it but does not manage it.
+                </p>
+              </fpc-panel>
+            </fpc-panel-grid>
+          } @else if (selectedRun()) {
+            <decabill-update-manager-run />
+          }
+        </div>
+      </div>
+    }
+
+    @if (sidebarOpen() && isDetailsVisible()) {
+      <button
+        type="button"
+        class="update-manager-tab__backdrop d-lg-none"
+        (click)="sidebarOpen.set(false)"
+        i18n-aria-label="@@update-manager-closeSidebar"
+        aria-label="Close list"
+      ></button>
+    }
+
+    <aside
+      id="updateManagerSidebar"
+      class="update-manager-tab__sidebar"
+      [class.update-manager-tab__sidebar--open]="sidebarOpen()"
+      [class.update-manager-tab__sidebar--full]="!isDetailsVisible()"
+      aria-label="System updates"
+      i18n-aria-label="@@update-manager-listTitle"
+    >
+      <decabill-update-manager-sidebar (opened)="open($event)" />
+    </aside>
+  </div>
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  [title]="confirmation()?.title ?? ''"
+  [message]="confirmation()?.message ?? null"
+  [confirmLabel]="confirmation()?.confirmLabel ?? ''"
+  [danger]="confirmation()?.danger ?? false"
+  [warning]="!(confirmation()?.danger ?? false)"
+  (confirmed)="closeConfirmation(true)"
+  (cancelled)="closeConfirmation(false)"
+  data-testid="update-manager-confirm"
+/>
+
+<decabill-update-manager-packages-dialog [(open)]="packagesOpen" [request]="packagesRequest()" />

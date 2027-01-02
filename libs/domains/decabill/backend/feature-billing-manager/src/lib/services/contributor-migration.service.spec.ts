@@ -1,7 +1,9 @@
+import { type BillingAddonModule } from '@forepath/decabill/backend/util-contributor-host';
+import { contributorMigrationName } from '@forepath/shared/backend/util-contributors';
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-import { AddonModuleRegistryService, type BillingAddonModule } from './addon-module-registry.service';
-import { buildPluginMigrationName, ContributorMigrationService } from './contributor-migration.service';
+import { AddonModuleRegistryService } from './addon-module-registry.service';
+import { ContributorMigrationService } from './contributor-migration.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProviderModuleRegistryService } from './provider-module-registry.service';
 import { ScriptModuleRegistryService } from './script-module-registry.service';
@@ -57,7 +59,7 @@ describe('ContributorMigrationService', () => {
   }
 
   it('builds a collision-resistant plugin migration name', () => {
-    expect(buildPluginMigrationName('addon', 'container-manager', 'SamplePluginMigration')).toBe(
+    expect(contributorMigrationName('addon', 'container-manager', 'SamplePluginMigration')).toBe(
       'plugin__addon__container-manager__SamplePluginMigration',
     );
   });

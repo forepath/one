@@ -1,4 +1,5 @@
-import { shellSingleQuote } from '../../../utils/scripts/env.utils';
+import { shellSingleQuote } from '@forepath/decabill/backend/util-contributor-host';
+
 import {
   NETWORK_MANAGER_FIREWALLD_FORWARD_POLICY,
   NETWORK_MANAGER_FIREWALLD_REVERSE_POLICY,

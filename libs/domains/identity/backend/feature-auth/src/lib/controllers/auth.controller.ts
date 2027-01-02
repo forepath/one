@@ -1,4 +1,5 @@
 import { Public } from '@forepath/identity/backend';
+import { RequirePasswordSession } from '@forepath/shared/backend/util-access';
 import {
   BadRequestException,
   Body,
@@ -19,7 +20,6 @@ import { Throttle } from '@nestjs/throttler';
 import type { RegistrationResponseJSON } from '@simplewebauthn/server';
 import type { Request, Response } from 'express';
 
-import { RequirePasswordSession } from '../decorators/require-scopes.decorator';
 import { ChangePasswordDto } from '../dto/auth/change-password.dto';
 import { ConfirmEmailDto } from '../dto/auth/confirm-email.dto';
 import { ConfirmTotpDto } from '../dto/auth/confirm-totp.dto';

@@ -1,6 +1,6 @@
+import type { AddonReadiness } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable } from '@nestjs/common';
 
-import type { AddonReadiness } from '../../../services/addon-module-registry.service';
 import type { NetworkManagerChangeStatus } from '../entities/network-manager-change.entity';
 import { type BindableAddress, bindableAddresses } from '../utils/network-manager-detect.utils';
 import type { NetworkHostState } from '../utils/network-manager-overview.utils';

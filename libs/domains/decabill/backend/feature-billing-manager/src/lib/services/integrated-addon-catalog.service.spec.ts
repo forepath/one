@@ -1,8 +1,8 @@
+import type { BillingAddonModule } from '@forepath/decabill/backend/util-contributor-host';
 import { QueryFailedError } from 'typeorm';
 
 import type { AddonEntity } from '../entities/addon.entity';
 
-import type { BillingAddonModule } from './addon-module-registry.service';
 import { IntegratedAddonCatalogService } from './integrated-addon-catalog.service';
 
 const integratedModule = {

@@ -212,6 +212,14 @@ Shared Node / NestJS / Angular libraries on top of the OpenAI-compatible API to 
 - Context providers per turn, conversations (chat sessions) and the client tool loop
 - Relay turns from the product backend to its frontend (SSE) with NgRx chat state
 
+### [Packages](./packages.md)
+
+Check additional packages before they run inside the application, and confirm those without a trusted signature.
+
+### [Building packages](./building-packages.md)
+
+How developers write a package: one description, the rules, and how the package is created.
+
 ### [Queues](./queues.md)
 
 State of background jobs, schedules and services (administrators)

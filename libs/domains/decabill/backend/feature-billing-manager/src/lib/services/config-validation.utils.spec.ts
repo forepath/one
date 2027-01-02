@@ -1,5 +1,6 @@
-import { DIGITAL_OCEAN_CONFIG_SCHEMA } from '../contributors/digital-ocean/digital-ocean-provider.constants';
-import { HETZNER_CONFIG_SCHEMA } from '../contributors/hetzner/hetzner-provider.constants';
+import type { CloudProvider } from '@forepath/shared/backend/util-cloud-providers';
+
+import { buildCloudProviderMetadata } from '../contributor-host/cloud-providers/cloud-provider.metadata';
 import { validateConfigSchema } from '../utils/config-validation.utils';
 
 describe('validateConfigSchema', () => {
@@ -65,7 +66,16 @@ describe('validateConfigSchema', () => {
   it('checks the host provider service against the registered stacks only', () => {
     const enumOverrides = { service: ['agenstra-controller', 'custom', 'none'] };
 
-    for (const schema of [HETZNER_CONFIG_SCHEMA, DIGITAL_OCEAN_CONFIG_SCHEMA]) {
+    for (const locationSetting of ['location', 'region'] as const) {
+      const { configSchema: schema } = buildCloudProviderMetadata('acme', 'Acme', {
+        client: class {},
+        credentials: [],
+        currency: 'EUR',
+        defaults: { location: 'fsn1', serverType: 't1' },
+        locations: { fsn1: 'Example town' },
+        locationSetting,
+      } as unknown as CloudProvider);
+
       expect(validateConfigSchema(schema, { region: 'fsn1', service: 'none' }, { enumOverrides })).not.toEqual(
         expect.arrayContaining([expect.stringContaining('service')]),
       );

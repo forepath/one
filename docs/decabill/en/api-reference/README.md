@@ -15,7 +15,7 @@ The billing manager exposes all billing, subscription, invoice, catalog, and adm
 - **View in Swagger Editor**: [Open in Swagger Editor](https://editor.swagger.io/?url=https://docs.decabill.com/spec/billing-manager/openapi.yaml)
 - **Download**: [openapi.yaml](/spec/billing-manager/openapi.yaml)
 
-Canonical source in the monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml`
+Canonical source in the monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml`. Areas and contributors add their own `src/spec/` files, which the build merges.
 
 The HTTP API includes:
 
@@ -121,7 +121,7 @@ Static API key authentication is **not** sufficient for dashboard or project boa
 - **View in AsyncAPI Studio**: [Open in AsyncAPI Studio](https://studio.asyncapi.com/?url=https://docs.decabill.com/spec/billing-manager/asyncapi.yaml)
 - **Download**: [asyncapi.yaml](/spec/billing-manager/asyncapi.yaml)
 
-Canonical source in the monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml`
+Canonical source in the monorepo: `libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml`. Areas and contributors add their own `src/spec/` files, which the build merges.
 
 ### Dashboard status (`billing`)
 

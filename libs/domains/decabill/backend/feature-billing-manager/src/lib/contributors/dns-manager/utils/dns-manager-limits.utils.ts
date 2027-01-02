@@ -1,4 +1,5 @@
-import { DNS_GRANT_ACCESS_MODES, type DnsGrantAccess } from '../../../dns/constants/dns.constants';
+import { DNS_GRANT_ACCESS_MODES, type DnsGrantAccess } from '@forepath/decabill/backend/util-contributor-host';
+
 import {
   DEFAULT_DNS_GRANT_ACCESS,
   DEFAULT_DNS_RECORD_QUOTA,

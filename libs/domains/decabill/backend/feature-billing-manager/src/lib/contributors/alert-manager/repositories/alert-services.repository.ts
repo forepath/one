@@ -1,3 +1,4 @@
+import { LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES } from '@forepath/decabill/backend/util-contributor-host';
 import { applyUserTenantFilter, getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -5,7 +6,6 @@ import { Between, LessThan, Repository } from 'typeorm';
 
 import { ServicePlanEntity } from '../../../entities/service-plan.entity';
 import { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
-import { LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES } from '../../../utils/subscription-live-access.utils';
 import { ALERT_MODULE_KEY } from '../constants/alert-manager.constants';
 import { AlertHostSampleEntity } from '../entities/alert-incident.entity';
 import type { AlertHostSample } from '../utils/alert-host-script.utils';

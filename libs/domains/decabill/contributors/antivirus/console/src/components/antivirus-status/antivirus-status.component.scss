@@ -1,0 +1,11 @@
+// The panel grid already draws the line under the last row (no double border).
+:host ::ng-deep fpc-list-item:last-child::after {
+  display: none;
+}
+
+// Two columns from tablets on.
+.antivirus-status__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0 1rem;
+}

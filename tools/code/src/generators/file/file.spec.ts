@@ -22,7 +22,11 @@ const CONSOLE = 'libs/domains/decabill/areas/offers/console';
 function createTree(): Tree {
   const tree = createTreeWithEmptyWorkspace();
 
-  for (const file of ['tools/structure/layout.json', 'tools/structure/licenses/AGPL-3.0.txt']) {
+  for (const file of [
+    'tools/structure/layout.json',
+    'tools/structure/licenses/AGPL-3.0.txt',
+    'tools/structure/licenses/BUSL-1.1-Decabill.txt',
+  ]) {
     tree.write(file, readFileSync(join(WORKSPACE, file)));
   }
 
@@ -80,13 +84,33 @@ describe('area and contributor generator', () => {
     });
   });
 
+  it('keeps the interfaces of add-ons under the BUSL open', async () => {
+    await contributorGenerator(tree, { key: 'acme', domain: 'decabill', parts: 'backend,api', license: 'busl' });
+
+    const tagsOf = (part: string) =>
+      JSON.parse(read(tree, `libs/domains/decabill/contributors/acme/${part}/project.json`)).tags;
+
+    expect(tagsOf('backend')).toContain('license:busl');
+    expect(tagsOf('api')).toContain('license:agpl');
+  });
+
+  it('gives a console part the only section for packages that its build accepts', async () => {
+    await contributorGenerator(tree, { key: 'acme', domain: 'decabill', parts: 'backend,console', license: 'busl' });
+
+    const packageOf = (part: string) =>
+      JSON.parse(read(tree, `libs/domains/decabill/contributors/acme/${part}/package.json`));
+
+    expect(packageOf('console').peerDependencies).toEqual({});
+    expect(packageOf('backend')).not.toHaveProperty('peerDependencies');
+  });
+
   it('knows the two backends of Agenstra and the contributors of several products', async () => {
     await contributorGenerator(tree, { key: 'opencode', domain: 'agenstra', parts: 'manager', family: 'provider' });
     await contributorGenerator(tree, { key: 'aws', domain: 'shared', parts: 'backend' });
 
     const manager = read(tree, 'libs/domains/agenstra/contributors/opencode/manager/src/opencode.contributor.ts');
 
-    expect(manager).toContain("from '@forepath/agenstra/backend/util-contributor-host-manager'");
+    expect(manager).toContain("from '@forepath/agenstra/backend/util-contributor-host'");
     expect(manager).toContain("family: 'provider'");
     expect(read(tree, 'libs/domains/shared/contributors/aws/backend/src/aws.contributor.ts')).toContain(
       "import { defineContributor } from '@forepath/shared/backend/util-contributors'",

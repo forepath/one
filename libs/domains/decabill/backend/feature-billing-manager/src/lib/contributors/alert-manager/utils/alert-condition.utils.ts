@@ -1,5 +1,3 @@
-import { BadRequestException } from '@nestjs/common';
-
 import {
   ALERT_AGGREGATIONS,
   ALERT_COMPARATORS,
@@ -12,8 +10,10 @@ import {
   type AlertDatasetRef,
   type AlertMetricCondition,
   type DeclaredAlertRule,
-} from '../../../metrics/alert-rules.types';
-import type { MetricRange } from '../../../metrics/service-metrics.types';
+  type MetricRange,
+} from '@forepath/decabill/backend/util-contributor-host';
+import { BadRequestException } from '@nestjs/common';
+
 import {
   ALERT_MAX_FOR_MINUTES,
   ALERT_MAX_WINDOW_MINUTES,

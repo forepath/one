@@ -1,4 +1,4 @@
-import type { EmailSubjectRegistry } from '@forepath/shared/backend/util-email';
+import type { EmailSubjectRegistry, EmailTemplateSources } from '@forepath/shared/backend/util-email';
 import type { MessageCatalog } from '@forepath/shared/backend/util-i18n';
 import type { Request } from 'express';
 
@@ -8,6 +8,8 @@ export type NotificationScopeMode = 'tenant_id' | 'instance';
 
 export interface NotificationsEmailOptions {
   templateRoots: string[];
+  /** Templates of areas and contributors, which bring their sources themselves. */
+  templates?: EmailTemplateSources;
   emailEventCatalog: readonly string[];
   subjectRegistry: EmailSubjectRegistry;
   /**

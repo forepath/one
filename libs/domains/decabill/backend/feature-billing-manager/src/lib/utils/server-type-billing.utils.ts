@@ -1,7 +1,11 @@
+import {
+  normalizeStoredProviderDefaults,
+  type ServerTypeCatalogOptions,
+} from '@forepath/decabill/backend/util-contributor-host';
+
 import { ignoresInfrastructureBase } from '../cloud-accounts/utils/customer-cloud-pricing.utils';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { PricingService } from '../services/pricing.service';
-import type { ServerTypeCatalogOptions } from '../services/provider-module-registry.service';
 import {
   ProviderCatalogUnavailableException,
   ProviderPriceUnavailableException,
@@ -10,7 +14,6 @@ import {
 import type { TaxCalculationService } from '../services/tax-calculation.service';
 
 import { resolvePlanTaxCategory } from './plan-tax.utils';
-import { normalizeStoredProviderDefaults } from './provider-env-defaults.utils';
 
 /**
  * Resolves provider infrastructure monthly price (EUR) for a server type id (slug/name).

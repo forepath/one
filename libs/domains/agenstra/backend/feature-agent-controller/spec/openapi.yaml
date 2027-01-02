@@ -5862,6 +5862,23 @@ paths:
           description: Validation error (unsupported auth type, missing credentials, invalid base URL, unknown workspaces)
         '403':
           description: Forbidden
+  /connections/deployments/providers:
+    get:
+      summary: List the installed CI/CD pipelines (admin only)
+      operationId: listDeploymentProviders
+      security:
+        - bearerAuth: [connections:admin]
+      responses:
+        '200':
+          description: Installed pipelines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeploymentProviderSummary'
+        '403':
+          description: Forbidden (not an instance admin)
   /connections/deployments/{id}:
     parameters:
       - in: path
@@ -8577,6 +8594,56 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedWebhookDeliveriesResponseDto'
+  /admin/packages:
+    get:
+      tags: [Admin]
+      summary: Installed packages and their signatures (admin)
+      description: Only in an interactive session, not with an access token.
+      operationId: listControllerPackages
+      x-mcp-access: none
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Packages that the operator has installed next to the application
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InstalledPackageDto'
+        '403':
+          description: Not an administrator
+  /admin/packages/confirmations:
+    post:
+      tags: [Admin]
+      summary: Confirm a package without a trusted signature (admin)
+      description: |
+        The package gets the rights of the application itself. It is loaded with the next start. The confirmation is
+        valid for exactly the files with this checksum. Only in an interactive session, not with an access token.
+      operationId: confirmControllerPackage
+      x-mcp-access: none
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [checksum]
+              properties:
+                checksum:
+                  type: string
+                  pattern: '^[0-9a-f]{64}$'
+                  description: SHA-256 checksum of the package, as in the list
+      responses:
+        '204':
+          description: Confirmed
+        '403':
+          description: Not an administrator
+        '404':
+          description: No package with this checksum waits for a confirmation
   /admin/queues:
     get:
       tags: [Admin]
@@ -14593,7 +14660,33 @@ components:
             the edit form approves only when it sends the complete content including allowedDeploymentOperations.
     DeploymentProvider:
       type: string
-      enum: [github, gitlab, jenkins]
+      description: >-
+        Key of an installed pipeline, see `GET /connections/deployments/providers`. `github`, `gitlab` and `jenkins`
+        are built in, packages can add more.
+      example: github
+    DeploymentProviderSummary:
+      type: object
+      required:
+        [key, displayName, icon, authTypes, requiresBaseUrl, requiresUsername]
+      properties:
+        key:
+          $ref: '#/components/schemas/DeploymentProvider'
+        displayName:
+          type: string
+        icon:
+          type: string
+          description: Name of a Bootstrap icon without `bi-`.
+        authTypes:
+          type: array
+          description: Ways to sign in. The first one is the default.
+          items:
+            $ref: '#/components/schemas/ConnectionAuthType'
+        requiresBaseUrl:
+          type: boolean
+          description: There is no public instance, so a connection needs the address of one.
+        requiresUsername:
+          type: boolean
+          description: A token only works together with the name of its user.
     ConnectionAuthType:
       type: string
       enum: [app, token]
@@ -14633,6 +14726,9 @@ components:
           type: string
         provider:
           $ref: '#/components/schemas/DeploymentProvider'
+        providerName:
+          type: string
+          description: Name of the provider, or its key when it is no longer installed.
         baseUrl:
           type: string
           nullable: true
@@ -14782,6 +14878,9 @@ components:
           type: string
         provider:
           $ref: '#/components/schemas/DeploymentProvider'
+        providerName:
+          type: string
+          description: Name of the provider, or its key when it is no longer installed.
         lastTestStatus:
           $ref: '#/components/schemas/ConnectionTestStatus'
     DeploymentRepositorySummary:
@@ -14885,6 +14984,9 @@ components:
           format: uuid
         provider:
           $ref: '#/components/schemas/DeploymentProvider'
+        providerName:
+          type: string
+          description: Name of the provider, or its key when it is no longer installed.
         connectionLabel:
           type: string
         name:
@@ -15901,6 +16003,53 @@ components:
         waitingLines:
           type: array
           items: { $ref: '#/components/schemas/QueueWaitingLineDto' }
+    InstalledPackageDto:
+      type: object
+      required:
+        [
+          name,
+          displayName,
+          version,
+          publisher,
+          state,
+          signature,
+          isOfficial,
+          needsConfirmation,
+          isRestartNeeded,
+          checksum,
+          publicRoutes,
+          problem,
+        ]
+      properties:
+        name: { type: string, description: npm name }
+        displayName: { type: string }
+        version: { type: string, nullable: true }
+        publisher: { type: string, nullable: true }
+        state:
+          type: string
+          enum: [loaded, waiting, failed]
+        signature:
+          type: string
+          nullable: true
+          enum: [signed, unknown, unsigned, changed]
+        isOfficial:
+          {
+            type: boolean,
+            description: Signed by the makers of this application,
+          }
+        needsConfirmation: { type: boolean }
+        isRestartNeeded:
+          {
+            type: boolean,
+            description: Confirmed,
+            and loaded with the next start,
+          }
+        checksum: { type: string, nullable: true }
+        publicRoutes:
+          type: array
+          description: Addresses that everybody can call without signing in
+          items: { type: string }
+        problem: { type: string, nullable: true }
     QueuesOverviewDto:
       type: object
       properties:

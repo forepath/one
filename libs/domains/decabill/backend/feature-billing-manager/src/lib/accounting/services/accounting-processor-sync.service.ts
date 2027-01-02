@@ -1,6 +1,10 @@
 import { createHash } from 'crypto';
 
 import { toBookingDate } from '@forepath/decabill/backend/util-booking-date';
+import {
+  AccountingAccountRole as R,
+  type ProcessorBalanceTransaction,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource, In, IsNull } from 'typeorm';
 
@@ -8,8 +12,6 @@ import { SettlementDocumentType, SettlementType } from '../../constants/settleme
 import { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { PaymentProcessorFactory } from '../../payment-processors/payment-processor.factory';
-import type { ProcessorBalanceTransaction } from '../../payment-processors/payment-processor.interface';
-import { AccountingAccountRole as R } from '../constants/accounting.constants';
 import { AccountingBankImportEntity } from '../entities/accounting-bank-import.entity';
 import { AccountingBankTransactionEntity } from '../entities/accounting-bank-transaction.entity';
 import { AccountingFinancialAccountEntity } from '../entities/accounting-financial-account.entity';

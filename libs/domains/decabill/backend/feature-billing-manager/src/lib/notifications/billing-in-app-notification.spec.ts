@@ -1,5 +1,7 @@
 import { ForbiddenException } from '@nestjs/common';
 
+import { ACME_REGISTRATIONS } from '../testing/acme-registrations.testing';
+
 import { BillingInAppAudienceService } from './billing-in-app-audience.service';
 import { BillingInAppNotificationRegistrar } from './billing-in-app-notification.registrar';
 import {
@@ -128,7 +130,6 @@ describe('Decabill in-app notification rules', () => {
 
 describe('resolvable problem events', () => {
   it.each([
-    ['antivirus_threat.detected', { itemId: 'i-1' }, null, {}, 'antivirus_threat:i-1'],
     [
       'subscription.service.suspended',
       { subscriptionId: 's-1', itemId: 'i-1' },
@@ -165,13 +166,6 @@ describe('resolvable problem events', () => {
       { nodeAgentId: 'n-1' },
       'node_agent.offline:n-1',
     ],
-    [
-      'system_update.failed',
-      { itemId: 'i-1', action: 'upgrade' },
-      'system_update.completed',
-      { itemId: 'i-1', action: 'upgrade' },
-      'system_update.failed:i-1:upgrade',
-    ],
   ] as const)('%s carries its key and the matching event resolves it', (problem, data, recovery, recoveryData, key) => {
     expect(resolveBillingInAppNotification(problem, data)?.resolveKey).toBe(key);
     expect(resolvedBillingConditionKey(problem, data)).toBeNull();
@@ -182,14 +176,9 @@ describe('resolvable problem events', () => {
     }
   });
 
-  it('never resolves without ids, and a package list refresh does not end a failed update task', () => {
-    // Another action (an install) does not end a failed upgrade.
-    expect(resolvedBillingConditionKey('system_update.completed', { itemId: 'i-1', action: 'install' })).toBe(
-      'system_update.failed:i-1:install',
-    );
+  it('never resolves without ids', () => {
     expect(resolveBillingInAppNotification('payment.failed', { invoiceNumber: 'R-1' })?.resolveKey).toBeUndefined();
     expect(resolvedBillingConditionKey('addon.activated', { subscriptionId: 's-1' })).toBeNull();
-    expect(resolvedBillingConditionKey('system_update.completed', { itemId: 'i-1', action: 'refresh' })).toBeNull();
     expect(resolvedBillingConditionKey('invoice.created', { id: 'i' })).toBeNull();
   });
 });
@@ -226,7 +215,7 @@ describe('interconnect rules', () => {
   });
 });
 
-describe('system update rules', () => {
+describe('network change rules', () => {
   it('skips IDS / IPS that was put back by itself but reports changes of the customer', () => {
     expect(resolveBillingInAppNotification('network_change.applied', { kind: 'ips.repair', itemId: 'i' })).toBeNull();
     expect(
@@ -234,13 +223,6 @@ describe('system update rules', () => {
     ).toMatchObject({
       severity: 'success',
     });
-  });
-
-  it('skips completed refreshes but reports upgrades', () => {
-    expect(resolveBillingInAppNotification('system_update.completed', { action: 'refresh', itemId: 'i' })).toBeNull();
-    expect(
-      resolveBillingInAppNotification('system_update.completed', { action: 'upgrade', itemId: 'i' })?.severity,
-    ).toBe('success');
   });
 });
 
@@ -256,7 +238,7 @@ describe('BillingInAppNotificationRegistrar', () => {
     };
     const customerProfiles = { findByUserId: jest.fn().mockResolvedValue({ id: 'profile-1' }) };
     const audience = new BillingInAppAudienceService(customerProfiles as never);
-    const registrar = new BillingInAppNotificationRegistrar(publisher, relay as never, audience);
+    const registrar = new BillingInAppNotificationRegistrar(publisher, relay as never, audience, ACME_REGISTRATIONS);
 
     return { publisher, relay, customerProfiles, registrar };
   }
@@ -265,7 +247,8 @@ describe('BillingInAppNotificationRegistrar', () => {
     const { relay, registrar } = setup();
 
     await registrar.relayEvent(
-      'antivirus_threat.detected',
+      // An event of a contributor, which the types of the host do not know
+      'acme_check.detected' as never,
       'tenant-a',
       { subscriptionId: 's', itemId: 'i', scanId: 'scan', infectedFiles: 2, paths: ['/etc/x'] },
       'u-1',
@@ -274,15 +257,15 @@ describe('BillingInAppNotificationRegistrar', () => {
     expect(relay.publish).toHaveBeenCalledWith(
       { scopeKey: 'tenant-a', rooms: ['profile:profile-1', 'staff:customer-events'] },
       {
-        type: 'antivirus_threat.detected',
+        type: 'acme_check.detected',
         severity: 'danger',
         params: { subscriptionId: 's', itemId: 'i', scanId: 'scan', infectedFiles: 2 },
         source: 'platform',
-        resolveKey: 'antivirus_threat:i',
+        resolveKey: 'acme_check:i',
       },
     );
     expect(relay.publishLimited).toHaveBeenCalledWith(
-      'tenant-a:u-1:antivirus_threat.detected',
+      'tenant-a:u-1:acme_check.detected',
       expect.anything(),
       expect.anything(),
       { events: 10, windowMs: 60_000 },
@@ -332,8 +315,8 @@ describe('BillingInAppNotificationRegistrar', () => {
     );
     expect(relay.publish.mock.calls[0][1].resolveKey).toBeUndefined();
 
-    // A completed refresh has no live notification and resolves nothing.
-    await registrar.relayEvent('system_update.completed', 'tenant-a', { itemId: 'i-1', action: 'refresh' }, 'u-1');
+    // IDS / IPS that was put back by itself has no live notification and resolves nothing.
+    await registrar.relayEvent('network_change.applied', 'tenant-a', { itemId: 'i-1', kind: 'ips.repair' }, 'u-1');
     expect(relay.resolve).toHaveBeenCalledTimes(1);
     expect(relay.publish).toHaveBeenCalledTimes(1);
   });

@@ -1,21 +1,25 @@
+import {
+  type AgentEventEnvelope,
+  AgentProvider,
+  AgentResponseObject,
+  ChatFilter,
+  FilterDirection,
+} from '@forepath/agenstra/backend/util-contributor-host';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 
 import { AgentEntity } from '../entities/agent.entity';
-import type { AgentEventEnvelope } from '../providers/agent-events.types';
 import { AgentProviderFactory } from '../providers/agent-provider.factory';
-import { AgentProvider, AgentResponseObject } from '../providers/agent-provider.interface';
 import { ChatFilterFactory } from '../providers/chat-filter.factory';
-import { ChatFilter, FilterDirection } from '../providers/chat-filter.interface';
-import { OpenCodeConfigSyncService } from '../providers/opencode/opencode-config-sync.service';
-import { OpenCodePtyService } from '../providers/opencode/opencode-pty.service';
 import { AgentsRepository } from '../repositories/agents.repository';
 import { AgentChatSessionsService } from '../services/agent-chat-sessions.service';
+import { AgentConfigurationChangesService } from '../services/agent-configuration-changes.service';
 import { AgentGitStateBroadcastService } from '../services/agent-git-state-broadcast.service';
 import { AgentMessageEventsService } from '../services/agent-message-events.service';
 import { AgentMessagesService } from '../services/agent-messages.service';
 import { AgentSessionHydrationService } from '../services/agent-session-hydration.service';
+import { AgentTerminalsService } from '../services/agent-terminals.service';
 import { AgentsService } from '../services/agents.service';
 import { DockerService } from '../services/docker.service';
 import { EnvironmentProgressService } from '../services/environment-progress.service';
@@ -87,13 +91,12 @@ describe('AgentsGateway', () => {
   const mockDockerService = {
     sendCommandToContainer: jest.fn(),
   } as unknown as jest.Mocked<DockerService>;
-  const mockOpenCodePtyService = {
+  const mockTerminals = {
     open: jest.fn().mockResolvedValue(undefined),
     write: jest.fn().mockResolvedValue(undefined),
     resize: jest.fn().mockResolvedValue(undefined),
     close: jest.fn().mockResolvedValue(undefined),
     closeAll: jest.fn().mockResolvedValue(undefined),
-    hasSession: jest.fn(),
   };
   const mockAgentMessagesService = {
     createUserMessage: jest.fn(),
@@ -177,8 +180,8 @@ describe('AgentsGateway', () => {
           useValue: mockDockerService,
         },
         {
-          provide: OpenCodePtyService,
-          useValue: mockOpenCodePtyService,
+          provide: AgentTerminalsService,
+          useValue: mockTerminals,
         },
         {
           provide: AgentMessagesService,
@@ -214,7 +217,7 @@ describe('AgentsGateway', () => {
         },
         EnvironmentProgressService,
         {
-          provide: OpenCodeConfigSyncService,
+          provide: AgentConfigurationChangesService,
           useValue: {
             registerConfigSyncedBroadcaster: (broadcaster: (agentId: string) => void) => {
               configSyncedBroadcaster = broadcaster;
@@ -4125,17 +4128,17 @@ describe('AgentsGateway', () => {
     });
   });
 
-  describe('terminal (OpenCode PTY)', () => {
+  describe('terminal', () => {
     beforeEach(() => {
       mockAgentsService.verifyCredentials.mockResolvedValue(true);
       mockAgentsRepository.findById.mockResolvedValue(mockAgent);
       (gateway as any).authenticatedClients.set(mockSocket.id, mockAgent.id);
     });
 
-    it('handleCreateTerminal opens OpenCode PTY and emits terminalCreated', async () => {
+    it('handleCreateTerminal opens a terminal and emits terminalCreated', async () => {
       await gateway.handleCreateTerminal({ sessionId: 'sess-1', shell: 'bash' }, mockSocket as Socket);
 
-      expect(mockOpenCodePtyService.open).toHaveBeenCalledWith(
+      expect(mockTerminals.open).toHaveBeenCalledWith(
         mockAgent.id,
         mockAgent.containerId,
         `${mockSocket.id}:sess-1`,
@@ -4148,10 +4151,10 @@ describe('AgentsGateway', () => {
       );
     });
 
-    it('handleCreateTerminal omits shell so OpenCode can use config default', async () => {
+    it('handleCreateTerminal omits shell so the assistant can use its own default', async () => {
       await gateway.handleCreateTerminal({ sessionId: 'sess-default' }, mockSocket as Socket);
 
-      expect(mockOpenCodePtyService.open).toHaveBeenCalledWith(
+      expect(mockTerminals.open).toHaveBeenCalledWith(
         mockAgent.id,
         mockAgent.containerId,
         `${mockSocket.id}:sess-default`,
@@ -4163,7 +4166,7 @@ describe('AgentsGateway', () => {
     it('emits terminalCreated before buffered initial output and preserves later output', async () => {
       let output: ((data: string) => void) | undefined;
 
-      mockOpenCodePtyService.open.mockImplementationOnce(async (_agent, _container, _session, _options, callbacks) => {
+      mockTerminals.open.mockImplementationOnce(async (_agent, _container, _session, _options, callbacks) => {
         output = callbacks.onOutput;
         callbacks.onOutput('initial ');
         callbacks.onOutput('prompt$ ');
@@ -4190,7 +4193,7 @@ describe('AgentsGateway', () => {
     });
 
     it('does not flush buffered output if terminal creation fails', async () => {
-      mockOpenCodePtyService.open.mockImplementationOnce(async (_agent, _container, _session, _options, callbacks) => {
+      mockTerminals.open.mockImplementationOnce(async (_agent, _container, _session, _options, callbacks) => {
         callbacks.onOutput('initial prompt');
         throw new Error('connection failed');
       });
@@ -4206,14 +4209,14 @@ describe('AgentsGateway', () => {
       await gateway.handleCreateTerminal({ sessionId: 'sess-2' }, mockSocket as Socket);
       await gateway.handleTerminalInput({ sessionId: 'sess-2', data: 'ls\n' }, mockSocket as Socket);
 
-      expect(mockOpenCodePtyService.write).toHaveBeenCalledWith(`${mockSocket.id}:sess-2`, 'ls\n');
+      expect(mockTerminals.write).toHaveBeenCalledWith(`${mockSocket.id}:sess-2`, 'ls\n');
     });
 
     it('handleTerminalResize forwards cols and rows', async () => {
       await gateway.handleCreateTerminal({ sessionId: 'sess-3' }, mockSocket as Socket);
       await gateway.handleTerminalResize({ sessionId: 'sess-3', cols: 120, rows: 40 }, mockSocket as Socket);
 
-      expect(mockOpenCodePtyService.resize).toHaveBeenCalledWith(`${mockSocket.id}:sess-3`, 120, 40);
+      expect(mockTerminals.resize).toHaveBeenCalledWith(`${mockSocket.id}:sess-3`, 120, 40);
     });
 
     it('handleCloseTerminal closes PTY and emits terminalClosed once', async () => {
@@ -4222,7 +4225,7 @@ describe('AgentsGateway', () => {
 
       await gateway.handleCloseTerminal({ sessionId: 'sess-4' }, mockSocket as Socket);
 
-      expect(mockOpenCodePtyService.close).toHaveBeenCalledWith(`${mockSocket.id}:sess-4`);
+      expect(mockTerminals.close).toHaveBeenCalledWith(`${mockSocket.id}:sess-4`);
       expect(mockSocket.emit).toHaveBeenCalledWith(
         'terminalClosed',
         expect.objectContaining({ success: true, data: { sessionId: 'sess-4' } }),
@@ -4238,14 +4241,14 @@ describe('AgentsGateway', () => {
       await gateway.handleCreateTerminal({ sessionId: 'shared' }, mockSocket as Socket);
       await gateway.handleCreateTerminal({ sessionId: 'shared' }, otherSocket);
 
-      const keys = mockOpenCodePtyService.open.mock.calls.map(([, , key]) => key);
+      const keys = mockTerminals.open.mock.calls.map(([, , key]) => key);
 
       expect(keys).toEqual([`${mockSocket.id}:shared`, 'other-socket-id:shared']);
 
-      mockOpenCodePtyService.write.mockClear();
+      mockTerminals.write.mockClear();
       await gateway.handleTerminalInput({ sessionId: 'sess-unknown', data: 'id\n' }, otherSocket);
 
-      expect(mockOpenCodePtyService.write).not.toHaveBeenCalled();
+      expect(mockTerminals.write).not.toHaveBeenCalled();
     });
 
     it.each(['test-socket-id:sess-1', 'a b', '', 'x'.repeat(257)])(
@@ -4253,7 +4256,7 @@ describe('AgentsGateway', () => {
       async (sessionId) => {
         await gateway.handleCreateTerminal({ sessionId }, mockSocket as Socket);
 
-        expect(mockOpenCodePtyService.open).not.toHaveBeenCalled();
+        expect(mockTerminals.open).not.toHaveBeenCalled();
         expect(mockSocket.emit).toHaveBeenCalledWith('error', expect.objectContaining({ success: false }));
       },
     );
@@ -4263,7 +4266,7 @@ describe('AgentsGateway', () => {
 
       gateway.handleDisconnect(mockSocket as Socket);
 
-      expect(mockOpenCodePtyService.closeAll).toHaveBeenCalledWith([`${mockSocket.id}:sess-5`]);
+      expect(mockTerminals.closeAll).toHaveBeenCalledWith([`${mockSocket.id}:sess-5`]);
     });
   });
 });

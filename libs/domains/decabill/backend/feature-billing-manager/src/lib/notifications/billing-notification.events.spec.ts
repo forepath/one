@@ -10,13 +10,15 @@ describe('BILLING_NOTIFICATION_EVENTS', () => {
     expect(new Set(BILLING_NOTIFICATION_EVENTS).size).toBe(BILLING_NOTIFICATION_EVENTS.length);
   });
 
+  // The events of contributors are checked in the application, which knows all of them
   it('lists every catalog event in the OpenAPI DecabillWebhookEventType enum', () => {
     const spec = readFileSync(join(__dirname, '../../../spec/openapi.yaml'), 'utf8');
     const block =
       spec.split('    DecabillWebhookEventType:\n')[1]?.split('\n    WebhookEventTypeResponseDto:')[0] ?? '';
     const documented = [...block.matchAll(/^ {8}- ([a-z_.]+)$/gm)].map((match) => match[1]);
 
-    expect([...documented].sort()).toEqual([...BILLING_NOTIFICATION_EVENTS].sort());
+    expect(documented).toEqual(expect.arrayContaining([...BILLING_NOTIFICATION_EVENTS]));
+    expect(new Set(documented).size).toBe(documented.length);
   });
 
   it('follows the shared webhook event naming convention', () => {

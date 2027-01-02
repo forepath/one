@@ -1,3 +1,19 @@
+import {
+  BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
+  CustomerCloudAccountMode,
+  CustomerCloudPricingMode,
+  DEFAULT_OS_IMAGE_ID,
+  fallbackRegionOf,
+  isOsImageCompatible,
+  normalizeCustomerCloudAccountMode,
+  normalizeCustomerCloudPricingMode,
+  normalizeStoredProviderDefaults,
+  pickPreferredOsImage,
+  resolveDefaultOsImageForProvider,
+  resolvePlanAllowedProviders,
+  resolveSelectableOsImages,
+  sortOsImageIdsNewestFirst,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { buildProviderLocationCatalog } from '@forepath/shared/backend/util-provisioning-geography';
 import { isKnownCurrency, normalizeCurrency, roundCurrencyAmount } from '@forepath/shared/shared/util-currency';
 import {
@@ -8,12 +24,6 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 
-import {
-  CustomerCloudAccountMode,
-  CustomerCloudPricingMode,
-  normalizeCustomerCloudAccountMode,
-  normalizeCustomerCloudPricingMode,
-} from '../cloud-accounts/constants/customer-cloud.constants';
 import {
   addonPricingViewFor,
   ignoresInfrastructureBase,
@@ -32,28 +42,10 @@ import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { partitionAddonsByProviderCompatibility } from '../utils/addon-compatibility.utils';
-import {
-  BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
-  DEFAULT_OS_IMAGE_ID,
-  isOsImageCompatible,
-  pickPreferredOsImage,
-  resolveDefaultOsImageForProvider,
-  resolveSelectableOsImages,
-  sortOsImageIdsNewestFirst,
-} from '../utils/os-image.utils';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import { isPlanOrderable, isProviderUsable } from '../utils/provider-availability.utils';
-import { fallbackRegionOf } from '../utils/provider-defaults.utils';
-import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveDefaultGeographyForProvider } from '../utils/provider-location.utils';
-import { resolvePlanAllowedProviders } from '../utils/provider-selection.utils';
-import {
-  allowsAnyServerType,
-  isServerTypeSelectable,
-  normalizeServerTypeByProvider,
-  resolveDefaultServerTypeForProvider,
-  SERVER_TYPE_BY_PROVIDER_KEY,
-} from '../utils/provider-server-type.utils';
+import { normalizeAllowedServerTypes, resolveDefaultServerTypeForProvider } from '../utils/provider-server-type.utils';
 import { resolvePlanProvisioningOptions } from '../utils/scripts/plan-provisioning-options.utils';
 import { isUsablePrice } from '../utils/server-type-billing.utils';
 

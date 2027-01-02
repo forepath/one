@@ -1,7 +1,11 @@
 import { hostname } from 'os';
 
-import type { InstanceDependencyHealth } from '@forepath/shared/backend';
-import { getInstalledVersion, resolveInstanceId, resolveServiceRole } from '@forepath/shared/backend';
+import {
+  getInstalledVersion,
+  type InstanceDependencyHealth,
+  resolveInstanceId,
+  resolveServiceRole,
+} from '@forepath/shared/backend';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';

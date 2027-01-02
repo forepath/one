@@ -1,0 +1,23 @@
+{
+  "name": "shared-backend-util-contributors",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/backend/util-contributors/src",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:backend", "type:util", "license:agpl"],
+  "// targets": "to see all targets run: nx show project shared-backend-util-contributors --web",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/shared/backend/util-contributors",
+        "main": "libs/domains/shared/backend/util-contributors/src/index.ts",
+        "tsConfig": "libs/domains/shared/backend/util-contributors/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/shared/backend/util-contributors/*.md",
+          "libs/domains/shared/backend/util-contributors/LICENSE"
+        ]
+      }
+    }
+  }
+}

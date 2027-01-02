@@ -1,10 +1,10 @@
+import type { PaymentProcessor } from '@forepath/decabill/backend/util-contributor-host';
 import { BadRequestException } from '@nestjs/common';
 
 import { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { PaymentAttemptStatus } from '../entities/payment-attempt.entity';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
-import type { PaymentProcessor } from '../payment-processors/payment-processor.interface';
 
 import { AutoBillingService } from './auto-billing.service';
 import { CustomerProfilesService } from './customer-profiles.service';

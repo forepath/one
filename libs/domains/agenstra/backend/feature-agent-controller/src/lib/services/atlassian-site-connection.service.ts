@@ -1,10 +1,9 @@
+import { normalizeAtlassianBaseUrl } from '@forepath/agenstra/backend/util-contributor-host';
 import type { ConnectionAuthType } from '@forepath/agenstra/shared/util-opencode-config';
 import { BadRequestException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { AtlassianAuthService, sanitizeAtlassianTestMessage } from '../context-import/atlassian-auth.service';
-import { normalizeAtlassianBaseUrl } from '../context-import/atlassian-rest.util';
 import {
   AtlassianConnectionTestResultDto,
   AtlassianSiteConnectionResponseDto,
@@ -12,7 +11,9 @@ import {
 import { CreateAtlassianSiteConnectionDto } from '../dto/context-import/create-atlassian-site-connection.dto';
 import { UpdateAtlassianSiteConnectionDto } from '../dto/context-import/update-atlassian-site-connection.dto';
 import { AtlassianSiteConnectionEntity } from '../entities/atlassian-site-connection.entity';
+import { ExternalImportProviderId } from '../entities/external-import.enums';
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import { ExternalImportProviderFactory } from '../providers/external-import-provider.factory';
 import { mapAtlassianConnectionToSearchDocument } from '../search/agenstra-search-document.mapper';
 import { AgenstraSearchIndexService } from '../search/agenstra-search-index.service';
 import {
@@ -21,6 +22,7 @@ import {
   sanitizeListSearch,
   tryAgenstraSearchIds,
 } from '../search/agenstra-search-list.util';
+import { sanitizeAtlassianTestMessage } from '../utils/atlassian-test-message.utils';
 
 @Injectable()
 export class AtlassianSiteConnectionService {
@@ -30,7 +32,7 @@ export class AtlassianSiteConnectionService {
     @InjectRepository(AtlassianSiteConnectionEntity)
     private readonly repo: Repository<AtlassianSiteConnectionEntity>,
     private readonly searchIndex: AgenstraSearchIndexService,
-    private readonly atlassianAuth: AtlassianAuthService,
+    private readonly importProviders: ExternalImportProviderFactory,
     @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
@@ -109,6 +111,21 @@ export class AtlassianSiteConnectionService {
     return await this.repo.findOne({ where: { id } });
   }
 
+  /** Runs the connection test of the import. The result is not stored, see {@link recordTestResult}. */
+  async test(id: string): Promise<{ ok: boolean; message?: string }> {
+    const provider = this.importProviders.getProvider(ExternalImportProviderId.ATLASSIAN);
+
+    return (await provider.testConnection?.(id)) ?? { ok: false, message: 'The import cannot test connections' };
+  }
+
+  /** The explicit `updatedAt` keeps the time of the last change by an administrator, which keys the token cache. */
+  async storeCloudId(
+    { id, updatedAt }: Pick<AtlassianSiteConnectionEntity, 'id' | 'updatedAt'>,
+    cloudId: string,
+  ): Promise<void> {
+    await this.repo.update({ id }, { cloudId, updatedAt });
+  }
+
   async create(dto: CreateAtlassianSiteConnectionDto): Promise<AtlassianSiteConnectionResponseDto> {
     const baseUrl = this.normalizeBaseUrl(dto.baseUrl);
     const row = this.repo.create({
@@ -166,7 +183,7 @@ export class AtlassianSiteConnectionService {
 
     const saved = await this.repo.save(row);
 
-    this.atlassianAuth.invalidate(id);
+    this.forgetConnection(id);
     void this.searchIndex.upsertSafe('atlassian-connections', mapAtlassianConnectionToSearchDocument(saved));
     this.publishConnection('connection.updated', saved);
 
@@ -202,6 +219,13 @@ export class AtlassianSiteConnectionService {
     }
 
     return { ok: result.ok, ...(message ? { message } : {}), testedAt: testedAt.toISOString() };
+  }
+
+  /** The import keeps access tokens of its connections in memory. */
+  private forgetConnection(id: string): void {
+    if (this.importProviders.hasProvider(ExternalImportProviderId.ATLASSIAN)) {
+      this.importProviders.getProvider(ExternalImportProviderId.ATLASSIAN).forgetConnection?.(id);
+    }
   }
 
   private normalizeBaseUrl(raw: string): string {
@@ -296,7 +320,7 @@ export class AtlassianSiteConnectionService {
       throw new NotFoundException('Connection not found');
     }
 
-    this.atlassianAuth.invalidate(id);
+    this.forgetConnection(id);
     void this.searchIndex.deleteSafe('atlassian-connections', id);
     this.publishConnection('connection.deleted', existing ?? { id });
   }

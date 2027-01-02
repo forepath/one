@@ -1,4 +1,5 @@
-import type { AlertSeverity } from '../../../metrics/alert-rules.types';
+import type { AlertSeverity } from '@forepath/decabill/backend/util-contributor-host';
+
 import type { AlertChannelKind, AlertMessageKind } from '../constants/alert-manager.constants';
 
 export type AlertLanguage = 'en' | 'de';

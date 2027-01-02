@@ -1,10 +1,10 @@
+import type { ContributorJobContext } from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { NodeExecutionService } from '../../../services/node-execution.service';
-import type { ContributorJobContext } from '../../../utils/contributor-job.types';
 import { NETWORK_MANAGER_MODULE_KEY } from '../constants/network-manager.constants';
 import {
   networkManagerChangeRetentionMs,

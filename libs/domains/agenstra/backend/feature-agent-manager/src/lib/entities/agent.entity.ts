@@ -1,12 +1,14 @@
+import type { AgentEgressState } from '@forepath/agenstra/backend/util-contributor-host';
 import type { EffectiveEgressPolicy, EffectiveMessageFilterRule } from '@forepath/agenstra/shared/util-opencode-config';
 import { createAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
+import { ASSISTANT_COLUMNS, DEFAULT_ASSISTANT_TYPE } from '../constants/assistant-names.constants';
 import type { IsolationLevel } from '../constants/container-isolation.constants';
 import { GitRepositorySetupMode } from '../constants/git-repository-setup-mode';
 import type { AgentIsolationSelectionDto } from '../dto/container-isolation.dto';
 
-export type AgentEgressStatus = 'inactive' | 'active' | 'failed';
+export type AgentEgressStatus = AgentEgressState['status'];
 
 /**
  * Agent entity representing an agent in the system.
@@ -39,37 +41,37 @@ export class AgentEntity {
   @Column({ type: 'varchar', length: 255, nullable: true, name: 'volume_path' })
   volumePath?: string;
 
-  @Column({ type: 'varchar', length: 50, default: 'opencode', name: 'agent_type' })
+  @Column({ type: 'varchar', length: 50, default: DEFAULT_ASSISTANT_TYPE, name: 'agent_type' })
   agentType!: string;
 
   /**
-   * Basic-auth password for the worker's `opencode serve` HTTP API (`OPENCODE_SERVER_PASSWORD`).
+   * Password for the server of the assistant in the container.
    */
   @Column({
     type: 'varchar',
     length: 1024,
     nullable: true,
-    name: 'opencode_server_password',
+    name: ASSISTANT_COLUMNS.serverPassword,
     transformer: createAes256GcmTransformer(),
   })
-  opencodeServerPassword?: string;
+  assistantServerPassword?: string;
 
-  /** Per-agent OpenCode user config overlay (non-secret). */
-  @Column({ type: 'jsonb', nullable: true, name: 'opencode_user_config' })
-  opencodeUserConfig?: Record<string, unknown> | null;
+  /** Per-agent user config overlay of the assistant (non-secret). */
+  @Column({ type: 'jsonb', nullable: true, name: ASSISTANT_COLUMNS.userConfig })
+  assistantUserConfig?: Record<string, unknown> | null;
 
-  /** Per-agent raw OpenCode JSON overrides merged over {@link opencodeUserConfig}. */
-  @Column({ type: 'jsonb', nullable: true, name: 'opencode_user_overrides' })
-  opencodeUserOverrides?: Record<string, unknown> | null;
+  /** Per-agent raw JSON overrides merged over {@link assistantUserConfig}. */
+  @Column({ type: 'jsonb', nullable: true, name: ASSISTANT_COLUMNS.userOverrides })
+  assistantUserOverrides?: Record<string, unknown> | null;
 
-  /** Per-agent OpenCode secrets (JSON), AES-256-GCM encrypted. */
+  /** Per-agent secrets of the assistant (JSON), AES-256-GCM encrypted. */
   @Column({
     type: 'text',
     nullable: true,
-    name: 'opencode_user_secrets',
+    name: ASSISTANT_COLUMNS.userSecrets,
     transformer: createAes256GcmTransformer(),
   })
-  opencodeUserSecrets?: string | null;
+  assistantUserSecrets?: string | null;
 
   /**
    * Values replaced by agent-level environment variables (JSON `{ [key]: string | null }`), restored when
@@ -91,17 +93,16 @@ export class AgentEntity {
   gitRepositorySetupMode?: GitRepositorySetupMode;
 
   /**
-   * Runtime session ids (OpenCode `ses…`) keyed by resumeSessionSuffix (empty string = primary chat).
-   * Column name retained as `acp_sessions` for migration continuity.
+   * Session ids of the assistant keyed by resumeSessionSuffix (empty string = primary chat).
    */
-  @Column({ type: 'jsonb', nullable: true, name: 'acp_sessions' })
-  opencodeSessions?: Record<string, string> | null;
+  @Column({ type: 'jsonb', nullable: true, name: ASSISTANT_COLUMNS.sessions })
+  assistantSessions?: Record<string, string> | null;
 
   /**
-   * Container id that owned {@link opencodeSessions}. Ignored when the agent container was replaced.
+   * Container id that owned {@link assistantSessions}. Ignored when the agent container was replaced.
    */
-  @Column({ type: 'varchar', length: 255, nullable: true, name: 'acp_session_container_id' })
-  opencodeSessionContainerId?: string | null;
+  @Column({ type: 'varchar', length: 255, nullable: true, name: ASSISTANT_COLUMNS.sessionContainerId })
+  assistantSessionContainerId?: string | null;
 
   /**
    * Egress guard sidecar owning this agent's network namespace (`NetworkMode: container:<id>`).

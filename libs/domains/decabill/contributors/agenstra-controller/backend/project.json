@@ -1,0 +1,28 @@
+{
+  "name": "decabill-contributor-agenstra-controller-backend",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/contributors/agenstra-controller/backend/src",
+  "projectType": "library",
+  "tags": [
+    "domain:decabill",
+    "scope:backend",
+    "type:contributor",
+    "contributor:agenstra-controller",
+    "license:agpl"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/contributors/agenstra-controller/backend",
+        "main": "libs/domains/decabill/contributors/agenstra-controller/backend/src/index.ts",
+        "tsConfig": "libs/domains/decabill/contributors/agenstra-controller/backend/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/contributors/agenstra-controller/backend/*.md",
+          "libs/domains/decabill/contributors/agenstra-controller/backend/LICENSE"
+        ]
+      }
+    }
+  }
+}

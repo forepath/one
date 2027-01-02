@@ -90,6 +90,8 @@ Migration `UnifyBillingWebhookEventNames1793800000000` rewrites stored endpoint 
 
 Events are published from the **billing** service after successful mutations. Changes made inside a database transaction (settlements, bank reconciliation, postings, fiscal year and period locks) publish only after the transaction committed; nothing is published when it rolls back.
 
+Packages that you install can add events of their own. When a package is removed, existing subscriptions to its events stay, but nothing is sent for them.
+
 ### Billing and subscriptions
 
 - `invoice.created`, `invoice.issued`, `invoice.voided`

@@ -1,7 +1,9 @@
+import { AccountingAccountRole as R } from '@forepath/decabill/backend/util-contributor-host';
+
 import { InventoryMovementReason, InventoryMovementType } from '../../inventory/constants/inventory.constants';
 import { InventoryArticleEntity } from '../../inventory/entities/inventory-article.entity';
 import { InventoryMovementEntity } from '../../inventory/entities/inventory-movement.entity';
-import { AccountingAccountRole as R, JournalEntryKind, JournalSourceType } from '../constants/accounting.constants';
+import { JournalEntryKind, JournalSourceType } from '../constants/accounting.constants';
 
 import { AccountingInventoryValuationService } from './accounting-inventory-valuation.service';
 import type { PostEntryInput } from './accounting-journal.service';

@@ -3,7 +3,7 @@ import {
   isAdministrativeRole,
   resolveUserRoleFromRoles,
   UserRole,
-} from '@forepath/identity/backend/util-auth';
+} from '@forepath/shared/backend/util-access';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Request } from 'express';
 

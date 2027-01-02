@@ -1,7 +1,8 @@
+import type { CollectionCaseOutcome } from '@forepath/decabill/backend/util-contributor-host';
 import { decimalTransformer } from '@forepath/shared/backend/util-database';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
-import type { CollectionCaseOutcome, CollectionCaseStatus } from '../constants/collection.constants';
+import type { CollectionCaseStatus } from '../constants/collection.constants';
 
 /** Invoice handed over to a collection provider. */
 @Entity('billing_collection_cases')

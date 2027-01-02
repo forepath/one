@@ -1,4 +1,5 @@
 import { Public } from '@forepath/identity/backend';
+import { RequireInteractiveSession } from '@forepath/shared/backend/util-access';
 import {
   BadRequestException,
   Body,
@@ -17,7 +18,6 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 
-import { RequireInteractiveSession } from '../decorators/require-scopes.decorator';
 import { LogoutDto } from '../dto/auth/logout.dto';
 import { SamlTokenExchangeDto } from '../dto/auth/saml-token-exchange.dto';
 import { type AuthenticatedUsersRequestUser, UsersAuthGuard } from '../guards/users-auth.guard';

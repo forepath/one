@@ -4,5 +4,19 @@
   "sourceRoot": "libs/domains/decabill/backend/util-tenant-query/src",
   "projectType": "library",
   "tags": ["domain:decabill", "scope:backend", "type:util", "license:agpl"],
-  "targets": {}
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/domains/decabill/backend/util-tenant-query",
+        "main": "libs/domains/decabill/backend/util-tenant-query/src/index.ts",
+        "tsConfig": "libs/domains/decabill/backend/util-tenant-query/tsconfig.lib.json",
+        "assets": [
+          "libs/domains/decabill/backend/util-tenant-query/*.md",
+          "libs/domains/decabill/backend/util-tenant-query/LICENSE"
+        ]
+      }
+    }
+  }
 }

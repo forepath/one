@@ -6,8 +6,8 @@ Eigenes Decabill-Add-on-Modul, das auf der Seite [Servicedetails](./service-deta
 
 Das Add-on Updates ist ein **in sich geschlossener eigener Contributor**:
 
-- **Backend** (`contributors/update-manager`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen, Sammel-Jobs und der Definition des Add-on-Moduls. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Jobs, Einstellungen, `getServiceSummary`).
-- **Konsole** (`contributors/update-manager`): das Modul `updateManagerContributorUi` mit Service-Tab, NgRx-Store, HTTP-Service, Typen und den Bezeichnungen seiner Einstellungen.
+- **Backend** (`libs/domains/decabill/contributors/update-manager/backend`): eine eigene Bibliothek mit Controllern, Services, Entities, Repositories, Einstellungen, Sammel-Jobs und einer Stammdatei (`update-manager.contributor.ts`), die alles nennt, was sie beiträgt. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Jobs, Einstellungen, `getServiceSummary`).
+- **Konsole** (`libs/domains/decabill/contributors/update-manager/console`): eine eigene Bibliothek mit der Stammdatei `update-manager.contributor-ui.ts`, dem Service-Tab, NgRx-Store, HTTP-Service, Typen und den Bezeichnungen seiner Einstellungen.
 
 ## Übersicht
 

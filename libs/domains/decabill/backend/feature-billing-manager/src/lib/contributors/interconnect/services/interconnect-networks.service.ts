@@ -1,4 +1,8 @@
 import {
+  isLiveAccessibleSubscriptionStatus,
+  OS_IMAGE_CONFIG_KEY,
+} from '@forepath/decabill/backend/util-contributor-host';
+import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
@@ -11,8 +15,6 @@ import { ProvisioningStatus } from '../../../entities/subscription-item.entity';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
-import { OS_IMAGE_CONFIG_KEY } from '../../../utils/os-image.utils';
-import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
   INTERCONNECT_ADDRESS_CONFLICT_CODE,
   INTERCONNECT_DEFAULT_SUBNET_METRIC,

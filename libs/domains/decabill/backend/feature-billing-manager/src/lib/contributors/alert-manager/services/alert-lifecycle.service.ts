@@ -1,8 +1,12 @@
+import type {
+  AddonCustomerTask,
+  AddonCustomerTasksContext,
+  AlertSeverity,
+  MetricChart,
+  MetricQuery,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { Injectable, Logger } from '@nestjs/common';
 
-import type { AddonCustomerTask, AddonCustomerTasksContext } from '../../../customer-tasks/customer-tasks.types';
-import type { AlertSeverity } from '../../../metrics/alert-rules.types';
-import type { MetricChart, MetricQuery } from '../../../metrics/service-metrics.types';
 import { NodeAgentMetricSamplesRepository } from '../../../node-agents/repositories/node-agent-misc.repositories';
 import { NodeAgentsRepository } from '../../../node-agents/repositories/node-agents.repository';
 import { nodeAgentChartsFromSamples } from '../../../node-agents/utils/node-agent-metrics.utils';

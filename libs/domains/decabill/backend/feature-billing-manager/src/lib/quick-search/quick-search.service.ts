@@ -1,5 +1,6 @@
 import { domainToUnicode } from 'node:url';
 
+import type { QuickSearchArea } from '@forepath/decabill/backend/util-contributor-host';
 import { getRequiredTenantId } from '@forepath/decabill/backend/util-tenant-query';
 import { isAdministrativeRole } from '@forepath/identity/backend';
 import { Injectable, Logger } from '@nestjs/common';
@@ -12,9 +13,9 @@ import { AddonModuleRegistryService } from '../services/addon-module-registry.se
 import { AddonNavigationService } from '../services/addon-navigation.service';
 import { DatevExportConfigService } from '../services/datev-export-config.service';
 
-import type { QuickSearchSource } from './quick-search.source';
+import type { CoreQuickSearchSource } from './core-quick-search.types';
 import { QUICK_SEARCH_SOURCES } from './quick-search.sources';
-import type { QuickSearchArea, QuickSearchHitDto, QuickSearchUser } from './quick-search.types';
+import type { QuickSearchHitDto, QuickSearchUser } from './quick-search.types';
 import {
   coversScopes,
   isAddressLike,
@@ -98,8 +99,9 @@ export class QuickSearchService {
       .map(({ hit }) => hit);
   }
 
-  private async sourcesFor(user: QuickSearchUser, area?: QuickSearchArea): Promise<QuickSearchSource[]> {
-    const mayAsk = (source: QuickSearchSource): boolean => (!area || source.area === area) && maySearch(user, source);
+  private async sourcesFor(user: QuickSearchUser, area?: QuickSearchArea): Promise<CoreQuickSearchSource[]> {
+    const mayAsk = (source: CoreQuickSearchSource): boolean =>
+      (!area || source.area === area) && maySearch(user, source);
     const core = QUICK_SEARCH_SOURCES.filter(
       (source) => mayAsk(source) && (source.feature !== 'datev' || this.datevConfig.isEnabled()),
     );
@@ -149,7 +151,7 @@ export class QuickSearchService {
   }
 
   private async searchSource(
-    source: QuickSearchSource,
+    source: CoreQuickSearchSource,
     user: QuickSearchUser,
     query: string,
     lookups: Map<string, Promise<BillingSearchIdsLookup>>,
@@ -205,7 +207,7 @@ export class QuickSearchService {
 
   /** Ids the index proposes, or null when the database has to look for the text itself (index off, down or empty). */
   private async candidateIds(
-    source: QuickSearchSource,
+    source: CoreQuickSearchSource,
     query: string,
     lookups: Map<string, Promise<BillingSearchIdsLookup>>,
   ): Promise<string[] | null> {
@@ -242,7 +244,7 @@ export class QuickSearchService {
 }
 
 /** Hits of a token carry nothing of records its scopes do not cover, e.g. no customer name without that scope. */
-function visibleFields(source: QuickSearchSource, user: QuickSearchUser): QuickSearchSource['select'] {
+function visibleFields(source: CoreQuickSearchSource, user: QuickSearchUser): CoreQuickSearchSource['select'] {
   const { select, related } = source;
 
   if (!related || coversScopes(user, [related.scope])) return select;
@@ -250,7 +252,7 @@ function visibleFields(source: QuickSearchSource, user: QuickSearchUser): QuickS
   return { ...select, ...Object.fromEntries(related.fields.map((field) => [field, undefined])) };
 }
 
-function toHit(source: QuickSearchSource, row: RawHit): RankedHit[] {
+function toHit(source: CoreQuickSearchSource, row: RawHit): RankedHit[] {
   const title = row.title?.trim();
 
   if (!row.id || !title) return [];

@@ -1,3 +1,11 @@
+import {
+  CustomerCloudAccountMode,
+  CustomerCloudAccountStatus,
+  type DnsGrantAccess,
+  type DnsZoneCreator,
+  type DnsZoneStatus,
+  SUSPENDED_SERVICE_MESSAGE,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { UsersRepository } from '@forepath/identity/backend';
 import {
   BadRequestException,
@@ -7,11 +15,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import {
-  CustomerCloudAccountMode,
-  CustomerCloudAccountStatus,
-} from '../../../cloud-accounts/constants/customer-cloud.constants';
-import type { DnsGrantAccess, DnsZoneCreator, DnsZoneStatus } from '../../../dns/constants/dns.constants';
 import type { DnsZoneGrantEntity } from '../../../dns/entities/dns-zone-grant.entity';
 import type { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
 import { DnsZoneGrantsRepository } from '../../../dns/repositories/dns-zone-grants.repository';
@@ -20,7 +23,6 @@ import { CustomerDnsAccountsService } from '../../../dns/services/customer-dns-a
 import { DnsZonesService } from '../../../dns/services/dns-zones.service';
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
-import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
 import {
   DNS_DOMAIN_ERROR_CODES,
   DNS_DOMAIN_EXPIRY_NOTICE_DAYS,

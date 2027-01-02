@@ -56,7 +56,9 @@ function tsconfigFiles(isConsole: boolean): Record<string, string> {
       compilerOptions: {
         outDir: `${UP}dist/out-tsc`,
         declaration: true,
-        ...(isConsole ? { declarationMap: true, inlineSources: true, types: [] } : { types: ['node'] }),
+        ...(isConsole
+          ? { declarationMap: true, inlineSources: true, types: ['@angular/localize'] }
+          : { types: ['node'] }),
       },
       include: ['src/**/*.ts'],
       exclude: ['jest.config.ts', 'src/**/*.spec.ts', 'src/**/*.testing.ts'],
@@ -123,6 +125,7 @@ function buildTarget(root: string, isConsole: boolean): Record<string, unknown> 
   return isConsole
     ? {
         executor: '@nx/angular:ng-packagr-lite',
+        dependsOn: ['^build'],
         outputs: ['{workspaceRoot}/dist/{projectRoot}'],
         options: { project: `${root}/ng-package.json`, tsConfig: `${root}/tsconfig.lib.json` },
       }
@@ -147,11 +150,10 @@ function registrationFunction(place: LibraryPlace, isConsole: boolean): { name: 
   const product = place.domain === 'shared' ? '' : toPascalCase(place.domain);
   const kind = place.kind === 'areas' ? 'Area' : 'Contributor';
   const host = isConsole ? 'frontend' : 'backend';
-  const part = place.partName === 'backend' || isConsole ? '' : `-${place.partName}`;
   const from =
     place.domain === 'shared'
       ? `@forepath/shared/${host}/util-contributor${isConsole ? '-ui' : 's'}`
-      : `@forepath/${place.domain}/${host}/util-contributor-host${part}`;
+      : `@forepath/${place.domain}/${host}/util-contributor-host`;
 
   return { name: `define${product}${kind}${isConsole ? 'Ui' : ''}`, from };
 }
@@ -218,9 +220,9 @@ function createLibrary(tree: Tree, place: LibraryPlace, options: StructuredLibra
     throw new Error(`${place.root} already exists`);
   }
 
-  const license = readLicense(tree, place.root, options.license);
-
   const partKey = (layout.partAliases[place.partName] ?? place.partName) as 'backend' | 'console' | 'api';
+  // Other parts of the product build on the interfaces, so those stay open also for add-ons under the BUSL.
+  const license = readLicense(tree, place.root, partKey === 'api' ? 'agpl' : options.license);
   const isConsole = partKey === 'console';
   const kindName = place.kind === 'areas' ? 'area' : 'contributor';
   const projectName = `${place.domain}-${kindName}-${place.key}-${place.partName}`;
@@ -246,7 +248,10 @@ function createLibrary(tree: Tree, place: LibraryPlace, options: StructuredLibra
       version: '0.0.1',
       private: true,
       license: license.spdx,
-      ...(isConsole ? { sideEffects: false } : { type: 'commonjs', main: './src/index.js', types: './src/index.d.ts' }),
+      // The package build of Angular refuses `dependencies`; lint fills the section that exists.
+      ...(isConsole
+        ? { sideEffects: false, peerDependencies: {} }
+        : { type: 'commonjs', main: './src/index.js', types: './src/index.d.ts' }),
     }),
     'README.md': readme(
       place,
@@ -264,6 +269,7 @@ function createLibrary(tree: Tree, place: LibraryPlace, options: StructuredLibra
                 'ng-package.json': json({
                   $schema: `${UP}node_modules/ng-packagr/ng-package.schema.json`,
                   dest: `${UP}dist/${place.root}`,
+                  assets: ['src/i18n/*.xlf'],
                   lib: { entryFile: 'src/index.ts' },
                 }),
               }

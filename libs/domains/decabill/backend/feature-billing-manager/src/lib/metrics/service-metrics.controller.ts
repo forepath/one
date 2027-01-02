@@ -4,12 +4,15 @@ import {
   getUserFromRequest,
   type RequestWithUser,
 } from '@forepath/decabill/backend/util-billing-access';
+import {
+  isMetricRange,
+  type MetricRange,
+  type ServiceMetricsResponse,
+} from '@forepath/decabill/backend/util-contributor-host';
 import { RequireScopes, SignedIn, UserRole, UsersRoles } from '@forepath/identity/backend';
 import { BadRequestException, Controller, Get, Param, ParseUUIDPipe, Query, Req } from '@nestjs/common';
 
 import { ServiceMetricsService } from './service-metrics.service';
-import type { MetricRange, ServiceMetricsResponse } from './service-metrics.types';
-import { isMetricRange } from './service-metrics.utils';
 
 const uuid = new ParseUUIDPipe({ version: '4' });
 

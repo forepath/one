@@ -1,4 +1,4 @@
-import { customerRecords, type QuickSearchSource } from '../../quick-search/quick-search.source';
+import { customerRecords, type QuickSearchSource } from '@forepath/decabill/backend/util-contributor-host';
 
 import { NETWORK_MANAGER_MODULE_KEY } from './constants/network-manager.constants';
 import { NETWORK_FIREWALL_PRESETS_PAGE_ID, NETWORK_IPS_PRESETS_PAGE_ID } from './constants/network-presets.constants';

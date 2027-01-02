@@ -1,3 +1,5 @@
+import { registerProviderProvisioningDefaults } from '@forepath/decabill/backend/util-contributor-host';
+
 import {
   effectiveSchemaSupportsLocationSelection,
   getGeographyEnumFromSchema,
@@ -53,7 +55,9 @@ describe('provider-location.utils', () => {
     expect(resolveProvisioningRegion({ region: 'fra1' }, 'digital-ocean')).toBe('fra1');
     expect(resolveProvisioningRegion({ location: 'nbg1' }, 'hetzner')).toBe('nbg1');
     expect(resolveProvisioningRegion({}, 'hetzner')).toBe('fsn1');
+    registerProviderProvisioningDefaults('digital-ocean', { region: 'fra1' });
     expect(resolveProvisioningRegion({}, 'digital-ocean')).toBe('fra1');
+    expect(resolveProvisioningRegion({}, 'unknown')).toBe('fsn1');
   });
 
   it('mirrorGeographyInConfig sets both keys', () => {
